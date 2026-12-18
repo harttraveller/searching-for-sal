@@ -123,4 +123,15 @@ cell('sbNowPlaying', 1.6, (c, w, h) => {
 cell('sbTrees', 2.2, (c, w, h) => {
   set(c, ['VERDANT MODEL TREES', '2 DOZ.  ·  HO  ·  MIXED DECIDUOUS', 'THIS SIDE UP'], 12, 34, 'bold #px Arial', 17, 1.45);
 });
+// ---- Cards on the notice wall, each in its writer's own hand ----------------
+export const cards = [
+  ['ray, drummer', 'DRUMMER|brushes, reads charts|Weds + Sun free|no fusion please|Ray  555 0112'],
+  ['bass seller tribeca', 'FOR SALE|3/4 upright, German,|new Spirocores|$2,200 or trade|for a 5-string|555 0138 eves'],
+  ['mrs okafor', 'Piano & theory|all ages, at home|on Charles St.|P.S. 3 families ask|for the Tuesday rate|Mrs. Okafor 555 0154'],
+  ['rosa, singer', 'ALTO wanted|Sunday brunch, Bank St.|standards, 11 to 2|$80 + the meal|Rosa  555 0181'],
+  ['kenji aged 11', 'LOST  black capo|by the bins Sat. 10/24|it was my dads|please leave it with|Theo.  Kenji'],
+];
+cards.forEach(([who, words], i) =>
+  cell('sbCard' + i, 0.78, (c, w, h) => write(c, words, 12, 40, { who, px: 22, width: w - 16, leading: 27 })),
+);
 export { typed, hand };
