@@ -65,9 +65,11 @@ function guard() {
   run(x0, z0, x0, z1, 13);
   run(x0, z0, x1, z0, 8);
   run(x0, z1, x1, z1, 8);
-  solid((x0 + x1) / 2, top / 2, z0, x1 - x0, top, 0.03);
-  solid((x0 + x1) / 2, top / 2, z1, x1 - x0, top, 0.03);
-  solid(x0, top / 2, (z0 + z1) / 2, 0.03, top, z1 - z0);
+  // No wall goes with the guard. It is knee high and of thin rod: a grown
+  // visitor steps over it, a cat-sized one goes between the pickets and
+  // the smallest under the rail. As three walls it also shut off the
+  // hiding place among the bulbs at the bed's north end, a hand's width
+  // inside the north run (the game's check, 18 Dec).
   // The sign, on the side to the pavement, wired at its top corners.
   signArt();
   box(x0 - 0.008, 0.29, 12.35, 0.006, 0.17, 0.245, 0xd8ccb2);
