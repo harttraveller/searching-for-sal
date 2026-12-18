@@ -10,6 +10,8 @@
 import { farStreetGLSL } from './plan.js';
 
 export const paths = [
+  // Paths 0 to 2 were the boats, cut because the water cannot be seen from
+  // where a visitor stands; they carry nothing, and keep the aircraft's numbers.
   // The ferry from Hoboken to Brookfield Place, about 25 knots.
   [[-1650, -0.3, -1650], [-470, -0.3, 1850], 300, 45, 0, 0],
   // A sightseeing boat working up and down the river.
@@ -72,22 +74,6 @@ export const farFragment = `
 ${farStreetGLSL}
 vec4 farPath(float k,float t){vec4 o;${pathCode('k', 't', 'o')}return o;}
 float farHash(vec2 p){return fract(52.98*fract(dot(p,vec2(.06711,.00584))));}
-// The foam behind boat k at the point p: a bright turbulent trail and the
-// two arms of the wave pattern spreading back from the bow.
-float farWake(float k,vec2 p){
- vec4 b=farPath(k,time);
- float moving=abs(farPath(k,time+2.).z-b.z)+abs(farPath(k,time+2.).x-b.x);
- vec2 fwd=vec2(sin(b.w),cos(b.w));
- vec2 rel=p-b.xz;
- float along=dot(rel,fwd),across=dot(rel,vec2(fwd.y,-fwd.x));
- float behind=-along;
- if(behind<-18.||behind>520.)return 0.;
- float size=k<.5?1.:k<1.5?1.4:1.1;
- float trail=exp(-abs(across)/(3.2*size+behind*.035))*exp(-behind/(170.*size))*step(-14.,behind);
- float arm=abs(abs(across)-max(behind,0.)*.36);
- float arms=exp(-arm/(1.5+behind*.02))*exp(-behind/(240.*size))*step(0.,behind);
- return clamp(moving/18.,0.,1.)*(trail*.9+arms*.55);
-}
 // The sky at the bearing d, as weather.js paints it for the hour, without
 // its clouds: the golden sky of the afternoon, the blue hour, the night.
 vec3 farAir(vec3 d){
@@ -123,7 +109,7 @@ export const farGround = `
  float shoreW=-1690.+70.*sin(P.z*.0017)+40.*sin(P.z*.0051+1.3);
  float shoreE=-350.35;
  if(P.x<shoreE&&P.x>shoreW){
-  // The Hudson: the sky in moving water, the sun's glitter, the wakes.
+  // The Hudson: the sky in moving water, the sun's glitter.
   vec2 wq=P.xz*.0123+vec2(time*.0031,time*.0017);
   float w1=texture2D(grain,wq).r,w2=texture2D(grain,wq*3.1+vec2(.37,-time*.004)).r,w3=texture2D(grain,P.xz*.11+vec2(time*.013,0.)).r;
   float calm=smoothstep(60.,700.,D);
@@ -135,17 +121,13 @@ export const farGround = `
   hue=mix(deep,farSky(rr)*.9,fres);
   float glint=pow(max(0.,dot(rr,sun)),260.)*6.+pow(max(0.,dot(rr,sun)),28.)*.35;
   hue+=vec3(1.,.8,.52)*glint*(sunGain/1.75)*(1.-cityNight);
-  float foam=farWake(0.,P.xz)+farWake(1.,P.xz)+farWake(2.,P.xz);
-  foam*=.55+.9*w3;
-  hue=mix(hue,vec3(.82,.84,.83)*(shade+gold*.5),clamp(foam,0.,.8));
-  // At night the far shore and the piers lie in the water as broken
+  // At night the far shore lies in the water as broken
   // columns of light under each lamp.
   float az=atan(ray.x,ray.z);
   float col=farHash(vec2(floor(az*900.),7.));
   float wob=smoothstep(.45,.75,texture2D(grain,vec2(P.x*.004+time*.002,P.z*.09)).r);
   float shoreLight=step(.72,col)*wob*smoothstep(.0,.05,-ray.x)*(.4+.6*smoothstep(300.,1400.,D));
   shine+=mix(vec3(1.,.64,.32),vec3(.85,.9,1.),step(.93,col))*shoreLight*cityNight*.55;
-  shine+=vec3(.95,.82,.6)*foam*.12*cityNight;
  }else{
   // Land: asphalt in the streets, the park by the river, tar roofs and
   // yards where the blocks leave the ground showing.

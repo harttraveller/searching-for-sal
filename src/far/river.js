@@ -2,14 +2,15 @@ import * as T from 'three';
 import { add, shapes, line, pi } from '../render.js';
 import { C, bulkhead, jersey } from './plan.js';
 
-// The ground and the river under the whole city, the park and the piers
+// The ground and the river under the whole city, the park
 // along the Manhattan shore, the Jersey shore across the water with its own
-// skyline, the bridges over the East River, and the boats.
+// skyline, the bridges over the East River, and the aircraft. (No boats: the
+// water cannot be seen from anywhere a visitor stands.)
 //
 // The ground is one disc of 72 rings by 56 cells centred on the block, out to
 // 14 km, in mode 'farland' (far/glsl.js): the shader paints the streets of
 // far/plan.js, the yards, the park, the Jersey side and the river with its
-// glitter and wakes, so the edge of the built city never opens onto
+// glitter, so the edge of the built city never opens onto
 // nothing. It lies at y = -0.3, under every street and yard built nearer,
 // and is not drawn inside the block's own footprint (the grates, the cut
 // and the station look down into their own spaces).
@@ -61,51 +62,10 @@ function disc() {
   shapes.farDisc = g;
 }
 
-// The piers of Hudson River Park, south to north: [z, width, length, what].
-const piers = [
-  [1180, 60, 210, 'shed'],
-  [700, 250, 240, 'pier40'],
-  [380, 26, 150, 'deck'],
-  [200, 32, 260, 'lawn'],
-  [22, 24, 205, 'deck'],
-  [-180, 14, 120, 'piles'],
-  [-330, 40, 120, 'lawn'],
-  [-560, 120, 240, 'lawn'],
-  [-665, 105, 105, 'island'],
-  [-790, 72, 235, 'shed'],
-  [-1060, 58, 250, 'shed'],
-  [-1180, 58, 250, 'shed'],
-  [-1300, 58, 250, 'shed'],
-  [-1520, 40, 220, 'deck'],
-];
 function shore() {
-  for (const [z, w, len, what] of piers) {
-    const x = bulkhead - len / 2;
-    if (what === 'piles') {
-      for (let i = 0; i < 8; i++) crown(bulkhead - 8 - r() * len, z + between(-w, w) / 2, 0.5, 0.5, -0.4, 1.5, 0x3a312b);
-      continue;
-    }
-    const deck = what === 'island' ? 6 : 1.6;
-    crown(x, z, len, w, -0.3, deck + 0.3, 0x9b958c);
-    crown(x, z, len + 0.4, w + 0.4, deck - 0.5, 0.5, 0x6d675f);
-    if (what === 'lawn' || what === 'island') crown(x, z, len - 6, w - 6, deck, 0.25, 0x5c7040);
-    if (what === 'island') for (let i = 0; i < 26; i++) crown(x + between(-0.4, 0.4) * len, z + between(-0.4, 0.4) * w, 6, 6, deck, between(3, 7), pick([0x55683a, 0x6d7a3c, 0x8a6a2e]), 'farDrum');
-    if (what === 'shed') {
-      crown(x - 6, z, len - 22, w - 10, deck, 11, pick([0x8a8478, 0x7c6f62, 0xa39882]));
-      crown(x - 6, z, len - 21, w - 9, deck + 11, 1.2, 0x5a5550);
-    }
-    if (what === 'pier40') {
-      for (const s of [-1, 1]) crown(x, z + s * (w / 2 - 14), len - 10, 26, deck, 13, 0x8d8276);
-      for (const s of [-1, 1]) crown(x + s * (len / 2 - 14), z, 26, w - 10, deck, 13, 0x857a6e);
-      crown(x, z, len - 70, w - 70, deck, 0.2, 0x4f6a3c);
-    }
-    // Lamps along the pier's edges, lit after dusk.
-    for (const s of [-1, 1]) crown(x, z + s * (w / 2 - 1), len - 8, 0.25, deck + 3.8, 0.25, lamp(LIT));
-  }
   // The park between West Street and the water: trees in a long line, a
   // path lit at night, and the bulkhead rail.
   for (let z = -2400; z < 1800; z += between(9, 15)) {
-    if (piers.some(([pz, w]) => Math.abs(z - pz) < w / 2 + 3) && r() < 0.6) continue;
     const x = bulkhead + between(4, 17),
       s = between(5, 8);
     crown(x, z, 0.45, 0.45, -0.3, s * 0.45, 0x3d3128);
@@ -201,40 +161,7 @@ function bridge(x0, z0, x1, z1, tower, stone, steel) {
   }
 }
 
-// Boats, built on their paths' frames (far/glsl.js): bow toward +z, the
-// waterline at 0.3 above y = -0.3.
 const at = (k) => 4100 + 200 * k;
-function boats() {
-  const b = (k, x, y, z, w, h, d, c) => add('box', x, at(k) + y + h / 2 + 0.3, z, w, h, d, c, 'white', 0, 0, 0, 'crown');
-  // The ferry: white hull, a band of glass, an upper deck and wheelhouse.
-  b(0, 0, -0.6, 0, 9.6, 1, 32, 0x2a3440);
-  b(0, 0, 0.4, 0, 9.4, 1.8, 31, 0xe9e7e1);
-  b(0, 0, 2.2, -1, 8.2, 2.6, 22, 0xe3e1da);
-  b(0, 0, 2.9, -1, 8.3, 1.2, 21, lamp(LIT));
-  b(0, 0, 4.8, -3, 6, 1.8, 10, 0xdedcd6);
-  b(0, 0, 5.3, 1.2, 4.2, 0.8, 2.4, 0x26303a);
-  b(0, -4.6, 2.4, 6, 0.6, 0.6, 0.6, lamp(RED));
-  b(0, 4.6, 2.4, 6, 0.6, 0.6, 0.6, lamp(GREEN));
-  b(0, 0, 7.2, 0, 0.5, 0.6, 0.5, lamp(LANDING));
-  // The sightseeing boat: long, two decks, a blue sheer line.
-  b(1, 0, -0.6, 0, 9, 1, 50, 0x223a5e);
-  b(1, 0, 0.4, 0, 9, 1.6, 49, 0xf0eee8);
-  b(1, 0, 2, -2, 8, 2.4, 36, 0xe8e6e0);
-  b(1, 0, 2.6, -2, 8.1, 1, 35, lamp(LIT));
-  b(1, 0, 4.4, -6, 7.6, 0.3, 26, 0x2d4e78);
-  b(1, 0, 4.7, 8, 3.6, 2, 4, 0xe8e6e0);
-  b(1, -4.6, 2.2, 14, 0.6, 0.6, 0.6, lamp(RED));
-  b(1, 4.6, 2.2, 14, 0.6, 0.6, 0.6, lamp(GREEN));
-  // The tug and its barge, pushed ahead of it.
-  b(2, 0, -0.6, -26, 8, 2.4, 19, 0x7e2620);
-  b(2, 0, 1.8, -28, 5, 2.4, 7, 0xd9d2c4);
-  b(2, 0, 4.2, -28, 4.2, 2.2, 5, 0xeae4d6);
-  b(2, 0, 5.4, -28, 4.3, 0.7, 5.1, lamp(LIT));
-  b(2, 0, 6.6, -31, 0.7, 3.2, 0.7, 0x2b2622);
-  b(2, 0, 9.9, -31, 0.6, 0.6, 0.6, lamp(LANDING));
-  b(2, 0, -0.6, 20, 15, 2.6, 66, 0x5a4434);
-  for (let i = 0; i < 4; i++) add('farCone', 0, at(2) + 2.6 + 2.2, 4 + i * 13, 12, 4.4, 12, 0x8a8174, 'white', 0, 0, 0, 'crown');
-}
 function aircraft() {
   const b = (k, x, y, z, w, h, d, c, rz = 0) => add('box', x, at(k) + y, z, w, h, d, c, 'white', 0, 0, rz, 'crown');
   for (const k of [3, 4]) {
@@ -267,6 +194,5 @@ export function river() {
   bridge(2350, 2460, 2850, 2960, 84, 0xb5a283, 0x5d5650);
   bridge(2700, 2000, 3250, 2380, 102, 0x7d8a90, 0x6a767c);
   bridge(3700, 950, 4350, 1250, 101, 0x7f8486, 0x6f7578);
-  boats();
   aircraft();
 }
