@@ -8,6 +8,7 @@ import { person, updatePeople, spawnNeighbors, neighbors } from './characters.js
 import { antSpoil, onTrail } from './ants.js';
 import { leafShapes, fallenLeaves } from './leaf-litter.js';
 import { keepLeaf } from './ground/leaves.js';
+import { flagHeight } from './ripples.js';
 export { person };
 
 function leafArt() {
@@ -121,13 +122,16 @@ export function litter() {
       z = rand(-19, 14);
     if (i % 2) x = pick([1.54, 9.65, -3.53]) + rand(-0.56, 0.56);
     if (Math.abs(x - 1.66) < 0.125 || Math.abs(x - 9.64) < 0.125) continue;
-    const y = x > 1.66 && x < 9.64 ? -0.12 : 0;
     const w = rand(0.047, 0.196);
     const curl = rand(0.0028, 0.0145),
       tint = pick(colors),
       a = rand(0, pi * 2);
     const ginkgo = i % 5 === 0 || (z < -16 && i % 3 === 1);
     const k = ginkgo ? w * 0.717 : w;
+    // On the grooved bluestone flag a leaf rests on the crests under it,
+    // not sunk to the level of the flags around.
+    const crest = Math.max(0, ...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([p, q]) => flagHeight(x + 0.3 * k * p, z + 0.3 * k * q) ?? 0));
+    const y = x > 1.66 && x < 9.64 ? -0.12 : crest;
     const damp = y < 0 && Math.min(Math.abs(x - 1.72), Math.abs(x - 9.58)) < 0.52;
     // Dry, a leaf stands on its stalk and lobe tips; wet, it lies down.
     const name = ginkgo ? 'fan' : 'maple',
