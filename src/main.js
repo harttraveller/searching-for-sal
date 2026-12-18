@@ -334,6 +334,32 @@ function fits(x, z, h, from = 0) {
   }
   return true;
 }
+// Where a body of height h can stand nearest to the visitor: here if it
+// fits, else the closest free place within `reach` on the same floor.
+// A body that grows must be able to walk there as it is, so that no one
+// grows through a wall.
+function roomFor(h, reach) {
+  const x = eye.position.x,
+    z = eye.position.z;
+  if (fits(x, z, h, feet)) return [x, z];
+  const stride = 0.14 * stature;
+  const walkable = (px, pz, r) => {
+    if (h < stature) return true;
+    for (let d = stride; d < r; d += stride)
+      if (!fits(x + ((px - x) * d) / r, z + ((pz - z) * d) / r, stature, feet)) return false;
+    return true;
+  };
+  for (let ring = 1; ring <= 6; ring++) {
+    const r = (reach * ring) / 6;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * 6.283185 + ring * 0.4,
+        px = x + r * Math.sin(a),
+        pz = z + r * Math.cos(a);
+      if (fits(px, pz, h, feet) && walkable(px, pz, r)) return [px, pz];
+    }
+  }
+  return null;
+}
 function resizeBody(step) {
   if (!ready || won || paused) return;
   if (climb.active || falling()) {
@@ -346,7 +372,11 @@ function resizeBody(step) {
     strideMotion.cancel();
     feet = footing(eye.position.x, eye.position.z, feet, stature);
   }
-  if (!fits(eye.position.x, eye.position.z, heights[n], feet)) {
+  // A leaf or a table leg underfoot is no reason to refuse. A smaller body
+  // may stand anywhere the larger one covered; a larger one may take a short
+  // step to the side.
+  const spot = roomFor(heights[n], step > 0 ? 0.157 * stature + 0.03 : 0.45);
+  if (!spot) {
     notify(
       step < 0
         ? 'There’s no room to grow here. Step into the open first.'
@@ -355,6 +385,8 @@ function resizeBody(step) {
     );
     return;
   }
+  eye.position.x = spot[0];
+  eye.position.z = spot[1];
   size = n;
   directions = null;
   syncSize();
