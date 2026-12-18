@@ -41,21 +41,22 @@ const lamp = (t) => 0xff0000 | Math.round((0.605 + 0.34 * t) * 255);
 // What the neighbourhood builds at (x, z): storeys and the palette.
 function quarter(x, z) {
   const dx = x - C;
-  if (z < -560) return { low: 5, high: 12, tall: 0.1, glass: 0.16, walls: [...bricks, ...lofts] };
-  if (dx < -150) return { low: 4, high: 9, tall: 0.12, glass: 0.18, walls: [...lofts, ...bricks] };
-  if (dx > 650 || z > 650) return { low: 5, high: 12, tall: 0.1, glass: 0.08, walls: [...bricks, ...stones] };
-  return { low: 4, high: 6, tall: 0.05, glass: 0.025, walls: bricks };
+  if (z < -560) return { low: 5, high: 11, tall: 0.08, glass: 0.07, walls: [...bricks, ...lofts] };
+  if (dx < -150) return { low: 4, high: 8, tall: 0.06, glass: 0.03, walls: [...lofts, ...bricks] };
+  if (dx > 650 || z > 650) return { low: 5, high: 10, tall: 0.07, glass: 0.03, walls: [...bricks, ...stones] };
+  return { low: 4, high: 6, tall: 0.03, glass: 0, walls: bricks };
 }
 
 // One house: (x, z) the middle of its footprint, `face` the unit vector
 // out of its street front (for the shopfront band), `fine` the detail.
 function house(x, z, w, d, face, q, fine) {
   const tall = r() < q.tall;
-  const glassy = !tall && r() < q.glass;
+  // No glass in the low Village round the block; a few new towers beyond.
+  const glassy = !tall && !fine && r() < q.glass;
   const storeys = glassy
-    ? Math.round(between(10, 26))
+    ? Math.round(between(8, 18))
     : tall
-      ? Math.round(between(10, 17))
+      ? Math.round(between(9, 14))
       : Math.round(between(q.low, q.high + 0.49));
   const H = 1.3 + storeys * 3.25;
   if (glassy) {
@@ -164,8 +165,8 @@ function block(b) {
       const cx = (bx0 + bx1) / 2,
         cz = (zb0 + zb1) / 2;
       const tall = r() < q.tall * 1.5,
-        glassy = r() < q.glass;
-      const storeys = tall ? between(12, 24) : between(q.low, q.high + 1);
+        glassy = r() < q.glass * 1.5;
+      const storeys = tall ? between(11, 20) : between(q.low, q.high + 1);
       const H = 1.3 + storeys * 3.25;
       body(cx, cz, bx1 - bx0 - 1, zb1 - zb0 - 1, -0.3, H + 0.3, glassy ? pick(glass) : pick(q.walls), glassy ? 'curtainwall' : 'tenement');
       if (r() < 0.5) crown(cx, cz, (bx1 - bx0) * 0.4, (zb1 - zb0) * 0.4, H, between(3, 7), 0x5e5049);
