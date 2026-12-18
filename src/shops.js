@@ -5,6 +5,7 @@ import { outsideCoffee, tote } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
 import { deliWorks } from './market/deli.js';
 import { marketWorks } from './market/index.js';
+import { marketCounter } from './market/first-counter.js';
 import { marketAnswers, pantryDrawer } from './market/answers.js';
 import { volume } from './reading.js';
 import { bouquet } from './flowers.js';
@@ -501,12 +502,10 @@ function market() {
       add('cap', 0, 0.48, 0, 0.441, 0.069, 0.441, silver, 'white', pi);
       ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
     });
-    for (let i = 0; i < 9; i++) {
-      const x = i * 0.121 - 0.51;
-      pole(x, 1.566, -0.38, 0.041, 0.19, pick([0xc18d33, 0x5e7c43, red]));
-      pole(x, 1.57, -0.38, 0.042, 0.086, cream);
-      pole(x, 1.67, -0.38, 0.043, 0.026, brass);
-    }
+    // The customer's end of the counter (market/first-counter.js). The
+    // picks stay so that nothing built after this moves.
+    for (let i = 0; i < 9; i++) pick([0xc18d33, 0x5e7c43, red]);
+    marketCounter();
   });
   // A gnawed notch in the baseboard under the pantry at the rear party wall.
   group(-11.01, 0, 4.46, pi / 2, () => {
