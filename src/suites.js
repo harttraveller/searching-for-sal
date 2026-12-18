@@ -21,6 +21,7 @@ import { carcass, drawer, lost, pencilled } from './homes/handy.js';
 import { larder, stand } from './homes/larder.js';
 import { household, upper, artFor, keepsake } from './homes/editions.js';
 import { hang, lean } from './art/hanging.js';
+import { veraFlags, records78 } from './art/second-walls.js';
 // Full floors use metres, +Z towards Hudson Street and the windows.
 // Entries are grouped by building. See docs/residents.md for the design notes.
 import * as T from 'three';
@@ -1454,25 +1455,15 @@ function feature(n, c) {
         });
       picture(3.688, 1.679, -5.327, 0, 'soundings', 1.938, 1.276);
       group(1.773, 0.968, -7.49, 0, () => project('Schooner', c), 0.589);
-      for (let i = 0; i < 8; i++) {
-        const X = -3.88 + i * 1.063;
-        box(X, 2.679, -3.064, 0.919, 0.606, 0.018, color());
-        box(X, 2.679, -3.043, 0.768, 0.088, 0.018, enamel, 'white', 0, 0, 0.47);
-      }
-      rod(0, 2.987, -3.064, 0.024, 9.734, walnut, 0, half);
+      for (let i = 0; i < 8; i++) color(); // keep the generator's sequence for what follows
+      veraFlags();
       break;
     case 8:
       duet();
       // Acoustic strips and a wall of gold records above the piano.
       for (let i = 0; i < 9; i++)
         box(2.635 + i * 0.251, 1.481, -5.325, 0.161, 2.799, 0.056, i % 2 ? birch : walnut, 'wood');
-      for (let k = -1; k <= 1; k++) {
-        const X = 3.693 + k * 0.683;
-        box(X, 1.63, -5.279, 0.575, 0.68, 0.059, ink);
-        disc(X, 1.681, -5.209, 0.246, 0.052, brass);
-        disc(X, 1.681, -5.164, 0.074, 0.04, ink);
-        box(X, 1.352, -5.212, 0.194, 0.043, 0.028, enamel);
-      }
+      records78();
       break;
     case 9:
       coatRack(3.576, -5.026, 0, c, 1.939);
