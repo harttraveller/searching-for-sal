@@ -105,7 +105,7 @@ const develop =
   col+=warm*(masks.g+.067*masks.b+halo*.01)*(1.-.49*col);
   // Curve the mid-tones and keep a hint of cool skylight in the shadows.
   col=clamp(col,0.,1.);
-  col=mix(col,col*col*(3.-2.*col),vec3(.155,.147,.118));
+  col=mix(col,col*col*(3.-2.*col),vec3(.25,.24,.2));
   col+=vec3(.006,.017,.031)*(1.-col)*(1.-col);
   col+=.011*(random(gl_FragCoord.xy)-.5);
   gl_FragColor=vec4(col,1.);

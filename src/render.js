@@ -1576,7 +1576,7 @@ function sunlight() {
 // (16-bit depth and the 8-bit colour the target must carry).
 const lampTile = 160,
   lampColumns = 16,
-  lampLens = new T.PerspectiveCamera(120, 1, 0.15, 12);
+  lampLens = new T.PerspectiveCamera(120, 1, 0.38, 12);
 lampLens.up.set(0, 0, -1);
 let lampTarget = null;
 function lampShadows() {
