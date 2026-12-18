@@ -440,7 +440,14 @@ import { slim as claudeSlim } from './visibility.js';
         lens.cut = true;
         return lens.soft.join(' ');
       }
-      else if (what === 'lampShadows') {
+      else if (what === 'steady') {
+        // The noise maps read at the size they are seen (render.js steady()).
+        let u = null;
+        scene.traverse((o) => (u ??= o.material?.uniforms?.steadied ?? null));
+        if (!u) return 'no steady switch';
+        u.value = on ? 1 : 0;
+        return u.value;
+      } else if (what === 'lampShadows') {
         let view = null;
         scene.traverse((o) => (view ??= o.material?.uniforms?.lampView?.value ?? null));
         if (!view) return 'no lamp view';
