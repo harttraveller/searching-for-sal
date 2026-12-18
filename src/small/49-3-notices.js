@@ -27,9 +27,9 @@ printed(
   'normal',
 );
 const canary = 0xf2d65a;
-// In the building's frame, Kay's corner: the party wall's face at u -4.86,
+// In the building's frame, Kay's corner: the party wall's face at u -4.785,
 // the cross partition's face at z -3.55.
-export const kayCorner = [-4.74, -3.42];
+export const kayCorner = [-4.665, -3.42];
 
 export function notices() {
   const [x, z] = kayCorner;
@@ -49,7 +49,7 @@ export function notices() {
   // One card loose on top, the one a bearer reads before lifting.
   slip('p49notice', x + 0.017, 0.0136, z + 0.013, 0.03, canary, 0.12, -pi / 2);
   // The docket, folded once and stood against the skirting.
-  slip('p49docket', -4.852, 0.04, z + 0.06, 0.05, 0xf4efe3, pi / 2, -0.05);
+  slip('p49docket', -4.777, 0.04, z + 0.06, 0.05, 0xf4efe3, pi / 2, -0.05);
   // Eight stamps would have been the price; three are left on the docket's
   // foot, not yet taken by Kay.
   for (let k = 0; k < 3; k++) plane(x + 0.07 + k * 0.012, 0.0006, z + 0.075, 0.009, 0.0105, 0x6a2a7a, 'white', 0.1 * k, -pi / 2, 0, 'petal');
@@ -65,11 +65,11 @@ export function notices() {
     }
   });
   // Where they come out: a gap where the skirting's mitre has opened.
-  mouth(-4.855, z + 0.16, 0.03, 0.03, pi / 2);
-  worn(-4.79, z + 0.15, x + 0.04, z + 0.04);
-  lamp(-4.82, 0, z + 0.11);
-  pool(-4.8, z + 0.08, 0.12);
-  wash(-4.857, 0.05, z + 0.1, 0.07, undefined, pi / 2);
+  mouth(-4.780, z + 0.16, 0.03, 0.03, pi / 2);
+  worn(-4.715, z + 0.15, x + 0.04, z + 0.04);
+  lamp(-4.745, 0, z + 0.11);
+  pool(-4.725, z + 0.08, 0.12);
+  wash(-4.782, 0.05, z + 0.1, 0.07, undefined, pi / 2);
   touch(x + 0.017, 0.014, z + 0.013, 0.02, 0.35, 'Read the notice', (audio, notify) => {
     audio.hand('paper');
     notify('SHORT LEASE TENANTS’ ASSOCIATION. Special meeting of members, Monday 2 November 2026 at 7 p.m., in the Sorting Room under No. 50. 1. The tariff from 1 November. 2. The bay at No. 46. 3. Dues owing before the renewal of 2035. O. Pell, Secretary.', 9000);

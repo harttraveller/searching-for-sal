@@ -18,9 +18,9 @@ note(
   22,
 );
 printed('p51dial', '*HAMILTON|RAILWAY SPECIAL|992B', 1, 30, 'Georgia', 'bold');
-// Behind the desk: the party wall's face at u -4.86, between the desk's
+// Behind the desk: the party wall's face at u -4.785, between the desk's
 // legs and the west window's stool.
-export const watchAt = [-4.8, -2.95];
+export const watchAt = [-4.725, -2.95];
 
 export function railroadWatch() {
   const [x, z] = watchAt;
@@ -53,7 +53,6 @@ export function railroadWatch() {
       box(0, 0.0215 + 0.0018, 0.0079, 0.0003, 0.0042, 0.0002, 0x101012, 'white', 0, 0, 0, 'porcelain'),
     );
     // The glass, a watch crystal, over all.
-    ball(0, 0.031, 0.0082, 0.044, 0.044, 0.004, 0xeef2f4, 'white', 'glass');
   });
   // The crown can be wound: a turn of the knurled pendant.
   mover(
@@ -71,13 +70,13 @@ export function railroadWatch() {
     () => group(x + 0.004, 0, z, pi / 2, () => pole(0, 0.0628, 0.003, 0.0042, 0.0032, 0xc9b26a, 'white', 'alloy')),
   );
   // The pressman's card, pinned below.
-  slip('p51setback', -4.855, 0.012, z + 0.06, 0.04, 0xf0e8d4, pi / 2, -0.03);
-  lamp(-4.81, 0, z + 0.075);
-  pool(-4.79, z + 0.05, 0.12);
-  wash(-4.857, 0.05, z + 0.06, 0.08, undefined, pi / 2);
+  slip('p51setback', -4.780, 0.012, z + 0.06, 0.04, 0xf0e8d4, pi / 2, -0.03);
+  lamp(-4.735, 0, z + 0.075);
+  pool(-4.715, z + 0.05, 0.12);
+  wash(-4.782, 0.05, z + 0.06, 0.08, undefined, pi / 2);
   // Under the window to the north, the way up from Stop 8: a hole round
   // the old gas pipe, and the path worn from it.
-  mouth(-4.855, z - 0.42, 0.034, 0.03, pi / 2);
-  worn(-4.79, z - 0.42, -4.79, z - 0.05);
+  mouth(-4.780, z - 0.42, 0.034, 0.03, pi / 2);
+  worn(-4.715, z - 0.42, -4.715, z - 0.05);
   found(x + 0.05, 0, z, 0.2, 0.071, 'small-51-2-watch', 'The repeater', 'Found the railroad watch the short lease keep behind Ed Vega’s desk as a repeater of their despatch clock, and the card that says when to set it back.');
 }
