@@ -19,6 +19,7 @@ import { eased } from './edges.js';
 import { postDoor, lodged } from './streetworks/post.js';
 import { meterWorks } from './streetworks/meter.js';
 import { benchAndBasket } from './streetworks/bench.js';
+import { touch } from './touch.js';
 import * as T from 'three';
 const { cos, sin } = Math;
 const steel = 0xb5b5ac,
@@ -226,6 +227,15 @@ function stripped() {
     add('pole', -0.124, 0.102, 0.106, 0.061, 0.163, 0.061, iron, 'white', pi / 2);
     ring(-0.124, 0.103, 0.177, 0.091, 0.005, steel, 0, 0, 'metal');
     ring(-0.261, 0.603, 0.043, 0.134, 0.014, dark, pi / 2);
+    // The lock answers a hand, and so does the back of the tag.
+    touch(-0.261, 0.603, 0.06, 0.09, 1.4, 'Try the lock', (audio, notify) => {
+      audio.hand('locked');
+      notify('The shackle turns a little in the hoop and stops. The keyway is filled flush with glue.', 3200);
+    }).arm = true;
+    touch(0.001, 0.688, 0.06, 0.06, 1.3, 'Turn the tag over', (audio, notify) => {
+      audio.hand('paper');
+      notify('On the back, in marker: DSNY · DERELICT · TAGGED 10/19 · REMOVAL ON OR AFTER 11/2. Initials, and a badge number, 4471.', 4200);
+    }).arm = true;
     box(-0.311, 0.624, 0.137, 0.216, 0.027, 0.043, 0xdba549, 'white', 0.248);
     for (let j = -1; j <= 1; j++) solid(0.228 * j, 0.323, 0.109, 0.223, 0.548, 0.084);
     plane(
