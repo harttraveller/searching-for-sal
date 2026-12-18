@@ -54,8 +54,15 @@ export function withinReach(camera, u = 0, v = 0) {
 // is nearly in the hand: there the prompt names it, dimmed, and says to
 // step closer, so that an F pressed a pace too far away is answered with
 // the reason.
+// The aim is helped here as it is at arm's length, and a little more: a
+// visitor looking a room or a house front over does not put the dot dead on
+// a bell push, and a dot that never opens says nothing there answers.
+const farHelp = [0.02, 0.045, 0.07];
 export function beyondReach(camera, u = 0, v = 0) {
-  return aimedAt(camera, u, v, 0.02, 8, 7);
+  for (const slack of farHelp) {
+    const found = aimedAt(camera, u, v, slack, 8, 7);
+    if (found) return found;
+  }
 }
 export function nearly(camera, o) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1)),
@@ -123,7 +130,9 @@ function aimedAt(camera, u, v, slack, stretch = 1, past = 3.5) {
     }
     // A near miss looks past the thing at whatever it stands on or in,
     // which must not count as hiding it.
-    if (miss) limit -= miss + 0.05;
+    // (From afar the allowance stops at a hand's breadth and a half: a wide
+    // miss must not find a switch through the wall it is on the far side of.)
+    if (miss) limit -= (stretch > 1 ? Math.min(miss, 0.14) : miss) + 0.05;
     // Only a solid that overlaps the stretch from the eye to the thing can
     // hide it. The cheap overlap test spares a ray test on every other one.
     span.makeEmpty().expandByPoint(camera.position).expandByPoint(ray.at(Math.max(0, limit), contact));

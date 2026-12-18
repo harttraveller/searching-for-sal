@@ -17,7 +17,8 @@ import { lampHour, morning } from './moment.js';
 import { roomLamps, quietHome } from './illumination.js';
 import { neighbors } from './characters.js';
 import { light, worked } from './works.js';
-import { bakeSun, bakeStreetscape, sun as keyDirection, bakes } from './render.js';
+import { bakeSun, bakeStreetscape, sun as keyDirection, bakes, eye } from './render.js';
+import { attend, here } from './sidewalk.js';
 import { nightTick } from './night-things.js';
 
 const deg = Math.PI / 180;
@@ -222,11 +223,20 @@ function apply(home, h) {
 // at half past, the commuter keeps coming off late trains until one and
 // is back for the first at half past five. Hours: [gone, back].
 const away = { 3: [22, 7], 5: [22.5, 6], 4: [1, 5.5] };
+// The three who stand keep hours too. The writer leaves her table when
+// Village Coffee shuts at nine and is back for the morning; the Market's
+// man smokes his last after it closes at eleven; the evening paper is read
+// while there is light to read it by. Manny Ortiz is out all night.
+const home = { 0: [21, 7.5], 1: [23.25, 7.25], 2: [20.5, 8.5] };
 function streetPeople(h) {
   for (const r of neighbors) {
-    const span = away[r.id];
+    const span = away[r.id] ?? home[r.id];
     if (!span) continue;
-    const gone = ahead(span[0], h) < ahead(span[0], span[1]);
+    let gone = ahead(span[0], h) < ahead(span[0], span[1]);
+    if (home[r.id]) {
+      attend(r.id, !gone, eye.position);
+      gone = !here[r.id];
+    }
     if (r.target.visible === gone) r.target.visible = !gone;
   }
 }
