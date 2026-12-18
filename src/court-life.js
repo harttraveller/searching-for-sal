@@ -808,9 +808,7 @@ export function courtyard(id) {
   } else if (id === 5) {
     cookout();
   } else if (id === 6) {
-    foldingChair(1.421, -14.183, 2.929, cream);
-    ironBed(-0.096, -17.358, 3.455, id);
-    potPlant(2.89, 0, -16.82, 0.358, 0.795, 61);
+    // 50's yard is built in yards/yard-50.js (path, screen, bamboo).
   } else {
     shelter();
     ironBed(-2.508, -17.404, 3.111, id);
