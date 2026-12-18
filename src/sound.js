@@ -1483,6 +1483,90 @@ export function soundscape() {
         creak(0.1, 2200, 1600, 0.014, 0.14);
       }
     },
+    // ---- The Night Owl, 49 Hudson (src/owl) ------------------------------
+    // One short sound each, by kind: kick, snare, tom (k: 0 rack, 1 floor),
+    // ride, crash (the cracked one), hat (k: 1 closed by the pedal), pluck
+    // (k: the bass string's MIDI note), mic (k: 1 on), pour, ice, knob (the
+    // cigarette machine's pull), tag (a coat-check disc on its hook), till.
+    owl(kind, k = 0) {
+      if (!playing) return;
+      // Struck skins and plates, each made once from noise and sines.
+      const make = (key, seconds, f) => {
+        if (samples[key]) return;
+        const n = Math.round(seconds * 22050),
+          sample = ac.createBuffer(1, n, 22050),
+          d = sample.getChannelData(0);
+        let low = 0;
+        for (let j = 0; j < n; j++) {
+          const t = j / 22050;
+          low += 0.35 * (rand(-1, 1) - low);
+          d[j] = Math.min(1, 900 * t) * f(t, rand(-1, 1), low);
+        }
+        samples[key] = sample;
+      };
+      if (kind === 'kick') {
+        // The head's pitch falls as it settles; felt beater, no click.
+        make('owlKick', 0.45, (t, n) => Math.exp(-9 * t) * (0.7 * Math.sin(6.283 * (52 * t + 9 * (1 - Math.exp(-30 * t)))) + 0.05 * n * Math.exp(-60 * t)));
+        knock('owlKick', 0.5, 1);
+      } else if (kind === 'snare') {
+        make('owlSnare', 0.32, (t, n) => Math.exp(-16 * t) * (0.25 * Math.sin(6.283 * 196 * t) + 0.45 * n * Math.exp(-4 * t)));
+        knock('owlSnare', 0.28, 1);
+      } else if (kind === 'tom') {
+        make('owlTom', 0.6, (t, n) => Math.exp(-7 * t) * (0.6 * Math.sin(6.283 * (130 * t + 4 * (1 - Math.exp(-20 * t)))) + 0.04 * n * Math.exp(-40 * t)));
+        knock('owlTom', 0.36, k ? 0.72 : 1.12);
+      } else if (kind === 'ride' || kind === 'crash' || kind === 'hat') {
+        // A bright inharmonic wash; the cracked crash buzzes and dies early.
+        make('owlPlate', 2.4, (t, n, low) => Math.exp(-1.7 * t) * (0.5 * (n - low) + 0.1 * Math.sin(6.283 * 3170 * t) * Math.exp(-3 * t)));
+        if (kind === 'ride') {
+          knock('owlPlate', 0.07, 1);
+          for (const [f, v] of [[612, 0.006], [1471, 0.004], [2240, 0.003]]) chime(f, 0, 2.2, v, 'sine', -0.2);
+          knock('tick', 0.06, 1.6);
+        } else if (kind === 'crash') {
+          knock('owlPlate', 0.13, 0.82);
+          chime(431, 0, 0.6, 0.006, 'sawtooth', -0.2);
+        } else {
+          make('owlHat', 0.16, (t, n, low) => Math.exp(-30 * t) * 0.6 * (n - low));
+          knock(k ? 'owlHat' : 'owlPlate', k ? 0.16 : 0.05, k ? 1 : 1.4);
+          if (k) knock('tick', 0.05, 1.2, 0.01);
+        }
+      } else if (kind === 'pluck') {
+        // A gut string pulled by the side of the finger: low, round, short.
+        const hz = 440 * 2 ** ((k - 69) / 12);
+        chime(hz, 0, 1.5, 0.05, 'triangle');
+        chime(hz * 2, 0, 0.7, 0.016);
+        chime(hz * 3, 0, 0.3, 0.006);
+        knock('wood', 0.05, 0.6);
+      } else if (kind === 'mic') {
+        // The PA comes up with a thump and a faint mains hum.
+        knock('landing', k ? 0.3 : 0.18, k ? 0.62 : 0.8);
+        if (k) {
+          chime(60, 0.03, 1.4, 0.008);
+          chime(120, 0.03, 1.1, 0.004);
+        }
+      } else if (kind === 'pour') {
+        for (let j = 0; j < 7; j++) chime(330 + j * 34 + (j % 2) * 20, 0.05 + j * 0.085, 0.07, 0.01, 'triangle');
+        knock('leaf', 0.06, 2.2, 0.05);
+      } else if (kind === 'ice') {
+        for (let j = 0; j < 4; j++) {
+          knock('tick', 0.06, 1.9 + 0.2 * (j % 3), j * 0.06 + 0.02 * (j % 2));
+          chime(2700 + 310 * j, j * 0.06, 0.12, 0.004);
+        }
+        knock('runners', 0.05, 2.4);
+      } else if (kind === 'knob') {
+        knock('latch', 0.16, 0.8);
+        knock('runners', 0.08, 1.6, 0.08);
+        knock('wood', 0.12, 1.3, 0.3);
+        knock('landing', 0.08, 1.7, 0.36);
+      } else if (kind === 'tag') {
+        chime(1975, 0, 0.35, 0.008);
+        chime(2960, 0.01, 0.2, 0.004);
+        knock('tick', 0.05, 1.4);
+      } else if (kind === 'till') {
+        knock('latch', 0.12, 1.1);
+        ring(2093, 0.05, 0.02);
+        knock('runners', 0.12, 0.9, 0.12);
+      }
+    },
     // ---- Achievements and the line across the street ----
     // An achievement: two soft struck notes, a fourth apart, well under
     // the street.
