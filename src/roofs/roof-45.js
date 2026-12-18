@@ -121,7 +121,10 @@ function crate(x, z, yaw) {
     dimmed = true;
     for (const p of dial) tintPart(p, radioOn ? 1 : 0.2);
   });
-  touch(x, 0.39, z, 0.15, 1.7, () => (radioOn ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
+  // Each touch sits on its own thing, turned with the crate.
+  const off = (dx, dz) => [x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw)];
+  const [rx, rz] = off(-0.06, -0.06);
+  touch(rx, 0.39, rz, 0.08, 1.7, () => (radioOn ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
     radioOn = !radioOn;
     for (const p of dial) tintPart(p, radioOn ? 1 : 0.2);
     audio.luca?.('radio', radioOn);
@@ -137,7 +140,8 @@ function crate(x, z, yaw) {
     pole(0.08, 0.16, -0.09, 0.045, 0.02, 0x3f4a3c, 'white', 'metal');
     ring(0.08, 0.2, -0.09, 0.035, 0.003, 0x2b2b2b);
   });
-  touch(x + 0.08, 0.42, z - 0.09, 0.07, 1.7, () => (lamp.state.on ? 'Switch off the lantern' : 'Switch on the lantern'), (audio) => {
+  const [lx, lz] = off(0.08, -0.09);
+  touch(lx, 0.42, lz, 0.065, 1.7, () => (lamp.state.on ? 'Switch off the lantern' : 'Switch on the lantern'), (audio) => {
     lamp.toggle();
     audio.hand('switch', lamp.state.on);
     worked.listen?.('switch', { id: 'roof-45-lantern' });
