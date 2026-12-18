@@ -13,10 +13,16 @@ export const roomSun = [0.806, 0.309, -0.504];
 // The light of this hour in one place. The key is the sun and the fill is
 // the sky. A fill near the strength of the key reads as an overcast day, so
 // the fill is kept low and blue. A day and night cycle would vary these.
+// Indoors: roomBase is the light no switch can put out (kept very low, so
+// a room with its lamps off falls dark away from its windows); windowGain
+// the sky through the glass; beamGain the sun through it; bounceGain the
+// sunlit floor's return; dayFill the daylight returned round the whole
+// flat; lampGain the lamps. A night would set dayFill, windowGain,
+// beamGain and bounceGain near zero and let the lamps carry the rooms.
 export const hourLight = `
 const float sunGain=1.75,skyGain=.72,shadeCool=1.,toe=.1;
 const float hazeNear=.003,hazeSun=.013,hazeSpread=2.5,knee=.6;
-const float roomBase=.56,windowGain=1.25,lampGain=1.35,beamGain=1.;
+const float roomBase=.1,windowGain=1.1,lampGain=1.3,beamGain=2.1,bounceGain=1.3,dayFill=.5;
 `;
 export const skyPaint = `
 varying vec3 D;
