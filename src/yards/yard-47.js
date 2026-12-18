@@ -16,7 +16,7 @@ import { label } from '../block.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
-import { pool, gravel, steppers, mossJoints, drift, puddle, bricks } from './yard-ground.js';
+import { pool, gravel, steppers, mossJoints, drift, puddle, bricks, steam } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const tin = 0x77756e,
@@ -269,7 +269,7 @@ function hose() {
   }, () => box(0, 0.017, 0, 0.07, 0.01, 0.014, 0x2a5a8a, 'white'));
   // A reel of hose on the wall below the tap, the rest run out.
   group(X, 0.32, Z - 0.1, 0, () => {
-    for (let k = 0; k < 6; k++) ring(0, 0, -0.03 - k * 0.022, 0.1, 0.011, 0x2f6a3a, 0, 0, 'vinyl');
+    for (let k = 0; k < 6; k++) ring(0, 0, -0.03 - k * 0.022, 0.1, 0.011, 0x27442c, 0, 0, 'vinyl');
   });
   const path = [
     [X, 0.12, Z - 0.2],
@@ -281,7 +281,7 @@ function hose() {
     [X - 1.9, 0.01, Z - 3.1],
     [X - 1.4, 0.01, Z - 3.7],
   ];
-  for (let k = 0; k + 1 < path.length; k++) line(...path[k], ...path[k + 1], 0.022, 0x2f6a3a, 'pole', 'white', 'vinyl');
+  for (let k = 0; k + 1 < path.length; k++) line(...path[k], ...path[k + 1], 0.022, 0x27442c, 'pole', 'white', 'vinyl');
   const [nx, , nz] = path[path.length - 1];
   group(nx, 0.012, nz, 0.6, () => {
     line(0, 0, 0, 0.0, 0.0, -0.14, 0.03, 0xc79a4a, 'pole', 'white', 'metal');
@@ -425,6 +425,16 @@ export function yard47() {
   pool(4.0, 0.006, -12.35, 1.9);
   pool(3.21, 1.4, -12.35, 2.2, pi / 2);
   pool(4.0, 0.0065, -11.2, 1.4);
+  // Luca's kitchen behind the back door: light under the door and round
+  // its edges on the step, and the extract fan breathing steam above it.
+  pool(-3.06, 0.004, -11.45, 1.9);
+  pool(-3.06, 0.0045, -11.3, 1.1);
+  plane(-3.06, 0.012, -11.105, 0.86, 0.012, 0xffc07a, 'white', 0, -pi / 2, 0, 'glow');
+  box(-4.15, 2.45, -11.15, 0.34, 0.34, 0.14, 0x6f716c, 'white', 0, 0, 0, 'metal');
+  for (let k = 0; k < 5; k++) box(-4.15, 2.33 + k * 0.06, -11.225, 0.3, 0.012, 0.02, 0x4a4b48, 'white', 0, -0.5, 0);
+  box(-4.15, 2.45, -11.08, 0.2, 0.2, 0.01, 0x2a2a28, 'white');
+  steam(-4.15, 2.5, -11.28, 1.3);
+  steam(-3.95, 2.6, -11.32, 0.9);
   // The ground: old brick under the table, gravel under the herbs, stones
   // from the door to the table, a puddle, fig leaves, bark from the block.
   bricks(-1.45, -14.55, 2.7, 2.5, 0.2);

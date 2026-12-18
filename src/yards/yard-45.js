@@ -13,7 +13,7 @@ import { variation } from '../street-trees.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
-import { pool, gravel, steppers, bed, mossJoints, drift, puddle } from './yard-ground.js';
+import { pool, gravel, steppers, bed, bricks, mossJoints, drift, puddle } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const clay = [0xb4643f, 0xa65a3a, 0xc27a52, 0x9c5236, 0x8d6a55, 0xbb8466],
@@ -679,7 +679,6 @@ export function yard45() {
     for (const t of [0.25, 0.5, 0.75]) pool(4.86 - 9.81 * t, 0.007 + t * 0.001, -13.7 - 3.1 * t, 2.0);
     // The warm centre: the bench and the sandbox under the crossing wires.
     pool(-2.2, 0.009, -12.5, 3.2);
-    pool(-2.2, 0.0095, -12.5, 1.8);
     pool(-2.05, 1.2, -11.075, 2.6, pi);
   }, 30);
   touch(2.1, 1.0, -11.15, 0.05, 1.7, () => (on ? 'Switch off the lights' : 'Switch on the lights'), (audio) => {
@@ -698,8 +697,10 @@ export function yard45() {
   // gravel under the grandstand, a worn way of stepping stones to the back,
   // moss in the joints on the shady side, leaves in the corners, a puddle.
   bed(4.32, -15.86, 1.1, 3.8);
+  // Old brick laid under the bench and the sandbox, the warm centre.
+  bricks(-2.5, -12.7, 3.3, 2.8);
   gravel(-4.6, -11.9, -4.6, -15.45, 0.7);
-  steppers([[3.3, -12.0], [2.55, -14.2], [1.7, -15.4], [0.75, -16.2], [0.2, -16.95]], 4591);
+  steppers([[3.2, -12.3], [1.9, -13.3], [0.6, -14.7], [-0.3, -16.0], [-0.9, -16.75]], 4591);
   puddle(-1.05, -14.25, 0.75, 4592);
   mossJoints(16, 11, -5, -0.9, 4593);
   drift(-4.45, -17.5, 0.5, 0.35, 70, 4594);

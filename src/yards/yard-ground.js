@@ -27,6 +27,22 @@ function sheets() {
     c.fillStyle = g;
     c.fillRect(0, 0, w, h);
   });
+  // A wisp of steam: soft white, thinning upward.
+  canvas('yardSteam', 64, 128, (c, w, h) => {
+    const r = variation(7733);
+    c.clearRect(0, 0, w, h);
+    for (let k = 0; k < 26; k++) {
+      const y = h * (1 - k / 26),
+        x = w / 2 + Math.sin(k * 0.55) * w * 0.12 + r(-3, 3),
+        s = 8 + k * 0.9,
+        a = 0.2 * (1 - k / 30);
+      const g = c.createRadialGradient(x, y, 0, x, y, s);
+      g.addColorStop(0, `rgba(240,238,232,${a})`);
+      g.addColorStop(1, 'rgba(240,238,232,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, w, h);
+    }
+  });
   // Pea gravel, grey and buff, with the odd dark stone.
   canvas('yardGravel', 100, 100, (c, w, h) => {
     const r = variation(7731);
@@ -52,6 +68,12 @@ export function pool(x, y, z, size, face = 'floor') {
   if (face === 'floor') plane(x, y, z, size, size, 0xffffff, 'yardPool', 0, -pi / 2, 0, 'scar');
   else plane(x, y, z, size, size * 0.9, 0xffffff, 'yardPool', face, 0, 0, 'scar');
 }
+// Steam rising from a vent or a door: two crossed sheets, h tall, its
+// foot at (x, y, z).
+export function steam(x, y, z, h = 1.1) {
+  sheets();
+  for (const yaw of [0.3, 0.3 + pi / 2]) plane(x, y + h / 2, z, h / 2, h, 0xffffff, 'yardSteam', yaw, 0, 0, 'scar');
+}
 // A strip of gravel from (x0, z0) to (x1, z1), 'wide' across, in square
 // tiles so the pebbles keep their size.
 export function gravel(x0, z0, x1, z1, wide) {
@@ -64,8 +86,8 @@ export function gravel(x0, z0, x1, z1, wide) {
     plane(x0 + (x1 - x0) * t, 0.0025 + k * 0.0001, z0 + (z1 - z0) * t, wide, len / n + 0.01, 0xffffff, 'yardGravel', yaw, -pi / 2);
   }
 }
-// Bluestone stepping stones along a polyline, a stride apart, laid 5 mm
-// proud: a step even for the 8 mm visitor.
+// Bluestone stepping stones along a polyline, a stride apart, laid 12 mm
+// proud: a step for the 8 mm visitor.
 export function steppers(points, seed) {
   const r = variation(seed);
   for (let k = 0; k + 1 < points.length; k++) {
@@ -78,11 +100,11 @@ export function steppers(points, seed) {
         x = a + (c - a) * t + r(-0.05, 0.05),
         z = b + (d - b) * t + r(-0.05, 0.05),
         w = r(0.42, 0.55);
-      add('pole', x, 0.0025, z, w, 0.005, w * r(0.7, 0.85), [0x55606a, 0x5d6670, 0x4c555d][j % 3], 'stone', 0, r(0, 3), 0);
+      add('pole', x, 0.006, z, w, 0.012, w * r(0.7, 0.85), [0x7d8996, 0x86909a, 0x74808c][j % 3], 'stone', 0, r(0, 3), 0);
       // Moss round the edge where feet never go.
       for (let m = 0; m < 5; m++) {
         const a2 = r(0, 2 * pi);
-        ball(x + Math.cos(a2) * w * 0.5, 0.001, z + Math.sin(a2) * w * 0.42, 0.05, 0.012, 0.03, 0x5a7a2c, 'white', 'bryum');
+        ball(x + Math.cos(a2) * w * 0.5, 0.001, z + Math.sin(a2) * w * 0.42, 0.05, 0.012, 0.03, 0x344a1c, 'white', 'bryum');
       }
     }
   }
@@ -97,7 +119,7 @@ export function bed(x, z, w, d) {
 }
 // Old brick laid flat on the flags, a terrace w by d, turned by yaw.
 export function bricks(x, z, w, d, yaw = 0) {
-  plane(x, 0.003, z, w, d, 0x9a5a44, 'brick', yaw, -pi / 2);
+  plane(x, 0.003, z, w, d, 0xc4806a, 'brick', yaw, -pi / 2);
 }
 // Moss along the joints of a yard's flags: n across, m deep, in x from
 // xmin to xmax. The joint lines are those pavers() in yards.js lays.
@@ -110,7 +132,7 @@ export function mossJoints(n, m, xmin, xmax, seed) {
       if (r() < 0.35) continue;
       const z = -(10.994 + ((j + 0.5) * 7.01) / m),
         len = (7.01 / m) * r(0.4, 0.95);
-      plane(x, 0.0018, z, 0.018, len, 0x4f6e28, 'white', 0, -pi / 2, 0, 'bryum');
+      plane(x, 0.0018, z, 0.022, len, 0x2a3816, 'white', 0, -pi / 2, 0, 'bryum');
     }
   }
   for (let j = 1; j < m; j++) {
@@ -118,7 +140,7 @@ export function mossJoints(n, m, xmin, xmax, seed) {
     for (let i = 0; i < n; i++) {
       const x = -5 + ((i + 0.5) * 10) / n;
       if (x < xmin || x > xmax || r() < 0.4) continue;
-      plane(x, 0.0019, z, (10 / n) * r(0.4, 0.9), 0.018, 0x58782c, 'white', 0, -pi / 2, 0, 'bryum');
+      plane(x, 0.0019, z, (10 / n) * r(0.4, 0.9), 0.022, 0x2f3d18, 'white', 0, -pi / 2, 0, 'bryum');
     }
   }
 }
