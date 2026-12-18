@@ -188,8 +188,8 @@ export function chase(x, z, yaw, { w = 0.3, d = 0.24, high = 2.98, door = 0, gap
     box(0, low + 0.004, d + 0.002, w + 0.006, 0.008, 0.006, 0xd2c4a6);
     // The line of light under it, and the worn sill of the door.
     if (glow) {
-      crack(0, lift / 2, d + 0.0005, w - 0.02, lift, 0, 0xffb860);
-      for (const s of [-1, 1]) crack((s * (w - t)) / 2 + s * 0.0085, lift / 2, d / 2, d - 0.03, lift, (s * pi) / 2, 0xffb860);
+      crack(0, lift / 2, d + 0.0005, w - 0.02, lift, 0, 0xd87a34);
+      for (const s of [-1, 1]) crack((s * (w - t)) / 2 + s * 0.0085, lift / 2, d / 2, d - 0.03, lift, (s * pi) / 2, 0xd87a34);
     }
     plane(door, 0.0006, d + 0.012, gap * 1.3, 0.03, 0x9a8a72, 'white', 0, -pi / 2);
   });
