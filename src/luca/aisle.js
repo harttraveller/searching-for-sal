@@ -57,7 +57,7 @@ function fountain() {
       z,
       (m, s) => m.makeRotationZ(-0.35 * s),
       {
-        title: ['Pour a ' + ['cola', 'orange', 'ginger ale', 'seltzer'][k], 'Let go of the lever'],
+        title: [['Pour a cola', 'Pour an orange', 'Pour a ginger ale', 'Pour a seltzer'][k], 'Let go of the lever'],
         sound: 'none',
         kind: 'tap',
         time: 0.15,
