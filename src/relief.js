@@ -123,15 +123,15 @@ export const closeSurface = `
    vec2 noise=texture2D(grain,xy*1.67).rb-.5;
    vec2 p=xy+noise*.00092;
    vec2 rotated=mat2(.618,.786,-.786,.618)*p;
-   vec4 wear=texture2D(reliefMap,rotated*3.728);
-   vec4 pits=texture2D(reliefMap,p*27.781);
-   vec4 dust=texture2D(reliefMap,rotated*151.49);
+   vec4 wear=steady(reliefMap,rotated*3.728,seenTexels*3.728);
+   vec4 pits=steady(reliefMap,p*27.781,seenTexels*27.781);
+   vec4 dust=steady(reliefMap,rotated*151.49,seenTexels*151.49);
    float h=0.,tone=0.;
    if(stock==1.){
      // On an old pine floor the checks follow the run of the board.
      vec2 fibers=vec2(xy.x,p.y+.00039*noise.x);
-     vec4 longgrain=texture2D(reliefMap,fibers*vec2(3.081,11.57));
-     vec4 detailgrain=texture2D(reliefMap,fibers*vec2(16.567,53.27));
+     vec4 longgrain=steady(reliefMap,fibers*vec2(3.081,11.57),seenTexels*11.57);
+     vec4 detailgrain=steady(reliefMap,fibers*vec2(16.567,53.27),seenTexels*53.27);
      float rings=longgrain.g-.483;
      float shortgrain=detailgrain.g-.483;
      float groove=min(0.,rings+.039)*min(1.,.8-.64*noise.r);
@@ -141,8 +141,9 @@ export const closeSurface = `
         +tiny*(shortgrain*.000099+(pits.a-.5)*.00015)+near*(dust.g-.5)*.000027;
    }else if(stock>=2.&&stock<=4.){
      float gravel=stock==4.?.39:stock==3.?1.38:1.;
-     vec4 coarse=texture2D(reliefMap,p*(stock==2.?5.83:10.783));
-     vec4 chip=texture2D(reliefMap,rotated*17.927);
+     float coarseScale=stock==2.?5.83:10.783;
+     vec4 coarse=steady(reliefMap,p*coarseScale,seenTexels*coarseScale);
+     vec4 chip=steady(reliefMap,rotated*17.927,seenTexels*17.927);
      float coarseH=coarse.r-.5;
      float seam=1.-smoothstep(.26,.564,coarse.r);
      float pocket=smoothstep(.474,.851,max(chip.r,pits.r)-.21*seam);
@@ -159,19 +160,22 @@ export const closeSurface = `
      // follow a physical pitch rather than the size of the applied rug.
      vec2 loom=xy*vec2(346.,361.)+.152*noise;
      float cell=sin(loom.x*3.141593)*sin(loom.y*3.141593);
-     float weft=smoothstep(-.035,.035,cell);
+     // The crossings and the grooves between strands are a pixel or two
+     // wide at 8 mm: widen their edges to a pixel, or they crawl.
+     float edge=fwidth(cell)*steadied;
+     float weft=smoothstep(-.035-edge,.035+edge,cell);
      float side= mix(fract(loom.x),fract(loom.y),weft)-.5;
      float along=mix(loom.y,loom.x,weft);
      float yarn=sqrt(max(0.,1.-side*side*4.));
      float ply=cos(6.2831853*(3.*side+.97*along+.151*noise.x));
      float ripple=1.-smoothstep(.154,.438,max(fwidth(loom.x),fwidth(loom.y)));
      float fuzz=(dust.b-.51);
-     tone=close*.268+close*ripple*(.62*(yarn-.846)+.127*ply-.34*(1.-smoothstep(0.,.091,abs(cell)))+.049*weft)+.63*fuzz*near;
+     tone=close*.268+close*ripple*(.62*(yarn-.846)+.127*ply-.34*(1.-smoothstep(0.,.091+edge,abs(cell)))+.049*weft)+.63*fuzz*near;
      h=ripple*close*(.00081*yarn+.000059*ply)+.000084*near*fuzz;
    }else if(stock==5.){
      // Roller stipple, attenuated edge scars, pinholes and brush strokes.
      vec2 brush=vec2(xy.y,xy.x+noise.y*.00096);
-     vec4 stroke=texture2D(reliefMap,brush*vec2(.931,11.738));
+     vec4 stroke=steady(reliefMap,brush*vec2(.931,11.738),seenTexels*11.738);
      float raised=stroke.g-.48;
      float stipple=pits.b-.49;
      float marks=wear.a-.5;
@@ -196,7 +200,7 @@ export const leavesOfPaper = `
    float margin=min(.5-abs(U.x-.5),.5-abs(U.y-.5));
    float rim=1.-smoothstep(.0005,.006,margin);
    vec2 fibre=vec2(xy.x*47.,xy.y*194.);
-   vec3 pulp=texture2D(grain,fibre).rgb;
+   vec3 pulp=steady(grain,fibre,seenTexels*194.).rgb;
    float rough=.126*(pulp.r-.5)+.071*(pulp.g-.5);
    vec3 parchment=vec3(.952,.867,.737);
    float ink=1.-dot(albedo,vec3(.257,.658,.085));
