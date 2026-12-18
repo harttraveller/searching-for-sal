@@ -1,4 +1,5 @@
 import { curbFinds } from './sweepings.js';
+import { hydrantCap, hydrantWater } from './streetworks/hydrant.js';
 import { publicWorks, waterBoxes } from './street-furniture.js';
 import { benchmark, onBicycle, valveWear } from './curios.js';
 import { newsstand } from './kiosk.js';
@@ -33,6 +34,10 @@ import {
 import { brass, iron, cream, red, glow, steam, label } from './block.js';
 import { carRail } from './eggs/car-rail.js';
 import { springtail } from './eggs/springtail.js';
+import { potsy } from './eggs/potsy.js';
+import { express as ventDraught } from './eggs/express.js';
+import { brassBoat } from './eggs/boat.js';
+import { payphoneRings } from './eggs/soundcheck.js';
 export const streetHides = [
   ['By the basil pot in the tree bed north of Village Coffee', 1.168, -10.518],
   ['Among the daffodil bulbs in the tree bed outside Side B', 1.081, 13.122],
@@ -208,6 +213,8 @@ function hydrant(x, z) {
     for (let a of [-1, 0, 1])
       group(0, 0, 0, (a * pi) / 2, () => {
         add('pole', 0, 0.563, 0.181, 0.194, 0.203, 0.194, 0xffffff, 'hydrant', pi / 2, 0, 0, 'metal');
+        // The road-side cap outside 46 comes off (streetworks/hydrant.js).
+        (x < 5 && a === 1 ? hydrantCap : (build) => build())(() => {
         for (const [z, r, c] of [
           [0.212, 0.111, red],
           [0.23, 0.099, iron],
@@ -227,7 +234,9 @@ function hydrant(x, z) {
             0.012,
             0xe84d22,
           );
+        });
       });
+    if (x < 5) hydrantWater(1.66 - x, [2.146 - x, 6.15 - z]);
     for (let i = 0; i <= 23; i++) {
       const t = i / 23,
         theta = Math.atan2(-0.88 * Math.cos(t * pi), 0.287);
@@ -570,6 +579,10 @@ function manhole() {
 export function street() {
   carRail();
   springtail();
+  potsy();
+  ventDraught();
+  brassBoat();
+  payphoneRings();
   chassis();
   patina();
   press();

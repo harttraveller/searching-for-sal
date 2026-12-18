@@ -1,3 +1,4 @@
+import { tab, tabRow } from './streetworks/tabs.js';
 import { hand } from './handwriting.js';
 import * as T from 'three';
 import {
@@ -366,10 +367,11 @@ export function bulletin(x, z, open) {
       }
       add('curlHandbill', 0, 0, 0.172, 1, 1, 1, 0xffffff, name);
     }
+    if (open) tabRow(0, -0.138, 0.18);
     if (open)
       for (let k = 0; k < 6; k++) {
         const h = k === 1 || k === 3 ? 0.009 : 0.052;
-        plane(
+        (h < 0.01 ? (b) => b() : (b) => tab((k - 2.5) * 0.028, -0.112 - h * 0.5, 0.176, b))(() => plane(
           (k - 2.5) * 0.028,
           -0.112 - h * 0.5,
           0.176,
@@ -380,7 +382,7 @@ export function bulletin(x, z, open) {
           0,
           -0.14,
           0.027 * sin(k * 14),
-        );
+        ));
       }
     if (idx === 2) plane(-0.017, 0.017, 0.177, 0.166, 0.071, 0xffffff, 'trioFoil', 0.046, 0, -0.232, 'alloy');
     for (const s of [-1, 1])

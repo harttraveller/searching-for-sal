@@ -383,6 +383,7 @@ function hands() {
   define('train-circuit', 'hand', 'Full circuit', 'Rode the toy train all the way round.', 'There is a train small enough to ride.', { needs: 'train' });
   define('yard-door', 'hand', 'Back door', 'Opened a yard door.', 'The yard doors are kept latched.', { needs: 'yard-door' });
   define('night', 'hand', 'After dark', 'Was on the block when night came.', 'Stay long enough.', { needs: 'night' });
+  define('dawn', 'hand', 'First light', 'Was on the block when the sun came up.', 'Stay the night.', { needs: 'dawn' });
   define('ants', 'hand', 'The line of ants', 'Followed the ants to where they were going.', 'Ants are busy somewhere.', { needs: 'ant' });
 
   const seen = { door: new Set(), drawer: new Set() },
@@ -466,6 +467,7 @@ function hands() {
   on('train-circuit', () => feat('train-circuit'));
   on('yard-door', () => feat('yard-door'));
   on('night', () => feat('night'));
+  on('dawn', () => feat('dawn'));
   on('ant', () => feat('ants'));
   for (const kind of ['train-ride', 'train-circuit']) on(kind, () => offer('train'));
 }
