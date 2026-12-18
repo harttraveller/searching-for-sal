@@ -32,7 +32,8 @@ function body() {
     dark = paint.pine,
     red = paint.red,
     blue = paint.blue;
-  solid(0, 0.6, 0, 0.5, 1.2, 0.36);
+  // Behind the chest door, so the door itself can be reached.
+  solid(0, 0.6, -0.02, 0.5, 1.2, 0.3);
   // Feet, legs of turned rings, hips.
   for (const s of [-1, 1]) {
     box(s * 0.1, 0.03, 0.03, 0.13, 0.06, 0.22, dark, 'wood');

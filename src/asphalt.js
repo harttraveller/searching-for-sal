@@ -1,5 +1,7 @@
 import { parking } from './curb.js';
 import { departures, sheltered } from './moment.js';
+import { pavementPaint } from './ground/pavement.js';
+import { roadWear } from './ground/road.js';
 
 // Build a single short distance field in the asphalt shader. A laden
 // station wagon shields the street even if it has since driven away.
@@ -77,7 +79,7 @@ export const roadPaint = `
      rain=rain+.145*fresh+.083*edge-.497*dry;
      col*=1.+.265*dry-.141*edge-.144*fresh;
    }
- }`;
+ }${roadWear}${pavementPaint}`;
 
 // Same little relief field for the near mesh, grains and footsteps.
 const { min, max, abs, sqrt, sin, floor } = Math;
