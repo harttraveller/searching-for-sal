@@ -24,7 +24,6 @@ import {
   lettering,
   ring,
 } from './render.js';
-import { hand } from './handwriting.js';
 import { swing, lightSwitch } from './works.js';
 import { viewer } from './peephole.js';
 import { iron, brass, cream, label, glow } from './block.js';
