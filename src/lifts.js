@@ -798,7 +798,7 @@ function controls(L, touchesCar) {
   for (let j = 0; j < 4; j++) {
     const y = 1.02 + j * 0.085;
     pole(wx - s * 0.018, y, wz, 0.017, 0.012, 0xe8e0cc, 'white', 'metal');
-    const o = touch(wx - s * 0.025, y, wz, 0.03, 1.05, () => (L.at === j ? 'Press ' + (j + 1) + ': this floor' : 'Press ' + (j + 1) + ': to the ' + storey[j]), (audio, notify) => {
+    const o = touch(wx - s * 0.025, y, wz, 0.04, 1.05, () => (L.at === j ? 'Press ' + (j + 1) + ': this floor' : 'Press ' + (j + 1) + ': to the ' + storey[j]), (audio, notify) => {
       audio.lift?.('button');
       request(L, j, audio, notify);
     });

@@ -347,6 +347,43 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       }
       return out;
     },
+    // Where the draw calls of the view come from: the batches in the eye's
+    // frustum counted by sheet, by kind, by mode and by section, with how
+    // many hold a single instance (one call for one thing).
+    calls(most = 14) {
+      redraw();
+      eye.updateMatrixWorld();
+      const f = new ClaudeT.Frustum().setFromProjectionMatrix(new ClaudeT.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+      const by = { sheet: {}, kind: {}, mode: {}, section: {} };
+      let all = 0,
+        single = 0,
+        empty = 0,
+        unnamed = 0,
+        moving = 0;
+      scene.traverseVisible((o) => {
+        if (!o.isMesh && !o.isLine && !o.isPoints) return;
+        if (o.frustumCulled && !f.intersectsObject(o)) return;
+        const count = o.isInstancedMesh ? o.count : 1;
+        if (!count) return void empty++;
+        all++;
+        if (count === 1) single++;
+        const [kind, sheet, mode, section, motion] = (o.name || '').split(':');
+        if (!o.name) unnamed++;
+        if (motion === '1') moving++;
+        const add = (g, k) => (by[g][k] = (by[g][k] || 0) + 1);
+        add('sheet', sheet ?? '(none)');
+        add('kind', kind || '(none)');
+        add('mode', mode ?? '(none)');
+        add('section', section ?? '(none)');
+      });
+      const head = (o) =>
+        Object.entries(o)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, most)
+          .map(([k, n]) => k + ' ' + n)
+          .join(', ');
+      return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section) };
+    },
     gpu() {
       const gl = renderer.getContext();
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -569,7 +606,11 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     // player; this only holds W and steers toward waypoints [x, z, feet].
     // It reports a dead loop (the picture freezes), new errors, and where
     // the visitor stopped. keysDown lists extra keys to hold (ShiftLeft).
-    async drive(points, { timeout = 40, reach = 0.22, keysDown = [], stuck = 3, sound = false } = {}) {
+    // With draw: false the game's own movement runs at a steady `hz` steps
+    // a second without drawing, and timeout and stuck count simulated
+    // seconds: the same walk in seconds of machine time, for a renderer
+    // too slow to climb a staircase in real time.
+    async drive(points, { timeout = 40, reach = 0.22, keysDown = [], stuck = 3, sound = false, draw: drawn = true, hz = 60 } = {}) {
       const before = (window.__claudeErrors || []).length;
       // A player's first movement key switches the sound on (unlock in main.js).
       if (sound) unlock();
@@ -584,16 +625,22 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         seen = last,
         moved = t0,
         from = [eye.position.x, eye.position.z, feet];
-      paused = false;
+      paused = !drawn;
       playing = true;
       last = performance.now();
       try {
         while (k < points.length) {
-          await frameOnce();
-          const now = performance.now();
+          if (drawn) await frameOnce();
+          else {
+            move(1 / hz);
+            frames++;
+            if (frames % 600 === 0) await new Promise((r) => setTimeout(r));
+          }
+          const now = drawn ? performance.now() : t0 + (frames / hz) * 1000;
           if (now - t0 > timeout * 1000) break;
           // frame() writes `last` when it finishes; an exception leaves it stale.
-          if (last !== seen) {
+          if (!drawn) {
+          } else if (last !== seen) {
             frames++;
             worst = Math.max(worst, last - seen);
             seen = last;
@@ -639,7 +686,8 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         of: points.length,
         dead,
         blocked,
-        seconds: +((performance.now() - t0) / 1000).toFixed(1),
+        seconds: +((drawn ? performance.now() - t0 : (frames / hz) * 1000) / 1000).toFixed(1),
+        took: +((performance.now() - t0) / 1000).toFixed(1),
         frames,
         worstFrameMs: Math.round(worst),
         hidden: document.hidden,
