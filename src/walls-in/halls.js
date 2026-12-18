@@ -40,7 +40,7 @@ export function wallsInHall(id, j) {
   if (j > 3) return;
   const p = plans[id];
   // All four landings of a hall are one shape: one draw call a hall.
-  if (j === 0) begin();
+  if (j === 0) begin('h' + id);
   const segs = segments(id, j);
   flats(() => {
     for (const [k, [a, b]] of segs.entries()) {
