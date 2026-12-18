@@ -82,14 +82,16 @@ try {
     // A slanting direction, so that no axis is spared.
     const lateral = [Math.cos(v.yaw), 0, -Math.sin(v.yaw)];
     const move = [0.74 * lateral[0], 0.38, 0.74 * lateral[2]];
-    const files = [];
+    const files = [],
+      eyes = [];
     for (let k = 0; k < frames; k++) {
       const at = [x + move[0] * k * step, y + move[1] * k * step, z + move[2] * k * step];
-      await page.evaluate(
+      const eyeAt = await page.evaluate(
         async (at, v, settle) => {
           const c = window.claude;
           c.fly(at[0], at[1], at[2], v.yaw, v.pitch, v.n);
           await c.settle(settle);
+          return c.eyeNow?.();
         },
         at,
         v,
@@ -98,6 +100,7 @@ try {
       const f = path.join(dir, `${v.name}-${k}.png`);
       await page.screenshot({ path: f, type: 'png' });
       files.push(f);
+      eyes.push(eyeAt);
     }
     const rows = [];
     for (let k = 1; k < files.length; k++)
@@ -113,10 +116,12 @@ try {
       mean: +mean('mean').toFixed(3),
       percent: +((100 * mean('jumped')) / rows[0].n).toFixed(2),
       worst: Math.max(...rows.map((r) => r.jumped)),
+      // The eye's exposure, white point, dark gain and measured mean at each frame.
+      eyes,
     };
     report.push(line);
     console.log(
-      `${v.name.padEnd(22)} n=${v.n}  jumped ${String(line.jumped).padStart(7)} (${line.percent}%)  moved ${String(line.moved).padStart(7)}  mean ${line.mean}  worst ${line.worst}`,
+      `${v.name.padEnd(22)} n=${v.n}  jumped ${String(line.jumped).padStart(7)} (${line.percent}%)  moved ${String(line.moved).padStart(7)}  mean ${line.mean}  worst ${line.worst}  gain ${eyes.map((e) => e?.[4]).join('/')}`,
     );
   }
   const errors = await page.evaluate(() => window.claude.errors());
