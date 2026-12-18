@@ -568,6 +568,8 @@ const landings = {
     ['flat', 2.52, () => (newspaper(), boots(0, 0.2, 0x2a2e26), box(0.08, 0.0016, 0.14, 0.3, 0.0008, 0.16, 0xcab88e, 'white', 0.3))],
   ],
   '0-3': (p) => [
+    ['rear', -3.6, papersBundle],
+    ['side', 10.5, () => (box(0, 0.12, 0.2, 0.44, 0.24, 0.3, 0x8a8478), box(0, 0.26, 0.2, 0.42, 0.04, 0.28, 0xece6d8), box(0.02, 0.3, 0.2, 0.42, 0.04, 0.28, 0xe6dfd0, 'white', 0.06))],
     ['flat', 2.25, dogLead],
     ['flat', -2.45, oranges],
     ['flat', -2.45, () => pinned('n44-4', 0, 1.5, 0.002, 0.15, 0xf6efe0)],
@@ -591,6 +593,7 @@ const landings = {
     ['rear', -3.25, brushJar],
   ],
   '2-2': (p) => [
+    ['rear', -3.4, () => crate(0x7a2a2a, (w, h, d) => { for (let k = 0; k < 3; k++) box(0, 0.06 + k * 0.1, d / 2, 0.3, 0.09, 0.3, 0xf3efe6, 'white', 0.05 * k); })],
     ['flat', -1.65, clogs],
     ['flat', -1.65, () => pinned('n46-3', 0, 1.5, 0.002)],
     ['flat', 2.75, cakeBoxes],
