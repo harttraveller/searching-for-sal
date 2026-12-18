@@ -5,11 +5,11 @@
 // kit(), strings() and microphone() are called inside the frames of the
 // kit, the bass and the mic stand in owl.js; the rest is in the shop frame.
 import { animateParts, ball, box, capture, line, pole, point, ring, pi, tintPart } from '../render.js';
-import { touch, touchKey } from '../touch.js';
+import { Box3 } from 'three';
+import { touch, touchBox } from '../touch.js';
 import { light } from '../works.js';
 import { lamps } from '../illumination.js';
 import { egg, every } from '../eggs/kit.js';
-import { day } from '../hours.js';
 import { slip, tag } from './sheet.js';
 import './words.js';
 
@@ -45,16 +45,22 @@ export function kit() {
 // up the way Eddie does before the first set.
 const open = [28, 33, 38, 43],
   heard = [];
-export function strings() {
+// 'body' is the bass's own solids, which must not hide its strings: a box
+// round a bass turned to the room is far wider than the bass.
+export function strings(body = []) {
   open.forEach((midi, i) => {
-    const j = i - 1.5;
-    touchKey(j * 0.0228, 0.95, 0.093, 0.023, 0.55, 0.03, 1.7, 'Pluck the ' + 'EADG'[i] + ' string', (audio) => {
+    const j = i - 1.5,
+      x = j * 0.0228;
+    const bounds = new Box3().setFromPoints(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((k) => point(x + (k & 1 ? 0.0115 : -0.0115), 0.95 + (k & 2 ? 0.275 : -0.275), 0.1 + (k & 4 ? 0.012 : -0.012))),
+    );
+    touchBox(bounds, 1.7, 'Pluck the ' + 'EADG'[i] + ' string', (audio) => {
       play(audio, 'pluck', midi);
       heard.push(i);
       if (heard.length > 4) heard.shift();
       if (heard.join() === '0,1,2,3')
         egg('owl-tuned', 'Open strings', "Plucked the bass's four open strings, low to high, as the bassist does before a set.");
-    });
+    }, body);
   });
 }
 
@@ -145,9 +151,9 @@ export function board() {
   // last: at 5 pm the cans over the kit are dark, at 9 they are on. A
   // visitor's hand on the board holds until the next change of the hour.
   let showing = null;
-  every(() => {
-    if (!jewels[0]?.mesh) return;
-    const h = day.hour % 24,
+  every(({ hour }) => {
+    if (!jewels[0]?.mesh || hour === undefined) return;
+    const h = hour % 24,
       show = h >= 20.5 || h < 3;
     if (show === showing) return;
     showing = show;

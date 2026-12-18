@@ -816,7 +816,7 @@ function frame(now) {
         attempt('movement', () => move(dt));
         attempt('the guide', updateGuide);
         attempt('achievements', () =>
-          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: $('h1').textContent, yaw, pitch, clock }),
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: $('h1').textContent, yaw, pitch, clock, hour: day.hour }),
         );
       } else if (now > celebrateUntil) show('win');
       // Simulated street time and perceived time separate as you shrink.

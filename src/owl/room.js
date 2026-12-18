@@ -140,14 +140,14 @@ function machine() {
     box(0, 0.73, 0, 0.56, 1.46, 0.4, 0x6b1f1a, 'white', 0, 0, 0, 'metal');
     solid(0, 0.73, 0, 0.58, 1.46, 0.42);
     for (const y of [0.03, 1.45]) box(0, y, 0.004, 0.58, 0.04, 0.41, silver, 'white', 0, 0, 0, 'metal');
-    // The window over the columns: packs standing in their racks.
-    box(0, 1.2, 0.2, 0.48, 0.3, 0.004, 0x151216);
+    // The window over the columns, its glass long gone: packs in their racks.
+    box(0, 1.2, 0.2015, 0.48, 0.3, 0.003, 0x2a2024);
+    for (const y of [1.045, 1.355]) box(0, y, 0.206, 0.5, 0.012, 0.012, silver, 'white', 0, 0, 0, 'metal');
     const packs = [0xd8c7a0, 0x2a5a8c, 0xf0ece0, 0x3c6b3a, 0xc83a2c, 0x8a6a3a];
     packs.forEach((c, k) => {
       const x = -0.2 + k * 0.08;
-      for (let j = 0; j < 3; j++) box(x, 1.1 + j * 0.075, 0.19, 0.055, 0.07, 0.012, c, 'white', 0, 0.05 * (j - 1));
+      for (let j = 0; j < 3; j++) box(x, 1.11 + j * 0.08, 0.209, 0.055, 0.07, 0.012, c, 'white', 0, 0.05 * (j - 1));
     });
-    box(0, 1.2, 0.205, 0.48, 0.3, 0.002, 0xcfe3ea, 'white', 0, 0, 0, 'bottleglass');
     tag('owlBrands', 0, 0.99, 0.203, 0.48);
     tag('owlMachine', 0, 1.395, 0.203, 0.2);
     box(0, 0.86, 0.2, 0.52, 0.11, 0.006, silver, 'white', 0, 0, 0, 'metal');
