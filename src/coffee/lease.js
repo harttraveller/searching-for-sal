@@ -71,6 +71,11 @@ export function pressman() {
     ring(0, 0, 0.009, r + 0.002, 0.0025, chrome, 0, 0, 'metal');
     print(0, 0, 0.0088, r * 2, r * 2, 'coffeeGauge');
     ball(0, 0, 0.0094, 0.004, 0.004, 0.002, 0x222222);
+    // Dabs of the same paint at 0, 100, 200 and 300, and at 207.
+    for (const v of [0, 100, 200, 207, 300]) {
+      const a = angle(v);
+      ball(r * 0.9 * Math.sin(a), r * 0.9 * Math.cos(a), 0.0092, 0.0024, 0.0024, 0.001, v === 207 ? 0xfff2c0 : 0xd8ffc8, 'white', 'glow');
+    }
   });
   const tapped = { at: -9 };
   animateParts(gx - 0.0095, gy, gz, (m, time) => {
@@ -81,6 +86,8 @@ export function pressman() {
     return false;
   }, () => {
     box(gx - 0.0095, gy + 0.011, gz, 0.0008, 0.024, 0.0014, 0xb3241b);
+    // Luminous paint on the tip, put on by someone who reads it in the dark.
+    box(gx - 0.0096, gy + 0.019, gz, 0.0009, 0.007, 0.0018, 0xd8ffc8, 'white', 0, 0, 0, 'glow');
     box(gx - 0.0095, gy - 0.004, gz, 0.0009, 0.008, 0.0022, 0xb3241b);
   }, 3);
   touch(gx - 0.012, gy, gz, 0.04, 0.16, 'Tap the glass', (audio) => {
@@ -112,7 +119,7 @@ export function pressman() {
   // of Christmas lights, on its two wires to a battery behind the corks.
   line(4.28, 0.003, -7.02, 4.33, 0.003, -7.05, 0.0028, 0x2f6b3a);
   line(4.45, 0.2, -7.0, 4.45, 0.12, -7.0, 0.0006, 0x2a2a2a);
-  ball(4.45, 0.115, -7.0, 0.006, 0.01, 0.006, 0xfff0c0, 'white', 'glow');
+  ball(4.45, 0.115, -7.0, 0.009, 0.014, 0.009, 0xfff0c0, 'white', 'glow');
   pole(4.42, 0.011, -7.22, 0.0075, 0.022, 0x2a2a2a);
   pole(4.42, 0.0225, -7.22, 0.0035, 0.002, chrome, 'white', 'metal');
 }

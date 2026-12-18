@@ -196,8 +196,8 @@ function sink() {
   line(mid - 0.05, 0.003, -3.2, mid + 0.12, 0.003, -3.05, 0.003, 0xd03a2a);
   // On the shelf: two milk crates with the spare cartons, a bus tub.
   for (const [z, c] of [
-    [-3.1, 0x1f4e8c],
-    [-3.48, 0xc8392b],
+    [-3.68, 0x1f4e8c],
+    [-4.05, 0xc8392b],
   ]) {
     group(mid + 0.02, 0.39, z, 0, () => {
       for (const s of [-1, 1]) {
@@ -208,9 +208,9 @@ function sink() {
       for (let k = 0; k < 4; k++) box(-0.08 + 0.16 * (k % 2), 0.11, -0.08 + 0.16 * (k >> 1), 0.095, 0.2, 0.095, 0xf4f1e6);
     });
   }
-  group(mid + 0.02, 0.39, -4.2, 0, () => {
-    box(0, 0.07, 0, 0.4, 0.14, 0.5, 0x2a2a2c);
-    box(0, 0.141, 0, 0.36, 0.002, 0.46, 0x161618);
+  group(mid + 0.02, 0.39, -4.48, 0, () => {
+    box(0, 0.07, 0, 0.4, 0.14, 0.38, 0x2a2a2c);
+    box(0, 0.141, 0, 0.36, 0.002, 0.34, 0x161618);
   });
   // The rack of washed cups, upside down to drain.
   box(mid + 0.05, top + 0.004, -3.72, 0.3, 0.008, 0.36, 0x3e4a48);
@@ -241,6 +241,32 @@ function sink() {
   flatSlip('cfClose', front - 0.16, top + 0.001, pz - 0.42, 0.14, 0xf0e7cf, 0.2);
   pole(front - 0.1, top + 0.004, pz - 0.36, 0.004, 0.12, 0x1b1b1b);
   cup(front - 0.12, pz - 0.6, false, top);
+}
+// ---- On the fridge: Rui's sample bags, a tray of green beans, a loupe ---
+function samples() {
+  for (let k = 0; k < 4; k++) {
+    const z = -1.72 - 0.12 * k;
+    group(mid - 0.12, top, z, 0.08 * Math.sin(k * 2), () => {
+      box(0, 0.065, 0, 0.06, 0.13, 0.09, kraft);
+      box(0, 0.135, 0, 0.062, 0.02, 0.07, 0xa67a4a, 'white', 0, 0, 0.2);
+      slip('cfBag' + k, 0.0305, 0.06, 0, 0.07, 0xefe3c6, pi / 2, 0, 0, 1.02);
+    });
+  }
+  // The green coffee he brought to show her: flat-sided beans, and one
+  // that grew alone in its cherry and came out round.
+  group(mid + 0.08, top, -2.5, 0.3, () => {
+    box(0, 0.006, 0, 0.2, 0.012, 0.15, 0x2a2622);
+    for (let k = 0; k < 46; k++) {
+      const x = -0.085 + 0.017 * (k % 10) + 0.004 * Math.sin(k * 3.1),
+        z = -0.06 + 0.026 * Math.floor(k / 10) + 0.004 * Math.cos(k * 1.7);
+      add('ball', x, 0.016, z, 0.0085, 0.0055, 0.012, k % 5 ? 0xb3b89a : 0xa9ae8c, 'white', 0, k * 0.83);
+      line(x, 0.0188, z - 0.004, x, 0.0188, z + 0.004, 0.0006, 0x6d6f58);
+    }
+    ball(0.019, 0.017, 0.012, 0.0095, 0.008, 0.0095, 0xbabf9f);
+    // A brass loupe on a short stand over the tray.
+    pole(0.06, 0.04, 0.05, 0.003, 0.06, brass, 'white', 'metal');
+    ring(0.04, 0.072, 0.03, 0.016, 0.0025, brass, pi / 2, 0, 'metal');
+  });
 }
 // ---- The regulars' mugs, by the stair door ----------------------------
 function mugShelves() {
@@ -376,6 +402,7 @@ function counter() {
 export function coffeeBar() {
   machineWorks();
   fridge();
+  samples();
   sink();
   mugShelves();
   lostBox();

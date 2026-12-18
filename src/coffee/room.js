@@ -37,12 +37,6 @@ function tables() {
           for (const s of [-1, 1]) line(0.046 * s, 0.002, 0, 0.04 * s, 0.004, -0.11, 0.0013, 0x2b2420);
         });
         cup(-0.12, -0.17, true, table);
-        // A coat over the chair back.
-        group(-0.79, 0, 0, 0, () => {
-          box(0, 0.66, 0, 0.05, 0.42, 0.44, 0x7a5a3a, 'white', 0, 0.1);
-          box(0.06, 0.86, 0, 0.12, 0.05, 0.42, 0x7a5a3a, 'white', 0, 0, 0.3);
-          box(-0.03, 0.42, 0, 0.04, 0.12, 0.4, 0x6c4f33, 'white', 0, 0.2);
-        });
       } else {
         // Mel's knitting: a sock on four needles, the ball, the card.
         group(0.02, table + 0.03, 0.08, 0.5, () => {
@@ -151,7 +145,7 @@ function sugar() {
       const a = k * 2.39996,
         r = 0.038 * Math.sqrt(k / 150) * (1 + 0.25 * Math.sin(k * 7.1)),
         s = 0.0005 + 0.0004 * ((k * 37) % 11) / 11;
-      box(cx + r * Math.cos(a), table + s * 0.4, cz + r * Math.sin(a), s * 1.3, s * 0.8, s, k % 7 ? 0xfdfcf8 : 0xf3efe2, 'white', a, 0.3 * Math.sin(k), 0.2 * Math.cos(k * 3), 'porcelain');
+      box(cx + r * Math.cos(a), table + s * 0.4, cz + r * Math.sin(a), s * 1.3, s * 0.8, s, k % 7 ? 0xffffff : 0xf6f3ea, 'white', a, 0.3 * Math.sin(k), 0.2 * Math.cos(k * 3), 'label');
     }
     // The packet it came from, torn along the top.
     group(-0.31, table + 0.0006, -0.17, 0.4, () => {
@@ -219,7 +213,26 @@ function bowl() {
   pole(-0.5, 0.034, -0.55, 0.088, 0.022, 0x5f6e72, 'white', 'dew');
   ring(-0.5, 0.044, -0.55, 0.1, 0.006, 0xbab7ae, pi / 2, 0, 'metal');
 }
+// ---- Left on the banquette ------------------------------------------------
+// A canvas bag with a baguette and the Gazette, by the first table; a
+// folded scarf and a library book by the third.
+function bench() {
+  const seat = 0.49;
+  group(4.15, seat, -2.55, 0.15, () => {
+    box(0, 0.13, 0, 0.12, 0.26, 0.34, 0xd9cdb0, 'white', 0, -0.12);
+    line(0, 0.18, -0.06, 0.02, 0.62, 0.05, 0.026, 0xc58a45);
+    box(0.02, 0.3, 0.1, 0.02, 0.2, 0.15, 0xe9e1cc, 'white', 0, -0.25);
+    for (const s of [-1, 1]) line(0.0, 0.26, 0.12 * s, 0.0, 0.42, 0.03 * s, 0.008, 0xd9cdb0);
+  });
+  group(4.12, seat, -5.2, -0.3, () => {
+    box(0, 0.025, 0, 0.32, 0.05, 0.2, 0x3e5c78);
+    for (let k = 0; k < 4; k++) box(-0.12 + 0.08 * k, 0.051, 0, 0.012, 0.002, 0.2, 0x9a3a2a);
+    box(0.05, 0.065, 0.02, 0.16, 0.03, 0.23, 0x6b2a22, 'white', 0.2);
+    box(0.05, 0.0805, 0.02, 0.13, 0.001, 0.05, 0xe9e1cc, 'white', 0.2);
+  });
+}
 export function coffeeRoom() {
+  bench();
   tables();
   chessClock();
   sugar();
