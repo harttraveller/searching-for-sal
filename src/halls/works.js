@@ -77,8 +77,7 @@ export function hallPlate(x, y, z, yaw, id) {
 const flip = new Set(['7-1']);
 function landingPlate(id, j) {
   const p = plans[id];
-  const doors = entrances[id][j - 1],
-    e = doors[0];
+  const e = j ? entrances[id][j - 1][0] : null;
   let u;
   if (j === 0) u = p.street < 0 ? p.entry + 0.76 : p.street > 0 ? p.entry - 0.76 : p.entry + 0.76;
   else if (e.side) u = 1.12;
@@ -179,7 +178,7 @@ for (let id = 0; id < 8; id++) {
     tagged[id].forEach((d, k) => {
       const y = 128 + k * 50;
       print(c, String(2026 - k), 12, y, 16, { bold: true, face: 'Arial' });
-      write(c, d + '  W.B.', 62, y, { who: 'W. Brannigan, super', px: 22 });
+      write(c, d + ' W.B.', 54, y, { who: 'W. Brannigan, super', px: 17 });
       c.lineWidth = 1;
       c.beginPath();
       c.moveTo(10, y + 14);
@@ -246,7 +245,7 @@ const ground = [
   { meters: ['back', 2.82, 0.66], radiator: ['side', 8.75], extinguisher: ['side', 9.32] },
   { meters: ['back', 3.85, 0.8], radiator: ['side', 8.65], extinguisher: ['back', -0.12] },
   { meters: ['back', -2.6, 0.8], radiator: ['back', -4.2], extinguisher: ['back', -1.92] },
-  { meters: ['back', 1.55, 0.8], radiator: ['back', 3.95], extinguisher: ['back', 0.62] },
+  { meters: ['back', 1.55, 0.8], radiator: ['back', 3.95], extinguisher: ['back', 0.85] },
   { meters: ['back', 1.7, 0.8], radiator: ['back', -2.2], extinguisher: ['back', 0.3] },
   { meters: ['back', -2.75, 0.74], radiator: ['side', 8.75], extinguisher: ['side', 9.32] },
   { meters: ['back', -4.0, 0.8], radiator: ['side', 8.65], extinguisher: ['back', 0.1] },
