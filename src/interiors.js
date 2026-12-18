@@ -1,5 +1,6 @@
 import { jackets, topLights, shelfRow, newYork } from './lenox.js';
 import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
+import { lenoxAnswers, shelved } from './lenox/answers.js';
 import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
 import { owlNight } from './owl/index.js';
@@ -658,7 +659,7 @@ function books() {
           const end = (j + 1) * 1.091 - w / 2 - 0.043;
           if ((k === 2 || k === 3) && j === 0 && n === 6) {
             for (let t = 0; t < 11; t++)
-              volume(
+              shelved(
                 14 + (k - 2) * 11 + t,
                 end - 0.956 + t * 0.09,
                 h + 0.032,
@@ -717,6 +718,7 @@ function books() {
   table(1.501, -6.01, 0.537, 0.54, 0.678);
   lamp(1.496, 0.681, -6.062);
   lenoxHands();
+  lenoxAnswers();
 }
 
 function roof(x, y, z, w, c) {
