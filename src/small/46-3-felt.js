@@ -81,7 +81,7 @@ export function felt46() {
   pole(-3.42, 0.0015, z + 0.06, 0.006, 0.003, 0x3a342e, 'white', 'alloy');
   line(-3.42, 0.003, z + 0.06, -3.42, 0.024, z + 0.06, 0.0005, 0x3a342e, 'pole', 'white', 'alloy');
   add('cap', -3.425, 0.037, z + 0.06, 0.014, 0.012, 0.014, 0xd8ccb0, 'white', 0, 0, 0.5, 'petal');
-  spill(-3.42, z + 0.03, 0.3, 0.18, 0x261a0c);
+  spill(-3.42, z + 0.03, 0.3, 0.18, 0x523616);
   // The rule, on a card propped against a bed leg's foot.
   slip('j46rule', -3.3, 0.022, z - 0.06, 0.045, 0xe6dcc4, 0, -0.35);
   ball(-3.3, 0.004, z - 0.068, 0.012, 0.008, 0.008, 0x9a8f7c, 'white', 'petal');
