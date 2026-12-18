@@ -595,7 +595,6 @@ function sheet() {
 
 // The marks of one room, gathered in world space and laid as one shape.
 let layer = null,
-  shapeCount = 0,
   room = '';
 // How many marks each room got, by kind (read by the survey tool).
 export const tally = {};
@@ -629,42 +628,35 @@ export function mark(key, x, y, z, w, h, yaw = 0, roll = 0, flip = false) {
   const [a, b] = flip ? [u1, u0] : [u0, u1];
   layer.push([corner(-1, -1), corner(1, -1), corner(1, 1), corner(-1, 1), normal, [a, v0, b, v0, b, v1, a, v1]]);
 }
-// Lay what was gathered as one instance in the current group's frame.
+// Every room's marks go into one shape in world space, laid once when the
+// block is built (lay(), outside any room): one draw call for all of them.
+const laid = { pos: [], nor: [], uv: [], index: [] };
 export function end() {
   const list = layer;
   layer = null;
   if (!list?.length) return;
   sheet();
-  const o = point(0, 0, 0),
-    ex = point(1, 0, 0).sub(o),
-    ey = point(0, 1, 0).sub(o),
-    ez = point(0, 0, 1).sub(o);
-  const inv = new T.Matrix4().makeBasis(ex, ey, ez).setPosition(o).invert();
-  const nrm = new T.Matrix3().setFromMatrix4(inv);
-  const pos = [],
-    nor = [],
-    uv = [],
-    index = [];
+  (tally[room] ??= {})._first = laid.pos.length / 12;
   for (const [p0, p1, p2, p3, n, t] of list) {
-    const base = pos.length / 3;
-    const ln = n.clone().applyMatrix3(nrm).normalize();
+    const base = laid.pos.length / 3;
     for (const p of [p0, p1, p2, p3]) {
-      const q = p.clone().applyMatrix4(inv);
-      pos.push(q.x, q.y, q.z);
-      nor.push(ln.x, ln.y, ln.z);
+      laid.pos.push(p.x, p.y, p.z);
+      laid.nor.push(n.x, n.y, n.z);
     }
-    uv.push(...t);
-    index.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    laid.uv.push(...t);
+    laid.index.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
+}
+export function lay() {
+  if (!laid.pos.length || shapes.wallsInMarks) return;
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
-  g.setIndex(index);
+  g.setAttribute('position', new T.Float32BufferAttribute(laid.pos, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(laid.nor, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(laid.uv, 2));
+  g.setIndex(laid.index);
   g.computeBoundingBox();
   g.computeBoundingSphere();
-  const kind = 'wallsInMarks' + shapeCount++;
-  (tally[room] ??= {})._shape = shapeCount - 1;
-  shapes[kind] = g;
-  add(kind, 0, 0, 0, 1, 1, 1, 0xffffff, 'wallsInSheet', 0, 0, 0, 'powder');
+  shapes.wallsInMarks = g;
+  add('wallsInMarks', 0, 0, 0, 1, 1, 1, 0xffffff, 'wallsInSheet', 0, 0, 0, 'powder');
+  laid.pos = laid.nor = laid.uv = laid.index = [];
 }
