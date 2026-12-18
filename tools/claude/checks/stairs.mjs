@@ -36,7 +36,7 @@ try {
         c.ui(true);
         window.probe.at(x, z, 0, 0, n, 0);
         c.hold(false);
-        return await c.drive(points.slice(1), { timeout, draw: !fast, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
+        return await c.drive(points.slice(1), { timeout, draw: !fast, reach: n >= 2 ? 0.02 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
       },
       i,
       left,
