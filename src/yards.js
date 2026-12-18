@@ -31,6 +31,8 @@ import { yard48 } from './yards/yard-48.js';
 import { yard49 } from './yards/yard-49.js';
 import { yard50 } from './yards/yard-50.js';
 import { yard51 } from './yards/yard-51.js';
+import { spoons } from './eggs/spoons.js';
+import { gazingBall } from './eggs/gazing-ball.js';
 const yardModules = [yard44, yard45, yard46, yard47, yard48, yard49, yard50, yard51];
 
 const wood = 0x83624b,
@@ -294,5 +296,7 @@ export function backyard(id) {
     if (id < 2) fence(id, -1);
     courtyard(id);
     yardModules[id]();
+    spoons(id);
+    gazingBall(id);
   });
 }

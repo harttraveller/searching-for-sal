@@ -494,25 +494,7 @@ function speaker(x, y, z, s = 1) {
 function records() {
   sideB();
   table(2.66, -2.38, 2.39, 1.11, 0.99);
-  for (let j = 0; j < 2; j++) {
-    const x = 2.35 + j * 0.812;
-    box(x, 1.036, -2.33, 0.762, 0.09, 0.65, pewter);
-    cylinder(x, 1.09, -2.33, 0.274, 0.02, ink);
-    cylinder(x, 1.101, -2.33, 0.09, 0.009, j ? tomato : milk);
-    animateParts(
-      x,
-      1.107,
-      -2.33,
-      (m, t) => m.makeRotationY(-t * 3.49),
-      () => {
-        box(x + 0.164, 1.102, -2.33, 0.053, 0.003, 0.002, pewter);
-        box(x - 0.038, 1.107, -2.33, 0.033, 0.002, 0.014, ink);
-      },
-    );
-    cylinder(x + 0.31, 1.136, -2.581, 0.041, 0.09, ebony);
-    metal(x + 0.223, 1.154, -2.369, 0.012, 0.012, 0.482, pewter, -0.39);
-    box(x + 0.137, 1.131, -2.15, 0.054, 0.051, 0.062, tomato);
-  }
+  // The two decks answer the hand: sideb/deck.js.
   lamp(1.79, 0.992, -2.284, pine);
   for (const x of [1.913, 3.713]) {
     speaker(x, 0, -6.72);
