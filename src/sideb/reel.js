@@ -89,7 +89,7 @@ export function reelDeck() {
     });
   });
   const key = point(2.84, 1.075, -6.75);
-  touch(key.x, key.y, key.z, 0.06, 1.6, () => (run.on ? 'Stop the tape' : 'Play the tape'), (audio) => {
+  touch(2.84, 1.075, -6.75, 0.06, 1.6, () => (run.on ? 'Stop the tape' : 'Play the tape'), (audio) => {
     run.on = !run.on;
     for (const m of motions) m.asleep = false;
     audio.sideB?.('reel', run.on);

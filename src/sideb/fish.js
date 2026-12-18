@@ -4,7 +4,7 @@
 // hung at three depths, each with a fold at the mouth. From behind, a
 // finger works the mouths. The lady with the good teeth still has Nell's
 // slip in hers. Seen properly at 34 cm. Built in the shop frame.
-import { add, animateParts, box, group, line, pi, plane, point } from '../render.js';
+import { add, animateParts, box, group, line, pi, plane } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
 import { slip, tag } from './sheet.js';
@@ -95,9 +95,8 @@ export function paperFish() {
     });
   });
   // Behind the box, a finger's width from the floor.
-  const behind = point(1.79 + 0.16, 0.18, -2.38);
   let found = false;
-  touch(behind.x, behind.y, behind.z, 0.16, 1.6, 'Work the mouths from behind', (audio) => {
+  touch(1.79 + 0.16, 0.18, -2.38, 0.16, 1.6, 'Work the mouths from behind', (audio) => {
     talk.until = performance.now() / 1000 + 2.8;
     for (const j of jaws) j.asleep = false;
     audio.sideB?.('fish');
