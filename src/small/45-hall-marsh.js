@@ -23,7 +23,7 @@ cell('marsh45', 0.78, (c, w) => {
       'Oct 11   lens, reading, +2        rail',
       'Oct 19   key, Kryptonite 0426     door',
       'Oct 27   earring, hook, jet       hall',
-      'Nov 3    stamp, 68¢, used         mail',
+      'Oct 28   stamp, 68¢, used         mail',
     ],
     14,
     72,
