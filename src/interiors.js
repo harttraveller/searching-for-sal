@@ -836,6 +836,13 @@ function pizza() {
     condiment(3.153, z, i);
     if (i !== 2) pie(3.097, 0.782, z + 0.089, 0.813, i === 0 ? 3 : 7);
   }
+  // A second row down the middle of the room, as the shop sets out on a
+  // Thursday for the softball crowd.
+  for (const [i, z] of [-2.75, -5.15].entries()) {
+    dining(1.2, z, true);
+    condiment(1.2, z, i + 1);
+  }
+  pie(1.15, 0.782, -5.15 + 0.06, 0.813, 5);
   group(-4.27, 0, -5.909, pi / 2, () => {
     woodbox();
     box(0, 1.182, 0.266, 2.612, 0.118, 1.55, 0xd3a07c, 'stone');

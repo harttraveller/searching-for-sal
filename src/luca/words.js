@@ -48,11 +48,11 @@ cell('lcLedgerL', 0.78, (c, w) => {
     ['Pratt Bros  movers  10/28', '42.00', 'pd'],
   ];
   rows.forEach(([who, sum, paid], k) => {
-    const y = 66 + k * 30;
-    c.fillRect(8, y + 7, w - 16, 0.8);
-    mara(c, who, 12, y, 15, w);
-    mara(c, sum, w - 46, y, 15, 60);
-    if (paid) mara(c, paid, w - 18, y - 6, 13, 30);
+    const y = 58 + k * 36;
+    c.fillRect(8, y + 23, w - 16, 0.8);
+    mara(c, who, 10, y, 13, w);
+    mara(c, sum, w - 44, y + 16, 13, 60);
+    if (paid) mara(c, paid, w - 16, y + 6, 12, 30);
   });
 });
 cell('lcLedgerR', 0.78, (c, w) => {
@@ -63,10 +63,10 @@ cell('lcLedgerR', 0.78, (c, w) => {
     ['Pier 40  Thurs  6 lg  ½', '58.00'],
   ];
   rows.forEach(([who, sum], k) => {
-    const y = 40 + k * 30;
-    c.fillRect(8, y + 7, w - 16, 0.8);
-    mara(c, who, 12, y, 15, w);
-    mara(c, sum, w - 50, y, 15, 60);
+    const y = 36 + k * 36;
+    c.fillRect(8, y + 23, w - 16, 0.8);
+    mara(c, who, 10, y, 13, w);
+    mara(c, sum, w - 50, y + 16, 13, 60);
   });
   mara(c, 'Vic says Friday.|Lions — ask Tony for the check.', 12, 186, 14, w - 16);
 });
@@ -87,9 +87,9 @@ cell('lcSack', 0.8, (c, w) => {
   set(c, ['Lotto 26/287  ·  best before 07/2027', 'Imported by Bari Imports, 219 Elizabeth St., N.Y.'], w / 2, 214, '#px Arial', 9, 1.35, 'center');
 });
 cell('lcTin', 2.2, (c, w) => {
-  set(c, ['LA ROCCA'], 70, 46, 'bold italic #px Georgia', 34, 1, 'center');
-  set(c, ['POMODORI PELATI', 'San Marzano', '2,5 kg'], 250, 38, 'bold #px Arial', 15, 1.3, 'center');
-  set(c, ['Sarno · Salerno'], 70, 74, '#px Georgia', 12, 1, 'center');
+  set(c, ['LA ROCCA'], 95, 70, 'bold italic #px Georgia', 30, 1, 'center');
+  set(c, ['Sarno · Salerno'], 95, 96, '#px Georgia', 13, 1, 'center');
+  set(c, ['POMODORI PELATI', 'San Marzano', '2,5 kg'], 265, 60, 'bold #px Arial', 16, 1.3, 'center');
 });
 cell('lcOil', 0.8, (c, w) => {
   set(c, ['SOLE', 'DI PUGLIA'], w / 2, 50, 'bold #px Georgia', 26, 1.1, 'center');

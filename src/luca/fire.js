@@ -74,38 +74,38 @@ function vaultMap() {
           const u = x / w,
             v = 1 - y / h;
           // Nearness to the fire round the dome, and height.
-          const around = Math.cos((u - 0.5) * 2 * pi) * 0.5 + 0.5;
-          const fire = around ** 3 * Math.exp(-v * 1.6);
+          const around = Math.cos((u - 0.52) * 2 * pi) * 0.5 + 0.5;
+          const fire = around ** 2 * Math.exp(-v * 1.4);
           // The flame rolls over the crown toward the mouth and keeps it
-          // burnt clean: white brick with heat on it.
-          const crown = Math.exp(-(((1 - v) * 2.4) ** 2)) * (0.45 + 0.55 * around);
-          const mouthSoot = Math.exp(-(((u - 0.25) * 6) ** 2)) * (1 - v) * 0.8;
-          let heat = Math.min(1.2, 1.25 * fire + 0.5 * crown) * (1 - 0.7 * mouthSoot);
+          // burnt clean: pale brick with heat on it.
+          const crown = Math.exp(-(((1 - v) * 2.6) ** 2)) * (0.35 + 0.65 * around);
+          const mouthSoot = Math.exp(-(((u - 0.25) * 5) ** 2)) * (1 - 0.6 * v);
+          let heat = Math.min(1.1, 1.15 * fire + 0.35 * crown) * (1 - 0.85 * mouthSoot);
           // Courses: rings of brick, staggered.
-          const row = Math.floor(v * 22),
-            col = Math.floor(u * 64 * Math.max(0.2, Math.cos(v * pi * 0.5)) + (row % 2) * 0.5);
-          const fv = (v * 22) % 1,
-            fu = (u * 64 * Math.max(0.2, Math.cos(v * pi * 0.5)) + (row % 2) * 0.5) % 1;
-          const joint = fv < 0.09 || fu < 0.05 ? 0.55 : 1;
-          const tone = 0.82 + 0.3 * (((row * 131 + col * 71) % 17) / 17);
-          const soot = 0.12 + 0.1 * tone;
-          let R = soot * 0.55 + heat * (0.95 + 0.25 * crown) * tone,
-            G = soot * 0.42 + heat * (0.38 + 0.42 * heat + 0.25 * crown) * tone,
-            B = soot * 0.35 + heat * (0.08 + 0.3 * crown * heat) * tone;
+          const ring = v * 22,
+            row = Math.floor(ring),
+            along = u * 64 * Math.max(0.2, Math.cos(v * pi * 0.5)) + (row % 2) * 0.5,
+            col = Math.floor(along);
+          const joint = ring % 1 < 0.1 || along % 1 < 0.06 ? 0.5 : 1;
+          const tone = 0.8 + 0.35 * (((row * 131 + col * 71) % 17) / 17);
+          const soot = 0.05 + 0.04 * tone;
+          let R = soot + heat * (0.9 + 0.2 * crown) * tone,
+            G = soot * 0.7 + heat * (0.22 + 0.4 * heat * heat + 0.2 * crown) * tone,
+            B = soot * 0.5 + heat * (0.03 + 0.18 * crown * heat) * tone;
           R *= joint;
           G *= joint;
           B *= joint;
           const i = 4 * (y * w + x);
-          d[i] = Math.min(255, R * 220);
-          d[i + 1] = Math.min(255, G * 200);
-          d[i + 2] = Math.min(255, B * 190);
+          d[i] = Math.min(255, R * 200);
+          d[i + 1] = Math.min(255, G * 190);
+          d[i + 2] = Math.min(255, B * 180);
           d[i + 3] = 255;
         }
       c.putImageData(img, 0, 0);
       // Glints of white ash on the brick nearest the fire.
       for (let k = 0; k < 400; k++) {
-        const u = 0.5 + r(-0.14, 0.14),
-          v = r(0, 0.5);
+        const u = 0.52 + r(-0.12, 0.12),
+          v = r(0, 0.45);
         c.fillStyle = `rgba(255,${200 + r(0, 50)},${120 + r(0, 80)},${r(0.1, 0.4)})`;
         c.fillRect(u * w, (1 - v) * h, r(1, 3), r(1, 2));
       }
@@ -128,16 +128,16 @@ function hearthMap() {
       c.beginPath();
       c.ellipse(w / 2, h / 2, w / 2 - 1, h / 2 - 1, 0, 0, 7);
       c.clip();
-      c.fillStyle = '#3a2a22';
+      c.fillStyle = '#2a1c16';
       c.fillRect(0, 0, w, h);
       // Swept floor near the mouth (canvas bottom is +z, the mouth).
-      const swept = c.createRadialGradient(w * 0.42, h * 0.78, 4, w * 0.42, h * 0.78, w * 0.4);
+      const swept = c.createRadialGradient(w * 0.38, h * 0.8, 4, w * 0.38, h * 0.8, w * 0.3);
       swept.addColorStop(0, '#9b6a4a');
       swept.addColorStop(1, '#3a2a2200');
       c.fillStyle = swept;
       c.fillRect(0, 0, w, h);
       // The coal bed on the right (canvas right is +x, the fire side).
-      const bed = c.createRadialGradient(w * 0.84, h * 0.42, 2, w * 0.84, h * 0.42, w * 0.3);
+      const bed = c.createRadialGradient(w * 0.645, h * 0.55, 2, w * 0.645, h * 0.55, w * 0.22);
       bed.addColorStop(0, '#fff0a0');
       bed.addColorStop(0.25, '#ffa22a');
       bed.addColorStop(0.6, '#b8360c');
@@ -146,10 +146,10 @@ function hearthMap() {
       c.fillRect(0, 0, w, h);
       for (let k = 0; k < 900; k++) {
         const a = r(0, 6.28),
-          d = Math.sqrt(r(0, 1)) * w * 0.32;
-        const x = w * 0.8 + d * Math.cos(a),
-          y = h * 0.42 + d * Math.sin(a) * 1.3;
-        const hot = 1 - d / (w * 0.32);
+          d = Math.sqrt(r(0, 1)) * w * 0.2;
+        const x = w * 0.645 + d * Math.cos(a),
+          y = h * 0.55 + d * Math.sin(a) * 1.3;
+        const hot = 1 - d / (w * 0.2);
         c.fillStyle = hot > 0.5 ? `rgba(255,${150 + 90 * hot},${40 + 60 * hot},0.8)` : `rgba(${40 + 140 * hot},${30 + 40 * hot},20,0.7)`;
         c.fillRect(x, y, r(1, 4), r(1, 3));
       }
@@ -200,7 +200,7 @@ export function ovenFire() {
   hearthMap();
   sootMap();
   // The fire's lamp first: everything that glows inside joins it.
-  ball(0.25, 1.48, 0.2, 0.08, 0.08, 0.08, 0xffb04a, 'white', 'glow');
+  ball(0.3, 1.235, 0.15, 0.08, 0.06, 0.08, 0xffb04a, 'white', 'glow');
   // The shell, open at the mouth, and the lit vault inside it.
   add(dome('lucaDomeOut', W, H, D), 0, base, centreZ, W, H, D, 0xc47d53, 'brick');
   add(dome('lucaDomeIn', W - 0.12, H - 0.1, D - 0.08), 0, base + 0.004, centreZ, W - 0.12, H - 0.1, D - 0.08, 0xffffff, 'lucaVault', 0, 0, 0, 'glow');
@@ -211,13 +211,15 @@ export function ovenFire() {
   // mouth lined back to the vault, a ring of voussoirs round it.
   const face = 0.84,
     depth = 0.1;
-  for (const s of [-1, 1]) box(s * 0.81, base + 0.44, face, 0.5, 0.88, depth, brick, 'brick');
+  const tall = 0.7;
+  for (const s of [-1, 1]) box(s * 0.69, base + tall / 2, face, 0.26, tall, depth, brick, 'brick');
+  box(0, base + tall + 0.025, face + 0.01, 1.68, 0.05, depth + 0.06, 0xd3a07c, 'stone');
   const strips = 14;
   for (let k = 0; k < strips; k++) {
     const x0 = -mouth.w + (2 * mouth.w * k) / strips,
       x1 = x0 + (2 * mouth.w) / strips,
       y = Math.min(archTop(x0), archTop(x1)) + 0.004;
-    box((x0 + x1) / 2, base + (y + 0.88) / 2, face, x1 - x0 + 0.004, 0.88 - y, depth, brick, 'brick');
+    box((x0 + x1) / 2, base + (y + tall) / 2, face, x1 - x0 + 0.004, tall - y, depth, brick, 'brick');
     // The soffit of the mouth, dark with soot, back to the vault.
     box((x0 + x1) / 2, base + y + 0.01, 0.73, x1 - x0 + 0.004, 0.03, 0.24, 0x1d1410, 'brick');
   }
@@ -231,18 +233,18 @@ export function ovenFire() {
   }
   for (const s of [-1, 1]) box(s * (mouth.w + 0.07), base + mouth.spring * 0.5, face + 0.055, 0.15, mouth.spring, 0.03, 0x8c3a26);
   // Soot licked up the face above the mouth, where the smoke leaves.
-  plane(0, base + mouth.spring + mouth.rise + 0.18, face + 0.052, 0.9, 0.55, 0xffffff, 'lucaSoot', 0, 0, 0, 'scar');
+  plane(0, base + mouth.spring + mouth.rise + 0.12, face + 0.052, 0.8, 0.36, 0xffffff, 'lucaSoot', 0, 0, 0, 'scar');
   // A brass plate the builder fixed above the mouth.
-  box(0, base + 0.78, face + 0.054, 0.3, 0.07, 0.006, 0xb98d3c, 'white', 0, 0, 0, 'metal');
+  box(0, base + 0.63, face + 0.054, 0.26, 0.06, 0.006, 0xb98d3c, 'white', 0, 0, 0, 'metal');
 
   // ---- The fire itself, on the right as one faces the mouth -------------
   const r = variation(4703);
   // Oak, two splits burning and one put on lately, end grain to the mouth.
   for (const [x, z, a, len, lift, rad] of [
-    [0.72, 0.1, 0.4, 0.62, 0.05, 0.05],
-    [0.55, 0.0, -0.35, 0.58, 0.05, 0.048],
-    [0.66, 0.08, 0.05, 0.55, 0.14, 0.052],
-    [0.86, -0.12, 1.2, 0.5, 0.05, 0.045],
+    [0.42, 0.18, 0.4, 0.6, 0.05, 0.05],
+    [0.26, 0.1, -0.35, 0.56, 0.05, 0.048],
+    [0.36, 0.16, 0.05, 0.52, 0.14, 0.052],
+    [0.55, 0.0, 1.2, 0.5, 0.05, 0.045],
   ]) {
     const dx = Math.sin(a) * len * 0.5,
       dz = Math.cos(a) * len * 0.5;
@@ -254,8 +256,8 @@ export function ovenFire() {
     for (let k = 0; k < 46; k++) {
       const a = r(0, 6.28),
         d = Math.sqrt(r(0, 1)) * 0.32;
-      const x = 0.7 + d * Math.cos(a),
-        z = 0.02 + d * Math.sin(a) * 1.2,
+      const x = 0.36 + d * Math.cos(a),
+        z = 0.15 + d * Math.sin(a) * 1.1,
         s = r(0.018, 0.045),
         hot = 1 - d / 0.32;
       ball(x, hearth + s * 0.25, z, s, s * 0.55, s * 0.9, hot > 0.6 ? 0xffd25a : hot > 0.3 ? 0xff8a1e : 0xb2300a, 'white', 'glow');
@@ -264,16 +266,18 @@ export function ovenFire() {
   // Tongues of flame round the logs, crossed so they have body from any
   // side, and two that roll over the crown toward the mouth.
   const flames = [
-    [0.7, 0.05, 0.0, 0.5, 0.62],
-    [0.62, 0.0, 1.1, 0.42, 0.55],
-    [0.8, -0.05, 2.2, 0.38, 0.48],
-    [0.55, 0.15, 0.6, 0.34, 0.4],
-    [0.88, 0.12, 1.7, 0.3, 0.36],
-    [0.45, -0.1, 2.8, 0.3, 0.32],
+    [0.38, 0.15, 0.0, 0.46, 0.5],
+    [0.3, 0.12, 1.1, 0.4, 0.46],
+    [0.48, 0.08, 2.2, 0.36, 0.42],
+    [0.22, 0.24, 0.6, 0.3, 0.34],
+    [0.52, 0.22, 1.7, 0.3, 0.36],
+    [0.14, 0.04, 2.8, 0.28, 0.3],
+    [0.4, 0.28, 0.3, 0.24, 0.26],
+    [0.6, 0.05, 0.9, 0.3, 0.4],
   ];
   for (const [x, z, yaw, w, h] of flames) plane(x, hearth + h / 2 - 0.02, z, w, h, 0xffffff, 'white', yaw, 0, 0, 'fire');
-  plane(0.42, hearth + 0.72, 0.05, 0.62, 0.5, 0xffffff, 'white', 0.15, 0, 0.95, 'fire');
-  plane(0.18, hearth + 0.86, 0.12, 0.5, 0.36, 0xffffff, 'white', -0.2, 0.25, 1.25, 'fire');
+  plane(0.2, hearth + 0.62, 0.0, 0.62, 0.46, 0xffffff, 'white', 0.15, 0, 0.95, 'fire');
+  plane(-0.05, hearth + 0.78, -0.05, 0.5, 0.36, 0xffffff, 'white', -0.2, 0.25, 1.25, 'fire');
   // The fire flaring when fed: more flame, hidden below the floor until then.
   animateParts(
     0,
@@ -284,9 +288,9 @@ export function ovenFire() {
       else m.makeTranslation(0, -0.5 * (1 - Math.min(1, flare * 1.6)), 0);
     },
     () => {
-      plane(0.62, hearth + 0.4, 0.08, 0.6, 0.8, 0xffffff, 'white', 0.5, 0, 0, 'fire');
-      plane(0.7, hearth + 0.36, 0.0, 0.5, 0.72, 0xffffff, 'white', 2.0, 0, 0, 'fire');
-      plane(0.3, hearth + 0.82, 0.08, 0.8, 0.5, 0xffffff, 'white', 0.1, 0, 0.9, 'fire');
+      plane(0.34, hearth + 0.38, 0.16, 0.6, 0.76, 0xffffff, 'white', 0.5, 0, 0, 'fire');
+      plane(0.42, hearth + 0.34, 0.1, 0.5, 0.68, 0xffffff, 'white', 2.0, 0, 0, 'fire');
+      plane(0.1, hearth + 0.7, 0.05, 0.8, 0.5, 0xffffff, 'white', 0.1, 0, 0.9, 'fire');
     },
     10,
   );
@@ -294,18 +298,18 @@ export function ovenFire() {
   for (let k = 0; k < 7; k++) {
     const period = 1.3 + 0.37 * k,
       phase = k * 0.61,
-      x0 = 0.6 + 0.05 * Math.sin(k * 3),
-      z0 = 0.05 * Math.cos(k * 2);
+      x0 = 0.36 + 0.06 * Math.sin(k * 3),
+      z0 = 0.12 + 0.05 * Math.cos(k * 2);
     animateParts(
       x0,
-      hearth + 0.3,
+      hearth + 0.2,
       z0,
       (m, t) => {
         const u = ((t + phase) / period) % 1;
-        if (shut) return m.makeTranslation(0, -40, 0);
-        m.makeTranslation(-0.6 * u * u - 0.05 * Math.sin(u * 9 + k), 0.75 * Math.sin(u * 1.6) + 0.03 * Math.sin(u * 23), 0.8 * u * u * u);
+        if (shut || u > 0.92) return m.makeTranslation(0, -40, 0);
+        m.makeTranslation(-0.35 * u - 0.04 * Math.sin(u * 9 + k), 0.22 * Math.sin(u * 1.7) + 0.02 * Math.sin(u * 23), 0.62 * u * u);
       },
-      () => ball(x0, hearth + 0.3, z0, 0.009, 0.009, 0.009, k % 3 ? 0xffc35a : 0xfff0b0, 'white', 'glow'),
+      () => ball(x0, hearth + 0.2, z0, 0.008, 0.008, 0.008, k % 3 ? 0xffc35a : 0xfff0b0, 'white', 'glow'),
       10,
     );
   }
