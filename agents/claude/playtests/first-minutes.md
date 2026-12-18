@@ -103,3 +103,48 @@ Fresh load. A slow walk of the block at full height: the west pavement north wit
 - **First dull moment**: 4:00, stuck between cars at `0.56 -12.35 3.14 0 0 0`, looking at bonnets.
 - **First dead thing**: 3:30, the street cannot be crossed where a person would cross it: parked cars bumper to bumper along both kerbs, and W into the gap between two of them stops dead. `0.56 -13.91 -1.57 0 0 0`.
 - **First ugly frame**: none in this run that was not already in runs 1 and 2; the worst is the dark flats, `r3b-15.jpg`.
+
+## The new things from this morning, as a stranger meets them
+
+- **The knock** (F on a thing with no working of its own): heard **once** in three runs, on the pavement at 8 mm ("stone"). Every other press of F at a plain thing at full height (the fruit crates at the start, the paving outside 48, twice on the east pavement) was a pace or more away and gave the note "The dot opens on things that answer. Walk up to one and press F." instead. A stranger presses F at what they are looking at, from where they stand; the knuckle's reach is too short to answer that. When it does sound it helps (the world is solid, made of something); as it is, a stranger will rarely hear it. `claude.knocks()` at the end of run 2: one entry, `box:stone:ground`.
+- **The ring** (the dot opening on a thing that will answer from nearer): `claude.far()` was null at every one of the 28 lines of run 3 and at the start in eight directions, on a walk that passed two apartment doors with bell panels, the payphone side of the street, Luca's door and Tiny Town's window. Outdoors at full height, the ring never showed. It cannot help a stranger it never appears to.
+- **The dimmed line** ("… · step closer", `claude.prompt().nearly`): never once in the whole log (some 120 readings across three runs). Not seen, so no judgement on whether it helps.
+- **The note** "The dot opens on things that answer. Walk up to one and press F." is the most useful sentence a stranger gets, and it comes only after a failed F. It should be on the first screen.
+- **The achievements page**: helps, a great deal; see the first minute. It does not get in the way. "0 of 71" in the menu against a tally of 72 in `claude.feats()`: one of them is counted in one place and not the other.
+- **The first screen and the help**: they do not tell a stranger enough. One line of keys, no word of what the game is (a search for Sal), no picture of Sal beyond a thumbnail, H toggles the HUD instead of opening help, and "How to play" is the last item of the pause menu, below the fold at 800 by 450. (The review tools hide the HUD on load, `claude.ui(false)`, so the HUD-less first frame `r1-00-first` is the tools', not the game's: a real visitor sees the HUD of `r1-01-help`.)
+
+## The ten changes that would most improve the first twenty minutes
+
+Most valuable first; each a thing a builder could do in an hour.
+
+1. **Something that answers within reach of the start.** From where the game puts you, nothing answers in any of eight directions and F on the crates beside you does nothing. Give the crates of pears and pumpkins a working ("Take a pear" / "Weigh it"), let the A-board's chalk be read, the bicycle bell ring, the hopscotch's stone be picked up. The first F must work.
+2. **Make the ways up call from the pavement.** "50 APARTMENTS" and "45 APARTMENTS" are lit passages with bell panels (`r3-05.jpg`), and they did not ring from four metres. Let each bell panel answer (a buzz, a name, a voice, the door's latch released) and let the dot ring on it from the kerb.
+3. **Light the flats at night.** At 9 and 9:47 pm the three storeys over 44 and 46 were black in every window (`r3b-15.jpg`). A stranger waiting for the households to come home sees dead buildings. At least one window in two lit at 9 pm, with a figure or a moving shadow in some.
+4. **Slow the evening.** 6:25 → 10:30 pm passes in five and a half minutes of play; the golden hour before it lasts ten. Hold the post-dusk rate near the afternoon's so an evening lasts ten minutes, and mark the moment the lamps come on (a sound, the lamp heads warming, a shopkeeper flipping a sign).
+5. **A first screen that says what the game is.** One card on load: Sal's face, "Sal is hiding somewhere on this block. Look everywhere; get small.", the keys, and the note "The dot opens on things that answer". Make H open that card, and put "How to play" at the top of the pause menu.
+6. **Put the achievements' riddles where a stranger looks.** They are the only text that says there are ways in, small places, a hollow lamp post, a station under the street. Let the Hint bulb give the riddle of the nearest unfound one, or show one riddle on the place line when you enter a place that has one.
+7. **Little worlds within a few steps of the start, for each size.** At 34 cm one thing answered (the dog's lead); at 7 cm and 8 mm nothing, on the pavement or in Hudson Market's front. A gutter grate with something under it at the start's kerb, a mouse hole in 46's plinth, something on the market's floorboards at 8 mm: the shrinker must find a reason to shrink within one minute.
+8. **Gaps in the parked cars.** Twice the walker was stuck between a parked car and the kerb trying to cross Hudson (`0.56 -12.35`, `10.58 10.73`). Leave a crossing at each corner and one mid-block, and let a visitor who walks into a car slide along it instead of stopping dead.
+9. **Fix the record bins.** Seven bins share one working (tilt / fall back) with no payoff; looking down into a flipped bin from the front (`-7.87 14.03 -0.79 -0.60 0 0`) the frame is black but for the prompt (four pictures). Give one record you can pull out, read and play, and fix the black view.
+10. **Replace the worst models at the first two counters.** Hudson Market's counter display (an untextured paper-towel roll, a shapeless red blob, plain canisters, `r2-22.jpg`) and Side B's cash register (four black boxes, `r1b-07.jpg`) are the first close-ups a stranger gets inside, and they read as placeholder. Also the banker's lamp on Side B's counter: "Switch off" changes nothing visible in the room.
+
+## What worked and must not be broken
+
+- The opening frame at 5:05 pm (`r1-00-first`): low sun up Hudson, a lamp post against it, leaves, a hydrant, people walking. And the golden hour's shopfronts (`r3-03`, `r3-04`, `r3b-04`): a painting, every one.
+- The street after dark (`r1b-12`, `r1b-13`, `r3b-13.jpg`): wet road, lamp pools, lit shop interiors through the glass.
+- The low views at 34 cm and 7 cm (`r2-02.jpg`, `r2-11.jpg`): weeds in the joints, the hopscotch as a road.
+- The dog's lead and its one line ("Whatever was on it slipped its collar, not the knot."): the right kind of writing; story told by a thing.
+- The achievements page's riddles.
+- Walking into a shop is one press of W from the pavement; shrinking and growing are quick and clear (the size widget, "34 cm").
+- `claude.errors()` stayed empty in all three runs.
+
+## Faults
+
+- `claude.errors()`: empty at the end of every sitting.
+- **Stuck**: between parked cars and the kerb at `0.56 -12.35` (W south does not move) and at `10.58 10.73` (W west does not move, nor D). The walk was re-planned by script; a person would have to back out and find another way.
+- **Black frames**: looking into a flipped record bin at `-7.87 14.03` (pitches -0.6 to -1.1), four pictures black but for the prompt; not retaken at the time (the retake came later and is not certain to be the game's: see the next line).
+- Black snaps from the tools: after a second tool connected to the same browser, `page.screenshot` from the first connection returned flat black (2.9 KB) until a `cam.mjs snap` from a fresh connection; the game itself was drawing (`claude.eyeNow()` frame mean 0.12–0.14). Taken again once each; three pictures lost (`r3b-01…03`).
+- **A prompt for a thing you cannot see**: none found.
+- **Text you could not read**: the grey plaque on Side B's back wall (`r1b-03`) carries a typed label "27 May 84 · JACK + B." and three lines of grey smudge that are not legible at any distance.
+- **Dead switches**: the banker's lamp on Side B's counter ("Switch off" / "Switch on") changes nothing visible.
+- The menu's "Achievements · 0 of 71" against `claude.feats().tally` of 72.
