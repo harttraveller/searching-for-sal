@@ -379,7 +379,11 @@ function entrancesAt(id, j) {
     panel(-4.912, -studioLobby);
     panel(studioLobby, 4.912);
     wall(0, 1.575, -6.4, 2 * studioLobby, 3.15, 0.12, plaster[id]);
-    sign('newsroom', 'THE NEWSROOM|←  Mel       Hal  →', 0.888, 0.34, 0, 1.625, -6.479, -1);
+    // Two people from the Gazette share this vestibule. What hangs here is
+    // a thing they would have carried home, not a label for a caller: the
+    // door plate of a paper's cuttings library, which the trade calls the
+    // morgue.
+    sign('newsroom', 'MORGUE|Return all cuttings to the desk', 0.62, 0.26, 0, 1.625, -6.479, -1);
     light(0, -7.088, 3, paint[id], 0);
   }
   let edge = -4.912;
