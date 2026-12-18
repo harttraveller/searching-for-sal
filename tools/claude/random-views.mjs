@@ -45,6 +45,18 @@ try {
       q[0] = start;
       status[start] = 2;
       let end = 1;
+      // The roofs are reached by ladders and hatches the flood does not
+      // climb: start it again on each roof.
+      for (const sx of [-7, 19])
+        for (const sz of [12, 2, -8, -18]) {
+          const y = elevation(sx, sz, 13.55);
+          if (Math.abs(y - 13.55) > 0.5 || !fits(sx, sz, 1.75, y)) continue;
+          const k = index(sx, sz, y);
+          if (status[k]) continue;
+          status[k] = 2;
+          ys[k] = y;
+          q[end++] = k;
+        }
       const cells = [];
       for (let head = 0; head < end; head++) {
         const i = q[head] % layer,
@@ -67,6 +79,7 @@ try {
       for (const c of pool) by[kind(c)].push(c);
       const kinds = Object.keys(by).filter((k) => by[k].length);
       const views = [];
+      if (!kinds.length) return { views, reachable: cells.length };
       for (let tries = 0; views.length < n && tries < n * 60; tries++) {
         const list = by[kinds[Math.floor(r() * kinds.length)]];
         const [cx, cy, cz] = list[Math.floor(r() * list.length)];
