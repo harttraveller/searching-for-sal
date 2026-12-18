@@ -37,6 +37,18 @@ const more = {
     ],
   ],
 };
+// A second ring at a flat with one line written for it: what comes down the
+// wire from somebody who has already answered once. After that, nobody.
+const again = [
+  '“It’s open. Push hard, it drags on the tile.”',
+  'The speaker opens on a television turned up loud, and closes.',
+  '“Door’s never locked. Mind the second step.”',
+  'A click. Water running, a pan set down. Nobody says anything, and it clicks off.',
+  '“You don’t need me. Push.”',
+  '“If it’s the super, the radiator in the back still knocks.”',
+  'Somebody breathes at the speaker, says “No,” to someone in the room, and hangs up.',
+  '“It’s open! It’s been open since the lock man came and went.”',
+];
 const answered = new Map();
 let noon = null;
 const ray = new T.Ray(),
@@ -95,9 +107,12 @@ export function bellPanel(id, at, buttons, first) {
     } else if (lines.length > 1) {
       audio.bells?.('upstairs', j);
       notify('The buzzer goes upstairs. Nobody comes to the speaker this time.', 3200);
+    } else if (n === 1) {
+      audio.bells?.('speaker', 1);
+      notify(again[(id * 3 + j) % again.length], 4140);
     } else {
-      audio.bells?.('speaker', 0);
-      notify(lines[0], 4140);
+      audio.bells?.('upstairs', j);
+      notify('The buzzer goes upstairs. Nobody comes to the speaker this time.', 3200);
     }
   });
 }

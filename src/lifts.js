@@ -704,7 +704,7 @@ function callStation(L, j, level, zg, opening) {
   // porter with both hands on a truck.
   box(x, level + 1.22, zg + 0.01, 0.075, 0.13, 0.012, brass, 'white', 0, 0, 0, 'metal');
   ball(x, level + 1.23, zg + 0.02, 0.026, 0.026, 0.014, k.control === 'buttons' ? 0xd8d0c0 : 0x1d1b19, 'white', 'metal');
-  touch(x, level + 1.23, zg + 0.02, 0.05, 1.2, () => (L.phase !== 'idle' && L.goal === j ? 'The car is coming' : L.at === j ? 'Ring for the car' : 'Call the car'), (audio, notify) => call(L, j, audio, notify)).arm = true;
+  touch(x, level + 1.23, zg + 0.02, 0.09, 1.5, () => (L.phase !== 'idle' && L.goal === j ? 'The car is coming' : L.at === j ? 'Ring for the car' : 'Call the car'), (audio, notify) => call(L, j, audio, notify)).arm = true;
   box(x, level + 0.012, zg + 0.07, 0.13, 0.024, 0.09, 0x6f6a5f, 'white', 0, 0, 0, 'metal');
   touch(x, level + 0.03, zg + 0.07, 0.07, 0.6, 'Press the toe plate: call the car', (audio, notify) => call(L, j, audio, notify), () => lens.height < 0.5);
 }
