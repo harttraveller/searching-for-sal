@@ -186,7 +186,9 @@ export function stairsPath({ i, left }, level, h = 1.75) {
   const foot = stairPortal(p, true, level).approach,
     last = stairPortal(p, false, level + 1).approach;
   const at = (u, d, feet) => [...world(i, left, u, d), feet];
-  const lane = (f) => (f.wall[0] + f.wall[1]) / 2;
+  // Small visitors keep to the inner edge of the string's capping, clear
+  // of the door jambs in the rear wall.
+  const lane = (f) => f.wall[0] + 0.03;
   const own = flights.filter((f) => f.j === level);
   const small = h <= 0.2;
   const a = small ? lane(own[0]) : near,
@@ -245,7 +247,15 @@ export function route(fits, x, z, feet, h, spot) {
   for (const q of ends) {
     // A full-height target should have a full-height approach, unless we
     // are already on the wrong side of a low door or exploring a mouse run.
-    const min = Math.min(h, spot.clearance ?? small);
+    // Up or down a flight each size keeps to its own line: the treads
+    // for the tall, the wall string for the small.
+    const lane = (w) => {
+      if (w[0] >= -4 && w[0] <= 15.35) return false;
+      const r = address(w[0], w[1]),
+        plan = plans[building(r.i, r.left)];
+      return !!plan && r.depth > plan.divide + 0.05 && r.depth < 11 && Math.abs(r.u) < 4.93;
+    };
+    const min = lane(p) && lane(q) ? h : Math.min(h, spot.clearance ?? small);
     const find = (height) => search(fits, p, q, h, 0.142, height) || search(fits, p, q, h, 0.065, height);
     const part = find(min) || (min > small && find(small));
     if (!part) return null;
