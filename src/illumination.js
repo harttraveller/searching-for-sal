@@ -200,7 +200,7 @@ let opened = 1,
   lastOpened = 0,
   lastReading = -1,
   wanted = 1;
-export function darkEye(height, seen, night) {
+export function darkEye(height, seen, night, indoors = 0) {
   const t = performance.now(),
     dt = Math.min(250, t - lastOpened);
   lastOpened = t;
@@ -208,7 +208,10 @@ export function darkEye(height, seen, night) {
     lastReading = seen.stamp;
     wanted = 0.2 / Math.max(0.01, seen.mean / seen.under);
   }
-  const target = Math.min(height < 0.1 ? 3.6 - 2.1 * night : 1, Math.max(1, wanted));
+  // The grown eye opens too, by half as much again at most, in a dim room
+  // by day: at noon the east rooms have only the sky at their glass, and a
+  // ground-floor corridor never has more than its globes.
+  const target = Math.min(height < 0.1 ? 3.6 - 2.1 * night : 1 + 0.5 * indoors * (1 - night), Math.max(1, wanted));
   opened += (target - opened) * (jump ? 1 : 1 - Math.exp(-dt / (opened < target ? 900 : 300)));
   return opened;
 }
