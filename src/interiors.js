@@ -2,6 +2,7 @@ import { jackets, topLights, shelfRow, newYork } from './lenox.js';
 import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
 import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
+import { owlNight } from './owl/index.js';
 import { upright } from './ivories.js';
 import { machine, pastry, bentwood, drinks, seam, board } from './espresso.js';
 import { coffeeBar } from './coffee/bar.js';
@@ -886,7 +887,7 @@ function jazz() {
   club();
   for (let i = 0; i < 31; i++) {
     const z = -7.541 + i * 0.225;
-    rod(-4.568, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
+    rod(-4.45, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
   }
   group(-3.972, 0, -5.623, pi / 2, piano);
   group(-3.393, 0, -2.21, pi / 2, traps);
@@ -914,6 +915,7 @@ function jazz() {
   solid(-1.982, 1.008, -2.437, 0.527, 1.13, 0.435);
   for (const x of [-2.235, -1.73]) wall(x, 0.218, -2.437, 0.049, 0.436, 0.474, walnut, 'wood');
   box(-1.982, 0.196, -2.639, 0.524, 0.456, 0.03, ebony);
+  owlNight();
 }
 
 // Eli sets every working movement to the same broadcast time.
