@@ -14,6 +14,7 @@ import { cup } from '../pavement-cafe.js';
 import { egg } from '../eggs/kit.js';
 import { slip, flatSlip, tag } from './sheet.js';
 import './words.js';
+import { bagInHand, coffeeDoor } from './answers.js';
 
 const table = 0.778,
   kraft = 0xb88a58,
@@ -194,10 +195,14 @@ function windowDisplay() {
       const x = -0.34 + 0.17 * k,
         y = k % 2 ? 0.82 : 0.5,
         z = k % 2 ? -0.12 : 0.06;
-      box(x, y + 0.095, z, 0.12, 0.19, 0.075, kraft);
-      box(x, y + 0.2, z, 0.12, 0.025, 0.05, 0xa67a4a);
-      box(x, y + 0.19, z + 0.038, 0.09, 0.01, 0.003, 0xc8b38a);
-      slip('cfRetail', x, y + 0.09, z + 0.0385, 0.09, 0xe9dcc0, 0, 0, 0, 1.0);
+      const bag = () => {
+        box(x, y + 0.095, z, 0.12, 0.19, 0.075, kraft);
+        box(x, y + 0.2, z, 0.12, 0.025, 0.05, 0xa67a4a);
+        box(x, y + 0.19, z + 0.038, 0.09, 0.01, 0.003, 0xc8b38a);
+        slip('cfRetail', x, y + 0.09, z + 0.0385, 0.09, 0xe9dcc0, 0, 0, 0, 1.0);
+      };
+      if (k === 2) bagInHand(x, y + 0.1, z, bag);
+      else bag();
     }
     group(0.1, 0.5, 0.12, 0, () => {
       box(0, 0.09, 0, 0.22, 0.15, 0.01, 0x1f2a26, 'white', 0, -0.15);
@@ -239,4 +244,5 @@ export function coffeeRoom() {
   windowDisplay();
   bowl();
   lightSwitch(0.98, 1.405, -7.86, 0);
+  coffeeDoor();
 }
