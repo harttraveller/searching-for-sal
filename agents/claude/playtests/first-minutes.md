@@ -78,4 +78,28 @@ Fresh load, same start. Q within the first second, then at each size a look roun
 
 ## Run 3: the one who waits for night
 
-Seen in passing in run 1: the block clock ran 5:05 pm → 6:25 pm in the first ten minutes of play (about 8 minutes of clock per minute of play), then 6:25 → 10:33 pm in the next five (about 45 minutes of clock per minute). Dusk comes at about ten minutes of play and then the evening is gone in five.
+Fresh load. A slow walk of the block at full height: the west pavement north with the shops on the left, across, the east pavement south, looking up at the flats at the corners, a picture every half minute, F now and then at whatever is ahead. No `setHour` was needed: the lamps came on by themselves.
+
+**How long the evening takes** (measured in runs 1 and 3, the same both times): the clock runs 5:05 → 6:25 pm in the first ten minutes of play (8 minutes of clock a minute), then at about 6:25 it jumps to 45 minutes of clock a minute: 6:25 → 10:30 pm in five and a half minutes of play. The street lamps and shop lights are on by 6:15. So the golden hour, the best-looking thing in the game, lasts ten minutes, and the evening, when the block should come alive, passes in five. Small, the clock runs slower (34 cm: 6 min a minute; 7 cm and 8 mm: 4).
+
+| t | h | where | what | mark |
+|---|---|---|---|---|
+| 0:30 | 5:09 | start | low sun up Hudson, as in run 1 | stopped to look |
+| 1:00 | 5:13 | -0.47 9.43 facing west | 44's and 46's shopfronts | fine |
+| 1:30 | 5:17 | -0.47 1.65 | Hudson Market's window: hanging bulbs, pails of zinnias, the A-board (`r3-03`) | stopped to look |
+| 2:00 | 5:21 | -0.47 -6.13 | Village Coffee's front, door open onto a tiled floor (`r3-04`); F at the paving ahead: a note, no knock | fine |
+| 2:30 | 5:25 | -0.47 -13.91 1.57 0.05 0 0 | **a lit passage marked "50 APARTMENTS"**, two bell panels, stairs beyond (`r3-05.jpg`): the way up, plainly drawn, and nothing rings on it from the pavement four metres away | stopped to look |
+| 3:00 | 5:29 | same, looking up east | water towers, fire escapes, a parking meter "Pay by plate HUDSON 105192 $5.00 / hr" (`r3-06.jpg`) | stopped to look |
+| 3:30 | 5:33 | 0.56 -13.91 | tried to cross: stopped after a metre by the parked cars | dead |
+| 4:00–6:30 | 5:37–5:57 | 0.56 -12.35 | **stuck** between the parked cars and the kerb: W south does not move; the view is two car bonnets and the east side (`r3-10`) | dead |
+| 7:00–8:30 | 6:05–6:13 | 7.50 -4.57 → 13.20 1.49 | (my walk re-planned around the cars) across and down the east pavement: Luca's door, the checked floor, the oven glowing at the back (`r3b-04`, `r3b-05`) | stopped to look |
+| 9:00 | 6:25 | 13.20 10.82, Tiny Town | a toy shop window full of things; "45 APARTMENTS" and a bell panel by its door (`r3b-06`) | fine |
+| 9:30 | 6:47 | 13.20 13.93, looking up | dusk; the clock now races | fine |
+| 10:00–13:30 | 7:10–9:25 | 9.86 12.32 → 10.58 10.73 | **stuck again** among the cars trying to cross back west; the view across: Side B Records and Hudson Market lit, the lamp post, a bicycle (`r3b-09`, `r3b-13.jpg`) | stopped to look (once), then dull |
+| 14:00 | 9:47 | 10.58 10.71 1.57 0.40 0 0 | looking up at the flats over 44 and 46 at a quarter to ten: **every window of three storeys dark**, a string of bulbs on the roof (`r3b-15.jpg`) | dead |
+
+- **What changes at night**: the street lamps and shop windows light the pavement, the wet road shines, the shop interiors glow through the glass; it is the second-best look in the game after the golden hour. **What goes dead**: the flats. At 9 pm and 9:47 pm the three upper storeys over the west side were black in every window; across Perry Street a building had a few lit windows. A stranger who waits for night to see the households at home sees empty buildings. Shops: Hudson Market says "Daily 7 am – 10 pm"; the run did not reach ten with a picture of it (the run 1 pictures at 10:10–10:33 pm show Luca's still lit).
+- **What is worth staying for**: ten minutes of golden hour, then two minutes of dusk. Nothing happens at the change (no sound was reported, no event, no note); the clock simply races.
+- **First dull moment**: 4:00, stuck between cars at `0.56 -12.35 3.14 0 0 0`, looking at bonnets.
+- **First dead thing**: 3:30, the street cannot be crossed where a person would cross it: parked cars bumper to bumper along both kerbs, and W into the gap between two of them stops dead. `0.56 -13.91 -1.57 0 0 0`.
+- **First ugly frame**: none in this run that was not already in runs 1 and 2; the worst is the dark flats, `r3b-15.jpg`.
