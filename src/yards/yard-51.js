@@ -257,7 +257,7 @@ function clockCase() {
     box(0.05, 0.98, 0.06, 0.03, 0.08, 0.02, 0x6a4a2e, 'wood');
     ball(0.06, 0.72, 0.05, 0.08, 0.08, 0.06, 0xc29963, 'sisal');
     box(0.0, 0.42, 0.04, 0.2, 0.06, 0.06, 0xd0b070, 'paper', 0.1);
-    solid(0, 1.05, 0, 0.5, 2.1, 0.32);
+    solid(0, 1.05, -0.03, 0.5, 2.1, 0.26);
   });
   // The trunk door, hung on its left.
   group(X, 0, Z, pi / 2, () =>
@@ -454,7 +454,7 @@ function timeBall() {
     ring(0, 0, 0, 0.0135, 0.002, 0x1a1a18, pi / 2);
   }, 6);
   const centre = point(X, 0, Z);
-  touch(X, 0.02, Z, 0.04, 1.7, 'Hoist the ball', (audio) => {
+  touch(X, 0.02, Z, 0.07, 1.7, 'Hoist the ball', (audio) => {
     hoistAt = performance.now() / 1000;
     ballPart.asleep = false;
     audio.hand('key');
@@ -536,9 +536,15 @@ export function yard51() {
   // The ground: a bed along the fence under the theatre, stepping stones
   // from the door past the dial to the shelter, moss in the joints.
   bed(4.45, -13.45, 0.8, 1.9);
+  const g0 = variation(5187);
   // Old brick laid round the dial, and from the door to the bench.
   bricks(0.7, -14.1, 2.4, 2.4, 0.2);
-  bricks(-2.6, -12.75, 2.2, 1.2, 0.05);
+  plane(-2.6, 0.006, -12.85, 2.2, 1.5, 0xc4806a, 'brick', 0.05, -pi / 2);
+  // Thyme and sedum in low pans round the fountain's door side.
+  for (let k = 0; k < 5; k++) {
+    const a = 0.35 + k * 0.42;
+    pot(g0, -2.49 - 1.0 * cos(a), -14.78 + 1.0 * sin(a), 0.14 + (k % 2) * 0.04, k % 2 ? 'thyme' : 'succulent', 0, k === 2);
+  }
   // Pots crowded by the step and the bins, where the shop's cuttings wait.
   const g = variation(5186);
   for (let i = 0; i < 7; i++) pot(g, -1.75 + (i % 4) * 0.26, -12.5 - Math.floor(i / 4) * 0.28 + (i % 2) * 0.06, g(0.12, 0.26), ['geranium', 'cutting', 'thyme', 'rosemary', 'succulent'][i % 5], 0, i % 3 === 0);
