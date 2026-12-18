@@ -1,4 +1,5 @@
 import { hand } from './handwriting.js';
+import { hung } from './market/answers.js';
 import * as T from 'three';
 import {
   add,
@@ -405,7 +406,7 @@ export function delicatessen() {
   }
   line(-1.697, 2.994, -0.144, 1.712, 2.994, -0.144, 0.022, brass);
   line(-1.324, 3.212, -0.721, 1.284, 3.212, -0.721, 0.012, brass);
-  for (let j = 0; j < 9; j++) sausage(-0.682 + j * 0.167, 3.211, -0.721);
+  for (let j = 0; j < 9; j++) hung(-0.682 + j * 0.167, 3.211, -0.721, j, () => sausage(-0.682 + j * 0.167, 3.211, -0.721));
   for (let s of [-1, 1]) {
     dairy(s * 1.013, 2.994, -0.144);
     dairy(s * 1.32, 2.994, -0.144);
