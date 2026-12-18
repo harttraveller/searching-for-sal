@@ -16,11 +16,13 @@ export const roomSun = [0.806, 0.309, -0.504];
 // Indoors: roomBase is the light no switch can put out (kept very low, so
 // a room with its lamps off falls dark away from its windows); windowGain
 // the sky through the glass; beamGain the sun through it; bounceGain the
-// sunlit floor's return; lampGain the lamps.
+// sunlit floor's return; dayFill the daylight returned round the whole
+// flat; lampGain the lamps. A night would set dayFill, windowGain,
+// beamGain and bounceGain near zero and let the lamps carry the rooms.
 export const hourLight = `
 const float sunGain=1.75,skyGain=.72,shadeCool=1.,toe=.1;
 const float hazeNear=.003,hazeSun=.013,hazeSpread=2.5,knee=.6;
-const float roomBase=.1,windowGain=1.1,lampGain=1.3,beamGain=2.1,bounceGain=1.3;
+const float roomBase=.1,windowGain=1.1,lampGain=1.3,beamGain=2.1,bounceGain=1.3,dayFill=.5;
 `;
 export const skyPaint = `
 varying vec3 D;
