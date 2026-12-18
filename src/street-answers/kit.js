@@ -90,3 +90,25 @@ export function hinged(x, y, z, angle, o, build) {
 }
 // Turned about an axis by 'angle' and back (a sign on its pole, a crank).
 export const turned = hinged;
+// Any other pose between two rests: pose(m, t) with t eased 0 to 1.
+export function posed(x, y, z, o, pose, build) {
+  return mover(
+    x,
+    y,
+    z,
+    (m, s) => pose(m, ease(s)),
+    {
+      title: o.title,
+      reach: o.reach ?? 1.6,
+      time: o.time ?? 0.6,
+      sound: 'none',
+      kind: o.kind ?? 'street-pose',
+      hit: o.hit,
+      then: (on, audio, notify) => {
+        audio.bells?.(o.sound ?? 'iron', on ? 1 : 0);
+        if (on && o.line) notify(o.line, 3400);
+      },
+    },
+    build,
+  );
+}

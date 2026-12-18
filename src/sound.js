@@ -1264,6 +1264,11 @@ export function soundscape() {
           chime(f * 5.4, t, 0.09, 0.004, 'triangle');
           t += b * beat;
         }
+      } else if (kind === 'paper') {
+        // Paper peeled off paste and let fall back.
+        knock('leaf', 0.09, 1.2);
+        knock('leaf', 0.05, 1.7, 0.09);
+        knock('leaf', 0.06, 0.9, 1.1);
       } else if (kind === 'crank') {
         let t = 0;
         for (const [m, b] of notes) {
