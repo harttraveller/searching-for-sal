@@ -1,0 +1,19 @@
+## Your job: the far city (what is seen beyond about 400 m), and its lights
+
+Read as well: sections 0, 1 and 9 of `agents/claude/lore/engine-notes.md`, and the source: `src/skyline.js`, `src/horizon.js`, `src/weather.js` (read only: the sky and `hourLight`), `src/beyond.js`.
+
+Hart's words: "from the roof it's possible to see a grey void drop out, and additionally all the adjacent blocks are way simpler. [...] it's clear how quickly detail drops out when you're looking out at the city. This should not be the case. There should be sufficient detail of the area surrounding the block such that when viewed from any reachable state or location you feel like the rest of the city must be just as detailed as the actively simulated block." "day/night cycle with city lights". "Every frame should be a painting, beautiful."
+
+The block is 44 to 51 Hudson Street between Charles and Perry Streets in the West Village, Manhattan, on Thursday 29 October 2026 in late-afternoon golden light (keep that light). A visitor can stand on eight roofs (13.55 m, higher on the tank ladders), at top-floor windows and at both ends of the street. Another agent has the city within about 400 m (the adjoining blocks and the ground) in `src/neighbors.js` and `src/city/`; you have the middle and far distance and the air.
+
+1. **Look first**, from the roofs of 44, 47 and 51 and a tank top, in the eight compass directions, at 1.75 m (1600 by 900, into `tools/claude/shots/tmp/far/before/`). Say harshly what is wrong against a photograph of the real view from a West Village roof at golden hour.
+2. **Middle distance (400 m to 3 km)**: to the west the Hudson, three blocks away: piers, a ferry under way with a wake, the far shore with its own low skyline and the sun going down behind it; to the south the towers of downtown; to the north and north-east the midtown skyline; between, pre-war apartment blocks with setbacks and tanks, a few glass towers, church spires, the elevated park's line. Geography right in the large, not a survey. Silhouettes with believable variety, windows that read as windows at the distance they are seen, faces toward the sun lit and the others in blue shadow.
+3. **Air**: haze in layers, warm toward the sun and blue away from it, deepening with distance so that near and far join without an edge; sun glitter on the river; aircraft on approach with their lights; a helicopter over the river; gulls; a contrail.
+4. **Lights for night**: every far window, the bridges, the river traffic, beacons on the tall towers and the street grid's glow must be able to come on by one uniform (a value from 0 to 1: at 0.3 a share of the windows are lit, at 1 the city is a night skyline), with each window's own threshold so they come on over time and never all at once. A later agent drives that uniform from the clock. Export it clearly (for example `export const cityLights = { value: 0 }` read by your shaders) and say in your report exactly how to use it.
+5. Something moving at every look: the ferry, a plane, a train of lights on a bridge.
+
+Costs: this is always in view outdoors and Hart plays on a laptop. A few draw calls, shader-drawn rather than textured, nothing on the CPU each frame except a few uniforms. Measure with `window.probe.passes()` in the test build: draw calls and triangles from the roof of 47 looking west, before and after; report both. Memory is nearly spent: report what you add. Never the global `rand()`. Nothing you build may be walkable or change collision.
+
+You own: `src/skyline.js`, `src/horizon.js`, and new files under `src/far/`. Not `src/weather.js` (the light agent's), not the near blocks.
+
+Before you finish: `claude.errors()` empty; the same views retaken and compared harshly; one picture with your lights uniform forced to 1 and the sky as it is, to show the lights work; draw-call numbers before and after; `git merge main-3s1yg3`. Do not run the long suite (the lead runs it after merging).
