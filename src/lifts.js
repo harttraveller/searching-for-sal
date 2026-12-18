@@ -15,7 +15,7 @@ import { add, box, wall, plane, line, pole, ball, ring, solid, group, point, ani
 import { iron, brass } from './block.js';
 import * as geo from './geography.js';
 import { touch, touchBox } from './touch.js';
-import { worked } from './works.js';
+import { worked, swing } from './works.js';
 import { ridingLamp } from './illumination.js';
 import { lens } from './lens.js';
 import { hand, write } from './handwriting.js';
@@ -61,10 +61,16 @@ const looks = [
   { gate: 'mesh', paint: 0x6c2c1e, clad: 'panels', notice: 'sill', car: 'tin', boards: 0x8a6a48, bulb: 3.00 },
   { gate: 'bipart', paint: 0xc4b27a, clad: 'plaster', notice: 'lintel', car: 'wood', boards: 0xb08e62, bulb: 3.12 },
   { gate: 'panel', paint: 0x45261b, clad: 'brick', notice: 'card', car: 'wood', boards: 0x6e4e34, bulb: 2.76 },
-  { gate: 'scissor', paint: 0x5a6062, clad: 'panels', notice: 'sill', car: 'cage', boards: 0x806650, bulb: 3.00 },
+  { gate: 'scissor', paint: 0x8c6c34, clad: 'panels', notice: 'sill', car: 'cage', boards: 0x806650, bulb: 3.00 },
   { gate: 'panel', paint: 0x223650, clad: 'glazed', notice: 'lintel', car: 'steel', boards: 0x6d6a62, bulb: 3.24 },
   { gate: 'mesh', paint: 0x9c9c94, clad: 'plaster', notice: 'card', car: 'cage', boards: 0x7a6048, bulb: 3.12 },
 ];
+// What each house's lift is doing when the visitor comes in. 44: the
+// cellar hand truck stands in the car (Ruth on the 2nd floor wants it
+// back by Friday). 45: the gate is propped open with a crate. 48: the car
+// is up at the 4th floor and is sent down as the visitor comes into the
+// hall. 49: the mechanic left the machine-room key on a nail in the pit.
+const stories = { 0: 'truck', 1: 'propped', 4: 'busy', 5: 'key' };
 const halfGate = (g) => g === 'slat' || g === 'mesh' || g === 'panel';
 // The shaft in each hall, [v0, v1, depth0, depth1] with v = u * dir along
 // the stair. A return stair leaves the bay beyond its half landing; a
@@ -251,10 +257,7 @@ export function freightLift(id) {
     phase: 'idle',
     gate: 0,
     gateGoal: 0,
-    last: 0,
     timer: 0,
-    seen: 0,
-    seenWeight: 0,
     lever: 1,
     thrown: 0,
     passed: 0,
@@ -263,7 +266,12 @@ export function freightLift(id) {
     mechs: [],
     follow: [],
   };
+  L.story = stories[id];
   group((p.dir * (v0 + v1)) / 2, 0, -(d0 + d1) / 2, 0, () => build(L));
+  if (L.story === 'busy') {
+    L.y = stops[3];
+    L.at = 3;
+  } else if (L.story === 'propped') L.gate = L.gateGoal = 1;
   lifts.push(L);
   return L;
 }
@@ -290,6 +298,7 @@ function build(L) {
     zc = (zf + zr) / 2,
     dc = zf - zr;
   Object.assign(L, { half, zi, cx, zf, zr, zc, dc, skip: [] });
+  L.doorway = point(0, 0, D / 2 + 0.4);
   // The shipper rope runs through the car at the back corner on the
   // party-wall side, past the counterweight's run; the gate folds the
   // other way. The weight rides at the back, toward the party wall.
@@ -501,15 +510,22 @@ function landing(L, j, level, opening) {
         },
         () => {
           const b = y0 + n * hh;
-          const slats = Math.round(opening / 0.1);
+          const slats = Math.round(opening / 0.1),
+            // The upper half is boarded only to its middle rail, with a
+            // light of wire mesh above, so the car shows through it.
+            boarded = n === 1 ? (hh - 0.02) * 0.42 : hh - 0.02;
           for (let i = 0; i < slats; i++) {
             const x = -opening / 2 + ((i + 0.5) * opening) / slats;
-            box(x, b + hh / 2, gz, opening / slats - 0.006, hh - 0.02, 0.03, i % 3 === 1 ? 0xb8a674 : look.paint, 'wood');
+            box(x, b + 0.01 + boarded / 2, gz, opening / slats - 0.006, boarded, 0.03, i % 3 === 1 ? 0xd8c48c : look.paint, 'wood');
           }
           for (const y of [b + 0.04, b + hh - 0.04]) box(0, y, gz + 0.022, opening - 0.02, 0.06, 0.014, 0x7a6a4a, 'wood');
           if (n === 1) {
-            line(0.08 * s, b + 0.02, gz + 0.032, 0.08 * s, b - 0.42, gz + 0.032, 0.018, 0xb4a27e, 'box', 'white');
-            box(0.08 * s, b - 0.43, gz + 0.032, 0.05, 0.03, 0.01, 0x5a4a32, 'white', 0, 0, 0, 'metal');
+            plane(0, b + 0.01 + boarded + (hh - 0.03 - boarded) / 2, gz, opening - 0.06, hh - 0.04 - boarded, 0x2a2a28, wireMesh(), 0, 0, 0, 'metal');
+            box(0, b + 0.01 + boarded, gz + 0.022, opening - 0.02, 0.05, 0.014, 0x7a6a4a, 'wood');
+            for (const side of [-1, 1]) box(side * (opening / 2 - 0.03), b + hh / 2, gz + 0.01, 0.05, hh - 0.02, 0.03, 0x7a6a4a, 'wood');
+            // The canvas strap to pull the upper half down by, worn pale.
+            line(0.08 * s, b + 0.02, gz + 0.04, 0.08 * s, b - 0.5, gz + 0.04, 0.026, 0xe2d6b4, 'box', 'white');
+            box(0.08 * s, b - 0.52, gz + 0.04, 0.07, 0.045, 0.016, 0xb08a48, 'white', 0, 0, 0, 'metal');
           } else plate(gz + 0.0);
         },
       );
@@ -690,7 +706,7 @@ function callStation(L, j, level, zg, opening) {
   ball(x, level + 1.23, zg + 0.02, 0.026, 0.026, 0.014, k.control === 'buttons' ? 0xd8d0c0 : 0x1d1b19, 'white', 'metal');
   touch(x, level + 1.23, zg + 0.02, 0.05, 1.2, () => (L.at === j ? 'Ring for the car' : 'Call the car'), (audio, notify) => request(L, j, audio, notify)).arm = true;
   box(x, level + 0.012, zg + 0.07, 0.13, 0.024, 0.09, 0x6f6a5f, 'white', 0, 0, 0, 'metal');
-  touch(x, level + 0.03, zg + 0.07, 0.07, 0.34, 'Press the toe plate: call the car', (audio, notify) => request(L, j, audio, notify), () => lens.height < 0.5);
+  touch(x, level + 0.03, zg + 0.07, 0.07, 0.6, 'Press the toe plate: call the car', (audio, notify) => request(L, j, audio, notify), () => lens.height < 0.5);
 }
 function gateTitle(L, j, car) {
   if (L.at !== j || L.phase !== 'idle') return 'Try the gate';
@@ -709,6 +725,11 @@ function gateUse(L, j, audio, notify) {
   }
   if (L.gateGoal && inGateway(L)) {
     notify('Stand clear of the gate.', 1800);
+    return;
+  }
+  if (L.gateGoal && L.prop && L.prop.s < 1) {
+    audio.lift?.('latched');
+    notify('The gate folds as far as the crate in the gateway and stops.', 2600);
     return;
   }
   L.gateGoal = 1 - L.gateGoal;
@@ -743,6 +764,11 @@ function request(L, to, audio, notify) {
       notify('Stand clear of the gate.', 1800);
       return;
     }
+    if (L.prop && L.prop.s < 1) {
+      audio.lift?.('latched');
+      notify('Nothing happens. The car will not run with the gate open, and a crate holds it open.', 3000);
+      return;
+    }
     L.gateGoal = 0;
     audio.lift?.('gate', false, L.k.year < 1915);
   }
@@ -770,7 +796,7 @@ function car(L) {
     plank = L.look.boards;
   const gx = cx - 0.035; // the car gate's half width
   const zg = zf - 0.05;
-  L.gateway = rect(-cx, cx, zg - 0.06, L.D / 2 + 0.1);
+  L.gateway = rect(-cx, cx, zg - 0.06, L.D / 2 + 0.065);
   // Solids that ride with the car: the cage walls, the platform and the gate.
   const rides = (x, y, z, w, h, d, kind = 'car') => {
     const b = solid(x, y, z, w, h, d);
@@ -781,7 +807,10 @@ function car(L) {
   rides(0, 1.1, zr - 0.01, 2 * cx, 2.2, 0.04);
   rides(0, -0.13, zc, 2 * cx, 0.25, dc);
   const gateSolid = rides(0, gateGap + 0.93, zg, 2 * gx, 1.86, 0.05, 'gate');
+  if (L.story === 'truck') rides(-s * (cx - 0.3), 0.62, zr + 0.3, 0.52, 1.24, 0.54);
+  if (L.story === 'busy') rides(-s * (cx - 0.27), 0.25, zr + 0.25, 0.52, 0.5, 0.44);
   const touchesCar = [];
+  L.touches = touchesCar;
   const bulb = point(0, carHigh - 0.3, zc),
     pitLamp = point(0, -0.25, L.zi - 0.3);
   L.lit = null;
@@ -791,32 +820,12 @@ function car(L) {
     0,
     0,
     (m) => {
-      tick(L);
       m.makeTranslation(0, L.y, 0);
       if (L.y !== L.lit) {
         L.lit = L.y;
         ridingLamp(id, 0, bulb.x, L.y + bulb.y, bulb.z, L.look.bulb, 2.6);
         // The pit lamp is seen only with the car away from the bottom.
         ridingLamp(id, 1, pitLamp.x, pitLamp.y, pitLamp.z, L.y > 1.2 ? 0.22 : 0, 0.4);
-      }
-      for (const f of L.follow) {
-        if (f.kind === 'car') {
-          f.b.min.y = f.min + L.y;
-          f.b.max.y = f.max + L.y;
-        } else if (f.kind === 'gate') {
-          const shut = L.gate === 0 && L.gateGoal === 0;
-          f.b.min.y = shut ? f.min + L.y : hidden;
-          f.b.max.y = f.max + L.y;
-        } else if (f.kind === 'landing') {
-          const shut = !(L.at === f.j && L.phase === 'idle' && (L.gate > 0 || L.gateGoal > 0));
-          f.b.min.y = shut ? f.min : hidden;
-        }
-      }
-      for (const t of touchesCar) {
-        if (t.box) {
-          t.o.bounds.min.y = t.box.min.y + L.y;
-          t.o.bounds.max.y = t.box.max.y + L.y;
-        } else t.o.at.y = t.y + L.y;
       }
       return settled(L);
     },
@@ -859,6 +868,7 @@ function car(L) {
       box(-s * (cx - 0.03), 1.45, zc - 0.1, 0.012, 0.33, 0.25, 0x3b2a1c, 'wood');
       plane(-s * (cx - 0.038), 1.45, zc - 0.1, 0.22, 0.3, 0xffffff, certificate(id), (s * Math.PI) / 2, 0, 0, 'lit');
       controls(L, touchesCar);
+      cargo(L);
       // Grease on the shoes, a rag on the crosshead, a hand truck's
       // scuffs on the back boards.
       box(s * (half - 0.06), carHigh - 0.1, zc, 0.07, 0.02, 0.08, 0x14110d, 'white', 0, 0, 0, 'metal');
@@ -866,6 +876,7 @@ function car(L) {
     },
   );
   carGate(L, gx, zg, gateSolid, touchesCar);
+  if (L.story === 'propped') propped(L);
 }
 function cage(L, k, cx, zr, zf, zc, dc) {
   k = { ...k, car: L.look.car };
@@ -931,6 +942,9 @@ function carGate(L, gx, zg, gateSolid, touchesCar) {
     hi = gateGap + 1.86;
   const shutBy = (s) => 1 - 0.86 * ease(s);
   const steel = new T.Color(L.look.paint).lerp(new T.Color(0x3b3a37), 0.45).getHex();
+  // The boarded cars carry a folding gate of oak strips on steel straps;
+  // the cages a steel lattice.
+  const boarded = L.look.car === 'wood' || L.look.car === 'tin';
   for (let i = 0; i < n; i++) {
     const x = -gx + (2 * gx * i) / (n - 1);
     moving(
@@ -944,7 +958,8 @@ function carGate(L, gx, zg, gateSolid, touchesCar) {
         return settled(L);
       },
       () => {
-        box(x, (lo + hi) / 2, zg, 0.022, hi - lo, 0.012, steel, 'white', 0, 0, 0, 'metal');
+        if (boarded) box(x, (lo + hi) / 2, zg, 0.07, hi - lo, 0.02, i % 2 ? L.look.boards : new T.Color(L.look.boards).multiplyScalar(0.85).getHex(), 'wood');
+        else box(x, (lo + hi) / 2, zg, 0.022, hi - lo, 0.012, steel, 'white', 0, 0, 0, 'metal');
         if (i === n - 1 || i === 0) box(x, (lo + hi) / 2, zg, 0.03, hi - lo, 0.02, 0x2e2d2a, 'white', 0, 0, 0, 'metal');
         if (Math.abs(x - fold) > 2 * gx - 0.01) {
           line(x - s * 0.04, 1.02, zg + 0.04, x - s * 0.04, 1.2, zg + 0.04, 0.011, 0x8a877e, 'pole', 'white', 'metal');
@@ -964,13 +979,15 @@ function carGate(L, gx, zg, gateSolid, touchesCar) {
     },
     () => {
       const bay = (2 * gx) / (n - 1);
-      for (let i = 0; i < n - 1; i++) {
-        const x = -gx + bay * i;
-        for (const [a, b] of [[lo + 0.08, (lo + hi) / 2], [(lo + hi) / 2, hi - 0.08]]) {
-          line(x, a, zg + 0.012, x + bay, b, zg + 0.012, 0.007, steel, 'box', 'white', 'metal');
-          line(x + bay, a, zg - 0.012, x, b, zg - 0.012, 0.007, steel, 'box', 'white', 'metal');
+      if (boarded) for (const y of [lo + 0.25, (lo + hi) / 2, hi - 0.25]) box(0, y, zg + 0.014, 2 * gx, 0.035, 0.006, 0x2d2c29, 'white', 0, 0, 0, 'metal');
+      else
+        for (let i = 0; i < n - 1; i++) {
+          const x = -gx + bay * i;
+          for (const [a, b] of [[lo + 0.08, (lo + hi) / 2], [(lo + hi) / 2, hi - 0.08]]) {
+            line(x, a, zg + 0.012, x + bay, b, zg + 0.012, 0.007, steel, 'box', 'white', 'metal');
+            line(x + bay, a, zg - 0.012, x, b, zg - 0.012, 0.007, steel, 'box', 'white', 'metal');
+          }
         }
-      }
       for (const y of [lo + 0.01, hi]) box(0, y, zg, 2 * gx, 0.02, 0.03, 0x2d2c29, 'white', 0, 0, 0, 'metal');
     },
   );
@@ -1005,7 +1022,7 @@ function controls(L, touchesCar) {
       ring(x - s * 0.13 + Math.cos(a) * 0.01, 0.006 + i * 0.006, z + 0.12 + Math.sin(a) * 0.01, 0.07 + (i % 3) * 0.006, 0.006, 0x8c7a5a, Math.PI / 2, a);
     }
     const local = new T.Box3().setFromPoints([point(x - 0.06, 0.005, z - 0.06), point(x + 0.06, 2.15, z + 0.06)]);
-    const rope = touchBox(local.clone(), 1.45, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []);
+    const rope = touchBox(local.clone(), 2.0, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []);
     rope.available = () => inCar(L);
     nearBox(rope, local);
     return;
@@ -1031,19 +1048,34 @@ function controls(L, touchesCar) {
         ball(wx - s * 0.05, 1.15, wz + 0.18, 0.035, 0.035, 0.05, 0x1a1715, 'white', 'metal');
       },
     );
-    const t = (up) => (L.at === 0 ? true : L.at === 3 ? false : up);
-    near(
-      touch(wx - s * 0.06, 1.15, wz + 0.1, 0.09, 1.1, () => (L.phase !== 'idle' ? 'Hold on' : t(lookingUp()) ? 'Throw the switch up: to the ' + storey[next(L, true)] : 'Throw the switch down: to the ' + storey[next(L, false)]), (audio, notify) => request(L, next(L, t(lookingUp())), audio, notify)),
-      1.15,
-    );
-    touchesCar.at(-1).o.arm = true;
+    // The handle is thrown by its end: the upper side of the knob to go
+    // up, the lower side to go down, wherever the visitor's eye is.
+    for (const up of [true, false]) {
+      const y = 1.15 + (up ? 0.075 : -0.075);
+      const o = touch(
+        wx - s * 0.06,
+        y,
+        wz + 0.15,
+        0.07,
+        1.1,
+        () => (L.phase !== 'idle' ? 'Hold on' : 'Throw the switch ' + (up ? 'up' : 'down') + ': to the ' + storey[next(L, up)]),
+        (audio, notify) => request(L, next(L, up), audio, notify),
+        () => L.phase !== 'idle' || (up ? L.at < 3 : L.at > 0),
+      );
+      o.arm = true;
+      near(o, y);
+    }
     box(wx - s * 0.2, 0.012, wz + 0.05, 0.2, 0.024, 0.14, 0x5d5a52, 'white', 0, 0, 0, 'metal');
     for (let i = 0; i < 5; i++) box(wx - s * 0.2, 0.026, wz - 0.02 + i * 0.035, 0.18, 0.004, 0.008, 0x8a877c, 'white', 0, 0, 0, 'metal');
-    const way = () => (L.at === 0 ? 1 : L.at === 3 ? -1 : L.lever);
-    near(
-      touch(wx - s * 0.2, 0.03, wz + 0.05, 0.09, 0.32, () => 'Stand on the treadle: ' + (way() > 0 ? 'up' : 'down') + ' to the ' + storey[clamp(L.at + way(), 0, 3)], (audio, notify) => request(L, clamp(L.at + way(), 0, 3), audio, notify), () => lens.height < 0.5),
-      0.03,
-    );
+    // The treadle rocks: weight on its toe runs the car up, on its heel
+    // down, for anyone too small to reach the handle.
+    for (const up of [true, false]) {
+      const z = wz + 0.05 + (up ? 0.045 : -0.045);
+      near(
+        touch(wx - s * 0.2, 0.03, z, 0.05, 0.6, () => (L.phase !== 'idle' ? 'Hold on' : 'Stand on the ' + (up ? 'toe' : 'heel') + ' of the treadle: ' + (up ? 'up' : 'down') + ' to the ' + storey[next(L, up)]), (audio, notify) => request(L, next(L, up), audio, notify), () => lens.height < 0.5 && (L.phase !== 'idle' || (up ? L.at < 3 : L.at > 0))),
+        0.03,
+      );
+    }
     return;
   }
   // Buttons, in a black station with an emergency stop; toe buttons below
@@ -1068,7 +1100,7 @@ function controls(L, touchesCar) {
     box(x, 0.016, z, 0.09, 0.032, 0.07, 0x2a2826, 'white', 0, 0, 0, 'metal');
     pole(x, 0.036, z, 0.025, 0.012, up ? 0x8e8a7d : 0x6d6a60, 'white', 'metal');
     near(
-      touch(x, 0.04, z, 0.06, 0.3, () => 'Press the toe button: ' + (up ? 'up' : 'down') + ' to the ' + storey[next(L, up)], (audio, notify) => {
+      touch(x, 0.04, z, 0.06, 0.6, () => 'Press the toe button: ' + (up ? 'up' : 'down') + ' to the ' + storey[next(L, up)], (audio, notify) => {
         audio.lift?.('button');
         request(L, next(L, up), audio, notify);
       }, () => lens.height < 0.5 && (up ? L.at < 3 : L.at > 0)),
@@ -1182,11 +1214,46 @@ function overhead(L) {
 }
 
 // ---- Running -----------------------------------------------------------
-// One step of the car's life, by the wall clock, in the car's own pose.
-function tick(L) {
-  const now = performance.now() / 1000,
-    dt = Math.min(0.1, Math.max(0, now - L.last));
-  L.last = now;
+// The solids and the targets that ride with the car, put where the car and
+// the gates are now. Run with every step of the car, drawn or not, so that
+// what stops a visitor is never a frame behind what is seen.
+function sync(L) {
+  for (const f of L.follow) {
+    if (f.kind === 'car') {
+      f.b.min.y = f.min + L.y;
+      f.b.max.y = f.max + L.y;
+    } else if (f.kind === 'gate') {
+      const shut = L.gate === 0 && L.gateGoal === 0;
+      f.b.min.y = shut ? f.min + L.y : hidden;
+      f.b.max.y = f.max + L.y;
+    } else if (f.kind === 'landing') {
+      const shut = !(L.at === f.j && L.phase === 'idle' && (L.gate > 0 || L.gateGoal > 0));
+      f.b.min.y = shut ? f.min : hidden;
+    }
+  }
+  if (L.prop) {
+    const P = L.prop,
+      o = P.s >= 1 ? L.y : 0;
+    P.b.min.set(P.rest.min.x + P.dx * ease(P.s), P.rest.min.y + o, P.rest.min.z + P.dz * ease(P.s));
+    P.b.max.set(P.rest.max.x + P.dx * ease(P.s), P.rest.max.y + o, P.rest.max.z + P.dz * ease(P.s));
+    P.t.bounds.copy(P.b);
+  }
+  for (const t of L.touches) {
+    if (t.box) {
+      t.o.bounds.min.y = t.box.min.y + L.y;
+      t.o.bounds.max.y = t.box.max.y + L.y;
+    } else t.o.at.y = t.y + L.y;
+  }
+}
+// One step of the car's life. It runs with the visitor's own movement
+// (carry, below), by the game's step, never by the drawing: a car moved by
+// a frame drawn while the visitor stood still would leave them behind.
+function tick(L, dt) {
+  dt = Math.min(0.1, Math.max(0, dt));
+  if (L.prop && L.prop.goal && L.prop.s < 1) {
+    L.prop.s = Math.min(1, L.prop.s + dt / 1.1);
+    if (L.prop.s === 1) L.audio?.lift?.('shut', true);
+  }
   if (L.gate !== L.gateGoal) {
     L.gate = L.gateGoal > L.gate ? Math.min(1, L.gate + dt / 0.95) : Math.max(0, L.gate - dt / 0.85);
     if (L.gate === 0 && L.gateGoal === 0) L.audio?.lift?.('shut', L.k.year < 1915);
@@ -1243,7 +1310,7 @@ function tick(L) {
 // of the weight, whichever is nearest the feet. Answers nothing outside.
 export function liftFloor(x, z, from, h) {
   for (const L of lifts) {
-    if (from > floors[4] - 0.4 && inside(L.room, x, z)) return h <= 0.08 ? floors[4] : NaN;
+    if (from > floors[4] - 0.4 && inside(L.room, x, z)) return h <= 0.08 || L.open ? floors[4] : NaN;
     if (!inside(L.shaft, x, z)) continue;
     let best = NaN,
       gap = Infinity;
@@ -1257,17 +1324,25 @@ export function liftFloor(x, z, from, h) {
     return best;
   }
 }
-// Keep a visitor's feet on whatever in a shaft they stand on as it moves.
-export function carry(p, feet, busy) {
+// Run every car one step and keep a visitor's feet on whatever in a shaft
+// they stand on as it moves: the platform, or the top of the weight.
+export function carry(p, feet, busy, dt = 1 / 60, audio = null) {
   for (const L of lifts) {
-    const y = L.y,
-      w = weightBase(L, y) + 1.5;
-    if (!busy && inside(L.shaft, p.x, p.z)) {
-      if (inside(L.platform, p.x, p.z) && Math.abs(feet - L.seen) < 0.03) feet = y;
-      else if (inside(L.weight, p.x, p.z) && Math.abs(feet - L.seenWeight) < 0.03) feet = w;
+    if (audio) L.audio ??= audio;
+    // 48: someone upstairs sends the car down as the visitor comes in.
+    if (L.story === 'busy' && !L.sent && L.phase === 'idle' && Math.abs(feet) < 0.6 && Math.hypot(p.x - L.doorway.x, p.z - L.doorway.z) < 3.2 && !inside(L.shaft, p.x, p.z)) {
+      L.sent = true;
+      request(L, 0, L.audio ?? { lift() {} }, () => {});
     }
-    L.seen = y;
-    L.seenWeight = w;
+    const y = L.y,
+      w = weightBase(L, y) + 1.5,
+      here = !busy && inside(L.shaft, p.x, p.z),
+      onCar = here && inside(L.platform, p.x, p.z) && Math.abs(feet - y) < 0.03,
+      onWeight = here && !onCar && inside(L.weight, p.x, p.z) && Math.abs(feet - w) < 0.03;
+    tick(L, dt);
+    sync(L);
+    if (onCar) feet = L.y;
+    else if (onWeight) feet = weightBase(L, L.y) + 1.5;
   }
   return feet;
 }
@@ -1305,6 +1380,7 @@ function pitLadder(L) {
   for (let a = 0; a < 4; a++) line(x + s * 0.38 + Math.cos(a * 1.57) * 0.04, -0.37, zi - 0.03 + Math.sin(a * 1.57) * 0.02, x + s * 0.38, -0.25, zi - 0.01, 0.002, 0x232220);
   box(x - s * 0.36, -0.5, zi - 0.015, 0.09, 0.14, 0.03, 0x4a2a1e, 'white', 0, 0, 0, 'metal');
   pole(x - s * 0.36, -0.5, zi - 0.03, 0.018, 0.02, 0xa3251c, 'white', 'metal');
+  if (L.story === 'key') pitKey(L, x + s * 0.3, -0.62, zi - 0.012);
 }
 // What has gone down the gap between the platform and the sill in a
 // century of loading, by house.
@@ -1318,9 +1394,50 @@ const finds = [
   ['ticket', 'pencil', 'dime', 'pin'],
   ['screw', 'button', 'penny', 'key'],
 ];
+// And one thing in each that only that house would have dropped.
+function particular(L, x, y, z, a) {
+  const id = L.id;
+  if (id === 0) {
+    // A yellow 45 adapter off the record shop's spindle.
+    ring(x, y + 0.002, z, 0.017, 0.004, 0xe0b62a, Math.PI / 2, 0, 'porcelain');
+    for (let k = 0; k < 3; k++) line(x, y + 0.002, z, x + Math.cos(a + k * 2.09) * 0.016, y + 0.002, z + Math.sin(a + k * 2.09) * 0.016, 0.0025, 0xe0b62a, 'box', 'white', 'porcelain');
+    pole(x, y + 0.002, z, 0.0045, 0.004, 0xe0b62a, 'white', 'porcelain');
+  } else if (id === 1) {
+    // A lead soldier on his side, green coat, rifle at the slope.
+    add('pole', x, y + 0.004, z, 0.008, 0.045, 0.008, 0x3a5a34, 'white', Math.PI / 2, a, 0, 'porcelain');
+    ball(x + Math.cos(a) * 0.026, y + 0.004, z - Math.sin(a) * 0.026, 0.0045, 0.0045, 0.0045, 0xd8b090, 'white', 'porcelain');
+    box(x, y + 0.001, z, 0.012, 0.002, 0.018, 0x6a6a5a, 'white', a, 0, 0, 'porcelain');
+  } else if (id === 2) {
+    // A brass ounce weight from the grocer's scale.
+    pole(x, y + 0.006, z, 0.009, 0.012, 0xb08a3a, 'white', 'alloy');
+    pole(x, y + 0.015, z, 0.004, 0.006, 0xb08a3a, 'white', 'alloy');
+  } else if (id === 3) {
+    // A star tip off a pastry bag.
+    add('cap', x, y + 0.006, z, 0.014, 0.022, 0.014, 0xc8c4ba, 'white', Math.PI / 2, a, 0, 'alloy');
+  } else if (id === 4) {
+    // The stem of a clay pipe, the old tobacconist's.
+    add('pole', x, y + 0.003, z, 0.006, 0.07, 0.006, 0xe6ded0, 'white', Math.PI / 2, a, 0, 'porcelain');
+  } else if (id === 5) {
+    // A drum key, out of a drummer's pocket at the Owl.
+    add('pole', x, y + 0.003, z, 0.005, 0.03, 0.005, 0x9a968c, 'white', Math.PI / 2, a, 0, 'alloy');
+    add('pole', x + Math.cos(a) * 0.015, y + 0.003, z - Math.sin(a) * 0.015, 0.004, 0.022, 0.004, 0x9a968c, 'white', 0, 0, Math.PI / 2, 'alloy');
+  } else if (id === 6) {
+    // A bone folder from the bookshop's packing table.
+    box(x, y + 0.0015, z, 0.085, 0.003, 0.02, 0xe8dcc0, 'white', a, 0, 0, 'porcelain');
+  } else {
+    // A clock key: a square socket and a brass butterfly.
+    pole(x, y + 0.003, z, 0.004, 0.02, 0xb8963a, 'white', 'alloy');
+    box(x, y + 0.005, z, 0.026, 0.006, 0.01, 0xb8963a, 'white', a, 0, 0, 'alloy');
+  }
+}
 function fallen(L) {
   const { zi, id } = L,
     s = L.dir;
+  {
+    const v = Math.sin(id * 7.31 + 2.1) * 9137.13;
+    const u = v - Math.floor(v);
+    particular(L, (u - 0.5) * L.opening * 0.6, pitFloor + 0.0004, zi - 0.22 - u * 0.25, u * 6.28);
+  }
   const h = (n) => {
     const v = Math.sin(n * 12.9898 + id * 78.233) * 43758.5453;
     return v - Math.floor(v);
@@ -1492,17 +1609,42 @@ function machineRoom(L) {
     if (w > 0.01) wall((edge + far) / 2, R + h / 2, zf, w, h, 0.12, brickTone, 'brick');
   }
   wall(dx, R + (h + 1.98) / 2, zf, door, h - 1.98, 0.12, brickTone, 'brick');
-  box(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.04, 0x5a6058, 'white', 0, 0, 0, 'metal');
-  solid(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.06);
-  for (const y of [0.35, 1.0, 1.65]) box(dx, R + y, zf + 0.052, door - 0.08, 0.035, 0.004, 0x4a5048, 'white', 0, 0, 0, 'metal');
   const hasp = dx - s * (door / 2 - 0.08);
-  box(hasp, R + 1.05, zf + 0.06, 0.03, 0.1, 0.012, 0x3a3631, 'white', 0, 0, 0, 'metal');
-  ring(hasp, R + 0.99, zf + 0.075, 0.018, 0.004, 0x9a958a, 0, 0, 'metal');
-  box(hasp, R + 0.955, zf + 0.075, 0.034, 0.03, 0.016, 0x7a6a3a, 'white', 0, 0, 0, 'metal');
-  touch(hasp, R + 1.0, zf + 0.08, 0.12, 1.4, 'Try the door', (audio, notify) => {
-    audio.hand('locked');
-    notify('Padlocked. The elevator company has the key.', 2600);
-  }).arm = true;
+  const leaf = () => {
+    box(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.04, 0x5a6058, 'white', 0, 0, 0, 'metal');
+    for (const y of [0.35, 1.0, 1.65]) box(dx, R + y, zf + 0.052, door - 0.08, 0.035, 0.004, 0x4a5048, 'white', 0, 0, 0, 'metal');
+    box(hasp, R + 1.05, zf + 0.06, 0.03, 0.1, 0.012, 0x3a3631, 'white', 0, 0, 0, 'metal');
+  };
+  if (L.story === 'key') {
+    // This one opens, for whoever has the key from the pit.
+    let opened = false;
+    L.door = swing(dx + s * (door / 2 - 0.01), R, zf + 0.03, s * 1.45, {
+      title: ['Open the machine room', 'Close the machine room', 'Try the door'],
+      sound: 'door',
+      time: 1.1,
+      reach: 1.5,
+      shut: [dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.06],
+      locked: 'Padlocked. The elevator company has the key.',
+      then(open, audio, notify) {
+        L.open = open;
+        if (open && !opened) {
+          opened = true;
+          notify('The key turns the padlock. Warm oil and dust; the motor ticks as it cools.', 3400);
+          worked.listen?.('egg', { id: 'lift-machine-room', name: 'The machine room', line: 'Took the mechanic’s key from the pit of 49 and opened the lift’s machine room on the roof.' });
+        }
+      },
+    }, leaf);
+    calendarAndLunch(L, mid, R, zb, xc, s, D);
+  } else {
+    leaf();
+    solid(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.06);
+    ring(hasp, R + 0.99, zf + 0.075, 0.018, 0.004, 0x9a958a, 0, 0, 'metal');
+    box(hasp, R + 0.955, zf + 0.075, 0.034, 0.03, 0.016, 0x7a6a3a, 'white', 0, 0, 0, 'metal');
+    touch(hasp, R + 1.0, zf + 0.08, 0.12, 1.4, 'Try the door', (audio, notify) => {
+      audio.hand('locked');
+      notify('Padlocked. The elevator company has the key.', 2600);
+    }).arm = true;
+  }
   // The roof: a slab, felt, and a coping a little under the bulkhead's.
   box(mid, R + h + 0.05, 0, wide + 0.3, 0.1, D + 0.36, 0x6a5a4a, 'stone');
   box(mid, R + h + 0.105, 0, wide + 0.26, 0.01, D + 0.32, 0x2a2826);
@@ -1747,4 +1889,181 @@ export function liftClimb(p, feet, h) {
     if (!r && L.string && L.at === 0 && L.phase === 'idle') r = passage(p, feet, ...L.string, 'Climb down the string ladder', 'Climb the string ladder', 0.16);
     return r;
   }
+}
+
+// ---- What the lifts are doing today --------------------------------------
+// Stencils on the crates, one small sheet each.
+function stencil(name, lines, ink = '#24201b') {
+  return sheet(name, 256, 96, null, ink, (c, w, h) => {
+    lines.forEach((t, n) => centred(c, t, w / 2, 30 + n * 36, n ? 22 : 30, 'Arial', 'bold'));
+  }, 6000);
+}
+// A slatted crate, built about its middle in the current frame.
+function crate(x, y, z, w, h, d, tone, face) {
+  for (const side of [-1, 1]) {
+    box(x + side * (w / 2 - 0.01), y, z, 0.02, h, d, tone, 'wood');
+    for (const k of [-1, 0, 1]) box(x, y + k * (h / 3), z + side * (d / 2 - 0.01), w - 0.04, h / 3 - 0.012, 0.02, new T.Color(tone).multiplyScalar(0.92 + 0.05 * k).getHex(), 'wood');
+  }
+  box(x, y + h / 2 - 0.01, z, w - 0.04, 0.02, d - 0.04, tone, 'wood');
+  for (const side of [-1, 1]) box(x + side * (w / 2 - 0.035), y, z + d / 2 + 0.004, 0.05, h, 0.012, new T.Color(tone).multiplyScalar(0.8).getHex(), 'wood');
+  if (face) plane(x, y, z + d / 2 + 0.012, w * 0.7, w * 0.26, 0xffffff, face, 0, 0, 0, 'lit');
+}
+// In the car, riding with it.
+function cargo(L) {
+  const { cx, zr } = L,
+    s = L.dir;
+  if (L.story === 'truck') {
+    // The cellar hand truck, stood up against the back of the car, a moving
+    // blanket folded over its handles.
+    const x = -s * (cx - 0.3),
+      z = zr + 0.05,
+      green = 0x34503a;
+    for (const side of [-1, 1]) {
+      line(x + side * 0.19, 0.08, z + 0.36, x + side * 0.17, 1.28, z + 0.03, 0.015, green, 'pole', 'white', 'metal');
+      add('pole', x + side * 0.25, 0.12, z + 0.33, 0.24, 0.055, 0.24, 0x1b1a18, 'white', 0, 0, Math.PI / 2, 'metal');
+      line(x + side * 0.17, 1.28, z + 0.03, x + side * 0.12, 1.36, z + 0.1, 0.017, 0x1d1c1a, 'pole', 'white', 'metal');
+    }
+    add('pole', x, 0.12, z + 0.33, 0.03, 0.5, 0.03, 0x2a2926, 'white', 0, 0, Math.PI / 2, 'metal');
+    for (let k = 0; k < 3; k++) line(x - 0.18, 0.4 + k * 0.3, z + 0.28 - k * 0.075, x + 0.18, 0.4 + k * 0.3, z + 0.28 - k * 0.075, 0.009, green, 'pole', 'white', 'metal');
+    box(x, 0.012, z + 0.47, 0.38, 0.012, 0.22, 0x5d5c56, 'white', 0, 0, 0, 'metal');
+    box(x, 1.12, z + 0.1, 0.42, 0.34, 0.06, 0x4a5868, 'white', 0.25);
+    box(x, 1.29, z + 0.07, 0.42, 0.04, 0.1, 0x3e4a58, 'white', 0.25);
+  } else if (L.story === 'busy') {
+    // Sent down from the 4th floor with nobody in it.
+    crate(-s * (cx - 0.27), 0.23, zr + 0.25, 0.5, 0.46, 0.42, 0x9c7a50, stencil('lift-crate48', ['VILLAGE COFFEE', '48 HUDSON ST. N.Y.']));
+  }
+}
+// 45: a crate on the sill holds the gate open; push it into the car and
+// the gate will shut and the car run, the crate going with it.
+function propped(L) {
+  const { opening, D } = L,
+    s = L.dir;
+  const w = 0.48,
+    h = 0.42,
+    d = 0.3,
+    x = s * (opening / 2 - 0.4),
+    z = D / 2 + 0.035 - 0.11,
+    push = -0.42;
+  const a = point(0, 0, 0),
+    b = point(0, 0, push);
+  const rest = new T.Box3().setFromPoints([point(x - w / 2, 0, z - d / 2), point(x + w / 2, h, z + d / 2)]);
+  const P = { s: 0, goal: 0, dx: b.x - a.x, dz: b.z - a.z, rest };
+  // Made over both rests so that it is indexed where it will go.
+  P.b = solid(x, h / 2, z + push / 2, w, h, d - push);
+  P.t = touchBox(
+    rest.clone(),
+    1.7,
+    () => 'Push the crate into the car',
+    (audio, notify) => {
+      if (P.goal) return;
+      P.goal = 1;
+      L.audio = audio;
+      audio.lift?.('pass');
+      wake(L);
+      worked.listen?.('thing', { what: 'lift crate' });
+    },
+    [P.b],
+  );
+  P.t.available = () => P.s === 0 && L.at === 0 && L.phase === 'idle';
+  P.t.fine = 0.4;
+  L.prop = P;
+  moving(
+    L,
+    0,
+    0,
+    0,
+    (m) => {
+      m.makeTranslation(0, P.s >= 1 ? L.y : 0, push * ease(P.s));
+      return settled(L) && (P.s === 0 || P.s === 1);
+    },
+    () => crate(x, h / 2, z, w, h, d, 0xa08462, stencil('lift-crate45', ['TINY TOWN', '45 HUDSON ST.'], '#3a2a20')),
+  );
+}
+
+// 49: the mechanic's key to the machine room, on a nail by the pit's stop
+// switch, where the next man down would look for it.
+function pitKey(L, x, y, z) {
+  line(x, y + 0.02, z + 0.004, x, y + 0.02, z - 0.03, 0.0025, 0x6a6660, 'pole', 'white', 'metal');
+  moving(
+    L,
+    0,
+    0,
+    0,
+    (m) => {
+      m.makeTranslation(0, L.key ? -0.75 : 0, 0);
+      return true;
+    },
+    () => {
+      ring(x, y + 0.012, z - 0.02, 0.009, 0.0022, 0x8a867c, 0, 0, 'metal');
+      box(x, y - 0.018, z - 0.02, 0.009, 0.045, 0.0025, 0xb59a5a, 'white', 0, 0, 0, 'metal');
+      for (const dy of [-0.032, -0.024]) box(x + 0.006, y + dy, z - 0.02, 0.006, 0.004, 0.0025, 0xb59a5a, 'white', 0, 0, 0, 'metal');
+      // A brass tag on a split ring.
+      box(x - 0.012, y - 0.005, z - 0.016, 0.022, 0.03, 0.0015, 0xc4a860, 'white', 0, 0, 0.25, 'metal');
+    },
+  );
+  touch(x, y - 0.01, z - 0.02, 0.05, 0.9, 'Take the key off the nail', (audio, notify) => {
+    L.key = true;
+    if (L.door) L.door.locked = false;
+    wake(L);
+    audio.hand?.('key');
+    notify('A padlock key on a brass tag stamped MACH. RM. 49 HUDSON.', 3200);
+    worked.listen?.('thing', { what: 'machine room key' });
+  }, () => !L.key);
+}
+// The mechanic's October, on the machine-room wall: the elevator company's
+// calendar, his calls pencilled in.
+function calendar(L) {
+  const who = 'elevator mechanic Frank Dolan';
+  return sheet('lift-calendar', 220, 300, '#ebe4d2', '#1f2026', (c, w, h) => {
+    c.fillStyle = '#7a2a22';
+    c.fillRect(0, 0, w, 54);
+    c.fillStyle = '#efe6cf';
+    centred(c, L.k.maker, w / 2, 20, 12);
+    centred(c, 'SERVICE DEPARTMENT · CIRCLE 7-4410', w / 2, 40, 9, 'Georgia', '');
+    c.fillStyle = '#1f2026';
+    centred(c, 'OCTOBER 2026', w / 2, 74, 17);
+    const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+      cw = (w - 16) / 7;
+    days.forEach((d, i) => centred(c, d, 8 + cw * (i + 0.5), 94, 10));
+    const notes = { 6: 'Bleecker', 13: '49 Hud.', 15: 'pay', 20: '49 Hud. pit', 22: 'Local 1', 29: '49 · 51' };
+    for (let day = 1; day <= 31; day++) {
+      const k = day + 3,
+        col = k % 7,
+        row = Math.floor(k / 7);
+      const x = 8 + cw * col,
+        y = 102 + row * 38;
+      c.strokeStyle = '#8a8478';
+      c.lineWidth = 0.6;
+      c.strokeRect(x, y, cw, 38);
+      c.font = 'bold 10px Georgia';
+      c.textAlign = 'left';
+      c.fillText(String(day), x + 3, y + 11);
+      if (notes[day]) {
+        c.font = hand(who, 10, 'pencil');
+        c.fillText(notes[day], x + 2, y + 29, cw - 3);
+      }
+      if (day === 29) {
+        c.strokeStyle = '#3a3a40';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.ellipse(x + cw / 2, y + 19, cw / 2 - 2, 17, 0, 0, 6.283);
+        c.stroke();
+      }
+    }
+  }, 30000);
+}
+// His lunch on the machine floor and the calendar by the window.
+function calendarAndLunch(L, mid, R, zb, xc, s, D) {
+  const wx = s * (L.half - 0.004),
+    cz = D / 2 - 0.5;
+  plane(wx, R + 1.5, cz, 0.22, 0.3, 0xffffff, calendar(L), (-s * Math.PI) / 2, 0, 0, 'lit');
+  ball(wx - s * 0.004, R + 1.67, cz, 0.006, 0.006, 0.006, 0x6a6660, 'white', 'metal');
+  // A black lunch pail with its domed lid, the thermos in the lid's clips.
+  const x = xc + s * 0.22,
+    z = -D / 2 + 0.62;
+  box(x, R + 0.1, z, 0.28, 0.2, 0.17, 0x1d1e1f, 'white', 0, 0, 0, 'metal');
+  add('pole', x, R + 0.2, z, 0.28, 0.17, 0.12, 0x232425, 'white', 0, Math.PI / 2, Math.PI / 2, 'metal');
+  line(x - 0.12, R + 0.27, z, x + 0.12, R + 0.27, z, 0.006, 0x8a8780, 'pole', 'white', 'metal');
+  pole(x + s * 0.24, R + 0.14, z + 0.02, 0.045, 0.28, 0x6e7a70, 'white', 'metal');
+  pole(x + s * 0.24, R + 0.3, z + 0.02, 0.04, 0.05, 0x2a2b2c, 'white', 'metal');
 }
