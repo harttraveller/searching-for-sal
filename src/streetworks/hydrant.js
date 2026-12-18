@@ -153,7 +153,7 @@ export function hydrantWater(kerb, grate) {
           'dew',
         );
     },
-    14,
+    // Far enough that it is posed away before anyone sees it.
+    60,
   );
-  st.water.asleep = true;
 }

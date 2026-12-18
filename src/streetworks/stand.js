@@ -103,7 +103,7 @@ export function standWorks(stacks) {
   paper('back5', -0.05, counter + 0.07, 0.235, 0.15, 0.1, 0, -0.32, 0);
   box(-0.05, counter + 0.004, 0.205, 0.15, 0.004, 0.02, 0xc9c2ae, 'white', 0, 0, 0, 'paper');
   // The radio on the counter's back corner, a Panasonic in a leather case.
-  const rx = 0.27,
+  const rx = 0.06,
     rz = -0.24,
     ry = counter;
   box(rx, ry + 0.06, rz, 0.17, 0.11, 0.055, 0x5b3a26, 'white', 0.35);
@@ -141,9 +141,8 @@ export function standWorks(stacks) {
         box(0, top - 0.039 - j * 0.0757, sz, 1.0, 0.074, 0.012, j % 2 ? 0x6f7a74 : 0x77837c, 'white', 0, 0.05, 0, 'metal');
       box(0, top - 1.07, sz + 0.008, 1.02, 0.03, 0.026, 0x3a3f3d, 'white', 0, 0, 0, 'metal');
     },
-    8,
+    60,
   );
-  roll.asleep = true;
   touch(0, 1.97, sz + 0.03, 0.2, 2.4, () => (sh.goal ? 'Push the shutter up' : 'Pull the shutter down'), (audio) => {
     sh.goal = 1 - sh.goal;
     sh.last = now();
