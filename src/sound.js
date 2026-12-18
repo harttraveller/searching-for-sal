@@ -1147,6 +1147,74 @@ export function soundscape() {
         }
       }
     },
+    // ---- What the east row's shop things answer (src/toys/answers-45.js,
+    // src/luca/answers-47.js, src/owl/answers-49.js, src/brass/answers-51.js).
+    // 'k' is a count, an index or a midi note, by kind.
+    answers(kind, k = 0) {
+      if (!playing) return;
+      const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+      if (kind === 'dominoes') {
+        // A run of k wooden tiles going over one on the next, quickening.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.05, 1.25 + 0.006 * j, t);
+          t += 0.085 - 0.0012 * Math.min(j, 25);
+        }
+        knock('wood', 0.06, 1.9, t + 0.05);
+      } else if (kind === 'stand') {
+        for (let j = 0; j < 6; j++) knock('tick', 0.025, 1.6, j * 0.16);
+      } else if (kind === 'ratchet') {
+        // A pawl over the teeth of a wheel, slowing as the wheel coasts.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.045, 1.9, t);
+          t += 0.09 + 0.012 * j;
+        }
+      } else if (kind === 'growl') {
+        // An old bear's growler: a reed and a bellows, tipped.
+        creak(0.75, 150, 98, 0.05);
+        creak(0.55, 300, 196, 0.012, 0.05);
+      } else if (kind === 'wagon') {
+        knock('runners', 0.12, 0.55);
+        knock('tock', 0.04, 0.7, 0.28);
+      } else if (kind === 'block') {
+        knock('wood', 0.14, 1.7);
+        knock('tock', 0.05, 1.35, 0.06);
+      } else if (kind === 'beads') {
+        for (let j = 0; j < Math.max(1, k); j++) knock('tick', 0.07, 1.15 + 0.03 * j, j * 0.045);
+      } else if (kind === 'doll') {
+        // The halves of a turned doll parting on their lip.
+        knock('tock', 0.08, 1.25);
+        knock('wood', 0.04, 2.1, 0.04);
+      } else if (kind === 'propeller') {
+        for (let j = 0; j < 16; j++) knock('tick', 0.035 * (1 - j / 18), 2.4 - 0.04 * j, j * (0.03 + 0.004 * j));
+      } else if (kind === 'shopbell') {
+        // A brass bell on a coiled spring over a shop door: struck, and
+        // struck again, smaller, as the spring bounces.
+        for (let j = 0; j < 5; j++) ring(hz(k || 86), j * 0.13, 0.024 * 0.55 ** j, 0.2, 1);
+      } else if (kind === 'note') {
+        // A struck bar: a xylophone key, a glass, a bell plate.
+        const f = hz(k);
+        chime(f, 0, 0.9, 0.032, 'triangle');
+        chime(f * 3.98, 0, 0.16, 0.007);
+        knock('tick', 0.03, 1.8);
+      } else if (kind === 'drum') {
+        knock('landing', 0.22, 0.8 + 0.05 * k);
+        knock('catch', 0.05, 1.5);
+      } else if (kind === 'paper') {
+        knock('leaf', 0.1, 1.1);
+        knock('leaf', 0.06, 1.4, 0.12);
+      } else if (kind === 'clink') {
+        chime(2637, 0, 0.35, 0.012);
+        chime(3951, 0.01, 0.25, 0.006);
+        knock('tick', 0.04, 2.4);
+      } else if (kind === 'spring') {
+        creak(0.35, 380, 520, 0.012);
+        knock('latch', 0.06, 1.6, 0.3);
+      } else if (kind === 'tick') {
+        for (let j = 0; j < Math.max(1, k); j++) knock(j % 2 ? 'tock' : 'tick', 0.05, 1.4, j * 0.5);
+      }
+    },
     // ---- The street's furniture (streetworks/) ----
     // post     a letter down the mailbox chute onto the others: 'n' is how
     //          many have gone, so the pile answers higher as it grows
