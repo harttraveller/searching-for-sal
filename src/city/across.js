@@ -20,7 +20,7 @@ const iron = 0x262423,
   stone = 0xc2ab8c,
   reveal = 0x1d1a18;
 const trims = [0xe3dccb, 0x2f3a36, 0x5d2a25, 0x2a2f38, 0xd2c3a2];
-const blinds = [0xe9e1cc, 0xd8c8a3, 0xb9b1a0, 0x8a3f33, 0xf1ecdc, 0x6f7f8a];
+const blinds = [0xe9e1cc, 0xd8c8a3, 0xb9b1a0, 0x9a7a62, 0xf1ecdc, 0x6f7f8a];
 const glass = [0x2c333b, 0x363e47, 0x262c33, 0x3c434b];
 
 function generator(seed) {
@@ -88,8 +88,14 @@ function front(r, width, bays, first, storey, top, trim) {
 export function acrossCorner(x, z, dir, s, h, colour) {
   const r = generator(7741 + (dir + 1) * 53 + (s + 1) * 19);
   const trim = trims[Math.floor(r() * trims.length)];
-  // The brick of the house in the shared map, coloured as its tower was.
-  box(x, h / 2, z, 15, h, 10.8, colour, 'fieldRed');
+  // The brick of the house. Not mode 'lit': its shader takes anything
+  // this close to the rows for the inside of a flat (no sun, the flat's
+  // lamps at night), so the house is lit as the near city is.
+  colour = [0x8f4a36, 0x9c5b45, 0x7d4636, 0xa8705a][(dir + 1) + (s + 1) / 2];
+  ledge(x, h / 2, z, 15, h, 10.8, colour);
+  // Header courses and a darker band of soot under the cornice.
+  for (let y = 4.2; y < h - 1; y += 1.05) ledge(x, y, z, 15.02, 0.05, 10.82, colour - 0x0c0806);
+  ledge(x, h - 0.9, z, 15.01, 0.8, 10.81, colour - 0x16100c);
   // The front on the cross street, toward the block.
   group(x, 0, z - dir * 5.4, dir < 0 ? 0 : pi, () => front(r, 15, 5, 3.42, 3.17, h, trim));
   // The front on Hudson Street.
@@ -117,8 +123,8 @@ function roof({ x, z, h, dir, s, colour, seed }) {
   group(x, h, z, 0, () => {
     // Parapet in brick with a stone coping all round.
     for (const t of [-1, 1]) {
-      box(t * (W / 2 - 0.15), p / 2, 0, 0.3, p, D, colour, 'fieldRed');
-      box(0, p / 2, t * (D / 2 - 0.15), W - 0.6, p, 0.3, colour, 'fieldRed');
+      ledge(t * (W / 2 - 0.15), p / 2, 0, 0.3, p, D, colour);
+      ledge(0, p / 2, t * (D / 2 - 0.15), W - 0.6, p, 0.3, colour);
       ledge(t * (W / 2 - 0.15), p + 0.04, 0, 0.42, 0.08, D + 0.1, stone);
       ledge(0, p + 0.04, t * (D / 2 - 0.15), W + 0.1, 0.08, 0.42, stone);
     }
@@ -138,7 +144,7 @@ function roof({ x, z, h, dir, s, colour, seed }) {
     // Chimney breast on the party wall, clay pots and a cowl.
     const cz = between(-3, 3),
       ch = between(1.6, 2.6);
-    box(s * (W / 2 - 0.5), ch / 2, cz, 0.7, ch, 1.3, colour, 'fieldRed');
+    ledge(s * (W / 2 - 0.5), ch / 2, cz, 0.7, ch, 1.3, colour);
     ledge(s * (W / 2 - 0.5), ch + 0.05, cz, 0.82, 0.1, 1.42, stone);
     for (const t of [-1, 1]) add('pole', s * (W / 2 - 0.5), ch + 0.32, cz + t * 0.32, 0.2, 0.46, 0.2, 0xa0573a, 'white', 0, 0, 0, 'ledge');
     add('cap', s * (W / 2 - 0.5), ch + 0.68, cz + 0.32, 0.34, 0.26, 0.34, 0x5a5550, 'white', 0, 0, 0, 'ledge');
