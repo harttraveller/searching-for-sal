@@ -1576,7 +1576,7 @@ export function soundscape() {
     // One short sound each, by kind: kick, snare, tom (k: 0 rack, 1 floor),
     // ride, crash (the cracked one), hat (k: 1 closed by the pedal), pluck
     // (k: the bass string's MIDI note), mic (k: 1 on), pour, ice, knob (the
-    // cigarette machine's pull), tag (a coat-check disc on its hook), till.
+    // cigarette machine's pull).
     owl(kind, k = 0) {
       if (!playing) return;
       // Struck skins and plates, each made once from noise and sines.
@@ -1646,14 +1646,6 @@ export function soundscape() {
         knock('runners', 0.08, 1.6, 0.08);
         knock('wood', 0.12, 1.3, 0.3);
         knock('landing', 0.08, 1.7, 0.36);
-      } else if (kind === 'tag') {
-        chime(1975, 0, 0.35, 0.008);
-        chime(2960, 0.01, 0.2, 0.004);
-        knock('tick', 0.05, 1.4);
-      } else if (kind === 'till') {
-        knock('latch', 0.12, 1.1);
-        ring(2093, 0.05, 0.02);
-        knock('runners', 0.12, 0.9, 0.12);
       }
     },
     // ---- Achievements and the line across the street ----
