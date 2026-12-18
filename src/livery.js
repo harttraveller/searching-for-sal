@@ -253,6 +253,8 @@ export function windshieldStamps(index, type, shell) {
 // The taxi meter is live. The fare ticks even while the player is on
 // the roofs. When the old trip button is pressed it recalls a receipt,
 // then the display returns to the current fare and prints a little strip.
+// Whether the driver's door of Sal's cab stands open (cars/sal-cab.js).
+export const cabDoor = { open: false };
 function taximeter() {
   let pressed = -Infinity,
     amount = -1,
@@ -327,13 +329,19 @@ function taximeter() {
     () => plane(-0.035, 1.061, 0.792, 0.079, 0.13, white, 'cabReceipt', 0, 0.018, 0, 'label'),
     16,
   );
-  touch(0.89, 1.124, 0.272, 0.234, 1.37, 'Check meter', (audio, notify) => {
+  const check = (audio, notify) => {
     const now = current();
     if (now - pressed < 0.95) return;
     pressed = now;
     audio.receipt();
     notify('Last paid trip at 3:55. The meter’s been running since the 4:12 take on Charles.', 5600);
-  });
+  };
+  // Through the driver's window while the door is shut. With the door open
+  // the meter is checked at the meter itself, on the dash: a reach the size
+  // of the window frame would take every aim at the seat, the sheet on it
+  // and the licence (cars/sal-cab.js).
+  touch(0.89, 1.124, 0.272, 0.234, 1.37, 'Check meter', check, () => !cabDoor.open);
+  touch(0.05, 0.98, 0.9, 0.13, 1.9, 'Check meter', check, () => cabDoor.open);
 }
 export function cabTrim(index, { side }) {
   // Vinyl security partition with a sliding pay slot. Everything is

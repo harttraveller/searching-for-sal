@@ -17,6 +17,7 @@ import { nook } from '../feats.js';
 import { write } from '../handwriting.js';
 import { seams, cabSkins } from '../coachwork.js';
 import { interiors } from '../cabin.js';
+import { cabDoor } from '../livery.js';
 import { label } from '../block.js';
 import { day } from '../hours.js';
 
@@ -304,6 +305,7 @@ export function salCab(c, roofParts, { wingMirror }, index) {
   };
   const doorThen = (k) => (open, audio, notify) => {
     state.open[k] = open;
+    if (!index && !k) cabDoor.open = open;
     domed();
     if (open && state.first) {
       state.first = false;
