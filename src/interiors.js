@@ -905,7 +905,7 @@ function jazz() {
   club();
   for (let i = 0; i < 31; i++) {
     const z = -7.541 + i * 0.225;
-    rod(-4.568, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
+    rod(-4.45, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
   }
   group(-3.972, 0, -5.623, pi / 2, piano);
   group(-3.393, 0, -2.21, pi / 2, traps);

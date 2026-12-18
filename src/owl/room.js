@@ -27,17 +27,17 @@ export const tables = [
 // A bentwood chair, its seat at 0.46, facing local +z.
 export function chair(x, z, yaw) {
   group(x, 0, z, yaw, () => {
-    pole(0, 0.455, 0, 0.19, 0.03, 0x2a1a14, 'wood');
-    ring(0, 0.44, 0, 0.17, 0.008, black, pi / 2);
+    pole(0, 0.455, 0, 0.19, 0.03, 0x5a2a1c, 'wood');
+    ring(0, 0.44, 0, 0.17, 0.008, 0x3a1e14, pi / 2);
     for (const [u, v] of [
       [-0.13, 0.13],
       [0.13, 0.13],
       [-0.13, -0.13],
       [0.13, -0.13],
     ])
-      line(u * 0.95, 0.44, v * 0.95, u * 1.2, 0.0, v * 1.2, 0.012, black);
-    for (const s of [-1, 1]) line(0.12 * s, 0.46, -0.15, 0.13 * s, 0.86, -0.2, 0.011, black);
-    ring(0, 0.84, -0.2, 0.135, 0.012, black, 0.18);
+      line(u * 0.95, 0.44, v * 0.95, u * 1.2, 0.0, v * 1.2, 0.012, 0x3a1e14);
+    for (const s of [-1, 1]) line(0.12 * s, 0.46, -0.15, 0.13 * s, 0.86, -0.2, 0.011, 0x3a1e14);
+    ring(0, 0.84, -0.2, 0.135, 0.012, 0x3a1e14, 0.18);
     solid(0, 0.25, 0, 0.36, 0.5, 0.36);
   });
 }
@@ -53,13 +53,17 @@ function table(i, x, z) {
     pole(0, 0.012, 0, 0.21, 0.024, black, 'white', 'metal');
     pole(0, 0.38, 0, 0.028, 0.72, black, 'white', 'metal');
     pole(0, top - 0.015, 0, 0.31, 0.03, walnut, 'wood');
-    ring(0, top - 0.015, 0, 0.312, 0.008, brass, pi / 2, 0, 'metal');
+    // Linen, ironed this afternoon, dropping a hand's width over the edge.
+    pole(0, top - 0.07, 0, 0.322, 0.14, 0xe8dfcb);
+    pole(0, top + 0.0006, 0, 0.32, 0.001, 0xf0e8d6);
     solid(0, top / 2, 0, 0.58, top, 0.58);
     handhold('Little table at the Night Owl', point(0, 0, 0), point(1, 0, 0), 0.6, 0.6, top, true);
     // The candle: a stub in a netted red glass, a pale wax pool.
     pole(-0.06, top + 0.004, -0.04, 0.045, 0.008, 0xe9dcc6);
-    ball(-0.06, top + 0.05, -0.04, 0.085, 0.1, 0.085, 0xb8242a, 'white', 'bottleglass');
-    ball(-0.06, top + 0.052, -0.04, 0.02, 0.036, 0.02, 0xffb35a, 'white', 'glow');
+    ball(-0.06, top + 0.05, -0.04, 0.085, 0.1, 0.085, 0xe0402c, 'white', 'bottleglass');
+    // Under 6 cm, so it lights nothing and takes no lamp's place.
+    ball(-0.06, top + 0.05, -0.04, 0.045, 0.055, 0.045, 0xff7a3a, 'white', 'glow');
+    ball(-0.06, top + 0.056, -0.04, 0.018, 0.034, 0.018, 0xffe0a0, 'white', 'glow');
     matches(0.12, top, -0.12, 0.4 + i);
     if (i === 1) {
       // Two rye, one finished.
@@ -74,7 +78,7 @@ function table(i, x, z) {
     if (i === 2) {
       // The tab, weighted by an ashtray.
       pole(0.12, top + 0.008, 0.1, 0.055, 0.014, 0x8a8f94, 'white', 'metal');
-      flatSlip('owlTab', -0.11, top + 0.001, 0.12, 0.07, 0xf2ead8, -0.3);
+      flatSlip('owlTab', -0.11, top + 0.0025, 0.12, 0.07, 0xf2ead8, -0.3);
     }
   });
   // Chairs turned toward the band, which plays from the left wall.
@@ -166,12 +170,12 @@ function machine() {
           return pulled !== k || t > 0.6;
         },
         () => {
-          line(x, 0.86, 0.203, x, 0.86, 0.245, 0.011, silver, 'pole', 'white', 'metal');
-          ball(x, 0.86, 0.255, 0.03, 0.022, 0.03, silver, 'white', 'metal');
+          line(x, 0.86, 0.203, x, 0.86, 0.25, 0.014, silver, 'pole', 'white', 'metal');
+          ball(x, 0.86, 0.265, 0.05, 0.036, 0.05, silver, 'white', 'metal');
         },
         6,
       );
-      touch(x, 0.86, 0.25, 0.03, 1.5, 'Pull the knob', (audio) => {
+      touch(x, 0.86, 0.262, 0.03, 1.5, 'Pull the knob', (audio) => {
         pulled = k;
         since = performance.now() / 1000;
         motion.asleep = false;
@@ -189,9 +193,14 @@ function coats() {
     zb = -7.94,
     zf = -7.3,
     cx = (x0 + x1) / 2;
-  for (const x of [x0, x1]) wall(x, 1.1, (zb + zf) / 2, 0.04, 2.2, zf - zb, 0x3a1c18, 'wood');
-  wall(cx, 0.475, zf, x1 - x0, 0.95, 0.04, 0x3a1c18, 'wood');
-  box(cx, 1.9, zf, x1 - x0, 0.6, 0.04, 0x3a1c18, 'wood');
+  for (const x of [x0, x1]) wall(x, 1.1, (zb + zf) / 2, 0.04, 2.2, zf - zb, 0x7a3428, 'wood');
+  wall(cx, 0.475, zf, x1 - x0, 0.95, 0.04, 0x7a3428, 'wood');
+  box(cx, 1.9, zf, x1 - x0, 0.6, 0.04, 0x7a3428, 'wood');
+  // A shaded bulb over the hatch, and one inside over the rail.
+  line(cx, 2.2, zf + 0.02, cx, 1.98, zf + 0.16, 0.008, brass);
+  ball(cx, 1.96, zf + 0.17, 0.11, 0.06, 0.11, 0x1d3a2a, 'white', 'metal');
+  ball(cx, 1.935, zf + 0.17, 0.05, 0.03, 0.05, 0xffd49a, 'white', 'glow');
+  ball(cx, 2.12, zb + 0.32, 0.05, 0.05, 0.05, 0xffd49a, 'white', 'glow');
   box(cx, 2.22, (zb + zf) / 2, x1 - x0 + 0.04, 0.04, zf - zb + 0.06, 0x2a1410, 'wood');
   // The counter at the hatch, a bell and a ticket left on it.
   box(cx, 0.965, zf + 0.06, x1 - x0, 0.03, 0.2, 0x5a3220, 'wood');
