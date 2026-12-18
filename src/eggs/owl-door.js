@@ -16,7 +16,6 @@ export function owlDoor() {
     answers = 0;
   worked.hear((kind, d) => {
     if (kind !== 'knock' || !d?.at || !onDoor(d.at) || visitor.x > 15.35) return;
-    if (d.matter !== 'wood' && d.matter !== 'glass' && d.matter !== 'metal') return;
     knocks = Math.min(6, knocks + 1);
     clearTimeout(timer);
     timer = setTimeout(() => {
