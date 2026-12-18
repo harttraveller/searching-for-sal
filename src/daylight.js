@@ -96,12 +96,34 @@ float openPane(vec3 p,vec3 normal,float incidence,float depth){
   vec2 edge=vec2(uvw.x,2.*uvw.y-step(0.,p.x));
   if(min(edge.x,edge.y)<.002||max(edge.x,edge.y)>.998)return 0.;
   float r=(p.x<0.)==${sunward ? 'false' : 'true'}?1.21+.43*depth:6.+4.2*depth;
-  float t=6.2831853*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583715))));
+  vec2 size=vec2(${width}.,${2 * height}.);
+  float ref=uvw.z-.0013;
+  if(footprint<.005&&r<6.){
+    // Close by, grain in the beam's edge would be large on the screen and
+    // would crawl as the eye moves. Four bilinear comparisons in a fixed
+    // pattern give a smooth edge that stays on the floor.
+    float a=0.;
+    for(int i=0;i<4;i++){
+      vec2 o=vec2(i==0||i==3?-.5:.5,i<2?-.5:.5)*r*.6;
+      vec2 t=(uvw.xy)*size+o-.5;
+      ivec2 c=ivec2(floor(t));
+      vec2 f=fract(t);
+      float s00=step(ref,texelFetch(daylight,c,0).r),s10=step(ref,texelFetch(daylight,c+ivec2(1,0),0).r);
+      float s01=step(ref,texelFetch(daylight,c+ivec2(0,1),0).r),s11=step(ref,texelFetch(daylight,c+ivec2(1,1),0).r);
+      a+=mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y);
+    }
+    return a*.25;
+  }
+  // Farther off, nine taps on a turning spiral. The turn is keyed to the
+  // screen at a distance and to the surface itself close by, where a
+  // pixel is smaller than the cells of the key.
+  float key=footprint<.005?dot(floor(p*61.),vec3(.06711,.00583715,.0391)):dot(gl_FragCoord.xy,vec2(.06711,.00583715));
+  float t=6.2831853*fract(52.982*fract(key));
   vec2 disk=vec2(cos(t),sin(t));
   float a=0.;
   for(int i=0;i<9;i++){
-    vec2 d=disk*(sqrt(float(i)+.38)*r*.333)/vec2(${width}.,${2 * height}.);
-    a+=step(uvw.z-.0013,texture(daylight,uvw.xy+d).r);
+    vec2 d=disk*(sqrt(float(i)+.38)*r*.333)/size;
+    a+=step(ref,texture(daylight,uvw.xy+d).r);
     disk=mat2(-.737,.675,-.675,-.737)*disk;
   }
   return a/9.;

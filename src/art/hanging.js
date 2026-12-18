@@ -21,6 +21,10 @@
 import './math.js';
 import './sky.js';
 import './pixel.js';
+import './poster-travel.js';
+import './poster-stage.js';
+import './poster-notices.js';
+import './plain-things.js';
 import './painted-all.js';
 import { frame, ghost } from './frames.js';
 import { group } from '../render.js';
@@ -52,6 +56,61 @@ export const plan = {
   // 50, third floor: Gia and Gita play chess.
   '12:sideboard-3': { piece: 'harmonograph', frame: 'oak', mat: 0.04, nail: false, why: 'Gia: the same edition as Zoe’s, never hung, leaning on the sideboard' },
   // 51, fourth floor: Asha watches the sky.
+  // ---- Posters and plain things, outside the sixteen flats above the
+  // second floor. Keys name a place, not a household:
+  //   cafe:wall0…2 over the banquette at 48 (1.02 × 1.315), cafe:label0
+  //   luca:back (1.37 × 1.774), owl:back0…2 (where the three photographs
+  //   hung, 0.994 wide), sideb:board0…1 (pinned on the notice wall)
+  //   ruth/iris/mina/june/ed:desk0…1 over the second-floor desk (0.342 × 0.402)
+  //   lou/mina/june:side0…1 on the side wall of 45, 48, 49 second floor (0.754 × 0.974)
+  //   hallNN:j on the stair wall of NN Hudson, j = 0 lobby, 1…3 floors 2…4 (0.62 × 0.85)
+  // The café shows Iris Mora's plain things this autumn, with a label.
+  'cafe:wall0': { piece: 'plain-radiator', frame: 'black', mat: 0.1, why: 'Iris Mora, Plain things, at Village Coffee: the one with the label' },
+  'cafe:label0': { piece: 'plain-label', frame: 'pinned', glass: false, nail: false, why: 'the price, too high' },
+  'cafe:wall1': { piece: 'plain-lemon', frame: 'black', mat: 0.1, why: 'Iris Mora: the lemon' },
+  'cafe:wall2': { piece: 'plain-shoe', frame: 'black', mat: 0.1, why: 'Iris Mora: one brown shoe' },
+  // Luca and Mara came from Bari by this line.
+  'luca:back': { piece: 'poster-adriatica', frame: 'gilt', mat: 0, why: 'Luca: the line that brought him, New York to Bari, 1955' },
+  // The Night Owl's own bills, framed by Vic over sixty years.
+  'owl:back0': { piece: 'poster-owl1951', frame: 'black', mat: 0.03, why: 'the Owl in 1951, wood type' },
+  'owl:back1': { piece: 'poster-owl1967', frame: 'black', mat: 0.03, tilt: -0.02, why: 'the Owl in 1967' },
+  'owl:back2': { piece: 'poster-owl1994', frame: 'black', mat: 0.03, why: 'the Owl in 1994, a Thursday residency before June' },
+  // Side B: whatever the customers bring in goes on the wall.
+  'sideb:board0': { piece: 'poster-owl1979', frame: 'pinned', tilt: 0.05, why: 'Theo: the punk Mondays at the Owl, a copy someone kept' },
+  'sideb:board1': { piece: 'poster-bankstreet', frame: 'pinned', tilt: -0.03, why: 'Theo: a one-sheet from the Bijou’s skip' },
+  // Second floor: Ruth's film bills, Mina's and Iris's plain things, June's
+  // gig bills, Ed's railway.
+  'ruth:desk0': { piece: 'poster-northpier', frame: 'black', mat: 0.015, why: 'Ruth: North Pier, whose reel two is in her cans' },
+  'ruth:desk1': { piece: 'poster-sixflights', frame: 'black', mat: 0.015, why: 'Ruth: a 1946 one-sheet she saved from the Bijou cellar' },
+  'iris:desk0': { piece: 'plain-mop', frame: 'pinned', tilt: 0.02, why: 'Iris: Mop, two colours down, pinned up to look at' },
+  'mina:desk0': { piece: 'plain-teaspoon', frame: 'oak', mat: 0.03, why: 'Mina collects Iris’s plain things: the teaspoon' },
+  'mina:side1': { piece: 'plain-milk', frame: 'black', mat: 0.1, why: 'Mina: Milk, beside her Green coat' },
+  'june:side0': { piece: 'poster-owl2026', frame: 'clips', why: 'June: this month’s Thursdays, one of the sixty' },
+  'june:side1': { piece: 'poster-owl1951', frame: 'oak', mat: 0.04, why: 'June: the Owl when it had dancing; Vic gave her a copy' },
+  'ed:desk0': { piece: 'poster-catskills', frame: 'metal', mat: 0.02, why: 'Ed: the line he dispatches, as it sold itself in 1937' },
+  // The stair halls.
+  'hall44:0': { piece: 'poster-letting', frame: 'walnut', mat: 0.04, why: 'Carmody’s letting bill of 1931, framed in the lobby of the house Carmody built' },
+  'hall44:1': { piece: 'poster-lamplighter', frame: 'black', mat: 0.03, why: 'Ruth’s landing: one that would not fit in her flat' },
+  'hall45:0': { piece: 'poster-saturn', frame: 'pinned', why: 'over the toy shop: a planetarium-shop bill' },
+  'hall45:1': { piece: 'poster-kerry', frame: 'oak', mat: 0.04, why: 'Lou Byrne’s landing: his mother’s coast' },
+  'hall46:0': { piece: 'poster-rally1974', frame: 'black', mat: 0.04, why: 'the rally of 1974 was held on this stoop' },
+  'hall46:1': { piece: 'plain-chair', frame: 'black', mat: 0.1, why: 'Iris’s landing: Folding chair, hung by the artist' },
+  'hall46:2': { piece: 'plain-bag', frame: 'black', mat: 0.1, why: 'Iris’s house: Paper bag' },
+  'hall46:3': { piece: 'plain-key', frame: 'black', mat: 0.1, tilt: 0.015, why: 'Iris’s house: Door key' },
+  'hall47:0': { piece: 'poster-lostcat', frame: 'black', mat: 0.05, why: 'the cat came home in 1989; somebody framed the bill' },
+  'hall47:3': { piece: 'poster-merrow', frame: 'oak', mat: 0.04, why: 'Vera’s landing: a harbor steamer to an island nobody found' },
+  'hall48:0': { piece: 'poster-plainthings', frame: 'pinned', why: 'the café’s show, posted next door' },
+  'hall48:1': { piece: 'poster-threeprint', frame: 'metal', mat: 0.03, why: 'the print-room show of the three printmakers upstairs' },
+  'hall48:2': { piece: 'poster-ponce', frame: 'black', mat: 0.03, why: 'a 1958 airline bill' },
+  'hall49:0': { piece: 'poster-blockparty', frame: 'pinned', why: 'the block party of 1986, music on this stoop' },
+  'hall49:2': { piece: 'poster-tidetable', frame: 'black', mat: 0.02, why: 'a 1996 one-sheet' },
+  'hall50:0': { piece: 'poster-pellgomez', frame: 'metal', mat: 0.03, why: 'Pell Gomez’s show, kept by Gita' },
+  'hall50:1': { piece: 'poster-eclipse', frame: 'walnut', mat: 0.05, why: 'Artie’s landing: the 1925 eclipse bill' },
+  'hall50:3': { piece: 'poster-mars', frame: 'pinned', why: 'Dee’s landing: the roof-top Mars night of 1956' },
+  'hall51:1': { piece: 'poster-transit', frame: 'metal', mat: 0.03, why: 'Ed’s landing: a system the city never built' },
+  'hall51:2': { piece: 'poster-palisade', frame: 'oak', mat: 0.04, why: 'a 1934 steamer bill' },
+  'hall51:3': { piece: 'poster-opennight', frame: 'black', mat: 0.04, why: 'Asha’s landing: an open night at the observatory' },
+  'hall49:1': { piece: 'poster-bynight', frame: 'black', mat: 0.03, why: 'June’s landing: New York by night, 1939' },
   '15:bed1': { piece: 'stars', frame: 'black', mat: 0.05, light: true, why: 'Asha: tonight’s sky, drawn for the roof of 51' },
 
   // The painted, drawn and photographed pieces (painter.js, painted-*.js).
@@ -91,9 +150,9 @@ export const plan = {
   // 51/3: Nina's mother and Vi; Dario's first show.
   '14:room-1': { piece: 'nina-peas', frame: 'metal', mat: 0.07, why: 'Nina: eleven seconds of her mother carrying peas, one frame enlarged from the copy' },
   '14:room1': { piece: 'dario-stage', frame: 'oak', mat: 0, why: 'Dario: oil on board from the back of the house the night he lit his first show' },
-  // Second floor, on the long wall (upstairs.js): key is the tenant's name.
-  'lou:wall0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
-  'june:wall0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'June: a window lit at one in the morning, when her father’s half hour went out; Iris Mora sold her the board from the stairs' },
+  // Second floor, on the side wall (upstairs.js, hangOn ':side').
+  'lou:side0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
+  'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 
 // Called from inside a room's picture group. True when the plan hung it.
@@ -110,6 +169,17 @@ export function hang(key, w, h) {
 function answer(row, { W, H }) {
   const { at: [u, v], r = 0.02, title, id, name, line } = row.egg;
   touch((u - 0.5) * W, (0.5 - v) * H + (row.drop ?? 0), 0.012, r, 0.55, title, () => worked.listen?.('egg', { id, name, line }));
+}
+// True when the plan has a row for this wall (a builder then skips painting
+// whatever it used to hang there).
+export const planned = (key) => !!plan[key];
+// Hang `key` on a wall in another builder's frame: (x, y, z) is the middle
+// of the picture on the wall's face, yaw turns it to face into the room.
+export function hangOn(key, x, y, z, yaw, w, h) {
+  if (!plan[key]) return false;
+  let done = false;
+  group(x, y, z + 0, yaw, () => (done = hang(key, w, h)));
+  return done;
 }
 // A framed piece standing on a shelf or a sideboard and leaning on the
 // wall behind it: (x, y, z) is the middle of its bottom edge.
