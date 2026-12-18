@@ -48,6 +48,13 @@ export const hourUniforms = {
   poolGain: u(1),
   cityNight: u(0),
   sunSpec: u(1),
+  // Each shop's hours (hours.js, night.js): 1 open, 0 shut.
+  shopOpen: u([1, 1, 1, 1, 1, 1, 1, 1]),
+  // The share of the city's windows lit: rising through the dusk, falling
+  // late as people go to bed, a few again before the day.
+  windowShare: u(0),
+  // The cab's roof light: off in the small hours.
+  taxiLit: u(1),
 };
 // The sky dome's own uniforms: the weights of the four skies it paints
 // (the golden one of 5:05, the blue hour, the night, the plain day), the
@@ -64,7 +71,7 @@ export const hourFilm = { shafts: u(1), edges: u([0.34, 0.4]) };
 export const hourLight = `
 uniform float sunGain,skyGain,shadeCool,hazeNear,hazeSun,roomBase,windowGain,lampGain,beamGain,bounceGain,dayFill;
 uniform vec3 sunHue,skyHue,fogHue;
-uniform float night,streetGlow,poolGain,cityNight,sunSpec;
+uniform float night,streetGlow,poolGain,cityNight,sunSpec,windowShare,taxiLit;
 const float toe=.1,hazeSpread=2.5,knee=.6;
 `;
 export const skyPaint = `
