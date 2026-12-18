@@ -35,7 +35,7 @@ export function clockDoor(paint, brass) {
     {
       title: ['Open the little door', 'Shut the little door'],
       sound: 'cupboard',
-      reach: 1.5,
+      reach: 2.7,
       kind: 'cupboard',
       // The base's solid stands proud of the door: aim just outside it.
       hit: [0.226, y, 0, 0.02, h, w],
