@@ -30,7 +30,10 @@ export const cityLight = `
  float sideLight=.86+.14*n.z;
  float hour=smoothstep(3.,16.43,P.y);
  vec3 shade=vec3(.451,.441,.504)*sideLight;
- vec3 gold=vec3(1.167,.781,.451);
+ vec3 gold=vec3(1.167,.781,.451)*sunHue*(sunGain/1.75);
+ // After dusk (cityNight, hours.js) the far fronts go dark and a share of
+ // their windows is lit, each window on its own. lit is that window light.
+ float lit=0.;
  vec3 hue=C*(shade+gold*facing*(.15+.755*hour));
  hue*=.86+.14*smoothstep(0.,6.,P.y);
  #if defined(CITY)||defined(TENEMENT)||defined(CURTAINWALL)
@@ -63,6 +66,7 @@ export const cityLight = `
     hue*=1.-.277*(1.-faint)*(1.-smoothstep(.036,.126,st.y));
     hue+=.052*(1.-smoothstep(.023,.046,st.x))*(1.-faint);
     hue=mix(hue,placed,.63*human);
+    lit=(1.-top)*mix(step(.6,fract(state*3.7+tone))*smoothstep(.036,.126,st.y),.28,faint);
    #else
     float xRadius=mix(.218,.337,tone);
     vec2 window=1.-smoothstep(vec2(xRadius,.281)-aa,vec2(xRadius,.281)+aa,abs(st-.5));
@@ -74,6 +78,7 @@ export const cityLight = `
     pane*=1.-.26*sash*detail;
     float band=step(st.y,.224)*step(.15,st.y)*step(abs(st.x-.5),xRadius+.043);
     hue=mix(hue,pane,window.x*window.y*(1.-top)*mix(1.,.55,faint));
+    lit=(1.-top)*mix(window.x*window.y*step(.64,fract(state*3.7+tone*1.3))*(.7+.3*st.y),.3,faint);
     hue*=1.-.22*band*detail;
     hue+=.038*step(st.x,.093)*detail;
     hue*=.86+.211*texture2D(grain,xy*.24).r;
@@ -95,14 +100,24 @@ export const cityLight = `
  #endif
  // Distant roofs lose the red channel into the air first. A backlit
  // silhouette remains legible beneath the glow around the setting sun.
+ if(cityNight>0.){
+  float warmth=fract(17.3*fract(dot(floor(xy*vec2(.5,.32)),vec2(.0711,.1373))));
+  vec3 bulb=mix(vec3(1.,.72,.42),vec3(.78,.86,1.),step(.82,warmth));
+  hue=mix(hue,hue*vec3(.07,.075,.11)+bulb*lit*(.5+.5*warmth),cityNight);
+  // A red light on the top of each tall tower, for the aircraft.
+  #ifdef CROWN
+   if(P.y>120.&&top>.5)hue+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;
+  #endif
+ }
  float slope=clamp(.59+.61*west,0.,1.);
  float nearVeil=.345*(1.-exp(-max(0.,D-18.)*.018));
  float farVeil=(1.-exp(-.000226*max(0.,D-115.)))*.851;
  float veil=nearVeil+farVeil*(1.-nearVeil);
  vec3 haze=mix(vec3(.611,.669,.803),vec3(1.,.717,.517),slope);
  haze=mix(haze,vec3(.477,.542,.68),.73*smoothstep(.017,.229,ray.y));
- hue=mix(hue,haze,veil*(1.-.16*smoothstep(79.,170.,P.y)));
- hue+=vec3(1.,.636,.321)*(.068*pow(max(0.,west),14.)+.265*pow(max(0.,west),145.))*(.36+.64*veil);
+ haze*=mix(vec3(1.),vec3(.2,.13,.1),cityNight)*mix(vec3(1.),skyHue,.5);
+ hue=mix(hue,haze,veil*(1.-.16*smoothstep(79.,170.,P.y))*(1.-.45*cityNight));
+ hue+=vec3(1.,.636,.321)*(.068*pow(max(0.,west),14.)+.265*pow(max(0.,west),145.))*(.36+.64*veil)*(sunGain/1.75);
  gl_FragColor=vec4(hue*mix(1.,exposure,.26),1.);
  return;
 #endif

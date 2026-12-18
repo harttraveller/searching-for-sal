@@ -90,6 +90,8 @@ export function lampTable() {
 // The lamps that own a shadow tile, for the bake.
 export const shadowCasters = () => rows.flat().filter((lamp) => lamp.tile != null);
 export const lamps = () => [...rows.flat(), ...halls];
+// The lamps of one building storey (a household upstairs), for hours.js.
+export const roomLamps = (row) => rows[row] ?? [];
 export function switchLamp(lamp, on = !lamp.on) {
   lamp.on = on;
   if (lamp.hall != null) for (let k = 0; k < 4; k++) writeRow(lamp.hall + 8 * k);

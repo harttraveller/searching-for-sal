@@ -1,5 +1,6 @@
 import { focused, opticsPass } from './lens.js';
 import * as T from 'three';
+import { hourFilm } from './weather.js';
 
 // Use the camera depth buffer in metres. Reconstruct the normal from the
 // nearer of two neighbours at silhouettes to avoid a halo on thin railings.
@@ -104,6 +105,7 @@ const develop =
   `
  uniform sampler2D light;
  uniform vec2 edges;
+ uniform float shafts;
  void main(){
   vec3 base=developLens(texture2D(frame,v).rgb);
   vec3 lightSum=texture2D(light,v).rgb*2.;
@@ -130,7 +132,7 @@ const develop =
     edge*=(1.-smoothstep(9.,22.,-p.z))*(1.-lensBlur);
     col*=1.+edges.x*max(edge,0.)+edges.y*min(edge,0.);
   }
-  col+=warm*(masks.g+.067*masks.b+halo*.01)*(1.-.49*col);
+  col+=warm*(masks.g*shafts+.067*masks.b+halo*.01)*(1.-.49*col);
   // Curve the mid-tones and keep a hint of cool skylight in the shadows.
   col=clamp(col,0.,1.);
   col=mix(col,col*col*(3.-2.*col),vec3(.25,.24,.2));
@@ -171,7 +173,10 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     depth: { value: image.depthTexture },
     light: { value: light.texture },
     // How much lighter an outward edge is drawn, and how much darker a crease.
-    edges: { value: new T.Vector2(0.34, 0.4) },
+    // (hours.js eases both a little after dark, where a lamp-lit edge
+    // would otherwise read as drawn.)
+    edges: hourFilm.edges,
+    shafts: hourFilm.shafts,
   };
   function pass(fragmentShader) {
     const m = new T.Mesh(

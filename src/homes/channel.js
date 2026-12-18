@@ -16,7 +16,7 @@ import {
   pi,
 } from '../render.js';
 import { eased } from '../edges.js';
-import { timeOfDay } from '../time.js';
+import { clockAt } from '../time.js';
 import { variation } from '../street-trees.js';
 import { ellipse, framed, paperOnWall } from '../printshop.js';
 import { pencil, jot, cup } from './post.js';
@@ -187,9 +187,9 @@ function transmission(t) {
   box2(0, 283, 640, 5, '#d6bbb1');
   box2(0, 0, 640, 39, '#142957');
   text('HUDSON   /   EVENING NEWS', 21, 29, 25, 483);
-  const hh = Math.floor((t + timeOfDay) / 3600) % 12 || 12,
-    mm = Math.floor((t + timeOfDay) / 60) % 60;
-  text(hh + ':' + String(mm).padStart(2, '0') + '  PM', 491, 29, 23, 131);
+  const hh = Math.floor(clockAt(t) / 3600) % 12 || 12,
+    mm = Math.floor(clockAt(t) / 60) % 60;
+  text(hh + ':' + String(mm).padStart(2, '0') + (clockAt(t) >= 43200 ? '  PM' : '  AM'), 491, 29, 23, 131);
   box2(0, 294, 375, 39, '#a42829');
   text(district, 22, 321, 21, 319);
   box2(0, 333, 640, 102, '#f3f3e6');
