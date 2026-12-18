@@ -82,7 +82,7 @@ function shore() {
   for (const [z, w, len, what] of piers) {
     const x = bulkhead - len / 2;
     if (what === 'piles') {
-      for (let i = 0; i < 40; i++) crown(bulkhead - 8 - r() * len, z + between(-w, w) / 2, 0.5, 0.5, -0.4, 1.5, 0x3a312b, 'farDrum');
+      for (let i = 0; i < 8; i++) crown(bulkhead - 8 - r() * len, z + between(-w, w) / 2, 0.5, 0.5, -0.4, 1.5, 0x3a312b);
       continue;
     }
     const deck = what === 'island' ? 6 : 1.6;
@@ -108,7 +108,7 @@ function shore() {
     if (piers.some(([pz, w]) => Math.abs(z - pz) < w / 2 + 3) && r() < 0.6) continue;
     const x = bulkhead + between(4, 17),
       s = between(5, 8);
-    crown(x, z, 0.45, 0.45, -0.3, s * 0.45, 0x3d3128, 'farDrum');
+    crown(x, z, 0.45, 0.45, -0.3, s * 0.45, 0x3d3128);
     add('farBall', x, -0.3 + s * 0.85, z, s * 0.95, s * 0.8, s * 0.95, pick([0x6c7a3c, 0x8a8434, 0xa8782e, 0x5a6a34, 0x9a5a26]), 'white', 0, 0, 0, 'crown');
   }
   crown(bulkhead + 0.5, 0, 1, 4800, -0.3, 1.4, 0x6a645c);

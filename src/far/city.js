@@ -51,7 +51,7 @@ function quarter(x, z) {
 
 // One house: (x, z) the middle of its footprint, `face` the unit vector
 // out of its street front (for the shopfront band), `fine` the detail.
-function house(x, z, w, d, face, q, fine) {
+function house(x, z, w, d, face, q, fine, far) {
   const tall = r() < q.tall;
   // No glass in the low Village round the block; a few new towers beyond.
   const glassy = !tall && !fine && r() < q.glass;
@@ -77,13 +77,16 @@ function house(x, z, w, d, face, q, fine) {
     crown(x, z, w * 0.3, d * 0.3, H, 4.2, 0x6c5a4c);
   } else body(x, z, w, d, -0.3, H + 0.3, wall);
   if (!fine) {
+    // Past 600 m the haze has taken cornices and tanks: the mass alone.
+    if (far > 600) return H;
     if (r() < 0.4) crown(x, z, w + 0.4, d + 0.4, H - 0.6, 0.65, pick(cornices));
-    if (r() < 0.22) crown(x + between(-0.25, 0.25) * w, z + between(-0.25, 0.25) * d, 3.4, 3.4, H, 3.3, 0x5a4638, 'farDrum');
+    if (r() < 0.22) crown(x + between(-0.25, 0.25) * w, z + between(-0.25, 0.25) * d, 3.4, 3.4, H, 3.3, 0x5a4638, far < 420 ? 'farDrum' : 'box');
     return H;
   }
   // The cornice, the parapet behind it, and the shop band at the foot.
   crown(x, z, w + 0.55, d + 0.55, H - 0.75, 0.75, pick(cornices));
-  if (r() < 0.75) {
+  // The shop band is seen only down the near streets, not over the roofs.
+  if (far < 210 && r() < 0.75) {
     const fx = face[0],
       fz = face[1];
     const sw = fx ? 0.5 : w + 0.06,
@@ -102,7 +105,7 @@ function house(x, z, w, d, face, q, fine) {
     const th = between(3.2, 4.4);
     crown(x + ux, z + uz, 3.2, 3.2, H, 2.2, 0x2f2a28);
     crown(x + ux, z + uz, 3.6, 3.6, H + 2.2, th, pick([0x6b5544, 0x5a4638, 0x7c6958, 0x4a3c33]), 'farDrum');
-    crown(x + ux, z + uz, 3.9, 3.9, H + 2.2 + th, 1.3, 0x3f3431, 'farCone');
+    if (far < 170) crown(x + ux, z + uz, 3.9, 3.9, H + 2.2 + th, 1.3, 0x3f3431, 'farCone');
   } else if (roof < 0.7) {
     crown(x + ux, z + uz, between(2.6, 3.6), between(3, 4.4), H, between(2.3, 3), pick([0x7c6556, 0x8e7a6a, 0x6a5d55]));
   }
@@ -112,7 +115,7 @@ function house(x, z, w, d, face, q, fine) {
 
 // Houses along one street face of a block: from a to b along the axis,
 // footprint depth d, the face pointing along `face`.
-function frontage(block, side, d, fine, lot) {
+function frontage(block, side, d, fine, lot, far) {
   const [x0, x1, z0, z1] = block;
   const alongX = side === 'n' || side === 's';
   // The north and south faces run the whole width; east and west fill in
@@ -141,7 +144,7 @@ function frontage(block, side, d, fine, lot) {
       fw = depth;
       x = side === 'w' ? x0 + depth / 2 : x1 - depth / 2;
     }
-    house(x, z, fw, fd, face, quarter(x, z), fine);
+    house(x, z, fw, fd, face, quarter(x, z), fine, far);
     at += w;
   }
 }
@@ -150,7 +153,7 @@ function block(b) {
   const [x0, x1, z0, z1, distance] = b;
   const W = x1 - x0,
     D = z1 - z0;
-  const fine = distance < 330;
+  const fine = distance < 250;
   if (distance > 820) {
     // Far off: one mass for the block, its roof line broken once.
     const q = quarter((x0 + x1) / 2, (z0 + z1) / 2);
@@ -161,7 +164,7 @@ function block(b) {
     const storeys = tall ? between(10, 16) : between(q.low, q.high + 1);
     const H = 1.3 + storeys * 3.25;
     body(cx, cz, W - 1, D - 1, -0.3, H + 0.3, glassy ? pick(glass) : pick(q.walls), glassy ? 'curtainwall' : 'tenement');
-    if (r() < 0.45) body(cx + between(-0.25, 0.25) * W, cz, W * 0.4, D * 0.7, H, between(3, 10), pick(q.walls));
+    if (r() < 0.45 && distance < 1200) body(cx + between(-0.25, 0.25) * W, cz, W * 0.4, D * 0.7, H, between(3, 10), pick(q.walls));
     return;
   }
   if (!fine) {
@@ -169,12 +172,12 @@ function block(b) {
     // through the block (no yards to see from a roof this far off).
     const lot = between(18, 30);
     if (W >= D) {
-      frontage([x0, x1, z0, (z0 + z1) / 2], 'n', D / 2, false, lot);
-      frontage([x0, x1, (z0 + z1) / 2, z1], 's', D / 2, false, lot);
+      frontage([x0, x1, z0, (z0 + z1) / 2], 'n', D / 2, false, lot, distance);
+      frontage([x0, x1, (z0 + z1) / 2, z1], 's', D / 2, false, lot, distance);
     } else {
       // (frontage() keeps the east and west rows off the corners: widen.)
-      frontage([x0, (x0 + x1) / 2, z0 - W / 2, z1 + W / 2], 'w', W / 2, false, lot);
-      frontage([(x0 + x1) / 2, x1, z0 - W / 2, z1 + W / 2], 'e', W / 2, false, lot);
+      frontage([x0, (x0 + x1) / 2, z0 - W / 2, z1 + W / 2], 'w', W / 2, false, lot, distance);
+      frontage([(x0 + x1) / 2, x1, z0 - W / 2, z1 + W / 2], 'e', W / 2, false, lot, distance);
     }
     return;
   }
@@ -183,11 +186,11 @@ function block(b) {
   if (Math.min(W, D) < 2 * d + 4) {
     // A narrow block is built through: one row of houses facing its
     // longer streets.
-    if (W >= D) frontage([x0, x1, z0, z1], 'n', D, fine, lot);
-    else frontage([x0, x1, z0 - W, z1 + W], 'w', W, fine, lot);
+    if (W >= D) frontage([x0, x1, z0, z1], 'n', D, fine, lot, distance);
+    else frontage([x0, x1, z0 - W, z1 + W], 'w', W, fine, lot, distance);
     return;
   }
-  for (const side of ['n', 's', 'w', 'e']) frontage([x0, x1, z0, z1], side, d, fine, lot);
+  for (const side of ['n', 's', 'w', 'e']) frontage([x0, x1, z0, z1], side, d, fine, lot, distance);
 }
 
 export function farCity() {
