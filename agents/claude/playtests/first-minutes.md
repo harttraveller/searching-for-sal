@@ -2,7 +2,7 @@
 
 A visitor's playtest of the review build of `main-3s1yg3` at 9b8016a ("The knock, the ring and the eye"), 18 December 16:00 to 19:15 UTC. Played only with the game's own keys from where the game puts a visitor (`claude.run` with keys held, `claude.face`, `claude.press`, `claude.aim` to turn to a thing as the mouse would); no source read but `run`, `face`, `place` in the probes. Pictures are in `first-minutes/` beside this file, 800 by 450 (only those cited by file name with `.jpg` are committed; the rest were looked at and are named for the record). Standing points are `x z yaw pitch n feet`.
 
-How it was played, honestly: browser turns were scarce (one turn of fifteen minutes in the first ninety), so each run is a prepared script that walks to the nearest thing that answers, presses F, and takes a picture every half minute of game time. Where the script was blind (it went to the nearest answering thing, which a person would tire of sooner), that is said. In run 1 the first twelve pictures are covered by the pause menu, which my script left open (my fault, not the game's); the log of those lines (positions, prompts, presses) is real.
+How it was played, honestly: browser turns were scarce (one turn of fifteen minutes in the first ninety), so each run is a prepared script that walks to the nearest thing that answers, presses F, and takes a picture every half minute of game time. Where the script was blind (it went to the nearest answering thing, which a person would tire of sooner), that is said. In run 1 the first seven line pictures and the eight look-round pictures are covered by the pause menu, which my script left open (my fault, not the game's); the log of those lines (positions, prompts, presses) is real.
 
 (Committed after every sitting.)
 
@@ -18,7 +18,7 @@ How it was played, honestly: browser turns were scarce (one turn of fifteen minu
 
 ## Run 1: the curious walker (time line)
 
-Game time `t`, block clock `h`. Line pictures `r1-NN` (under the menu until r1-12) and `r1b-NN` (the same run after the menu was shut, continued without a reload).
+Game time `t`, block clock `h`. Line pictures `r1-NN` (under the menu until r1-07) and `r1b-NN` (the same run after the menu was shut, continued without a reload).
 
 | t | h | where | what | mark |
 |---|---|---|---|---|
