@@ -51,7 +51,7 @@ export function ringPull(x, z, yaw = 0, y = groundAt(x, z)) {
   hoop(x, y + 0.0007, z, 0.0055, 0xb9bcbe, PI / 2, 0, 'metal');
   const c = cos(yaw),
     s = sin(yaw);
-  add('box', x + c * 0.009, y + 0.0004, z - s * 0.009, 0.011, 0.0005, 0.0085, 0xc3c5c6, 'white', 0, yaw, 0, 'metal');
+  add('pole', x + c * 0.009, y + 0.0004, z - s * 0.009, 0.011, 0.0005, 0.0085, 0xc3c5c6, 'white', 0, yaw, 0, 'metal');
 }
 export function butt(x, z, yaw = 0, burnt = 0.012, y = groundAt(x, z)) {
   const c = cos(yaw),
@@ -93,7 +93,7 @@ export function hairTie(x, z, col = 0x1b1a1d, y = groundAt(x, z)) {
 export function glass(r, x, z, n, spread, y = groundAt(x, z)) {
   for (let i = 0; i < n; i++) {
     const d = r(0.0008, 0.005);
-    add('pebble', x + r(-spread, spread), y + d * 0.3, z + r(-spread, spread), d, d * 0.5, d * 0.8, [0x3f7a3a, 0x7a4a1c, 0xb9c7c0, 0x2e5a30][i % 4], 'white', r(0, 3), r(0, 3), 0, 'lit');
+    add('pebble', x + r(-spread, spread), y + d * 0.3, z + r(-spread, spread), d, d * 0.5, d * 0.8, [0x3f7a3a, 0x7a4a1c, 0xb9c7c0, 0x2e5a30][i % 4], 'white', r(0, 3), r(0, 3), 0, 'glass');
   }
 }
 export function token(x, z, yaw = 0, y = groundAt(x, z)) {
@@ -107,19 +107,19 @@ export function pistachio(x, z, yaw = 0, y = groundAt(x, z)) {
     add('ball', x + k * 0.006 * s, y + 0.0028, z + k * 0.006 * c, 0.019, 0.0055, 0.012, 0xd9c79c, 'white', k * 0.5, yaw, 0, 'lit');
 }
 export function tooth(x, z, yaw = 0, y = groundAt(x, z)) {
-  add('twig', x, y + 0.0022, z, 0.0045, 0.012, 0.004, 0xe8dfc8, 'white', 0, yaw, PI / 2 - 0.12, 'lit');
+  add('ball', x, y + 0.0022, z, 0.0045, 0.012, 0.004, 0xe8dfc8, 'white', 0, yaw, PI / 2 - 0.12, 'lit');
 }
 export function feather(x, z, yaw = 0, y = groundAt(x, z)) {
   const c = cos(yaw),
     s = sin(yaw);
-  add('seed', x, y + 0.0012, z, 0.014, 0.0009, 0.058, 0x8d8e94, 'white', 0.05, yaw, 0.08, 'lit');
-  add('seed', x + 0.004 * c, y + 0.0014, z - 0.004 * s, 0.009, 0.0007, 0.03, 0xc9ccd2, 'white', 0.06, yaw + 0.1, 0.1, 'lit');
+  add('ball', x, y + 0.0012, z, 0.014, 0.0009, 0.058, 0x8d8e94, 'white', 0.05, yaw, 0.08, 'lit');
+  add('ball', x + 0.004 * c, y + 0.0014, z - 0.004 * s, 0.009, 0.0007, 0.03, 0xc9ccd2, 'white', 0.06, yaw + 0.1, 0.1, 'lit');
   add('pole', x, y + 0.0016, z, 0.0009, 0.072, 0.0009, 0xe8e6e2, 'white', PI / 2, yaw, 0, 'lit');
 }
 export function crumbs(r, x, z, n, spread, y = groundAt(x, z)) {
   for (let i = 0; i < n; i++) {
     const d = r(0.001, 0.0045);
-    add('pebble', x + r(-spread, spread), y + d * 0.3, z + r(-spread * 0.4, spread * 0.4), d, d * 0.7, d * 0.9, [0xbfb6a6, 0xa89f90, 0xd1c8b8][i % 3], 'white', r(0, 3), r(0, 3), 0, 'lit');
+    add('ball', x + r(-spread, spread), y + d * 0.3, z + r(-spread * 0.4, spread * 0.4), d, d * 0.7, d * 0.9, [0xbfb6a6, 0xa89f90, 0xd1c8b8][i % 3], 'white', r(0, 3), r(0, 3), 0, 'lit');
   }
 }
 

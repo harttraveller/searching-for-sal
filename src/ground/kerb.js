@@ -70,7 +70,7 @@ export function micaFlakes() {
   // elsewhere. Each flake a millimetre or two, tilted a little.
   const flake = (x, z) => {
     const s = r(0.0006, 0.0019);
-    add('plane', x, 0.0024, z, s, s * r(0.6, 1), 1, [0xd8d2c4, 0xc9c2b0, 0x9a948a][Math.floor(r(0, 3))], 'white', -PI / 2 + r(-0.25, 0.25), r(0, PI), r(-0.25, 0.25), 'metal');
+    add('pole', x, 0.0022, z, s, 0.0002, s * r(0.6, 1), [0xd8d2c4, 0xc9c2b0, 0x9a948a][Math.floor(r(0, 3))], 'white', r(-0.25, 0.25), r(0, PI), r(-0.25, 0.25), 'metal');
   };
   for (let i = 0; i < 900; i++) flake(1.505 + r(0, 0.15), r(5.7, 13.4));
   for (let i = 0; i < 500; i++) flake(9.645 + r(0, 0.15), r(5.7, 13.4));

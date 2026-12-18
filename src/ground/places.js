@@ -34,8 +34,8 @@ const hoop = (x, y, z, r, c, rx, ry, mode = 'metal') => ring(x, y, z, r, r * 0.1
 function dam(r) {
   const y = -0.1175,
     z = 8.95;
-  line(1.668, y + 0.0013, z + 0.004, 1.79, y + 0.0011, z - 0.01, 0.0013, 0x5a3e26, 'twig');
-  line(1.7, y + 0.0028, z + 0.002, 1.745, y + 0.0012, z + 0.015, 0.0008, 0x6b4a2e, 'twig');
+  line(1.668, y + 0.0013, z + 0.004, 1.79, y + 0.0011, z - 0.01, 0.0013, 0x5a3e26, 'pole', 'white', 'lit');
+  line(1.7, y + 0.0028, z + 0.002, 1.745, y + 0.0012, z + 0.015, 0.0008, 0x6b4a2e, 'pole', 'white', 'lit');
   // Foam caught on the upstream side, and grit banked against the twig.
   for (let i = 0; i < 70; i++) {
     const d = r(0.0004, 0.0019);
@@ -43,7 +43,7 @@ function dam(r) {
   }
   for (let i = 0; i < 60; i++) {
     const d = r(0.0006, 0.003);
-    add('pebble', 1.67 + r(0, 0.11), y + d * 0.3, z - 0.004 - r(0, 0.012), d, d * 0.6, d * 0.8, [0x6e6455, 0x8a7e6a, 0x4c463e][i % 3], 'white', r(0, 3), r(0, 3), 0, 'lit');
+    add('ball', 1.67 + r(0, 0.11), y + d * 0.3, z - 0.004 - r(0, 0.012), d, d * 0.6, d * 0.8, [0x6e6455, 0x8a7e6a, 0x4c463e][i % 3], 'white', r(0, 3), r(0, 3), 0, 'lit');
   }
   found(1.735, y, 9.0, 0.06, 0.012, 'g3-dam', 'The dam in the gutter', 'Stood in the gutter at 44 at eight millimetres where a twig held a plane leaf against the last of the shower.');
 }
@@ -84,7 +84,7 @@ function mossForest(r) {
         a = r(0, 2 * PI);
       const tx = x + sin(lean) * h * cos(a),
         tz = z + sin(lean) * h * sin(a);
-      line(x, s * 0.4, z, tx, h, tz, 0.00011, 0x9a3a1c, 'twig');
+      line(x, s * 0.4, z, tx, h, tz, 0.00011, 0x9a3a1c, 'pole', 'white', 'lit');
       add('ball', tx + 0.0004, h - 0.0003, tz, 0.0016, 0.0009, 0.0009, j % 6 ? 0x8c5a2a : 0x6a8040, 'white', 0, a, -0.6, 'lit');
       if (j % 4 === 0) add('ball', tx + 0.0009, h - 0.00055, tz, 0.0006, 0.0005, 0.0006, 0xd8d0b8, 'white', 0, a, -0.6, 'lit');
     }
@@ -100,9 +100,9 @@ function mica(r) {
       s = r(0.0008, 0.003),
       kind = i % 5;
     if (kind < 2)
-      add('plane', x, y + 0.0002, z, s, s * r(0.6, 1), 1, kind ? 0x1d1a18 : 0xdcd6c8, 'white', -PI / 2 + r(-0.3, 0.3), r(0, PI), r(-0.3, 0.3), 'metal');
+      add('pole', x, y + 0.0002, z, s, 0.0002, s * r(0.6, 1), kind ? 0x1d1a18 : 0xdcd6c8, 'white', r(-0.3, 0.3), r(0, PI), r(-0.3, 0.3), 'metal');
     else if (kind < 4) add('pebble', x, y + s * 0.15, z, s, s * 0.4, s * 0.8, 0xd6d8d4, 'white', r(0, 3), r(0, 3), 0, 'glass');
-    else add('pebble', x, y + s * 0.15, z, s * 1.2, s * 0.35, s, 0xd9a48c, 'white', r(0, 3), r(0, 3), 0, 'lit');
+    else add('ball', x, y + s * 0.15, z, s * 1.2, s * 0.35, s, 0xd9a48c, 'white', r(0, 3), r(0, 3), 0, 'lit');
   }
   found(1.58, 0.002, 9.4, 0.08, 0.012, 'g3-mica', 'The mica in the kerb', 'Stood on the granite kerb at 44 at eight millimetres among its flakes of mica.');
 }
