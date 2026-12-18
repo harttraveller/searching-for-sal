@@ -61,20 +61,20 @@ function screen() {
     W = 0.62,
     H = 0.5,
     D = 0.42;
-  for (const [dx, dz] of [[-0.25, -0.15], [0.25, -0.15], [-0.25, 0.15], [0.25, 0.15]]) box(x + dx, y0 / 2, z + dz, 0.05, y0, 0.05, paint, 'wood');
+  for (const [dx, dz] of [[-0.25, -0.15], [0.25, -0.15], [-0.25, 0.15], [0.25, 0.15]]) box(x + dx, y0 / 2, z + dz, 0.05, y0, 0.05, paint, 'white');
   for (const y of [0.35, 0.8]) {
-    box(x, y, z - 0.15, 0.55, 0.04, 0.03, paint, 'wood');
-    box(x, y, z + 0.15, 0.55, 0.04, 0.03, paint, 'wood');
+    box(x, y, z - 0.15, 0.55, 0.04, 0.03, paint, 'white');
+    box(x, y, z + 0.15, 0.55, 0.04, 0.03, paint, 'white');
   }
   solid(x, y0 / 2, z, 0.58, y0, 0.36);
   // The box: bottom, roof with an air gap, louvred back and ends.
-  box(x, y0, z, W, 0.025, D, paint, 'wood');
-  box(x, y0 + H + 0.03, z, W + 0.08, 0.025, D + 0.1, paint, 'wood');
-  box(x, y0 + H + 0.06, z, W + 0.06, 0.025, D + 0.08, paint, 'wood', 0, 0, 0.05);
+  box(x, y0, z, W, 0.025, D, paint, 'white');
+  box(x, y0 + H + 0.03, z, W + 0.08, 0.025, D + 0.1, paint, 'white');
+  box(x, y0 + H + 0.06, z, W + 0.06, 0.025, D + 0.08, paint, 'white', 0, 0, 0.05);
   for (let k = 0; k < 9; k++) {
     const y = y0 + 0.04 + k * 0.052;
-    box(x, y, z + D / 2, W, 0.045, 0.012, paint, 'wood', 0, -0.6);
-    for (const s of [-1, 1]) box(x + (s * W) / 2, y, z, 0.012, 0.045, D, paint, 'wood', 0, 0, s * 0.6);
+    box(x, y, z + D / 2, W, 0.045, 0.012, paint, 'white', 0, -0.6);
+    for (const s of [-1, 1]) box(x + (s * W) / 2, y, z, 0.012, 0.045, D, paint, 'white', 0, 0, s * 0.6);
   }
   solid(x, y0 + H / 2, z, W, H + 0.06, D);
   // Inside: the four thermometers on their frame, the wet bulb's wick in
@@ -106,8 +106,8 @@ function screen() {
       reach: 1.6,
     },
     () => {
-      for (let k = 0; k < 9; k++) box(x, y0 + 0.04 + k * 0.052, z - D / 2, W - 0.02, 0.045, 0.012, paint, 'wood', 0, 0.6);
-      for (const s of [-1, 1]) box(x + s * (W / 2 - 0.02), y0 + H / 2, z - D / 2 - 0.004, 0.04, H, 0.018, paint, 'wood');
+      for (let k = 0; k < 9; k++) box(x, y0 + 0.04 + k * 0.052, z - D / 2, W - 0.02, 0.045, 0.012, paint, 'white', 0, 0.6);
+      for (const s of [-1, 1]) box(x + s * (W / 2 - 0.02), y0 + H / 2, z - D / 2 - 0.004, 0.04, H, 0.018, paint, 'white');
       pole(x + W / 2 - 0.06, y0 + H / 2, z - D / 2 - 0.02, 0.008, 0.03, 0x8a8478, 'white', 'metal');
     },
   );

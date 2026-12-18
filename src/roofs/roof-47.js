@@ -206,7 +206,7 @@ function cabinDoor() {
         for (const t of [-1, 1]) line(s * 0.3, 0.58, 0, s * 0.36, 0, t * 0.18, 0.02, 0x9c8462, 'pole', 'wood');
     });
   solid(x, 0.32, z, 0.8, 0.64, 1.15);
-  const mahog = 0x6a2e1c,
+  const mahog = 0xa0532e,
     y = 0.645,
     w = 0.52,
     l = 1.18;
@@ -216,7 +216,7 @@ function cabinDoor() {
   box(x + w / 2 - 0.06, y, z, 0.12, 0.03, l, mahog, 'wood');
   box(x, y, z - l / 2 + 0.08, w - 0.24, 0.03, 0.16, mahog, 'wood');
   box(x, y, z + l / 2 - 0.08, w - 0.24, 0.03, 0.16, mahog, 'wood');
-  box(x, y, z + 0.08, w - 0.24, 0.03, 0.42, 0x7a3a24, 'wood');
+  box(x, y, z + 0.08, w - 0.24, 0.03, 0.42, 0xb0623a, 'wood');
   box(x, y, z - 0.33, w - 0.24, 0.03, 0.08, mahog, 'wood');
   ring(x, y + 0.012, z - 0.2, 0.09, 0.012, 0x5a2616, pi / 2, 0, 'lit');
   // The varnish, the brush laid across the open tin, a sheet of sandpaper.
