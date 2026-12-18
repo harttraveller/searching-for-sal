@@ -47,6 +47,11 @@ function fewerRows(source, rows) {
 // off to compare (slim.on): the coarse tyre, which its builder hangs on
 // its shape.
 export const slim = { on: true };
+// How near a piece keeps a batch at full detail, per metre of the piece and
+// pixel of the view (0.081: about 20 px wide). The far tyre loses only the
+// tread's grooves, 8 mm deep, the picture still drawing them: under a pixel
+// from 4.6 m at 800 by 450, so it may be used from there.
+const fineFrom = { tyre: 0.024 };
 const added = new Set();
 function alternate(kind, source) {
   if (coarse.has(kind)) return coarse.get(kind);
@@ -103,7 +108,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     west = min(west, center.x - half);
     east = max(east, center.x + half);
   }
-  groups.push({ mesh, limits, count, source, simple, mine: added.has(kind), coarseEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
+  groups.push({ mesh, limits, count, source, simple, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, coarseEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
 }
 // From inside a house whose own front is out of view, nothing east of the
 // west row's front wall (or west of the east row's) can be seen: no line of
@@ -141,7 +146,8 @@ function sort(g, p, pixels) {
   let changed = false,
     front = 0,
     end = count,
-    coarseEnough = true;
+    coarseEnough = true,
+    coarseNear = true;
   const sill = g.room?.sill,
     facade = g.room?.x,
     side = facade < 0 ? -1 : 1,
@@ -192,11 +198,13 @@ function sort(g, p, pixels) {
     // Keep fine profiles on an entire batch whenever any visible piece
     // is close enough to show the difference (around 20 px wide).
     if (d < (0.58 + r * pixels * 0.081) ** 2) coarseEnough = false;
+    if (d < (0.58 + r * pixels * g.fine) ** 2) coarseNear = false;
     if (d < (0.23 + 41 * r) ** 2) flip(i++, front++);
     else i++;
   }
   if (changed) a.needsUpdate = b.needsUpdate = true;
   g.coarseEnough = coarseEnough;
+  g.coarseNear = coarseNear;
   g.near = end;
   g.mirror = front;
 }
@@ -237,7 +245,7 @@ export function eyeDetail(lean = true) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.near;
     const simple = slim.on || !g.mine ? g.simple : null;
-    g.mesh.geometry = simple && g.coarseEnough ? simple : g.source;
+    g.mesh.geometry = simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
     if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
