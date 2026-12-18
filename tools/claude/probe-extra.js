@@ -437,7 +437,9 @@ import { sectionNames as claudeSectionNames } from './render.js';
       const A2 = this.pixels(frames);
       const [differ, worst] = count(A.data, B.data),
         [noise, noiseWorst] = count(A.data, A2.data);
-      return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise };
+      // Where the scene itself will not hold still (dust in the air at the
+      // smallest size), two draws differ by as much as the rule could.
+      return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise * 1.25 + 2 };
     },
     // Where on the screen a culling rule changes the picture: the box of
     // the differing pixels as fractions of the view (0,0 top left), a few
@@ -489,6 +491,63 @@ import { sectionNames as claudeSectionNames } from './render.js';
         onlyWithout: [...without].filter((k) => !withRule.has(k)),
         calls: [A.calls, B.calls],
       };
+    },
+    // Which batches a culling rule keeps out of the eye's own view from
+    // here: their names, how many instances, where their sphere sits on
+    // the screen (fractions, 0,0 top left) and how far its centre is.
+    culledBy(rule, most = 30) {
+      const seen = () => {
+        const drawnNow = new Map(),
+          hooked = [];
+        scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender'),
+            prior = o.onBeforeRender;
+          hooked.push([o, own, prior]);
+          o.onBeforeRender = function (r, sc, cam) {
+            if (cam === eye && (o.isInstancedMesh ? o.count : 1)) drawnNow.set(o, o.isInstancedMesh ? o.count : 1);
+            return prior.apply(this, arguments);
+          };
+        });
+        try {
+          redraw();
+        } finally {
+          for (const [o, own, prior] of hooked) {
+            if (own) o.onBeforeRender = prior;
+            else delete o.onBeforeRender;
+          }
+        }
+        return drawnNow;
+      };
+      const withRule = seen();
+      this.cull(rule, false);
+      let without;
+      try {
+        without = seen();
+      } finally {
+        this.cull(rule, true);
+      }
+      const names = tryGet(() => claudeSectionNames(), []),
+        v = new ClaudeT.Vector3(),
+        rows = [];
+      for (const [o, count] of without) {
+        if (withRule.has(o)) continue;
+        const sphere = o.boundingSphere || o.geometry.boundingSphere;
+        let at = null,
+          d = null,
+          radius = null;
+        if (sphere) {
+          v.copy(sphere.center).applyMatrix4(o.matrixWorld);
+          d = +v.distanceTo(eye.position).toFixed(1);
+          radius = +sphere.radius.toFixed(2);
+          v.project(eye);
+          at = [+((v.x + 1) / 2).toFixed(3), +((1 - v.y) / 2).toFixed(3), v.z < 1 ? 'ahead' : 'behind'];
+        }
+        const [kind, sheet, mode, section] = (o.name || '').split(':');
+        rows.push({ name: `${kind}:${sheet}:${mode}`, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
+      }
+      rows.sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
+      return { kept: withRule.size, more: without.size - withRule.size, rows: rows.slice(0, most) };
     },
     // Where the draw calls of the view come from: the batches in the eye's
     // frustum counted by sheet, by kind, by mode and by section, with how
