@@ -196,7 +196,8 @@ What the numbers cannot judge, in order:
 
 ## Silent or never called
 
-- Silent: the shortwave's second ticks (fixed above). The heirloom clock at
+- Silent: the shortwave's second ticks and the dancers' `taps` at 51 (both
+  fixed above). The heirloom clock at
   full size (by design).
 - Measured and ordinary, no change: the east row's answers
   (`answers()`, 17 kinds, −37.6 to −57.2 LUFS-M, at most 26% above 5 kHz)
