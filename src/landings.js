@@ -1,4 +1,5 @@
 import { hand, typed } from './handwriting.js';
+import { oldSign } from './sideb/first-plaque.js';
 import { hall as smallHall } from './small/45-47.js';
 import { touch } from './touch.js';
 import { notices } from './notices.js';
@@ -182,25 +183,8 @@ export function shopBack(id, accent, h = 3.96) {
       'oldScrews',
       596,
       354,
-      (c, w, h) => {
-        c.fillStyle = '#d5c2a11f';
-        c.fillRect(6, 7, w - 16, h - 11);
-        c.strokeStyle = '#1a181679';
-        c.lineWidth = 2;
-        c.strokeRect(6, 7, w - 16, h - 11);
-        c.translate(36, 55);
-        c.rotate(-0.037);
-        for (let i = 0; i < 18; i++) {
-          c.fillStyle = i % 3 ? '#110e1256' : '#d4c1bb73';
-          c.fillRect(47 + 17 * i, 58 + ((i * 67) % 146), 37 + i * 4, 0.94);
-        }
-        c.fillStyle = '#fff7e0b4';
-        c.fillRect(48, 65, 134, 53);
-        c.fillStyle = '#282326';
-        c.font = 'bold 16px Courier';
-        c.fillText('27 May 94', 56, 88);
-        c.fillText('JACK + R.', 56, 108);
-      },
+      // What the wall kept of the old sign: sideb/first-plaque.js.
+      oldSign,
       false,
       137000,
     );
