@@ -5,7 +5,6 @@ import { buzzedIn } from './buzzed.js';
 import { bellBack } from './bellback.js';
 import { pipes } from './pipes.js';
 import { kite } from './kite.js';
-import { owlDoor } from './owl-door.js';
 import { bowl } from './bowl.js';
 import { thump } from './thump.js';
 
@@ -15,7 +14,6 @@ export function pathEggs() {
   bellBack();
   pipes();
   kite();
-  owlDoor();
   bowl();
   thump();
 }

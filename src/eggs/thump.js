@@ -12,7 +12,8 @@ const X = 10.514,
 export function thump() {
   let given = 0;
   worked.hear((kind, d) => {
-    if (kind !== 'knock' || d?.matter !== 'metal' || !d.at) return;
+    // Its hood reads as steel or only as paint, depending on the piece.
+    if (kind !== 'knock' || (d?.matter !== 'metal' && d?.matter !== 'plain') || !d.at) return;
     if (Math.hypot(d.at.x - X, d.at.z - Z) > 0.45 || d.at.y < 0.3 || d.at.y > 2.1) return;
     // It has only the one coin to give.
     if (given++) return;

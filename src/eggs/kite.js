@@ -6,10 +6,11 @@ import { animateParts, box, line, plane, pi } from '../render.js';
 import { touch } from '../touch.js';
 import { egg, play } from './kit.js';
 
-// The tree is the first west bed (garden-height.js: 1.06, -0.84).
-const K = [1.28, 3.95, -0.62],
+// The tree is the first west bed (garden-height.js: 1.06, -0.84); the kite
+// hangs on its street side, clear of the trunk.
+const K = [1.72, 3.75, -0.45],
   // The loose end of the string, at a stretch from the pavement.
-  E = [1.42, 2.02, -0.22],
+  E = [1.58, 2.0, -0.15],
   tilt = -0.35,
   span = 0.5;
 export function kite() {
@@ -17,7 +18,7 @@ export function kite() {
   let since = -99;
   const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   // The kite: from where it hangs, down to the flags north of the bed.
-  const fall = [0.12, 0.004 - K[1], -1.58];
+  const fall = [-0.27, 0.004 - K[1], -1.6];
   const body = animateParts(
     ...K,
     (m) => {
