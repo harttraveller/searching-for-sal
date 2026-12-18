@@ -61,6 +61,8 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     fn,
     // Anything in main.js scope, by name: claude.peek('buildTimes').
     peek: (expression) => eval(expression),
+    // The hour of the day: claude.hours.setHour(21), claude.hours.day.hour.
+    hours: { setHour: (h) => setHour(h), day },
     errors: () => window.__claudeErrors || [],
     ready: () => tryGet(() => ready, false),
     // Freeze the game loop so only our draws reach the canvas.
