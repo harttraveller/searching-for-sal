@@ -20,9 +20,9 @@ import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './dayl
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
-import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt } from './illumination.js';
+import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye } from './illumination.js';
 import { floors, roof, address, headhouses, headroom, rearOpenings, hallOpenings, backWall, building } from './geography.js';
-import { cameraPass, skinFirst } from './photography.js';
+import { cameraPass, skinFirst, seen as metered } from './photography.js';
 import * as T from 'three';
 export const V = (...a) => new T.Vector3(...a),
   pi = Math.PI;
@@ -255,6 +255,8 @@ export function section(i, left, level, build) {
     index: sections.length,
     sill: service || !layer ? null : floors[layer],
     meshes: [],
+    // Whether this frame draws the room at all (draw, below).
+    shown: true,
     x,
     z,
     level,
@@ -513,6 +515,8 @@ const common = {
   ...mirrors.uniforms,
   lamps: { value: null },
   exposure: { value: 1 },
+  // The eye's settling on the colour of lamp light indoors (illumination.js).
+  eyeWhite: { value: new T.Vector3(1, 1, 1) },
   streetscape: { value: null },
   captured: { value: false },
   resolution: { value: new T.Vector2() },
@@ -592,6 +596,7 @@ uniform sampler2D diffuseTex,shadowMapTex,grain,aoTex,upperAO,thirdAO,fourthAO,r
 uniform vec4 ink[2];
 uniform vec3 headhouse[8];
 uniform float tiling,time,exposure,stock;
+uniform vec3 eyeWhite;
 ${switchLight}
 uniform sampler2D reliefMap;
 uniform highp sampler2D lamps;
@@ -1515,7 +1520,7 @@ ${streetNight}
  col=mix(col,mix(vec3(.74,.66,.7),vec3(1.22,.86,.52)*mix(vec3(1.),sunHue,.6),toward)*fogHue,fog);
  col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist)*(sunGain/1.75);
 
- col*=exposure;
+ col*=exposure*eyeWhite;
  #if !defined(CITY) && !defined(LEDGE) && !defined(GLOW)
   // A film curve on luminance, so hue survives: darks sink a little and
   // sunlit highlights roll off to warm white in place of clipping.
@@ -1526,6 +1531,16 @@ ${streetNight}
     y1*=1.-toe*(1.-smoothstep(0.,.45,y));
     vec3 film=v*(y1/max(.0001,y));
     col=mix(film,vec3(y1),smoothstep(.7,1.,y1)*.5);
+    // Indoors a strongly coloured thing in the sun, or a wall hard under
+    // a lamp, ran one channel off the scale while the curve above, which
+    // goes by luminance, saw nothing bright: a flat patch of pure orange.
+    // The strongest channel now has a shoulder of its own, and what it
+    // gives up goes to the others, the way a blown patch on film pales.
+    float top=max(col.r,max(col.g,col.b));
+    if(inside>0.&&top>.82){
+      float eased=.82+.2*tanh((top-.82)/.45);
+      col=mix(col,mix(col*(eased/top),vec3(eased),.75*smoothstep(.82,1.6,top)),inside);
+    }
   }
  #endif
  #ifdef POWDER
@@ -1935,7 +1950,8 @@ function yardSeen(rear, z) {
 const ownFront = new T.Box3(),
   overRoofs = new T.Box3();
 // The review build's culling check switches this rule off to compare frames.
-export const rules = { street: true };
+// `empty`: batches with nothing to draw leave the frame (visibility.js).
+export const rules = { street: true, empty: true };
 function streetLost(camera) {
   if (!rules.street) return 0;
   const west = camera.x < 5.6,
@@ -1954,13 +1970,17 @@ function streetLost(camera) {
   if (frustum.intersectsBox(overRoofs) || mirrors.glass(frustum)) return 0;
   return west ? -1 : 1;
 }
+// For the review tools: what the eye has settled on, gain and white point.
+export const eyeAdapted = () => [common.exposure.value, ...common.eyeWhite.value.toArray(), metered.gain, metered.mean];
 export function draw(t) {
   const beforeRead=seed;
   readNearby(eye.position, lens.reading);
   seed=beforeRead;
   air(lens.height);
   common.time.value = t;
-  common.exposure.value = adapt(eye.position) * hourExposure.value;
+  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value);
+  common.exposure.value = adapt(eye.position) * hourExposure.value * metered.gain;
+  adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
   renderer.getDrawingBufferSize(common.resolution.value);
   eye.updateMatrixWorld();
@@ -1977,6 +1997,7 @@ export function draw(t) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
       const visible = underground && (!moving || (nose > -49 && nose < 128));
+      s.shown = visible;
       for (const m of s.meshes) {
         m.visible = visible;
         if (moving && visible) m.position.z = nose;
@@ -2012,12 +2033,13 @@ export function draw(t) {
                   (s.level === 'stairs' ||
                     (camera.y >= s.front.min.y - 0.1 && camera.y <= s.front.max.y + 0.1))) ||
                 ((!sameSide || roomX < 0.2) && !lost && frustum.intersectsBox(s.front));
+    s.shown = visible;
     for (const m of s.meshes) m.visible = visible;
   }
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
-  reflectedDetail(eye, common.resolution.value.y);
+  reflectedDetail(eye, common.resolution.value.y, rules.empty);
   mirrors.refresh(frustum, !!lost);
-  eyeDetail();
+  eyeDetail(rules.empty);
   photograph(scene, common.resolution.value);
   allDetail();
 }

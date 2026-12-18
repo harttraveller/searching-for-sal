@@ -202,7 +202,12 @@ function whole(g, p, pixels) {
   const d = hypot(s.center.x - p.x, s.center.y - p.y, s.center.z - p.z) - s.radius;
   g.near = g.mirror = d > 0.61 + pixels * g.reach * u.swell ? 0 : g.count;
 }
-export function reflectedDetail(camera, height) {
+// A batch of a room that has nothing to draw in a view (every piece too
+// small from there, or below its sill, or the room itself out of sight)
+// leaves that view altogether: left in, it still costs the frame its
+// program, its textures and its uniforms for a draw of no instances. The
+// room says each frame whether it is shown at all (render.js, draw).
+export function reflectedDetail(camera, height, lean = true) {
   const pixels = Math.max(246, (height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * 0.58);
   const update = anchor.distanceToSquared(camera.position) > 0.106 || lastPixels !== pixels;
   if (update) {
@@ -215,17 +220,20 @@ export function reflectedDetail(camera, height) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.mirror;
     if (g.simple) g.mesh.geometry = g.simple;
+    if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
-export function eyeDetail() {
+export function eyeDetail(lean = true) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.near;
     if (g.simple) g.mesh.geometry = g.detail;
+    if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
 export function allDetail() {
   for (const g of groups) {
     g.mesh.count = g.count;
     g.mesh.geometry = g.source;
+    if (g.room) g.mesh.visible = g.room.shown;
   }
 }
