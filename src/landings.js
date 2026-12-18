@@ -45,6 +45,9 @@ import {
 } from './geography.js';
 import { doorways } from './feats.js';
 import { hangOn } from './art/hanging.js';
+import { landingThings, doormat } from './halls/landing-things.js';
+import { hallDecor } from './halls/decor.js';
+import { skirting } from './halls/small.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -342,7 +345,7 @@ function flatDoor(id, j, e, number, names) {
     },
   });
   viewer(1.6, leaf);
-  doorways.push({ origin, inward, across: point(1, 0, 0).sub(origin), leaf, bolted: () => bolted });
+  doorways.push({ origin, inward, across: point(1, 0, 0).sub(origin), leaf, bolted: () => bolted, unbolt: () => (bolted = false) });
   // From the hall the keyhole gives a narrow piece of the room, at the
   // height of the lock. It is the only look a bolted door allows.
   scope(-hinge * 0.396, 0.845, -0.066, {
@@ -358,7 +361,7 @@ function flatDoor(id, j, e, number, names) {
     ready: () => leaf.state.s === 0 && leaf.state.goal === 0,
   });
   // Keep doormats flush so even the smallest camera can read the fibres.
-  plane(0, 0.0006, -0.329, 0.937, 0.493, 0xc09c78, 'woven' + ((id + j + number) % 8), 0, -pi / 2);
+  doormat(id, j, number, doorways.at(-1));
 }
 
 function entrancesAt(id, j) {
@@ -860,6 +863,9 @@ function landingOf(id, j, p, st) {
   // A poster or a print on the landing's side wall, above the dado, at the
   // end away from the flights.
   if (j < 4) hangOn('hall' + (44 + id) + ':' + j, -p.dir * 4.835, 1.78, -(divide + R) / 2, (p.dir * pi) / 2, 0.62, 0.85);
+  hallDecor(id, j);
+  landingThings(id, j);
+  skirting(id, j);
   if (j === 0) {
     // The notice, framed, on the back wall of the hall near the stair foot.
     const v = id === 3 ? 1.6 : starts[0] + 0.6;

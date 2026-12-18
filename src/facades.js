@@ -16,6 +16,7 @@ import { riser } from './eggs/riser.js';
 import { chimneyPebble } from './eggs/chimney.js';
 import { weathervane } from './eggs/weathervane.js';
 import { telescope } from './eggs/telescope.js';
+import { shopBell } from './eggs/shopbell.js';
 const iron = 0x292827,
   cast = 0x313432,
   bronze = 0xb78249,
@@ -488,6 +489,7 @@ export function facade(id) {
   triangle(id);
   scraper(id);
   riser(id);
+  shopBell(id);
   cornice(b);
   returns(b);
 }

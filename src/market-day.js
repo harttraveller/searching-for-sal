@@ -16,6 +16,7 @@ import {
 } from './render.js';
 import { label, iron, cream, brass } from './block.js';
 import { sheet } from './paper.js';
+import { spilled } from './streetworks/post.js';
 import { variation } from './street-trees.js';
 const { sin, cos } = Math,
   tau = 2 * pi,
@@ -340,10 +341,12 @@ export function letters() {
       ),
     ],
   ];
-  for (const [j, [x, z, a, w, h, map]] of mail.entries()) {
-    sheet(x, 0, z, w, h, map, a, j === 2 ? 0.013 : j === 1 ? 0.006 : 0.002);
-    if (j < 1 || j === 3) continue;
-    group(x, 0.00039, z, a, () => {
+  // Each letter can be picked up (streetworks/post.js).
+  for (const [j, [x, z, a, w, h, map]] of mail.entries())
+    spilled(j, x, z, () => {
+      sheet(x, 0, z, w, h, map, a, j === 2 ? 0.013 : j === 1 ? 0.006 : 0.002);
+      if (j < 1 || j === 3) return;
+      group(x, 0.00039, z, a, () => {
       plane(
         w * 0.444,
         0,
@@ -357,8 +360,8 @@ export function letters() {
       );
       for (let k = 0; k < 3; k++)
         box(w * 0.411, 0.000047, -h * 0.437 + k * 0.0031, 0.022, 0.000067, 0.00094, iron, 'white', -0.06);
+      });
     });
-  }
   let last = [1.133, 0.00081, 6.179];
   for (let j = 0; j < 47; j++) {
     const a = 0.127 * j;
