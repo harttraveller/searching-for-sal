@@ -26,6 +26,7 @@ import {
 } from './render.js';
 import { swing, lightSwitch } from './works.js';
 import { viewer, scope } from './peephole.js';
+import { freightLift, bayOf } from './lifts.js';
 import { iron, brass, cream, label, glow } from './block.js';
 import {
   floors,
@@ -396,59 +397,9 @@ function entrancesAt(id, j) {
   if (!doors[0].side) panel(edge, 4.912);
 }
 
-// The rear bay beside a return stair is usable floor area. Low shelves,
-// parcels and drying racks leave room to turn into the bay at full size.
-function nook(id, j, p) {
-  const edge = p.end + 1.19;
-  const w = 4.82 - edge,
-    x = p.dir * (edge + w / 2);
-  const timber = wood[id % 4],
-    trim = paint[id];
-  const rack = id === 6 || id === 4;
-  wall(x, 0.236, -10.639, w - 0.13, 0.472, 0.539, trim, 'wood');
-  box(x, 0.487, -10.638, w - 0.073, 0.041, 0.579, timber, 'wood');
-  const kind = ['Parcel shelf', 'Coat check', 'Steam heat', 'Book exchange'];
-  const title = kind[id === 1 ? 0 : id === 3 ? 1 : id === 4 ? 2 : 3];
-  if (rack) {
-    const count = Math.floor((w - 0.25) / 0.118);
-    for (let k = 0; k < count; k++) {
-      const X = x + (k - (count - 1) / 2) * 0.118;
-      if (id === 4) {
-        add('cushion', X, 0.946, -10.657, 0.096, 0.868, 0.332, 0x99998c);
-        for (const y of [0.613, 1.268]) box(X, y, -10.665, 0.121, 0.116, 0.127, iron);
-      } else {
-        for (let m = 0; m < 3; m++) {
-          if ((k * 7 + j + m * 3) % 13 === 2) continue;
-          const y = 0.513 + m * 0.416,
-            h = 0.257 + 0.072 * Math.sin(k * m + j * 7 + k);
-          const tone = [0x55262c, 0xae8550, 0x274c4d, 0x27354c, 0x807f4b][(k * 3 + m + j) % 5];
-          box(X, y + h / 2, -10.673, 0.105, h, 0.303, tone);
-          box(X, y + h * 0.72, -10.514, 0.102, 0.014, 0.009, brass);
-        }
-      }
-    }
-    if (id === 6) for (const y of [0.899, 1.315]) wall(x, y, -10.653, w - 0.09, 0.047, 0.483, timber, 'wood');
-  } else if (id === 1) {
-    for (let k = 0; k <= j; k++) {
-      const X = x + (k - j / 2) * 0.582;
-      wall(X, 0.637, -10.659, 0.478, 0.256, 0.381, 0xbb8344);
-      box(X, 0.643, -10.657, 0.037, 0.257, 0.389, 0xdebb8a);
-      box(X + 0.141, 0.65, -10.462, 0.146, 0.063, 0.011, cream);
-    }
-  } else {
-    box(x, 1.535, -10.882, w - 0.188, 0.127, 0.142, timber, 'wood');
-    for (let k = -1; k < 2; k++) {
-      const X = x + k * 0.581;
-      line(X, 1.536, -10.86, X, 1.623, -10.666, 0.023, brass);
-      if ((k + j) % 3 === 0) {
-        line(X, 1.602, -10.681, X, 1.476, -10.68, 0.008, iron);
-        for (const s of [-1, 1]) line(X, 1.47, -10.68, X + s * 0.215, 1.357, -10.68, 0.014, timber);
-        line(X - 0.215, 1.357, -10.68, X + 0.215, 1.357, -10.68, 0.014, timber);
-      }
-    }
-  }
-  sign('bay' + id, title, 0.75, 0.117, x, 1.978, -10.898);
-  light(x, -10, 3.05, trim, j % 3);
+// The bay beyond the stairs is the freight lift's shaft (lifts.js).
+function nook(id, j) {
+  if (j === 0) freightLift(id);
 }
 // ---------------------------------------------------------------------------
 // The stairs. Each building's stair is drawn from the survey in geography.js
@@ -853,20 +804,24 @@ function landingOf(id, j, p, st) {
     box(u, yy - 0.0875, -(d0 + d1) / 2, v1 - v0 - 0.004, 0.125, d1 - d0 - 0.004, plaster[id], st.ceiling ?? 'white');
   };
   const R = rearFace;
+  // Above the ground floor each flat's own floor runs out to 8 m under its
+  // door. Start the landing there, so that two floors never share a plane
+  // at a door head.
+  const front = j || id === 2 ? 8 : 7.935;
   if (j === 4) {
     const { lo, hi } = headhouses[id];
-    slab(lo, hi, backWall, divide);
+    slab(lo, hi, front, divide);
     slab(lo, starts[3], divide, R);
     if (!turn) slab(end, hi, divide, R);
   } else {
-    slab(-W, W, backWall, divide);
+    slab(-W, W, front, divide);
     if (turn) {
       slab(-W, starts[j], divide, spine[1]);
       slab(-W, j ? starts[j - 1] : starts[0], spine[1], R);
-      slab(end + halfLanding, W, divide, R);
+      // Beyond the half landing is the freight lift's shaft (lifts.js).
     } else {
       slab(-W, starts[j], divide, R);
-      slab(end, W, divide, R);
+      slab(end, bayOf(id)[0], divide, R);
     }
   }
   if (j === 0) {
@@ -880,7 +835,7 @@ function landingOf(id, j, p, st) {
   }
   // The flats' doors, and beside a return stair the bay behind the turn.
   if (j && j < 4) entrancesAt(id, j);
-  if (turn && j !== 4) nook(id, j, p);
+  nook(id, j);
   // Pendants down the corridor.
   if (j < 4) for (const v of [-1.7, 1.7]) light(p.dir * v, -p.hall, (floors[j + 1] ?? roof) - y, paint[id], id % 3);
   // Where the floor stops over the well, a guard rail along its edge.
