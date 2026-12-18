@@ -12,9 +12,10 @@ import { entrances } from '../geography.js';
 import { egg } from '../eggs/kit.js';
 import { post, tags, draw, nameCard } from './sheets.js';
 
-const brass = 0xb08a46,
-  worn = 0xd9bd7a,
-  dark = 0x1c1713;
+const brass = 0x7f6538,
+  worn = 0xb59a62,
+  dark = 0x1c1713,
+  cards = [0xf3ead4, 0xe6d6ae, 0xeee4ca, 0xdccb9e, 0xf0e9dc];
 // Who lives behind each door, as the boxes are lettered, and in whose hand.
 const tenants = [
   [['Ruth Ellison', 'ruth'], ['Clara Lin', 'architect'], ['Theo', 'theo'], ['Zoe', 'zoe'], ['K. Sato', 'ken']],
@@ -195,6 +196,7 @@ export function letterBoxes(id, floor = 0) {
   // A moulded cap and a plinth.
   box(0, top + 0.012, 0.004, Wd + 0.03, 0.025, 0.155, 0x7a5a2e, 'wood');
   box(0, bottom - 0.012, 0.004, Wd + 0.02, 0.025, 0.15, 0x7a5a2e, 'wood');
+  const r = (k) => (Math.sin(id * 12.9898 + k * 78.233) * 43758.5453) % 1;
   const seen = (opened.get(id) ?? opened.set(id, new Set()).get(id));
   boxes.forEach((b, k) => {
     const cy = top - 0.01 - k * pitch - pitch / 2,
@@ -234,12 +236,17 @@ export function letterBoxes(id, floor = 0) {
       () => {
         box(0, cy, -0.0745, 0.298, 0.158, 0.006, brass, 'white', 0, 0, 0, 'metal');
         // Two raised fillets, top and bottom.
-        for (const s of [-1, 1]) box(0, cy + s * 0.066, -0.0785, 0.27, 0.006, 0.003, 0xc49a52, 'white', 0, 0, 0, 'metal');
+        for (const s of [-1, 1]) box(0, cy + s * 0.066, -0.0785, 0.27, 0.006, 0.003, 0x8d7142, 'white', 0, 0, 0, 'metal');
         // The card slot: a brass frame and the card behind its lips.
-        box(-0.055, cy + 0.022, -0.0784, 0.096, 0.032, 0.002, 0x8e6c34, 'white', 0, 0, 0, 'metal');
-        plane(-0.055, cy + 0.022, -0.0796, 0.084, 0.0247, 0xf3ead4, 'white', pi);
-        tags.tag('card' + id + b.label, -0.055, cy + 0.022, -0.0801, 0.084, pi);
-        for (const s of [-1, 1]) box(-0.055, cy + 0.022 + s * 0.0145, -0.0805, 0.092, 0.003, 0.002, 0xc8a55e, 'white', 0, 0, 0, 'metal');
+        box(-0.055, cy + 0.022, -0.0784, 0.096, 0.032, 0.002, 0x5f4824, 'white', 0, 0, 0, 'metal');
+        // Cards put in by different hands over the years: none quite square,
+        // none quite the same white.
+        const tilt = 0.05 * r(k + 11),
+          shift = 0.004 * r(k + 17),
+          stock = cards[(id + k) % cards.length];
+        plane(-0.055 + shift, cy + 0.022, -0.0796, 0.084, 0.0247, stock, 'white', pi, 0, tilt);
+        tags.tag('card' + id + b.label, -0.055 + shift, cy + 0.022, -0.0801, 0.084, pi, 0, tilt);
+        for (const s of [-1, 1]) box(-0.055, cy + 0.022 + s * 0.0145, -0.0805, 0.092, 0.003, 0.002, 0x86693a, 'white', 0, 0, 0, 'metal');
         // The lock and the worn patch round it.
         box(0.105, cy - 0.004, -0.0782, 0.05, 0.07, 0.0015, worn, 'white', 0, 0, 0, 'metal');
         add0(0.105, cy, -0.0795, 0.016, 0.003, brass);
@@ -249,7 +256,6 @@ export function letterBoxes(id, floor = 0) {
     ).label = name;
   });
   // On the floor under the column, what came yesterday and was left.
-  const r = (k) => (Math.sin(id * 12.9898 + k * 78.233) * 43758.5453) % 1;
   for (let k = 0; k < 3; k++) {
     const which = (id + k * 3) % handbills.length,
       [w, a] = sizes.flyer;
