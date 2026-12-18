@@ -31,26 +31,32 @@ export function slug46() {
   const sx = 4.835,
     sz = -9.8;
   group(sx, 0, sz, 0, () => {
-    for (let k = 0; k < 14; k++) {
-      const u = k / 13,
-        w = 0.016 * Math.sin(pi * (0.15 + 0.8 * u)) + 0.004;
-      add('ball', 0, w * 0.45, -0.05 + u * 0.1, w, w * 0.9, 0.012, u > 0.55 && u < 0.85 ? 0x8a7a64 : 0x9a8a70, 'white', 0, 0, 0, 'dew');
+    // A smooth body of long overlapping ellipsoids, tapering to the tail.
+    for (let k = 0; k < 9; k++) {
+      const u = k / 8,
+        w = 0.0075 * Math.sin(pi * (0.12 + 0.8 * u)) + 0.002;
+      add('ball', 0, w * 0.55, -0.05 + u * 0.1, w, w * 0.95, 0.022, 0x9c9282, 'white', 0, 0, 0, 'dew');
     }
-    // The mantle's spots and the keel.
-    for (let k = 0; k < 12; k++) ball(0.006 * (r() - 0.5), 0.0125, 0.02 + 0.03 * r(), 0.003, 0.001, 0.004, 0x2a2018, 'white', 'petal');
-    line(0, 0.012, -0.048, 0, 0.012, 0.01, 0.0012, 0x8a7a62, 'pole', 'white', 'dew');
+    // The mantle, a saddle over the front third, raised and darker.
+    add('ball', 0, 0.0085, 0.026, 0.0082, 0.0055, 0.019, 0x7c7262, 'white', 0, 0, 0, 'dew');
+    // Its leopard marks: spots on the back, three broken bands on the mantle.
+    for (let k = 0; k < 16; k++) ball(0.009 * (r() - 0.5), 0.0105, -0.04 + 0.06 * r(), 0.0016, 0.0006, 0.0028, 0x2a2018, 'white', 'petal');
+    for (const s of [-1, 0, 1])
+      for (let k = 0; k < 4; k++) ball(s * 0.0045, 0.0136 - Math.abs(s) * 0.0012, 0.013 + 0.008 * k, 0.0011, 0.0006, 0.0032, 0x231a14, 'white', 'petal');
+    // The keel along the tail.
+    line(0, 0.0105, -0.046, 0, 0.0108, 0.004, 0.0009, 0x8a8070, 'pole', 'white', 'dew');
   });
   // The tentacles, the upper pair slowly feeling the air.
   animateParts(
     sx,
-    0.01,
-    sz + 0.05,
+    0.006,
+    sz + 0.06,
     (m, t) => m.makeRotationX(0.25 * Math.sin(t * 0.6)).premultiply(m.clone().makeRotationY(0.2 * Math.sin(t * 0.37))),
     () => {
       for (const s of [-1, 1]) {
-        line(sx + s * 0.002, 0.01, sz + 0.05, sx + s * 0.007, 0.022, sz + 0.064, 0.0011, 0x4a4036, 'pole', 'white', 'dew');
-        ball(sx + s * 0.007, 0.022, sz + 0.064, 0.0028, 0.0028, 0.0028, 0x2a2420, 'white', 'dew');
-        line(sx + s * 0.003, 0.004, sz + 0.054, sx + s * 0.005, 0.002, sz + 0.06, 0.0007, 0x4a4036, 'pole', 'white', 'dew');
+        line(sx + s * 0.002, 0.006, sz + 0.06, sx + s * 0.007, 0.019, sz + 0.074, 0.0011, 0x4a4036, 'pole', 'white', 'dew');
+        ball(sx + s * 0.007, 0.019, sz + 0.074, 0.0028, 0.0028, 0.0028, 0x2a2420, 'white', 'dew');
+        line(sx + s * 0.003, 0.003, sz + 0.066, sx + s * 0.005, 0.0015, sz + 0.074, 0.0007, 0x4a4036, 'pole', 'white', 'dew');
       }
     },
     0.2,
