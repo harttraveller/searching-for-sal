@@ -32,7 +32,7 @@ export function bath44() {
     hz = pz;
   // The ragged cut round the pipe, and the light from the bay below.
   box(hx + 0.01, 0.0003, hz, 0.075, 0.0006, 0.05, 0x0c0a08, 'white', 0.1, 0, 0, 'petal');
-  box(hx, 0.0006, hz, 0.034, 0.0006, 0.026, 0xd0a060, 'white', 0.1, 0, 0, 'lightgap');
+  box(hx, 0.0006, hz, 0.034, 0.0006, 0.026, 0xd0a060, 'white', 0.1, 0, 0, 'warmpool');
   for (let k = 0; k < 5; k++) box(hx - 0.035 + k * 0.004, 0.0009, hz - 0.026 + (k % 2) * 0.05, 0.006, 0.0012, 0.002, 0xb89a72, 'white', k);
   // The frame: two matches in putty, a pin across, the reel turning on it.
   for (const s of [-1, 1]) {

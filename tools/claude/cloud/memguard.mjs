@@ -12,7 +12,7 @@ const cg = '/sys/fs/cgroup/memory' + readFileSync('/proc/self/cgroup', 'utf8').m
 const log = process.env.CLAUDE_LOGS ? path.join(process.env.CLAUDE_LOGS, 'memguard.log') : path.join(os.tmpdir(), 'claude-memguard.log');
 const slotsDir = '/tmp/claude-browsers';
 const GB = 1024 ** 3;
-const recycleAt = 5.4 * GB, // a browser this fat goes when its owner is between calls
+const recycleAt = 6.9 * GB, // a browser this fat goes when its owner is between calls (a loaded world is about 6 GB)
   headroom = 1.0 * GB, // act when what cannot be dropped comes this near the limit
   busyFor = 45000; // a slot touched this recently is in use
 const say = (...a) => appendFileSync(log, new Date().toISOString().slice(11, 19) + ' ' + a.join(' ') + '\n');
