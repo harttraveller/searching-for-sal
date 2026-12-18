@@ -159,15 +159,15 @@ export function mouth(x, z, w, h, yaw = 0) {
 }
 // A path worn through the dust along the foot of a wall: dust either side
 // of a strip the width of small feet, from (x0, z0) to (x1, z1).
-export function worn(x0, z0, x1, z1, wide = 0.032, dust = 0xb5ad9e) {
+export function worn(x0, z0, x1, z1, wide = 0.032, dust = 0x7a7064) {
   const len = Math.hypot(x1 - x0, z1 - z0),
     yaw = Math.atan2(x1 - x0, z1 - z0);
   group((x0 + x1) / 2, 0.0004, (z0 + z1) / 2, yaw, () => {
-    for (const s of [-1, 1]) plane((s * (wide + 0.026)) / 2, 0, 0, 0.026, len, dust, 'white', 0, -pi / 2, 0, 'petal');
+    for (const s of [-1, 1]) plane((s * (wide + 0.016)) / 2, 0, 0, 0.016, len, dust, 'white', 0, -pi / 2, 0, 'petal');
     for (let k = 0; k < Math.floor(len / 0.11); k++) {
       const t = -len / 2 + 0.05 + k * 0.11,
         s = k % 2 ? 1 : -1;
-      ball(s * (wide / 2 + 0.006 + 0.003 * (k % 3)), 0.0011, t, 0.006, 0.002, 0.008, 0xc4bdb0, 'white', 'petal');
+      ball(s * (wide / 2 + 0.006 + 0.003 * (k % 3)), 0.0011, t, 0.006, 0.002, 0.008, 0x8a8074, 'white', 'petal');
     }
   });
 }

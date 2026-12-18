@@ -20,8 +20,8 @@ cell('p51gel', 3, (c, w, h) => {
   c.font = `bold ${Math.round(h * 0.6)}px Arial`;
   c.fillText('ROSCOLUX 27  MEDIUM RED', 8, h * 0.72);
 });
-// Dario's room: the party wall's face at u 4.86.
-export const signalAt = [4.77, -3.1];
+// Dario's room: the party wall's face at u 4.785.
+export const signalAt = [4.695, -3.1];
 
 export function signal() {
   const [x, z] = signalAt;
@@ -58,13 +58,13 @@ export function signal() {
   // The pivot: a pin driven into a cork from a wine bottle.
   pole(x, 0.054, z, 0.0005, 0.012, 0x2a2a2c, 'white', 'alloy');
   // The card, and the whistle: a split goose quill tied to the pipe.
-  slip('p51signal', 4.855, 0.045, z + 0.07, 0.045, 0xefe6d0, -pi / 2, -0.04);
-  mouth(4.855, z - 0.09, 0.034, 0.03, -pi / 2);
-  group(4.84, 0.05, z - 0.09, 0, () => {
+  slip('p51signal', 4.780, 0.045, z + 0.07, 0.045, 0xefe6d0, -pi / 2, -0.04);
+  mouth(4.780, z - 0.09, 0.034, 0.03, -pi / 2);
+  group(4.765, 0.05, z - 0.09, 0, () => {
     pole(0, 0, 0, 0.0016, 0.04, 0xe8e0c8, 'white', 'porcelain');
     ball(0, 0.021, 0, 0.002, 0.002, 0.002, 0x5a4a3a, 'white', 'porcelain');
   });
-  thread(4.84, 0.03, z - 0.09, 4.84, 0.001, z - 0.09, 0x9a2a24, 0.0003);
-  worn(4.79, z - 0.1, 4.79, z - 0.32);
+  thread(4.765, 0.03, z - 0.09, 4.765, 0.001, z - 0.09, 0x9a2a24, 0.0003);
+  worn(4.715, z - 0.1, 4.715, z - 0.32);
   found(x - 0.04, 0, z, 0.2, 0.071, 'small-51-3-signal', 'The signal', 'Found the short lease’s signal lamp in Dario Cole’s room, a flag of red and blue theatre gel to tell the carriers on the risers whether the tubes are running.');
 }

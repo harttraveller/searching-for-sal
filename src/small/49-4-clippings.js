@@ -23,8 +23,8 @@ note(
 );
 printed('p49lost84', '*LOST|Hudson at Perry, Mon. Oct. 15.|Silver St. Christopher medal,|fell through the curb grate.|Reward. Call the Gazette,|(212) 555-0190.', 0.9, 19, 'Times New Roman', 'normal');
 printed('p49box', '*SAFETY MATCHES|STRIKE ON BOX|DIAMOND', 1.6, 26, 'Arial', 'bold');
-// Under Hal's corkboard: the party wall's face at u -4.86.
-export const fileAt = [-4.79, -3.86];
+// Under Hal's corkboard: the party wall's face at u -4.785.
+export const fileAt = [-4.715, -3.86];
 
 export function clippings() {
   const [x, z] = fileAt;
@@ -51,11 +51,11 @@ export function clippings() {
   // on the boards to be read.
   slip('p49index', x + 0.002, 0.03, z + 0.05, 0.04, 0xf2ecdc, pi / 2 + 0.2, -0.06);
   slip('p49lost84', x + 0.06, 0.0007, z - 0.01, 0.03, 0xe6dfc8, 0.3, -pi / 2);
-  lamp(-4.82, 0, z - 0.06);
-  pool(-4.8, z - 0.04, 0.12);
-  wash(-4.857, 0.05, z - 0.06, 0.07, undefined, pi / 2);
-  mouth(-4.855, z - 0.19, 0.03, 0.028, pi / 2);
-  worn(-4.79, z - 0.2, -4.79, z - 0.09);
+  lamp(-4.745, 0, z - 0.06);
+  pool(-4.725, z - 0.04, 0.12);
+  wash(-4.782, 0.05, z - 0.06, 0.07, undefined, pi / 2);
+  mouth(-4.780, z - 0.19, 0.03, 0.028, pi / 2);
+  worn(-4.715, z - 0.2, -4.715, z - 0.09);
   touch(x + 0.002, 0.03, z + 0.05, 0.018, 0.35, 'Read the index card', (audio, notify) => {
     audio.hand('paper');
     notify('GAZETTE, lost and found, cut from Mr Hal’s spoils, by leave. 84/31 St Christopher, silver: Gaz. 17 Oct 84, owner known, kept. 19/22 bell, brass, on its wire: Gaz. 4 Sep 19, no claim. 26/207 cup, gold band: none yet. 26/211 silk, navy, 18 in.: none yet. A. Marsh', 9000);
