@@ -925,7 +925,22 @@ export function stairs(i, left, id) {
     const far = p.flights[1],
       fa = along(p, far);
     const fy = fa.throat(far.run) - soffitDepth / Math.cos(fa.angle) - 0.02;
-    box(dir * starts[0], fy / 2, -(spine[1] + rearFace) / 2, 0.024, fy, rearFace - spine[1], st.dado, 'wood');
+    // The wall across the far lane, under the far flight, is finished as the
+    // hall's own walls are: dado colour to the rail, plaster above, a
+    // skirting and stiles in the trim paint. (It was one dark-stained board
+    // from floor to soffit, turned from both globes: a black slab beside
+    // the foot of the stair.)
+    const lane = rearFace - spine[1],
+      mid = -(spine[1] + rearFace) / 2,
+      uf = dir * starts[0],
+      dadoTop = 1.1;
+    box(uf, dadoTop / 2, mid, 0.024, dadoTop, lane, st.dado, 'white');
+    box(uf, (dadoTop + fy) / 2, mid, 0.024, fy - dadoTop, lane, plaster[id], 'white');
+    box(uf - dir * 0.015, dadoTop, mid, 0.024, 0.04, lane, paint[id], 'wood');
+    box(uf - dir * 0.015, 0.07, mid, 0.018, 0.14, lane, paint[id], 'wood');
+    const stiles = Math.max(2, Math.round(lane / 0.42));
+    for (let k = 0; k <= stiles; k++)
+      box(uf - dir * 0.016, 0.14 + (dadoTop - 0.16) / 2, mid - lane / 2 + 0.03 + ((lane - 0.06) * k) / stiles, 0.008, dadoTop - 0.16, 0.055, paint[id], 'wood');
   } else {
     const hy = floors[1] - ground.rise - 0.06;
     box(dir * (end - 0.012), hy / 2, -(divide + rearFace) / 2, 0.024, hy, rearFace - divide, st.dado, 'wood');
