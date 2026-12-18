@@ -8,7 +8,7 @@
 // flats' wall either side of each door. Nothing here stands on a tread, a
 // walking line, a doorway or a string; the hall is a 'stairs' section, so
 // none of it is a fine contact for the small visitors either.
-import { box, pole, ball, plane, line, ring as torus, group, pi, animateParts } from '../render.js';
+import { add, box, pole, ball, plane, line, ring as torus, group, pi, animateParts } from '../render.js';
 import { mover, swing, worked } from '../works.js';
 import { touch } from '../touch.js';
 import { plans } from '../geography.js';
@@ -404,8 +404,18 @@ function coat() {
   });
 }
 function rags() {
-  ball(0, 0.18, 0.2, 0.42, 0.36, 0.36, 0xc4b8a0, 'white');
-  for (let k = 0; k < 5; k++) ball(Math.cos(k * 1.3) * 0.12, 0.3 + (k % 2) * 0.05, 0.2 + Math.sin(k * 1.3) * 0.1, 0.12, 0.06, 0.1, [0x8a3a3a, 0x3a5a8a, 0xd0b070, 0x2f5a3a, 0x6a4a6a][k], 'white');
+  // A burlap sack with its lip rolled down and the rags up out of it:
+  // shirt tails and a towel end, what the house wipes its hands on.
+  group(0, 0, 0.21, 0.4, () => {
+    add('sack', 0, 0, 0, 0.66, 0.67, 0.69, 0xb09f7c, 'burlap');
+    ball(0, 0.365, 0, 0.25, 0.07, 0.25, 0x77705f);
+    const cloths = [0x8a3a3a, 0x3a5a8a, 0xd0b070, 0x2f5a3a, 0x6a4a6a];
+    for (let k = 0; k < 5; k++)
+      ball(Math.cos(k * 1.3) * 0.062, 0.392 + (k % 2) * 0.016, Math.sin(k * 1.3) * 0.056, 0.115 - 0.012 * k, 0.045, 0.09 + 0.008 * k, cloths[k]);
+    // Two ends hang over the lip, down the outside.
+    box(0.128, 0.31, 0.02, 0.01, 0.17, 0.075, cloths[0], 'white', 0, 0, 0.1);
+    box(-0.04, 0.325, 0.126, 0.066, 0.14, 0.009, cloths[2], 'white', -0.08);
+  });
 }
 function celloCase() {
   wobble(0, 0, 0.18, 'x', 0.025, 2, 'Knock on the case', 'thud', () => {
