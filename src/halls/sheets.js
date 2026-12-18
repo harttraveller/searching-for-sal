@@ -56,24 +56,24 @@ export function draw(piece) {
           ? write(c, piece.from, 12, 26, { who: piece.who, px: 17, width: w * 0.55 })
           : print(c, piece.from, 12, 22, 13, { face: piece.face ?? 'Georgia' });
       stamp(c, w, piece.value);
-      if (piece.mark) print(c, piece.mark, 14, h - 14, 14, { bold: true, face: 'Arial' });
+      if (piece.mark) print(c, piece.mark, 14, h - 10, 12, { bold: true, face: 'Arial' });
       if (piece.typedTo) write(c, piece.to, w * 0.3, h * 0.55, { typed: true, px: 20, leading: 23 });
       else write(c, piece.to, w * 0.26, h * 0.52, { who: piece.who, px: 25, leading: 27, width: w * 0.7 });
     } else if (kind === 'window') {
       print(c, piece.from, 14, 26, 18, { bold: true, face: piece.face ?? 'Arial' });
       if (piece.small) print(c, piece.small, 14, 46, 11, { face: 'Arial' });
       permit(c, w);
+      if (piece.banner) print(c, piece.banner, 14, 70, 15, { bold: true, face: 'Arial' });
       c.lineWidth = 1.5;
-      c.strokeRect(w * 0.12, h * 0.5, w * 0.56, h * 0.38);
-      write(c, piece.to, w * 0.15, h * 0.62, { typed: true, px: 16, leading: 18 });
-      if (piece.banner) print(c, piece.banner, w - 14, h - 16, 17, { bold: true, face: 'Arial', align: 'right' });
+      c.strokeRect(w * 0.12, h * 0.52, w * 0.56, h * 0.4);
+      write(c, piece.to, w * 0.15, h * 0.64, { typed: true, px: 16, leading: 18 });
     } else if (kind === 'card') {
       c.lineWidth = 1.4;
       c.beginPath();
       c.moveTo(w * 0.56, 14);
       c.lineTo(w * 0.56, h - 12);
       c.stroke();
-      write(c, piece.msg, 10, 30, { who: piece.who, px: piece.px ?? 19, leading: (piece.px ?? 19) * 1.18, width: w * 0.52 });
+      write(c, piece.msg, 10, 30, { who: piece.who, px: piece.px ?? 17, leading: (piece.px ?? 17) * 1.16, width: w * 0.52 });
       c.lineWidth = 2;
       c.strokeRect(w - 54, 10, 42, 48);
       for (let k = 0; k < 3; k++) {
@@ -83,8 +83,8 @@ export function draw(piece) {
         c.lineTo(w - 10, h * 0.55 + k * 26);
         c.stroke();
       }
-      if (piece.printedTo) write(c, piece.to, w * 0.6, h * 0.55 - 4, { typed: true, px: 15, leading: 26 });
-      else write(c, piece.to, w * 0.6, h * 0.55 - 5, { who: piece.who, px: 18, leading: 26, width: w * 0.4 });
+      if (piece.printedTo) write(c, piece.to, w * 0.6, h * 0.55 - 4, { typed: true, px: 12, leading: 26 });
+      else write(c, piece.to, w * 0.6, h * 0.55 - 5, { who: piece.who, px: 15, leading: 26 });
       if (piece.caption) print(c, piece.caption, 10, h - 8, 9, { face: 'Arial' });
     } else if (kind === 'cover') {
       print(c, piece.title, w / 2, 40, piece.px ?? 36, { bold: true, face: piece.face ?? 'Georgia', align: 'center' });
@@ -99,16 +99,18 @@ export function draw(piece) {
       c.strokeRect(w * 0.4, h - 70, w * 0.56, 58);
       write(c, piece.to, w * 0.42, h - 52, { typed: true, px: 13, leading: 15 });
     } else if (kind === 'flyer') {
-      print(c, piece.title, w / 2, 42, piece.px ?? 30, { bold: true, face: piece.face ?? 'Arial', align: 'center' });
-      if (piece.lines) print(c, piece.lines, w / 2, 80, 15, { face: 'Arial', align: 'center' });
+      const px = piece.px ?? 30,
+        rows = piece.title.split('|').length;
+      print(c, piece.title, w / 2, 14 + px, px, { bold: true, face: piece.face ?? 'Arial', align: 'center' });
+      if (piece.lines) print(c, piece.lines, w / 2, 30 + px * (1 + 1.18 * (rows - 1)) + 22, 14, { face: 'Arial', align: 'center' });
     }
   };
 }
 // A name card in the tenant's own hand, with the box's number in front.
 export function nameCard(key, number, name, who) {
   tags.cell(key, 3.4, (c, w, h) => {
-    c.font = typed(30);
-    c.fillText(number, 10, h * 0.66);
+    c.font = typed(40);
+    c.fillText(number, 8, h * 0.7);
     write(c, name, 62, h * 0.7, { who, px: 40, width: w - 70 });
   });
 }

@@ -99,7 +99,7 @@ export function meterCupboard(id, W = 0.8) {
       0.072,
       (m, t) => {
         m.makeRotationY(t * rate * 0.105);
-        return !leaf || leaf.state.s === 0;
+        return !leaf || (leaf.state.goal === 0 && leaf.state.s === 0);
       },
       () => {
         add('pole', x, ey - 0.022, 0.072, 0.07, 0.0025, 0.07, 0xc9ccc8, 'white', 0, 0, 0, 'metal');
@@ -122,7 +122,7 @@ export function meterCupboard(id, W = 0.8) {
       0.133,
       (m, t) => {
         m.makeRotationZ(dead ? 0.6 : -t * rate * 0.04);
-        return dead || !leaf || leaf.state.s === 0;
+        return dead || !leaf || (leaf.state.goal === 0 && leaf.state.s === 0);
       },
       () => box(x, gy + 0.017, 0.133, 0.0025, 0.026, 0.0012, 0x8a1f1a),
       6,
