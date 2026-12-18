@@ -7,6 +7,7 @@ import './second-ruth.js';
 import './second-sol.js';
 import './second-june.js';
 import './second-chess.js';
+import './second-lou.js';
 import { trios } from './second-trios.js';
 import { art } from './registry.js';
 export { veraFlags } from './second-flags.js';
@@ -19,6 +20,7 @@ const heads = {
   sol: ['second-sol-train', 'second-sol-street'],
   ed: ['second-ed-scorecard', 'second-ed-diagram'],
   artie: ['second-artie-card'],
+  lou: ['second-lou-lines'],
   // June keeps the first print where it was (it hangs in two other places).
   june: [null, 'second-june-waltz'],
   // Iris's own trial proofs of Plain things in place of her old screenprints.
