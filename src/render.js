@@ -12,7 +12,7 @@ import { lens } from './lens.js';
 import { closeSurface, stock, surfaces, leavesOfPaper } from './relief.js';
 import { registerContact } from './contact.js';
 import { roofing } from './bitumen.js';
-import { sunBearing, hourLight } from './weather.js';
+import { sunBearing, hourLight, hourUniforms, hourExposure } from './weather.js';
 import { cityLight, farPosition } from './horizon.js';
 import { bondScale } from './masonry.js';
 import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './daylight.js';
@@ -480,6 +480,7 @@ const daylight = windowLight(renderer, scene);
 const motes = windowMotes(scene, daylight.sampler);
 export const solarTime = { value: 0 };
 const common = {
+  ...hourUniforms,
   lampPower,
   daylight: daylight.sampler,
   ...mirrors.uniforms,
@@ -630,7 +631,7 @@ void main(){
    if(baking||pass!=0)discard;
    float pd=length(U-.5)*2.;
    float pf=1.-smoothstep(0.,1.,pd);
-   gl_FragColor=vec4(C,pf*pf);
+   gl_FragColor=vec4(C*poolGain,pf*pf);
    return;
  #endif
  #ifdef LIGHTGAP
@@ -871,23 +872,24 @@ void main(){
  shade*=1.-well*(1.-smoothstep(10.32,14.27,P.y));
  // Golden hour is a strong warm key against a weak blue fill. The sky
  // lights what the sun misses, so shade is cooler and much darker.
- vec3 amb=mix(mix(vec3(.373,.281,.231),vec3(.30,.26,.25),shadeCool),mix(vec3(.708,.768,.852),vec3(.52,.63,.86),shadeCool),up)*skyGain;
+ vec3 amb=mix(mix(vec3(.373,.281,.231),vec3(.30,.26,.25),shadeCool),mix(vec3(.708,.768,.852),vec3(.52,.63,.86),shadeCool),up)*skyGain*skyHue;
+ float fillScale=skyGain/.72;
  // The lit fronts and pavement on the market side throw a warm return
  // across the street onto the fronts that have their backs to the sun.
  float bounceEast=smoothstep(.09,.75,-n.x)*smoothstep(1.5,13.,P.x)*(1.-smoothstep(15.2,15.6,P.x));
- amb+=vec3(.24,.15,.075)*bounceEast*(.62+.38*smoothstep(14.,2.,P.y));
- amb+=vec3(.052,.036,.031)*(1.-abs(n.y));
+ amb+=vec3(.24,.15,.075)*bounceEast*(.62+.38*smoothstep(14.,2.,P.y))*(sunGain/1.75);
+ amb+=vec3(.052,.036,.031)*(1.-abs(n.y))*fillScale;
  amb*=1.-well*(.246-.185*clearance-.125*smoothstep(.1,11.,P.y));
  if (well>.01){
    float pavement=a.y*exp(-abs(P.y)*7.);
    float moisture=texture2D(grain,P.xz*.18).r;
-   amb+=vec3(.153,.148,.159)*well*(.266+.64*up)*(.486+.525*moisture);
+   amb+=vec3(.153,.148,.159)*well*(.266+.64*up)*(.486+.525*moisture)*max(fillScale,.24);
    float weather=well*(1.-smoothstep(.0,.314+g.g*.193,P.y));
    albedo*=1.-.27*weather*(.31+moisture);
    // Warm spill from a basement hopper facing the old shaft.
    vec3 cellar=vec3(30.056,1.588,5.293)-P;
    amb+=well*vec3(.601,.349,.148)*max(.19,dot(normalize(cellar),n))/(.763+dot(cellar,cellar));
-   amb+=pavement*well*.091*vec3(.74,.917,1.0);
+   amb+=pavement*well*.091*vec3(.74,.917,1.0)*fillScale;
    // The small kitchen in the shaft at 47. Fit the spill and the line
    // of the sash to the position and width of its actual window.
    vec3 window47=vec3(27.70,1.78,6.694)-P;
@@ -901,13 +903,29 @@ void main(){
    }
  }
  amb*=1.-.19*nearFloor*(1.-up);
+ // The street lamps: eight lanterns 4.2 m up on the kerbs. Each throws a
+ // pool on the pavement and the road and a wash up the lower fronts. Only
+ // after dusk (streetGlow is 0 by day, so the loop costs nothing then).
+ vec3 lampsOut=vec3(0.);
+ if(streetGlow>0.&&inside<1.){
+  float sum=0.;
+  for(int i=0;i<8;i++){
+   float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
+   vec3 v=vec3(i<4?1.11:10.26,4.05,lz)-P;
+   float l2=dot(v,v);
+   vec3 L=v*inversesqrt(l2);
+   float down=.12+.88*smoothstep(-.35,.55,L.y);
+   sum+=lanternPower(lz)*down*(.05+.95*max(0.,dot(L,n)))/(.6+.26*l2);
+  }
+  lampsOut=vec3(1.,.69,.4)*sum*streetGlow*2.2*(1.-inside);
+ }
  amb=mix(amb,(vec3(.146,.119,.112)+vec3(.137,.154,.185)*up)*roomBase,inside);
  // Light from a source in the room: lamps and the sun through the glass.
  // Contact shadow darkens it less than the returned light in amb.
- vec3 roomDirect=vec3(0.);
+ vec3 roomDirect=lampsOut;
  if(groundY<-.1 && P.y<.24){amb=max(amb,vec3(.51,.466,.449));ao=max(ao,.57);}
  vec3 warm=vec3(1.,.656,.338);
- float lamp=0.;
+ float lamp=0.,roomFill=0.;
  ${interiorLight}
  float micro=0.;
  vec3 m=P-vec3(-11.31,.155,4.46);
@@ -934,9 +952,9 @@ void main(){
  }
 
  amb+=vec3(.11,.075,.042)*nearFloor*max(0.,1.-dist*.4);
- vec3 irradiance=amb+vec3(1.29,.99,.59)*sunGain*shade*(.058+.99*direct);
+ vec3 irradiance=amb+vec3(1.29,.99,.59)*sunHue*sunGain*shade*(.058+.99*direct);
  bool burrow=P.y<.24 && P.x< -11.04 && P.x> -11.98 && abs(P.z-4.46)<1.52;
- float spec=pow(max(0.,dot(n,normalize(sun-dir))),28.)*shade;
+ float spec=pow(max(0.,dot(n,normalize(sun-dir))),28.)*shade*sunSpec;
  #ifdef SHINGLES
   // Thin slate delaminates at its exposed edges. The head laps
   // half a slate across every course with no texture repeats in a row.
@@ -977,10 +995,10 @@ void main(){
  #endif
  ${leavesOfPaper}
  #ifdef LEAF
-  irradiance=vec3(.65,.55,.45)*mix(1.,skyGain,.8)+vec3(.67,.57,.35)*shade*mix(1.,sunGain,.75);
+  irradiance=vec3(.65,.55,.45)*(mix(1.,skyGain,.8)*(1.-.9*night))+vec3(.67,.57,.35)*shade*(mix(1.,sunGain,.75)*sunGain/1.75);
  #endif
  #ifdef SPRIG
-  irradiance=amb*.771+vec3(.17,.228,.143)*mix(1.,skyGain,.8)+vec3(.831,.623,.358)*mix(1.,sunGain,.75)*shade*(.35+abs(dot(n,sun))*.647);
+  irradiance=amb*.771+vec3(.17,.228,.143)*(mix(1.,skyGain,.8)*(1.-.9*night))+vec3(.831,.623,.358)*(mix(1.,sunGain,.75)*sunGain/1.75)*shade*(.35+abs(dot(n,sun))*.647);
  #endif
  #ifdef FUR
   irradiance+=vec3(.202,.189,.16)*(.85+.47*(1.-abs(dot(dir,n))));
@@ -988,13 +1006,13 @@ void main(){
   col=albedo;
  #endif
  #ifdef PETAL
-  irradiance=vec3(.75,.7,.58)*mix(1.,skyGain,.8)+vec3(.59,.49,.33)*mix(1.,sunGain,.75)*shade*(.4+abs(dot(n,sun))*.6)+warm*.16*U.y;
+  irradiance=vec3(.75,.7,.58)*(mix(1.,skyGain,.8)*(1.-.9*night))+vec3(.59,.49,.33)*(mix(1.,sunGain,.75)*sunGain/1.75)*shade*(.4+abs(dot(n,sun))*.6)+warm*.16*U.y;
  #endif
  #if defined(LEAF)||defined(SPRIG)||defined(PETAL)||defined(LINEN)
    float transmit=max(0.,-dot(n,sun));
    float rimLight=1.-smoothstep(.0,.322,min(min(U.x,1.-U.x),min(U.y,1.-U.y)));
    float density=.555+.243*rimLight+.249*tex.g;
-   irradiance+=vec3(1.,.777,.287)*mix(1.,sunGain,.7)*density*transmit*(.154+.92*shade);
+   irradiance+=vec3(1.,.777,.287)*(mix(1.,sunGain,.7)*sunGain/1.75)*density*transmit*(.154+.92*shade);
  #endif
  #ifdef LINEN
    irradiance+=vec3(.137,.099,.062)*(.4+.6*shade);
@@ -1014,7 +1032,7 @@ void main(){
   ao=1.;
  #endif
  #if defined(LABEL)||defined(SIGN)
-  irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade);
+  irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade)*mix(1.,.16,night*(1.-inside))+lampsOut;
   roomDirect=vec3(0.);
  #endif
  #if defined(NEON)||defined(RELAY)
@@ -1166,7 +1184,7 @@ void main(){
  if(P.y>10.4 && P.x>15.48 && P.z>11.31 && P.z<15.92){
     vec3 toTV=vec3(17.176,11.356,11.337)-P;
     float glow=clamp(-toTV.z*.83,0.,1.)*max(0.,dot(n,toTV))/pow(1.+dot(toTV,toTV),1.67);
-    irradiance+=vec3(.26,.63,1.27)*glow*(1.+.111*sin(time*11.)+.18*sin(time*.77));
+    irradiance+=vec3(.26,.63,1.27)*glow*(1.+.111*sin(time*11.)+.18*sin(time*.77))*(1.+night*(.9+.5*step(.6,fract(time*.43))));
  }
  col=albedo*(irradiance*mix(mix(.32,.1,inside),1.,ao)+roomDirect*mix(.62,1.,ao))+spec*vec3(.27,.205,.14);
  col*=1.+((g.r-.5)*.21+(g.g-.5)*.071+detail*.12+fine*.085)*(stock==0.?.53:1.);
@@ -1218,7 +1236,19 @@ void main(){
   }
   float oil=(1.-smoothstep(.0,.826,min(abs(P.x-2.13),abs(P.x-9.23))))*smoothstep(.391,.713,puddle.r+.184*film.b);
   col+=wet*oil*(.035+.069*fresnel)*(.32+.39*cos(vec3(0.,2.09,4.18)+24.*puddle.r+film.b*3.+dir.y*13.));
-  col+=shade*(.096+wet*.74)*gleam*(.51+.86*g.g)*vec3(1.,.68,.38);
+  col+=shade*(.096+wet*.74)*gleam*(.51+.86*g.g)*vec3(1.,.68,.38)*sunSpec;
+  // After dark each lantern lays a long broken streak on the wet road.
+  if(streetGlow>0.){
+   vec3 bounce=reflect(dir,normal);
+   float streak=0.;
+   for(int i=0;i<8;i++){
+    float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
+    vec3 v=vec3(i<4?1.11:10.26,4.19,lz)-P;
+    float l2=dot(v,v);
+    streak+=lanternPower(lz)*pow(max(0.,dot(bounce,v*inversesqrt(l2))),mix(60.,260.,clear))*(1.+30./(10.+l2));
+   }
+   col+=vec3(1.,.66,.34)*streak*streetGlow*(.02+.5*wet)*(.5+.8*g.g);
+  }
  #endif
  #ifdef CHALK
     col*=.863+.238*detail+.174*fine;
@@ -1346,7 +1376,11 @@ void main(){
    float strip=1.-smoothstep(.186,.294,abs(fract(look.z*2.418)-.5));
    vec3 panel=vec3(.61,.728,.867)*front*(1.-smoothstep(.236,.521,abs(look.y-.112)))*(.196+strip*.682+slash);
    float flank=pow(max(.0,dot(R,normalize(vec3(-.416,.733,.551)))),26.);
-   vec3 polish=vec3(1.,.551,.199)*flank;
+   // What the metal mirrors follows the room's light: the windows by the
+   // hour, the practical lamps by their switch.
+   float dayIn=windowGain/1.1,onLamps=smoothstep(0.,.004,roomFill),seenLight=max(dayIn,onLamps);
+   panel*=dayIn;
+   vec3 polish=vec3(1.,.551,.199)*flank*onLamps;
    vec3 lustre=normalize(albedo+.002);
    col=col*(1.-.173*inside)+inside*(.14+.86*lustre)*(panel+polish)*(.41+.83*fresnel+lamp*.256);
    // Close to a lathe-turned or plated piece the mat and the practical
@@ -1357,12 +1391,12 @@ void main(){
    bool shelter= cabinet || (P.y>7.22&&P.y<7.46&&P.x< -6.);
    vec3 timber=mix(vec3(.197,.114,.074),vec3(.26,.17,.116),smoothstep(.043,.71,R.x));
    vec3 floorTint=bench?vec3(.119,.126,.075):cabinet?vec3(.231,.098,.072):timber;
-   vec3 room=mix(shelter?vec3(.208,.131,.096):vec3(.331,.273,.214),floorTint,table);
+   vec3 room=mix(shelter?vec3(.208,.131,.096):vec3(.331,.273,.214),floorTint,table)*mix(.1,1.,seenLight);
    float fixture=smoothstep(.784,.962,dot(R,normalize(vec3(.26,1.,-.243))));
    float longLight=smoothstep(.29,.472,look.x)*(1.-smoothstep(.042,.185,abs(look.y-.128)));
    float ledge=1.-smoothstep(.001,.043,abs(look.y+.146));
-   room+=(shelter?.27:1.)*vec3(.93,.97,1.)*(panel+vec3(1.47*longLight+.58*ledge));
-   room+=vec3(1.,.83,.61)*(1.42*fixture+1.33*polish);
+   room+=(shelter?.27:1.)*vec3(.93,.97,1.)*(panel+vec3(1.47*longLight*onLamps+.58*ledge*seenLight));
+   room+=vec3(1.,.83,.61)*(1.42*fixture*onLamps+1.33*polish);
    vec3 plated=col*.246+(.066+.942*albedo)*room*(.77+.381*fresnel);
    col=mix(col,plated,inside*(1.-smoothstep(.065,.399,dist)));
   }
@@ -1408,8 +1442,8 @@ void main(){
  // cool veil the other way.
  float toward=pow(align,hazeSpread);
  float fog=1.-exp(-(hazeNear+hazeSun*toward)*max(0.,dist-5.));
- col=mix(col,mix(vec3(.74,.66,.7),vec3(1.22,.86,.52),toward),fog);
- col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist);
+ col=mix(col,mix(vec3(.74,.66,.7),vec3(1.22,.86,.52)*mix(vec3(1.),sunHue,.6),toward)*fogHue,fog);
+ col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist)*(sunGain/1.75);
 
  col*=exposure;
  #if !defined(CITY) && !defined(LEDGE) && !defined(GLOW)
@@ -1584,7 +1618,9 @@ export async function warm(report, breathe) {
   }
   sunlight();
 }
+let bakedWith = null;
 function sunlight() {
+  bakedWith ??= new Set(scene.children);
   common.baking.value = true;
   common.lampShade.value = null;
   daylight.bake();
@@ -1635,7 +1671,7 @@ function lampShadows() {
       storey = lamp.row >> 3,
       side = x < 5.675 ? -4 : 15.35,
       centre = 2 - 10 * Math.round((2 - z) / 10);
-    const mine = sections.filter((s) => s.x === side && s.z === centre && layerOf(s) === storey);
+    const mine = sections.filter((s) => s.x === side && s.z === centre && (lamp.stairs ? s.level === 'stairs' : layerOf(s) === storey));
     for (const s of mine) for (const m of s.meshes) m.visible = true;
     lampLens.position.set(x, y, z);
     lampLens.lookAt(x, y - 1, z);
@@ -1651,17 +1687,68 @@ function lampShadows() {
   scene.background = sky;
   common.lampShade.value = lampTarget.depthTexture;
 }
+// The key light moves with the hour (hours.js). Its map is drawn again
+// from the new direction, with everything that was there at the first bake
+// and in its present pose; what came after (the people, the sky) is left
+// out, as it was then. The window daylight and the lamps' atlas are not
+// drawn again: the window beam keeps its painter's direction and only its
+// strength follows the hour.
+export const bakes = { count: 0, ms: [], streetscape: 0 };
+function placeSunEye() {
+  sunEye.position.copy(sun).multiplyScalar(58).add(V(5.6, 10, -3));
+  sunEye.lookAt(5.6, 10, -3);
+  sunEye.updateMatrixWorld();
+  common.sunMatrix.value.multiplyMatrices(sunEye.projectionMatrix, sunEye.matrixWorldInverse);
+}
+export function bakeSun(direction) {
+  const start = performance.now();
+  sun.copy(direction).normalize();
+  placeSunEye();
+  const hidden = [];
+  for (const o of scene.children)
+    if (o.visible && bakedWith && !bakedWith.has(o)) {
+      o.visible = false;
+      hidden.push(o);
+    }
+  // draw() culls them again on the next frame.
+  for (const s of sections) for (const m of s.meshes) m.visible = true;
+  common.shadowMapTex.value = null;
+  common.baking.value = true;
+  renderer.setRenderTarget(shadow);
+  renderer.render(scene, sunEye);
+  renderer.setRenderTarget(null);
+  common.baking.value = false;
+  common.shadowMapTex.value = shadow.depthTexture;
+  for (const o of hidden) o.visible = true;
+  renderer.getContext().finish();
+  bakes.count++;
+  bakes.ms.push(Math.round(performance.now() - start));
+  if (bakes.ms.length > 40) bakes.ms.shift();
+}
 // The lower-frequency component in glossy paint and steel can be baked.
+// It is drawn again when the hour passes from day to dusk to night.
+let cube = null;
 export function reflections() {
-  const env = new T.WebGLCubeRenderTarget(384, {
-    generateMipmaps: true,
-    minFilter: T.LinearMipmapLinearFilter,
-  });
-  const camera = new T.CubeCamera(0.125, 395, env);
-  camera.position.set(5.6, 1.81, -0.2);
-  camera.update(renderer, scene);
-  common.streetscape.value = env.texture;
+  if (!cube) {
+    const env = new T.WebGLCubeRenderTarget(384, {
+      generateMipmaps: true,
+      minFilter: T.LinearMipmapLinearFilter,
+    });
+    const camera = new T.CubeCamera(0.125, 395, env);
+    camera.position.set(5.6, 1.81, -0.2);
+    cube = { env, camera };
+  }
+  common.streetscape.value = null;
+  common.captured.value = false;
+  cube.camera.update(renderer, scene);
+  common.streetscape.value = cube.env.texture;
   common.captured.value = true;
+}
+export function bakeStreetscape() {
+  if (!cube) return;
+  for (const s of sections) for (const m of s.meshes) m.visible = true;
+  reflections();
+  bakes.streetscape++;
 }
 // A background tab can lose its graphics context. Repaint in dependency
 // order (e.g. prints before the newspaper) and rebuild the baked maps.
@@ -1688,7 +1775,7 @@ export function draw(t) {
   seed=beforeRead;
   air(lens.height);
   common.time.value = t;
-  common.exposure.value = adapt(eye.position);
+  common.exposure.value = adapt(eye.position) * hourExposure.value;
   windClocks(t);
   renderer.getDrawingBufferSize(common.resolution.value);
   eye.updateMatrixWorld();

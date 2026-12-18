@@ -10,7 +10,7 @@ import { slide, swing, worked } from '../works.js';
 import { touch, touchKey } from '../touch.js';
 import { scope } from '../peephole.js';
 import { hand, write } from '../handwriting.js';
-import { timeOfDay } from '../time.js';
+import { clockAt } from '../time.js';
 import { bench } from './strikes.js';
 import { runningWatch } from './escapement.js';
 import { kneehole } from './kneehole.js';
@@ -526,7 +526,7 @@ function barberClock() {
         0,
         0,
         0.05,
-        (m, t) => m.makeRotationZ((pi * 2 * (timeOfDay + t + 64)) / period),
+        (m, t) => m.makeRotationZ((pi * 2 * (clockAt(t) + 64)) / period),
         () => box(0, len / 2, 0.05 + len * 0.02, 0.008, len, 0.003, 0x1a1410),
         8,
       );
