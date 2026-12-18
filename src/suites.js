@@ -15,6 +15,7 @@ import { tv, parkTea } from './homes/channel.js';
 import { bathroom, bathtub } from './homes/plumbing.js';
 import { suiteWashroom } from './homes/washroom.js';
 import { linen } from './homes/linen.js';
+import { shelfBook } from './homes/answers.js';
 import { diningWall } from './homes/dining.js';
 import { pantry, rack, sharedMeal } from './homes/supper.js';
 import { baseUnit, icebox, kettleSteam, range, taps, wallUnit } from './homes/fixtures.js';
@@ -319,9 +320,21 @@ function worktop(x, z, w, d, h) {
 }
 function books(x, y, z, n) {
   for (let i = 0; i < n; i++) {
-    const h = 0.181 + random() * 0.128;
-    box(x + i * 0.062, y + h * 0.5, z, 0.059, h, 0.211, color());
-    box(x + i * 0.062, y + h * 0.77, z + 0.107, 0.048, 0.013, 0.004, brass);
+    const h = 0.181 + random() * 0.128,
+      c = color(),
+      X = x + i * 0.062;
+    shelfBook(
+      '',
+      X,
+      y + h * 0.5,
+      z,
+      0.211,
+      () => {
+        box(X, y + h * 0.5, z, 0.059, h, 0.211, c);
+        box(X, y + h * 0.77, z + 0.107, 0.048, 0.013, 0.004, brass);
+      },
+      [X, y + h * 0.5, z, 0.059, h, 0.211],
+    );
   }
 }
 function lamp(x, y, z, c) {
