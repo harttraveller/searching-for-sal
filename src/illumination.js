@@ -148,7 +148,11 @@ export function switchLamp(lamp, on = !lamp.on) {
 }
 
 let last = 0,
-  gain = 1;
+  gain = 1,
+  jump = 0;
+// The review tools put the eye somewhere and photograph it at once: they
+// ask for an eye that has already settled there, in gain and in colour.
+export const eyeJump = () => (jump = 5);
 export function adapt(p) {
   const t = performance.now(),
     dt = Math.min(250, t - last);
@@ -171,8 +175,70 @@ export function adapt(p) {
               T.MathUtils.smoothstep(d, -0.25, 2.15) *
               (1 - 0.69 * T.MathUtils.smoothstep(d, 10.68, 11.56)) *
               (1 - T.MathUtils.smoothstep(p.y, 13.39, 13.6));
-  gain += (target - gain) * (1 - Math.exp(-dt / (gain < target ? 447 : 296)));
+  gain += (target - gain) * (jump ? 1 : 1 - Math.exp(-dt / (gain < target ? 447 : 296)));
   return gain;
+}
+// A visitor of 7 cm or 8 mm is under the furniture as often as not, where
+// little of the room's light reaches, and its eye opens to the dark as any
+// eye does. When the picture last measured (photography.js, `seen`) is
+// dim the gain rises, slowly, until it is not; in the light it falls back
+// at once. After dark it opens less, so that the night stays one. The
+// picture's brightness goes with the gain, so what the picture would be
+// with the eye shut down to 1 is known whatever it was drawn under.
+let opened = 1,
+  lastOpened = 0,
+  lastReading = -1,
+  wanted = 1;
+export function darkEye(height, seen, night) {
+  const t = performance.now(),
+    dt = Math.min(250, t - lastOpened);
+  lastOpened = t;
+  if (seen.stamp !== lastReading) {
+    lastReading = seen.stamp;
+    wanted = 0.2 / Math.max(0.01, seen.mean / seen.under);
+  }
+  const target = Math.min(height < 0.1 ? 2.6 - 1.1 * night : 1, Math.max(1, wanted));
+  opened += (target - opened) * (jump ? 1 : 1 - Math.exp(-dt / (opened < target ? 900 : 300)));
+  return opened;
+}
+// The eye settles on the colour of the light it stands in, part of the
+// way. Under lamps after dark a cream wall is cream with a warm cast, not
+// orange, and the dusk in the window is the bluer for it. From the street
+// the same room stays amber: out there the eye is used to the sky. By day
+// a room is lit by its windows and the eye hardly moves; a stair hall has
+// only its globes at any hour. `full` is the lamps' colour taken 45 % of
+// the way to white, at the lamps' own brightness.
+const full = [Math.log(0.889), Math.log(1.037), Math.log(1.27)];
+let lastSettle = 0,
+  settled = 0;
+export function adaptColour(p, windowGain, out) {
+  const t = performance.now(),
+    dt = Math.min(250, t - lastSettle);
+  lastSettle = t;
+  const d = Math.max(-p.x - 4, p.x - 15.35);
+  let target = 0;
+  if (d > 0 && d < 11.05 && p.y > -0.05 && p.y < 13.6) {
+    const room = address(p.x, p.z),
+      b = building(room.i, room.left),
+      day = Math.min(1, Math.max(0, windowGain / 1.1));
+    let share;
+    if (d > 7.94) share = halls[b].on ? 1 - 0.3 * day : 0;
+    else {
+      const row = rows[b + 8 * Math.min(3, Math.max(0, floors.findLastIndex((base) => base <= p.y + 0.02)))];
+      let lit = 0,
+        all = 0;
+      for (const lamp of row) (all += lamp.power), lamp.on && (lit += lamp.power);
+      share = all ? (lit / all) * (1 - 0.75 * day) : 0;
+    }
+    target =
+      share *
+      T.MathUtils.smoothstep(d, 0.1, 1.6) *
+      (1 - T.MathUtils.smoothstep(d, 10.85, 11.05)) *
+      (1 - T.MathUtils.smoothstep(p.y, 13.39, 13.6));
+  }
+  settled += (target - settled) * (jump ? 1 : 1 - Math.exp(-dt / 520));
+  if (jump) jump--;
+  return out.set(Math.exp(settled * full[0]), Math.exp(settled * full[1]), Math.exp(settled * full[2]));
 }
 // Shadow of a ceiling lamp from its baked tile. Every tile is the view
 // straight down from its lamp through a 120 degree lens, so one matrix

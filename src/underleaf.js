@@ -206,6 +206,8 @@ function rotifer(b, x, y, z, a, t) {
   }
 }
 
+// Where the water stands under the leaves drawn last, for the review tools.
+export const underleafPools = [];
 // ---- The roof. Seen from under it, a dry leaf is a lamp: the low sun
 // comes through the blade amber and the veins stand dark against it. A
 // copy of the leaf a hair under its own underside, self-lit by the hour.
@@ -262,6 +264,7 @@ function underOne(b, i, eye, clock) {
     b.wet.put(R, 0, 0, 0, 0.00008, 0, 0, 0, R, X, ground + 0.00004, Z, 0x3a3631);
     return [X, Z, R];
   });
+  underleafPools.push(...pools.map(([X, Z, R]) => [X, ground, Z, R, i]));
   // Drops on the underside, along the creases.
   for (let j = 0; j < 14; j++) {
     const s = spots[floor(r(0, spots.length))],
@@ -379,6 +382,7 @@ export function underLeaves(eye, feet) {
   near.sort((p, q) => p[0] - q[0]);
   const b = smallPool(),
     clock = solarTime.value;
+  underleafPools.length = 0;
   if (!roofs) roofMeshes();
   for (const mesh of Object.values(roofs)) mesh.count = 0;
   for (const [, n] of near.slice(0, 2)) {
