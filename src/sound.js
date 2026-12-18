@@ -76,8 +76,10 @@ export function soundscape() {
     samples.tock = impact(0.098, 1097, 88, 0.36);
     samples.landing = impact(0.122, 104, 38, 0.26);
     samples.catch = impact(0.266, 187, 21, 0.76);
-    samples.snap = impact(0.034, 2650, 190, 0.5);
-    samples.latch = impact(0.095, 610, 56, 0.6);
+    // The switch and the latch rise over about a millisecond, not 0.4 ms:
+    // still a click under the hand, without the tick of a spark.
+    samples.snap = impact(0.034, 2650, 190, 0.5, 900);
+    samples.latch = impact(0.095, 610, 56, 0.6, 900);
     samples.wood = impact(0.21, 142, 27, 0.5);
     samples.runners = rush(0.34, 0.5);
     samples.leaf = rush(0.16, 0.2);
@@ -140,14 +142,14 @@ export function soundscape() {
       for (const v of [o, band, g]) v.disconnect();
     };
   }
-  function impact(length, hz, decay, noise) {
+  function impact(length, hz, decay, noise, rise = 2351) {
     const sample = ac.createBuffer(1, Math.round(length * 22050), 22050);
     const d = sample.getChannelData(0);
     for (let j = 0; j < d.length; j++) {
       const t = j / 22050,
         a = 6.283185 * t * hz;
       d[j] =
-        Math.min(1, 2351 * t) *
+        Math.min(1, rise * t) *
         Math.exp(-decay * t) *
         (0.174 * Math.sin(a) + 0.073 * Math.sin(1.7 * a) + noise * rand(-1, 1));
     }
