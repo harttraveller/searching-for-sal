@@ -244,7 +244,7 @@ export function hourTick(clock, busy) {
   toward(s, sunDir);
   toward(m, moonDir);
   // The key: the sun while it is up, then the moon, a fiftieth as strong.
-  const moonLight = 0.4 * smooth(1 * deg, 12 * deg, m.el) * smooth(0.3, 0.9, L.night);
+  const moonLight = 0.3 * smooth(1 * deg, 12 * deg, m.el) * smooth(0.3, 0.9, L.night);
   const sunUp = s.el > 0.3 * deg;
   for (const k of ['sunGain', 'skyGain', 'shadeCool', 'hazeNear', 'hazeSun', 'roomBase', 'windowGain', 'lampGain', 'beamGain', 'bounceGain', 'dayFill', 'night', 'poolGain', 'sunSpec'])
     U[k].value = L[k];

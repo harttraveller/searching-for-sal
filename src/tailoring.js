@@ -242,7 +242,7 @@ export function cloth(isSal) {
     amb+=warm*(key*.169+sky*max(lit,0.)*.857);
     // After dark the street's own light (night.js), not the day's.
     float dark=night*(1.-inside);
-    amb=amb*(1.-.9*dark)+streetNightLight(world,n,streetGlow,night)+vec3(.085,.07,.062)*dark;
+    amb=amb*(1.-.9*dark)+streetNightLight(world,n,streetGlow,night)+vec3(.066,.056,.05)*dark;
     sky*=1.-.9*dark;
     if(inside>.01){
       vec3 room=vec3(.389,.342,.312)+vec3(.051,.075,.107)*n.y+roomLight(n,depth);
