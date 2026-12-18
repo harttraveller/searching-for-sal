@@ -233,6 +233,75 @@ export function soundscape() {
         knock('tick', 0.09, 1.25);
         knock('tick', 0.04, 1.3, 0.24);
       }
+    } else eggsPath(kind, k);
+  }
+  // ---- Eggs on the way in, third set (src/eggs: skully, buzzed, bellback,
+  // knocks) ----
+  function eggsPath(kind, k) {
+    if (kind === 'skully') {
+      // A waxed crown cap: the flick of a fingernail, the skid over
+      // bluestone, the click as it stops. 0 is picking it up.
+      if (k === 0) return knock('tick', 0.05, 1.5);
+      knock('snap', 0.1, 1.25);
+      knock('runners', 0.045, 2.1, 0.02);
+      knock('tick', 0.06, 1.12, 0.46);
+      if (k === 13) knock('tick', 0.035, 0.9, 0.54);
+    } else if (kind === 'release') {
+      // A street door's electric strike: a coarse 120 Hz hum, then the
+      // latch letting go.
+      for (let j = 0; j < 4; j++) {
+        chime(120, j * 0.28, 0.36, 0.016, 'sawtooth', -0.1);
+        chime(240, j * 0.28, 0.3, 0.005, 'square', -0.1);
+      }
+      knock('latch', 0.09, 0.9, 1.12);
+    } else if (kind === 'bellback') {
+      // Another rider's bell, a thumb bell pitched higher, a block off,
+      // twice and then twice again a little nearer.
+      for (const [t, v, pan] of [[0, 0.004, -0.7], [0.15, 0.004, -0.7], [0.95, 0.006, -0.5], [1.1, 0.006, -0.5]]) {
+        chime(2093, t, 0.9, v, 'sine', pan);
+        chime(2101, t, 0.7, v * 0.7, 'sine', pan);
+        chime(4304, t, 0.3, v * 0.4, 'sine', pan);
+      }
+    } else if (kind === 'kite') {
+      // Out of the leaves, the paper slapping as it sideslips; then down.
+      if (k === 0) {
+        for (let j = 0; j < 4; j++) knock('leaf', 0.12, 0.8 + 0.1 * j, j * 0.09);
+        for (let j = 0; j < 6; j++) knock('runners', 0.05, 1.6 + 0.2 * (j % 2), 0.5 + j * 0.31);
+      } else knock('leaf', 0.1, 0.7);
+    } else if (kind === 'coin') {
+      // A quarter let go in a coin chute: down the steel, then into the
+      // return's cup, spinning out.
+      for (let j = 0; j < 5; j++) knock('tick', 0.05 - 0.006 * j, 1.5 + 0.1 * j, 0.07 * j);
+      knock('latch', 0.08, 1.4, 0.42);
+      for (let j = 0; j < 7; j++) chime(3900 + 120 * (j % 2), 0.48 + 0.045 * j * (1 - j * 0.06), 0.12, 0.004 * (1 - j / 8));
+    } else if (kind === 'lap') {
+      // A tongue in a steel bowl: quick small wet clicks, twice over.
+      for (let j = 0; j < 7; j++) {
+        knock('snap', 0.03, 0.5 + 0.06 * (j % 3), 0.28 * j + (j > 3 ? 0.3 : 0));
+        chime(900 + 140 * (j % 3), 0.28 * j + 0.01 + (j > 3 ? 0.3 : 0), 0.08, 0.003);
+      }
+    } else if (kind === 'tape') {
+      // A tape stopped, spooled back, and the knocks played out of a small
+      // speaker in the room above: thin, a little slow, with hiss.
+      creak(0.5, 900, 2600, 0.006);
+      for (let j = 0; j < k; j++) {
+        knock('tock', 0.035, 0.85, 1.1 + j * 0.27);
+        chime(1650, 1.1 + j * 0.27, 0.1, 0.003);
+      }
+      knock('runners', 0.03, 2.4, 1.0);
+    } else if (kind === 'broom') {
+      // A broom handle on the floor above, twice, hard.
+      knock('landing', 0.22, 0.75, 0);
+      knock('landing', 0.2, 0.78, 0.38);
+    } else if (kind === 'rap') {
+      // A knock answered: k is how many raps, a little apart, through a
+      // wall or down a pipe (k >= 10: on iron, ringing).
+      const n = k % 10,
+        iron = k >= 10;
+      for (let j = 0; j < n; j++) {
+        knock(iron ? 'tock' : 'wood', iron ? 0.05 : 0.09, iron ? 0.7 : 0.8, j * 0.24);
+        if (iron) chime(310, j * 0.24, 0.6, 0.004, 'sine', 0.1);
+      }
     }
   }
   // A voice is a source in metres or an ambient bed with no position.
@@ -1213,6 +1282,74 @@ export function soundscape() {
           knock('tick', 0.025, 2.2, t);
           t += b * beat;
         }
+      }
+    },
+    // ---- What the east row's shop things answer (src/toys/answers-45.js,
+    // src/luca/answers-47.js, src/owl/answers-49.js, src/brass/answers-51.js).
+    // 'k' is a count, an index or a midi note, by kind.
+    answers(kind, k = 0) {
+      if (!playing) return;
+      const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+      if (kind === 'dominoes') {
+        // A run of k wooden tiles going over one on the next, quickening.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.05, 1.25 + 0.006 * j, t);
+          t += 0.085 - 0.0012 * Math.min(j, 25);
+        }
+        knock('wood', 0.06, 1.9, t + 0.05);
+      } else if (kind === 'stand') {
+        for (let j = 0; j < 6; j++) knock('tick', 0.025, 1.6, j * 0.16);
+      } else if (kind === 'ratchet') {
+        // A pawl over the teeth of a wheel, slowing as the wheel coasts.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.045, 1.9, t);
+          t += 0.09 + 0.012 * j;
+        }
+      } else if (kind === 'growl') {
+        // An old bear's growler: a reed and a bellows, tipped.
+        creak(0.75, 150, 98, 0.05);
+        creak(0.55, 300, 196, 0.012, 0.05);
+      } else if (kind === 'wagon') {
+        knock('runners', 0.12, 0.55);
+        knock('tock', 0.04, 0.7, 0.28);
+      } else if (kind === 'block') {
+        knock('wood', 0.14, 1.7);
+        knock('tock', 0.05, 1.35, 0.06);
+      } else if (kind === 'beads') {
+        for (let j = 0; j < Math.max(1, k); j++) knock('tick', 0.07, 1.15 + 0.03 * j, j * 0.045);
+      } else if (kind === 'doll') {
+        // The halves of a turned doll parting on their lip.
+        knock('tock', 0.08, 1.25);
+        knock('wood', 0.04, 2.1, 0.04);
+      } else if (kind === 'propeller') {
+        for (let j = 0; j < 16; j++) knock('tick', 0.035 * (1 - j / 18), 2.4 - 0.04 * j, j * (0.03 + 0.004 * j));
+      } else if (kind === 'shopbell') {
+        // A brass bell on a coiled spring over a shop door: struck, and
+        // struck again, smaller, as the spring bounces.
+        for (let j = 0; j < 5; j++) ring(hz(k || 86), j * 0.13, 0.024 * 0.55 ** j, 0.2, 1);
+      } else if (kind === 'note') {
+        // A struck bar: a xylophone key, a glass, a bell plate.
+        const f = hz(k);
+        chime(f, 0, 0.9, 0.032, 'triangle');
+        chime(f * 3.98, 0, 0.16, 0.007);
+        knock('tick', 0.03, 1.8);
+      } else if (kind === 'drum') {
+        knock('landing', 0.22, 0.8 + 0.05 * k);
+        knock('catch', 0.05, 1.5);
+      } else if (kind === 'paper') {
+        knock('leaf', 0.1, 1.1);
+        knock('leaf', 0.06, 1.4, 0.12);
+      } else if (kind === 'clink') {
+        chime(2637, 0, 0.35, 0.012);
+        chime(3951, 0.01, 0.25, 0.006);
+        knock('tick', 0.04, 2.4);
+      } else if (kind === 'spring') {
+        creak(0.35, 380, 520, 0.012);
+        knock('latch', 0.06, 1.6, 0.3);
+      } else if (kind === 'tick') {
+        for (let j = 0; j < Math.max(1, k); j++) knock(j % 2 ? 'tock' : 'tick', 0.05, 1.4, j * 0.5);
       }
     },
     // ---- The street's furniture (streetworks/) ----

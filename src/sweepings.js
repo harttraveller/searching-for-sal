@@ -17,6 +17,7 @@ import {
 } from './render.js';
 import { flagX, flagZ, ridge } from './ripples.js';
 import { variation } from './street-trees.js';
+import { groundWorks } from './ground/index.js';
 import { label, cream, brass, iron } from './block.js';
 const { sin, cos } = Math,
   tau = 2 * pi;
@@ -178,6 +179,7 @@ export function link() {
   add('pole', 0.012, 0.0094, 0.005, 0.003, 0.011, 0.003, silver, 'white', 0.36, 0.63, 1.28, 'alloy');
 }
 export function curbFinds() {
+  groundWorks();
   chalk();
   group(9.586, -0.11743, 1.728, 0.441, link);
   for (let k = 0; k < 93; k++) {
