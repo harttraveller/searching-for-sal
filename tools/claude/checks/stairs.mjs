@@ -1,4 +1,4 @@
-// Real-play stair check: node tools/claude/checks/stairs.mjs [--only 0,3] [--n 0] [--shift]
+// Real-play stair check: node tools/claude/checks/stairs.mjs [--only 0,3] [--n 0] [--shift] [--w 1280 --h 720] [--timeout 90]
 // (needs: node tools/claude/cam.mjs reload)
 // For each of the eight buildings it stands the visitor in the ground-floor
 // stair hall, lets the game's own frame loop run, holds W and steers along
@@ -10,15 +10,20 @@ const only = arg('only') !== undefined ? String(arg('only')).split(',').map(Numb
 const n = +arg('n', 0);
 const shift = process.argv.includes('--shift');
 const sound = !process.argv.includes('--mute');
+// A software renderer draws a large window too slowly to climb in time:
+// there, give a smaller window or a longer time.
+const width = +arg('w', 1280),
+  height = +arg('h', 720),
+  timeout = +arg('timeout', 90);
 const browser = await connect();
-const page = await gamePage(browser, { reload: true, width: 1280, height: 720 });
+const page = await gamePage(browser, { reload: true, width, height });
 let bad = 0;
 try {
   for (const id of only) {
     const left = id % 2 === 0,
       i = Math.floor(id / 2) - 1;
     const result = await page.evaluate(
-      async (i, left, n, shift, sound) => {
+      async (i, left, n, shift, sound, timeout) => {
         const c = window.claude;
         const points = [];
         for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level, [1.75, 0.34, 0.07, 0.008][n]));
@@ -28,13 +33,14 @@ try {
         c.ui(true);
         window.probe.at(x, z, 0, 0, n, 0);
         c.hold(false);
-        return await c.drive(points.slice(1), { timeout: 90, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
+        return await c.drive(points.slice(1), { timeout, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
       },
       i,
       left,
       n,
       shift,
       sound,
+      timeout,
     );
     const ok = result.reached === result.of && !result.dead && !result.errors.length;
     if (!ok) bad++;
@@ -49,7 +55,7 @@ try {
     );
     if (result.dead) {
       // A dead loop never restarts: load the page again for the next building.
-      await gamePage(browser, { reload: true, width: 1280, height: 720 });
+      await gamePage(browser, { reload: true, width, height });
     } else await page.evaluate(() => window.claude.hold(true));
   }
 } finally {

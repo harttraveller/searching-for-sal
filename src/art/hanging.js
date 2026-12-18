@@ -13,6 +13,9 @@
 //   tilt    radians off true (the one that is never straightened)
 //   light   true: a brass picture light over it (a lamp that switches)
 //   ghost   true: nothing hangs; a cleaner patch and the nail are left
+//   bare    true: nothing hangs and nothing ever did (the wall stays empty)
+//   egg     { at: [u, v], r, title, id, name, line }: a detail on the sheet
+//           (u, v from its top left, 0…1) that answers when looked at close
 //   scale   of the slot (1); drop: metres lower (+ up)
 //   why     who owns it and why, in a few words (read by people, not code)
 import './math.js';
@@ -22,8 +25,11 @@ import './poster-travel.js';
 import './poster-stage.js';
 import './poster-notices.js';
 import './plain-things.js';
+import './painted-all.js';
 import { frame, ghost } from './frames.js';
 import { group } from '../render.js';
+import { touch } from '../touch.js';
+import { worked } from '../works.js';
 
 export const plan = {
   // 44, third floor: Clara surveys, Theo records the river.
@@ -36,18 +42,11 @@ export const plan = {
   // 45, third floor: the Park children's room.
   '2:bed1': { piece: 'sprites', frame: 'pinned', why: 'Lou and Robin: a sprite sheet stuck up with tape' },
   // 46, third floor: Jules on nights, Imani.
-  '4:studio-1': { piece: 'onebit', frame: 'black', mat: 0.07, why: 'Jules: a one-bit portrait from a friend, Mac-paint dither' },
   '4:bed1': { piece: 'tenprint', frame: 'metal', mat: 0.05, why: 'Imani: the one-line maze, framed as a joke about her job' },
-  // 46, fourth floor: Fern grows things.
-  '5:bed1': { piece: 'sunflower', frame: 'oak', mat: 0.07, why: 'Fern: seeds on the golden angle; she counts spirals' },
-  // 47, third floor: Otis builds the schooner, Bea makes flags.
-  '6:room-1': { piece: 'lorenz', frame: 'gilt', mat: 0.08, why: 'Otis: a sailor’s weather, the butterfly in a junk-shop gilt frame' },
-  '6:room1': { piece: 'moire', frame: 'black', mat: 0.06, why: 'Bea: two patterns laid over each other, like flags in a wind' },
   // 47, fourth floor: Vera worked the ferry for thirty-two years.
   '7:bed1': { piece: 'tide', frame: 'clips', why: 'Vera keeps her own tide graph for the week, on graph paper' },
   // 48, third floor: Ari and Luis.
   '8:bedroom': { piece: 'mandelbrot', frame: 'gilt', mat: 0.09, light: true, why: 'Luis bought it at the benefit auction and paid too much' },
-  '8:hall0': { piece: 'reaction', frame: 'oak', mat: 0.06, why: 'Ari: a coral of numbers, over the hall table' },
   '8:hall1': { piece: 'isoblock', frame: 'metal', mat: 0.06, why: 'Ari: this corner of the block in sixty-four pixels, a present from a nephew who makes games' },
   '8:hall2': { ghost: true, wall: 0xeedac0, why: 'the third print went to Luis’s mother; the patch is still there' },
   // 48, fourth floor: Celeste dresses the benefit.
@@ -55,9 +54,6 @@ export const plan = {
   // 49, third floor: Kay sets type.
   '10:room-1': { piece: 'truchet', frame: 'oak', mat: 0.07, why: 'Kay: a coin-toss lino block, printed on her own press' },
   // 50, third floor: Gia and Gita play chess.
-  '12:bedroom': { piece: 'sphere', frame: 'black', mat: 0.09, why: 'Gita: a plotter study, all line and no tone' },
-  // 51, third floor: Dario lights the stage.
-  '14:room1': { piece: 'moire', frame: 'metal', mat: 0.05, why: 'Dario: interference, the same edition as Bea’s; they met at the fair' },
   '12:sideboard-3': { piece: 'harmonograph', frame: 'oak', mat: 0.04, nail: false, why: 'Gia: the same edition as Zoe’s, never hung, leaning on the sideboard' },
   // 51, fourth floor: Asha watches the sky.
   // ---- Posters and plain things, outside the sixteen flats above the
@@ -116,14 +112,63 @@ export const plan = {
   'hall51:3': { piece: 'poster-opennight', frame: 'black', mat: 0.04, why: 'Asha’s landing: an open night at the observatory' },
   'hall49:1': { piece: 'poster-bynight', frame: 'black', mat: 0.03, why: 'June’s landing: New York by night, 1939' },
   '15:bed1': { piece: 'stars', frame: 'black', mat: 0.05, light: true, why: 'Asha: tonight’s sky, drawn for the roof of 51' },
+
+  // The painted, drawn and photographed pieces (painter.js, painted-*.js).
+  // 44/3: Theo's study wall is his own photograph.
+  '0:bed1': { bare: true, why: 'Theo’s own silver print of a striper already hangs here (homes/river.js); the screenprint went' },
+  // 44/4: Ken printed Evelyn Glass's name, set for her cards, the week she died.
+  '1:studio1': { piece: 'ken-stick', frame: 'black', mat: 0.08, egg: { at: [0.55, 0.47], r: 0.03, title: 'Read the type', id: 'ken-stick', name: 'Set by hand', line: 'You read Evelyn Glass’s name backward in the type in Ken’s composing stick.' }, why: 'Ken: printed on Monday for Saturday’s funeral; it was meant for the cover of his book' },
+  // 45/3: the Parks. Sun's old street, and the twins' school pictures.
+  '2:room-1': { piece: 'sun-street', frame: 'metal', mat: 0.06, why: 'Sun and Joe: Forty-sixth Street, from the drawer of the old block, enlarged' },
+  '2:room1': { piece: 'robin-house', frame: 'pinned', scale: 0.55, why: 'the twins’ room: Robin in first grade, the house with two red roofs, taped up since' },
+  '2:bed-1': { piece: 'lou-ftrain', frame: 'pinned', scale: 0.8, tilt: -0.03, why: 'Sun and Joe: Lou’s F train, this term, stuck over their bed' },
+  // 45/4: Mrs Park's village and market, by her husband's elder brother.
+  '3:bedroom': { piece: 'park-village', frame: 'walnut', mat: 0.07, why: 'Mrs Park: the village outside Daegu, gouache by her brother-in-law, given the year she left' },
+  '3:east1': { piece: 'park-market', frame: 'walnut', mat: 0.06, why: 'Mrs Park: the silk stalls at Seomun Market where lot 53 came from' },
+  // 46/3: Jules sleeps by day behind green felt; nothing on her walls.
+  '4:studio-1': { bare: true, why: 'Jules: nights on 6 North; the room is for sleep and her father plugged every window; nothing hung' },
+  '4:bed-1': { bare: true, why: 'Jules: as above' },
+  '4:studio1': { piece: 'imani-abstract', frame: 'painted', mat: 0, why: 'Imani: ten Tuesdays at the Y, palette knife, cake colours' },
+  // 46/4: Fern's own plate.
+  '5:bed1': { piece: 'fern-plantain', frame: 'oak', mat: 0.08, egg: { at: [0.815, 0.88], r: 0.025, title: 'Look at the corner', id: 'fern-corner', name: 'Also seen this way', line: 'You found the little picture in the corner of Fern’s plantain plate.' }, why: 'Fern: the plantain plate, the one she could show her old drawing teacher' },
+  // 47/3: Otis and Bea. The seascape from a church sale, an older picture under it.
+  '6:room-1': { piece: 'otis-seascape', frame: 'gilt', mat: 0, egg: { at: [0.905, 0.93], r: 0.03, title: 'Look under the flake', id: 'otis-flake', name: 'Painted over', line: 'You found an older signature under a flake of paint in the seascape at 47.' }, why: 'Otis: a church-sale seascape in the junk-shop gilt frame; R. Tully painted it over somebody else’s harbour' },
+  '6:bed-1': { piece: 'otis-boat', frame: 'oak', mat: 0, why: 'Otis: his father’s boat, painted from his sister’s snapshot before Dolly found it' },
+  '6:room1': { piece: 'bea-fish', frame: 'pinned', scale: 0.5, why: 'Bea: the tank she sent over by flag, drawn again for art class' },
+  // 48/3: the aunts' wedding present, in the hall where it has to hang.
+  '8:hall0': { piece: 'aunts-portrait', frame: 'gilt', mat: 0, why: 'Ari and Luis: the aunts had them painted from the City Hall photograph; neither likes it' },
+  // 49/4: Hal moved in with a mattress and two stools; the walls are the racecourse's rails.
+  '11:bed-1': { bare: true, why: 'Hal: everything pushed to the walls for the pencil races; nothing hung since Ellie left' },
+  // 50/3: the chess players; the three over the sofa hung across the windows.
+  '12:bedroom': { piece: 'square-chess', frame: 'painted', mat: 0, why: 'Gia and Gita: Washington Square in October, forty dollars from the weekend painter' },
+  '12:hall0': { piece: 'dee-manny', frame: 'black', mat: 0.08, why: 'Gia: Dee’s print of Manny Ortiz by the river, with her own elbow in it' },
+  '12:east0': { bare: true, why: 'across the window: taken down' },
+  '12:east1': { bare: true, why: 'across the window: taken down' },
+  '12:east2': { bare: true, why: 'across the window: taken down' },
+  // 50/4: Dee's father, from the first frames of a roll.
+  '13:bed-1': { piece: 'dee-pop', frame: 'black', mat: 0.09, egg: { at: [0.62, 0.975], r: 0.03, title: 'Read the edge of the film', id: 'dee-pop', name: 'Before the numbers start', line: 'You read the frame number on the edge of the film in Dee’s print of her father.' }, why: 'Dee: Pop on the first frame of a roll, half a picture before the numbers start' },
+  // 51/3: Nina's mother and Vi; Dario's first show.
+  '14:room-1': { piece: 'nina-peas', frame: 'metal', mat: 0.07, why: 'Nina: eleven seconds of her mother carrying peas, one frame enlarged from the copy' },
+  '14:room1': { piece: 'dario-stage', frame: 'oak', mat: 0, why: 'Dario: oil on board from the back of the house the night he lit his first show' },
+  // Second floor, on the side wall (upstairs.js, hangOn ':side').
+  'lou:side0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
+  'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 
 // Called from inside a room's picture group. True when the plan hung it.
 export function hang(key, w, h) {
   const row = plan[key];
   if (!row) return false;
+  if (row.bare) return true;
   if (row.ghost) return ghost(row, w, h);
-  return frame(row, w, h);
+  const sheet = frame(row, w, h);
+  if (sheet && row.egg) answer(row, sheet);
+  return !!sheet;
+}
+// A detail on a picture that rewards standing close and looking at it.
+function answer(row, { W, H }) {
+  const { at: [u, v], r = 0.02, title, id, name, line } = row.egg;
+  touch((u - 0.5) * W, (0.5 - v) * H + (row.drop ?? 0), 0.012, r, 0.55, title, () => worked.listen?.('egg', { id, name, line }));
 }
 // True when the plan has a row for this wall (a builder then skips painting
 // whatever it used to hang there).
