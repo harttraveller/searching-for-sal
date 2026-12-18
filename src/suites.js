@@ -29,6 +29,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { add, box, wall, solid, plane, group, line, ring, shapes, canvas, textures, pi, animateParts } from './render.js';
 import { hand } from './handwriting.js';
 import { sheet } from './homes/post.js';
+import { smallFlat4446 } from './small/44-46.js';
 import { stave } from './homes/staves.js';
 
 const walnut = 0x885432,
@@ -1368,6 +1369,7 @@ function gallery(n, c, title) {
   feature(n, c);
 }
 export function suites(id, level) {
+  smallFlat4446(id, level + 1);
   const n = id * 2 + level - 1,
     [plan, , c, , title] = homes[n];
   residence = n;
