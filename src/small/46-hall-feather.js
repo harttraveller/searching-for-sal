@@ -16,7 +16,7 @@ cell('h46draught', 1.05, (c, w) =>
 
 export function feather46() {
   const x = 2.95,
-    z = -8.006,
+    z = -8.041, // the face of the skirting
     y = 0.085;
   // The pin, into the skirting, and its thread.
   line(x, y, z + 0.004, x, y, z - 0.02, 0.0004, 0xc7c9c9, 'pole', 'white', 'alloy');

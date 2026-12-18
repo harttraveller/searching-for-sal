@@ -1,5 +1,5 @@
 // 44 Hudson, 4th floor (Ken Sato's studio): under the table, 7 cm.
-// A sort of 36-point type lies on the boards under Ken's table, a chalk
+// A sort of 36-point type lies on the rug under Ken's table, a chalk
 // ring round it and a tag on a thread: the Slate's keeper has found it
 // and entered it, and found property is not moved until it has been
 // held. Turned up, its face is a lower-case e, reversed, with a nick out
@@ -28,9 +28,10 @@ cell('k44face', 0.44, (c, w, h) => {
 
 export function sort44() {
   const x = 2.86,
-    z = -3.52;
-  // The ring, chalked on the board round where it lay.
-  ring(x, 0.0005, z, 0.032, 0.0012, 0xe8e4d6, pi / 2, 0, 'petal');
+    z = -3.52,
+    f = 0.0042; // the top of the rug under Ken's table
+  // The ring, chalked on the rug round where it lay.
+  ring(x, f + 0.0005, z, 0.032, 0.0012, 0xe8e4d6, pi / 2, 0, 'petal');
   // The sort, type-high 23.3 mm along x, body 12.7 by 5.6 mm, lying on its
   // side, the face toward +x. Worked, it stands up on its feet.
   const L = 0.0233,
@@ -38,12 +39,12 @@ export function sort44() {
     S = 0.0056;
   swing(
     x - L / 2,
-    0,
+    f,
     z,
     pi / 2,
     { axis: 'z', title: ['Stand the sort up', 'Lay the sort down'], sound: 'metal', kind: 'thing', time: 0.6, reach: 1.4, then: (up) => up && egg('44-4-sort', 'Cast wrong', 'Stood up the sort of type the short lease found under Ken Sato’s table.') },
     () => {
-      group(x, S / 2, z, 0, () => {
+      group(x, f + S / 2, z, 0, () => {
         box(0, 0, 0, L, S, B, 0x6e6e6a, 'white', 0, 0, 0, 'alloy');
         // The nick, the groove that tells a compositor which way is up.
         box(-0.002, -S / 2, B / 2 - 0.0025, L - 0.006, 0.0006, 0.0009, 0x3a3a38, 'white', 0, 0, 0, 'petal');
@@ -51,12 +52,12 @@ export function sort44() {
         // The face, at the end, black with ink from Ken's last proof.
         group(L / 2 + 0.0005, 0, 0, pi / 2, () => tag('k44face', 0, 0, 0, S * 0.95, 0, 0, pi / 2));
       });
-      thread(x, S + 0.0003, z - B / 2, x - 0.004, 0.0006, z - B / 2 - 0.012, 0xd8d0c0);
+      thread(x, f + S + 0.0003, z - B / 2, x - 0.004, f + 0.0006, z - B / 2 - 0.012, 0xd8d0c0);
     },
   );
-  // The tag, lying on the board, and its knot.
-  slip('k44tag', x - 0.006, 0.0006, z - B / 2 - 0.026, 0.026, 0xf0e8d4, 0.25, -pi / 2);
+  // The tag, lying on the rug, and its knot.
+  slip('k44tag', x - 0.006, f + 0.0006, z - B / 2 - 0.026, 0.026, 0xf0e8d4, 0.25, -pi / 2);
   // Ink dust and a paper shaving from the proof.
-  line(x + 0.05, 0.0004, z + 0.02, x + 0.09, 0.0004, z + 0.031, 0.0006, 0xf2eee2, 'pole', 'white', 'petal');
-  for (let k = 0; k < 5; k++) add('pebble', x + 0.02 + 0.006 * k, 0.0003, z - 0.03 + 0.004 * (k % 2), 0.0012, 0.0004, 0.001, 0x2a2826, 'white', 0, k, 0, 'petal');
+  line(x + 0.05, f + 0.0004, z + 0.02, x + 0.09, f + 0.0004, z + 0.031, 0.0006, 0xf2eee2, 'pole', 'white', 'petal');
+  for (let k = 0; k < 5; k++) add('pebble', x + 0.02 + 0.006 * k, f + 0.0003, z - 0.03 + 0.004 * (k % 2), 0.0012, 0.0004, 0.001, 0x2a2826, 'white', 0, k, 0, 'petal');
 }

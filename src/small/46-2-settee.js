@@ -67,6 +67,10 @@ cell('i46ace', 0.72, (c, w, h) => {
 });
 
 export function settee46() {
+  // Everything stands on Iris's rug, whose top is 4 mm off the boards.
+  group(0, 0.0042, 0, 0, settee);
+}
+function settee() {
   // Under the middle of the seat, nearer the front rail.
   const cx = 3.2,
     cz = -1.12;

@@ -16,7 +16,7 @@ cell('h44slot', 1.2, (c, w) =>
 );
 
 export function slot44() {
-  const x = -4.818,
+  const x = -4.747, // the face of the lobby's wood skirting
     z = -1.98,
     y = 0.03;
   // The hole behind, the light at its sill.

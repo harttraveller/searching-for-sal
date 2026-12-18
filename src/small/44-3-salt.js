@@ -5,7 +5,7 @@
 // whose faces grow faster at the edges than in the middle, so each face is
 // a stepped hollow, a square funnel. At 8 mm they stand knee to chest
 // high round the ring, and one bead of brine is left inside it, drying.
-// Suite frame of floor 3. Theo's desk is at (1.52, -0.98), top 0.80; it
+// Suite frame of floor 3. Theo's desk is at (1.52, -0.98), top 0.7995; it
 // can be climbed at 7 cm and 8 mm.
 import { add, ball, box, group, line, pi, pole } from '../render.js';
 import { write } from '../handwriting.js';
@@ -25,9 +25,9 @@ function hopper(s) {
   box(0, s * 0.03, 0, s * 0.4, s * 0.06, s * 0.4, 0xeceae4, 'white', 0, 0, 0, 'porcelain');
 }
 export function salt44() {
-  const top = 0.802,
-    x = 2.02,
-    z = -1.22,
+  const top = 0.7995,
+    x = 2.16,
+    z = -1.0,
     R = 0.017;
   const r = seeded(1106);
   // The ring: a crust where the bottle's foot stood, a bloom of fine salt.
