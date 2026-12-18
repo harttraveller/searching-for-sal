@@ -59,7 +59,7 @@ vec3 roofNightLight(vec3 P,vec3 n,float dusk){
    float bars=1.;
    for(int j=-2;j<=2;j++){float t=(r-.063*float(j))/.024;bars-=.28*exp(-t*t);}
    float lambert=max(0.,dot(n,d));
-   sum+=vec3(1.,.72,.42)*on*4.2*fan*max(bars,.3)*(.05+.95*lambert)/(.18+l2);
+   sum+=vec3(1.,.72,.42)*on*11.*fan*max(bars,.3)*(.05+.95*lambert)/(.18+l2);
   }
  }
  // The open door: the top landing's light falls out across the deck.
@@ -70,7 +70,7 @@ vec3 roofNightLight(vec3 P,vec3 n,float dusk){
   vec3 q=vec3(wallX,14.5,clamp(P.z,doorZ-.5,doorZ+.5))-P;
   float lambert=.1+.9*max(0.,dot(n,normalize(q)));
   float high=1.-smoothstep(2.+.4*ahead,2.6+.9*ahead,P.y-13.55);
-  sum+=vec3(1.,.74,.48)*.5*hall*dusk*across*high*lambert/(1.+.55*ahead*ahead);
+  sum+=vec3(1.,.74,.48)*1.2*hall*dusk*across*high*lambert/(1.+.55*ahead*ahead);
  }
  // The roof light over the top flat of 51: lit from below by its lamps.
  vec3 g=vec3(18.49,14.1,-20.115);
