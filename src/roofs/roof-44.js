@@ -15,10 +15,11 @@
 // back from the street wall, y up from the membrane.
 import { add, ball, box, group, line, plane, pole, ring, solid, animateParts, pi } from '../render.js';
 import { swing } from '../works.js';
+import { scope } from '../peephole.js';
 import { touch } from '../touch.js';
 import { write } from '../handwriting.js';
 import { egg, play } from '../eggs/kit.js';
-import { cell, slip, tag, deck, bulbs, bulbSwitch, grit } from './kit.js';
+import { cell, slip, tag, deck, bulbs, bulbSwitch, grit, lost } from './kit.js';
 
 const iron = 0x2f2d2a,
   pine = 0x9c7a52,
@@ -61,6 +62,65 @@ cell('w44lamp', 1.05, (c, w) =>
     width: w - 12,
   }),
 );
+
+cell('w44survey', 1.35, (c, w, h) => {
+  // Clara's plane-table sheet: the station on this roof, rays to the
+  // corners of the row across the street, the cornice line between them.
+  c.lineWidth = 1.4;
+  const sx = w * 0.5,
+    sy = h * 0.92;
+  const tops = [0.08, 0.2, 0.33, 0.47, 0.6, 0.73, 0.86].map((u, k) => [w * u, h * (0.3 - 0.05 * Math.sin(k * 1.7))]);
+  for (const [x, y] of tops) {
+    c.beginPath();
+    c.moveTo(sx, sy);
+    c.lineTo(x, y);
+    c.stroke();
+  }
+  c.lineWidth = 3;
+  c.beginPath();
+  tops.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.stroke();
+  c.lineWidth = 1.4;
+  c.beginPath();
+  c.arc(sx, sy, 5, 0, 7);
+  c.stroke();
+  write(c, '45  47  49 — cornices|Sta. 3, roof 44|29 Oct  4:15', 10, 26, { who: 'clara', px: 16, leading: 19, width: w * 0.5 });
+  ['A', 'B', 'C', 'D', 'E', 'F', 'G'].forEach((t, k) => write(c, t, tops[k][0] - 4, tops[k][1] - 8, { who: 'clara', px: 14 }));
+});
+
+function planeTable() {
+  // Clara's plane table in the middle of the roof, the sheet pinned to the
+  // board and the sight rule laid on it toward 45.
+  const x = 0.4,
+    z = -3.8,
+    top = 0.98;
+  for (let k = 0; k < 3; k++) {
+    const a = 1.1 + (k * 2 * pi) / 3;
+    line(x + 0.38 * Math.cos(a), 0, z + 0.38 * Math.sin(a), x, top - 0.08, z, 0.014, 0x8a6a44, 'pole', 'wood');
+  }
+  pole(x, top - 0.06, z, 0.05, 0.06, 0x3a3631, 'white', 'metal');
+  box(x, top, z, 0.62, 0.025, 0.48, 0x9a7d58, 'wood');
+  solid(x, top / 2, z, 0.5, top, 0.5);
+  slip('w44survey', x, top + 0.0135, z, 0.5, 0xf1ead8, pi / 2, -pi / 2);
+  // The sight rule: a brass edge, a vane at each end.
+  const ux = x - 0.02,
+    uz = z;
+  box(ux, top + 0.02, uz, 0.035, 0.012, 0.46, 0xb8904a, 'white', 0.03, 0, 0, 'alloy');
+  for (const s of [-1, 1]) box(ux, top + 0.075, uz + s * 0.21, 0.03, 0.1, 0.004, 0xb8904a, 'white', 0.03, 0, 0, 'alloy');
+  // Two pencils and the eraser.
+  for (const s of [0, 1]) line(x + 0.18 + s * 0.03, top + 0.017, z - 0.15, x + 0.2 + s * 0.03, top + 0.017, z + 0.02, 0.0045, 0xd9b23a);
+  box(x - 0.2, top + 0.02, z - 0.17, 0.05, 0.012, 0.02, 0xd57b86);
+  scope(ux, top + 0.08, uz - 0.21, {
+    title: ['Sight along the rule', 'Step back'],
+    kind: 'lens',
+    world: [15.6, 13.3, 12],
+    fov: 6,
+    swing: 0.06,
+    box: [0.08, 0.12, 0.06],
+    reach: 1.4,
+    id: 'roof-44-alidade',
+  });
+}
 
 function crate(x, z, yaw, col) {
   // A milk crate, open on top, in blue plastic.
@@ -168,39 +228,44 @@ function recorder() {
 }
 
 function frames() {
-  // Ken's board on two bricks, three frames on it tilted to the sky.
+  // Ken's plank on two piers of cinder block, three frames on it propped
+  // to face the sun over the street.
   const x = 1.55,
-    z = -0.52;
-  for (const s of [-1, 1]) box(x + s * 0.52, 0.033, z, 0.1, 0.065, 0.21, 0x9a4a36, 'fieldRed');
-  box(x, 0.078, z, 1.36, 0.026, 0.33, 0x8b7354, 'wood');
-  solid(x, 0.05, z, 1.36, 0.1, 0.33);
-  // The pencilled times along the front edge of the board.
-  tag('w44ken', x - 0.3, 0.078, z + 0.166, 0.3);
+    z = -0.62,
+    top = 0.4;
+  for (const s of [-1, 1])
+    for (const k of [0, 1]) box(x + s * 0.52, 0.095 + k * 0.19, z, 0.19, 0.19, 0.39, 0x8f8a82, 'stone');
+  box(x, top - 0.013, z, 1.42, 0.026, 0.3, 0x8b7354, 'wood');
+  solid(x, top / 2, z, 1.42, top, 0.39);
+  // The pencilled times along the front edge of the plank.
+  tag('w44ken', x - 0.32, top - 0.013, z + 0.151, 0.32);
   const frame = (u, open) => {
-    group(x + u, 0.092, z, 0, () => {
-      group(0, 0.03, 0, 0, () => {
+    group(x + u, top, z, 0, () => {
+      // The prop behind it.
+      line(0, 0, -0.12, 0, 0.1, -0.06, 0.008, pine, 'pole', 'wood');
+      group(0, 0.06, 0, 0, () => {
         // The back board and the paper on it.
-        box(0, 0.006, 0, 0.27, 0.012, 0.22, 0x6d5338, 'wood');
-        if (open) slip('w44proof', 0, 0.0135, 0, 0.215, 0xc9a78a, 0, -pi / 2);
-        else plane(0, 0.0135, 0, 0.23, 0.18, 0xc9a78a, 'white', 0, -pi / 2, 0, 'label');
+        box(0, 0.006, 0, 0.3, 0.012, 0.25, 0x6d5338, 'wood');
+        if (open) slip('w44proof', 0, 0.0135, 0, 0.245, 0xc9a78a, 0, -pi / 2);
+        else plane(0, 0.0135, 0, 0.26, 0.21, 0xc9a78a, 'white', 0, -pi / 2, 0, 'label');
         const lid = () => {
           for (const s of [-1, 1]) {
-            box(s * 0.13, 0.026, 0, 0.018, 0.026, 0.22, pine, 'wood');
-            box(0, 0.026, s * 0.104, 0.27, 0.026, 0.016, pine, 'wood');
+            box(s * 0.145, 0.026, 0, 0.018, 0.026, 0.25, pine, 'wood');
+            box(0, 0.026, s * 0.118, 0.3, 0.026, 0.016, pine, 'wood');
           }
           // The negative (dark, the letters clear) under the glass.
-          plane(0, 0.0145, 0, 0.23, 0.18, 0x2a2622, 'white', 0, -pi / 2, 0, 'glass');
-          plane(0, 0.038, 0, 0.245, 0.19, 0xdde6e6, 'white', 0, -pi / 2, 0, 'glass');
-          for (const s of [-1, 1]) box(s * 0.06, 0.04, 0.09, 0.012, 0.004, 0.05, 0x6f6c66, 'white', 0, 0, 0, 'metal');
+          plane(0, 0.0145, 0, 0.26, 0.21, 0x2a2622, 'white', 0, -pi / 2, 0, 'glass');
+          plane(0, 0.038, 0, 0.275, 0.22, 0xdde6e6, 'white', 0, -pi / 2, 0, 'glass');
+          for (const s of [-1, 1]) box(s * 0.07, 0.04, 0.1, 0.012, 0.004, 0.05, 0x6f6c66, 'white', 0, 0, 0, 'metal');
         };
         if (!open) return lid();
-        swing(0, 0.026, -0.11, -1.25, { axis: 'x', title: ['Lift the glass', 'Lay the glass back'], sound: 'glass', kind: 'thing', time: 0.6, reach: 1.6 }, lid);
-      }, 1, -0.22);
+        swing(0, 0.026, -0.125, -1.2, { axis: 'x', title: ['Lift the glass', 'Lay the glass back'], sound: 'glass', kind: 'thing', time: 0.6, reach: 1.9 }, lid);
+      }, 1, 0.5);
     });
   };
-  frame(-0.44, false);
+  frame(-0.46, false);
   frame(0, true);
-  frame(0.44, false);
+  frame(0.46, false);
 }
 
 function chair() {
@@ -351,6 +416,7 @@ export function roof44() {
   deck(0, () => {
     recorder();
     frames();
+    planeTable();
     chair();
     sparrows();
     signalLamp();
@@ -369,5 +435,15 @@ export function roof44() {
       ],
       4401,
     );
+    // Where the critic lay at 8 mm along the Charles parapet, and at 34 cm
+    // by the seam: what the wind left.
+    lost([
+      [2, -4.075, -3.2, 0],
+      [0, -4.05, -3.13, 0],
+      [3, -4.02, -3.04, 0.6],
+      [1, -4.13, -3.1, 2.2],
+      [2, 2.25, -2.1, 0],
+      [3, 2.6, -2.0, 1.4],
+    ]);
   });
 }
