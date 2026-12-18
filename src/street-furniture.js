@@ -18,6 +18,7 @@ import { label, cream, iron, brass } from './block.js';
 import { eased } from './edges.js';
 import { postDoor, lodged } from './streetworks/post.js';
 import { meterWorks } from './streetworks/meter.js';
+import { benchAndBasket } from './streetworks/bench.js';
 import * as T from 'three';
 const { cos, sin } = Math;
 const steel = 0xb5b5ac,
@@ -324,6 +325,7 @@ export function publicWorks() {
   mailbox();
   stripped();
   for (let z of [6.72, -13.29]) standpipe(15.35, z);
+  benchAndBasket();
 }
 
 export function curbFlag(side, k, c) {
