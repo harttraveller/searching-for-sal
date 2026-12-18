@@ -21,6 +21,7 @@ export function kite() {
   const body = animateParts(
     ...K,
     (m) => {
+      if (since < 0) return true;
       const t = (now() - since) / 2.6,
         e = ease(t),
         sway = Math.sin(t * 7) * 0.25 * (1 - e) * (t < 1 ? 1 : 0);
@@ -54,6 +55,7 @@ export function kite() {
   const cord = animateParts(
     ...E,
     (m) => {
+      if (since < 0) return true;
       const t = (now() - since - 0.2) / 2.4,
         e = ease(t);
       m.makeRotationX(lie * e).setPosition(0, (0.003 - E[1]) * e, 0);

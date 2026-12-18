@@ -10,7 +10,7 @@ export function bellBack() {
     answered = -99;
   on('audio:bicycle', () => {
     const now = performance.now() / 1000,
-      twice = now - before < 2.2;
+      twice = now - before < 3;
     before = now;
     if (!twice || now - answered < 12) return;
     answered = now;
