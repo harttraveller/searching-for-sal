@@ -31,6 +31,7 @@ import { add, box, wall, solid, plane, group, line, ring, shapes, canvas, textur
 import { hand } from './handwriting.js';
 import { sheet } from './homes/post.js';
 import { smallFlat4446 } from './small/44-46.js';
+import { wallsInFlat } from './walls-in/flats.js';
 import { stave } from './homes/staves.js';
 import { small4850 } from './small/48-50.js';
 
@@ -1372,6 +1373,7 @@ function gallery(n, c, title) {
 }
 export function suites(id, level) {
   smallFlat4446(id, level + 1);
+  wallsInFlat(id, level + 1);
   const n = id * 2 + level - 1,
     [plan, , c, , title] = homes[n];
   small4850(id, level + 1);
