@@ -14,6 +14,41 @@ export const farPosition = `
  gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+along*(reach/d),1.);
 #endif
 `;
+// A lit window of the near city (src/city/near.js): seen from a roof or a
+// yard across the way, so it is a room, not a card. Glazing bars, the
+// room's light brighter towards its ceiling, a lamp's shape in some, a
+// blind half down or a curtain's colour in others, the blue flicker of a
+// television in a few; most dim and warm, a few bright.
+export const litWindowLight = `
+vec3 litWindow(float b,vec2 uv,float t){
+ float s=fract(b*97.13),s2=fract(b*231.7+.3),s3=fract(b*57.9+.61);
+ vec3 room=mix(vec3(1.,.56,.27),vec3(1.,.76,.48),s2)*(.22+.78*s3*s3);
+ room*=.6+.5*uv.y;
+ // A table lamp or a standard lamp in the room.
+ vec2 lampAt=vec2(.2+.6*s2,.32+.2*s3);
+ vec2 dl=(uv-lampAt)*vec2(1.,1.6);
+ room+=vec3(1.,.72,.42)*exp(-dot(dl,dl)*28.)*.9*step(.35,s2);
+ if(s<.08){
+  // A television: cold, shifting, the room dark round it.
+  float f=.55+.25*sin(t*6.7+b*90.)+.2*sin(t*2.1+b*40.)*sin(t*13.);
+  room=vec3(.22,.36,.85)*f*(.5+.5*uv.y);
+ }else if(s<.36){
+  // Curtains drawn: the light comes through coloured cloth.
+  vec3 cloth=s2<.3?vec3(.9,.32,.2):s2<.55?vec3(.95,.78,.45):s2<.8?vec3(.5,.62,.4):vec3(.8,.55,.6);
+  room=room*cloth*.75*(1.-.25*smoothstep(.0,.06,abs(fract(uv.x*7.+.3*sin(uv.y*3.))-.5)-.44));
+ }else if(s<.58){
+  // A blind part way down, lit through, its slats faint.
+  float line=.42+.4*s3;
+  float slats=.86+.14*step(.5,fract(uv.y*26.));
+  room=mix(room,room*vec3(.95,.82,.62)*.55*slats,step(line,uv.y));
+ }
+ // The sash: a meeting rail across the middle, a bar down each half.
+ vec2 w=fwidth(uv)*1.2+.012;
+ float bar=max(1.-smoothstep(w.y,w.y*2.,abs(uv.y-.5)),1.-smoothstep(w.x,w.x*2.,abs(uv.x-.5)));
+ bar=max(bar,(1.-smoothstep(.0,w.x*2.,min(uv.x,1.-uv.x)))+(1.-smoothstep(.0,w.y*2.,min(uv.y,1.-uv.y))));
+ return room*(1.-.85*clamp(bar,0.,1.));
+}
+`;
 export const cityLight = `
 #if defined(TENEMENT)||defined(CURTAINWALL)||defined(CROWN)||defined(CITY)||defined(LEDGE)
  if(baking)discard;
@@ -33,12 +68,16 @@ export const cityLight = `
  vec3 gold=vec3(1.167,.781,.451)*sunHue*(sunGain/1.75);
  // After dusk (cityNight, hours.js) the far fronts go dark and a share of
  // their windows is lit, each window on its own. lit is that window light.
- float lit=0.;
+ float lit=0.,vary=1.;
+ vec3 own=vec3(0.);
  vec3 hue=C*(shade+gold*facing*(.15+.755*hour));
  hue*=.86+.14*smoothstep(0.,6.,P.y);
  #ifdef LEDGE
   // The switched windows of src/city/near.js: colour (1, 0, b), lit once lampPower passes b.
-  if(C.r>.99&&C.g<.004)hue=mix(vec3(.12,.13,.155)+vec3(.2,.17,.13)*facing*hour,vec3(1.05,.71,.4),step(C.b,lampPower));
+  if(C.r>.99&&C.g<.004){
+   hue=vec3(.12,.13,.155)+vec3(.2,.17,.13)*facing*hour;
+   if(windowShare>C.b)own=litWindow(C.b,U,time);
+  }
  #endif
  #if defined(CITY)||defined(TENEMENT)||defined(CURTAINWALL)
    vec2 cell=vec2(xy.x*(tone<.35?.476:tone<.73?.557:.43),xy.y*.315);
@@ -83,6 +122,11 @@ export const cityLight = `
     float band=step(st.y,.224)*step(.15,st.y)*step(abs(st.x-.5),xRadius+.043);
     hue=mix(hue,pane,window.x*window.y*(1.-top)*mix(1.,.55,faint));
     lit=(1.-top)*mix(window.x*window.y*step(.64,fract(state*3.7+tone*1.3))*(.7+.3*st.y),.3,faint);
+    // Most lit windows are dim and warm, a few bright, one in a dozen the
+    // blue of a television; the sash bars cross every one.
+    float which=fract(state*23.71+tone);
+    vary=(.28+.72*which*which)*(1.-.7*sash*detail);
+    if(which>.93)vary=-1.;
     hue*=1.-.22*band*detail;
     hue+=.038*step(st.x,.093)*detail;
     hue*=.86+.211*texture2D(grain,xy*.24).r;
@@ -106,13 +150,16 @@ export const cityLight = `
  // silhouette remains legible beneath the glow around the setting sun.
  if(cityNight>0.){
   float warmth=fract(17.3*fract(dot(floor(xy*vec2(.5,.32)),vec2(.0711,.1373))));
-  vec3 bulb=mix(vec3(1.,.72,.42),vec3(.78,.86,1.),step(.82,warmth));
-  hue=mix(hue,hue*vec3(.07,.075,.11)+bulb*lit*(.5+.5*warmth),cityNight);
+  vec3 bulb=mix(vec3(1.,.66,.36),vec3(1.,.8,.56),step(.7,warmth));
+  lit*=step(fract(warmth*5.31+.17),windowShare*1.1);
+  if(vary<0.)bulb=vec3(.3,.45,1.)*(.55+.25*sin(time*7.+tone*40.)+.2*sin(time*2.3));
+  hue=mix(hue,hue*vec3(.07,.075,.11)+bulb*lit*(.5+.5*warmth)*abs(vary),cityNight);
   // A red light on the top of each tall tower, for the aircraft.
   #ifdef CROWN
    if(P.y>120.&&top>.5)hue+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;
   #endif
  }
+ hue+=own;
  float slope=clamp(.59+.61*west,0.,1.);
  float nearVeil=.345*(1.-exp(-max(0.,D-18.)*.018));
  float farVeil=(1.-exp(-.000226*max(0.,D-115.)))*.851;
