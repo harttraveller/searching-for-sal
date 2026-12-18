@@ -1441,6 +1441,14 @@ ${streetNight}
    if(captured)col=mix(col,textureLod(streetscape,ray,2.2).rgb,.064+.243*rim);
    col+=vec3(.144,.132,.117)*(daylight*.39+.63*rim+wet*1.8);
  #endif
+ #ifdef FILM
+   // Water standing under a fallen leaf has no sky over it. From above it
+   // is the same stone, darker and wetter; seen low across, it mirrors the
+   // leaf's lit underside.
+   float fresnel=.04+.96*pow(1.-abs(dot(dir,n)),5.);
+   float pits=texture2D(grain,P.xz*900.).r;
+   col=col*(.46+.16*pits)*(1.-fresnel)+vec3(.46,.25,.07)*(1.-night)*fresnel;
+ #endif
  #ifdef RAINPOOL
    float ringlets=sin(length(P.xz-vec2(.759,-.643))*174.-time*3.61);
    vec2 ripple=(texture2D(grain,P.xz*vec2(2.29,5.37)).rb-.5)*.087+ringlets*.003;

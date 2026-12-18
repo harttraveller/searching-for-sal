@@ -18,6 +18,7 @@ import {
 } from './render.js';
 import { iron, cream, label, brass, glow } from './block.js';
 import { eased } from './edges.js';
+import { handbill } from './street-answers/fittings.js';
 const { cos, sin } = Math;
 const tau = 2 * pi,
   graphite = 0x262725,
@@ -352,7 +353,8 @@ export function bulletin(x, z, open) {
   group(0, 0.556 + 0.05 * sin(idx * 2.44), 0, idx === 3 || idx === 4 ? pi : 0, () => {
     const curled = open || idx === 6;
     const name = idx === 2 ? 'duo' : open ? 'flyer' : 'handbill' + idx;
-    if (!curled) plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx));
+    // The bill lifts on its top tape: src/street-answers/fittings.js.
+    if (!curled) (idx === 2 ? (b) => b() : handbill)(() => plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx)));
     else {
       if (!shapes.curlHandbill) {
         const page = (shapes.curlHandbill = new T.PlaneGeometry(0.174, 0.226, 11, 14));
