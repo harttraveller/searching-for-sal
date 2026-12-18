@@ -166,7 +166,10 @@ export function meterCupboard(id, W = 0.8) {
         () => leaf && leaf.state.s > 0.85,
       );
   });
-  // The leaf, panelled, hinged on the left; a turn button to hold it.
+  // The leaf, panelled, hinged on the left; a turn button to hold it. The
+  // cupboard is no solid: it stands 24 cm off the wall at head height, less
+  // than a grown body's half width, and as a solid it shut the 78 cm
+  // corridors of the four return-stair houses to anyone full size.
   leaf = swing(
     -W / 2,
     yc,
@@ -178,7 +181,6 @@ export function meterCupboard(id, W = 0.8) {
       kind: 'cupboard',
       time: 0.55,
       reach: 1.8,
-      shut: [0, yc, D / 2, W, H, D],
       then(open) {
         if (open) for (const d of discs) d.asleep = false;
       },

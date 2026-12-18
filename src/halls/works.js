@@ -7,7 +7,7 @@
 //
 // hallWorks is called from landingOf in landings.js, in the landing's group
 // (x = the building's u, z = minus the depth, y above this floor).
-import { add, ball, box, group, line, pi, pole, ring as torus, solid } from '../render.js';
+import { add, ball, box, group, line, pi, pole, ring as torus } from '../render.js';
 import { light, mover, swing, worked } from '../works.js';
 import { lamps } from '../illumination.js';
 import { touch } from '../touch.js';
@@ -102,7 +102,9 @@ function radiator(id, n = 13) {
     box(x, y0 + h - 0.02, 0.08, 0.05, 0.04, 0.1, col);
   }
   for (const s of [-1, 1]) box(s * (len / 2 - 0.05), y0 / 2, 0.08, 0.05, y0, 0.1, col);
-  solid(0, (y0 + h) / 2, 0.08, len, y0 + h, 0.14);
+  // No solid: it stands 14 cm off the wall, less than a grown body's own
+  // half width, and a solid here shut the 78 cm corridors of the four
+  // return-stair houses. The small are stopped by its columns and feet.
   // The supply comes up out of the floor at the near end to the valve.
   const vx = -len / 2 - 0.05;
   line(vx, 0, 0.08, vx, y0 + h - 0.06, 0.08, 0.013, 0x7a6a52);
@@ -209,7 +211,7 @@ function extinguisher(id) {
   pole(-0.085, y0 + 0.12, 0.13, 0.012, 0.06, iron, 'white', 'metal');
   // A paper band round the shell.
   pole(0, y0 + h * 0.45, 0.09, 0.0765, 0.12, 0xe6dcc4);
-  solid(0, y0 + h / 2 + 0.03, 0.08, 0.15, h + 0.14, 0.15);
+  // No solid, for the same reason as the radiator's.
   // The tag, hung by a wire from the handle.
   const tx = 0.055,
     ty = y0 + h + 0.0,
