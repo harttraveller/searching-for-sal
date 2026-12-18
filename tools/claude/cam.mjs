@@ -79,7 +79,7 @@ async function main() {
       const dir = arg('dir') ? path.join(shotsDir, arg('dir')) : shotsDir;
       // --raw: the page exactly as the game's own frames left it, with no
       // redraw by the probes (for checking what a player would see).
-      if (!arg('raw')) await page.evaluate((ms) => claude.settle(ms), Number(arg('settle', 0)));
+      if (!arg('raw')) await page.evaluate((ms) => claude.settle(ms), Number(arg('settle', 700)));
       const file = path.join(dir, name + (jpg ? '.jpg' : '.png'));
       (await import('node:fs')).mkdirSync(dir, { recursive: true });
       await page.screenshot({ path: file, type: jpg ? 'jpeg' : 'png', ...(jpg ? { quality: jpg } : {}) });
