@@ -26,15 +26,23 @@ const byMode = [
 const byMap = [
   [/wood|floor-|oak|plank|parquet|panel|veneer|crate|bark/, 'wood'],
   [/brick|stone|granite|road|limewash|plaster|concrete|tile|slate|asphalt|marble|cement|terrazzo/, 'stone'],
-  [/fabric|rug|carpet|curtain|tweed|wool|quilt|blanket|towel|canvas/, 'soft'],
+  [/fabric|rug|carpet|curtain|tweed|wool|quilt|blanket|towel|canvas|velvet|linen|felt|cloth|knit|plaid|corduroy|flannel|chenille|denim/, 'soft'],
   [/paper|page|poster|card|print|note|letter|news|sleeve|record|menu|ticket/, 'paper'],
   [/leaf|moss|grass|fern/, 'leaf'],
+  [/metal|brass|steel|iron|chrome|copper|zinc|alumin/, 'metal'],
 ];
 export function matter(name) {
-  const [, map = '', mode = ''] = name.split(':');
+  // kind:map:mode:section:motion, read from the end: a rounded box's kind
+  // holds colons of its own (edges.js), and its map was being read as a
+  // number, so every sofa and table top rapped as paint.
+  const parts = name.split(':'),
+    map = parts.at(-4) ?? '',
+    mode = parts.at(-3) ?? '';
   if (nothing.test(mode)) return null;
   for (const [like, what] of byMode) if (like.test(mode)) return what;
   for (const [like, what] of byMap) if (like.test(map)) return what;
+  // A cushion in plain paint is still a cushion.
+  if (/^(cushion|pillow|mattress|bolster|duvet)/.test(name)) return 'soft';
   // Paint over wood or plaster: a plain knuckle sound.
   return 'plain';
 }
