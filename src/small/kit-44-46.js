@@ -75,9 +75,11 @@ export function lamp(x, y, z, r = 0.004, hang = 0.012) {
   pole(x, y - r * 1.9, z, r * 1.5, r * 0.8, 0x6a5a3a, 'white', 'alloy');
   if (hang) line(x, y + r * 1.7, z, x, y + r * 1.7 + hang, z, 0.0003, 0x2a2622);
 }
-// The light it throws on the floor: an additive glow under it.
+// The light it throws on the floor: a soft warm disc added over the boards
+// ('lightgap' is for the slit under a door seen across a room, and fades
+// to nothing within a hand's width of the eye).
 export function spill(x, z, w, d = w, tint = 0x3a2a14, yaw = 0) {
-  plane(x, 0.0007, z, w, d, tint, 'white', yaw, -Math.PI / 2, 0, 'lightgap');
+  plane(x, 0.0007, z, w, d, tint, 'white', yaw, -Math.PI / 2, 0, 'warmpool');
 }
 // A thread from one point to another.
 export const thread = (x, y, z, X, Y, Z, c = 0xd8d0c0, r = 0.0003) => line(x, y, z, X, Y, Z, r, c, 'pole', 'white', 'petal');

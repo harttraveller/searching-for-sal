@@ -22,7 +22,7 @@ export function slot44() {
   // The hole behind, the light at its sill.
   plane(x + 0.0006, y - 0.002, z, 0.038, 0.017, 0x060504, 'white', pi / 2, 0, 0, 'petal');
   spill(x + 0.012, z, 0.024, 0.07, 0x4a3016);
-  plane(x + 0.0012, y - 0.0102, z, 0.034, 0.0018, 0xffc870, 'white', pi / 2, 0, 0, 'lightgap');
+  plane(x + 0.0012, y - 0.0102, z, 0.034, 0.0018, 0xffc870, 'white', pi / 2, 0, 0, 'warmpool');
   // The plate round it, screwed to the board.
   for (const [a, b, w, h] of [[0, 0.0105, 0.048, 0.004], [0, -0.0125, 0.048, 0.003], [0.022, 0, 0.004, 0.024], [-0.022, 0, 0.004, 0.024]])
     box(x + 0.001, y + b, z + a, 0.002, h, w, 0xb08a46, 'white', 0, 0, 0, 'alloy');
