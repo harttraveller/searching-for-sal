@@ -14,7 +14,7 @@ import { point, solids, pi } from '../render.js';
 import { fineFits } from '../contact.js';
 import { entryPaths } from '../route.js';
 import { places } from '../homes/places.js';
-import { decal, laid, drift, felt, fallen, lost, left as things } from './kit.js';
+import { decal, laid, drift, felt, tuft, fallen, lost, left as things } from './kit.js';
 import { commons } from './commons.js';
 
 const { sin, cos, hypot, floor, abs, min, max } = Math;
@@ -289,7 +289,7 @@ export function floorsFlat(id, j) {
 
   // Joints with felt in them across the open floor, and what fell in.
   const falls = home.falls;
-  for (let k = 0, made = 0, laidThings = 0; k < 80 && made < 16; k++) {
+  for (let k = 0, made = 0, laidThings = 0; k < 200 && made < 44; k++) {
     const u = r(span[0] + 0.2, span[1] - 0.2),
       v = r(run[0] + 0.25, run[1] - 0.25);
     const uj = nearestJoint(u);
@@ -297,10 +297,10 @@ export function floorsFlat(id, j) {
     if (!clearOf(x, z, 0.04)) continue;
     // Thicker by the walls.
     const wall = min(4.75 - abs(x), -0.2 - z, z + 7.75);
-    if (wall > 1.2 && r() < 0.5) continue;
+    if (wall > 1.2 && r() < 0.35) continue;
     felt(x, z, r(0.12, wall < 0.6 ? 0.9 : 0.4), boardAngle, r);
     made++;
-    if (laidThings < 14 && hiddenOk(x, z)) {
+    if (laidThings < 26 && hiddenOk(x, z)) {
       const what = falls[laidThings % falls.length];
       const off = r(-0.05, 0.05);
       const [fx, fz] = xz(uj + r(-0.0015, 0.0015), v + off);
@@ -309,6 +309,17 @@ export function floorsFlat(id, j) {
     }
   }
 
+  // Tufts that roll about the open floor and gather by the walls and feet.
+  for (let k = 0, made = 0; k < 120 && made < 16; k++) {
+    const x = r(-4.6, 4.6),
+      z = r(-7.6, -0.3);
+    const wall = min(4.75 - abs(x), -0.2 - z, z + 7.75);
+    const nearFoot = standing.some((b) => x > b.x0 - 0.12 && x < b.x1 + 0.12 && z > b.z0 - 0.12 && z < b.z1 + 0.12);
+    if (wall > 0.35 && !nearFoot && r() < 0.8) continue;
+    if (!clearOf(x, z, 0.01) || !hiddenOk(x, z)) continue;
+    tuft(x, z, r, home.hair);
+    made++;
+  }
   // A mop's tide line along one skirting, where it is clear.
   {
     const lines = [

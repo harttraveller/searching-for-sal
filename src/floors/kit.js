@@ -53,22 +53,33 @@ export function laid(name) {
 }
 
 // ---- dust ----------------------------------------------------------------
-const fluff = [0x8e877c, 0x9d978c, 0x7b746b, 0xaaa398, 0x857c70];
-// A drift of dust and hair where nobody sweeps: felted grey mounds, a few
-// long hairs and threads through it, and a dark bed of grime under it.
+const fluff = [0x6f6961, 0x7d776e, 0x5f5952, 0x8a837a, 0x67605a, 0x746a5e];
+// A drift of dust and hair where nobody sweeps: felted grey clumps, many
+// small, a few large, fibres standing out of them, long hairs and threads
+// through it, and a dark bed of grime under it.
 export function drift(x, z, size, r, hair = 0x3a2d24, along = 0) {
-  decal('blot', x, z, size * 1.5, size * 1.1, along);
-  const n = 4 + Math.round(size * 30);
+  decal('blot', x, z, size * 1.6, size * 1.2, along);
+  const n = 8 + Math.round(size * 110);
   for (let i = 0; i < n; i++) {
     const a = r(0, 2 * pi),
-      d = r(0, 0.5) * size;
-    const w = r(0.012, 0.05) * (0.5 + size * 3),
-      h = r(0.003, 0.011) * (0.6 + size * 2);
-    add('ball', x + cos(a) * d * 1.3, h * 0.35, z + sin(a) * d * 0.8, w, h, w * r(0.6, 1.1), fluff[i % 5], 'white', 0, r(0, 3), 0, 'fur');
+      d = Math.sqrt(r(0, 1)) * 0.55 * size;
+    const big = i < n * 0.15;
+    const w = (big ? r(0.012, 0.03) : r(0.002, 0.009)) * (0.6 + size * 3);
+    const h = w * r(0.25, 0.6) * (1 - d / size);
+    add('pebble', x + cos(a) * d * 1.3, h * 0.3, z + sin(a) * d * 0.8, w, h + 0.0006, w * r(0.6, 1.2), fluff[i % 6], 'white', r(-0.3, 0.3), r(0, 6.28), r(-0.3, 0.3), 'fur');
   }
-  for (let i = 0; i < 3 + size * 12; i++) {
+  // Fibres standing out of the felt.
+  for (let i = 0; i < 6 + size * 60; i++) {
     const a = r(0, 2 * pi),
-      l = r(0.04, 0.16);
+      d = r(0, 0.5) * size;
+    const px = x + cos(a) * d * 1.3,
+      pz = z + sin(a) * d * 0.8;
+    const l = r(0.004, 0.014);
+    line(px, 0.0008, pz, px + r(-1, 1) * l, r(0.002, 0.007), pz + r(-1, 1) * l, 0.00005, i % 4 ? 0x9a948a : 0x5a5048, 'twig', 'white', 'fur');
+  }
+  for (let i = 0; i < 3 + size * 16; i++) {
+    const a = r(0, 2 * pi),
+      l = r(0.04, 0.18);
     const x0 = x + r(-0.5, 0.5) * size,
       z0 = z + r(-0.4, 0.4) * size;
     const bend = r(-0.4, 0.4);
@@ -79,22 +90,35 @@ export function drift(x, z, size, r, hair = 0x3a2d24, along = 0) {
         b = a + bend * t * 3;
       const nx = px + (cos(b) * l) / 4,
         nz = pz + (sin(b) * l) / 4;
-      line(px, 0.0012 + 0.003 * sin(t * pi), pz, nx, 0.0012 + 0.003 * sin((t + 0.25) * pi), nz, 0.00009, i % 3 ? hair : 0x9b8f80, 'twig', 'white', 'fur');
+      line(px, 0.0008 + 0.0025 * sin(t * pi), pz, nx, 0.0008 + 0.0025 * sin((t + 0.25) * pi), nz, 0.00007, i % 3 ? hair : 0x8b8070, 'twig', 'white', 'fur');
       px = nx;
       pz = nz;
     }
   }
 }
+// A tuft: what rolls about the open floor between sweepings.
+export function tuft(x, z, r, hair = 0x3a2d24) {
+  for (let i = 0; i < 7; i++) {
+    const w = r(0.002, 0.007);
+    add('pebble', x + r(-0.006, 0.006), w * 0.2, z + r(-0.006, 0.006), w, w * r(0.4, 0.8), w, fluff[i % 6], 'white', r(0, 3), r(0, 6), 0, 'fur');
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = r(0, 6.28),
+      l = r(0.006, 0.03);
+    line(x, 0.002, z, x + cos(a) * l, r(0.0005, 0.004), z + sin(a) * l, 0.00005, i ? 0x8a8278 : hair, 'twig', 'white', 'fur');
+  }
+}
 // Felt of dust packed into an open joint between two boards, along +z of
-// the turn 'along' (the joint runs that way).
+// the turn 'along' (the joint runs that way), broken where a broom caught it.
 export function felt(x, z, len, along, r) {
-  decal('felt', x, z, 0.012, len, along);
-  const parts = Math.max(1, Math.round(len / 0.07));
+  decal('felt', x, z, 0.01, len, along);
+  const parts = Math.max(1, Math.round(len / 0.035));
   for (let k = 0; k < parts; k++) {
+    if (r() < 0.3) continue;
     const t = (k + 0.5) / parts - 0.5;
-    const px = x + sin(along) * t * len,
+    const px = x + sin(along) * t * len + r(-0.0004, 0.0004),
       pz = z + cos(along) * t * len;
-    add('box', px, 0.0002, pz, r(0.0016, 0.0032), r(0.0006, 0.0016), (len / parts) * r(0.6, 1.05), fluff[k % 5], 'white', 0, along + r(-0.04, 0.04), 0, 'fur');
+    add('pebble', px, 0.0001, pz, r(0.0012, 0.0024), r(0.0005, 0.0012), (len / parts) * r(0.5, 1.1), fluff[k % 6], 'white', 0, along + r(-0.05, 0.05), 0, 'fur');
   }
 }
 
@@ -309,10 +333,13 @@ export const lost = {
 export const left = {
   shoe(x, z, a, c = 0x2b211c, tilt = 0) {
     group(x, 0, z, a, () => {
-      box(0, 0.012, 0, 0.1, 0.024, 0.27, 0x1c1714, 'white', 0, 0, tilt);
-      add('upholstery', 0, 0.05, 0.02, 0.092, 0.06, 0.2, c, 'white', 0, 0, tilt, 'lit');
-      add('upholstery', 0, 0.075, -0.075, 0.09, 0.09, 0.09, c, 'white', 0, 0, tilt, 'lit');
-      box(0, 0.024, -0.115, 0.07, 0.048, 0.04, 0x1c1714);
+      group(0, 0, 0, 0, () => {
+        add('cushion', 0, 0.011, 0.005, 0.1, 0.022, 0.285, 0x16120f, 'white', 0, 0, 0, 'lit');
+        add('cushion', 0, 0.045, 0.045, 0.094, 0.07, 0.2, c, 'white', 0.05, 0, 0, 'lit');
+        add('upholstery', 0, 0.055, -0.085, 0.088, 0.085, 0.09, c, 'white', 0, 0, 0, 'lit');
+        add('cushion', 0, 0.088, -0.045, 0.062, 0.012, 0.09, 0x0c0a09, 'white', 0, 0, 0, 'lit');
+        box(0, 0.016, -0.118, 0.07, 0.03, 0.045, 0x16120f);
+      }, 1, 0, tilt);
     });
   },
   // Shoes kicked off: one upright, one on its side and turned.
