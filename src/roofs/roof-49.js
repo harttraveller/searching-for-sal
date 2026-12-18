@@ -1,8 +1,8 @@
 // The roof of 49, The Night Owl. Three households and the club use it.
 // Rosie on the third floor has four placards out to dry on Kay's spoiled
 // canary sheets (the Short Lease notice whose sevens slurred), one still
-// only pencilled, the paint open and the brush down beside it where she
-// rinsed it. Hal at the top has chalked six lanes down the fall of the
+// only pencilled, the paint open and the brush down beside it and the
+// rinsing jar knocked over. Hal at the top has chalked six lanes down the fall of the
 // tar to the drain and set six pencils behind his yardstick, his card of
 // runners and prices weighted with a crown cap: the post was five, and
 // Mel has not come up. June has a stand and one of the club's chairs at
@@ -14,11 +14,11 @@
 //
 // Roof frame of 49 (see kit.js). Called from towers.js rooftopWorks(5).
 import * as T from 'three';
-import { add, animateParts, ball, box, canvas, group, line, pi, plane, pole, ring, section } from '../render.js';
+import { add, animateParts, ball, box, canvas, group, line, pi, plane, pole, ring, section, solid } from '../render.js';
 import { touch } from '../touch.js';
 import { mover, worked } from '../works.js';
 import { write } from '../handwriting.js';
-import { pool, puddle } from '../yards/yard-ground.js';
+import { pool } from '../yards/yard-ground.js';
 import { egg, generator } from '../eggs/kit.js';
 import { cell, slip, tag } from './kit.js';
 import { chalk, evening, shownWhile } from './kit-east.js';
@@ -212,7 +212,7 @@ function placard(x, z, yaw, face, build = true) {
     box(0, 0.009, -0.25, 0.026, 0.018, 0.92, lath, 'wood');
     if (!build) return;
     box(0, 0.024, 0, 0.56, 0.012, 0.42, ply, 'wood');
-    plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, face, pi, -pi / 2, 0, 'paper');
+    plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, face, pi, -pi / 2, 0, 'sign');
   });
 }
 function signs() {
@@ -244,19 +244,18 @@ function signs() {
         sound: 'paper',
         kind: 'sign',
         time: 0.8,
-        reach: 1.9,
+        reach: 2.2,
         hit: [0, 0.05, 0, 0.56, 0.08, 0.42],
       },
       () => {
         box(0, 0.024, 0, 0.56, 0.012, 0.42, ply, 'wood');
         box(0, 0.012, -0.25, 0.026, 0.014, 0.92, lath, 'wood');
-        plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, 'r49signA', pi, -pi / 2, 0, 'paper');
-        plane(0, 0.0175, 0, 0.555, 0.415, 0xffffff, 'r49signB', pi, pi / 2, 0, 'paper');
+        plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, 'r49signA', pi, -pi / 2, 0, 'sign');
+        plane(0, 0.0175, 0, 0.555, 0.415, 0xffffff, 'r49signB', pi, pi / 2, 0, 'sign');
       },
     );
   });
-  // The quart of red, open, the brush down on the paper beside it, and the
-  // wet where she rinsed it.
+  // The quart of red, open, the brush down on the paper beside it.
   const tx = -0.55,
     tz = -2.55;
   pole(tx, 0.095, tz, 0.083, 0.19, tin, 'white', 'metal');
@@ -269,11 +268,8 @@ function signs() {
   line(tx + 0.16, 0.011, tz - 0.12, tx + 0.36, 0.011, tz - 0.02, 0.0075, 0x7a5636, 'pole', 'wood');
   line(tx + 0.13, 0.011, tz - 0.135, tx + 0.16, 0.011, tz - 0.12, 0.011, 0xa8a89e, 'pole', 'white', 'metal');
   line(tx + 0.085, 0.009, tz - 0.158, tx + 0.13, 0.011, tz - 0.135, 0.012, red, 'cap', 'white', 'glass');
-  // The jar she rinsed it in, on its side, and the water gone across the
-  // tar toward the drain.
+  // The jar she rinsed it in, on its side.
   line(tx + 0.3, 0.035, tz - 0.4, tx + 0.42, 0.035, tz - 0.36, 0.034, 0xdbe6e2, 'pole', 'white', 'glass');
-  puddle(tx + 0.1, tz - 0.75, 0.55, 4919);
-  puddle(tx - 0.2, tz - 1.05, 0.34, 4923);
   // The lid: down on the tar, upside down. Put it on and the paint is shut.
   const lx = tx - 0.14,
     lz = tz + 0.19;
@@ -290,7 +286,7 @@ function signs() {
       sound: 'metal',
       kind: 'lid',
       time: 0.55,
-      reach: 1.6,
+      reach: 2.1,
       hit: [lx, 0.02, lz, 0.18, 0.04, 0.18],
       then(shut, audio, notify) {
         if (shut) worked.listen?.('lid', { id: 'roof-49-paint' });
@@ -513,6 +509,8 @@ function stand() {
   // summer it stood up here.
   group(x + 0.02, 0, z - 0.72, 0.1, () => {
     const seat = 0.455;
+    // A solid for the seat only, clear of the tar: a 34 cm visitor goes under.
+    solid(0, seat + 0.02, 0, 0.4, 0.07, 0.4);
     pole(0, seat, 0, 0.205, 0.028, beech, 'wood');
     ring(0, seat - 0.02, 0, 0.17, 0.009, beech, pi / 2, 0);
     for (let k = 0; k < 4; k++) {
@@ -568,7 +566,7 @@ function lichen() {
   for (let k = 0; k < 26; k++) {
     const x = -5 + (r() - 0.5) * 0.22,
       z = -3.3 - r() * 1.4,
-      size = 0.004 + r() * r() * 0.016;
+      size = 0.003 + r() * r() * 0.011;
     const orange = r() < 0.7;
     const c = orange ? (r() < 0.5 ? 0xd88a1e : 0xe6a22a) : 0xa9ab9a;
     pole(x, top + 0.0004, z, size, 0.0008, c, 'white', 'leaf');
