@@ -76,7 +76,7 @@ function settee() {
     cz = -1.12;
   // The lamp, hung on a thread from the seat frame, and its light.
   lamp(cx + 0.05, 0.05, cz + 0.06, 0.0034, 0.026);
-  spill(cx + 0.05, cz + 0.06, 0.22, 0.16, 0x2a1c0e);
+  spill(cx + 0.05, cz + 0.06, 0.22, 0.16, 0x5a3c1a);
   // The row: a strip of matchbook card on the rug as a tray.
   plane(cx - 0.09, 0.0012, cz - 0.02, 0.17, 0.035, 0xb8442a, 'white', 0.05, -pi / 2, 0, 'petal');
   // The dime, 1987.

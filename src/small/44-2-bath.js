@@ -77,7 +77,7 @@ export function bath44() {
   );
   // The lamp, on a thread from the casting's rim, and its light.
   lamp(hx - 0.05, 0.07, hz + 0.045, 0.0032, 0.055);
-  spill(hx - 0.05, hz + 0.045, 0.16, 0.12, 0x2e2010);
+  spill(hx - 0.05, hz + 0.045, 0.16, 0.12, 0x5a3c1a);
   // The day sheet, tied round the waste with the same brown thread.
   slip('b44day', px - 0.002, 0.034, pz + 0.033, 0.034, 0xe9ddc2, 0.15, -0.05);
   ring(px, 0.052, pz, 0.033, 0.0007, 0x6a4a2a, pi / 2, 0, 'petal');
