@@ -119,7 +119,7 @@ function cooler() {
           for (const x of [hinge + sign * 0.02, hinge + sign * 0.8]) box(x, 1.15, 0.795, 0.04, 1.82, 0.035, carcass);
           plane(c, 1.15, 0.8, 0.76, 1.72, 0xffffff, 'white', 0, 0, 0, 'vitrine');
           const h = hinge + sign * 0.74;
-          pole(h, 1.15, 0.84, 0.013, 0.7, chrome, 'white', 'metal');
+          box(h, 1.15, 0.84, 0.024, 0.7, 0.024, chrome, 'white', 0, 0, 0, 'metal');
           for (const y of [0.83, 1.47]) box(h, y, 0.822, 0.02, 0.02, 0.05, chrome, 'white', 0, 0, 0, 'metal');
         },
       );
