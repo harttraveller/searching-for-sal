@@ -178,17 +178,27 @@ export const cityLight = `
    // to resolve, a wall takes the average of its windows instead.
    lit=0.;
    {
-    vec2 fc=xy/vec2(2.3,3.25);
+    // A third lit at nine, under a tenth by three (windowShare falls to .28).
+    // Where a window is smaller than a pixel the cells grow by twos, each
+    // lit with the same chance, so a far wall still glitters in points
+    // about a pixel wide instead of going to a flat average.
+    float share=.34*windowShare;
+    vec2 win=vec2(2.3,3.25);
+    vec2 f0=xy/win;
+    float px0=max(fwidth(f0.x),fwidth(f0.y));
+    float lod=exp2(ceil(log2(max(1.,px0*1.7))));
+    vec2 fc=f0/lod;
     vec2 fi=floor(fc),ff=fract(fc);
     float pane=step(.18,ff.x)*step(ff.x,.82)*step(.22,ff.y)*step(ff.y,.86);
     vec2 lot=floor(P.xz*.04);
-    float h1=farHash(fi+lot*13.1),h2=fract(h1*37.3+.21);
-    float band=step(.955,farHash(vec2(fi.y*1.7,lot.x+lot.y*7.)))*step(.35,windowShare);
-    float on=max(step(1.-.23*windowShare,h1),band)*(1.-top);
-    vec3 col=h2<.4?vec3(1.,.7,.4):h2<.75?vec3(.92,.92,.86):h2<.9?vec3(1.,.82,.58):vec3(.5,.82,.78);
-    float px=max(fwidth(fc.x),fwidth(fc.y));
-    vec3 avg=vec3(.95,.8,.62)*(.23*windowShare+.03)*.42;
-    shine+=mix(col*on*pane*(.6+.4*h2),avg,smoothstep(.35,1.,px))*cityNight*1.5;
+    float h1=farHash(fi+lot*13.1+lod*.37),h2=fract(h1*37.3+.21);
+    float band=step(.955,farHash(vec2(fi.y*1.7,lot.x+lot.y*7.)))*step(.35,windowShare)*step(lod,1.);
+    float on=max(step(1.-share,h1),band)*(1.-top);
+    vec3 col=h2<.42?vec3(1.,.68,.38):h2<.74?vec3(.93,.92,.85):h2<.9?vec3(1.,.82,.56):h2<.96?vec3(.55,.82,.8):vec3(.35,.5,1.)*(.6+.4*sin(time*6.+h1*50.));
+    shine+=col*on*pane*(.7+.5*h2)*cityNight*1.6;
+    // The street's light on the lowest storeys, warm, where the blocks meet
+    // the avenues: from a roof a glowing band between the dark masses.
+    shine+=vec3(1.,.6,.3)*.16*exp(-max(P.y,0.)/5.)*(1.-top)*cityNight*smoothstep(150.,300.,D);
     if(P.y>110.&&top>.5)shine+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;
    }
   #endif
