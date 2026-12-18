@@ -13,6 +13,7 @@ import {
   shapes,
 } from './render.js';
 import { CatmullRomCurve3, Vector3, BufferGeometry, Float32BufferAttribute } from 'three';
+import { comet, bear, dominoes } from './toys/answers-45.js';
 
 const ink = 0x1d1719,
   ivory = 0xffedca,
@@ -229,6 +230,8 @@ function toys() {
   group(1.959, 0, -2.467, -0.52, () => {
     solid(0, 0.271, 0, 1.05, 0.25, 0.53);
     for (const x of [-0.375, 0.375]) for (const z of [-0.256, 0.256]) solid(x, 0.092, z, 0.186, 0.18, 0.087);
+    // Pulled by its handle, a hand's length (toys/answers-45.js).
+    const wagon = comet(() => {
     box(0, 0.186, 0, 1.05, 0.05, 0.528, red);
     for (const s of sides) {
       box(0, 0.302, s * 0.263, 1.05, 0.201, 0.023, red);
@@ -245,8 +248,14 @@ function toys() {
     }
     line(0.53, 0.192, 0, 1.01, 0.022, 0, 0.017, ink);
     line(1.01, 0.023, -0.1, 1.01, 0.023, 0.1, 0.021, red);
+    for (let j = 0; j < 5; j++) {
+      pole(0.258, 0.243 + 0.067 * j, 0, 0.156 - 0.021 * j, 0.065, [red, brass, green, 0x3473ac, 0xd86728][j]);
+    }
+    pole(0.258, 0.431, 0, 0.022, 0.442, ivory);
+    ball(0.258, 0.636, 0, 0.094, 0.093, 0.094, red);
+    });
     // An old mohair bear with one mended ear and a bow tie.
-    group(-0.196, 0.193, 0, 0.22, () => {
+    bear(wagon, () => group(-0.196, 0.193, 0, 0.22, () => {
       const fur = 0xb9743c;
       ball(0, 0.218, 0, 0.378, 0.403, 0.31, fur);
       ball(0, 0.481, 0, 0.415, 0.346, 0.34, fur);
@@ -263,30 +272,10 @@ function toys() {
       ball(0, 0.467, 0.208, 0.064, 0.039, 0.031, ink);
       line(0, 0.457, 0.211, 0, 0.417, 0.211, 0.003, ink);
       ball(0, 0.327, 0.187, 0.058, 0.058, 0.048, red);
-    });
-    for (let j = 0; j < 5; j++) {
-      pole(0.258, 0.243 + 0.067 * j, 0, 0.156 - 0.021 * j, 0.065, [red, brass, green, 0x3473ac, 0xd86728][j]);
-    }
-    pole(0.258, 0.431, 0, 0.022, 0.442, ivory);
-    ball(0.258, 0.636, 0, 0.094, 0.093, 0.094, red);
+    }));
   });
-  const bands = [red, brass, green, 0x3774a1, 0x825282];
-  for (let j = 0; j < 33; j++) {
-    const a = j * 0.11;
-    const angle = j < 9 ? 1.22 : j === 9 ? 0.64 : 0;
-    box(
-      2.94 - 0.879 * cos(a),
-      0.0105 * sin(angle) + 0.066 * cos(angle),
-      -1.548 + 0.776 * sin(a),
-      0.068,
-      0.132,
-      0.021,
-      bands[Math.floor(j / 3) % 5],
-      'white',
-      Math.atan2(0.879 * sin(a), 0.776 * cos(a)),
-      angle,
-    );
-  }
+  // Stood up for a push (toys/answers-45.js).
+  dominoes([red, brass, green, 0x3774a1, 0x825282]);
   group(1.606, 0, -1.197, 0, () => {
     animateParts(
       0,

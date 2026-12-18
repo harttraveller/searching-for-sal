@@ -37,6 +37,7 @@ import {
 } from './printshop.js';
 import { handhold } from './perches.js';
 import { sideboard } from './luca/room.js';
+import { shaker, napkin, liftSlice } from './luca/answers-47.js';
 const { cos, sin, sqrt } = Math;
 const porcelain = 0xffedcf,
   aluminium = 0xa9aca6;
@@ -171,6 +172,8 @@ export function pie(x, y, z, scale = 1, bites = 0, hot = false) {
       ring(0, 0.008, 0, 0.29, 0.0065, 0xb1aaa1, pi / 2);
       let r = variation(955 + bites * 83);
       for (let i = bites; i < 8; i++)
+        // The first slice left can be lifted off the tray (luca/answers-47.js).
+        (i === bites && !hot ? (build) => liftSlice((i * pi) / 4, build) : (build) => build())(() =>
         group(0.003 * sin((i * pi) / 4), 0.003, 0.003 * cos((i * pi) / 4), (i * pi) / 4, () => {
           add('slice' + (i % 4), 0, 0, 0, 1, 1, 1, 0xffffff, 'baked');
           for (let j = 0; j < 2; j++) {
@@ -198,7 +201,7 @@ export function pie(x, y, z, scale = 1, bites = 0, hot = false) {
                 line(0, 0.007, -0.029, 0, 0.009, 0.023, 0.00089, 0x9da34a, 'twig');
               });
           }
-        });
+        }));
       for (let i = 0; i < bites * 4; i++) {
         const a = r(-0.287, bites * 0.785 - 0.54),
           d = r(0.089, 0.227);
@@ -265,14 +268,18 @@ export function condiment(x, z, k) {
     if (k !== 1) cellar(0.144, 0, -0.229);
     for (let i = 0; i < 3; i++) {
       let x = -0.19 + i * 0.082;
-      disk(x, 0.064, -0.28, 0.032, 0.124, 0xd2d6cb, 'white', 'bottleglass');
-      const h = 0.047 + 0.027 * sin(7 * i + k);
-      disk(x, h / 2 + 0.008, -0.28, 0.028, h, [0x7d8622, 0xc62b0c, 0xffeaac][i]);
-      disk(x, 0.115, -0.28, 0.033, 0.023, aluminium);
-      for (let j = 0; j < 6; j++)
-        disk(x + 0.017 * cos(j * 1.047), 0.127, -0.28 + 0.017 * sin(j * 1.047), 0.003, 0.001, iron);
+      // Picked up and shaken over the cloth (luca/answers-47.js).
+      shaker(x, -0.28, i, () => {
+        disk(x, 0.064, -0.28, 0.032, 0.124, 0xd2d6cb, 'white', 'bottleglass');
+        const h = 0.047 + 0.027 * sin(7 * i + k);
+        disk(x, h / 2 + 0.008, -0.28, 0.028, h, [0x7d8622, 0xc62b0c, 0xffeaac][i]);
+        disk(x, 0.115, -0.28, 0.033, 0.023, aluminium);
+        for (let j = 0; j < 6; j++)
+          disk(x + 0.017 * cos(j * 1.047), 0.127, -0.28 + 0.017 * sin(j * 1.047), 0.003, 0.001, iron);
+      });
     }
     if (k === 1) {
+      napkin(0.129, 0.135, -0.242, 0.115);
       eased(0.129, 0.076, -0.242, 0.161, 0.152, 0.137, aluminium, 0.115);
       box(0.129, 0.085, -0.171, 0.126, 0.066, 0.004, iron, 'white', 0.115);
       box(0.131, 0.103, -0.15, 0.119, 0.077, 0.006, porcelain, 'white', 0.115, -0.39);

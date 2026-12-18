@@ -9,7 +9,8 @@
 // two wanders off the trail. Legs move in two tripods.
 import * as T from 'three';
 import { scene, material, shapes, add, solarTime, solids } from './render.js';
-import { beds } from './garden-height.js';
+import { beds, gardenHeight } from './garden-height.js';
+import { cobbledPit } from './ground/pits.js';
 import { elevation } from './geography.js';
 import { variation } from './street-trees.js';
 import { bedLitter, mulchHeight } from './soil.js';
@@ -18,6 +19,15 @@ import { lumpsNear } from './ground-life.js';
 const { sin, cos, abs, min, max, hypot, sqrt, atan2, floor, PI } = Math;
 const tau = 2 * PI;
 
+class Rng {
+  constructor(s) {
+    this.s = s >>> 0;
+  }
+  r(a = 0, b = 1) {
+    this.s = (Math.imul(1664525, this.s) + 1013904223) >>> 0;
+    return a + ((b - a) * this.s) / 4294967296;
+  }
+}
 // ---- One pool of moving instances for everything small that lives.
 function batch(geometry, n, mode) {
   const mesh = new T.InstancedMesh(geometry, material('white', mode), n);
@@ -470,6 +480,34 @@ function pavementNest(x, z, k) {
     within: (u, v) => hypot(u - x, v - z) < 0.1 && paved(u, v),
   };
 }
+// A crust of Luca's pizza dropped on the east pavement in front of 47,
+// and the nest in the joint beside it that has found it: a broad column
+// of workers out to the crust and back. Laid after every other nest, so
+// the others keep their places.
+export const crust = { hole: [11.96, 0.955], at: [12.26, 1.17], r: 0.016 };
+function crustNest() {
+  const [x, z] = crust.hole,
+    [fx, fz] = crust.at;
+  const ground = (u, v) => elevation(u, v, 0);
+  const food = { x: fx, z: fz, kind: 4, r: crust.r };
+  const reach = 1 - (food.r + 0.0016) / hypot(fx - x, fz - z);
+  const rock = [x + (fx - x) * 0.45, z + (fz - z) * 0.45 + 0.0024, 0.0034];
+  const rocks = rocksAlong(x, z, fx, fz, ground);
+  const flat = bend(line2(x, z, x + (fx - x) * reach, z + (fz - z) * reach, 0.006, 4.4), [rock, ...rocks]);
+  for (const [u, v] of flat) clear(u, v, 0.006);
+  clear(x, z, 0.016);
+  clear(fx, fz, 0.07);
+  return {
+    hole: [x, ground(x, z), z],
+    trail: trailOf(drape(flat, ground)),
+    ground,
+    rock,
+    food,
+    count: 34,
+    soil: false,
+    within: (u, v) => hypot(u - x, v - z) < 0.12,
+  };
+}
 export function antNests() {
   if (nests) return nests;
   nests = [];
@@ -489,11 +527,16 @@ export function antNests() {
       if (nest) nests.push(nest);
     }
   }
+  nests.push(crustNest());
   return nests;
 }
 // The grains carried up, the hole, the food and the stone. Static, so
 // they are culled by size and cost nothing from a distance.
 export function antSpoil() {
+  spoil();
+  cobbledPit(onTrail, gardenHeight);
+}
+function spoil() {
   const sand = [0xb9a68a, 0x9c8b72, 0xd8c9a8, 0x7e705d, 0xc4b08c],
     earth = [0x8a7258, 0xa48a68, 0x6c5a46, 0xb9a07c, 0x7a6450];
   for (const nest of antNests()) {
@@ -549,6 +592,21 @@ export function antSpoil() {
     } else if (f.kind === 2) {
       // Dried soda, still sticky.
       add('round', f.x, g + 0.00012, f.z, f.r * 2, 0.00024, f.r * 1.7, 0x6e2a0b, 'white', 0, rnd(0, tau), 0, 'dew');
+    } else if (f.kind === 4) {
+      // The end of a slice: an arc of risen crust, browned and blistered,
+      // charred in spots, a lick of sauce along its inner edge, crumbs.
+      const c = new Rng(91);
+      for (let k = 0; k < 11; k++) {
+        const t = (k / 10 - 0.5) * 1.5,
+          u = f.x + 0.016 + 0.07 * (1 - cos(t)) * 0.9,
+          v = f.z + 0.07 * sin(t);
+        add('ball', u, g + 0.0085, v, 0.026, 0.017, 0.03, k % 4 === 2 ? 0x8a5428 : 0xc58a48, 'white', 0, t, 0, 'lit');
+        add('ball', u - 0.009, g + 0.006, v, 0.014, 0.011, 0.028, 0xead7b0, 'white', 0, t, 0, 'petal');
+        add('ball', u - 0.014, g + 0.004, v, 0.006, 0.006, 0.024, 0x9a2c16, 'white', 0, t, 0, 'dew');
+        if (k % 3 === 0) add('ball', u + 0.004, g + 0.016, v + 0.004, 0.006, 0.003, 0.007, 0x2a1a10, 'white', 0, t, 0, 'petal');
+      }
+      for (let k = 0; k < 14; k++)
+        add('pebble', f.x + c.r(-0.012, 0.03), g + 0.001, f.z + c.r(-0.04, 0.04), c.r(0.0015, 0.004), c.r(0.0012, 0.0025), c.r(0.0015, 0.0035), k % 3 ? 0xeedcb4 : 0xb97a3c, 'white', 0, c.r(0, tau), 0, 'petal');
     } else {
       // Millet from the pigeon feed.
       for (let k = 0; k < 9; k++)
@@ -561,9 +619,11 @@ export function antSpoil() {
 const K = 0.00118; // a millimetre of the drawing, so the ant is 3.4 mm
 // Tetramorium workers are brown, the gaster darkest and glossy, the legs
 // and antennae paler: dark enough on the flags, light enough on earth.
-const gasterTone = 0x2e1c12,
-  bodyTone = 0x5a321c,
-  legTone = 0x7a5232;
+// Drawn a shade warmer than life so that, lit by a low sun on dark earth,
+// a worker still reads as a red-brown ant and not a hole in the picture.
+const gasterTone = 0x4a2a18,
+  bodyTone = 0x8e4c26,
+  legTone = 0xb27e4c;
 function workers(nest, seed) {
   const r = variation(seed);
   const ants = [];
@@ -595,7 +655,7 @@ function workers(nest, seed) {
 // Cargo: 1 a crumb, 2 a wing, 3 a seed or an aphid.
 function cargoFor(nest, r) {
   if (!nest.food) return r() < 0.3 ? 2 : r() < 0.5 ? 3 : 0;
-  return [1, 2, 0, 3][nest.food.kind];
+  return [1, 2, 0, 3, 1][nest.food.kind];
 }
 const f = [0, 0, 0],
   u = [0, 0, 0],
