@@ -43,10 +43,15 @@ const brink = 0.03;
 // with gusts. 'time' is the city clock, which slows for a small visitor.
 function gust(time) {
   const s = Math.sin((2 * pi * time) / 23 + 0.6 * Math.sin((2 * pi * time) / 61));
-  return Math.max(0, s) ** 5;
+  return Math.max(0, s) ** 5 * (0.6 + 0.5 * Math.sin((2 * pi * time) / 53 + 1));
 }
+// Which way a gust blows, steady for the length of one.
+const blows = (time) => (Math.sin((2 * pi * time) / 97) > 0 ? 1 : -1);
+// A gust reaches the washing and the far cord first and the walker after:
+// what moves now is what pushes 'lead' seconds of city time later.
+const lead = 2.5;
 export function swing(time) {
-  return 0.05 * Math.sin(0.83 * time) + 0.022 * Math.sin(2.1 * time + 1.3) + 0.07 * gust(time) * Math.sin(1.7 * time);
+  return 0.05 * Math.sin(0.83 * time) + 0.022 * Math.sin(2.1 * time + 1.3) + 0.11 * gust(time) * Math.sin(1.7 * time);
 }
 const rest = new T.Vector3(),
   q = new T.Quaternion();
@@ -302,20 +307,20 @@ let api = null;
 export function lineSetup(hooks) {
   api = hooks;
 }
-const state = { on: false, from: 0, fall: null, wind: -1, lastZ: null, lastT: 0, sill: false };
+const state = { on: false, from: 0, fall: null, wind: -1, lastZ: null, lastPz: null, lastT: 0, sill: false, u: 0, v: 0 };
 export const falling = () => !!state.fall;
 // Back to the start, or a new search: nobody is left in the air.
 export function lineReset() {
   state.fall = null;
   state.on = false;
   state.from = 0;
-  state.lastZ = null;
+  state.lastZ = state.lastPz = null;
 }
 // Once a frame, after the visitor has moved. Returns the new height of the
 // feet when the cord has carried them, else nothing.
 export function lineTick(p, feet, h, dt, time) {
   angle = swing(time);
-  const g = gust(time);
+  const g = Math.min(1, gust(time));
   // The wind is louder at height and over the open street.
   const high = feet > 10.3 && p.x > -4.4 && p.x < 15.5 && Math.abs(p.z - A.z) < 6;
   const level = high ? (p.x > -2.5 && p.x < 14.9 ? 0.45 + 0.55 * g : 0.22 + 0.25 * g) : 0;
@@ -329,7 +334,7 @@ export function lineTick(p, feet, h, dt, time) {
   const was = state.on;
   state.on = false;
   if (!at) {
-    state.lastZ = null;
+    state.lastZ = state.lastPz = null;
     if (within(p.x, sill.x0 - brink, sill.x0) && within(p.z, sill.z0, sill.z1) && Math.abs(feet - sill.y) < 0.01) begin(p, feet, h);
     else if (within(p.x, sill.x0, sill.x1) && Math.abs(feet - sill.y) < 0.01) {
       if (!state.sill) mark('line-arrive');
@@ -341,7 +346,7 @@ export function lineTick(p, feet, h, dt, time) {
   const [t, c] = at;
   const top = c.y + cord + pegHeight(t);
   if (Math.abs(feet - top) > 0.03) {
-    state.lastZ = null;
+    state.lastZ = state.lastPz = null;
     return;
   }
   state.on = true;
@@ -349,18 +354,33 @@ export function lineTick(p, feet, h, dt, time) {
     state.from = t < 0.05 ? -1 : t > 0.95 ? 1 : 0;
     if (state.from) mark('line-start', state.from);
   }
-  // The cord carries whoever stands on it as it swings.
-  if (state.lastZ != null && Math.abs(t - state.lastT) < 0.02) p.z += c.z - state.lastZ;
-  // A gust leans on the walker. Feet that walk along the cord find it.
-  const moved = Math.abs(t - state.lastT) * span;
-  let off = p.z - c.z;
-  off += (Math.sin(time * 0.37) > 0 ? 1 : -1) * g * 0.006 * (h / 0.07) * dt;
-  off *= Math.exp(-dt * 0.5) * (1 - Math.min(0.3, (1.5 * moved) / h));
-  p.z = c.z + off;
+  // The cord carries whoever stands on it as it swings: the walker is
+  // placed from the cord below, so a jump in 't' starts afresh.
+  if (Math.abs(t - state.lastT) > 0.02) state.lastPz = null;
+  // A gust leans on the walker. The offset from the cord is kept in units
+  // of what the feet can bear ('u', 1 is a fall) with its rate 'v'. Walking
+  // on through a strong gust throws one walker in two; leaning against it
+  // (A or D) or standing still holding on brings them through.
+  const tolerance = h > 0.02 ? 0.016 : 0.0034;
+  const moved = Math.abs(t - state.lastT) * span > 0.0005 * h;
+  const pace = 0.224 * Math.min(1, h / 0.07) + 1.65 * h;
+  // Sideways steps on the cord are a lean, not a step.
+  let lean = 0;
+  if (state.lastPz != null) {
+    const d = p.z - state.lastPz;
+    lean = Math.max(-1, Math.min(1, d / Math.max(1e-6, pace * dt)));
+    p.z -= d;
+  }
+  if (!was) state.u = state.v = 0;
+  const push = blows(time - lead) * gust(time - lead) * (h > 0.02 ? 1.8 : 1.15) * (moved ? 1 : 0.3);
+  const a = push + 1.8 * lean - 1.2 * state.u - (moved ? 1.6 : 3) * state.v;
+  state.v += a * dt;
+  state.u += state.v * dt;
+  p.z = c.z + state.u * tolerance;
+  state.lastPz = p.z;
   state.lastZ = c.z;
   state.lastT = t;
-  const tolerance = h > 0.02 ? 0.016 : 0.0034;
-  if (Math.abs(off) > tolerance && t > 0.012 && t < 0.988) {
+  if (Math.abs(state.u) > 1 && t > 0.012 && t < 0.988) {
     begin(p, feet, h);
     return;
   }
@@ -389,7 +409,7 @@ function begin(p, feet, h) {
   state.fall = { from: [p.x, feet, p.z], to, v: 0, y: feet, h, terminal: 1.6 + 37 * h };
   state.on = false;
   state.from = 0;
-  state.lastZ = null;
+  state.lastZ = state.lastPz = null;
   mark('line-fall', feet);
 }
 // Returns the feet for this frame of the fall, moving the eye with it.
