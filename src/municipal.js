@@ -354,7 +354,7 @@ export function bulletin(x, z, open) {
     const curled = open || idx === 6;
     const name = idx === 2 ? 'duo' : open ? 'flyer' : 'handbill' + idx;
     // The bill lifts on its top tape: src/street-answers/fittings.js.
-    if (!curled) handbill(() => plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx)));
+    if (!curled) (idx === 2 ? (b) => b() : handbill)(() => plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx)));
     else {
       if (!shapes.curlHandbill) {
         const page = (shapes.curlHandbill = new T.PlaneGeometry(0.174, 0.226, 11, 14));

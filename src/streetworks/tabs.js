@@ -32,7 +32,7 @@ export function tabRow(x, y, z) {
     y,
     z,
     0.12,
-    2.3,
+    2.8,
     () => (torn ? 'Tear off another tab' : 'Tear off a tab'),
     (audio, notify) => {
       const st = tabs[torn++];
