@@ -298,6 +298,45 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1e6).toFixed(1) : null,
       };
     },
+    // What one frame costs from where the eye stands: every draw call and
+    // triangle of every pass, and the time with the pipeline flushed. With
+    // `top`, also the costliest batches of the main pass.
+    cost(frames = 3, top = 0) {
+      const i = renderer.info,
+        gl = renderer.getContext(),
+        was = i.autoReset;
+      redraw();
+      gl.finish();
+      i.autoReset = false;
+      let ms = Infinity,
+        calls = 0,
+        triangles = 0;
+      for (let k = 0; k < frames; k++) {
+        i.reset();
+        const began = performance.now();
+        redraw();
+        gl.finish();
+        ms = Math.min(ms, performance.now() - began);
+        calls = i.render.calls;
+        triangles = i.render.triangles;
+      }
+      i.autoReset = was;
+      const out = { ms: +ms.toFixed(1), calls, triangles };
+      if (top) {
+        const rows = [];
+        scene.traverseVisible((o) => {
+          if (!o.isMesh && !o.isLine && !o.isPoints) return;
+          const g = o.geometry;
+          const n = (g.index ? g.index.count : g.attributes.position.count) / 3;
+          const count = o.isInstancedMesh ? o.count : 1;
+          rows.push([Math.round(n * count), count, o.material.name || o.material.type, o.name || '']);
+        });
+        rows.sort((a, b) => b[0] - a[0]);
+        out.drawn = rows.length;
+        out.top = rows.slice(0, top);
+      }
+      return out;
+    },
     gpu() {
       const gl = renderer.getContext();
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -361,6 +400,101 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
           mode: o.material && o.material.defines ? Object.keys(o.material.defines).join(',') : '',
         };
       });
+    },
+    // Pairs of box faces that lie in one plane, look the same way and
+    // overlap: they fight for the same pixels and flicker as the eye
+    // moves, whatever the depth buffer holds. Only boxes square to the
+    // world are read. `least` is the smallest shared area in square
+    // metres; `same` also lists pairs of one colour and one material.
+    fights({ least = 0.0004, limit = 60, same = false, min = null, max = null } = {}) {
+      const m = new ClaudeT.Matrix4(),
+        c = new ClaudeT.Color();
+      const faces = new Map();
+      let boxes = 0,
+        skipped = 0;
+      scene.traverse((o) => {
+        if (!o.isInstancedMesh || o.geometry.type !== 'BoxGeometry') return;
+        const mode = o.material && o.material.defines ? Object.keys(o.material.defines).join(',') : '';
+        if (o.material && (o.material.transparent || o.material.depthWrite === false)) return;
+        for (let i = 0; i < o.count; i++) {
+          o.getMatrixAt(i, m);
+          m.premultiply(o.matrixWorld);
+          const e = m.elements;
+          // Each column must lie along one world axis.
+          const lo = [e[12], e[13], e[14]],
+            hi = [e[12], e[13], e[14]];
+          let square = true;
+          for (let k = 0; k < 3 && square; k++) {
+            const col = [e[k * 4], e[k * 4 + 1], e[k * 4 + 2]];
+            const len = Math.hypot(...col);
+            const main = col.findIndex((v) => Math.abs(Math.abs(v) - len) < len * 1e-6);
+            if (main < 0 || len < 1e-7) square = false;
+            else {
+              lo[main] -= len / 2;
+              hi[main] += len / 2;
+            }
+          }
+          if (!square) {
+            skipped++;
+            continue;
+          }
+          if (min && (hi[0] < min[0] || hi[1] < min[1] || hi[2] < min[2])) continue;
+          if (max && (lo[0] > max[0] || lo[1] > max[1] || lo[2] > max[2])) continue;
+          boxes++;
+          let color = 0;
+          if (o.instanceColor) {
+            o.getColorAt(i, c);
+            color = c.getHex();
+          }
+          for (let axis = 0; axis < 3; axis++) {
+            const u = (axis + 1) % 3,
+              v = (axis + 2) % 3;
+            for (const sign of [-1, 1]) {
+              const at = sign < 0 ? lo[axis] : hi[axis];
+              const key = axis + ':' + sign + ':' + Math.round(at * 20000);
+              let list = faces.get(key);
+              if (!list) faces.set(key, (list = []));
+              list.push([lo[u], hi[u], lo[v], hi[v], at, color, o.material.uuid, mode, lo, hi]);
+            }
+          }
+        }
+      });
+      const out = [];
+      let pairs = 0;
+      for (const [key, list] of faces) {
+        if (list.length < 2) continue;
+        list.sort((a, b) => a[0] - b[0]);
+        for (let i = 0; i < list.length; i++) {
+          const a = list[i];
+          for (let j = i + 1; j < list.length && list[j][0] < a[1]; j++) {
+            const b = list[j];
+            if (Math.abs(a[4] - b[4]) > 3e-5) continue;
+            const du = Math.min(a[1], b[1]) - Math.max(a[0], b[0]),
+              dv = Math.min(a[3], b[3]) - Math.max(a[2], b[2]);
+            if (du <= 1e-4 || dv <= 1e-4 || du * dv < least) continue;
+            if (!same && a[5] === b[5] && a[6] === b[6]) continue;
+            pairs++;
+            const [axis, sign] = key.split(':').map(Number);
+            const u = (axis + 1) % 3,
+              v = (axis + 2) % 3;
+            const centre = [0, 0, 0];
+            centre[axis] = a[4];
+            centre[u] = (Math.max(a[0], b[0]) + Math.min(a[1], b[1])) / 2;
+            centre[v] = (Math.max(a[2], b[2]) + Math.min(a[3], b[3])) / 2;
+            const tell = (f) =>
+              f[8].map((q, k) => +q.toFixed(3) + '..' + +f[9][k].toFixed(3)).join(' ') + ' #' + f[5].toString(16).padStart(6, '0') + ' ' + f[7];
+            out.push({
+              face: 'xyz'[axis] + (sign < 0 ? '-' : '+'),
+              at: centre.map((q) => +q.toFixed(3)),
+              area: +(du * dv).toFixed(5),
+              a: tell(a),
+              b: tell(b),
+            });
+          }
+        }
+      }
+      out.sort((p, q) => q.area - p.area);
+      return { boxes, skipped, pairs, worst: out.slice(0, limit) };
     },
     // Instanced pieces whose centres fall inside an axis-aligned box.
     within(min, max, limit = 400) {
