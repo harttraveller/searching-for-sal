@@ -58,6 +58,8 @@ export function hydrantCap(build) {
       motion.asleep = false;
       if (st.off) {
         st.t = t;
+        // The seat weeps: a minute and a half with the cap on fills it.
+        if (!st.filled && t - st.back > 90) st.filled = true;
         audio.hand('metal', true);
         if (st.filled) {
           audio.fixture('bath', true, [st.at.x, 0.3, st.at.z], 0.8);
@@ -96,8 +98,6 @@ export function hydrantWater(kerb, grate) {
         st.audio?.fixture('bath', false, [st.at.x, 0.3, st.at.z]);
       }
       if (!st.off || t > 40) {
-        // Fill again slowly while the cap is back on.
-        if (!st.off && !st.filled && now() - st.back > 90) st.filled = true;
         m.makeScale(0, 0, 0);
         return !st.off || t > 40;
       }
