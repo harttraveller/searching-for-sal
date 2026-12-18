@@ -1327,6 +1327,94 @@ export function soundscape() {
         else knock('wood', 0.05, 2, 0.1);
       }
     },
+    // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
+    // 'slicer' runs while 'on', where it stands ('at'). One short sound
+    // each: switch, bell, tab (a number torn off), serve (the display
+    // moving on), scale (the ham on or off the pan, the ticket printed),
+    // till, cooler (a glass door unsealed or shut), lid (the freezer
+    // chest), barrel (the pickle barrel's lid), grind (the coffee mill),
+    // squeak (a cat's toy).
+    market(kind, on = true, at = null) {
+      if (!ac) return;
+      if (kind === 'slicer') {
+        if (!samples.mkSlicer) {
+          // A small induction motor and the blade's hiss, two seconds.
+          const n = 2 * 22050,
+            sample = ac.createBuffer(1, n, 22050),
+            d = sample.getChannelData(0);
+          let low = 0;
+          for (let j = 0; j < n; j++) {
+            const t = j / 22050,
+              a = 6.283185 * 120 * t;
+            low += 0.3 * (rand(-1, 1) - low);
+            d[j] = 0.22 * Math.sin(a) + 0.12 * Math.sin(2 * a + 1) + 0.05 * Math.sin(5 * a) + 0.16 * low * (1 + 0.3 * Math.sin(6.283185 * 3 * t));
+          }
+          samples.mkSlicer = sample;
+        }
+        beds3.mkSlicer ??= ['mkSlicer', 'market', 0.3, 1.8, 1];
+        return keep('mkSlicer' + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'mkSlicer', on, at);
+      }
+      if (!playing) return;
+      if (kind === 'switch') {
+        knock('snap', 0.12, on ? 0.8 : 0.9);
+        knock('latch', 0.06, 1.3, 0.02);
+      } else if (kind === 'bell') {
+        // A desk bell: struck steel dome, bright and long.
+        ring(1568, 0, 0.05, 0, 1);
+        knock('tick', 0.05, 1.8);
+      } else if (kind === 'tab') {
+        knock('leaf', 0.14, 2.6);
+        knock('snap', 0.03, 1.6, 0.06);
+      } else if (kind === 'serve') {
+        knock('latch', 0.1, 1.5);
+        chime(1318.5, 0.05, 0.5, 0.03);
+      } else if (kind === 'scale') {
+        knock('leaf', 0.1, on ? 1.5 : 1.7);
+        if (on) {
+          // The pan takes the weight on its spring, and the ticket prints.
+          creak(0.3, 300, 180, 0.006, 0.5);
+          knock('landing', 0.08, 1.4, 0.5);
+          for (let j = 0; j < 9; j++) knock('tick', 0.025, 2.4 + 0.1 * (j % 3), 0.8 + j * 0.045);
+        }
+      } else if (kind === 'till') {
+        if (on) {
+          ring(1760, 0, 0.03);
+          knock('runners', 0.24, 0.8, 0.05);
+          knock('latch', 0.18, 0.7, 0.24);
+        } else {
+          knock('runners', 0.16, 1.0);
+          knock('wood', 0.12, 1.3, 0.16);
+        }
+      } else if (kind === 'cooler') {
+        // The gasket lets go with a suck; shut, the door thumps on it.
+        if (on) {
+          knock('leaf', 0.12, 0.5);
+          knock('latch', 0.05, 0.6, 0.03);
+        } else {
+          knock('landing', 0.14, 1.1, 0.25);
+          knock('tick', 0.04, 0.8, 0.27);
+        }
+      } else if (kind === 'lid') {
+        if (on) {
+          knock('leaf', 0.14, 0.45);
+          creak(0.4, 210, 260, 0.004);
+        } else {
+          knock('landing', 0.2, 0.75, 0.3);
+          knock('wood', 0.08, 0.9, 0.32);
+        }
+      } else if (kind === 'grind') {
+        // Beans cracked between burrs, two and a half turns of the wheels.
+        for (let j = 0; j < 46; j++) knock(j % 4 ? 'tick' : 'snap', 0.03 + 0.02 * Math.random(), 0.7 + 0.5 * Math.random(), j * 0.055);
+        creak(2.6, 70, 90, 0.003);
+      } else if (kind === 'barrel') {
+        // Wet oak lifted off brine, or set back on the rim.
+        knock('wood', on ? 0.1 : 0.16, on ? 1.1 : 0.9, on ? 0 : 0.3);
+        knock('leaf', 0.08, 0.35, on ? 0.05 : 0.33);
+      } else if (kind === 'squeak') {
+        creak(0.12, 1500, 2300, 0.02);
+        creak(0.1, 2200, 1600, 0.014, 0.14);
+      }
+    },
     // ---- Achievements and the line across the street ----
     // An achievement: two soft struck notes, a fourth apart, well under
     // the street.
