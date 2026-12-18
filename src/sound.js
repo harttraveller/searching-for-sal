@@ -1360,6 +1360,92 @@ export function soundscape() {
         for (let j = 0; j < Math.max(1, k); j++) knock(j % 2 ? 'tock' : 'tick', 0.05, 1.4, j * 0.5);
       }
     },
+    // ---- The parked cars (cars/) ----
+    // radio    a dispatcher on the cab's two-way: a squelch, a voice
+    //          through a small speaker ('k' picks the cadence), a tail
+    // click    the two-way's switch, or a dash switch
+    // horn     a car's horn, two notes a minor third apart ('k' the car)
+    // tick     a hazard or indicator relay
+    // latch    a boot or a bonnet catch
+    cars(kind, k = 0) {
+      if (!playing) return;
+      const at = ac.currentTime;
+      const hiss = (start, length, volume) => {
+        const b = ac.createBuffer(1, Math.round(length * 22050), 22050),
+          d = b.getChannelData(0);
+        for (let j = 0; j < d.length; j++) d[j] = rand(-1, 1);
+        const src = ac.createBufferSource(),
+          band = ac.createBiquadFilter(),
+          g = ac.createGain();
+        src.buffer = b;
+        band.type = 'bandpass';
+        band.frequency.value = 2400;
+        band.Q.value = 0.7;
+        g.gain.setValueAtTime(volume, at + start);
+        g.gain.linearRampToValueAtTime(0, at + start + length);
+        src.connect(band).connect(g).connect(master);
+        src.start(at + start);
+        src.onended = () => [src, band, g].forEach((v) => v.disconnect());
+      };
+      if (kind === 'radio') {
+        // A voice in a three-inch speaker: a buzzing glottal source through
+        // a narrow band, its pitch and loudness moving syllable by syllable.
+        hiss(0, 0.09, 0.03);
+        const o = ac.createOscillator(),
+          low = ac.createBiquadFilter(),
+          band = ac.createBiquadFilter(),
+          g = ac.createGain();
+        o.type = 'sawtooth';
+        low.type = 'highpass';
+        low.frequency.value = 420;
+        band.type = 'bandpass';
+        band.Q.value = 1.6;
+        const n = 7 + (k % 5) * 2;
+        let t = at + 0.1;
+        g.gain.setValueAtTime(0, at);
+        for (let j = 0; j < n; j++) {
+          const len = 0.09 + 0.07 * ((j * 7 + k) % 4) * 0.5,
+            f = 118 + 22 * Math.sin(j * 1.9 + k) + (j === n - 1 ? -14 : 0);
+          o.frequency.setValueAtTime(f, t);
+          band.frequency.setValueAtTime(900 + 500 * (((j * 5 + k * 3) % 7) / 6), t);
+          g.gain.linearRampToValueAtTime(0.05, t + 0.02);
+          g.gain.linearRampToValueAtTime(j % 3 === 2 ? 0 : 0.03, t + len);
+          t += len + (j % 3 === 2 ? 0.12 : 0.015);
+        }
+        g.gain.linearRampToValueAtTime(0, t + 0.04);
+        o.connect(low).connect(band).connect(g).connect(master);
+        o.start(at + 0.08);
+        o.stop(t + 0.1);
+        o.onended = () => [o, low, band, g].forEach((v) => v.disconnect());
+        hiss(t - at + 0.05, 0.16, 0.035);
+      } else if (kind === 'click') {
+        knock('tick', 0.09, 1.3);
+        hiss(0.02, 0.05, 0.012);
+      } else if (kind === 'horn') {
+        const root = [392, 415, 370, 440, 349, 466, 330, 400, 360][k % 9];
+        for (const f of [root, root * 1.19]) chime(f, 0, 0.55, 0.02, 'square');
+      } else if (kind === 'tick') {
+        knock('tick', 0.07, 0.9);
+      } else if (kind === 'latch') {
+        knock('latch', 0.12, 0.8);
+        knock('landing', 0.05, 1.2, 0.08);
+      } else if (kind === 'mew') {
+        // A cat's short reply, half a trill: up a fifth and down again.
+        const o = ac.createOscillator(),
+          g = ac.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(520, at);
+        o.frequency.linearRampToValueAtTime(780, at + 0.12);
+        o.frequency.linearRampToValueAtTime(600, at + 0.32);
+        g.gain.setValueAtTime(0, at);
+        g.gain.linearRampToValueAtTime(0.018, at + 0.04);
+        g.gain.linearRampToValueAtTime(0, at + 0.34);
+        o.connect(g).connect(master);
+        o.start(at);
+        o.stop(at + 0.36);
+        o.onended = () => [o, g].forEach((v) => v.disconnect());
+      }
+    },
     // ---- The street's furniture (streetworks/) ----
     // post     a letter down the mailbox chute onto the others: 'n' is how
     //          many have gone, so the pile answers higher as it grows

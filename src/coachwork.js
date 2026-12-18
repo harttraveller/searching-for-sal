@@ -111,13 +111,26 @@ class Skin {
     geo.computeVertexNormals();
   }
 }
+// The seams of Sal's kerb-side doors, front to back of the car's frame.
+export const seams = [-1.009, -0.132, 0.923];
+// Sal's cab (pass 3) is the commuter's shell with the kerb side's door
+// tops, its wound-down glass and the boot lid taken out to move.
+export const cabSkins = {};
 export function presses(profile) {
-  for (let type = 0; type < 3; type++) {
+  // Pass 4 does the same for the estate's shell (cars/others.js): its two
+  // kerb-side doors have the same seams; the rear quarter glass stays.
+  for (let pass = 0; pass < 5; pass++) {
+    const type = pass === 3 ? 0 : pass === 4 ? 1 : pass,
+      cut = pass >= 3,
+      pre = pass === 4 ? 'wag' : 'cab';
     const painted = new Skin(),
       seal = new Skin(),
       polished = new Skin(),
       glass = new Skin(),
-      lining = new Skin();
+      lining = new Skin(),
+      lid = new Skin(),
+      tops = [new Skin(), new Skin()],
+      sills = [new Skin(), new Skin()]; // the door's sill pads, unused (boxes)
     const { back, front, belt, endZ, side, wind, roof } = frame(type);
     const wagon = type === 1,
       coupe = type === 2;
@@ -169,7 +182,7 @@ export function presses(profile) {
         ];
       }
       const span = rear && wagon ? 6 : 25;
-      painted.sheet(25, span, (u, v) => panel(2 * u - 1, v), !rear);
+      (cut && rear && !wagon ? lid : painted).sheet(25, span, (u, v) => panel(2 * u - 1, v), !rear);
       for (const s of [-1, 1]) {
         // Bridge to the original closed wheel tubs and outer quarter panel.
         painted.sheet(3, span, (u, v) => {
@@ -221,7 +234,7 @@ export function presses(profile) {
           const q = j === spans.length ? pillar(false, t) : spans[j][0] - 0.032 * t;
           return flank(lerp(p, q, u), t, d);
         };
-        glass.sheet(12, 9, (u, t) => get(u, t), s > 0);
+        if (!(cut && s > 0 && (type === 0 || j > 0))) glass.sheet(12, 9, (u, t) => get(u, t), s > 0);
         for (const e of [0, 1]) {
           if (e ? j < spans.length : j > 0) seal.wire(6, (t) => get(e, t), 0.0096);
           seal.wire(14, (u) => get(u, e), 0.017);
@@ -241,34 +254,55 @@ export function presses(profile) {
           t ? 0.005 : 0.0094,
         );
       }
-      painted.sheet(
-        4,
-        38,
-        (u, t) => {
-          const z = lerp(back, front, t),
-            [x, y] = belt(z),
-            [w, h] = profile(z);
-          return [s * lerp(w - 0.032, x, u), lerp(h - 0.07, y, u), z];
-        },
-        s < 0,
-      );
-      // Dark seals and sill pads continue all the way to the upholstery.
-      lining.sheet(
-        2,
-        19,
-        (u, t) => {
-          const z = lerp(back, front, t),
-            [x, y] = belt(z);
-          return [s * lerp(x, 0.774, u), y - 0.034 * u, z];
-        },
-        s < 0,
-      );
+      // The belt and the sill pad run the length of the glass. On the cab's
+      // kerb side they are cut at the door seams and the doors carry theirs.
+      const runs =
+        cut && s > 0
+          ? [
+              [back, seams[0], painted, lining],
+              [seams[0], seams[1], tops[1], sills[1]],
+              [seams[1], seams[2], tops[0], sills[0]],
+              [seams[2], front, painted, lining],
+            ]
+          : [[back, front, painted, lining]];
+      for (const [z0, z1, skin, pad] of runs) {
+        const k = Math.max(2, Math.round((38 * (z1 - z0)) / (front - back)));
+        skin.sheet(
+          4,
+          k,
+          (u, t) => {
+            const z = lerp(z0, z1, t),
+              [x, y] = belt(z),
+              [w, h] = profile(z);
+            return [s * lerp(w - 0.032, x, u), lerp(h - 0.07, y, u), z];
+          },
+          s < 0,
+        );
+        // Dark seals and sill pads continue all the way to the upholstery.
+        pad.sheet(
+          2,
+          Math.max(2, Math.round(k / 2)),
+          (u, t) => {
+            const z = lerp(z0, z1, t),
+              [x, y] = belt(z);
+            return [s * lerp(x, 0.774, u), y - 0.034 * u, z];
+          },
+          s < 0,
+        );
+      }
     }
-    for (const [key, skin] of Object.entries({ painted, seal, polished, glass, lining }))
-      skin.bake('shell-' + key + type);
+    if (!cut) {
+      for (const [key, skin] of Object.entries({ painted, seal, polished, glass, lining }))
+        skin.bake('shell-' + key + type);
+      continue;
+    }
+    for (const [key, skin] of Object.entries({ painted, glass, lining })) skin.bake('shell-' + key + pass);
+    if (pass === 3) lid.bake('cabLid');
+    tops.forEach((skin, k) => skin.bake(pre + 'Top' + k));
+    cabSkins[pre + 'Hinge'] = wind(0, 0, true);
   }
 }
-export function greenhouse(type, colour, trim) {
+export function greenhouse(type, colour, trim, cut = false) {
   for (const [key, c, mode] of [
     ['painted', colour, 'enamel'],
     ['seal', 0x151513, 'lit'],
@@ -276,5 +310,5 @@ export function greenhouse(type, colour, trim) {
     ['glass', 0xffffff, 'auto'],
     ['lining', trim, 'lit'],
   ])
-    add('shell-' + key + type, 0, 0, 0, 1, 1, 1, c, 'white', 0, 0, 0, mode);
+    add('shell-' + key + (cut && key !== 'seal' && key !== 'polished' ? 3 + type : type), 0, 0, 0, 1, 1, 1, c, 'white', 0, 0, 0, mode);
 }

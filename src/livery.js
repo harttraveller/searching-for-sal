@@ -362,6 +362,8 @@ export function cabTrim(index, { side }) {
       0,
       'sign',
     );
+    // Sal's kerb-side glass is wound down into the door: no sticker there.
+    if (s === 1) continue;
     film(
       'fares' + s,
       'fareRules',
@@ -382,9 +384,8 @@ export function cabTrim(index, { side }) {
   box(0, 0.637, -0.465, 0.169, 0.012, 0.009, rubber);
   if (!index) {
     taximeter();
-    // The driver's permit is propped against an old clip on the dash.
-    eased(-0.422, 0.989, 0.896, 0.267, 0.156, 0.009, 0xf5f0d9, 0, -0.241);
-    plane(-0.422, 0.991, 0.902, 0.258, 0.144, white, 'salPermit', 0, -0.241, 0, 'sign');
+    // The driver's permit is propped against an old clip on the dash; it
+    // can be taken down (cars/sal-cab.js).
     box(-0.422, 0.919, 0.911, 0.158, 0.013, 0.052, slate);
     box(-0.431, 1.06, 0.913, 0.045, 0.022, 0.013, rubber, 'white', 0, -0.241);
   } else {
