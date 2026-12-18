@@ -43,17 +43,17 @@ function bay() {
       pole(0, 0.027, 0, 0.0012, 0.048, 0xd9b888);
       ball(0, 0.053, 0, 0.004, 0.006, 0.004, 0x9c2d22);
       line(0, 0.045, 0, 0.004, 0.036, 0.006, 0.0003, 0xc9bda4, 'pole', 'white', 'petal');
-      slip('mkBayTag', 0.012, 0.03, 0.007, 0.024, 0xefe7cf, 0, 0, 0.05);
+      slip('mkBayTag', 0.012, 0.03, 0.007, 0.024, 0xd8d0b8, 0, 0, 0.05, 1.08, 'label');
     });
     // The damp card on the back, on a dressmaker's pin.
     group(0.86, 0.05, -0.328, 0, () => {
-      slip('mkDamp', 0, 0, 0.001, 0.03, 0xf4eedd, 0, 0, -0.04);
+      slip('mkDamp', 0, 0, 0.001, 0.03, 0xd9d3c2, 0, 0, -0.04, 1.08, 'label');
       pole(0, 0.017, 0.004, 0.0004, 0.008, 0xc7c9c9, 'white', 'metal');
       ball(0, 0.021, 0.008, 0.0016, 0.0016, 0.0016, 0x2f5a8e);
     });
     // The notice, come back, lying in the wet with a corner chewed.
     group(1.0, 0.0016, -0.16, 0.9, () => {
-      slip('mkNotice', 0, 0, 0, 0.04, 0xe8dfc6, 0, -pi / 2, 0);
+      slip('mkNotice', 0, 0, 0, 0.04, 0xcfc6ae, 0, -pi / 2, 0, 1.08, 'label');
       box(0.017, 0.0004, 0.025, 0.008, 0.001, 0.008, 0x31302c, 'white', 0, 0.7, 0, 'petal');
     });
     // The rice it came with, grain by grain from the mouth of the bay.
@@ -97,7 +97,7 @@ function banana() {
       add('pebble', x + 0.01 * (r() - 0.5), y + 0.016 * Math.cos(a), z + 0.016 * Math.sin(a) * 0.5, 0.004 + 0.003 * r(), 0.002, 0.003, 0x3b2410, 'white', 0, r() * 3, 0, 'petal');
     }
     // The split: the flesh out of the peel, soft, beaded with juice.
-    add('ball', 0.115, 0.012, 0.012, 0.05, 0.022, 0.028, 0xe2cf98, 'white', 0, 0.4, 0);
+    add('ball', 0.115, 0.012, 0.012, 0.05, 0.022, 0.028, 0xb89a58, 'white', 0, 0.4, 0);
     for (const s of [-1, 1]) add('ball', 0.105, 0.008, 0.012 + s * 0.017, 0.05, 0.006, 0.014, 0x5a3c14, 'white', 0, 0.4 + 0.3 * s, 0.1);
     for (let k = 0; k < 7; k++) add('pebble', 0.1 + 0.006 * k, 0.023, 0.006 + 0.003 * (k % 3), 0.0015, 0.0012, 0.0015, 0x2b1c10, 'white', 0, 0, 0, 'petal');
     for (let k = 0; k < 5; k++) add('pebble', 0.125 + 0.004 * k, 0.0012, 0.03 + 0.006 * (k % 2), 0.006, 0.0016, 0.005, 0xd8c890, 'white', 0, 0, 0, 'dew');

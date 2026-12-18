@@ -50,7 +50,8 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0, ink = 0x221c1a) {
   add('plane', x, y, z, w, w / entry[1], 1, entry[0], 'marketSheet', rx, yaw, rz, 'edition');
 }
 // The same on a patch of paper.
-export function slip(key, x, y, z, w, paper = 0xf3e6c8, yaw = 0, rx = 0, rz = 0, margin = 1.08) {
+// 'mode' lights the paper: 'label' for one that must read in the dark.
+export function slip(key, x, y, z, w, paper = 0xf3e6c8, yaw = 0, rx = 0, rz = 0, margin = 1.08, mode) {
   const [, aspect] = cells.get(key);
   group(
     x,
@@ -58,7 +59,7 @@ export function slip(key, x, y, z, w, paper = 0xf3e6c8, yaw = 0, rx = 0, rz = 0,
     z,
     yaw,
     () => {
-      plane(0, 0, 0, w * margin, (w / aspect) * margin, paper);
+      plane(0, 0, 0, w * margin, (w / aspect) * margin, paper, 'white', 0, 0, 0, mode);
       tag(key, 0, 0, 0.0006, w);
     },
     1,
