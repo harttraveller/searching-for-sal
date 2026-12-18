@@ -122,3 +122,7 @@ Commits
 Your first commands, in this order:
   git merge --ff-only main-3s1yg3 || git reset --hard main-3s1yg3
   sh tools/claude/worktree.sh
+
+Since 19:15: two lessons from the last release check
+- A solid on a corridor wall shut four houses' stairs to a grown visitor: a radiator, an extinguisher and a meter cupboard, each with a collision box 14 to 24 cm deep, in ground-floor corridors 78 cm wide, against a body 55 cm across (radius 0.157 of its height). Nothing that stands less than 28 cm off a wall needs a solid. Do not add `solid(`, `wall(`, `shut:` or `ajar:` in a hall, a corridor, a doorway, an aisle or on a pavement. If your job truly needs one, prove the routes yourself before you report: `node build.mjs --test`, then `node tools/claude/checks/checkparts.mjs .local/test.html rooms,check` (about seven minutes of browser); it must end with no failure.
+- Keep your driver scripts (the `.mjs` or `.sh` that calls `cam.mjs` many times) under your own worktree, in `tools/claude/shots/tmp/`. The queue for a browser never served a driver that lived in the scratch folder: an agent waited an hour.
