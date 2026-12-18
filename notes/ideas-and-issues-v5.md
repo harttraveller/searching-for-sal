@@ -14,13 +14,13 @@
 
 - [x] if you end up in the subway you're stuck, or at least it's not evident to me how you get out. I kept trying to climb the ladder to no avail. either make the ladders operable or put a tiny elevator, maybe like a bucket that you can get into beside it. if the ladder is not made operable due to jankiness it should definitely be removed.
 - [x] fire sound is harshly crackly. should be softer
-- [ ] especially at a small scale when moving slightly textures often glitch
+- [x] especially at a small scale when moving slightly textures often glitch
 - [x] text associated with various signs is so low resolution as to be unreadable, see: [](./image/low-res-text.jpeg)
     - [x] additionally, when the signs were readable before, the text was way too big. signs like menus displaying text should be realistic
 - [ ] lighting is still bad. probably a raycasting engine is out of scope, but illumination feels flat and unnatural inside
 - [x] music is proximity based but doesn't respect walls. getting close to the wall in clock shop should at best allow distance muffled jazz music through
 - [x] peepholes in doors should be eye level and should be possible to look through them into distorted view of hallway
-- [ ] when entering apartment, there are two hallways to go down, and one of them almost always has a dead end, or (sometimes) something shoved in (like a coat check or a heat) to justify the hallways existence. I have never encountered an apartment hallway designed this way. Why not add the cargo elevator there? would require some architectural reshuffling.
+- [x] when entering apartment, there are two hallways to go down, and one of them almost always has a dead end, or (sometimes) something shoved in (like a coat check or a heat) to justify the hallways existence. I have never encountered an apartment hallway designed this way. Why not add the cargo elevator there? would require some architectural reshuffling.
 - [x] this sink would just pour water out onto the floor: [](./image/flat-sink.jpeg)
 - [x] text should never be lines: Any time there's text (eg: on a newspaper), it should never be some lines meant as a placeholder for text, it should be readable on closer inspection and actually tell something interesting or relevant. Not necessarily to Sal, which is where most of the text seems to gravitate towards, but possibly stuff completely unrelated to him that helps with world building.
 - [ ] getting close to the leaves on the ground reveals they are just flat textures. They should be raised, and maybe even tiny tartigrades could be seen moving around underneat the leaves: [](./image/flat-leaves.jpeg)
@@ -28,14 +28,14 @@
 - [ ] there is a general lack of implied narrative
 - [ ] the lighting is the most important thing for realism I feel, and right now its still just so flat. there needs to be far more contrast, shadows cast. this is one of the most important things for 
 - [x] things don't need to be explicitly named all the time. For instance. Is it necessary to specify this coat check is one with a sign saying coat check? Sometimes this happens in the real world, but the vast majority of the time, function is implied by form and cultural consensus. You don't need to write "coat check" for it to be recognized as a coat check, you just make something recognizable as a coat check. You *might* have a *sign* pointing to a coat check around a corner, but then it would be telling you *where* it is, not declaring it's purpose. A hyperbolic example of this would be like if you entered someones house and they had a sign saying "couch" above their couch. That would be funny, but I'd be suspicious if they were actually human.  "BACK YARD" is a particularly funny example of this. labeling pears makes sense, because the price is specified, but labeling pumpkins doesn't. It's obvious they're pumpkins. In the former case the label servers the purpose of connecting the self evident information to a price. In the latter case with pumpkins, no new information is revealed by the label, so a human wouldn't do it. Anyways, hopefully the point is conveyed.
-- [ ] the ants that can be found in the dirt are just bobbing in circles without even turning. this is not how ants move - they walk forward. they should walk forward and turn down into their little ant hole. there can be an endless stream of them coming maybe from above the tree from a point where their spawning into existence is not visible
+- [x] the ants that can be found in the dirt are just bobbing in circles without even turning. this is not how ants move - they walk forward. they should walk forward and turn down into their little ant hole. there can be an endless stream of them coming maybe from above the tree from a point where their spawning into existence is not visible
 - [x] did the mouse hole disappear? I thought the rats of nihm reference was great. If not, then all good, I just haven't found it. If so, it would be added back somewhere, like in a wall behind a shelf.
 - [x] it should be possible to zoom in by double pressing left mouse or two finger trackpad click, then easy to make out text left on notes scattered around
 - [x] notes should not have printed, but handwritten text
 - [x] there's a horizontal opening in the wall of the staircase spanning the width of the staircase that makes the outside visible. this would be structurally unsound to say the least! [](./image/crack-in-staircase-wall.jpeg)
 - [ ] the staircases are really thin narrow. should be wider
 
-### [ ] from the roof it's possible to see a grey void drop out, and additionally all the adjacent blocks are way simpler
+### [x] from the roof it's possible to see a grey void drop out, and additionally all the adjacent blocks are way simpler
 
 (from before the rooftop became inaccessible) there should be no reachable state/perspective from which the illusion of this being just one block in the city is of equal detail is broken: [](./image/roof-grey-void.jpeg)
 

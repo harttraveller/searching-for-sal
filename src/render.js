@@ -1253,7 +1253,16 @@ ${streetNight}
       reflected=textureLod(streetscape,reflect(dir,n),2.1).rgb;
       if(pass!=0)reflected=reflected*.32+vec3(.082,.067,.047);
     }
-    float alpha=street ? .468+.343*rim : .139+.27*rim;
+    // After dark a room with its lamps on is far brighter than what its
+    // panes hold of the street, and the reflection gives way to it: from
+    // the pavement a lit window is the room, not the night sky. (Row of
+    // the lamp table as in illumination.js: house, side, storey.)
+    float litBehind=0.;
+    if(street&&P.y>4.065){
+      int paneRow=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.)+8*int(clamp(1.+floor((P.y-4.065)/3.15),1.,3.));
+      litBehind=night*smoothstep(0.,.02,texelFetch(lamps,ivec2(8,paneRow),0).y);
+    }
+    float alpha=street ? mix(.468,.13,litBehind)+mix(.343,.5,litBehind)*rim : .139+.27*rim;
     // A smear near the glazing putty, faint vertical streaks and specks
     // of road salt. Keep them tied to the pane as the observer moves.
     float drip=texture2D(grain,vec2(P.z*3.4,P.y*.116)).b;
@@ -1621,7 +1630,9 @@ export function material(map, mode = 'lit', service = null) {
 }
 export function finish() {
   common.grain.value = textures.grain;
-  common.lamps.value = lampTable();
+  // Every lamp that can have one gets a shadow tile, as far as the tallest
+  // texture the card allows has rows for them over the eight of the floors.
+  common.lamps.value = lampTable((Math.floor(renderer.capabilities.maxTextureSize / lampTile) - 8) * lampColumns);
   // Dense ambient occlusion is needed only in the two smallest rooms.
   common.detailAO.value = canvas('detailAO', 2048, 1024, (c, w, h) => {
     c.fillStyle = '#fff';
@@ -2072,8 +2083,10 @@ export function draw(t) {
   seed=beforeRead;
   air(lens.height);
   common.time.value = t;
-  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value);
-  common.exposure.value = adapt(eye.position) * hourExposure.value * metered.gain;
+  const within = adapt(eye.position);
+  // Indoors above ground (below it the eye is already as open as it goes).
+  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value, within > 1.6 ? 0 : Math.min(1, Math.max(0, (within - 1) * 4)));
+  common.exposure.value = within * hourExposure.value * metered.gain;
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
   renderer.getDrawingBufferSize(common.resolution.value);

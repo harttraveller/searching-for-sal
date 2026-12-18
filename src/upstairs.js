@@ -6,6 +6,7 @@ import { bijou } from './homes/bijou.js';
 import { mina } from './homes/fortyeight.js';
 import { rooms, interior } from './homes/interiors.js';
 import { places } from './homes/places.js';
+import { floorsFlat } from './floors/flats.js';
 import { insideReturn } from './returns.js';
 import { skylightCut } from './towers.js';
 import { baysFor, gaps, roofRun, rake } from './addresses.js';
@@ -276,6 +277,7 @@ export function apartment(i, left) {
           if (j === 3 && id === 6) darkroom();
           if (id === 1) (j === 2 ? twins : sewing)();
           roomEggs(id, j);
+          floorsFlat(id, j);
         }),
       );
     }
@@ -400,5 +402,6 @@ export function apartment(i, left) {
       ball(-1.91, 1.31, -1.535, 0.128, 0.109, 0.128, cream, 'white', 'glow');
       glow(-1.91, 1.297, -1.535, 0.55);
     });
+    floorsFlat(id, 1);
   });
 }
