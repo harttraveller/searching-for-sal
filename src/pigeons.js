@@ -20,6 +20,7 @@ const spots = [
   [-1.55, 0, -1.6],
   [12.35, 0, -6.4],
   [-0.4, 0, 11.6],
+  [0.2, 0, -16.1],
 ];
 const taken = new Set([0, 1, 2]);
 const { atan2, hypot, min, max } = Math;
