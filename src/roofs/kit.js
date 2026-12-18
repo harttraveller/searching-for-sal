@@ -116,6 +116,12 @@ export function bulbSwitch(parts, x, y, z, reach = 1.4) {
   return state;
 }
 
+// One made thing of each kind, put down by hand where a small visitor
+// will come on them: [kind, x, z, turn], kind 0 washer, 1 cigarette end,
+// 2 crown cap, 3 feather.
+export function lost(list) {
+  for (const [t, x, z, turn] of list) made(t, x, z, turn);
+}
 // Small hard things on the tar, all of them drawn with shapes the block
 // already has: pea gravel washed off the ballast, a lost washer, a
 // cigarette end, a crown cap, a feather. 'spots' are [x, z, radius, n].
@@ -128,20 +134,22 @@ export function grit(spots, seed) {
         d = rad * Math.sqrt(r()),
         x = cx + Math.cos(a) * d,
         z = cz + Math.sin(a) * d,
-        size = 0.004 + r() * r() * 0.014,
-        grey = [0x8a8378, 0x6f6a62, 0xa69c8c, 0x5d5650, 0x9a8a74][k % 5];
-      ball(x, size * 0.32, z, size, size * 0.7, size * 0.85, grey, 'stone');
+        size = 0.005 + r() * r() * 0.02,
+        grey = [0xb5ad9f, 0x9c968c, 0xcfc5b3, 0x8a847c, 0xc2ae90][k % 5];
+      ball(x, size * 0.32, z, size, size * 0.7, size * 0.85, grey);
     }
     // One made thing to a spot, turned by the seed.
-    const x = cx + (r() - 0.5) * rad,
-      z = cz + (r() - 0.5) * rad,
-      t = Math.floor(r() * 4);
+    made(Math.floor(r() * 4), cx + (r() - 0.5) * rad, cz + (r() - 0.5) * rad, r() * 3);
+  }
+}
+function made(t, x, z, turn) {
+  {
     if (t === 0) {
       // A galvanised washer off the tank's hold-down bolts.
       ring(x, 0.0016, z, 0.012, 0.0045, 0x9a9a92, Math.PI / 2, 0, 'metal');
     } else if (t === 1) {
       // A cigarette end, the filter tan, burnt to the band.
-      group(x, 0.0035, z, r() * 3, () => {
+      group(x, 0.0035, z, turn, () => {
         add('pole', 0, 0, 0.0, 0.0075, 0.021, 0.0075, 0xc79a5c, 'white', Math.PI / 2, 0, 0, 'label');
         add('pole', 0, 0, 0.017, 0.0072, 0.013, 0.0072, 0xe9e4d8, 'white', Math.PI / 2, 0, 0, 'label');
         box(0, 0, 0.024, 0.0068, 0.0068, 0.0015, 0x3b3633);
@@ -152,7 +160,7 @@ export function grit(spots, seed) {
       pole(x, 0.0062, z, 0.0105, 0.0005, 0xd8d0c0, 'white', 'metal');
     } else {
       // A pigeon's covert feather, grey with a darker tip.
-      group(x, 0.002, z, r() * 3, () => {
+      group(x, 0.002, z, turn, () => {
         plane(0, 0, 0, 0.022, 0.055, 0x8f939a, 'white', 0, -Math.PI / 2 + 0.05, 0, 'linen');
         plane(0, 0.0004, 0.022, 0.018, 0.012, 0x4c4f55, 'white', 0, -Math.PI / 2 + 0.05, 0, 'linen');
         line(0, 0.0008, -0.03, 0, 0.0008, 0.028, 0.0006, 0xd9d6cf);

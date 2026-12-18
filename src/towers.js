@@ -1,5 +1,6 @@
 import { roof44 } from './roofs/roof-44.js';
 import { roof46 } from './roofs/roof-46.js';
+import { roof50 } from './roofs/roof-50.js';
 import { ballooning } from './ballooning.js';
 import { dropPeriod, dripAge, dropHeight, drop } from './bitumen.js';
 import { profiledSurface } from './contact.js';
@@ -332,6 +333,7 @@ export function rooftopWorks(id) {
   if (id === 0) roof44();
   if (id === 2) terraceGarden();
   if (id === 2) roof46();
+  if (id === 6) roof50();
   if (id === 2) aerial();
   if (tanks[id]) tower(id);
   if (id === 7) {
