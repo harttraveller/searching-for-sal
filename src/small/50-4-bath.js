@@ -72,7 +72,7 @@ export function waterStore() {
   // The rows against the wall, two cans a bay: 22 filled and capped.
   for (let k = 0; k < 27; k++) {
     const row = k % 2,
-      x = 4.79 - row * 0.036,
+      x = 4.71 - row * 0.036,
       z = -6.16 - Math.floor(k / 2) * 0.034;
     can(x, z, k < 22, k);
   }
