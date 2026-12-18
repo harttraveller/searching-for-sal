@@ -15,6 +15,7 @@ import { bench } from './strikes.js';
 import { runningWatch } from './escapement.js';
 import { kneehole } from './kneehole.js';
 import { timeTaken } from './timetaken.js';
+import { brassDoor, liftTea } from './answers-51.js';
 
 const { sin, cos, floor } = Math;
 const walnut = 0x5b2f1d,
@@ -539,9 +540,11 @@ function barberClock() {
 // The cup the watchmaker left on the bench's right pedestal, lid on, and
 // the tweezers put down across the mat's edge.
 function leftOff() {
-  pole(-1.42, 0.938 + 0.055, -2.42, 0.036, 0.11, 0xf2efe6, 'white', 'porcelain');
-  pole(-1.42, 0.938 + 0.06, -2.42, 0.0375, 0.045, 0x8a5a32, 'white', 'velvet');
-  pole(-1.42, 0.938 + 0.113, -2.42, 0.039, 0.008, 0xf6f3ea, 'white', 'porcelain');
+  liftTea(() => {
+    pole(-1.42, 0.938 + 0.055, -2.42, 0.036, 0.11, 0xf2efe6, 'white', 'porcelain');
+    pole(-1.42, 0.938 + 0.06, -2.42, 0.0375, 0.045, 0x8a5a32, 'white', 'velvet');
+    pole(-1.42, 0.938 + 0.113, -2.42, 0.039, 0.008, 0xf6f3ea, 'white', 'porcelain');
+  });
   steam.push([point(-1.41, 1.06, -2.43), 0.05]);
 }
 export function brassAndBell() {
@@ -556,6 +559,7 @@ export function brassAndBell() {
   barberClock();
   kneehole();
   timeTaken();
+  brassDoor();
   // The running watch on the bench mat, back off, with a loupe beside it.
   runningWatch(-2.585, 0.93826, -1.92);
 }

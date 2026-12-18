@@ -1,5 +1,6 @@
 import { add, box, pole, plane, line, ring, ball, group, pi, canvas, textures } from '../render.js';
 import { artFor, upper } from './editions.js';
+import { headArt, trioArt } from '../art/second-walls.js';
 const parchment = 0xffedce,
   metal = 0xabaca8,
   brass = 0xdc9741,
@@ -110,7 +111,7 @@ export function pantry(n) {
         y = 2.107 + 0.086 * Math.cos(n + j * 2);
       box(x, y, 0.042, 0.535, 0.726, 0.06, j === 1 ? dark : wood, 'wood');
       box(x, y, 0.077, 0.497, 0.683, 0.012, parchment);
-      plane(x, y, 0.085, 0.449, 0.607, 0xffffff, artFor(names[j % names.length], 3 + j), 0, 0, 0, 'sign');
+      plane(x, y, 0.085, 0.449, 0.607, 0xffffff, trioArt(n, j) ?? artFor(names[j % names.length], 3 + j), 0, 0, 0, 'sign');
     }
     const x = 0.033;
     for (let j = 0; j < 3; j++) {
@@ -209,7 +210,7 @@ export function headboard(id, key, c) {
         w,
         w * 1.3,
         0xffffff,
-        id ? artFor(key, j ? j + 2 : 0) : 'print' + (j + 1),
+        headArt(key, j) ?? (id ? artFor(key, j ? j + 2 : 0) : 'print' + (j + 1)),
         0,
         0,
         0,

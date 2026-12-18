@@ -1,4 +1,5 @@
 import { hand } from './handwriting.js';
+import { swingOf, bobTouch } from './brass/answers-51.js';
 import { timepieces } from './timepieces.js';
 import * as T from 'three';
 import {
@@ -308,11 +309,12 @@ function tallCase(clock) {
     });
     serviceDoor();
     weights();
+    bobTouch();
     animateParts(
       0,
       1.551,
       -0.091,
-      (m, t) => m.makeRotationZ(0.144 * sin(pi * t)),
+      (m, t) => m.makeRotationZ(0.144 * sin(pi * t) * swingOf()),
       () => {
         for (let i = -2; i <= 2; i++)
           pole(0.012 * i, 1.006, -0.091, 0.0049, 1.089, i % 2 ? silver : gold, 'white', 'metal');
