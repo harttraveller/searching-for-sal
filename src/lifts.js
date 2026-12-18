@@ -1017,13 +1017,15 @@ export function carry(p, feet, busy) {
 }
 // The heading, as the super would log it.
 export function liftPlace(x, z, feet) {
+  // Named the way the heading names everything: the house and the floor.
   for (const L of lifts) {
-    if (feet > floors[4] - 0.4 && inside(L.room, x, z)) return 44 + L.id + ' Hudson, elevator machine room';
-    if (!inside(L.shaft, x, z)) continue;
     const house = 44 + L.id + ' Hudson, ';
-    if (feet < -0.3) return house + 'elevator pit';
-    if (inside(L.platform, x, z) && Math.abs(feet - L.y) < 0.05) return house + 'freight elevator';
-    return house + 'elevator shaft';
+    if (feet > floors[4] - 0.4 && inside(L.room, x, z)) return house + 'roof';
+    if (!inside(L.shaft, x, z)) continue;
+    if (feet < -0.3) return house + 'cellar';
+    let j = 0;
+    while (j < 3 && feet > stops[j + 1] - 0.5) j++;
+    return house + storey[j];
   }
 }
 
