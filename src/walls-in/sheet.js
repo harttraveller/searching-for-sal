@@ -128,7 +128,7 @@ const paint = {
     for (let k = 0; k < 34; k++) {
       const x = w * (0.2 + 0.6 * r()),
         y = h * (0.2 + 0.6 * r());
-      blot(c, r, x, y, 12 + r() * 10, '104,92,78', 0.03);
+      blot(c, r, x, y, 12 + r() * 10, '104,92,78', 0.045);
     }
   },
   // A hairline from a corner, branching once, with a lighter lip.
@@ -198,7 +198,7 @@ const paint = {
   // where the top of the frame sat.
   ghost(c, w, h) {
     c.filter = 'blur(5px)';
-    c.fillStyle = 'rgba(255,252,244,0.09)';
+    c.fillStyle = 'rgba(255,252,244,0.17)';
     c.fillRect(16, 16, w - 32, h - 32);
     c.filter = 'blur(1.5px)';
     c.fillStyle = 'rgba(96,84,68,0.1)';
