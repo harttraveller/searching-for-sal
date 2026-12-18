@@ -216,7 +216,10 @@ function landingsOf(p, id) {
       out.push([-W, starts[j] - 0.4, divide, spine[1], y]);
       out.push([-W, (j ? starts[j - 1] : starts[0]) - 0.05, spine[1], R, y]);
       out.push([end + halfLanding, W, divide, R, y]);
-      out.push([end + 0.05, end + halfLanding, divide, rearFace, y + steps[j].n * steps[j].rise]);
+      // The half landing: the far flight's own foot carries the far lane
+      // up to its first nosing.
+      const half = y + steps[j].n * steps[j].rise;
+      out.push([end + 0.05, end + halfLanding, divide, spine[1], half], [end + 0.15, end + halfLanding, spine[1], rearFace, half]);
     } else out.push([-W, starts[j] - 0.4, divide, R, y], [end + 0.05, W, divide, R, y]);
   }
   return out;
@@ -236,7 +239,9 @@ export function stairFloor(id, v, depth, from, h) {
       const x = (v - f.foot) * f.sign;
       if (x < -0.42 || x > f.run + 0.05) continue;
       const y = f.base + stringTop(x, f);
-      if (Math.abs(y - from) < gap) (gap = Math.abs(y - from)), (best = y);
+      // Only a string within reach: the strings of the flights stacked
+      // above and below pass under and over the landings.
+      if (Math.abs(y - from) < Math.min(gap, 0.2)) (gap = Math.abs(y - from)), (best = y);
     }
     if (gap < Infinity) return best;
   }

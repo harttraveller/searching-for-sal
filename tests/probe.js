@@ -396,10 +396,13 @@ window.probe = {
         const { door, name } = storeInfo(i, left);
         const [x, z] = world(i, left, door, -1.22);
         this.at(x, z, left ? Math.PI / 2 : -Math.PI / 2, 0, 2);
-        const [u, v] = world(i, left, 0, 8.18);
+        // The hall is open now: look along the stair lane at the first riser.
+        const plan = plans[building(i, left)],
+          f = plan.flights[0];
+        const [u, v] = world(i, left, plan.dir * (plan.starts[0] - 1), (f.d0 + f.d1) / 2);
         const testRay = new T.Raycaster(
-          new T.Vector3(u, 0.58, v),
-          new T.Vector3(left ? -1 : 1, 0, 0),
+          new T.Vector3(u, 0.08, v),
+          new T.Vector3(0, 0, (left ? -1 : 1) * plan.dir),
           0.55,
           1.7,
         );
