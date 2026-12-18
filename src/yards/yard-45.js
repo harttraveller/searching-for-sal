@@ -7,6 +7,8 @@
 // gnome in the north corner was here before any of them; the twins gave
 // him new eyes from the shop's jar of cat's-eye marbles.
 import * as T from 'three';
+import { hourUniforms } from '../weather.js';
+const { yardLit } = hourUniforms;
 import { add, box, ball, pole, plane, line, ring, group, solid, pi, eye, point, animateParts, capture, tintPart, canvas } from '../render.js';
 import { blade, creeper, fern } from '../vines.js';
 import { variation } from '../street-trees.js';
@@ -685,6 +687,7 @@ export function yard45() {
     on = !on;
     throw45.asleep = false;
     for (const p of lit) tintPart(p, on ? 1 : 0.11);
+    yardLit.value[1] = on ? 1 : 0;
     audio.hand('switch', on);
     worked.listen?.('switch', { id: 'yard-45' });
   });
