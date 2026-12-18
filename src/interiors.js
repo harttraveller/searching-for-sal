@@ -4,6 +4,9 @@ import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
 import { upright } from './ivories.js';
 import { machine, pastry, bentwood, drinks, seam, board } from './espresso.js';
+import { coffeeBar } from './coffee/bar.js';
+import { coffeeRoom, middle } from './coffee/room.js';
+import { pressman } from './coffee/lease.js';
 import { pie, woodbox, makeLine, wallMemories, pizzaBoard, condiment } from './luca.js';
 import { tinyTown } from './toyroom.js';
 import { railTown } from './railway.js';
@@ -574,6 +577,11 @@ function coffee() {
   machine();
   pastry();
   board();
+  // The bar, the room and the small worlds: src/coffee.
+  for (const z of middle) dining(1.55, z);
+  coffeeBar();
+  coffeeRoom();
+  pressman();
   for (let i = 0; i < 3; i++) {
     const z = -4.22 - i * 0.357;
     cylinder(-2.41, 1.296, z, 0.105, 0.392, 0x563426);
