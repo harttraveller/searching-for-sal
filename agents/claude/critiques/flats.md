@@ -75,14 +75,15 @@ wall, at any size, is lit the same from corner to corner.
    stands on the boards without a dark line where it meets them (the red
    armchair in 02 sits on the rug as if pasted), the floor between things
    is empty and evenly lit, and the art is generic (a bird poster, orbit
-   and stripe prints, octagon "speakers" in 14). Hart: "Art is generic",
+   and stripe prints, octagon "speakers" in 14, the stock Grand Central
+   photograph in b03; cushions that are cubes, s04). Hart: "Art is generic",
    "general lack of implied narrative". The darkroom in 27 and the
    telescope room in 41 show what every flat needs: one thing the household
    does, visible from the door. Cure: an ambient-occlusion pass or baked
    contact darkening under every piece of furniture; per flat, things left
    on the floor (a bag by the door, shoes, a basket of washing, a cable).
 
-### The twenty worst frames (5:05 pm), worst first
+### The twenty worst frames (5:05 pm, random and chosen), worst first
 
 | # | stand at | mark | what is wrong | what to do in under an hour |
 |---|---|---|---|---|
@@ -93,9 +94,10 @@ wall, at any size, is lit the same from corner to corner.
 | 44 | -14.207 -12.804 4.48 -0.02 3 10.4 | 1 | 48 hall, 8 mm: a step edge and a wall in near-darkness. | A spill of light from under a door; something on the tread. |
 | 20 | -13.067 0.452 4.54 -0.34 0 4.1 | 1 | 46 hall: 60 % of the frame is evenly lit mottled peach plaster, a closed door and a mat. | Switch, notice, radiator; a gradient from the stair light. |
 | 38 | -13.416 15.478 3.08 0.04 0 10.4 | 1 | 44 hall, top: 80 % blank dim plaster above a dado. | Anything: a window, a framed fire notice, the skylight's light on the wall. |
-| 40 | 22.007 -21.245 4.91 0.26 0 4.1 | 1 | 51: blotchy stained plaster, a wooden pole hanging diagonally from the ceiling and ending in mid-air, a sconce that is a flat white cylinder. | Fix or remove the pole; shade the sconce; dress the wall. |
+| 40 | 22.007 -21.245 4.91 0.26 0 4.1 | 1 | 51, 1st-floor bathroom: blotchy stained plaster fills the frame; the shower riser crosses it; the sconce is a flat white cylinder. | Shade the sconce; a cabinet, a towel, a window; light falling off from the sconce. |
 | 32 | -14.719 -11.997 6.12 -0.07 1 4.1 | 1 | 48 landing, 34 cm: a faceted brown sphere with green and blue lumps, unreadable, against a flat dim wall. | Make it legible (more faces, a real material) or replace it with a real thing. |
-| 34 | 22.378 -7.974 2 0.05 0 10.4 | 1 | 49, eye at the wall: a big gold-on-black "THE NEWSRO[OM] ← Mel · Hal" board, a caption in a household. (Eye close to wall.) | Replace with a thing that implies the newsroom (paper stacks, a police scanner) and drop the sign. |
+| s08 | 23.29 -8.39 2 0 0 10.4 | 1 | 49, 3rd floor (also random frame 34, eye at the wall): a gilt board "THE NEWSROOM ← Mel  Hal →" on the wall of a home, lit by its own spot: a caption and a signpost. | Drop the board; let the room say it (paper stacks, a scanner, a desk with proofs, two names on two doors in the household's own hands). |
+| s02 | -9.869 10.993 4.8 0.45 0 4.1 | 1 | 44, 1st floor (as frame 04): a hard-edged dark band crosses the whole ceiling between two windows and nothing casts it. | Find what the sun's shadow map puts there (a wall or pier above the ceiling?) and remove it. |
 | 00 | -9.861 10.359 0.27 0.19 0 10.4 | 2 | 44, 3rd floor bath door: half the frame is a blank brown wall; the door casing's wood grain is smeared; bath lit only by a mirror strip. | Window light in the bath; something on the near wall (towel hook, robe). |
 | 06 | -13.525 -10.125 1.86 0.06 0 7.25 | 2 | 48 hall: half the frame is repeating buff brick lit flat, no gradient from the window beside it; the view out is a red wall with black slab windows. | Window-side gradient; curtains/blinds and a lit room in the building across. |
 | 08 | -12.662 -0.241 1.43 0.05 0 4.1 | 2 | 46 hall: two thirds flat red brick, window light does not reach it; blank picture frame at the edge. | Light spill from the window; give the frame a picture. |
@@ -104,8 +106,6 @@ wall, at any size, is lit the same from corner to corner.
 | 03 | 17.031 -20.792 3.48 -0.28 2 4.1 | 2 | 51, 1st floor, 7 cm under the chair: smeared floor, a felt foot. | What is under a chair: a lost pen cap, dust, a coin. |
 | 14 | -7.612 -8.743 1.34 0.31 1 7.25 | 2 | 48, 2nd floor, 34 cm: glowing orange rectangle on the sofa arm; boxy sofa; cartoon octagon "speakers" print. | Clamp the arm's highlight; bevel the sofa; replace the print. |
 | 24 | 19.144 0.472 4.7 0 1 4.1 | 2 | 47, 1st floor, 34 cm: the lamp's pool on the grey wall is a visible stipple; generic orbit/stripe prints. | Fix the dither; real prints. |
-| 46 | 21.983 -10.387 3.76 0.43 0 4.1 | 2 | 49, 1st floor: 70 % ceiling and door casing, a flat white sconce. The chalk set list is the one good thing. | Shade the sconce; a ceiling rose, a crack, a smoke-detector. |
-| 22 | 17.078 -17.003 4.63 -0.38 0 4.1 | 2 | 51, 1st floor: lower 60 % empty floorboards; "THE OFF ICI" poster cut in half. | A rug, a bag, shoes, a cable across the floor. |
 
 ### What works
 
@@ -113,8 +113,34 @@ wall, at any size, is lit the same from corner to corner.
   a door, prints on a line, sun patches on the floor: a room with a purpose
   and the light to prove it.
 - 41 (`16.734 -20.4 2.56 -0.19 0 10.4`), 51's top flat: telescope, orrery, AC
-  unit, sun on the side wall, water tanks outside. The stair halls with their
-  pendant pools (01, 07, 13, 29) are the best-lit spaces in the zone.
+  unit, sun on the side wall, water tanks outside; b06 (`-5.526 -20.228 1.48
+  0 0 10.4`), sun through the window falling on the wall beside three
+  signed prints: the one frame where daylight is drawn as a shape.
+- Why: each has one thing the household does and a light with a direction.
+  The stair halls with their pendant pools (01, 07, 13, 29, s10) are the
+  best-lit spaces in the zone, though the emptiest.
+
+### The 24 chosen pictures (5:05 pm)
+
+Sixteen where the random set made me expect the worst (`s01`–`s16`) and
+eight where I expected the best (`b01`–`b08`), in
+`tools/claude/views/critic-flats-own.json`. Light: 14 real, 9 flat; marks
+1: 2, 2: 9, 3: 7, 4: 4 (s11 is the eye against a door, not marked).
+- The suspicions held: the ceiling band in 44 is real and hard (s02); the
+  newsroom board is a caption seen whole (s08); the stair-hall brick is
+  flat from any side and at 34 cm (s03, s09); the dither shows on every
+  plain wall a lamp reaches (s05, s15, s16); the building across the yards
+  is a block of identical black-slab windows with no curtain or room behind
+  them (s13, also 06); the sofa cushions in 48 are plain cubes (s04). The
+  "pole" in frame 40 is the shower riser of 51's bathroom, not a fault.
+- The best: 50's top flat seen whole (b01, b06: a window-shaped patch of
+  sun on the wall beside three prints signed I. Mora, the neighbour at 46's
+  door plate; the darkroom's red), 49's top-floor bedroom (b05: a readable
+  clipping on the pinboard, "Gold Repeater Missing After Shop Errand"), the
+  window seat in 51's top flat at 34 cm (b02: spines that read). Still
+  generic: 51's first-floor wall carries the stock Grand Central
+  sunbeam photograph (b03); 47's top flat has a ceiling band of large flat
+  untextured colour rectangles over an empty middle (b08, mark 2).
 
 ### Marks
 
