@@ -299,7 +299,7 @@ function floorAt(x, z, from, h) {
     excavation(x, z, from, h) ??
     basementFloor(x, z, from, h) ??
     underfoot(x, z, from, h) ??
-    surfaceAt(x, z, from, h, elevation(x, z, from));
+    surfaceAt(x, z, from, h, elevation(x, z, from, h));
   return h < 0.11 && base === -0.12 ? base + markHeight(x, z) : base;
 }
 function footing(x, z, from, h) {

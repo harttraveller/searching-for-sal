@@ -21,14 +21,14 @@ try {
       async (i, left, n, shift, sound) => {
         const c = window.claude;
         const points = [];
-        for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level));
+        for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level, [1.75, 0.34, 0.07, 0.008][n]));
         const door = c.entryPaths(i, left, 4)[0];
         points.push(door.inside, door.outside);
         const [x, z] = points[0];
         c.ui(true);
         window.probe.at(x, z, 0, 0, n, 0);
         c.hold(false);
-        return await c.drive(points.slice(1), { timeout: 90, keysDown: shift ? ['ShiftLeft'] : [], sound });
+        return await c.drive(points.slice(1), { timeout: 90, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
       },
       i,
       left,
