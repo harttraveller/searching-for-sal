@@ -11,6 +11,7 @@ import { skylightCut } from './towers.js';
 import { baysFor, gaps, roofRun, rake } from './addresses.js';
 import { apartmentWindows } from './sashes.js';
 import { second, artFor } from './homes/editions.js';
+import { hang } from './art/hanging.js';
 import { ruth } from './homes/ruth.js';
 import { printArt, keepsakes } from './keepsakes.js';
 import { workroom, studios, flat } from './flats.js';
@@ -325,7 +326,11 @@ export function apartment(i, left) {
     });
     if ([1, 4, 5].includes(id))
       for (let j = 0; j < 2; j++) {
-        let v = -3.01 + j;
+        let v = -3.01 + j,
+          hung = false;
+        // The hanging plan first (src/art/hanging.js, key 'tenant:wall0').
+        group(4.861, 1.78, v, -pi / 2, () => (hung = hang(second[id] + ':wall' + j, 0.754, 0.974)));
+        if (hung) continue;
         plane(4.844, 1.78, v, 0.754, 0.974, cream, artFor(second[id], j ? 2 : 0), -pi / 2);
         for (let a of [-1, 1]) box(4.816, 1.78 + a * 0.5, v, 0.05, 0.037, 0.823, brass);
       }
