@@ -58,6 +58,8 @@ function bag() {
     box(L / 2 + 0.004, H, 0, 0.012, 0.004, W, 0xc49964, 'white', 0, 0, 0, 'petal');
     // Daylight through the paper, on the floor inside.
     plane(0, 0.0026, 0, L * 0.95, W * 0.9, 0xe0a860, 'white', 0, -pi / 2, 0, 'warmpool');
+    // And spilling out of the mouth onto the boards.
+    plane(L / 2 + 0.05, 0.0018, 0, 0.16, W * 1.2, 0xd89a58, 'white', 0, -pi / 2, 0, 'warmpool');
     // The pear, rolled to the back.
     add('ball', -0.07, 0.034, 0.02, 0.07, 0.066, 0.068, 0x8b7a32, 'white', 0, 0, 1.2);
     add('ball', -0.04, 0.036, 0.02, 0.05, 0.048, 0.05, 0x9c8538, 'white', 0, 0, 1.2);
@@ -147,7 +149,7 @@ cell('mkFirstTrap', 1.7, (c, w, h) =>
 );
 cell('mkFirstStub', 1.9, (c, w, h) => {
   c.font = 'bold 15px Arial';
-  c.fillText('METS vs CARDINALS', 10, 24);
+  c.fillText('METS vs CUBS', 10, 24);
   c.font = '12px Arial';
   c.fillText('SHEA STADIUM  ·  SEP 17 1986', 10, 42);
   c.fillText('UPPER RES  SEC 3  ROW G  SEAT 11', 10, 58);
@@ -158,7 +160,7 @@ cell('mkFirstStub', 1.9, (c, w, h) => {
 function underShelf() {
   // The board's lip at z 6.234, its underside at 0.058; the shelf's body
   // from z 6.43 back.
-  group(-5.1, 0, 6.33, 0, () => {
+  group(-5.1, 0, 6.24, 0, () => {
     // The lime, nosed out past the lip.
     add('ball', 0.16, 0.024, -0.1, 0.05, 0.046, 0.046, 0x6f9a2e, 'white', 0, 0.4, 0);
     // A sardine tin on its back, dented, the price stamped on.

@@ -130,5 +130,7 @@ export function drawOut(num, x, z, flip) {
     },
   );
   target.available = () => row.phase > 0 || flip.state.goal === 1;
+  // Found before the tipped sleeve in front of it, which shares the aim.
+  target.fine = 0.35;
   return true;
 }

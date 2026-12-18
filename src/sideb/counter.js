@@ -20,7 +20,8 @@ const top = 0.983,
 
 function register() {
   // The till turned to face Theo, its drawer running out on his side.
-  group(0.4, top + 0.003, -0.011, pi, () => {
+  // Turned to Theo, and a little toward the door so the keys show.
+  group(0.4, top + 0.003, -0.011, pi - 0.45, () => {
     register44();
     slide(
       0,
