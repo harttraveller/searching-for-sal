@@ -864,7 +864,7 @@ function artie() {
         13,
       ],
     );
-    framed(13, 0.494, 1.618, -0.164, 0.671, 0, wood);
+    if (!hangOn('artie:wall0', 0.494, 1.618, -0.16, 0, 0.671, 0.671)) framed(13, 0.494, 1.618, -0.164, 0.671, 0, wood);
     framed(15, -0.241, 1.676, -0.164, 0.561, 0, wood, -0.027);
     // Cut from the paper in March 2017 and never taken down.
     tack(
