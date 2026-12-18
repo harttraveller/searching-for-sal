@@ -1165,13 +1165,13 @@ const mechanic = [
 ];
 function logCard(L) {
   const { id, k } = L;
-  return sheet('lift-log' + id, 300, 200, '#e6ddc4', '#1f2230', (c, w, h) => {
+  return sheet('lift-log' + id, 300, 236, '#e6ddc4', '#1f2230', (c, w, h) => {
     c.font = 'bold 11px Georgia';
     c.textAlign = 'left';
     c.fillText(44 + id + ' HUDSON ST.   FREIGHT   ' + k.maker.split(' ')[0] + ' ' + k.year, 10, 16);
     c.font = '8px Georgia';
     c.fillText('DATE', 10, 32);
-    c.fillText('WORK', 62, 32);
+    c.fillText('WORK', 66, 32);
     c.fillText('MECH.', 262, 32);
     c.fillRect(8, 36, w - 16, 0.8);
     const rows = [
@@ -1182,13 +1182,13 @@ function logCard(L) {
     ];
     rows.forEach(([d, t, m], n) => {
       const who = m === 'F.D.' ? 'elevator mechanic Frank Dolan' : 'elevator mechanic Ray Kowalski';
-      const y = 54 + n * 38;
-      c.font = hand(who, 12, 'pencil');
-      c.fillText(d, 10, y);
-      write(c, t, 62, y, { who, px: 12, width: 190, leading: 13, tool: 'pencil' });
+      const y = 52 + n * 46;
+      c.font = hand(who, 11, 'pencil');
+      c.fillText(d, 8, y);
+      write(c, t, 66, y, { who, px: 11, width: 188, leading: 12.5, tool: 'pencil' });
       c.font = hand(who, 12, 'pencil');
       c.fillText(m, 262, y);
-      c.fillRect(8, y + 22, w - 16, 0.4);
+      c.fillRect(8, y + 30, w - 16, 0.4);
     });
   }, 30000);
 }
@@ -1396,7 +1396,7 @@ function machineRoom(L) {
   }
   for (const dx of [-0.1, 0, 0.1]) line(cxp + dx, R + 1.3, zp + 0.05, cxp + dx, R + 1.38, zp + 0.1, 0.006, 0x8a8478, 'box', 'white', 'metal');
   solid(cxp, R + 0.75, zp + 0.04, 0.68, 1.5, 0.1);
-  plane(dx + s * 0.0, R + 1.35, zf - 0.065, 0.2, 0.135, 0xffffff, logCard(L), Math.PI, 0, 0, 'lit');
+  plane(dx + s * 0.0, R + 1.35, zf - 0.065, 0.2, 0.157, 0xffffff, logCard(L), Math.PI, 0, 0, 'lit');
   // A bare bulb on its cord, an oil can, a rag.
   line(mid, R + h, -0.1, mid, R + h - 0.32, -0.1, 0.004, 0x1a1a1a);
   ball(mid, R + h - 0.36, -0.1, 0.055, 0.075, 0.055, 0xffe2b0, 'white', 'glow');
