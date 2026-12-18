@@ -82,6 +82,7 @@ export const plan = {
   // Side B: whatever the customers bring in goes on the wall.
   'sideb:board0': { piece: 'poster-owl1979', frame: 'pinned', tilt: 0.05, why: 'Theo: the punk Mondays at the Owl, a copy someone kept' },
   'sideb:board1': { piece: 'poster-bankstreet', frame: 'pinned', tilt: -0.03, why: 'Theo: a one-sheet from the Bijou’s skip' },
+  'sideb:window': { piece: 'poster-owl2026', frame: 'pinned', why: 'Theo: the trio’s October bill, in the window facing the street' },
   // Second floor: Ruth's film bills, Mina's and Iris's plain things, June's
   // gig bills, Ed's railway.
   'ruth:desk0': { piece: 'poster-northpier', frame: 'black', mat: 0.015, why: 'Ruth: North Pier, whose reel two is in her cans' },

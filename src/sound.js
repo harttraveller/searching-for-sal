@@ -940,6 +940,170 @@ export function soundscape() {
         }
       }
     },
+    // ---- Side B Records, 44 Hudson (src/sideb) ---------------------------
+    // Things that run while 'on', each one voice where it stands ('at', in
+    // the world), 'pitch' for a record played at the wrong speed:
+    //   trio     the Park Row Trio side on the left deck
+    //   band     the test pressing on the right deck
+    //   crackle  the surface of a record under the stylus
+    //   tape     Theo's reel: the Battery before light
+    //   valves   the amplifier's hum once it has warmed
+    // and one short sound each: cue (the arm let down or lifted), speed,
+    // flip (a sleeve tipped forward in a bin), till, tab (a number torn
+    // off a notice), amp (the mains switch), fish, reel (the tape's keys).
+    sideB(kind, on = true, at = null, pitch = 1) {
+      if (!ac) return;
+      const loops = {
+        trio: ['trio', 0.4, 2.7],
+        band: ['sbBand', 0.36, 2.7],
+        crackle: ['sbCrackle', 0.09, 1.3],
+        tape: ['sbSea', 0.34, 2.3],
+        valves: ['hum', 0.03, 0.6],
+      };
+      if (loops[kind]) {
+        const [key, volume, range] = loops[kind];
+        // Each made once, from noise and sines, the first time it is wanted.
+        const fill = (seconds, f) => {
+          const n = Math.round(seconds * 22050),
+            fade = 2205,
+            raw = new Float32Array(n + fade);
+          for (let j = 0; j < raw.length; j++) raw[j] = f(j / 22050);
+          const sample = ac.createBuffer(1, n, 22050),
+            d = sample.getChannelData(0);
+          let peak = 0;
+          for (let j = 0; j < n; j++) peak = Math.max(peak, Math.abs(raw[j]));
+          for (let j = 0; j < n; j++)
+            d[j] = (j < fade ? (raw[j] * j + raw[n + j] * (fade - j)) / fade : raw[j]) * (0.6 / (peak || 1));
+          return sample;
+        };
+        if (key === 'sbCrackle' && !samples.sbCrackle) {
+          // One turn at 33⅓ is 1.8 s: the scratch comes round with it.
+          let low = 0,
+            click = 0;
+          samples.sbCrackle = fill(1.8, (t) => {
+            low += 0.02 * (rand(-1, 1) - low);
+            if (Math.random() < 0.0011) click = rand(0.3, 1) * (Math.random() < 0.5 ? -1 : 1);
+            click *= 0.82;
+            const scratch = t > 0.61 && t < 0.616 ? Math.sin(t * 9000) * 0.6 : 0;
+            return 0.5 * low + click + scratch;
+          });
+        } else if (key === 'sbBand' && !samples.sbBand) {
+          // A test pressing: four bars of a slow soul instrumental, bass,
+          // drums and an organ, E minor seventh to A seventh and back.
+          const beat = 0.6,
+            hz = (m) => 440 * 2 ** ((m - 69) / 12),
+            bass = [
+              [0, 40, 0.7], [0.75, 40, 0.2], [1.5, 47, 0.45], [2, 50, 0.45], [2.5, 52, 0.4], [3, 50, 0.45], [3.5, 47, 0.45],
+            ],
+            chords = [
+              [52, 55, 59, 62],
+              [55, 57, 61, 64],
+            ];
+          let hiss = 0;
+          samples.sbBand = fill(16 * beat, (t) => {
+            const bar = Math.floor(t / (4 * beat)) % 4,
+              u = (t % (4 * beat)) / beat,
+              lift = bar % 2 ? 5 : 0;
+            let s = 0;
+            // Kick on one, the and of two, and three; snare on two and four.
+            for (const k of [0, 1.5, 2]) {
+              const a = (u - k) * beat;
+              if (a >= 0 && a < 0.3) s += 0.8 * Math.sin(6.283 * (52 * a + 160 * (1 - Math.exp(-a * 30)) / 30)) * Math.exp(-a * 14);
+            }
+            hiss += 0.5 * (rand(-1, 1) - hiss);
+            for (const k of [1, 3]) {
+              const a = (u - k) * beat;
+              if (a >= 0 && a < 0.25) s += (0.35 * rand(-1, 1) + 0.2 * Math.sin(6.283 * 190 * a)) * Math.exp(-a * 20);
+            }
+            const h = ((u * 2) % 1) * beat * 0.5;
+            s += 0.07 * (rand(-1, 1) - hiss) * Math.exp(-h * 70);
+            for (const [k, m, len] of bass) {
+              const a = (u - k) * beat;
+              if (a < 0 || a > len * beat + 0.05) continue;
+              const f = 6.283 * hz(m + lift) * a;
+              s += (0.5 * Math.sin(f) + 0.25 * Math.sin(2 * f) + 0.1 * Math.sin(3 * f)) * Math.exp(-a * 3) * Math.min(1, (len * beat + 0.05 - a) * 30);
+            }
+            for (const k of [0.5, 2.5, 3.5]) {
+              const a = (u - k) * beat;
+              if (a < 0 || a > 0.26) continue;
+              for (const m of chords[bar % 2]) {
+                const f = 6.283 * hz(m) * a * (1 + 0.003 * Math.sin(37 * t));
+                s += 0.07 * (Math.sin(f) + 0.5 * Math.sin(2 * f) + 0.3 * Math.sin(3 * f)) * Math.min(1, (0.26 - a) * 40);
+              }
+            }
+            return s;
+          });
+        } else if (key === 'sbSea' && !samples.sbSea) {
+          // The Battery before light: the harbour against the wall in four
+          // swells, wind on the microphone, the bell buoy off Governors
+          // Island twice and a ferry far off.
+          let low = 0,
+            air = 0;
+          samples.sbSea = fill(16, (t) => {
+            low += 0.05 * (rand(-1, 1) - low);
+            air += 0.25 * (rand(-1, 1) - air);
+            let swell = 0.15;
+            for (const w of [0, 4.2, 8.9, 12.7, 16]) {
+              const a = t - w;
+              if (a > -1.4 && a < 3.4) swell += a < 0 ? (1 + a / 1.4) ** 2 : Math.exp(-a * 1.1);
+            }
+            let s = 1.4 * low * swell + 0.05 * air * (1 + Math.sin(t * 0.9));
+            for (const w of [5.1, 11.3]) {
+              const a = t - w;
+              if (a > 0 && a < 3)
+                for (const [p, v] of [[1, 1], [2.41, 0.5], [3.01, 0.35], [4.52, 0.2]])
+                  s += 0.05 * v * Math.sin(6.283 * 412 * p * a) * Math.exp(-a * (1.2 + p * 0.4));
+            }
+            const horn = t - 7.6;
+            if (horn > 0 && horn < 2.6) {
+              const e = Math.min(1, horn / 0.4, (2.6 - horn) / 0.8);
+              s += 0.07 * e * (Math.sin(6.283 * 98 * horn) + 0.6 * Math.sin(6.283 * 147 * horn) + 0.3 * Math.sin(6.283 * 196 * horn));
+            }
+            return s;
+          });
+        } else if (key === 'hum') make('hum');
+        beds3['sb' + kind] ??= [key, 'sideb', volume, range, 1];
+        return keep('sb' + kind + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'sb' + kind, on, at, pitch);
+      }
+      if (!playing) return;
+      if (kind === 'cue') {
+        if (on) {
+          knock('tick', 0.05, 1.6);
+          knock('landing', 0.05, 2.6, 1.9);
+          knock('snap', 0.015, 0.5, 1.92);
+        } else {
+          knock('snap', 0.03, 0.6);
+          knock('tick', 0.05, 1.3, 0.08);
+        }
+      } else if (kind === 'speed') {
+        knock('latch', 0.08, 1.9);
+        knock('tick', 0.03, 2.2, 0.03);
+      } else if (kind === 'flip') {
+        knock('leaf', 0.13, on ? 1.15 : 1.35);
+        knock('wood', 0.03, 2.4, on ? 0.14 : 0.1);
+      } else if (kind === 'till') {
+        if (on) {
+          ring(2349, 0, 0.028);
+          knock('runners', 0.26, 0.9, 0.05);
+          knock('latch', 0.16, 0.75, 0.25);
+        } else {
+          knock('runners', 0.18, 1.05);
+          knock('latch', 0.15, 0.9, 0.17);
+        }
+      } else if (kind === 'tab') {
+        knock('leaf', 0.16, 2.4);
+        knock('leaf', 0.1, 2.9, 0.05);
+      } else if (kind === 'amp') {
+        knock('snap', 0.12, 0.7);
+        if (on) knock('landing', 0.05, 1.7, 0.02);
+      } else if (kind === 'fish') {
+        for (let j = 0; j < 7; j++) knock('leaf', 0.04, rand(1.7, 2.7), j * 0.12 + rand(0, 0.03));
+      } else if (kind === 'reel') {
+        knock('latch', 0.1, 1.4);
+        if (on) creak(0.6, 55, 130, 0.004, 0.06);
+        else knock('wood', 0.05, 2, 0.1);
+      }
+    },
     // ---- Achievements and the line across the street ----
     // An achievement: two soft struck notes, a fourth apart, well under
     // the street.
