@@ -2083,8 +2083,10 @@ export function draw(t) {
   seed=beforeRead;
   air(lens.height);
   common.time.value = t;
-  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value);
-  common.exposure.value = adapt(eye.position) * hourExposure.value * metered.gain;
+  const within = adapt(eye.position);
+  // Indoors above ground (below it the eye is already as open as it goes).
+  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value, within > 1.6 ? 0 : Math.min(1, Math.max(0, (within - 1) * 4)));
+  common.exposure.value = within * hourExposure.value * metered.gain;
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
   renderer.getDrawingBufferSize(common.resolution.value);

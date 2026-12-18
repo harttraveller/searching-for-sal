@@ -14,7 +14,7 @@ import { touch } from '../touch.js';
 import { mover, swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
 import { pool } from '../yards/yard-ground.js';
-import { shownWhile } from './kit.js';
+import { shownWhile } from './kit-east.js';
 import { every } from '../eggs/kit.js';
 
 const paint = 0xe9e6dc,

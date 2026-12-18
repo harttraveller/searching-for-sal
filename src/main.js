@@ -758,7 +758,10 @@ function rap() {
   if (won || paused || !ready) return false;
   const h = heights[size],
     down = Math.max(0, Math.sin(-pitch));
-  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 0.9 + 0.3 * down));
+  // An arm and a lean: 1.1 of the visitor's height on the level (at 0.9 a
+  // crate two paces from the start was out of reach by two centimetres),
+  // rising to 1.36 looking down, where the floor comes into reach.
+  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 1.1 + 0.37 * down));
   if (!hit) return false;
   audio.tap(hit.matter, size);
   worked.listen('knock', hit);

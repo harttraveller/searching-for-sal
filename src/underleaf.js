@@ -15,6 +15,7 @@ import { day } from './hours.js';
 import { beds } from './garden-height.js';
 import { smallPool, blob, rod } from './ants.js';
 import { fallenLeaves, leafRise } from './leaf-litter.js';
+import { flagHeight } from './ripples.js';
 
 const { sin, cos, abs, min, max, hypot, sqrt, floor, PI } = Math;
 const tau = 2 * PI,
@@ -41,6 +42,8 @@ function leafGrid() {
   fallenLeaves.forEach((l, i) => {
     const [x, y, z, k, lift, , , , damp] = l;
     if (damp || lift < 0.009 || k < 0.09) return;
+    // The grooved bluestone flag is no level floor for a film of water.
+    if (flagHeight(x, z) !== null) return;
     if (beds.some(([bx, bz, s]) => abs(x - bx) < 0.62 && abs(z - bz) < 0.86 * s)) return;
     const c = cell(x, z);
     if (!grid.has(c)) grid.set(c, []);
