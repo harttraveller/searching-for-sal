@@ -11,7 +11,6 @@
 // floor under the dome, +z out of the mouth into the room, hearth at 1.271.
 import * as T from 'three';
 import { add, animateParts, ball, box, canvas, capture, line, pi, plane, pole, shapes, tintPart } from '../render.js';
-import { swing } from '../works.js';
 import { touch } from '../touch.js';
 import { floorPool } from '../yards/pools.js';
 import { variation } from '../street-trees.js';
@@ -335,23 +334,22 @@ export function ovenFire() {
     () => {},
     9,
   );
-  // The iron door, hinged on the left of the mouth, standing open.
-  swing(
-    -mouth.w - 0.06,
+  // The iron door, hinged on the left of the mouth, standing open. It is
+  // turned by hand: one place to take it by when it stands open, one when
+  // it is shut, so the aim never lags a turn behind where the door is.
+  const x0 = -mouth.w - 0.06,
+    door = { s: 1, goal: 1, last: 0 };
+  animateParts(
+    x0,
     0,
     face + 0.09,
-    -1.95,
-    {
-      title: ['Open the oven door', 'Shut the oven door'],
-      open: true,
-      sound: 'none',
-      kind: 'oven door',
-      time: 0.9,
-      reach: 1.9,
-      then: (open, audio) => {
-        shut = !open;
-        audio.luca?.('ovenDoor', open);
-      },
+    (m) => {
+      const t = performance.now() / 1000,
+        dt = Math.min(0.05, Math.max(0, t - door.last));
+      door.last = t;
+      if (door.s !== door.goal) door.s = door.goal > door.s ? Math.min(1, door.s + dt / 0.9) : Math.max(0, door.s - dt / 0.9);
+      const e = door.s * door.s * (3 - 2 * door.s);
+      m.makeRotationY(-1.95 * e);
     },
     () => {
       const x0 = -mouth.w - 0.06;
@@ -363,7 +361,16 @@ export function ovenFire() {
       line(x0 + 1.05, base + 0.3, face + 0.175, x0 + 1.25, base + 0.3, face + 0.175, 0.011, 0x8a7f72, 'pole', 'white', 'metal');
       for (const y of [0.1, 0.44]) pole(x0, base + y, face + 0.09, 0.016, 0.09, 0x3a332d, 'white', 'metal');
     },
+    9,
   );
+  const turn = (audio) => {
+    door.goal = door.goal ? 0 : 1;
+    shut = !door.goal;
+    audio.luca?.('ovenDoor', !shut);
+  };
+  // Shut, it is taken by its face; open, by where it stands off the jamb.
+  touch(x0 + 0.66, base + 0.27, face + 0.1, 0.36, 1.9, 'Open the oven door', turn, () => door.goal === 0);
+  touch(x0 - 0.24, base + 0.27, face + 0.7, 0.36, 1.9, 'Shut the oven door', turn, () => door.goal === 1);
   // A log on the fire: the touch sits at the mouth and is offered only
   // while the door stands open.
   touch(
