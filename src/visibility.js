@@ -43,16 +43,56 @@ function fewerRows(source, rows) {
   g.computeVertexNormals();
   return g;
 }
+// A leaf seen from so far that its outline is a few pixels: two
+// triangles, base, the widest row's two edges and the tip, the width
+// opened until the diamond covers what the leaf covers, so the ivy keeps
+// its colour and its mass.
+function diamond(source) {
+  const from = source.attributes.position,
+    uvs = source.attributes.uv;
+  if (!from || !uvs || from.count !== 39) return null;
+  let wide = 1,
+    area = 0;
+  for (let j = 0; j < 13; j++) {
+    const w = from.getX(j * 3 + 2) - from.getX(j * 3);
+    if (w > from.getX(wide * 3 + 2) - from.getX(wide * 3)) wide = j;
+    if (j) area += ((w + from.getX(j * 3 - 1) - from.getX(j * 3 - 3)) / 2) * (from.getZ(j * 3 + 1) - from.getZ(j * 3 - 2));
+  }
+  const length = from.getZ(37) - from.getZ(1),
+    span = from.getX(wide * 3 + 2) - from.getX(wide * 3),
+    open = Math.min(1.6, Math.max(1, (2 * area) / (length * span)));
+  const position = [],
+    uv = [];
+  for (const k of [1, wide * 3, 37, wide * 3 + 2]) {
+    const x = from.getX(k),
+      mid = from.getX(wide * 3 + 1);
+    position.push(k === 1 || k === 37 ? x : mid + (x - mid) * open, from.getY(k), from.getZ(k));
+    uv.push(uvs.getX(k), uvs.getY(k));
+  }
+  const g = new T.BufferGeometry();
+  // The same turn as the strip's own faces (its first: k-4, k-1, k).
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
 // Shapes added for the cost of a frame that the review tools can switch
-// off to compare (slim.on): the coarse tyre, which its builder hangs on
-// its shape.
+// off to compare (slim.on): the coarse tyre and fallen leaves, which the
+// builders hang on their shape, and the vine leaves' far diamond.
 export const slim = { on: true };
 // How near a piece keeps a batch at full detail, per metre of the piece and
 // pixel of the view (0.081: about 20 px wide). The far tyre loses only the
 // tread's grooves, 8 mm deep, the picture still drawing them: under a pixel
 // from 4.6 m at 800 by 450, so it may be used from there.
 const fineFrom = { tyre: 0.024 };
-const added = new Set();
+const added = new Set(),
+  farther = new Map();
+function farShape(kind, source) {
+  if (!leafRows[kind]) return null;
+  if (!farther.has(kind)) farther.set(kind, diamond(source));
+  return farther.get(kind);
+}
 function alternate(kind, source) {
   if (coarse.has(kind)) return coarse.get(kind);
   let g;
@@ -108,7 +148,8 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     west = min(west, center.x - half);
     east = max(east, center.x + half);
   }
-  groups.push({ mesh, limits, count, source, simple, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, coarseEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
+  const far = limits ? farShape(kind, source) : null;
+  groups.push({ mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
 }
 // From inside a house whose own front is out of view, nothing east of the
 // west row's front wall (or west of the east row's) can be seen: no line of
@@ -147,7 +188,8 @@ function sort(g, p, pixels) {
     front = 0,
     end = count,
     coarseEnough = true,
-    coarseNear = true;
+    coarseNear = true,
+    farEnough = true;
   const sill = g.room?.sill,
     facade = g.room?.x,
     side = facade < 0 ? -1 : 1,
@@ -199,12 +241,16 @@ function sort(g, p, pixels) {
     // is close enough to show the difference (around 20 px wide).
     if (d < (0.58 + r * pixels * 0.081) ** 2) coarseEnough = false;
     if (d < (0.58 + r * pixels * g.fine) ** 2) coarseNear = false;
+    // and the far shape on a whole batch only when every visible piece is
+    // three times as far again (a leaf of 20 cm: 15 m at 800 by 450).
+    if (d < (0.58 + r * pixels * 0.243) ** 2) farEnough = false;
     if (d < (0.23 + 41 * r) ** 2) flip(i++, front++);
     else i++;
   }
   if (changed) a.needsUpdate = b.needsUpdate = true;
   g.coarseEnough = coarseEnough;
   g.coarseNear = coarseNear;
+  g.farEnough = farEnough;
   g.near = end;
   g.mirror = front;
 }
@@ -237,7 +283,9 @@ export function reflectedDetail(camera, height, lean = true) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.mirror;
     const simple = slim.on || !g.mine ? g.simple : null;
-    g.mesh.geometry = simple || g.source;
+    if (slim.on && g.far && g.farEnough) g.mesh.geometry = g.far;
+    else if (simple) g.mesh.geometry = simple;
+    else g.mesh.geometry = g.source;
     if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
@@ -245,7 +293,7 @@ export function eyeDetail(lean = true) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.near;
     const simple = slim.on || !g.mine ? g.simple : null;
-    g.mesh.geometry = simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
+    g.mesh.geometry = slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
     if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
