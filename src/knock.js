@@ -13,23 +13,26 @@ const inverse = new T.Matrix4(),
   at = new T.Vector3();
 // Light, mist and drops are not there to be knocked on. The knuckle goes
 // through to whatever is behind them.
-const nothing = /^(haze|lightgap|projected|warmpool|fire|neon|gossamer|dew|rainpool|powder|cinema|relay|scar)$/;
+const nothing = /^(haze|lightgap|projected|warmpool|fire|flame|neon|gossamer|dew|rainpool|powder|cinema|relay|scar|stream|engineOil|gearOil)$/;
 const byMode = [
   [/glass|vitrine|frontage|prism|auto|wired|glaze|silvered|mirror|display|lantern|glow|ice/, 'glass'],
   [/porcelain|enamel/, 'china'],
   [/metal|alloy|rod|chrome/, 'metal'],
-  [/velvet|fur|linen|felt|cloth|hair|bryum/, 'soft'],
+  [/velvet|fur|linen|felt|cloth|hair|bryum|silk/, 'soft'],
   [/leaf|sprig|petal/, 'leaf'],
   [/paper|label|edition|silverprint|teststrip|vinyl/, 'paper'],
-  [/tar|shingles|crosswalk|striping|ground|sidewall|ledge|chalk/, 'stone'],
+  [/tar|shingles|crosswalk|striping|ground|sidewall|ledge|chalk|stone|tile|coal|tenement|crown|curtainwall|city/, 'stone'],
 ];
+// (sheet names are written camelCase: saddleStone, oldTin, yardGravel)
 const byMap = [
-  [/wood|floor-|oak|plank|parquet|panel|veneer|crate|bark/, 'wood'],
-  [/brick|stone|granite|road|limewash|plaster|concrete|tile|slate|asphalt|marble|cement|terrazzo/, 'stone'],
-  [/fabric|rug|carpet|curtain|tweed|wool|quilt|blanket|towel|canvas|velvet|linen|felt|cloth|knit|plaid|corduroy|flannel|chenille|denim/, 'soft'],
-  [/paper|page|poster|card|print|note|letter|news|sleeve|record|menu|ticket/, 'paper'],
-  [/leaf|moss|grass|fern/, 'leaf'],
-  [/metal|brass|steel|iron|chrome|copper|zinc|alumin/, 'metal'],
+  [/twill|tapestry|mohair|gingham|woven|sisal|silk/i, 'soft'],
+  [/wood|floor-|oak|plank|parquet|panel|veneer|crate|bark|cedar|endgrain|walnut|mahogany/i, 'wood'],
+  [/brick|stone|granite|road|limewash|plaster|concrete|tile|slate|asphalt|marble|cement|terrazzo|ashlar|flemish|gravel|clay/i, 'stone'],
+  [/fabric|rug|carpet|curtain|tweed|wool|quilt|blanket|towel|canvas|velvet|linen|felt|cloth|knit|plaid|corduroy|flannel|chenille|denim|humus|soil|mulch/i, 'soft'],
+  [/paper|page|poster|card|print|note|letter|news|sleeve|record|menu|ticket/i, 'paper'],
+  [/leaf|moss|grass|fern|maple|jade/i, 'leaf'],
+  [/metal|brass|steel|iron|chrome|copper|zinc|alumin/i, 'metal'],
+  [/Tin$/, 'metal'],
 ];
 export function matter(name) {
   // kind:map:mode:section:motion, read from the end: a rounded box's kind
@@ -42,7 +45,9 @@ export function matter(name) {
   for (const [like, what] of byMode) if (like.test(mode)) return what;
   for (const [like, what] of byMap) if (like.test(map)) return what;
   // A cushion in plain paint is still a cushion.
-  if (/^(cushion|pillow|mattress|bolster|duvet)/.test(name)) return 'soft';
+  if (/^(cushion|pillow|mattress|bolster|duvet|upholstery|drape|toadstool)/.test(name)) return 'soft';
+  if (/^(frond|sedge|spear|planeLeaf)/.test(name)) return 'leaf';
+  if (/^rind/.test(name)) return 'wood';
   // Paint over wood or plaster: a plain knuckle sound.
   return 'plain';
 }
