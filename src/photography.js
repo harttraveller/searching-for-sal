@@ -141,6 +141,24 @@ const develop =
   gl_FragColor=vec4(col,1.);
  }
 `;
+// How bright the picture is, taken down to eight cells by eight.
+const metering = `
+ uniform sampler2D frame;
+ varying vec2 v;
+ void main(){
+   float sum=0.;
+   for(int i=0;i<4;i++)for(int j=0;j<4;j++){
+     vec3 c=texture2D(frame,v+(vec2(float(i),float(j))-1.5)/32.).rgb;
+     sum+=dot(min(c,vec3(1.)),vec3(.251,.666,.083));
+   }
+   gl_FragColor=vec4(vec3(sqrt(sum/16.)),1.);
+ }
+`;
+// The mean brightness of the picture as last measured (the middle counts
+// double), the eye's opening it was drawn under, and a count of readings.
+// It is read back a few times a second without making the card wait, and
+// render.js lets a small visitor's eye open to the dark by it.
+export const seen = { mean: 0.3, under: 1, gain: 1, stamp: 0 };
 // Where the far plane lies in clip space while the sky is drawn.
 export const farZ = { value: 1 };
 // 1 while the camera's own picture is drawn with reversed depth. Only then
@@ -195,6 +213,11 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
   const focus = opticsPass(renderer, pass, common, cam, sampling);
   const ambient = pass(lighting),
     final = pass(develop);
+  const meter = new T.WebGLRenderTarget(8, 8, { depthBuffer: false, minFilter: T.NearestFilter, magFilter: T.NearestFilter }),
+    gauge = pass(metering),
+    cells = new Uint8Array(256);
+  let metered = 0,
+    waiting = false;
   return (scene, { x: w, y: h }) => {
     image.setSize(w, h);
     light.setSize(Math.ceil(w * 0.55), Math.ceil(h * 0.55));
@@ -223,5 +246,34 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     focus(w, h, eye);
     renderer.setRenderTarget(null);
     renderer.render(final, cam);
+    const now = performance.now();
+    if (!waiting && now - metered > 90) {
+      metered = now;
+      waiting = true;
+      const under = seen.gain;
+      renderer.setRenderTarget(meter);
+      renderer.render(gauge, cam);
+      renderer.setRenderTarget(null);
+      renderer.readRenderTargetPixelsAsync(meter, 0, 0, 8, 8, cells).then(
+        () => {
+          let sum = 0,
+            weight = 0;
+          for (let k = 0; k < 64; k++) {
+            const column = k & 7,
+              row = k >> 3,
+              middle = column > 1 && column < 6 && row > 1 && row < 6 ? 2 : 1;
+            sum += middle * (cells[4 * k] / 255) ** 2;
+            weight += middle;
+          }
+          seen.mean = sum / weight;
+          seen.under = under;
+          seen.stamp++;
+          waiting = false;
+        },
+        () => {
+          waiting = false;
+        },
+      );
+    }
   };
 }
