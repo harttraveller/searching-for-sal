@@ -1,0 +1,242 @@
+[
+ {
+  "name": "s01-51f1-7cm-skirting",
+  "mode": "walk",
+  "x": 16.9,
+  "z": -21.2,
+  "yaw": 2.4,
+  "pitch": 0,
+  "n": 2,
+  "level": 4.1
+ },
+ {
+  "name": "s02-44f1-ceiling",
+  "mode": "walk",
+  "x": -9.869,
+  "z": 10.993,
+  "yaw": 4.8,
+  "pitch": 0.45,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s03-48hall-34cm",
+  "mode": "walk",
+  "x": -13.525,
+  "z": -10.125,
+  "yaw": 1.86,
+  "pitch": 0.1,
+  "n": 1,
+  "level": 7.25
+ },
+ {
+  "name": "s04-48f2-sofa-175",
+  "mode": "walk",
+  "x": -7.612,
+  "z": -8.743,
+  "yaw": 1.34,
+  "pitch": -0.2,
+  "n": 0,
+  "level": 7.25
+ },
+ {
+  "name": "s05-47f1-dither-175",
+  "mode": "walk",
+  "x": 19.144,
+  "z": 0.472,
+  "yaw": 4.7,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s06-48land-object-175",
+  "mode": "walk",
+  "x": -14.719,
+  "z": -11.997,
+  "yaw": 6.12,
+  "pitch": -0.35,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s07-51hall-pole-175",
+  "mode": "walk",
+  "x": 22.007,
+  "z": -21.245,
+  "yaw": 4.91,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s08-49hall-sign-back",
+  "mode": "walk",
+  "x": 23.29,
+  "z": -8.39,
+  "yaw": 2,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "s09-46hall-turn",
+  "mode": "walk",
+  "x": -13.067,
+  "z": 0.452,
+  "yaw": 1.4,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s10-44hall-turn",
+  "mode": "walk",
+  "x": -13.416,
+  "z": 15.478,
+  "yaw": 6.22,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "s11-dark-175",
+  "mode": "walk",
+  "x": -9.714,
+  "z": -13.227,
+  "yaw": 3.8,
+  "pitch": 0,
+  "n": 0,
+  "level": 7.25
+ },
+ {
+  "name": "s12-dark-175",
+  "mode": "walk",
+  "x": 26.066,
+  "z": -4.435,
+  "yaw": 3.46,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "s13-dark-175",
+  "mode": "walk",
+  "x": 25.926,
+  "z": 16.48,
+  "yaw": 4.93,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "s14-44f3-bath",
+  "mode": "walk",
+  "x": -10.13,
+  "z": 9.4,
+  "yaw": 0.27,
+  "pitch": -0.1,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "s15-45f3-175",
+  "mode": "walk",
+  "x": 21.661,
+  "z": 11.808,
+  "yaw": 4.99,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "s16-47f1-175",
+  "mode": "walk",
+  "x": 20.525,
+  "z": 1.247,
+  "yaw": 4.93,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "b01-50f3-darkroom",
+  "mode": "walk",
+  "x": -6.825,
+  "z": -16.931,
+  "yaw": 0.54,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "b02-51f3-34cm",
+  "mode": "walk",
+  "x": 16.734,
+  "z": -20.4,
+  "yaw": 2.56,
+  "pitch": 0.1,
+  "n": 1,
+  "level": 10.4
+ },
+ {
+  "name": "b03-51f1-reverse",
+  "mode": "walk",
+  "x": 16.821,
+  "z": -21.38,
+  "yaw": 0.83,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "b04-44f1-room",
+  "mode": "walk",
+  "x": -9.869,
+  "z": 10.993,
+  "yaw": 1.66,
+  "pitch": 0,
+  "n": 0,
+  "level": 4.1
+ },
+ {
+  "name": "b05-49f3-175",
+  "mode": "walk",
+  "x": 18.554,
+  "z": -5.338,
+  "yaw": 2.69,
+  "pitch": -0.1,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "b06-50f3-reverse",
+  "mode": "walk",
+  "x": -5.526,
+  "z": -20.228,
+  "yaw": 1.48,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "b07-51f3-175",
+  "mode": "walk",
+  "x": 21.076,
+  "z": -18.071,
+  "yaw": 3.28,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ },
+ {
+  "name": "b08-47f3-front",
+  "mode": "walk",
+  "x": 21.5,
+  "z": 2,
+  "yaw": 1.57,
+  "pitch": 0,
+  "n": 0,
+  "level": 10.4
+ }
+]

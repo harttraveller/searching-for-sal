@@ -2,9 +2,15 @@ import { jackets, topLights, shelfRow, newYork } from './lenox.js';
 import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
 import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
+import { owlNight } from './owl/index.js';
 import { upright } from './ivories.js';
 import { machine, pastry, bentwood, drinks, seam, board } from './espresso.js';
+import { coffeeBar } from './coffee/bar.js';
+import { coffeeRoom, middle } from './coffee/room.js';
+import { pressman } from './coffee/lease.js';
 import { pie, woodbox, makeLine, wallMemories, pizzaBoard, condiment } from './luca.js';
+import { ovenFire } from './luca/fire.js';
+import { lucaRoom, boothSeat } from './luca/index.js';
 import { tinyTown } from './toyroom.js';
 import { railTown } from './railway.js';
 import { sideB } from './side-b.js';
@@ -522,11 +528,13 @@ function dining(x, z, linen = false) {
     solid(0, 0.665, 0.2, 0.463, 0.427, 0.052);
   });
 }
-function banquette(color) {
+function banquette(color, lift) {
   if (color === 0x30574e) seam();
-  else wall(4.219, 0.173, -3.909, 0.915, 0.346, 6.883, walnut, 'wood');
+  else if (!lift) wall(4.219, 0.173, -3.909, 0.915, 0.346, 6.883, walnut, 'wood');
   solid(4.219, 0.41, -3.909, 0.915, 0.14, 6.883);
-  for (let j = 0; j < 6; j++) cushion(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, color);
+  for (let j = 0; j < 6; j++)
+    if (lift && j === lift.seat) lift.build(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, (x, y, z, w, h, d) => cushion(x, y, z, w, h, d, color));
+    else cushion(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, color);
   wall(4.583, 0.76, -3.909, 0.208, 1.15, 6.868, color);
   for (let i = 0; i < 23; i++) {
     const z = -0.65 - i * 0.297;
@@ -574,6 +582,11 @@ function coffee() {
   machine();
   pastry();
   board();
+  // The bar, the room and the small worlds: src/coffee.
+  for (const z of middle) dining(1.55, z);
+  coffeeBar();
+  coffeeRoom();
+  pressman();
   for (let i = 0; i < 3; i++) {
     const z = -4.22 - i * 0.357;
     cylinder(-2.41, 1.296, z, 0.105, 0.392, 0x563426);
@@ -826,64 +839,42 @@ function pizza() {
       c.fillRect(0, j, w, 1);
     }
   });
-  banquette(0x8e2d2a);
+  banquette(0x8e2d2a, boothSeat(walnut));
   for (const [i, z] of [-1.644, -3.726, -5.731].entries()) {
     dining(3.153, z, true);
     condiment(3.153, z, i);
     if (i !== 2) pie(3.097, 0.782, z + 0.089, 0.813, i === 0 ? 3 : 7);
   }
+  // A second row down the middle of the room, as the shop sets out on a
+  // Thursday for the softball crowd.
+  for (const [i, z] of [-2.75, -5.15].entries()) {
+    dining(1.2, z, true);
+    condiment(1.2, z, i + 1);
+  }
+  pie(1.15, 0.782, -5.15 + 0.06, 0.813, 5);
   group(-4.27, 0, -5.909, pi / 2, () => {
     woodbox();
     box(0, 1.182, 0.266, 2.612, 0.118, 1.55, 0xd3a07c, 'stone');
     box(0, 1.253, 0.051, 2.436, 0.036, 1.238, 0xba6e4b, 'brick');
-    add('ovenDome', 0, 1.262, 0.087, 2.516, 2.079, 1.412, 0xc47d53, 'brick');
-    box(0, 1.59, 0.837, 1.692, 0.667, 0.048, 0x1c1311);
-    for (let j = 0; j <= 14; j++) {
-      const a = (j * pi) / 14;
-      box(
-        0.913 * Math.cos(a),
-        1.265 + 0.808 * Math.sin(a),
-        0.824,
-        0.201,
-        0.187,
-        0.196,
-        j % 2 ? copper : 0x963d28,
-        'white',
-        0,
-        0,
-        a,
-      );
-    }
-    for (let j = 0; j < 6; j++) {
-      box(
-        -0.57 + 0.235 * j,
-        1.288,
-        0.937,
-        0.279,
-        0.071,
-        0.101,
-        j % 2 ? 0x392117 : 0x64331c,
-        'wood',
-        j * 0.21,
-        0,
-        0.1 * Math.cos(j),
-      );
-    }
-    plane(0, 1.584, 0.883, 1.626, 0.644, 0xffffff, 'white', 0, 0, 0, 'fire');
-    plane(0, 1.486, 0.97, 1.332, 0.412, 0xffffff, 'white', 0, 0, 0, 'fire');
-    glow(0, 1.381, 0.937, 2.089, 0.763);
+    // The dome, its mouth and the fire: luca/fire.js.
+    ovenFire();
     cylinder(0, 2.901, 0.055, 0.341, 1.821, ebony);
     for (let j = 0; j < 4; j++) cylinder(0, 2.333 + j * 0.339, 0.055, 0.363, 0.045, copper);
   });
   makeLine();
   group(-4.656, 0, -2.424, pi / 2, () => {
     wallArt(0, 2.233, 0, 3.33, 1.99, pizzaBoard());
-    rail(0, 1.023, 0.045, 3.55, 0.31);
-    for (let i = 0; i < 17; i++)
-      bottle(i * 0.196 - 1.572, 1.055, 0, rand(0.73, 1.05), pick([pine, 0x71181d, 0xbc8f35]));
+    // The front of the shelf is the radio's; the fountain stands under it.
+    rail(0.3875, 1.023, 0.045, 2.775, 0.31);
+    for (let i = 0; i < 17; i++) {
+      const s = rand(0.73, 1.05),
+        c = pick([pine, 0x71181d, 0xbc8f35]);
+      if (i > 4) bottle(i * 0.196 - 1.572, 1.055, 0, s, c);
+    }
   });
   if (!hangOn('luca:back', -2.2, 2.254, -7.707 - 0.0165, 0, 1.37, 1.774)) wallArt(-2.2, 2.254, -7.707, 1.37, 1.774, 'travel5');
   wallMemories();
+  lucaRoom();
 }
 
 // Bandstand with piano keys and pedals, brass hoops and drum tension rods.
@@ -896,7 +887,7 @@ function jazz() {
   club();
   for (let i = 0; i < 31; i++) {
     const z = -7.541 + i * 0.225;
-    rod(-4.568, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
+    rod(-4.45, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
   }
   group(-3.972, 0, -5.623, pi / 2, piano);
   group(-3.393, 0, -2.21, pi / 2, traps);
@@ -924,6 +915,7 @@ function jazz() {
   solid(-1.982, 1.008, -2.437, 0.527, 1.13, 0.435);
   for (const x of [-2.235, -1.73]) wall(x, 0.218, -2.437, 0.049, 0.436, 0.474, walnut, 'wood');
   box(-1.982, 0.196, -2.639, 0.524, 0.456, 0.03, ebony);
+  owlNight();
 }
 
 // Eli sets every working movement to the same broadcast time.
@@ -1412,7 +1404,8 @@ function finishingTouches(n) {
       });
       break;
     case 5:
-      palm(-3.881, -0.754, 0.646, 0xae6040);
+      // Moved into the back corner, clear of the working aisle and the fountain.
+      palm(3.78, -7.6, 0.646, 0xae6040);
       newspaper(3.798, 0.492, -2.599, 1.367, 0.402);
 
       break;
