@@ -35,14 +35,14 @@ const hidden = 1e9,
 // (m/s). 'cage' cars are wire mesh in angle frames; 'wood' cars are
 // boarded to the rail and open above; 'steel' is sheet below and mesh above.
 const machines = [
-  { year: 1903, control: 'rope', maker: 'OTIS BROTHERS & CO.', city: 'NEW YORK', lbs: 1500, car: 'wood', speed: 0.95, paint: 0x3f4b3c, firm: "O'SHEA DRY GOODS" },
-  { year: 1921, control: 'rope', maker: 'A. B. SEE ELEVATOR CO.', city: 'NEW YORK', lbs: 2500, car: 'cage', speed: 1.05, paint: 0x5d4a33, firm: 'RUGGIERO BAKERY' },
-  { year: 1912, control: 'switch', maker: 'GURNEY ELEVATOR CO.', city: 'NEW YORK', lbs: 2000, car: 'cage', speed: 1.1, paint: 0x2f4a44, firm: 'H. LUTZ, GROCER' },
-  { year: 1899, control: 'rope', maker: 'SPRAGUE ELECTRIC ELEVATOR CO.', city: 'NEW YORK', lbs: 1500, car: 'wood', speed: 0.9, paint: 0x5a2f27, firm: 'FERRARA' },
-  { year: 1897, control: 'rope', maker: 'OTIS BROTHERS & CO.', city: 'NEW YORK', lbs: 1200, car: 'wood', speed: 0.9, paint: 0x31383a, firm: 'J. HALPERN, TOBACCO' },
-  { year: 1924, control: 'switch', maker: 'A. B. SEE ELEVATOR CO.', city: 'NEW YORK', lbs: 2500, car: 'cage', speed: 1.15, paint: 0x3b2a2e, firm: 'MERCIER' },
-  { year: 1926, control: 'buttons', maker: 'OTIS ELEVATOR COMPANY', city: 'NEW YORK', lbs: 3000, car: 'steel', speed: 1.25, paint: 0x47504a, firm: 'ORIEL HOLDING CORP.' },
-  { year: 1906, control: 'buttons', maker: 'WARNER ELEVATOR MFG. CO.', city: 'CINCINNATI', lbs: 2000, car: 'cage', speed: 1.2, paint: 0x2c3c4c, firm: 'AUERBACH', converted: 1958 },
+  { year: 1903, control: 'rope', maker: 'OTIS BROTHERS & CO.', city: 'NEW YORK', lbs: 1500, car: 'wood', speed: 1.28, paint: 0x3f4b3c, firm: "O'SHEA DRY GOODS" },
+  { year: 1921, control: 'rope', maker: 'A. B. SEE ELEVATOR CO.', city: 'NEW YORK', lbs: 2500, car: 'cage', speed: 1.42, paint: 0x5d4a33, firm: 'RUGGIERO BAKERY' },
+  { year: 1912, control: 'switch', maker: 'GURNEY ELEVATOR CO.', city: 'NEW YORK', lbs: 2000, car: 'cage', speed: 1.49, paint: 0x2f4a44, firm: 'H. LUTZ, GROCER' },
+  { year: 1899, control: 'rope', maker: 'SPRAGUE ELECTRIC ELEVATOR CO.', city: 'NEW YORK', lbs: 1500, car: 'wood', speed: 1.22, paint: 0x5a2f27, firm: 'FERRARA' },
+  { year: 1897, control: 'rope', maker: 'OTIS BROTHERS & CO.', city: 'NEW YORK', lbs: 1200, car: 'wood', speed: 1.22, paint: 0x31383a, firm: 'J. HALPERN, TOBACCO' },
+  { year: 1924, control: 'switch', maker: 'A. B. SEE ELEVATOR CO.', city: 'NEW YORK', lbs: 2500, car: 'cage', speed: 1.55, paint: 0x3b2a2e, firm: 'MERCIER' },
+  { year: 1926, control: 'buttons', maker: 'OTIS ELEVATOR COMPANY', city: 'NEW YORK', lbs: 3000, car: 'steel', speed: 1.69, paint: 0x47504a, firm: 'ORIEL HOLDING CORP.' },
+  { year: 1906, control: 'buttons', maker: 'WARNER ELEVATOR MFG. CO.', city: 'CINCINNATI', lbs: 2000, car: 'cage', speed: 1.62, paint: 0x2c3c4c, firm: 'AUERBACH', converted: 1958 },
 ];
 // The shaft in each hall, [v0, v1, depth0, depth1] with v = u * dir along
 // the stair. A return stair leaves the bay beyond its half landing; a
@@ -278,9 +278,7 @@ function build(L) {
   L.platform = rect(-cx, cx, zr, zi);
   L.guard = rect(L.wx - 0.38, L.wx + 0.38, -D / 2, zr - 0.01);
   L.room = rect(-half, half, -D / 2, D / 2 + 0.12);
-  const paint = k.paint,
-    steel = 0x3a3936,
-    grime = 0x4a4136;
+  const steel = 0x3a3936;
   const top = floors[4] - 0.2; // underside of the machine floor
   L.top = top;
   L.weightTop = pitFloor + 0.65 + stops[3]; // the weight's foot with the car at the bottom
@@ -594,12 +592,12 @@ function car(L) {
       // Sling: stiles at the rails, crosshead overhead, safety plank below.
       for (const side of [-1, 1]) {
         const x = side * (cx + 0.035);
-        box(x, carHigh / 2 - 0.12, zc, 0.05, carHigh + 0.24, 0.1, steel, 'white', 0, 0, 0, 'metal');
+        box(x, carHigh / 2 - 0.12, zc, 0.05, carHigh + 0.24, 0.1, k.paint, 'white', 0, 0, 0, 'metal');
         for (const y of [-0.2, carHigh - 0.04]) box(side * (half - 0.06), y, zc, 0.06, 0.12, 0.07, 0x2d2c29, 'white', 0, 0, 0, 'metal');
         box(side * (half - 0.07), -0.25, zc, 0.07, 0.07, 0.11, 0x5e2a1e, 'white', 0, 0, 0, 'metal');
       }
-      box(0, carHigh - 0.05, zc, 2 * cx + 0.17, 0.16, 0.1, steel, 'white', 0, 0, 0, 'metal');
-      box(0, -0.2, zc, 2 * cx + 0.17, 0.1, 0.12, steel, 'white', 0, 0, 0, 'metal');
+      box(0, carHigh - 0.05, zc, 2 * cx + 0.17, 0.16, 0.1, k.paint, 'white', 0, 0, 0, 'metal');
+      box(0, -0.2, zc, 2 * cx + 0.17, 0.1, 0.12, k.paint, 'white', 0, 0, 0, 'metal');
       box(0, carHigh + 0.05, zc, 0.22, 0.04, 0.14, 0x2a2926, 'white', 0, 0, 0, 'metal');
       for (const dx of [-0.05, 0, 0.05]) pole(dx, carHigh + 0.12, zc, 0.011, 0.1, 0x6b6862, 'white', 'metal');
       // The enclosure.
@@ -753,7 +751,9 @@ function controls(L, touchesCar) {
       ring(x - s * 0.13 + Math.cos(a) * 0.01, 0.006 + i * 0.006, z + 0.12 + Math.sin(a) * 0.01, 0.07 + (i % 3) * 0.006, 0.006, 0x8c7a5a, Math.PI / 2, a);
     }
     const local = new T.Box3().setFromPoints([point(x - 0.06, 0.005, z - 0.06), point(x + 0.06, 2.15, z + 0.06)]);
-    nearBox(touchBox(local.clone(), 1.45, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []), local);
+    const rope = touchBox(local.clone(), 1.45, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []);
+    rope.available = () => inCar(L);
+    nearBox(rope, local);
     return;
   }
   const wx = s * (cx - 0.02),
@@ -937,7 +937,7 @@ function tick(L) {
   }
   if (L.phase === 'closing' && L.gate === 0) {
     L.phase = 'start';
-    L.timer = 0.45;
+    L.timer = 0.3;
     L.thrown = Math.sign(L.goal - L.at);
     L.audio?.lift?.('contactor', true);
   } else if (L.phase === 'start') {
@@ -950,7 +950,7 @@ function tick(L) {
     const goal = stops[L.goal],
       sign = Math.sign(goal - L.y),
       rem = Math.abs(goal - L.y);
-    const acc = 0.85,
+    const acc = 1.0,
       top = L.k.speed;
     const want = Math.min(top, Math.sqrt(2 * acc * Math.max(0, rem - 0.02)) + 0.05);
     L.v += clamp(want - L.v, -acc * 1.6 * dt, acc * dt);
@@ -968,7 +968,7 @@ function tick(L) {
       L.v = 0;
       L.at = L.goal;
       L.phase = 'settle';
-      L.timer = 0.6;
+      L.timer = 0.45;
       L.audio?.lift?.('motor', 0);
       L.audio?.lift?.('contactor', false);
     }
