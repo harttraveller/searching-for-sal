@@ -40,6 +40,20 @@ function flags(r) {
 const head =
   '| sound | peak dBFS | LUFS-M (was) | RMS 400 ms | length s | centroid Hz | >5 kHz (was) | <80 Hz | crest dB | onset dB | max step dBFS | limiter dB | flags now (was) |';
 print(`Reference (median LUFS-M of the visitor's step, doors and drawers): ${REF.toFixed(1)}\n`);
+// How many sounds carry each flag, before and now.
+const tally = (rows) => {
+  const t = {};
+  let any = 0;
+  for (const r of rows.values()) {
+    if (r.error) continue;
+    const f = flags(r);
+    if (f.length) any++;
+    for (const k of f) t[k] = (t[k] || 0) + 1;
+  }
+  return { any, t };
+};
+const tb = tally(before), tn = tally(now);
+print(`${now.size} sounds measured. Flagged before: ${tb.any} (${Object.entries(tb.t).map(([k, v]) => k + ' ' + v).join(', ')}). Flagged now: ${tn.any} (${Object.entries(tn.t).map(([k, v]) => k + ' ' + v).join(', ')}).\n`);
 print(head);
 print(head.replace(/[^|]+/g, '---'));
 let group = '';

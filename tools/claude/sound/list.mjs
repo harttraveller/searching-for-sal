@@ -214,6 +214,10 @@ export const sounds = [
   bed('bed', 'luca cold (fridge)', 'luca', "'cold', true", E, 0, 20, 'hum'),
   bed('bed', 'luca tone (phone)', 'luca', "'tone', true", E, 0, 20, 'lcTone'),
   bed('bed', 'market slicer', 'market', "'slicer', true", W, 0, 20, 'mkSlicer'),
+  // Turned off: the loop is let go while it fades. Spans: steady, the stop.
+  placed('bed', 'fixture tap turned off', `a.fixture('tap', true, [${FLAT}]); at(3, () => a.fixture('tap', false, [${FLAT}]))`, FLAT, 4.1, 6, { spans: [[2, 2.9], [3.2, 4.5]] }),
+  placed('bed', 'coffee tap turned off', "a.coffee('tap', 1, [-7, 1.1, -6]); at(3, () => a.coffee('tap', 0))", [-7, 1.6, -6.4], 0, 6, { spans: [[2, 2.9], [3.2, 4.5]] }),
+  placed('bed', 'sideB band stopped', `a.sideB('band', true, [${W}]); at(3, () => a.sideB('band', false, [${W}]))`, W, 0, 6, { spans: [[2, 2.9], [3.2, 4.5]] }),
   placed('bed', 'coffee tap running', "a.coffee('tap', 1, [-7, 1.1, -6])", [-7, 1.6, -6.4], 0, 20, { loopKey: 'water' }),
   placed('bed', 'hydrant (street, bath bed)', "a.fixture('bath', true, [5, 0.3, 3], 0.8)", [5.6, 1.6, 2], 0, 20),
 ];

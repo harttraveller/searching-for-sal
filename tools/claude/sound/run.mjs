@@ -1,5 +1,5 @@
 // Every sound of the game, rendered offline and measured.
-//   node tools/claude/sound/run.mjs [--only regexp] [--tag name] [--group g]
+//   node tools/claude/sound/run.mjs [--only regexp] [--tag name] [--group g] [--sound file]
 // Bundles src/sound.js as build.mjs does (a hook added to the returned
 // object so the harness can reach start(), the samples and the beds; the
 // pigeons' module is stubbed: it pulls in the renderer), puts the field
@@ -29,7 +29,9 @@ const hook = {
   name: 'hook',
   setup(b) {
     b.onLoad({ filter: /src\/sound\.js$/ }, (a) => {
-      let s = read(a.path, 'utf8');
+      // --sound <file> measures another copy of sound.js (an older one, to
+      // take the 'before' figures with today's harness).
+      let s = read(arg('sound', a.path), 'utf8');
       const marker = /return \{\s*listen,/;
       if (!marker.test(s)) throw Error('sound.js: no "return { listen," to hang the harness hook on');
       s = s.replace(
