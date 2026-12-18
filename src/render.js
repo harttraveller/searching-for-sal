@@ -18,7 +18,7 @@ import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './dayl
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
-import { fixture, lampTable, interiorLight, adapt } from './illumination.js';
+import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt } from './illumination.js';
 import { floors, roof, address, headhouses, headroom } from './geography.js';
 import { cameraPass } from './photography.js';
 import * as T from 'three';
@@ -501,6 +501,9 @@ const common = {
   headhouse: { value: Array.from({ length: 8 }, () => new T.Vector3()) },
   baking: { value: false },
   time: solarTime,
+  lampShade: { value: null },
+  lampView: { value: new T.Matrix4() },
+  lampAtlas: { value: new T.Vector3(1, 1, 1) },
 };
 const air = closeAir(scene, daylight.sampler, common);
 const vert = `
@@ -553,19 +556,44 @@ uniform vec3 silverCenter;
 uniform samplerCube streetscape;
 uniform bool captured;
 uniform vec2 resolution;
+// The size of a pixel on the surface, in metres. Shadow filters use it to
+// keep their grain fixed to the world when it would be seen large.
+float footprint=1.;
 ${hourLight}
 ${sunlightThroughGlass}
+${lampShadowing}
+// One plain look into the sun's map, for light that only needs to know
+// whether the sun reaches a place at all.
+float sunTap(vec3 p){
+ vec3 uvw=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
+ if(max(abs(uvw.x-.5),abs(uvw.y-.5))>.5)return 1.;
+ return step(uvw.z-.0008,texture2D(shadowMapTex,uvw.xy).r);
+}
 float shadowAt(vec3 p){
  vec3 uvw=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
  float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));
  if(edge>.5)return 1.;
  float value=0.;
+ float ref=uvw.z-.00061;
+ if(footprint<.005){
+  // Close by: four bilinear comparisons in a fixed pattern, so the edge is
+  // smooth and does not crawl when the eye moves.
+  for(int i=0;i<4;i++){
+   vec2 t=uvw.xy*${shadowSize}.+vec2(i==0||i==3?-.75:.75,i<2?-.75:.75)-.5;
+   ivec2 c=ivec2(floor(t));
+   vec2 f=fract(t);
+   float s00=step(ref,texelFetch(shadowMapTex,c,0).r),s10=step(ref,texelFetch(shadowMapTex,c+ivec2(1,0),0).r);
+   float s01=step(ref,texelFetch(shadowMapTex,c+ivec2(0,1),0).r),s11=step(ref,texelFetch(shadowMapTex,c+ivec2(1,1),0).r);
+   value+=mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y);
+  }
+  return mix(value*.25,1.,smoothstep(.47,.5,edge));
+ }
  float t=6.283185*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00583715))));
  vec2 disk=vec2(cos(t),sin(t));
  for(int i=0;i<12;i++){
   vec2 d=disk*sqrt(float(i)+.16)*.000259;
   disk=mat2(-.737,.675,-.675,-.737)*disk;
-  value+=step(uvw.z-.00061,texture2D(shadowMapTex,uvw.xy+d).r);
+  value+=step(ref,texture2D(shadowMapTex,uvw.xy+d).r);
  }
  return mix(value/12.,1.,smoothstep(.47,.5,edge));
 }
@@ -653,8 +681,12 @@ void main(){
    if(tex.a<.47)discard;
  #endif
  if(baking&&abs(P.z+3.)>21.91)discard;
+ #ifdef GLOW
+  if(baking)discard;
+ #endif
  if(baking){gl_FragColor=vec4(1.);return;}
  vec3 delta=P-cameraPosition;float dist=length(delta);vec3 dir=delta/dist;
+ footprint=length(fwidth(P));
  float align=max(0.,dot(dir,sun));
  #if defined(EDITION)||defined(SILVERPRINT)||defined(TESTSTRIP)
    vec3 albedo=tex.rgb;
@@ -843,6 +875,9 @@ void main(){
  }
  amb*=1.-.19*nearFloor*(1.-up);
  amb=mix(amb,(vec3(.146,.119,.112)+vec3(.137,.154,.185)*up)*roomBase,inside);
+ // Light from a source in the room: lamps and the sun through the glass.
+ // Contact shadow darkens it less than the returned light in amb.
+ vec3 roomDirect=vec3(0.);
  if(groundY<-.1 && P.y<.24){amb=max(amb,vec3(.51,.466,.449));ao=max(ao,.57);}
  vec3 warm=vec3(1.,.656,.338);
  float lamp=0.;
@@ -948,10 +983,12 @@ void main(){
  #endif
  #ifdef GLOW
   irradiance=vec3(1.32,1.15,.94);
+  roomDirect=vec3(0.);
   ao=1.;
  #endif
  #if defined(LABEL)||defined(SIGN)
   irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade);
+  roomDirect=vec3(0.);
  #endif
  #if defined(NEON)||defined(RELAY)
    float daylightTube=1.;
@@ -1104,7 +1141,7 @@ void main(){
     float glow=clamp(-toTV.z*.83,0.,1.)*max(0.,dot(n,toTV))/pow(1.+dot(toTV,toTV),1.67);
     irradiance+=vec3(.26,.63,1.27)*glow*(1.+.111*sin(time*11.)+.18*sin(time*.77));
  }
- col=albedo*irradiance*mix(.32,1.,ao)+spec*vec3(.27,.205,.14);
+ col=albedo*(irradiance*mix(mix(.32,.1,inside),1.,ao)+roomDirect*mix(.62,1.,ao))+spec*vec3(.27,.205,.14);
  col*=1.+((g.r-.5)*.21+(g.g-.5)*.071+detail*.12+fine*.085)*(stock==0.?.53:1.);
  #ifdef PORCELAIN
    vec3 ray=reflect(dir,n);
@@ -1521,12 +1558,71 @@ export async function warm(report, breathe) {
 }
 function sunlight() {
   common.baking.value = true;
+  common.lampShade.value = null;
   daylight.bake();
   renderer.setRenderTarget(shadow);
   renderer.render(scene, sunEye);
+  lampShadows();
   renderer.setRenderTarget(null);
   common.baking.value = false;
   common.shadowMapTex.value = shadow.depthTexture;
+}
+// The strongest ceiling lamps of every room cast shadows. Each has a tile
+// of one depth atlas, the view straight down from the lamp through a 120
+// degree lens, drawn once with only its own room's pieces in the scene.
+// 160 texels a tile, sixteen tiles a row: about 2.7 MB a row of tiles
+// (16-bit depth and the 8-bit colour the target must carry).
+const lampTile = 160,
+  lampColumns = 16,
+  lampLens = new T.PerspectiveCamera(120, 1, 0.15, 12);
+lampLens.up.set(0, 0, -1);
+let lampTarget = null;
+function lampShadows() {
+  const casters = shadowCasters();
+  if (!casters.length) return;
+  const rows = Math.ceil(casters.length / lampColumns);
+  if (!lampTarget) {
+    lampTarget = new T.WebGLRenderTarget(lampColumns * lampTile, rows * lampTile, { format: T.RedFormat });
+    const depth = (lampTarget.depthTexture = new T.DepthTexture(lampColumns * lampTile, rows * lampTile, T.UnsignedShortType));
+    depth.compareFunction = T.LessEqualCompare;
+    depth.minFilter = depth.magFilter = T.LinearFilter;
+  }
+  lampLens.position.set(0, 0, 0);
+  lampLens.lookAt(0, -1, 0);
+  lampLens.updateMatrixWorld();
+  common.lampView.value.multiplyMatrices(lampLens.projectionMatrix, lampLens.matrixWorldInverse);
+  common.lampAtlas.value.set(lampColumns, rows, lampTile);
+  // Show only the rooms, and remember what was shown.
+  const shown = scene.children.map((o) => o.visible);
+  for (const o of scene.children) o.visible = false;
+  const layerOf = (s) => (s.level === 'home' ? 1 : s.level === 'shop' ? 0 : s.level);
+  const clear = renderer.autoClear,
+    sky = scene.background;
+  scene.background = null;
+  renderer.autoClear = false;
+  renderer.setRenderTarget(lampTarget);
+  renderer.clear();
+  for (const lamp of casters) {
+    const [x, y, z] = lamp.at,
+      storey = lamp.row >> 3,
+      side = x < 5.675 ? -4 : 15.35,
+      centre = 2 - 10 * Math.round((2 - z) / 10);
+    const mine = sections.filter((s) => s.x === side && s.z === centre && layerOf(s) === storey);
+    for (const s of mine) for (const m of s.meshes) m.visible = true;
+    lampLens.position.set(x, y, z);
+    lampLens.lookAt(x, y - 1, z);
+    lampLens.updateMatrixWorld();
+    lampTarget.viewport.set((lamp.tile % lampColumns) * lampTile, Math.floor(lamp.tile / lampColumns) * lampTile, lampTile, lampTile);
+    renderer.setRenderTarget(lampTarget);
+    renderer.render(scene, lampLens);
+    for (const s of mine) for (const m of s.meshes) m.visible = false;
+  }
+  lampTarget.viewport.set(0, 0, lampColumns * lampTile, rows * lampTile);
+  scene.children.forEach((o, i) => (o.visible = shown[i]));
+  renderer.autoClear = clear;
+  scene.background = sky;
+  common.lampShade.value = lampTarget.depthTexture;
+  window.__lampDebug = { lampTarget, renderer, common };
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 export function reflections() {
