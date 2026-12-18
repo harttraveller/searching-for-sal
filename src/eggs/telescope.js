@@ -28,7 +28,7 @@ export function telescope(id) {
     world: [15.3, 13.1, -18],
     fov: 5,
     swing: 0.08,
-    box: [0.06, 0.06, 0.08],
+    box: [0.12, 0.12, 0.14],
     reach: 1.2,
     id: 'egg-telescope',
   });

@@ -9,7 +9,7 @@ import { egg } from './kit.js';
 export function riser(id) {
   if (id !== 3) return;
   // World (14.9, 0.6, 6.72): the siamese, from the street.
-  touch(4.72, 0.6, 0.5, 0.2, 1.35, 'Knock on the standpipe', (audio) => {
+  touch(4.72, 0.6, 0.5, 0.2, 1.75, 'Knock on the standpipe', (audio) => {
     audio.egg?.('riser');
     egg('dry-riser', 'Fourteen metres of iron', 'Knocked on the standpipe at 47 and heard the knock come back down from the roof.');
   });

@@ -21,7 +21,7 @@ export function scraper(id) {
   box(x, 0.145, z, 0.3, 0.006, 0.03, iron, 'white', 0, 0, 0, 'metal');
   // The bright, dished middle of the blade.
   box(x, 0.149, z, 0.12, 0.003, 0.031, 0x8b857c, 'white', 0, 0, 0, 'alloy');
-  touch(x, 0.15, z, 0.2, 1.3, 'Scrape your shoes', (audio, notify) => {
+  touch(x, 0.15, z, 0.2, 1.9, 'Scrape your shoes', (audio, notify) => {
     audio.egg?.('scrape');
     egg('boot-scraper', 'Mud', 'Scraped both shoes on the iron scraper by the street door of 50.');
   });
