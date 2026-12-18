@@ -12,7 +12,7 @@
 // in rows with zinc labels. At the foot of the fence the short lease keeps
 // its time ball, dropped from the despatch clock of Stop 8 below the shop.
 import { add, box, ball, pole, plane, line, ring, group, solid, pi, point, eye, animateParts, capture, tintPart, canvas } from '../render.js';
-import { blade, creeper, fern } from '../vines.js';
+import { blade, creeper } from '../vines.js';
 import { variation } from '../street-trees.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
@@ -283,8 +283,8 @@ function pots() {
       [1.05, -0.12],
     ]) {
       box(0, y, d, 1.6, 0.025, 0.14, 0x1e1e1c, 'wood');
-      for (let k = 0; k < 8; k++) {
-        const x = -0.7 + k * 0.2;
+      for (let k = 0; k < 6; k++) {
+        const x = -0.65 + k * 0.26;
         pot(g, x, d, 0.09, kinds[(k + Math.round(y * 10)) % 8], y + 0.0125, false);
         box(x + 0.03, y + 0.1, d + 0.035, 0.012, 0.05, 0.002, zinc, 'white', 0, 0.2, 0, 'metal');
       }
@@ -295,7 +295,7 @@ function pots() {
     solid(0, 0.7, -0.05, 1.7, 1.45, 0.42);
   });
   // On the flags, in rows of five by size, as a repairer lays out parts.
-  for (let i = 0; i < 5; i++)
+  for (let i = 0; i < 4; i++)
     for (let j = 0; j < 3; j++) {
       const x = 3.2 + j * 0.3,
         z = -15.75 - i * 0.24;
@@ -322,10 +322,10 @@ function crab() {
       limbs.push(end);
     }
     for (const [x, y, z] of limbs) {
-      for (let k = 0; k < 26; k++) blade(x + g(-0.3, 0.3), y + g(-0.35, 0.2), z + g(-0.3, 0.3), 0.06, 0.05, g(0, 6.28), g(-0.7, 0.3), [0x8a7a2a, 0x6a7a2a, 0xa8822a, 0x5a6a2a][k % 4]);
-      for (let k = 0; k < 9; k++) ball(x + g(-0.3, 0.3), y + g(-0.4, 0.1), z + g(-0.3, 0.3), 0.025, 0.025, 0.025, k % 3 ? 0xa8241e : 0xc84a2a);
+      for (let k = 0; k < 12; k++) blade(x + g(-0.3, 0.3), y + g(-0.35, 0.2), z + g(-0.3, 0.3), 0.06, 0.05, g(0, 6.28), g(-0.7, 0.3), [0x8a7a2a, 0x6a7a2a, 0xa8822a, 0x5a6a2a][k % 4]);
+      for (let k = 0; k < 4; k++) ball(x + g(-0.3, 0.3), y + g(-0.4, 0.1), z + g(-0.3, 0.3), 0.025, 0.025, 0.025, k % 3 ? 0xa8241e : 0xc84a2a);
     }
-    for (let k = 0; k < 14; k++) ball(g(-0.6, 0.6), 0.012, g(-0.5, 0.5), 0.025, 0.022, 0.025, 0x8a2a1e);
+    for (let k = 0; k < 8; k++) ball(g(-0.6, 0.6), 0.012, g(-0.5, 0.5), 0.025, 0.022, 0.025, 0x8a2a1e);
     solid(0, 0.24, 0, 0.62, 0.48, 0.62);
   });
 }
@@ -493,13 +493,12 @@ function small() {
   for (let k = 0; k < 7; k++) line(4.96, 0.152, -15.3 + k * 0.006, 4.94 + g(-0.01, 0.01), 0.13 + g(0, 0.02), -15.3 + k * 0.007, 0.0006, 0x8a8478, 'twig', 'white', 'fur');
   // 8 mm: moss in the north corner, a saucer of rain under the dial, a
   // snail on the clock's plinth, the underside of a pot on feet.
-  for (let k = 0; k < 120; k++) {
+  for (let k = 0; k < 55; k++) {
     const x = -4.92 + g(0, 1) ** 2 * 0.9,
       z = -17.86 + g(0, 1) ** 2 * 1.0,
       s = g(0.015, 0.05);
     ball(x, 0.001, z, s, s * 0.35, s, [0x4f6e26, 0x6c8a32, 0x3d5a22, 0x7e9440][k % 4], 'white', 'bryum');
   }
-  fern(-4.7, 0, -17.55, 0.4, 5162);
   pole(0.3, 0.008, -14.55, 0.1, 0.016, 0xa65a3a, 'stone', 'porcelain');
   plane(0.3, 0.0135, -14.55, 0.17, 0.17, 0x6c7a78, 'white', 0, -pi / 2, 0, 'dew');
   plane(0.32, 0.0145, -14.53, 0.05, 0.05, 0xa8241e, 'maple', 0.7, -pi / 2);
@@ -528,7 +527,7 @@ export function yard51() {
   small();
   // Creeper on wires up the shop's warm wall, the brick between.
   for (const y of [0.9, 1.5, 2.1]) line(-4.9, y, -16.2, -4.9, y, -17.7, 0.0012, 0x8a8a84, 'twig');
-  for (let k = 0; k < 3; k++) group(-4.9, 0, -16.3 - k * 0.6, pi / 2, () => creeper(0, 0, 0, 2.2, 5170 + k, true));
+  for (let k = 0; k < 2; k++) group(-4.9, 0, -16.4 - k * 0.9, pi / 2, () => creeper(0, 0, 0, 2.2, 5170 + k, true));
   for (const y of [0.9, 1.6]) line(0.2, y, -11.1, 2.4, y, -11.1, 0.0012, 0x8a8a84, 'twig');
   // The door lamp on the wall and the flags.
   pool(-2.79, 1.75, -11.085, 2.3, pi);
