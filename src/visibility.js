@@ -5,6 +5,12 @@ import * as T from 'three';
 
 const groups = [],
   coarse = new Map();
+// The street trees' crowns (street-trees.js) choose their detail with a
+// little hysteresis, which is a memory: left to choose anew for each
+// mirror's camera as well as the eye's, a crown near a threshold changed
+// its leaves from one frame to the next while the eye stood still. They
+// choose once a frame here, from the eye, and every view draws that.
+export const crowns = [];
 const matrix = new T.Matrix4(),
   size = new T.Vector3(),
   center = new T.Vector3();
@@ -205,6 +211,7 @@ export function reflectedDetail(camera, height) {
     for (const item of groups) sort(item, anchor, pixels);
   }
   for (const g of groups) if (!g.limits) whole(g, camera.position, pixels);
+  for (const lod of crowns) lod.update(camera);
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.mirror;
     if (g.simple) g.mesh.geometry = g.simple;
