@@ -13,7 +13,7 @@ const covers = [];
 let hour = 17;
 // A thing that is out only while `out()` holds. The pivot (x, y, z) is the
 // place it shrinks into when it is taken in.
-function whileOut(out, x, y, z, build) {
+export function whileOut(out, x, y, z, build) {
   const state = { out, shown: null, part: null };
   state.part = animateParts(
     x,
@@ -21,7 +21,8 @@ function whileOut(out, x, y, z, build) {
     z,
     (m) => {
       const shown = out();
-      const s = shown ? 1 : 0.012;
+      // Small enough that a visitor of 8 mm finds nothing where it went.
+      const s = shown ? 1 : 0.0001;
       m.makeScale(s, s, s);
       state.shown = shown;
       return true;
@@ -197,6 +198,8 @@ function upLate() {
 export function nightThings() {
   stall();
   chained(-4.67);
+  // The middle table is the writer's until the shop shuts (sidewalk.js).
+  chained(-8.97);
   chained(-11.47);
   cat();
   tv();
