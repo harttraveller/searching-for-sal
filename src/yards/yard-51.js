@@ -18,7 +18,7 @@ import { touch } from '../touch.js';
 import { worked } from '../works.js';
 import { write } from '../handwriting.js';
 import { pot } from './yard-44.js';
-import { pool, bed, steppers, mossJoints, drift, spin, hinge } from './yard-ground.js';
+import { pool, bed, bricks, steppers, mossJoints, drift, spin, hinge } from './yard-ground.js';
 
 const { sin, cos } = Math;
 const brassy = 0xc99a45,
@@ -75,7 +75,7 @@ function papers() {
   // spot through the plate above, with the months on it.
   canvas('y51noon', 128, 320, (c, w, h) => {
     c.clearRect(0, 0, w, h);
-    c.strokeStyle = 'rgba(240,236,224,0.9)';
+    c.strokeStyle = 'rgba(70,28,22,0.92)';
     c.lineWidth = 3;
     c.beginPath();
     for (let k = 0; k <= 365; k++) {
@@ -88,7 +88,7 @@ function papers() {
       else c.moveTo(x, y);
     }
     c.stroke();
-    c.fillStyle = 'rgba(240,236,224,0.9)';
+    c.fillStyle = 'rgba(70,28,22,0.92)';
     c.font = '14px Georgia';
     const months = 'JFMAMJJASOND';
     for (let m = 0; m < 12; m++) {
@@ -108,10 +108,10 @@ function papers() {
 function sundial() {
   group(0.7, 0, -14.1, 0, () => {
     box(0, 0.05, 0, 0.5, 0.1, 0.5, stone, 'stone');
-    pole(0, 0.5, 0, 0.26, 0.8, stone, 'stone');
-    for (const y of [0.12, 0.88]) pole(0, y, 0, 0.34, 0.06, 0x9a9284, 'stone');
-    pole(0, 0.925, 0, 0.36, 0.012, brassy, 'white', 'metal');
-    pole(0, 0.932, 0, 0.33, 0.002, 0x6a8a6a, 'white', 'metal');
+    pole(0, 0.5, 0, 0.12, 0.8, stone, 'stone');
+    for (const y of [0.12, 0.88]) pole(0, y, 0, 0.16, 0.06, 0x9a9284, 'stone');
+    pole(0, 0.925, 0, 0.18, 0.012, brassy, 'white', 'metal');
+    pole(0, 0.932, 0, 0.165, 0.002, 0x6a8a6a, 'white', 'metal');
     // Hour lines; noon toward the north (-x), and a scratched line where
     // someone marked the dial's noon this month with an awl.
     for (let k = -6; k <= 6; k++) {
@@ -125,8 +125,8 @@ function sundial() {
       box(-0.02, 0.03, 0, 0.11, 0.05, 0.004, brassy, 'white', 0.03, 0, 0, 'metal');
       ball(-0.05, 0.035, 0, 0.012, 0.01, 0.01, 0xb8b4a8, 'white', 'metal');
     });
-    plane(0.131, 0.62, 0.0, 0.1, 0.13, 0xffffff, 'y51dial', pi / 2, 0, 0, 'sign');
-    plane(0.1311, 0.62, 0.0, 0.11, 0.14, 0xd8e0e0, 'white', pi / 2, 0, 0, 'vitrine');
+    plane(0.122, 0.62, 0.0, 0.1, 0.13, 0xffffff, 'y51dial', pi / 2, 0, 0, 'sign');
+    plane(0.1225, 0.62, 0.0, 0.11, 0.14, 0xd8e0e0, 'white', pi / 2, 0, 0, 'vitrine');
     solid(0, 0.47, 0, 0.36, 0.94, 0.36);
   });
 }
@@ -135,7 +135,7 @@ function sundial() {
 function noonMark() {
   const X = -4.875,
     Z = -15.6;
-  plane(X, 1.15, Z, 0.42, 1.05, 0xd8d0c0, 'y51noon', pi / 2, 0, 0, 'scar');
+  plane(X, 1.15, Z, 0.42, 1.05, 0xffffff, 'y51noon', pi / 2, 0, 0, 'scar');
   line(-4.875, 2.25, Z, -4.55, 2.25, Z, 0.014, 0x2b2926, 'pole', 'white', 'metal');
   line(-4.875, 2.05, Z, -4.6, 2.25, Z, 0.01, 0x2b2926, 'pole', 'white', 'metal');
   box(-4.55, 2.25, Z, 0.012, 0.12, 0.12, brassy, 'white', 0, 0, 0, 'metal');
@@ -159,7 +159,7 @@ function weather() {
       box(0, 0, 0, 0.16, 0.006, 0.04, 0x6a4a2e, 'wood');
       // The man with the umbrella on the left, the woman on the right.
       for (const s of [-1, 1]) {
-        pole(s * 0.06, 0.035, 0.0, 0.022, 0.06, s < 0 ? 0x2a3a5a : 0xb03a2a, 'white');
+        pole(s * 0.06, 0.035, 0.0, 0.012, 0.06, s < 0 ? 0x2a3a5a : 0xb03a2a, 'white');
         ball(s * 0.06, 0.075, 0.0, 0.018, 0.02, 0.018, 0xe0c0a0, 'white');
       }
       add('cap', -0.06, 0.1, 0.0, 0.05, 0.015, 0.05, 0x1a1a1a, 'white');
@@ -201,7 +201,7 @@ function rainGauge() {
     Z = -12.7;
   group(X, 0, Z, 0, () => {
     box(0, 0.45, 0, 0.08, 0.9, 0.08, 0x6e5a44, 'wood');
-    pole(0, 1.05, 0, 0.13, 0.3, 0xb87333, 'white', 'metal');
+    pole(0, 1.05, 0, 0.065, 0.3, 0xb87333, 'white', 'metal');
     add('cap', 0, 1.22, 0, 0.13, 0.04, 0.13, 0xb87333, 'white', pi, 0, 0, 'metal');
     ring(0, 1.24, 0, 0.065, 0.006, 0xc8844a, pi / 2, 0, 'metal');
     for (const y of [0.95, 1.12]) ring(0, y, 0, 0.066, 0.005, verd, pi / 2, 0, 'metal');
@@ -252,7 +252,7 @@ function clockCase() {
     // In the trunk: the tools on the pendulum's hooks, the bob for a plumb.
     box(0, 0.85, -0.115, 0.3, 1.06, 0.004, 0x2a1a10, 'wood');
     line(-0.07, 1.3, 0.06, -0.07, 0.55, 0.06, 0.002, 0xd8cfc0, 'twig');
-    pole(-0.07, 0.52, 0.06, 0.08, 0.012, brassy, 'white', 'metal');
+    pole(-0.07, 0.52, 0.06, 0.05, 0.012, brassy, 'white', 'metal');
     box(0.05, 1.12, 0.06, 0.04, 0.24, 0.01, 0x8a8a84, 'white', 0, 0, 0, 'metal');
     box(0.05, 0.98, 0.06, 0.03, 0.08, 0.02, 0x6a4a2e, 'wood');
     ball(0.06, 0.72, 0.05, 0.08, 0.08, 0.06, 0xc29963, 'sisal');
@@ -385,7 +385,7 @@ function workshopWindow() {
     const x = X - 0.4 + k * 0.27,
       r = 0.05 + (k % 2) * 0.02;
     add('cap', x, Y - 0.57 + r * 0.5, Z - 0.08, r * 2, r, r * 2, brassy, 'white', pi, 0, 0, 'metal');
-    pole(x, Y - 0.57 + r * 0.98, Z - 0.08, r * 1.5, 0.002, 0x7f9095, 'white', 'dew');
+    pole(x, Y - 0.57 + r * 0.98, Z - 0.08, r * 0.8, 0.002, 0x7f9095, 'white', 'dew');
   }
   pool(X, 0.006, -11.9, 2.6);
   pool(X, 0.0065, -11.6, 1.4);
@@ -398,21 +398,21 @@ function timeBall() {
   group(X, 0, Z, -pi / 2, () => {
     // A jam-jar lid for a platform, a spoke for the mast, matchstick ladder,
     // cotton guys to drawing pins in the fence boards.
-    pole(0, 0.004, 0, 0.09, 0.008, 0xc8c2b0, 'white', 'alloy');
+    pole(0, 0.004, 0, 0.035, 0.008, 0xc8c2b0, 'white', 'alloy');
     line(0, 0.008, 0, 0, 0.46, 0, 0.0025, 0xb9bcbc, 'pole', 'white', 'alloy');
     box(0, 0.43, 0, 0.06, 0.003, 0.003, 0x8a6a4a, 'wood');
     for (let k = 0; k < 14; k++) box(0.006, 0.02 + k * 0.022, 0.004, 0.012, 0.0015, 0.0015, 0xd8b88a, 'wood');
     for (const s of [-1, 1]) line(0, 0.4, 0, s * 0.14, 0.0, -0.06, 0.0007, 0xd8d0c0, 'twig');
     // The halyard down the mast to its cleat, a matchstick in a cork.
     line(0.004, 0.41, 0.0, 0.012, 0.02, 0.0, 0.0006, 0xe8e0d0, 'twig');
-    pole(0.016, 0.008, 0.0, 0.012, 0.016, 0xc49a64, 'wood');
+    pole(0.016, 0.008, 0.0, 0.006, 0.016, 0xc49a64, 'wood');
     box(0.016, 0.02, 0.0, 0.002, 0.002, 0.02, 0xd8b88a, 'wood');
     // The despatch tube's speaking-pipe up from Stop 8, a drinking straw.
     line(-0.05, 0.0, 0.03, -0.05, 0.06, 0.03, 0.006, 0xd8d0c0, 'pole', 'white', 'porcelain');
     plane(0.03, 0.035, 0.046, 0.06, 0.036, 0xffffff, 'y51ball', 0, -0.2, 0, 'sign');
     // The keeper's lamp: a birthday candle stub in a thimble.
-    pole(0.06, 0.009, -0.03, 0.018, 0.018, 0xb9bcbc, 'white', 'alloy');
-    pole(0.06, 0.022, -0.03, 0.007, 0.014, 0x6aa0d0, 'white');
+    pole(0.06, 0.009, -0.03, 0.009, 0.018, 0xb9bcbc, 'white', 'alloy');
+    pole(0.06, 0.022, -0.03, 0.0035, 0.014, 0x6aa0d0, 'white');
     for (const a of [0, pi / 2]) plane(0.06, 0.034, -0.03, 0.004, 0.009, 0xffffff, 'white', a, 0, 0, 'fire');
     ball(0.06, 0.032, -0.03, 0.003, 0.005, 0.003, 0xffcf7a, 'white', 'glow');
     pool(0.06, 0.0095, -0.03, 0.22);
@@ -422,27 +422,32 @@ function timeBall() {
     told = false;
   const up = 0.41,
     down = 0.3;
-  let last = 0;
+  // The ball rides up on the hour's last ten seconds of each minute, or
+  // when hoisted by hand, and falls at once. The fall is seen as the first
+  // frame that finds it down after a frame that found it up.
+  let wasUp = false,
+    byHandUp = false;
   const ballPart = spin(X, 0, Z, (m) => {
     const now = performance.now() / 1000,
       sec = now % 60,
       byHand = now - hoistAt;
     let y = down;
-    if (byHand < 6) y = byHand < 2 ? down + (up - down) * (byHand / 2) : byHand < 5 ? up : down;
+    if (byHand < 5) y = byHand < 2 ? down + (up - down) * (byHand / 2) : up;
     else if (sec >= 50) y = down + (up - down) * Math.min(1, (sec - 50) / 3);
     m.makeTranslation(0, y, 0);
-    const dropped = (byHand >= 5 && byHand < 5.3) || (sec < 0.3 && now - last > 2);
-    if (dropped && now - last > 1) {
-      last = now;
-      if (!told && byHand < 6 && eye.position.y - centre.y < 0.1 && Math.hypot(eye.position.x - centre.x, eye.position.z - centre.z) < 0.8) {
+    const isUp = y > down + 0.005;
+    if (wasUp && !isUp && byHandUp && !told) {
+      if (eye.position.y - centre.y < 0.1 && Math.hypot(eye.position.x - centre.x, eye.position.z - centre.z) < 0.8) {
         told = true;
         worked.listen?.('egg', {
           id: 'time-ball-51',
           name: 'At the drop',
-          line: 'You hoisted the short lease’s time ball behind 51 and stood under it when it fell on the minute.',
+          line: 'You hoisted the short lease’s time ball behind 51 and stood under it when it fell.',
         });
       }
     }
+    if (isUp && !wasUp) byHandUp = byHand < 5;
+    wasUp = isUp;
     return false;
   }, () => {
     ball(0, 0, 0, 0.026, 0.026, 0.026, 0xb02a22, 'wood');
@@ -470,12 +475,12 @@ function seat() {
     // A green baize cloth on the seat, a watch movement on it under a
     // glass dome, the loupe and a cup of tea gone cold.
     box(0.3, 0.466, 0.02, 0.36, 0.004, 0.3, 0x2d4a3f, 'velvet');
-    pole(0.3, 0.475, 0.02, 0.038, 0.006, brassy, 'white', 'metal');
+    pole(0.3, 0.475, 0.02, 0.02, 0.006, brassy, 'white', 'metal');
     for (let k = 0; k < 4; k++) pole(0.3 + cos(k * 1.6) * 0.008, 0.479, 0.02 + sin(k * 1.6) * 0.008, 0.008 + k * 0.003, 0.002, k % 2 ? 0xb9b6ae : brassy, 'white', 'metal');
     add('cap', 0.3, 0.5, 0.02, 0.06, 0.05, 0.06, 0xdce6e4, 'white', pi, 0, 0, 'bottleglass');
-    pole(0.42, 0.478, -0.05, 0.03, 0.025, 0x1a1a18, 'white');
+    pole(0.42, 0.478, -0.05, 0.015, 0.025, 0x1a1a18, 'white');
     add('cap', -0.3, 0.505, 0.0, 0.08, 0.09, 0.08, 0xefe9dc, 'white', pi, 0, 0, 'porcelain');
-    pole(-0.3, 0.548, 0.0, 0.065, 0.002, 0x8a6a3a, 'white');
+    pole(-0.3, 0.538, 0.0, 0.035, 0.002, 0x8a6a3a, 'white');
     ring(-0.255, 0.505, 0.0, 0.022, 0.0055, 0xefe9dc, 0, 0, 'porcelain');
     solid(0, 0.24, 0, 1.4, 0.48, 0.44);
   });
@@ -495,7 +500,7 @@ function small() {
     ball(x, 0.001, z, s, s * 0.35, s, [0x4f6e26, 0x6c8a32, 0x3d5a22, 0x7e9440][k % 4], 'white', 'bryum');
   }
   fern(-4.7, 0, -17.55, 0.4, 5162);
-  pole(0.3, 0.008, -14.55, 0.2, 0.016, 0xa65a3a, 'stone', 'porcelain');
+  pole(0.3, 0.008, -14.55, 0.1, 0.016, 0xa65a3a, 'stone', 'porcelain');
   plane(0.3, 0.0135, -14.55, 0.17, 0.17, 0x6c7a78, 'white', 0, -pi / 2, 0, 'dew');
   plane(0.32, 0.0145, -14.53, 0.05, 0.05, 0xa8241e, 'maple', 0.7, -pi / 2);
   group(-4.4, 0.3, -13.62, 0, () => {
@@ -531,6 +536,12 @@ export function yard51() {
   // The ground: a bed along the fence under the theatre, stepping stones
   // from the door past the dial to the shelter, moss in the joints.
   bed(4.45, -13.45, 0.8, 1.9);
+  // Old brick laid round the dial, and from the door to the bench.
+  bricks(0.7, -14.1, 2.4, 2.4, 0.2);
+  bricks(-2.6, -12.75, 2.2, 1.2, 0.05);
+  // Pots crowded by the step and the bins, where the shop's cuttings wait.
+  const g = variation(5186);
+  for (let i = 0; i < 7; i++) pot(g, -1.75 + (i % 4) * 0.26, -12.5 - Math.floor(i / 4) * 0.28 + (i % 2) * 0.06, g(0.12, 0.26), ['geranium', 'cutting', 'thyme', 'rosemary', 'succulent'][i % 5], 0, i % 3 === 0);
   steppers([[-3.4, -12.4], [-1.2, -13.4], [0.2, -15.3], [1.6, -16.6]], 5181);
   mossJoints(14, 10, -5, -1.0, 5182);
   drift(-4.5, -11.7, 0.4, 0.3, 30, 5183);

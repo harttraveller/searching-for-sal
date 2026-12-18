@@ -237,7 +237,7 @@ function bandstand() {
   const kx = -3.25,
     kz = -16.7;
   group(kx, top, kz, 0.3, () => {
-    pole(0, 0.29, 0, 0.4, 0.58, 0xa8aca8, 'white', 'metal');
+    pole(0, 0.29, 0, 0.2, 0.58, 0xa8aca8, 'white', 'metal');
     for (const y of [0.06, 0.52]) ring(0, y, 0, 0.205, 0.018, 0x8a8e8a, pi / 2, 0, 'metal');
     box(0, 0.595, 0, 0.5, 0.012, 0.36, 0x7e7a6e, 'white', 0, 0, 0, 'metal');
     // Two rocks glasses, one with lipstick; the ashtray a coffee can of sand.
@@ -245,12 +245,12 @@ function bandstand() {
       [0.12, 0.08],
       [-0.06, 0.12],
     ]) {
-      pole(x, 0.64, z, 0.07, 0.08, 0xdce6e4, 'white', 'bottleglass');
-      pole(x, 0.61, z, 0.06, 0.02, 0x9a5a22, 'white', 'porcelain');
+      pole(x, 0.64, z, 0.035, 0.08, 0xdce6e4, 'white', 'bottleglass');
+      pole(x, 0.61, z, 0.03, 0.02, 0x9a5a22, 'white', 'porcelain');
     }
-    box(0.12 + 0.032, 0.675, 0.08, 0.004, 0.006, 0.014, 0xb0242a, 'white');
-    pole(-0.16, 0.65, -0.08, 0.1, 0.11, 0xb8322a, 'white', 'metal');
-    pole(-0.16, 0.7, -0.08, 0.09, 0.004, 0xcdb98e, 'stone');
+    box(0.12 + 0.034, 0.675, 0.08, 0.004, 0.006, 0.014, 0xb0242a, 'white');
+    pole(-0.16, 0.65, -0.08, 0.05, 0.11, 0xb8322a, 'white', 'metal');
+    pole(-0.16, 0.7, -0.08, 0.045, 0.004, 0xcdb98e, 'stone');
     for (let k = 0; k < 5; k++) line(-0.16 + cos(k * 1.3) * 0.02, 0.702, -0.08 + sin(k * 1.3) * 0.02, -0.16 + cos(k * 1.3) * 0.045, 0.72, -0.08 + sin(k * 1.3) * 0.045, 0.004, k % 2 ? 0xe8e0d0 : 0xd0a060);
     // Frankie's brushes, crossed.
     for (const s of [-1, 1]) line(0.05, 0.606, -0.12 + s * 0.02, 0.22, 0.606, -0.05 - s * 0.04, 0.007, 0x1a1a1a);
@@ -269,12 +269,12 @@ function trapCase() {
     Z = -13.55;
   group(X, 0, Z, 0, () => {
     box(0, 0.2, 0, 0.5, 0.3, 0.9, 0x1d1c1b, 'white');
-    for (const s of [-1, 1]) for (const t of [-1, 1]) pole(s * 0.2, 0.025, t * 0.38, 0.05, 0.05, 0x333333, 'white');
+    for (const s of [-1, 1]) for (const t of [-1, 1]) pole(s * 0.2, 0.025, t * 0.38, 0.025, 0.05, 0x333333, 'white');
     for (const s of [-1, 1]) box(0, 0.2, s * 0.452, 0.52, 0.31, 0.006, 0x8a8a84, 'white', 0, 0, 0, 'metal');
     plane(0.252, 0.22, 0, 0.6, 0.11, 0xffffff, label('y49case', 'F. ORTEGA', '#1d1c1b', '#e8e2d0', 'Arial', 5.5), pi / 2, 0, 0, 'sign');
     // Inside: cymbals in their bag, a stick bag, the hi-hat clutch, tape.
     box(0, 0.352, 0, 0.46, 0.006, 0.86, 0x3a2a3a, 'velvet');
-    for (let k = 0; k < 3; k++) pole(0.02, 0.36 + k * 0.012, -0.18, 0.4 - k * 0.04, 0.008, 0xc8a24a, 'white', 'metal');
+    for (let k = 0; k < 3; k++) pole(0.02, 0.36 + k * 0.012, -0.18, 0.18 - k * 0.02, 0.008, 0xc8a24a, 'white', 'metal');
     box(-0.1, 0.38, 0.22, 0.14, 0.05, 0.4, 0x4a3a2a, 'linen');
     for (let k = 0; k < 4; k++) line(-0.12 + k * 0.025, 0.41, 0.03, -0.12 + k * 0.025, 0.41, 0.44, 0.012, 0xd8b88a);
     ring(0.13, 0.37, 0.25, 0.05, 0.02, 0xb9b6ae, pi / 2, 0, 'metal');
@@ -284,8 +284,8 @@ function trapCase() {
   group(X + 0.15, 0, Z - 0.85, 0.2, () => {
     box(0, 0.165, 0, 0.33, 0.33, 0.33, crates[1], 'white');
     for (const y of [0.08, 0.25]) box(0, y, 0, 0.335, 0.04, 0.335, 0x1e1d1c, 'white');
-    pole(0, 0.34, 0, 0.22, 0.02, 0x2a2a2a, 'white');
-    pole(0, 0.352, 0, 0.18, 0.004, 0x6a6a64, 'white');
+    pole(0, 0.34, 0, 0.11, 0.02, 0x2a2a2a, 'white');
+    pole(0, 0.352, 0, 0.09, 0.004, 0x6a6a64, 'white');
     solid(0, 0.17, 0, 0.34, 0.36, 0.34);
   });
   hinge(X - 0.25, 0.35, Z, 1.85, { axis: 'z', title: ['Open the trap case', 'Close the trap case'], sound: 'lid', time: 0.6, reach: 1.7 }, () => {
@@ -300,9 +300,9 @@ function figure(kind, seed) {
   const g = variation(seed);
   // The body is a cork, the head a slice of one; the hat the plaque off the
   // cage, the limbs its wire.
-  pole(0, 0.022, 0, 0.022, 0.044, cork, 'wood');
+  pole(0, 0.022, 0, 0.012, 0.044, cork, 'wood');
   ball(0, 0.054, 0, 0.018, 0.02, 0.018, 0xd0a874, 'wood');
-  pole(0, 0.066, 0, 0.028, 0.003, [0xc8a24a, 0x9a1c1e, 0x2a4a8a, 0xe0dcd0][seed % 4], 'white', 'metal');
+  pole(0, 0.066, 0, 0.015, 0.003, [0xc8a24a, 0x9a1c1e, 0x2a4a8a, 0xe0dcd0][seed % 4], 'white', 'metal');
   for (const s of [-1, 1]) {
     line(s * 0.011, 0.034, 0, s * 0.028, 0.02 + g(0, 0.02), 0.016, 0.0016, wire, 'pole', 'white', 'metal');
     line(s * 0.006, 0.002, 0, s * 0.012, -0.0, 0.012, 0.0016, wire, 'pole', 'white', 'metal');
@@ -311,8 +311,8 @@ function figure(kind, seed) {
     ball(0.035, 0.045, 0.01, 0.03, 0.06, 0.012, 0x7a4020, 'wood');
     line(0.035, 0.07, 0.01, 0.033, 0.12, 0.01, 0.003, 0x1a1a1a);
   } else if (kind === 'drums') {
-    pole(0, 0.015, 0.035, 0.04, 0.03, 0xc8a24a, 'white', 'metal');
-    pole(0.035, 0.04, 0.025, 0.028, 0.004, 0xc8a24a, 'white', 'metal');
+    pole(0, 0.015, 0.035, 0.02, 0.03, 0xc8a24a, 'white', 'metal');
+    pole(0.035, 0.04, 0.025, 0.014, 0.004, 0xc8a24a, 'white', 'metal');
     line(0.035, 0.0, 0.025, 0.035, 0.04, 0.025, 0.0015, wire, 'pole', 'white', 'metal');
   } else if (kind === 'piano') {
     box(0, 0.024, 0.035, 0.07, 0.048, 0.025, 0x1a1a1a, 'white');
@@ -332,15 +332,15 @@ function wireBand() {
   const kinds = ['chair', 'horn', 'bass', 'piano', 'drums', 'chair', 'chair', 'horn', 'bass', 'piano', 'chair', 'drums', 'horn', 'chair', 'chair', 'bass'];
   kinds.forEach((k, i) => group(X, 1.2125, -13.75 - i * 0.145, -pi / 2 + (i % 3 - 1) * 0.15, () => figure(k, 4940 + i)));
   // A jar of corks waiting to be made into more.
-  pole(X, 1.27, -16.12, 0.09, 0.12, 0xdce6e4, 'white', 'bottleglass');
-  for (let k = 0; k < 8; k++) pole(X + cos(k) * 0.02, 1.225 + (k % 3) * 0.02, -16.12 + sin(k) * 0.02, 0.022, 0.044, cork, 'wood');
+  pole(X, 1.27, -16.12, 0.045, 0.12, 0xdce6e4, 'white', 'bottleglass');
+  for (let k = 0; k < 8; k++) pole(X + cos(k) * 0.02, 1.235 + (k % 3) * 0.02, -16.12 + sin(k) * 0.02, 0.011, 0.044, cork, 'wood');
 }
 
 // ---- pots: the club's containers, dozens -----------------------------------
 function tin(x, y, z, r, col) {
-  pole(x, y + r * 1.1, z, r * 2, r * 2.2, 0x8a8a84, 'white', 'metal');
-  pole(x, y + r * 1.05, z, r * 2.02, r * 1.2, col, 'white');
-  pole(x, y + r * 2.18, z, r * 1.9, 0.006, 0x3a2b1f, 'stone');
+  pole(x, y + r * 1.1, z, r, r * 2.2, 0x8a8a84, 'white', 'metal');
+  pole(x, y + r * 1.05, z, r * 1.01, r * 1.2, col, 'white');
+  pole(x, y + r * 2.18, z, r * 0.95, 0.006, 0x3a2b1f, 'stone');
   return y + r * 2.2;
 }
 function pots() {
@@ -422,11 +422,11 @@ function barTop() {
   group(2.336, 0, -16.911, 0.115, () => {
     const y = 0.916;
     // Plates stacked, a hotel pan with its foil peeled back, forks in a glass.
-    for (let k = 0; k < 7; k++) pole(-0.75, y + 0.006 + k * 0.012, 0.12, 0.24, 0.01, 0xf2eee4, 'white', 'porcelain');
+    for (let k = 0; k < 7; k++) pole(-0.75, y + 0.006 + k * 0.012, 0.12, 0.12, 0.01, 0xf2eee4, 'white', 'porcelain');
     box(0.0, y + 0.035, 0.18, 0.5, 0.07, 0.3, 0xb9bcbc, 'white', 0, 0, 0, 'metal');
     box(0.0, y + 0.068, 0.18, 0.46, 0.004, 0.26, 0x6a3a1a, 'white');
     box(0.12, y + 0.075, 0.18, 0.24, 0.012, 0.3, 0xd8dcdc, 'white', 0.1, 0, 0.3, 'alloy');
-    pole(0.45, y + 0.06, 0.2, 0.08, 0.12, 0xdce6e4, 'white', 'bottleglass');
+    pole(0.45, y + 0.06, 0.2, 0.04, 0.12, 0xdce6e4, 'white', 'bottleglass');
     for (let k = 0; k < 4; k++) line(0.45 + (k - 1.5) * 0.008, y + 0.02, 0.2, 0.45 + (k - 1.5) * 0.015, y + 0.17, 0.2 + (k % 2) * 0.01, 0.003, 0xb9bcbc, 'pole', 'white', 'alloy');
   });
 }
@@ -444,7 +444,7 @@ function candles() {
   const glass = [];
   for (const [x, y, z, h] of spots) {
     glass.push(...capture(() => add('cap', x, y + 0.045, z, 0.07, 0.09, 0.07, redJar, 'white', pi, 0, 0, 'glow')));
-    pole(x, y + 0.005 + h / 2, z, 0.05, h, 0xefe6d0, 'white');
+    pole(x, y + 0.005 + h / 2, z, 0.025, h, 0xefe6d0, 'white');
   }
   let lit = true;
   const flames = capture(() => {
@@ -578,7 +578,7 @@ function small() {
       s = g(0.015, 0.05);
     ball(x, 0.001, z, s, s * 0.35, s, [0x4f6e26, 0x6c8a32, 0x3d5a22, 0x7e9440][k % 4], 'white', 'bryum');
   }
-  pole(1.0, 0.008, -15.6, 0.2, 0.016, 0xa65a3a, 'stone', 'porcelain');
+  pole(1.0, 0.008, -15.6, 0.1, 0.016, 0xa65a3a, 'stone', 'porcelain');
   plane(1.0, 0.0135, -15.6, 0.17, 0.17, 0x6c7a78, 'white', 0, -pi / 2, 0, 'dew');
   blade(1.02, 0.014, -15.58, 0.06, 0.03, 0.7, -pi / 2 + 0.05, 0x3e6b2c, 'lanceolate');
   for (let k = 0; k < 3; k++) box(-0.9 + 0.12 * cos(k * 2.1), 0.012, -15.3 + 0.12 * sin(k * 2.1), 0.03, 0.024, 0.03, 0x9a5a3e, 'stone');
