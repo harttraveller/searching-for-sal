@@ -19,6 +19,7 @@ import {
   stairPortal,
 } from './geography.js';
 import { doorways } from './feats.js';
+import { hangOn } from './art/hanging.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -480,6 +481,7 @@ function landing(id, j, p, h) {
     1.647,
     z + 0.023,
   );
+  if (j < 4) hangOn('hall' + (44 + id) + ':' + j, mid - p.dir * Math.min(1.35, span * 0.3), 1.78, z + 0.014 + 0.017, 0, 0.62, 0.85);
   for (const up of [true, false]) {
     if (up ? j === 4 : j === 0) continue;
     const { direction, end } = stairPortal(p, up);

@@ -18,6 +18,8 @@ import { hands } from './time.js';
 import { shopLife } from './shop-life.js';
 import { volume } from './reading.js';
 import { gazetteFront } from './gazette.js';
+import { hangOn, planned } from './art/hanging.js';
+import { sheet as spare } from './art/kit.js';
 // Each ground floor is built in metres, facing the street (+Z). Keep an aisle
 // from the storefront to the door at the back, even at full player scale.
 import * as T from 'three';
@@ -551,6 +553,9 @@ function banquette(color) {
   }
   if (color === 0x30574e)
     for (let i = 0; i < 3; i++)
+      if (hangOn('cafe:wall' + i, 4.716 + 0.0165, 2.291, -1.69 - i * 2.121, -pi / 2, 1.02, 1.315))
+        hangOn('cafe:label' + i, 4.716 + 0.0165, 1.55, -1.69 - i * 2.121 + 0.72, -pi / 2, 0.15, 0.1);
+      else
       wallArt(
         4.716,
         2.291,
@@ -895,7 +900,7 @@ function pizza() {
     for (let i = 0; i < 17; i++)
       bottle(i * 0.196 - 1.572, 1.055, 0, rand(0.73, 1.05), pick([pine, 0x71181d, 0xbc8f35]));
   });
-  wallArt(-2.2, 2.254, -7.707, 1.37, 1.774, 'travel5');
+  if (!hangOn('luca:back', -2.2, 2.254, -7.707 - 0.0165, 0, 1.37, 1.774)) wallArt(-2.2, 2.254, -7.707, 1.37, 1.774, 'travel5');
   wallMemories();
 }
 
@@ -1115,7 +1120,11 @@ function clocks() {
 function travelPosters() {
   ['BROOKLYN 1883–1983', 'HUDSON RIVER DAY LINE', 'NEW YORK CENTRAL', '', '', 'NAPOLI  •  E.N.I.T.'].forEach((title, i) => {
     if (!title) return;
-    canvas('travel' + i, 352, 448, (c, w, h) => {
+    // A wall the hanging plan took over: the drawing is still made (it
+    // draws this file's own random numbers) on a spare sheet that costs
+    // nothing, so every shop built after it comes out the same.
+    const make = planned(i === 5 ? 'luca:back' : 'cafe:wall' + i) ? (id, w, h, paint) => paint(spare(w, h, 3), w, h) : canvas;
+    make('travel' + i, 352, 448, (c, w, h) => {
       const warm = i > 2;
       const sky = warm ? '#d47636' : ['#549198', '#457078', '#b74726'][i],
         sun = warm ? '#ffdd7c' : '#ef9852',
