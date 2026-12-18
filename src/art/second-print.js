@@ -264,6 +264,10 @@ piece('second-artie-list', {
     g.fillStyle = '#1f3a7a';
     g.font = hand('Vic, who sets wedding invitations', 26, 'pen');
     g.fillText('Artie — not Knopf again. Vic', 60, h - 50);
+    // Beside the last line, small and in Artie's own pencil, later.
+    g.fillStyle = 'rgba(75,70,64,0.85)';
+    g.font = hand('Artie North', 17, 'pencil');
+    g.fillText('rang Tues. — wants the first 3 ch. again', 590, 140 + 15 * 42);
     // Thumbtack holes and the tape's ghost at the top corners.
     for (const x of [40, w - 40]) {
       g.fillStyle = 'rgba(200,180,120,0.45)';
