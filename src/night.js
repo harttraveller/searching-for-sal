@@ -81,6 +81,33 @@ vec3 streetNightLight(vec3 P,vec3 n,float glow,float dusk){
    sum+=shopTint(i)*open*across*high*lambert*bars*dusk/(1.+.16*d*d);
   }
  }
+ // The awning bulbs of the market and the coffee house: a line of small
+ // lamps 2.6 m up, which light the fruit and the flags under them.
+ if(dusk>0.&&P.x< 0.5&&P.x> -4.3&&P.y<3.){
+  for(int k=0;k<2;k++){
+   int shop=k==0?2:4;
+   float open=shopOpen[shop];
+   if(open<.01)continue;
+   vec3 a=k==0?vec3(-2.34,2.6,6.5):vec3(-2.986,2.55,-3.75);
+   vec3 b=k==0?vec3(-2.34,2.6,-2.5):vec3(-2.986,2.55,-12.25);
+   vec3 ab=b-a;
+   vec3 c=a+ab*clamp(dot(P-a,ab)/dot(ab,ab),0.,1.)-P;
+   float l2=dot(c,c);
+   sum+=vec3(1.,.74,.42)*open*dusk*.42*(.1+.9*max(0.,dot(n,c*inversesqrt(l2+1e-4))))/(.25+l2);
+  }
+ }
+ // Signs: the MARKET blade, the PIZZA tubes, the Night Owl's name.
+ if(dusk>0.&&P.y<8.){
+  for(int k=0;k<3;k++){
+   vec3 at=k==0?vec3(-2.8,5.1,6.2):k==1?vec3(15.1,2.2,1.6):vec3(15.05,4.5,-6.5);
+   vec3 tint=k==0?vec3(.85,.9,1.)*.5:k==1?vec3(1.,.3,.16)*.55:vec3(1.,.55,.4)*.4;
+   float open=shopOpen[k==0?2:k==1?3:5];
+   vec3 c=at-P;
+   float l2=dot(c,c);
+   if(l2>60.)continue;
+   sum+=tint*open*dusk*(.15+.85*max(0.,dot(n,c*inversesqrt(l2+1e-4))))/(.4+l2);
+  }
+ }
  // The yards: the backs of the houses. The stair hall's windows and the
  // kitchens over the yard throw their light down on the flags and the
  // beds, a soft trapezoid from each back wall, as the households have it.
@@ -110,7 +137,7 @@ export const streetNight = `
  if((streetGlow>0.||night>0.)&&inside<1.){
   lampsOut=streetNightLight(P,n,streetGlow,night)*(1.-inside);
   // The sky over Manhattan is never black: a brown glow from below.
-  amb+=vec3(.085,.07,.062)*night*(1.-inside)*(.4+.6*up);
+  amb+=vec3(.066,.056,.05)*night*(1.-inside)*(.4+.6*up);
  }
 `;
 
