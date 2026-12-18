@@ -23,6 +23,7 @@ const { floors, plans } = geo;
 const stops = floors.slice(0, 4),
   storey = ['1st floor', '2nd floor', '3rd floor', '4th floor'];
 export const pitFloor = -1.05;
+const oak = 0x9a7650;
 const hidden = 1e9,
   front = 0.1, // the shaft wall the gates hang on
   gateGap = 0.095, // a gate stands this far off its sill
@@ -279,7 +280,6 @@ function build(L) {
   L.room = rect(-half, half, -D / 2, D / 2 + 0.12);
   const paint = k.paint,
     steel = 0x3a3936,
-    oak = 0x9a7650,
     grime = 0x4a4136;
   const top = floors[4] - 0.2; // underside of the machine floor
   L.top = top;
