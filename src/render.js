@@ -510,6 +510,9 @@ const motes = windowMotes(scene, daylight.sampler);
 export const solarTime = { value: 0 };
 const common = {
   ...hourUniforms,
+  // 0 reads the noise maps plainly at every size (steady(), below), for
+  // the review tools to compare.
+  steadied: { value: 1 },
   lampPower,
   daylight: daylight.sampler,
   ...mirrors.uniforms,
@@ -595,7 +598,7 @@ uniform mat4 sunMatrix;
 uniform sampler2D diffuseTex,shadowMapTex,grain,aoTex,upperAO,thirdAO,fourthAO,rooftopAO,detailAO;
 uniform vec4 ink[2];
 uniform vec3 headhouse[8];
-uniform float tiling,time,exposure,stock;
+uniform float tiling,time,exposure,stock,steadied;
 uniform vec3 eyeWhite;
 ${switchLight}
 uniform sampler2D reliefMap;
@@ -631,6 +634,23 @@ vec4 cubic(sampler2D map,vec2 uv,vec2 size){
  return g0.y*(g0.x*textureLod(map,h0,0.)+g1.x*textureLod(map,vec2(h1.x,h0.y),0.))
        +g1.y*(g0.x*textureLod(map,vec2(h0.x,h1.y),0.)+g1.x*textureLod(map,h1,0.));
 }
+// A noise map read at the size it is seen. r is the pixel over the texel
+// (the pixel's footprint on the surface over the size of one texel). Seen
+// small (r of 3 or more) the plain, mipmapped reading is returned and the
+// picture is as it always was. Seen large (r under 1) a plain reading of
+// white noise is a grid of blots with a crease at every texel edge, so it
+// is read through the cubic. In between, one texel to a pixel, every hair
+// the eye moves lands each pixel on another texel and the noise crawls:
+// there it is held toward the map's own mean.
+vec4 steady(sampler2D map,vec2 uv,float r){
+ vec4 v=texture2D(map,uv);
+ if(r>=3.||steadied<.5)return v;
+ if(r<1.5)v=mix(cubic(map,uv,vec2(512.)),v,smoothstep(.8,1.5,r));
+ float hold=1.-.6*smoothstep(.55,1.,r)*(1.-smoothstep(1.7,3.,r));
+ return mix(textureLod(map,uv,9.),v,hold);
+}
+// How much of a height field to keep where its texels are r to a pixel.
+float resolved(float r){return 1.-steadied*smoothstep(2.,4.,r);}
 // One plain look into the sun's map, for light that only needs to know
 // whether the sun reaches a place at all.
 float sunTap(vec3 p){
@@ -771,6 +791,9 @@ void main(){
  if(baking){gl_FragColor=vec4(1.);return;}
  vec3 delta=P-cameraPosition;float dist=length(delta);vec3 dir=delta/dist;
  footprint=length(fwidth(P));
+ // Texels of a 512 map at one repeat a metre to the pixel; times a map's
+ // repeats a metre, the r that steady() wants.
+ float seenTexels=footprint*358.;
  float align=max(0.,dot(dir,sun));
  #if defined(EDITION)||defined(SILVERPRINT)||defined(TESTSTRIP)
    vec3 albedo=tex.rgb;
@@ -780,8 +803,8 @@ void main(){
  vec3 col=albedo;
  vec3 g=texture2D(grain,xy*.33).rgb;
  float cup=0.;
- float detail=texture2D(grain,xy*4.7).g-.5;
- vec3 pore=texture2D(grain,xy*17.).rgb;
+ float detail=steady(grain,xy*4.7,seenTexels*4.7).g-.5;
+ vec3 pore=steady(grain,xy*17.,seenTexels*17.).rgb;
  float fine=pore.g-.5;
  float macro=1.-smoothstep(.3,1.6,dist);
  ${slick}
@@ -819,7 +842,7 @@ void main(){
  if(tiling>.6&&tiling<.7){
    vec2 uv=vec2(xy.x,xy.y*13.);
    uv.y+=texture2D(grain,xy*.9).r*.42;
-   float fiber=texture2D(grain,uv*1.75).r;
+   float fiber=steady(grain,uv*1.75,seenTexels*22.75).r;
    albedo*=.74+fiber*.54;
    if(P.x< -4.||P.x>15.35)albedo=mix(albedo,vec3(dot(albedo,vec3(.306,.578,.116))),.15);
    if(a.y>.88 && P.y>4.069 && abs(mod(P.y-4.10+.001,3.15)-.001)<.002 && (P.x< -4.||P.x>15.35)){
@@ -867,8 +890,12 @@ void main(){
  if(dist<.19){
   float close=1.-smoothstep(.027,.19,dist);
   vec2 fiber=tiling>.6 && tiling<.7 ? vec2(.2,2.5):vec2(1.);
-  vec3 grain1=texture2D(grain,xy*fiber*61.).rgb;
-  vec3 grain2=texture2D(grain,xy*236.).rgb;
+  vec3 grain1=steady(grain,xy*fiber*61.,seenTexels*61.*max(fiber.x,fiber.y)).rgb;
+  // The finest octave's texels are 8 micrometres: a pixel or less from an
+  // eye 8 mm tall a centimetre off. Unresolved it is only static, so its
+  // tooth and its tilt of the normal let go as it falls under a few pixels.
+  float r2=seenTexels*236.;
+  vec3 grain2=mix(vec3(.5),steady(grain,xy*236.,r2).rgb,1.-steadied*smoothstep(1.5,3.5,r2));
   float pit=smoothstep(.708,.86,.67*grain1.b+.33*grain2.r);
   float tooth=dot(grain2-.5,vec3(.23,.18,.23));
   #if defined(METAL)||defined(ALLOY)||defined(PORCELAIN)||defined(SIGN)||defined(LABEL)
@@ -1010,7 +1037,13 @@ ${streetNight}
  amb+=vec3(.11,.075,.042)*nearFloor*max(0.,1.-dist*.4);
  vec3 irradiance=amb+vec3(1.29,.99,.59)*sunHue*sunGain*shade*(.058+.99*direct);
  bool burrow=P.y<.24 && P.x< -11.04 && P.x> -11.98 && abs(P.z-4.46)<1.52;
- float spec=pow(max(0.,dot(n,normalize(sun-dir))),28.)*shade*sunSpec;
+ // Close by, a normal tilted by fine relief changes from one pixel to the
+ // next, and a narrow highlight on it is a field of glints that flash as
+ // the eye creeps. Widen the highlight by how much the normal varies over
+ // a pixel (keeping its energy), so it is a sheen that holds still.
+ float spread=steadied*dot(fwidth(n),fwidth(n))*(1.-smoothstep(.3,.6,dist));
+ float sharpness=28./(1.+28.*spread);
+ float spec=pow(max(0.,dot(n,normalize(sun-dir))),sharpness)*(sharpness+2.)/30.*shade*sunSpec;
  #ifdef SHINGLES
   // Thin slate delaminates at its exposed edges. The head laps
   // half a slate across every course with no texture repeats in a row.
