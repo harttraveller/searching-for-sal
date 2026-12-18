@@ -69,8 +69,27 @@ export const own = {
   // casing, from three to twelve; the strip is the casing's living-room face.
   '3:1': [
     [[-1.662, -6.089, pi / 2], 'lucy', 0],
-    [[-1.662, -6.089, pi / 2], 'egg', 0, 0, 0.6, 0.34, 'lucy-heights', 'Every June', 'Read Lucy Bell’s heights on the bathroom casing at 47, pencilled by her father every June from 1997 to 2006.'],
+    [[-1.662, -6.089, pi / 2], 'egg', 0, 0, 0.5, 0.6, 0.34, 'lucy-heights', 'Every June', 'Read Lucy Bell’s heights on the bathroom casing at 47, pencilled by her father every June from 1997 to 2006.'],
   ],
+  // The thinner rooms: what came down when the last tenants left.
+  '3:2': [
+    ['E', 'ghost', -3.25, 1.6, 0.5, 0.62],
+    ['E', 'holes', -4.5, 1.55, 3],
+    ['W', 'scuff', 3.35, 0.9, 0.7],
+  ],
+  '6:2': [
+    ['W', 'ghost', 4.0, 1.55, 0.6, 0.75],
+    ['W', 'holes', 6.2, 1.6, 4],
+    ['W', 'chairs', 5.2],
+    ['E', 'ghost', -1.2, 1.65, 0.45, 0.55],
+    ['E', 'patch', -2.8, 1.95, 0.3, 0.25],
+  ],
+  '5:3': [
+    ['B', 'holes', 1.6, 1.55, 5],
+    ['F', 'ghost', 0, 1.6, 0.5, 0.6],
+  ],
+  '0:3': [['E', 'ghost', -0.57, 1.55, 0.35, 0.45]],
+  '2:2': [['W', 'ghost', 0.57, 1.6, 0.35, 0.45]],
 };
 
 function item(wall, kind, a) {
@@ -106,7 +125,7 @@ export function wallsInFlat(b, j) {
   const key = b + ':' + j,
     n = (b * 3 + j - 1) % 24,
     doors = entrances[b][j - 1];
-  begin();
+  begin(key);
   // The hall door: hands on the casing at the latch, a crack from the
   // corner of the head on the hinge side, the bloom round the switch.
   for (const [number, e] of doors.entries()) {

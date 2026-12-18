@@ -595,9 +595,13 @@ function sheet() {
 
 // The marks of one room, gathered in world space and laid as one shape.
 let layer = null,
-  shapeCount = 0;
-export function begin() {
+  shapeCount = 0,
+  room = '';
+// How many marks each room got, by kind (read by the survey tool).
+export const tally = {};
+export function begin(name = '') {
   layer = [];
+  room = name;
 }
 // A mark on the wall the group faces: centred at (x, y, z) in the group's
 // frame, w by h metres, facing local +z turned by 'yaw' about y, rolled
@@ -606,6 +610,8 @@ const tmp = new T.Matrix4(),
   rot = new T.Matrix4();
 export function mark(key, x, y, z, w, h, yaw = 0, roll = 0, flip = false) {
   if (!layer) throw Error('walls-in: mark outside a room');
+  const t = (tally[room] ??= {});
+  t[key] = (t[key] ?? 0) + 1;
   const [cx, cy, cw, ch] = cells[key];
   // A little in from the cell's edge so mipmaps do not bleed.
   const u0 = (cx + 1) / S,
