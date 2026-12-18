@@ -4,6 +4,7 @@ import { skyPaint, hourSky } from './weather.js';
 import { farZ } from './photography.js';
 import { solarTime } from './render.js';
 import { horizon, distantTank } from './horizon.js';
+import { acrossCorner } from './city/across.js';
 import * as T from 'three';
 import { box, add, plane, canvas, line, group, rand, pick, scene, pi, textures, shapes } from './render.js';
 
@@ -70,13 +71,17 @@ export function skyline() {
           tower(x + s * 2.74, z, 16.73, 10.51, h * 0.82, 0.45, 0x504642, 'ledge');
           continue;
         }
-        tower(x, z, 15, 10.8, 0, h, pick(palette));
-        tower(x, z, 15.45, 11, h, 0.78, 0x574943, 'ledge');
+        // The corner house past each crossing is built whole in city/across.js.
+        if (j === 0) acrossCorner(x, z, dir, s, h, pick(palette));
+        else {
+          tower(x, z, 15, 10.8, 0, h, pick(palette));
+          tower(x, z, 15.45, 11, h, 0.78, 0x574943, 'ledge');
+        }
         if (j < 5) {
-          for (let dy = 3.42; dy < h - 0.4; dy += 3.17) {
+          for (let dy = 3.42; j && dy < h - 0.4; dy += 3.17) {
             tower(x, z, 15.21, 11, dy, 0.127, 0x755b48, 'ledge');
           }
-          tower(x, z, 15.5, 11.05, 3.26, 0.35, 0x413c3b, 'ledge');
+          if (j) tower(x, z, 15.5, 11.05, 3.26, 0.35, 0x413c3b, 'ledge');
           if (j === 4 && dir === -1 && s === -1) whiteHorse(x + 7.535, z);
           else corner(x, z, dir, s, j, h);
         }
@@ -182,8 +187,8 @@ function parked(x, z, yaw, c, type, taxi) {
         t * 0.264,
         'ledge',
       );
-      trim(t * 0.583, 0.593, 2.401, 0.381, 0.151, 0.049, 0xfce4ad, 0, 'glow');
-      trim(t * 0.594, 0.612, -2.444, 0.361, 0.163, 0.058, 0xc62b1b, 0, 'glow');
+      trim(t * 0.583, 0.593, 2.401, 0.381, 0.151, 0.049, 0xd8d4c8);
+      trim(t * 0.594, 0.612, -2.444, 0.361, 0.163, 0.058, 0x8a1d14);
       for (const u of [-1, 1]) {
         for (const [X, r, w, col] of [
           [0.838, 0.673, 0.233, 0x17181b],
@@ -474,7 +479,7 @@ function moreStreet(dir) {
       if (j % 6 !== 1) continue;
       add('pole', x, 1.889, z, 0.108, 3.778, 0.108, dark, 'white', 0, 0, 0, 'ledge');
       add('pole', x, 0.287, z, 0.25, 0.574, 0.25, dark, 'white', 0, 0, 0, 'ledge');
-      add('cap', x, 3.963, z, 0.323, 0.446, 0.323, 0xffc855, 'white', pi, 0, 0, 'glow');
+      add('cap', x, 3.963, z, 0.323, 0.446, 0.323, 0xffc855, 'white', pi, 0, 0, 'lantern');
       add('cap', x, 4.286, z, 0.51, 0.229, 0.51, dark, 'white', 0, 0, 0, 'ledge');
       trim(x, 2.865, z, 0.671, 0.889, 0.087, s === 1 ? 0x523046 : 0x345564);
       for (const a of [-1, 1]) {
