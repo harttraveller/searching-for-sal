@@ -1,7 +1,9 @@
 import { capsuleZ, below } from './conduit.js';
 import { trio } from './trio.js';
-import { trainTime, timeOfDay } from './time.js';
+import { trainTime, timeOfDay, clockAt } from './time.js';
 import { strikers, bench, changes, quarters } from './brass/strikes.js';
+import { takeoffs } from './pigeons.js';
+import { heard } from './streetworks/ear.js';
 
 // All field recordings are included in the page. See docs/field-recordings.md.
 // Separate the acoustic spaces so the listener can hear through an open
@@ -215,8 +217,8 @@ export function soundscape() {
   function brassQuarters(p, t) {
     if (p.x < 11 || p.z > -10 || p.y > 4) return;
     for (const c of strikers) {
-      const was = Math.floor((timeOfDay + t + c.err) / 900),
-        now = Math.floor((timeOfDay + streetTime + c.err) / 900);
+      const was = Math.floor((clockAt(t) + c.err) / 900),
+        now = Math.floor((clockAt(streetTime) + c.err) / 900);
       if (was === now) continue;
       const [x, y, z] = c.at,
         vol = (0.05 * c.loud) / (1 + (Math.hypot(p.x - x, p.z - z, p.y - y) / 3.4) ** 3);
@@ -235,7 +237,7 @@ export function soundscape() {
           at += 3.1;
         }
       if (q === 0) {
-        const hour = Math.floor((timeOfDay + streetTime + c.err) / 3600) % 12 || 12;
+        const hour = Math.floor((clockAt(streetTime) + c.err) / 3600) % 12 || 12;
         for (let k = 0; k < hour; k++) {
           ring(c.hour, at + 0.8 + k * 1.9, vol * 1.4, 0.1, rate);
           chime(c.hour * 0.5, at + 0.8 + k * 1.9, 3.2, vol * 0.5, 'sine', 0.1);
@@ -378,6 +380,9 @@ export function soundscape() {
     now = lastMix = ac.currentTime;
     streetTime = t;
     rate = speed;
+    // Pigeons put up from wherever they had settled (pigeons.js).
+    for (const at of takeoffs.splice(0)) start('wings', 'bird', 0.5, at, 4.2, rand(0.95, 1.15));
+    for (const [, name, kind, on, at] of heard.splice(0)) keep(name, kind, on, at);
     const depth = Math.max(0, -4 - p.x, p.x - 15.35);
     const vault = feet < -0.404,
       pipe = below(p.x, feet);
@@ -1026,6 +1031,37 @@ export function soundscape() {
           knock('tick', 0.025, 2.2, t);
           t += b * beat;
         }
+      }
+    },
+    // ---- The street's furniture (streetworks/) ----
+    // post     a letter down the mailbox chute onto the others: 'n' is how
+    //          many have gone, so the pile answers higher as it grows
+    // keys     a pay station key; slip: its printer
+    // dial     the payphone's dial tone while the handset is off
+    // coin     a quarter dropping into the coin return
+    // shutter  the newsstand's roll shutter
+    street(kind, n = 0) {
+      if (!playing) return;
+      if (kind === 'post') {
+        knock('leaf', 0.12, 1.3, 0.12);
+        knock('leaf', 0.08, 1.1, 0.42);
+        knock('landing', 0.05, 1.5 + 0.06 * n, 0.5);
+      } else if (kind === 'keys') {
+        knock('tick', 0.12, 1.7);
+        chime(2350, 0.01, 0.05, 0.006, 'square');
+      } else if (kind === 'slip') {
+        for (let j = 0; j < 14; j++) chime(310 + (j % 2) * 40, j * 0.06, 0.05, 0.012, 'square');
+        knock('snap', 0.06, 1.6, 0.9);
+      } else if (kind === 'dial') {
+        for (const f of [350, 440]) chime(f, 0, 2.6, 0.016);
+      } else if (kind === 'coin') {
+        chime(3520, 0.04, 0.18, 0.012);
+        knock('latch', 0.08, 2.1, 0.05);
+        chime(2960, 0.16, 0.25, 0.008);
+        knock('tick', 0.06, 1.8, 0.22);
+      } else if (kind === 'shutter') {
+        for (let j = 0; j < 9; j++) knock('tick', 0.07, 0.7 + 0.02 * j, j * 0.05);
+        knock('landing', 0.12, 0.8, 0.5);
       }
     },
     // ---- Things found by chance (src/eggs) ----

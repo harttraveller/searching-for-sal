@@ -4,6 +4,7 @@ import { bulletin } from './homes/channel.js';
 import { excavation } from './dig.js';
 import { inCellar, stem, basementRoute, basementFloor } from './subgrade.js';
 import { firstEvening, photocells } from './moment.js';
+import { hourTick, setHour, day } from './hours.js';
 import { markHeight } from './asphalt.js';
 import { lastSteps } from './last-steps.js';
 import {
@@ -838,6 +839,7 @@ function frame(now) {
       attempt('street life', () => updateStreet(clock, characterTime, streetMotion));
       lens.height = stature;
       lens.quality = quality;
+      attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
       const stepBack = peep.on && peep.aim();
       draw(clock);
       if (stepBack) stepBack();
