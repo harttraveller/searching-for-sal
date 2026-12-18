@@ -3,7 +3,7 @@
 // lot from Bank Street on the left with Theo's card, the Owl's October
 // bill and the Park Row Trio on the right. A clip lamp in each. On the
 // notice wall the bass player's tabs tear off. Built in the shop frame.
-import { box, group, line, pi, pole } from '../render.js';
+import { box, group, line, pi, pole, solid } from '../render.js';
 import { slide } from '../works.js';
 import { plate } from '../printshop.js';
 import { hangOn } from '../art/hanging.js';
@@ -44,6 +44,7 @@ export function windows() {
   // Left bay: the Bank Street estate lot, mostly jazz.
   group(-2.17, 0, -0.3, 0, () => {
     box(0, h / 2, 0, 2.3, h, 0.42, riser, 'wood');
+    solid(0, h / 2, 0, 2.3, h, 0.42);
     box(0, h + 0.005, 0, 2.32, 0.01, 0.44, 0x7a6248, 'wood');
     box(-0.45, h + 0.09, -0.08, 0.5, 0.18, 0.24, 0x3a3a38, 'wood');
     [
@@ -60,18 +61,19 @@ export function windows() {
     lamp(1.05, h, 0.18);
   });
   // Right bay: the October bill and the trio's record.
-  group(2.64, 0, -0.3, 0, () => {
-    box(0, h / 2, 0, 3.3, h, 0.42, riser, 'wood');
-    box(0, h + 0.005, 0, 3.32, 0.01, 0.44, 0x7a6248, 'wood');
+  group(2.65, 0, -0.3, 0, () => {
+    box(0, h / 2, 0, 2.6, h, 0.42, riser, 'wood');
+    solid(0, h / 2, 0, 2.6, h, 0.42);
+    box(0, h + 0.005, 0, 2.62, 0.01, 0.44, 0x7a6248, 'wood');
     // A board on two blocks, the bill pinned to its front.
     box(-0.9, h + 0.42, -0.05, 0.62, 0.84, 0.018, 0x3b3530, 'wood');
     hangOn('sideb:window', -0.9, h + 0.46, -0.04, 0, 0.5, 0.72);
     [
       [-0.3, h, 0.06, 0.1, 0],
       [0.08, h, 0.12, -0.05, 0],
-      [0.5, h, 0.05, 0.12, 63],
-      [0.95, h, 0.1, -0.1, 77],
-      [1.35, h, 0.02, 0.06, 88],
+      [0.42, h, 0.05, 0.12, 63],
+      [0.78, h, 0.1, -0.1, 77],
+      [1.12, h, 0.02, 0.06, 88],
     ].forEach(([x, y, z, yaw, i]) => easel(i, x, y, z, yaw));
     lamp(-0.25, h, 0.18);
   });
@@ -91,7 +93,7 @@ export function tearOffs() {
         sound: 'none',
         kind: 'tab',
         time: 0.12,
-        reach: 1.4,
+        reach: 1.65,
         then: (open, audio, notify) => {
           audio.sideB?.('tab');
           notify('June  ·  212 555 0124', 3600);

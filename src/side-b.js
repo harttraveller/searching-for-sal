@@ -25,6 +25,7 @@ import { paperFish } from './sideb/fish.js';
 import { reelDeck } from './sideb/reel.js';
 import { windows, tearOffs } from './sideb/window.js';
 import { slip } from './sideb/sheet.js';
+import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
 import { swing } from './works.js';
 import { hangOn } from './art/hanging.js';
@@ -566,6 +567,7 @@ function tickets() {
     -0.043,
   );
   tearOffs();
+  musiciansCards();
 }
 function rainCheck() {
   // Celeste's striped umbrella. The brass tag and the ginkgo at
@@ -709,6 +711,7 @@ export function sideB() {
   paperFish();
   reelDeck();
   windows();
+  cellarDoor();
   dollarCrate();
   amplifier();
   tickets();
