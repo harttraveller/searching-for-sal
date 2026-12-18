@@ -1,0 +1,204 @@
+// What the block does after dark that is a thing and not a light (the light
+// is night.js). A shop that has shut looks shut: Hudson Market's produce
+// stall on the pavement goes under a tarpaulin, roped down, and Village
+// Coffee's two free tables are chained to their chairs. Each is built where
+// it rests (shut, in place) and is taken in, shrunk into the crates or the
+// table's foot, while the shop keeps its hours (hours.js, shopOpen). The
+// doors and everything inside work at every hour: only these change.
+import { box, line, ball, ring, plane, animateParts, capture, tintPart, pi } from './render.js';
+import { hourUniforms as U } from './weather.js';
+import { acrossLots } from './city/across.js';
+
+const covers = [];
+let hour = 17;
+// A thing that is out only while `out()` holds. The pivot (x, y, z) is the
+// place it shrinks into when it is taken in.
+function whileOut(out, x, y, z, build) {
+  const state = { out, shown: null, part: null };
+  state.part = animateParts(
+    x,
+    y,
+    z,
+    (m) => {
+      const shown = out();
+      const s = shown ? 1 : 0.012;
+      m.makeScale(s, s, s);
+      state.shown = shown;
+      return true;
+    },
+    build,
+    90,
+  );
+  covers.push(state);
+}
+const whileShut = (row, x, y, z, build) => whileOut(() => U.shopOpen.value[row] < 0.5, x, y, z, build);
+const between = (a, b) => () => (a < b ? hour >= a && hour < b : hour >= a || hour < b);
+// Called every frame with the hour (hours.js): wake whatever should change,
+// and work the television.
+export function nightTick(h) {
+  hour = h;
+  for (const c of covers) if (c.part && c.out() !== c.shown) c.part.asleep = false;
+  television();
+}
+
+const canvas = 0x3a4634,
+  faded = 0x4d5944,
+  rope = 0xb3a383,
+  steel = 0x2e2f31,
+  brass = 0xc19a52;
+
+// The stall: three stacks of crates at x -3.02 (z 6.34, 7.33, 8.32), the
+// pie pumpkins in one low crate at x -2.32 (shops.js produce()).
+function stall() {
+  whileShut(2, -3.02, 0.42, 7.33, () => {
+    const top = 0.935,
+      x0 = -3.42,
+      x1 = -2.62,
+      z0 = 5.8,
+      z1 = 8.86;
+    // The sheet over the stacks, the fruit under it in three low humps.
+    box(-3.02, top, 7.33, x1 - x0, 0.012, z1 - z0, canvas, 'burlap');
+    for (const z of [6.34, 7.33, 8.32]) ball(-3.02, top - 0.015, z, 0.66, 0.07, 0.86, faded, 'burlap');
+    // It hangs down all round, a little out at the foot.
+    box(x1 + 0.02, 0.64, 7.33, 0.012, 0.6, z1 - z0, canvas, 'burlap', 0, 0, 0.05);
+    box(x0 - 0.02, 0.64, 7.33, 0.012, 0.6, z1 - z0, canvas, 'burlap', 0, 0, -0.05);
+    for (const [z, t] of [
+      [z0 - 0.02, -0.05],
+      [z1 + 0.02, 0.05],
+    ])
+      box(-3.02, 0.64, z, x1 - x0, 0.6, 0.012, canvas, 'burlap', 0, t);
+    // Three ropes over the top, tied off low on each side.
+    for (const z of [6.1, 7.33, 8.56]) {
+      line(x0 - 0.035, 0.36, z, x0 - 0.01, top + 0.012, z, 0.007, rope);
+      line(x0 - 0.01, top + 0.012, z, x1 + 0.01, top + 0.012, z, 0.007, rope);
+      line(x1 + 0.01, top + 0.012, z, x1 + 0.035, 0.36, z, 0.007, rope);
+      ball(x1 + 0.04, 0.35, z, 0.03, 0.03, 0.03, rope);
+    }
+    // A brick on the corner the wind lifts.
+    box(-2.83, top + 0.04, 8.6, 0.2, 0.06, 0.095, 0x8f4a36, 'brick', 0.3);
+    // The pumpkins' crate under its own fold of the sheet.
+    box(-2.32, 0.5, 6.34, 0.74, 0.012, 1.0, faded, 'burlap');
+    ball(-2.32, 0.49, 6.34, 0.6, 0.07, 0.86, faded, 'burlap');
+    box(-1.94, 0.38, 6.34, 0.012, 0.25, 1.0, faded, 'burlap', 0, 0, 0.06);
+    line(-2.7, 0.27, 6.34, -2.69, 0.51, 6.34, 0.007, rope);
+    line(-2.69, 0.51, 6.34, -1.95, 0.51, 6.34, 0.007, rope);
+    line(-1.95, 0.51, 6.34, -1.92, 0.27, 6.34, 0.007, rope);
+  });
+}
+// A chain through both chairs and round the table's stem, and a padlock.
+// The table stands at (-1.94, z); its chairs face it at z ± 0.67.
+function chained(z) {
+  whileShut(4, -1.94, 0.04, z, () => {
+    const y = 0.3,
+      path = [
+        [-1.78, y + 0.02, z - 0.53],
+        [-1.9, y - 0.03, z - 0.04],
+        [-1.79, y + 0.02, z + 0.53],
+        [-2.1, y - 0.01, z + 0.55],
+        [-1.98, y - 0.04, z + 0.04],
+        [-2.09, y + 0.01, z - 0.55],
+        [-1.78, y + 0.02, z - 0.53],
+      ];
+    for (let k = 0; k + 1 < path.length; k++) {
+      const [a, b, c] = path[k],
+        [d, e, f] = path[k + 1];
+      line(a, b, c, d, e, f, 0.008, steel);
+    }
+    // The lock hangs from the chain where it meets itself at the stem.
+    ring(-1.9, y - 0.06, z - 0.04, 0.022, 0.004, 0x8d8a84, 0, pi / 2);
+    box(-1.9, y - 0.115, z - 0.04, 0.042, 0.05, 0.02, brass);
+  });
+}
+// ---- The small hours ------------------------------------------------------
+// The black tom from the lots behind Perry comes along the back walls after
+// midnight and sits on the coping at the end of the yard of 47, looking in.
+// At that distance he is a shape against the sky glow and two points of
+// eyeshine. Gone before the first light.
+function cat() {
+  const x = 15.35 + 17.962,
+    y = 2.167,
+    z = 3.4;
+  whileOut(between(0.4, 5.2), x, y + 0.1, z, () => {
+    const fur = 0x191716;
+    ball(x + 0.02, y + 0.12, z, 0.17, 0.24, 0.15, fur);
+    ball(x - 0.04, y + 0.09, z, 0.13, 0.16, 0.16, fur);
+    ball(x - 0.05, y + 0.29, z + 0.01, 0.1, 0.09, 0.1, fur);
+    ball(x - 0.1, y + 0.275, z + 0.01, 0.045, 0.04, 0.05, fur);
+    for (const s of [-1, 1]) {
+      box(x - 0.04, y + 0.345, z + 0.01 + s * 0.03, 0.025, 0.05, 0.035, fur, 'white', 0, 0, s * 0.25);
+      ball(x - 0.098, y + 0.3, z + 0.01 + s * 0.022, 0.012, 0.009, 0.012, 0xb7d06a, 'white', 'glow');
+      line(x - 0.07, y + 0.01, z + s * 0.04, x - 0.08, y + 0.11, z + s * 0.04, 0.016, fur);
+    }
+    // The tail hangs down the yard side of the wall, its tip turned up.
+    line(x + 0.08, y + 0.03, z - 0.05, x + 0.07, y - 0.24, z - 0.12, 0.016, fur);
+    line(x + 0.07, y - 0.24, z - 0.12, x + 0.04, y - 0.3, z - 0.07, 0.014, fur);
+  });
+}
+// A set left on in the front room of the third floor at 48 after the
+// household has gone to bed: its light flickers blue on the ceiling, seen
+// from the street. From a quarter to one until ten past four.
+let screen = [],
+  cut = 0,
+  level = 0.6;
+function tv() {
+  screen = capture(() => plane(-6.4, 10.26, -8.4, 3.4, 3.0, 0x2c3f6e, 'white', 0, pi / 2, 0, 'warmpool'));
+}
+function television() {
+  if (!screen.length) return;
+  const on = between(0.75, 4.17)();
+  const now = performance.now() / 1000;
+  if (now > cut) {
+    // A new shot every second or two, some brighter, some nearly dark.
+    const k = Math.sin(now * 12.9898) * 43758.5453;
+    const r = k - Math.floor(k);
+    level = 0.25 + 0.75 * r;
+    cut = now + 0.4 + 1.8 * r;
+  }
+  const g = on ? level * (0.92 + 0.08 * Math.sin(now * 23)) : 0;
+  for (const p of screen) tintPart(p, g);
+}
+// High up in the corner house across Perry, facing the block, one window
+// stays lit all night behind a drawn blind, and in the small hours someone
+// in there is still up: now and then a shadow crosses the blind and back.
+// The pane is a switched pane of the near city's shader (city/across.js:
+// colour 0xff0000 + b, lit while windowShare passes b).
+function upLate() {
+  const house = acrossLots.find((l) => l.dir < 0 && l.s > 0);
+  if (!house) return;
+  const { x, z, h } = house;
+  let k = 0;
+  while (3.42 + (k + 1) * 3.17 + 1.5 + 1.2 <= h) k++;
+  const y = 3.42 + k * 3.17 + 1.5,
+    tall = 1.72 - 0.08 * k,
+    u = x - 3,
+    face = z + 5.4;
+  box(u, y, face + 0.043, 1.0, tall - 0.06, 0.004, 0xff0001, 'white', 0, 0, 0, 'ledge');
+  const late = between(0.5, 4.6);
+  animateParts(
+    u,
+    y,
+    face + 0.046,
+    (m, time) => {
+      // A crossing of six seconds every forty-three, there and back.
+      const t = time % 43,
+        go = t < 6 ? t / 6 : t > 21 && t < 27 ? 1 - (t - 21) / 6 : -1;
+      if (go < 0 || !late()) return m.makeScale(0.01, 0.01, 0.01), false;
+      m.makeTranslation(-0.33 + 0.66 * go, 0, 0);
+      return false;
+    },
+    () => {
+      // Head and shoulders, soft at the edge as a shadow on cloth is.
+      box(u, y + 0.05, face + 0.046, 0.34, 0.9, 0.003, 0x40302a, 'white', 0, 0, 0, 'ledge');
+      box(u, y + 0.6, face + 0.046, 0.17, 0.22, 0.003, 0x40302a, 'white', 0, 0, 0, 'ledge');
+    },
+    260,
+  );
+}
+export function nightThings() {
+  stall();
+  chained(-4.67);
+  chained(-11.47);
+  cat();
+  tv();
+  upLate();
+}

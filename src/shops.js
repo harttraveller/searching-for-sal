@@ -1,4 +1,5 @@
 import { variation as plantSeed } from './street-trees.js';
+import { nightThings } from './night-things.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
 import { outsideCoffee, tote } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
@@ -717,6 +718,7 @@ export function shops() {
   produce();
   section(0, true, 'shop', market);
   cafe();
+  nightThings();
 }
 
 // A hand-sized reading nook, furnished with scavenged everyday objects.

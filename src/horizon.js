@@ -170,6 +170,19 @@ export const cityLight = `
   vec3 bulb=mix(vec3(1.,.66,.36),vec3(1.,.8,.56),step(.7,warmth));
   lit*=step(fract(warmth*5.31+.17),windowShare*1.1);
   if(vary<0.)bulb=vec3(.3,.45,1.)*(.55+.25*sin(time*7.+tone*40.)+.2*sin(time*2.3));
+  #ifdef CITY
+   // The blocks between: each lit window its own lamp (tungsten, a paler
+   // bulb, a television's blue, now and then a green shade), at its own
+   // strength, most put out by three; a wall too far for its windows is a
+   // dark mass with a lit floor here and there, not a pale slab.
+   {
+    float w2=fract(state*41.3+.37);
+    if(vary>=0.)bulb=w2<.6?vec3(1.,.62,.31):w2<.82?vec3(1.,.8,.58):w2<.94?vec3(.62,.74,1.):vec3(.52,.86,.46);
+    lit*=mix(step(fract(state*7.13+.5),windowShare*1.2)*(.4+.6*fract(state*13.7)),1.,faint);
+    float floorLit=step(.9,fract(52.9*fract((floor(xy.y/3.2)+tone*17.)*.0671)))*step(.35,windowShare);
+    lit=mix(lit,(.05+.45*floorLit)*(1.-top),faint);
+   }
+  #endif
   #if defined(TENEMENT)||defined(CURTAINWALL)
    // The far blocks and towers after dark: windows as pin-points, one
    // storey-high cell of about 2.3 m each, about one in five lit (fewer
