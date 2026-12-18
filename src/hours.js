@@ -64,7 +64,11 @@ const toward = ({ el, az }, v = new T.Vector3()) =>
 
 // ---- The light of each hour ----------------------------------------------
 // Key frames, eased between. [hour, values]. The first is the opening
-// moment and must stay as it is.
+// moment and must stay as it is. Through the middle of the day the sky
+// at the glass is the rooms' whole light (the sun is along the street and
+// on neither row's fronts): windowGain and dayFill are highest then. At
+// 1.3 and 0.6 a flat at noon was as dark as one at night with its lamps
+// out.
 const keys = [
   [first, { sunGain: 1.75, skyGain: 0.72, shadeCool: 1, hazeNear: 0.003, hazeSun: 0.013, roomBase: 0.1, windowGain: 1.1, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.5,
     sunHue: [1, 1, 1], skyHue: [1, 1, 1], fogHue: [1, 1, 1], night: 0, poolGain: 1, sunSpec: 1, exposure: 1, sky: [1, 0, 0, 0], shafts: 1, edges: 1 }],
@@ -82,11 +86,11 @@ const keys = [
     sunHue: [0.7, 0.75, 1], skyHue: [0.66, 0.78, 1.2], fogHue: [0.42, 0.44, 0.58], night: 0.55, poolGain: 1.9, sunSpec: 0.1, exposure: 1.3, sky: [0, 1, 0, 0], shafts: 0, edges: 0.85 }],
   [rise + 5 / 60, { sunGain: 0.2, skyGain: 0.48, shadeCool: 1, hazeNear: 0.0042, hazeSun: 0.012, roomBase: 0.1, windowGain: 0.7, lampGain: 1.4, beamGain: 0.3, bounceGain: 0.2, dayFill: 0.32,
     sunHue: [1, 0.62, 0.42], skyHue: [0.86, 0.86, 1], fogHue: [0.86, 0.74, 0.74], night: 0.15, poolGain: 1.6, sunSpec: 0.3, exposure: 1.1, sky: [0.6, 0.4, 0, 0], shafts: 0.6, edges: 0.95 }],
-  [8 + 30 / 60, { sunGain: 1.6, skyGain: 0.74, shadeCool: 0.9, hazeNear: 0.0032, hazeSun: 0.011, roomBase: 0.1, windowGain: 1.15, lampGain: 1.3, beamGain: 1.9, bounceGain: 1.2, dayFill: 0.52,
+  [8 + 30 / 60, { sunGain: 1.6, skyGain: 0.74, shadeCool: 0.9, hazeNear: 0.0032, hazeSun: 0.011, roomBase: 0.1, windowGain: 1.45, lampGain: 1.3, beamGain: 1.9, bounceGain: 1.2, dayFill: 0.62,
     sunHue: [1, 0.93, 0.86], skyHue: [0.98, 1, 1.04], fogHue: [0.98, 0.98, 1.02], night: 0, poolGain: 1, sunSpec: 0.9, exposure: 1, sky: [0.75, 0, 0, 0.25], shafts: 0.9, edges: 1 }],
-  [10 + 30 / 60, { sunGain: 1.95, skyGain: 0.92, shadeCool: 0.55, hazeNear: 0.0026, hazeSun: 0.006, roomBase: 0.1, windowGain: 1.3, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.6,
+  [10 + 30 / 60, { sunGain: 1.95, skyGain: 0.92, shadeCool: 0.55, hazeNear: 0.0026, hazeSun: 0.006, roomBase: 0.1, windowGain: 2, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.9,
     sunHue: [1, 1.12, 1.4], skyHue: [1.02, 1.08, 1.12], fogHue: [0.98, 1.08, 1.22], night: 0, poolGain: 0.8, sunSpec: 1, exposure: 0.9, sky: [0, 0, 0, 1], shafts: 0.6, edges: 1 }],
-  [15 + 0 / 60, { sunGain: 1.95, skyGain: 0.9, shadeCool: 0.6, hazeNear: 0.0027, hazeSun: 0.007, roomBase: 0.1, windowGain: 1.28, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.58,
+  [15 + 0 / 60, { sunGain: 1.95, skyGain: 0.9, shadeCool: 0.6, hazeNear: 0.0027, hazeSun: 0.007, roomBase: 0.1, windowGain: 1.9, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.85,
     sunHue: [1, 1.08, 1.3], skyHue: [1.02, 1.06, 1.1], fogHue: [0.98, 1.06, 1.18], night: 0, poolGain: 0.8, sunSpec: 1, exposure: 0.92, sky: [0, 0, 0, 1], shafts: 0.7, edges: 1 }],
   [16 + 20 / 60, { sunGain: 1.85, skyGain: 0.8, shadeCool: 0.85, hazeNear: 0.0029, hazeSun: 0.011, roomBase: 0.1, windowGain: 1.18, lampGain: 1.3, beamGain: 2.1, bounceGain: 1.3, dayFill: 0.53,
     sunHue: [1, 1.03, 1.1], skyHue: [1, 1.02, 1.04], fogHue: [1, 1.02, 1.06], night: 0, poolGain: 0.9, sunSpec: 1, exposure: 0.96, sky: [0.6, 0, 0, 0.4], shafts: 0.9, edges: 1 }],

@@ -12,7 +12,7 @@ import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.j
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
 import { eyeJump as claudeEyeJump } from './illumination.js';
-import { underleafPools as claudeUnderleafPools } from './underleaf.js';
+import { underleafPools as claudeUnderleafPools, underleafBears as claudeUnderleafBears } from './underleaf.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -25,7 +25,7 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
   const style = document.createElement('style');
   style.textContent =
     'body.claude-clean header,body.claude-clean footer,body.claude-clean #note,' +
-    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,body.claude-clean #feat,' +
+    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,body.claude-clean #feat,body.claude-clean #opening,' +
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
@@ -439,7 +439,14 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
         lens.cut = true;
         return lens.soft.join(' ');
       }
-      else if (what === 'lampShadows') {
+      else if (what === 'steady') {
+        // The noise maps read at the size they are seen (render.js steady()).
+        let u = null;
+        scene.traverse((o) => (u ??= o.material?.uniforms?.steadied ?? null));
+        if (!u) return 'no steady switch';
+        u.value = on ? 1 : 0;
+        return u.value;
+      } else if (what === 'lampShadows') {
         let view = null;
         scene.traverse((o) => (view ??= o.material?.uniforms?.lampView?.value ?? null));
         if (!view) return 'no lamp view';
@@ -1115,6 +1122,10 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
     // the tardigrades walk: [x, ground, z, radius, leaf].
     underleaf() {
       return tryGet(() => claudeUnderleafPools.map((p) => p.map((v) => +v.toFixed(5))), []);
+    },
+    // The tardigrades drawn in that water last frame: [x, y, z, heading].
+    bears() {
+      return tryGet(() => claudeUnderleafBears.map((p) => p.map((v) => +v.toFixed(5))), []);
     },
     aim(x, y, z) {
       const dx = x - eye.position.x,
