@@ -376,7 +376,7 @@ function dollarCrate() {
       wall(0.351 * s, 0.158, 0, 0.021, 0.317, 0.56, wood, 'wood');
       for (let i = 0; i < 3; i++) wall(0.24 * s, 0.044 + 0.092 * i, 0.278, 0.211, 0.082, 0.018, wood, 'wood');
       // The lot on each side tips toward the middle when flipped through.
-      swing(0.171 * s, 0.012, 0, 0.3 * s, { axis: 'z', title: ['Flip through', 'Let it fall back'], sound: 'none', kind: 'thing', reach: 1.5, then: (o, audio) => audio.answers?.('box', o ? 1 : 0) }, () => {
+      swing(0.171 * s, 0.012, 0, 0.3 * s, { axis: 'z', title: ['Flip through', 'Let it fall back'], sound: 'none', kind: 'thing', reach: 1.5, then: (o, audio) => audio.westAnswers?.('box', o ? 1 : 0) }, () => {
       for (let j = 0; j < 18; j++)
         box(
           (0.171 + j * 0.0093) * s,
