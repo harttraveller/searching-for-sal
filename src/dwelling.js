@@ -1,4 +1,5 @@
 import { hand } from './handwriting.js';
+import { second as smallSecond } from './small/45-47.js';
 import { sheet } from './homes/post.js';
 import { stave } from './homes/staves.js';
 import { pendulum, pedals } from './homes/afterwork.js';
@@ -398,4 +399,5 @@ export function dress(id, accent, plaster) {
   if (id) group(x, 0, z, yaw, () => studio(id, accent, plaster));
   const plantX = [0.28, 0.27, 0.31, 1.76, -0.49, 0.48, 0.62, 1.8][id];
   pot(plantX, 0.001, -0.66, 0.87 + id * 0.068, id);
+  smallSecond(id);
 }
