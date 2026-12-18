@@ -7,7 +7,6 @@
 // whose oven flue climbs the party wall at u -4.79 through all three
 // flats in a boxed chase that the short lease uses as its stair.
 import { riser45 } from './45-2-riser.js';
-import { bathDrip } from './45-2-bath.js';
 import { row45 } from './45-3-row.js';
 import { balloon45 } from './45-3-balloon.js';
 import { ring45 } from './45-4-ring.js';
@@ -31,7 +30,6 @@ export const flue = { x: -4.787, z: -3.82, yaw: pi / 2 };
 export function second(id) {
   if (id === 1) {
     riser45();
-    bathDrip();
   }
   if (id === 3) {
     wicks47(flue.x, flue.z, flue.yaw);
