@@ -13,6 +13,7 @@ import { variation } from '../street-trees.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
+import { pool, gravel, steppers, bed, mossJoints, drift, puddle } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const clay = [0xb4643f, 0xa65a3a, 0xc27a52, 0x9c5236, 0x8d6a55, 0xbb8466],
@@ -668,12 +669,44 @@ export function yard45() {
   box(2.1, 1.05, -11.1, 0.1, 0.13, 0.05, 0x5b5d59, 'white', 0, 0, 0, 'metal');
   box(2.1, 1.0, -11.15, 0.035, 0.06, 0.025, 0xe9e2d0, 'white');
   let on = true;
+  // The light the bulbs throw on the flags and the sandbox, put away
+  // under the ground while they are off.
+  const throw45 = animateParts(0, 0, 0, (m) => {
+    m.makeTranslation(0, on ? 0 : -3, 0);
+    return true;
+  }, () => {
+    for (const t of [0.3, 0.55, 0.8]) pool(2.1 - 4.7 * t, 0.006 + t * 0.001, -11.2 - 6.64 * t, 2.2);
+    for (const t of [0.25, 0.5, 0.75]) pool(4.86 - 9.81 * t, 0.007 + t * 0.001, -13.7 - 3.1 * t, 2.0);
+    // The warm centre: the bench and the sandbox under the crossing wires.
+    pool(-2.2, 0.009, -12.5, 3.2);
+    pool(-2.2, 0.0095, -12.5, 1.8);
+    pool(-2.05, 1.2, -11.075, 2.6, pi);
+  }, 30);
   touch(2.1, 1.0, -11.15, 0.05, 1.7, () => (on ? 'Switch off the lights' : 'Switch on the lights'), (audio) => {
     on = !on;
+    throw45.asleep = false;
     for (const p of lit) tintPart(p, on ? 1 : 0.11);
     audio.hand('switch', on);
     worked.listen?.('switch', { id: 'yard-45' });
   });
+  // The lamp by the door, and the pumpkin's light on the fence.
+  pool(3.18, 1.75, -11.085, 2.3, pi);
+  pool(3.18, 0.005, -11.85, 2.4);
+  pool(-4.9, 0.62, -12.15, 0.9, pi / 2);
+  pool(-4.62, 0.477, -12.15, 0.5);
+  // The ground: a bed cut into the flags under the staging and the maple,
+  // gravel under the grandstand, a worn way of stepping stones to the back,
+  // moss in the joints on the shady side, leaves in the corners, a puddle.
+  bed(4.32, -15.86, 1.1, 3.8);
+  gravel(-4.6, -11.9, -4.6, -15.45, 0.7);
+  steppers([[3.3, -12.0], [2.55, -14.2], [1.7, -15.4], [0.75, -16.2], [0.2, -16.95]], 4591);
+  puddle(-1.05, -14.25, 0.75, 4592);
+  mossJoints(16, 11, -5, -0.9, 4593);
+  drift(-4.45, -17.5, 0.5, 0.35, 70, 4594);
+  drift(3.95, -17.62, 0.7, 0.22, 45, 4595);
+  drift(-2.0, -11.72, 0.95, 0.16, 35, 4596);
+  drift(0.6, -17.65, 1.1, 0.2, 35, 4597);
+  drift(-4.75, -15.0, 0.2, 0.6, 25, 4598);
   // The bell on Robin's bicycle.
   touch(-1.46, 0.67, -17.08, 0.04, 1.7, 'Ring the bell', (audio) => {
     audio.bicycle();
