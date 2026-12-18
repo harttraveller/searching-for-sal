@@ -6,6 +6,7 @@ import './second-ed.js';
 import './second-ruth.js';
 import './second-sol.js';
 import './second-june.js';
+import './second-chess.js';
 import { trios } from './second-trios.js';
 import { art } from './registry.js';
 export { veraFlags } from './second-flags.js';

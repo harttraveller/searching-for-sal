@@ -169,6 +169,9 @@ export const plan = {
   'artie:desk0': { bare: true, why: 'Artie: the screenprint came down; Vic’s card went over the bed' },
   'artie:desk1': { bare: true, why: 'Artie: as above' },
   '11:bed1': { piece: 'plain-shoe', frame: 'black', mat: 0.07, why: 'Mel: One brown shoe, from the café show; the paper ran the review' },
+  // 50/3: the chess players' own paper in place of two screenprints.
+  '12:bed-1': { piece: 'second-chess-problem', frame: 'black', mat: 0.05, why: 'Gia and Gita: the puzzle they spent three evenings on, the pawn that must not be a queen' },
+  '12:hall2': { piece: 'second-chess-score', frame: 'oak', mat: 0.06, why: 'Gia: the scoresheet of the game Manny Ortiz won on West Street, rain on it' },
   'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 
