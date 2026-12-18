@@ -1275,6 +1275,24 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     release(code) {
       dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
     },
+    // What the game's own frames put on the canvas: runs play() and copies
+    // the canvas after each of the game's frames, before the browser shows
+    // it. Returns the last copy as a JPEG data URL. (A screenshot of a page
+    // left by play() can show an empty canvas: opening the page again
+    // resizes it, and a resized canvas is blank until the next frame.)
+    async filmed(seconds = 1) {
+      const c = document.createElement('canvas'),
+        g = c.getContext('2d');
+      let shots = 0;
+      const r = await this.play(seconds, () => {
+        const v = renderer.domElement;
+        if (c.width !== v.width || c.height !== v.height) (c.width = v.width), (c.height = v.height);
+        g.drawImage(v, 0, 0);
+        shots++;
+        return false;
+      });
+      return { ...r, shots, picture: c.toDataURL('image/jpeg', 0.88) };
+    },
     // Let the game's own loop run for some wall-clock seconds.
     async play(seconds = 1, until) {
       const before = (window.__claudeErrors || []).length;
