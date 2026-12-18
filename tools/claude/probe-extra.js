@@ -347,6 +347,43 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       }
       return out;
     },
+    // Where the draw calls of the view come from: the batches in the eye's
+    // frustum counted by sheet, by kind, by mode and by section, with how
+    // many hold a single instance (one call for one thing).
+    calls(most = 14) {
+      redraw();
+      eye.updateMatrixWorld();
+      const f = new ClaudeT.Frustum().setFromProjectionMatrix(new ClaudeT.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+      const by = { sheet: {}, kind: {}, mode: {}, section: {} };
+      let all = 0,
+        single = 0,
+        empty = 0,
+        unnamed = 0,
+        moving = 0;
+      scene.traverseVisible((o) => {
+        if (!o.isMesh && !o.isLine && !o.isPoints) return;
+        if (o.frustumCulled && !f.intersectsObject(o)) return;
+        const count = o.isInstancedMesh ? o.count : 1;
+        if (!count) return void empty++;
+        all++;
+        if (count === 1) single++;
+        const [kind, sheet, mode, section, motion] = (o.name || '').split(':');
+        if (!o.name) unnamed++;
+        if (motion === '1') moving++;
+        const add = (g, k) => (by[g][k] = (by[g][k] || 0) + 1);
+        add('sheet', sheet ?? '(none)');
+        add('kind', kind || '(none)');
+        add('mode', mode ?? '(none)');
+        add('section', section ?? '(none)');
+      });
+      const head = (o) =>
+        Object.entries(o)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, most)
+          .map(([k, n]) => k + ' ' + n)
+          .join(', ');
+      return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section) };
+    },
     gpu() {
       const gl = renderer.getContext();
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -630,6 +667,9 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       } finally {
         keys.delete('KeyW');
         for (const key of keysDown) keys.delete(key);
+        // Stop drawing once the walk is over: an idle page left running
+        // costs every other browser on the machine its frames.
+        paused = true;
       }
       return {
         reached: k,
@@ -663,8 +703,12 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     },
     // A real key press through the game's own handlers.
     press(code, hold = 0) {
+      // The game ignores keys while it is held: let this one through.
+      const held = paused;
+      paused = false;
       dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
       if (!hold) dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+      paused = held;
       return this.prompt();
     },
     release(code) {
@@ -691,6 +735,9 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         }
         if (until && until()) break;
       }
+      // Leave the page held, as every other probe does: a game left running
+      // between commands draws flat out and starves the other browsers.
+      paused = true;
       return {
         ...this.state(),
         ...this.prompt(),
