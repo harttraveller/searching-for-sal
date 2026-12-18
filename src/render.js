@@ -1068,6 +1068,9 @@ ${streetNight}
   float sunDot=max(0.,dot(reflected,sun));
   float rim=pow(1.-clamp(-dot(dir,n),0.,1.),4.5);
   cold+=vec3(1.,.669,.25)*(pow(sunDot,44.)*.403+pow(sunDot,540.)*.95)*shade;
+  // After dark out of doors the glass holds the night sky, not the day's;
+  // a roof light over a lit room glows from under (night.js).
+  cold=cold*mix(1.,.14,night*(1.-inside))+roofGlassGlow(P)*night;
   #ifdef GLAZE
    gl_FragColor=vec4(mix(albedo*.619,cold,.52+rim*.42),.74+.22*rim);
   #else
@@ -1076,7 +1079,7 @@ ${streetNight}
    vec2 weave=abs(fract(f+.021*pore.rb)-.5);
    float wire=smoothstep(.458,.487,max(weave.x,weave.y))*(1.-smoothstep(.091,.525,fwidth(ss.y)));
    float crust=smoothstep(.36,.81,.44*pore.r+.46*g.r+.226*fine)*.178;
-   float opaque=.186+.451*rim+crust;
+   float opaque=.186+.451*rim+crust+.6*night*length(roofGlassGlow(P));
    vec3 stain=mix(cold,vec3(.78,.674,.532),crust);
    gl_FragColor=vec4(mix(stain,vec3(.246,.246,.221),wire),mix(opaque,.79,wire));
   #endif
@@ -1119,11 +1122,39 @@ ${streetNight}
   // A lit shade is brightest where the eye looks straight through its
   // cloth to the bulb and falls off, warmer, towards its edge. One even
   // white from rim to rim read as a paper cut-out.
-  irradiance=vec3(1.32,1.15,.94)*mix(vec3(.6,.47,.33),vec3(1.),pow(max(0.,dot(n,-dir)),.55));
+  {
+  float facing=max(0.,dot(n,-dir));
+  irradiance=vec3(1.32,1.15,.94)*mix(vec3(.6,.47,.33),vec3(1.),pow(facing,.55));
+  // After dark, with the eye opened to the room, a shade is brightest a
+  // little below its middle, where the bulb hangs, and falls off darker and
+  // warmer to both rims and to its sides (on a shade's cylinder U.y runs
+  // from the bottom rim to the top one).
+  if(night>0.){
+   float rim=min(1.,abs(U.y-.4)*1.7);
+   vec3 lit=vec3(1.32,1.15,.94)*mix(vec3(.46,.31,.17),vec3(1.),pow(facing,.85))*(1.-.5*rim*rim);
+   irradiance=mix(irradiance,lit,night);
+  }
+  }
   // The shops' awning bulbs and sconces go out when the shop shuts, the
   // cab's roof light when its driver goes home (night.js, hours.js).
   if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3)irradiance*=mix(.06,1.,shopIsOpen(P));
   else if(P.x>2.&&P.x<9.6&&P.y>1.35&&P.y<1.75)irradiance*=mix(.06,1.,taxiLit);
+  // The bulkhead lamps by the roof doors are on the lanterns' photocell.
+  else if(P.y>15.2&&P.y<15.85&&abs(depth-7.73)<.3)irradiance*=mix(.05,1.,smoothstep(.2,.55,lampPower));
+  // A shut shop keeps one lamp on at the back (hours.js). Everything else
+  // that glows in it goes out with the rest: the tubes over the aisles,
+  // the ornaments, the dials. What stands within a pace of a lamp that is
+  // still on in the lamp table keeps its light.
+  else if(depth>.2&&depth<8.&&P.y<4.05&&shopIsOpen(P)<.5){
+   int s=shopAt(P);
+   float keep=0.;
+   for(int k=0;k<8;k++){
+    vec4 l=texelFetch(lamps,ivec2(k,s),0);
+    if(l.w<=0.)break;
+    keep=max(keep,1.-smoothstep(.7,1.1,length(l.xyz-P)));
+   }
+   irradiance*=mix(.05,1.,keep);
+  }
   // Upstairs, a household that has gone to bed or gone out has put out the
   // rest with its lamps: bulbs in their shades, the fairy lights (hours.js).
   else if(inside>.5&&upstairs>.5&&P.y<13.4)irradiance*=1.-.95*quiet;
@@ -1563,6 +1594,19 @@ ${streetNight}
  col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist)*(sunGain/1.75);
 
  col*=exposure*eyeWhite;
+ #ifdef GLOW
+  // After dark the eye is open and a lit shade ran off the scale to a flat
+  // white. Its strongest channel now rolls off instead, keeping the hue:
+  // warm cream at the bulb, never clipped. By day nothing changes.
+  {
+   float top=max(col.r,max(col.g,col.b));
+   if(night>0.&&top>.72){
+    float eased=.72+.26*tanh((top-.72)/.26);
+    vec3 soft=mix(col*(eased/top),vec3(eased)*vec3(1.,.94,.84),.3*smoothstep(1.,2.6,top));
+    col=mix(col,soft,night);
+   }
+  }
+ #endif
  #if !defined(CITY) && !defined(LEDGE) && !defined(GLOW)
   // A film curve on luminance, so hue survives: darks sink a little and
   // sunlit highlights roll off to warm white in place of clipping.

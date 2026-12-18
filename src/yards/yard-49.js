@@ -12,6 +12,8 @@
 // staff meal is over; the candles out of the club's red jars burn down on
 // the bar before they are scraped for tonight.
 import { add, box, ball, pole, plane, line, ring, group, solid, pi, point, animateParts, capture, tintPart, canvas } from '../render.js';
+import { hourUniforms } from '../weather.js';
+const { yardLit } = hourUniforms;
 import { label } from '../block.js';
 import { blade, creeper, fern } from '../vines.js';
 import { variation } from '../street-trees.js';
@@ -519,6 +521,7 @@ function lights() {
     on = !on;
     throw49.asleep = false;
     for (const p of lit) tintPart(p, on ? 1 : 0.11);
+    yardLit.value[5] = on ? 1 : 0;
     audio.hand('switch', on);
     worked.listen?.('switch', { id: 'yard-49' });
   });

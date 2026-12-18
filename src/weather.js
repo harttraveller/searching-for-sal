@@ -55,6 +55,8 @@ export const hourUniforms = {
   windowShare: u(0),
   // The cab's roof light: off in the small hours.
   taxiLit: u(1),
+  // Each yard's string of bulbs: 0 while it is unplugged (yards/, night.js).
+  yardLit: u([1, 1, 1, 1, 1, 1, 1, 1]),
 };
 // The sky dome's own uniforms: the weights of the four skies it paints
 // (the golden one of 5:05, the blue hour, the night, the plain day), the
