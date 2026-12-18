@@ -924,7 +924,7 @@ void main(){
  vec3 roomDirect=lampsOut;
  if(groundY<-.1 && P.y<.24){amb=max(amb,vec3(.51,.466,.449));ao=max(ao,.57);}
  vec3 warm=vec3(1.,.656,.338);
- float lamp=0.;
+ float lamp=0.,roomFill=0.;
  ${interiorLight}
  float micro=0.;
  vec3 m=P-vec3(-11.31,.155,4.46);
@@ -1235,7 +1235,18 @@ void main(){
   }
   float oil=(1.-smoothstep(.0,.826,min(abs(P.x-2.13),abs(P.x-9.23))))*smoothstep(.391,.713,puddle.r+.184*film.b);
   col+=wet*oil*(.035+.069*fresnel)*(.32+.39*cos(vec3(0.,2.09,4.18)+24.*puddle.r+film.b*3.+dir.y*13.));
-  col+=shade*(.096+wet*.74)*gleam*(.51+.86*g.g)*vec3(1.,.68,.38);
+  col+=shade*(.096+wet*.74)*gleam*(.51+.86*g.g)*vec3(1.,.68,.38)*sunSpec;
+  // After dark each lantern lays a long broken streak on the wet road.
+  if(streetGlow>0.){
+   vec3 bounce=reflect(dir,normal);
+   float streak=0.;
+   for(int i=0;i<8;i++){
+    float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
+    vec3 L=normalize(vec3(i<4?1.11:10.26,4.19,lz)-P);
+    streak+=lanternPower(lz)*pow(max(0.,dot(bounce,L)),mix(9.,46.,clear));
+   }
+   col+=vec3(1.,.66,.34)*streak*streetGlow*(.04+.9*wet)*(.5+.8*g.g);
+  }
  #endif
  #ifdef CHALK
     col*=.863+.238*detail+.174*fine;
@@ -1363,7 +1374,11 @@ void main(){
    float strip=1.-smoothstep(.186,.294,abs(fract(look.z*2.418)-.5));
    vec3 panel=vec3(.61,.728,.867)*front*(1.-smoothstep(.236,.521,abs(look.y-.112)))*(.196+strip*.682+slash);
    float flank=pow(max(.0,dot(R,normalize(vec3(-.416,.733,.551)))),26.);
-   vec3 polish=vec3(1.,.551,.199)*flank;
+   // What the metal mirrors follows the room's light: the windows by the
+   // hour, the practical lamps by their switch.
+   float dayIn=windowGain/1.1,onLamps=smoothstep(0.,.004,roomFill),seenLight=max(dayIn,onLamps);
+   panel*=dayIn;
+   vec3 polish=vec3(1.,.551,.199)*flank*onLamps;
    vec3 lustre=normalize(albedo+.002);
    col=col*(1.-.173*inside)+inside*(.14+.86*lustre)*(panel+polish)*(.41+.83*fresnel+lamp*.256);
    // Close to a lathe-turned or plated piece the mat and the practical
@@ -1374,12 +1389,12 @@ void main(){
    bool shelter= cabinet || (P.y>7.22&&P.y<7.46&&P.x< -6.);
    vec3 timber=mix(vec3(.197,.114,.074),vec3(.26,.17,.116),smoothstep(.043,.71,R.x));
    vec3 floorTint=bench?vec3(.119,.126,.075):cabinet?vec3(.231,.098,.072):timber;
-   vec3 room=mix(shelter?vec3(.208,.131,.096):vec3(.331,.273,.214),floorTint,table);
+   vec3 room=mix(shelter?vec3(.208,.131,.096):vec3(.331,.273,.214),floorTint,table)*mix(.1,1.,seenLight);
    float fixture=smoothstep(.784,.962,dot(R,normalize(vec3(.26,1.,-.243))));
    float longLight=smoothstep(.29,.472,look.x)*(1.-smoothstep(.042,.185,abs(look.y-.128)));
    float ledge=1.-smoothstep(.001,.043,abs(look.y+.146));
-   room+=(shelter?.27:1.)*vec3(.93,.97,1.)*(panel+vec3(1.47*longLight+.58*ledge));
-   room+=vec3(1.,.83,.61)*(1.42*fixture+1.33*polish);
+   room+=(shelter?.27:1.)*vec3(.93,.97,1.)*(panel+vec3(1.47*longLight*onLamps+.58*ledge*seenLight));
+   room+=vec3(1.,.83,.61)*(1.42*fixture*onLamps+1.33*polish);
    vec3 plated=col*.246+(.066+.942*albedo)*room*(.77+.381*fresnel);
    col=mix(col,plated,inside*(1.-smoothstep(.065,.399,dist)));
   }
@@ -1653,7 +1668,7 @@ function lampShadows() {
       storey = lamp.row >> 3,
       side = x < 5.675 ? -4 : 15.35,
       centre = 2 - 10 * Math.round((2 - z) / 10);
-    const mine = sections.filter((s) => s.x === side && s.z === centre && layerOf(s) === storey);
+    const mine = sections.filter((s) => s.x === side && s.z === centre && (lamp.stairs ? s.level === 'stairs' : layerOf(s) === storey));
     for (const s of mine) for (const m of s.meshes) m.visible = true;
     lampLens.position.set(x, y, z);
     lampLens.lookAt(x, y - 1, z);
