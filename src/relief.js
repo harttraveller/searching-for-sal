@@ -127,6 +127,11 @@ export const closeSurface = `
    vec4 pits=steady(reliefMap,p*27.781,seenTexels*27.781);
    vec4 dust=steady(reliefMap,rotated*151.49,seenTexels*151.49);
    float h=0.,tone=0.;
+   // A height under a few pixels a texel only tilts the normal from one
+   // pixel to the next, and the tilt is taken by differences over each
+   // 2 by 2 block of the screen: it glitters and crawls as the eye moves.
+   // Each field's height lets go as it falls under about three pixels.
+   float wearH=resolved(seenTexels*3.728),pitsH=resolved(seenTexels*27.781),dustH=resolved(seenTexels*151.49);
    if(stock==1.){
      // On an old pine floor the checks follow the run of the board.
      vec2 fibers=vec2(xy.x,p.y+.00039*noise.x);
@@ -137,8 +142,8 @@ export const closeSurface = `
      float groove=min(0.,rings+.039)*min(1.,.8-.64*noise.r);
      tone=close*(rings*.361+groove*.768+(wear.a-.5)*.77)
           +tiny*(shortgrain*.529+(pits.a-.5)*.675)+near*(dust.g-.48)*.545;
-     h=close*(rings*.000369+(wear.a-.5)*.000331)
-        +tiny*(shortgrain*.000099+(pits.a-.5)*.00015)+near*(dust.g-.5)*.000027;
+     h=close*(rings*.000369*resolved(seenTexels*11.57)+(wear.a-.5)*.000331*wearH)
+        +tiny*(shortgrain*.000099*resolved(seenTexels*53.27)+(pits.a-.5)*.00015*pitsH)+near*(dust.g-.5)*.000027*dustH;
    }else if(stock>=2.&&stock<=4.){
      float gravel=stock==4.?.39:stock==3.?1.38:1.;
      float coarseScale=stock==2.?5.83:10.783;
@@ -152,8 +157,8 @@ export const closeSurface = `
      tone=(.692*coarseH-.215*seam)*gravel*close;
      tone+=tiny*gravel*(crushed*.525+quartz*.349-.219*(1.-pocket));
      tone+=(dust.b-.5)*.991*near+.471*(pits.b-.5)*tiny;
-     h=gravel*(close*(coarseH*.00185-.00035*seam)+tiny*(chip.r-.459)*.000553)
-       +tiny*(pits.r-.5)*.000257+near*(dust.b-.5)*.000057;
+     h=gravel*(close*(coarseH*.00185-.00035*seam)*resolved(seenTexels*coarseScale)+tiny*(chip.r-.459)*.000553*resolved(seenTexels*17.927))
+       +tiny*(pits.r-.5)*.000257*pitsH+near*(dust.b-.5)*.000057*dustH;
      albedo+=close*max(0.,quartz-.453)*vec3(.106,.093,.075)*gravel;
    }else if(stock==6.){
      // Twisted warps pass over alternating wefts. The strand shadows
@@ -171,7 +176,7 @@ export const closeSurface = `
      float ripple=1.-smoothstep(.154,.438,max(fwidth(loom.x),fwidth(loom.y)));
      float fuzz=(dust.b-.51);
      tone=close*.268+close*ripple*(.62*(yarn-.846)+.127*ply-.34*(1.-smoothstep(0.,.091+edge,abs(cell)))+.049*weft)+.63*fuzz*near;
-     h=ripple*close*(.00081*yarn+.000059*ply)+.000084*near*fuzz;
+     h=ripple*close*(.00081*yarn+.000059*ply)+.000084*near*fuzz*dustH;
    }else if(stock==5.){
      // Roller stipple, attenuated edge scars, pinholes and brush strokes.
      vec2 brush=vec2(xy.y,xy.x+noise.y*.00096);
@@ -180,7 +185,7 @@ export const closeSurface = `
      float stipple=pits.b-.49;
      float marks=wear.a-.5;
      tone=close*(raised*.163+marks*.461)+tiny*(stipple*.55+(pits.a-.5)*.397)+near*(dust.b-.48)*.53;
-     h=close*(raised*.000179+marks*.000298)+tiny*stipple*.000154+near*(dust.g-.5)*.000039;
+     h=close*(raised*.000179*resolved(seenTexels*11.738)+marks*.000298*wearH)+tiny*stipple*.000154*pitsH+near*(dust.g-.5)*.000039*dustH;
    }
    vec3 a1=dFdx(P),a2=dFdy(P);
    vec3 r1=cross(a2,n),r2=cross(n,a1);
