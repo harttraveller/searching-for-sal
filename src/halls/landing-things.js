@@ -246,7 +246,7 @@ function pumpkin() {
 function chalk(p) {
   // A child's chalk along the dado: a cab, a house with two red roofs, the
   // number of the house. Thin strokes of white and two colours.
-  const s = (x0, y0, x1, y1, c = 0xf4efe6) => line(x0, y0, 0.002, x1, y1, 0.002, 0.004, c, 'box');
+  const s = (x0, y0, x1, y1, c = 0xf4efe6) => line(x0, y0, 0.014, x1, y1, 0.014, 0.004, c, 'box');
   s(0, 0.3, 0.32, 0.3);
   s(0, 0.3, 0, 0.55);
   s(0.32, 0.3, 0.32, 0.55);
@@ -267,8 +267,8 @@ function chalk(p) {
   s(0.8, 0.3, 0.88, 0.36, 0xe8c02a);
   s(0.88, 0.36, 1.02, 0.36, 0xe8c02a);
   s(1.02, 0.36, 1.1, 0.3, 0xe8c02a);
-  ring(0.86, 0.2, 0.002, 0.025, 0.004, 0xf4efe6, pi / 2);
-  ring(1.04, 0.2, 0.002, 0.025, 0.004, 0xf4efe6, pi / 2);
+  ring(0.86, 0.2, 0.014, 0.025, 0.004, 0xf4efe6, 0);
+  ring(1.04, 0.2, 0.014, 0.025, 0.004, 0xf4efe6, 0);
   // Marks for who is taller, at a child's reach.
   for (const [y, c] of [
     [0.98, 0x3a5ec8],
