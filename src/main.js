@@ -199,7 +199,9 @@ function openCard(touch) {
   const card = $('#opening');
   card.querySelector('img').src = art.sal;
   $('#brief').textContent =
-    'He drives the yellow cab at the curb: yellow checked shirt, flat cap. He is hiding somewhere on this block. ' + rules[difficulty];
+    'He drives the yellow cab at the curb: yellow checked shirt, flat cap. He is hiding somewhere on this block. ' +
+    rules[difficulty] +
+    ' Every house is open: ring a bell, take the stairs, try the doors. Press Q to shrink and go under them.';
   card.querySelector('.keys').innerHTML = touch
     ? '<span>Left pad to walk</span><span>Swipe to look</span><span>Tap to use or to tag</span><span>− and + change your size</span>'
     : '<span><kbd>WASD</kbd> walk</span><span><kbd>Q</kbd><kbd>E</kbd> smaller, larger</span><span><kbd>F</kbd> use what the dot is on</span><span><kbd>Z</kbd> zoom</span><span><kbd>H</kbd> ask a neighbor</span><span><kbd>Esc</kbd> menu</span>';
