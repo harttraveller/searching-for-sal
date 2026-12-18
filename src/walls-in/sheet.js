@@ -192,9 +192,9 @@ const paint = {
   // Where a picture hung for twenty years: cleaner inside, a line of dust
   // where the frame's edge stood off the wall.
   ghost(c, w, h) {
-    c.fillStyle = 'rgba(255,253,246,0.42)';
+    c.fillStyle = 'rgba(255,253,246,0.26)';
     c.fillRect(18, 18, w - 36, h - 36);
-    c.strokeStyle = 'rgba(70,58,44,0.32)';
+    c.strokeStyle = 'rgba(70,58,44,0.2)';
     c.lineWidth = 5;
     c.strokeRect(15, 15, w - 30, h - 30);
     c.strokeStyle = 'rgba(70,58,44,0.12)';
