@@ -161,13 +161,12 @@ function radio() {
     Y = 1.056;
   box(X, Y + 0.085, Z, 0.15, 0.17, 0.27, bakelite);
   box(X + 0.077, Y + 0.12, Z - 0.03, 0.004, 0.06, 0.17, 0x2a1a12);
-  const dial = capture(() => box(X + 0.078, Y + 0.12, Z - 0.03, 0.003, 0.045, 0.15, 0xffd48a, 'white', 0, 0, 0, 'glow'));
+  const dial = capture(() => box(X + 0.078, Y + 0.12, Z - 0.03, 0.003, 0.045, 0.15, 0x3a2c1a, 'white', 0, 0, 0, 'glow'));
   for (const dz of [0.07, 0.11]) round(X + 0.08, Y + 0.05, Z + dz, 0.014, 0.012, 0xe8dcc4);
   for (let k = 0; k < 6; k++) box(X + 0.077, Y + 0.035, Z - 0.1 + k * 0.022, 0.004, 0.05, 0.006, 0xc6a86a);
   let station = 0;
   const at = [15.35 - Z, Y + 0.1, 2 + X];
-  const show = () => dial.forEach((p) => tintPart(p, station ? 1 : 0.15));
-  setTimeout(show, 0);
+  const show = () => dial.forEach((p) => tintPart(p, station ? 4.2 : 1));
   touch(
     X + 0.08,
     Y + 0.09,
