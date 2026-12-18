@@ -87,6 +87,13 @@ export function lampTable() {
   // The first globe of each stair-hall storey casts too: the balusters
   // and rails of the open well throw their bars on the walls and steps.
   for (const hall of halls) hall.tiles = hall.fixtures.map((list) => (list.length ? tile++ : -1));
+  // A shop with six or more lamps was lit as evenly as an office. Its
+  // shadowed lamps (the strongest) carry more, and the rest, which cast no
+  // shadow and would shine through partitions, less: pools and gloom.
+  rows.forEach((row, i) => {
+    if (i >= 8 || row.length < 6) return;
+    for (const lamp of row) lamp.power *= lamp.tile != null ? 1.3 : 0.45;
+  });
   table = new T.DataTexture(data, wide, 32, T.RGBAFormat, T.FloatType);
   rows.forEach((_, i) => writeRow(i));
   return table;

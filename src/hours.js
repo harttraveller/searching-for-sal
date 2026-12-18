@@ -203,6 +203,8 @@ export function setHour(h) {
   homesReady = false;
   lastBake = -1e9;
 }
+// For review: claude.peek('hours.setHour(21)') in the review build.
+if (typeof window !== 'undefined') window.hours = { setHour, day, lightAt, sunAt, moonAt };
 export function hourTick(clock, busy) {
   day.clock = clock;
   const h = hourAt(clock);
