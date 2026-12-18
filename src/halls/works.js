@@ -209,7 +209,7 @@ function extinguisher(id) {
   pole(-0.085, y0 + 0.12, 0.13, 0.012, 0.06, iron, 'white', 'metal');
   // A paper band round the shell.
   pole(0, y0 + h * 0.45, 0.09, 0.0765, 0.12, 0xe6dcc4);
-  solid(0, y0 + h / 2 + 0.03, 0.09, 0.17, h + 0.14, 0.17);
+  solid(0, y0 + h / 2 + 0.03, 0.08, 0.15, h + 0.14, 0.15);
   // The tag, hung by a wire from the handle.
   const tx = 0.055,
     ty = y0 + h + 0.0,

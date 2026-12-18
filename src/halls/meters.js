@@ -178,6 +178,7 @@ export function meterCupboard(id, W = 0.8) {
       kind: 'cupboard',
       time: 0.55,
       reach: 1.8,
+      shut: [0, yc, D / 2, W, H, D],
       then(open) {
         if (open) for (const d of discs) d.asleep = false;
       },
