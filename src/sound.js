@@ -554,6 +554,54 @@ export function soundscape() {
   function sync() {
     if (ac) (playing && !paused ? ac.resume() : ac.suspend()).catch(() => {});
   }
+  // The lift motor: mains hum, the worm gear's whine rising with speed,
+  // the hiss of ropes over the sheave. One voice, made when the car starts
+  // and let go a second after it stops.
+  let motor = null;
+  function hoist(level) {
+    const t = ac.currentTime;
+    if (!motor && level > 0) {
+      const hum = ac.createOscillator(),
+        whine = ac.createOscillator(),
+        hiss = ac.createBufferSource(),
+        low = ac.createBiquadFilter(),
+        band = ac.createBiquadFilter(),
+        gain = ac.createGain(),
+        hissGain = ac.createGain();
+      hum.type = 'sawtooth';
+      hum.frequency.value = 60;
+      whine.type = 'triangle';
+      low.type = 'lowpass';
+      low.frequency.value = 420;
+      band.type = 'bandpass';
+      band.frequency.value = 2400;
+      band.Q.value = 0.7;
+      samples.liftHiss ??= wash(1.3, 0.2, 6);
+      hiss.buffer = samples.liftHiss;
+      hiss.loop = true;
+      gain.gain.value = hissGain.gain.value = 0;
+      hum.connect(low);
+      whine.connect(low);
+      low.connect(gain).connect(master);
+      gain.connect(verb);
+      hiss.connect(band).connect(hissGain).connect(master);
+      for (const o of [hum, whine, hiss]) o.start();
+      motor = { hum, whine, hiss, low, band, gain, hissGain, stop: 0 };
+    }
+    if (!motor) return;
+    const m = motor;
+    m.whine.frequency.setTargetAtTime(90 + 330 * level, t, 0.08);
+    m.low.frequency.setTargetAtTime(260 + 900 * level, t, 0.1);
+    m.gain.gain.setTargetAtTime(level > 0 ? 0.035 + 0.05 * level : 0, t, level > 0 ? 0.12 : 0.25);
+    m.hissGain.gain.setTargetAtTime(0.05 * level, t, 0.15);
+    clearTimeout(m.stop);
+    if (level === 0)
+      m.stop = setTimeout(() => {
+        for (const o of [m.hum, m.whine, m.hiss]) o.stop();
+        for (const v of Object.values(m)) v?.disconnect?.();
+        if (motor === m) motor = null;
+      }, 1500);
+  }
   return {
     listen,
     // What reaches the listener now, loudest first, for a field note.
@@ -746,6 +794,39 @@ export function soundscape() {
         chime(618, d + 0.316, 0.706, 0.049, 'sine', -0.67);
         chime(1223, d + 0.342, 0.323, 0.008, 'sine', -0.67);
       }
+    },
+    // ---- Freight lifts (lifts.js) ----------------------------------------
+    // gate (opening, wooden): the rattle of a gate on the move; shut: it
+    // meets its stop; latched: tried on an empty shaft; contactor (on): the
+    // controller pulls in or drops out; pass: a shoe over the rail joint at
+    // a landing going by; motor (0…1): the hoist's hum and gear whine as it
+    // runs; bell: the landing bell; button: a push under the thumb.
+    lift(kind, a, b) {
+      if (!ac || !playing) return;
+      if (kind === 'motor') return hoist(a);
+      if (kind === 'gate') {
+        const n = b ? 6 : 10;
+        for (let j = 0; j < n; j++)
+          knock(b ? 'wood' : 'latch', b ? 0.05 : 0.035, b ? rand(0.8, 1.35) : rand(1.3, 2.1), j * 0.075 + rand(0, 0.04));
+        knock('runners', 0.15, a ? 0.72 : 0.6);
+      } else if (kind === 'shut') {
+        knock(a ? 'wood' : 'catch', 0.16, a ? 0.72 : 1.15);
+        knock('latch', 0.11, 0.85, 0.04);
+      } else if (kind === 'latched') {
+        knock('latch', 0.12, 1.1);
+        knock('latch', 0.09, 1.25, 0.11);
+      } else if (kind === 'contactor') {
+        knock('snap', 0.17, a ? 0.72 : 0.6);
+        knock('catch', 0.09, a ? 1.45 : 1.2, 0.025);
+        if (!a) knock('landing', 0.14, 0.75, 0.18);
+      } else if (kind === 'pass') {
+        knock('catch', 0.06, 1.7);
+        knock('wood', 0.04, 1.2, 0.05);
+        for (let j = 0; j < 3; j++) knock('latch', 0.02, rand(1.6, 2.2), 0.08 + j * 0.06);
+      } else if (kind === 'bell') {
+        ring(698, 0, 0.03, 0, 0.9);
+        chime(1404, 0.002, 0.6, 0.006);
+      } else if (kind === 'button') knock('tick', 0.09, 0.62);
     },
     win() {
       [329, 415, 493, 659, 830].forEach((n, i) => ring(n, i * 0.122, 0.044));
