@@ -1,7 +1,8 @@
 import { box, add, group, section, line, plane, point, pi, animateParts } from '../render.js';
 import { steam } from '../block.js';
 import { distantTank } from '../horizon.js';
-import { rowSpec, tree } from '../neighbors.js';
+import { rowSpec, crownTree } from '../neighbors.js';
+import { acrossRoofs } from './across.js';
 
 // The city next to the block: what is seen across the back yards and over
 // the roofs, out to where the blocks of horizon.js take over (about 64 m
@@ -230,6 +231,36 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
       add('cap', x + 0.05, H + 2.2, z, 2.2, 0.35, 2.2, pick([0xc9472f, 0xe8e0c8, 0x2f5a4a]), 'white', 0, 0, 0, 'ledge');
     }
   }
+  // Tar seams, and a puddle left by the shower at three.
+  for (let k = 1; k < 4; k++) ledge(-w / 2 + (k * w) / 4, H + 0.046, zc, 0.04, 0.01, d - 0.6, 0x2a2725);
+  if (r() < 0.6) ledge((r() - 0.5) * w * 0.5, H + 0.048, zc + (r() - 0.5) * d * 0.5, between(0.8, 1.8), 0.004, between(0.5, 1.2), 0x8d97a3);
+  const odd = r();
+  if (odd < 0.16) {
+    // A pigeon coop of lath and wire with its landing board.
+    const x = (r() - 0.5) * (w - 3),
+      z = zA + d * between(0.25, 0.75);
+    ledge(x, H + 0.85, z, 2.4, 1.5, 1.5, 0x8a7a5e);
+    ledge(x, H + 1.66, z, 2.6, 0.1, 1.7, 0x4e4741, 0, 0.12);
+    ledge(x, H + 0.95, z + 0.76, 2.3, 0.85, 0.01, 0x52504c);
+    for (let k = -3; k <= 3; k++) ledge(x + k * 0.34, H + 0.85, z + 0.77, 0.04, 1.5, 0.03, 0xd8d2c2);
+    ledge(x, H + 0.5, z + 1.0, 2.2, 0.04, 0.45, 0x8a7a5e);
+  } else if (odd < 0.34) {
+    // A clothes line between two posts.
+    const z = zA + d * between(0.3, 0.7),
+      span = Math.min(w - 2, 5);
+    for (const s of [-1, 1]) add('pole', (s * span) / 2, H + 1, z, 0.06, 2, 0.06, 0x6e6b66, 'white', 0, 0, 0, 'ledge');
+    line(-span / 2, H + 1.9, z, span / 2, H + 1.86, z, 0.008, 0xc9c2b2, 'box', 'white', 'ledge');
+    for (let k = 0, n = Math.floor(span / 0.9); k < n; k++)
+      plane(-span / 2 + (k + 0.6) * 0.9, H + 1.55, z, 0.5, 0.6 + 0.2 * r(), pick(fabrics), 'white', 0, 0, 0, 'linen');
+  } else if (odd < 0.42) {
+    // A weathervane: a cockerel in sheet iron on a pole.
+    const x = (r() - 0.5) * (w - 2),
+      z = zA + d * r();
+    add('pole', x, H + 1.5, z, 0.04, 3, 0.04, 0x2a2827, 'white', 0, 0, 0, 'ledge');
+    ledge(x, H + 2.6, z, 0.9, 0.02, 0.02, 0x2a2827);
+    ledge(x, H + 2.6, z, 0.02, 0.02, 0.9, 0x2a2827);
+    ledge(x, H + 3.05, z, 0.02, 0.4, 0.55, 0x2a2827, 0.6);
+  }
   if (opts.flag) {
     add('pole', w / 2 - 0.6, H + 2.3, zA + 0.8, 0.07, 4.6, 0.07, 0xd8d3c4, 'white', 0, 0, 0, 'ledge');
     // Mode linen sways in the vertex shader: a flag that moves for nothing.
@@ -267,7 +298,7 @@ function yard(w, depth, seedTree) {
   }
   for (let k = 0; k < 3; k++)
     add('ball', (r() - 0.5) * w * 0.8, 0.3, depth * r(), between(0.5, 1.1), between(0.4, 0.8), between(0.5, 1.1), pick([0x617a35, 0x8b8a3a, 0xa8642a, 0x55702f]), 'white', 0, 0, 0, 'ledge');
-  if (seedTree) group(0, 0, depth * 0.55, 0, () => tree(0, 0, seedTree, 0), between(1.55, 1.95));
+  if (seedTree) group(0, 0, depth * 0.55, 0, () => crownTree(0, 0, seedTree, 'ball', 0.85), between(1.55, 1.95));
 }
 
 // The row facing the next street over: its backs look at the block across
@@ -453,6 +484,7 @@ export function nearCity() {
           crossBacks(side, lane, true, k);
           crossBacks(side, lane, false, k);
         }
+      acrossRoofs(side);
       // The fence where the yards of Perry and Charles meet.
       ledge(C + side * 34.95, 0.9, -2.95, 13.9, 1.8, 0.06, 0x5d4a3a);
       for (let j = 0; j < 6; j++) ledge(C + side * (28.3 + j * 2.7), 0.95, -2.95, 0.1, 1.9, 0.1, 0x4a3a2c);
@@ -462,7 +494,7 @@ export function nearCity() {
       }
       // Street trees on the next street over, turning.
       for (let j = 0; j < 4; j++)
-        group(C + side * 58.3, 0, -15 + j * 8.3, 0, () => tree(0, 0, 3 + j + side, 0), 1.25);
+        group(C + side * 58.3, 0, -15 + j * 8.3, 0, () => crownTree(0, 0, 3 + j + side), 1.25);
     });
   }
 }
