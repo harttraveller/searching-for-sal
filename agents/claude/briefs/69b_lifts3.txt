@@ -1,0 +1,30 @@
+## Your job: the eight freight lifts, third pass: prove every ride, then finish what was left
+
+Read as well: sections 0, 1.4, 2 and 9.3 of `agents/claude/lore/engine-notes.md`, `agents/claude/lore/hall-plans.md`, and all of `src/lifts.js` (two agents built it today: `machines[]`, `looks[]`, `build(L)`, `gateOf`, `tick(L)`, `machineRoom(L)`, `liftFloor`, `carry`, `liftClimb`, the riding lamp), `src/works.js`, `src/touch.js`.
+
+Hart's words: "the elevators should be usable, and go to each floor in each building [...] cargo elevator aesthetics is much cooler." "The vast majority of the time that I have tried to do something, it has not worked."
+
+The second pass gave each car a real bulb that rides with it and told the eight lifts apart (gate, colour, cladding, car). It ran out of time before it proved its rides. Its own list of what it did not check is your first half; this is a line of Hart's notes (72: "usable, and go to each floor in each building") that the lead will not tick until it is proved.
+
+**First half: prove it, and fix what fails.** With the game's own controls (`claude.walk` to stand at the gate, `claude.prompt()`, `claude.press('KeyF')`, `await claude.play(seconds)` or `claude.drive` with `draw: false`; never by setting the car's height yourself):
+1. In each of the eight houses, at full size: open the gate on the ground floor, walk in, work the control, ride to the 2nd floor, to the 3rd, to the 4th, and back to the ground, and walk out at each stop. Record feet height at each stop against the floor (`claude.state()`), the prompt read at each control, and how long each ride took. A table of 8 rows in your report.
+2. Call the car from another floor in three houses (one of each control), from the landing, and see it arrive.
+3. At 34 cm: in one house of each control, get in and ride one floor. The second pass saw this at 44: "after pulling [the rope], the car went up but my feet stayed at 0": the visitor was left behind or the picture was stale. Find out which and fix it. A 34 cm visitor left in a pit by a departing car is a bug.
+4. At 7 cm and at 8 mm: in two houses, go under the gate, find the way the small sizes work the car, ride one floor, and get out again on the upper landing (or say exactly why that is not possible and what a small visitor does instead: the stairs' wall string is their other way up and takes an 8 mm visitor 25 minutes, so the lift matters most to them).
+5. The second pass added shut solids at the scissor and bi-parting gates and jambs: walk in and out of every car at all four sizes with the gate open, and confirm that the gate shut stops a full-size and a 34 cm visitor and that nobody can be shut inside without a way to open it from inside.
+6. Stand on each upper landing at 46 (3rd floor) and 49 (2nd floor) and look at the gate from 2 m: the first pass's pictures showed a bright diagonal brick surface beside the gate. Is it still there? Close it.
+7. Run `node tools/claude/checks/stairs.mjs --fast --n 0` and `--n 1` (the stairs share the hall): all eight must still reach the roof.
+
+**Second half: what the second pass never started** (its brief's step 6 and the end of step 5):
+- In one house the lift is in use when the visitor arrives: the car is away, the rope moves, it arrives with a crate nobody is with. In another the gate is propped with a crate. In a third the super's hand truck is aboard with what he was moving on Thursday 29 October (`agents/claude/lore/facts-lease-and-interface.md` says what was being moved: do not invent a second story; Ruth's note on the 44 landing mentions the cellar hand truck).
+- The roof machine rooms say "Padlocked. The elevator company has the key." There should be a key to find in one house (where would the mechanic have left it? on a nail inside the pit door, on top of the controller cabinet in another machine room, on the super's ring), and that one machine room must be worth the trouble: the motor and drum turning when the car runs, the governor, the brake, a mechanic's log in pencil (`write()` in `src/handwriting.js`), his lunch tin, a calendar.
+- The pit: what has fallen down a lift shaft in a hundred years (one thing per house, particular to it), found at 7 cm.
+- The car's top, for a visitor small enough to ride on it.
+- From the narrow corridor the half gates sit at the bottom of the frame and what a stranger sees is the car's own folding gate, the same in every house; 45 and 49 read alike; 47's bi-parting gate reads as a dark wall of boards and its strap does not show. Better these three.
+Report easter eggs with `worked.listen?.('egg', { id, name, line })`.
+
+Rules that will bite: never `rand()`; do not change what `liftFloor`, `carry` or `liftClimb` answer without repeating the rides at all four sizes; nothing may narrow a landing in front of a gate below 0.70 m; no captions; reuse sheets; frame cost per hall: at most 20 draw calls and 30,000 triangles more than now, measured as the news file says.
+
+You own `src/lifts.js` and the few lines of `src/illumination.js` that the riding lamp needs. Not `src/landings.js`, not `src/halls/`.
+
+Before you finish: `claude.errors()` empty; the ride table complete; `git merge main-3s1yg3`. Do not run the long suite. Your report: the ride table, what you fixed, what you built, the cost numbers, and what still does nothing or is ugly, worst first.

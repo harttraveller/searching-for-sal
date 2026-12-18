@@ -1,0 +1,12 @@
+[
+ {"name": "A1-44-2-back", "x": -6.2, "z": 12, "yaw": 1.571, "pitch": 0.05, "n": 0, "level": 4.1},
+ {"name": "A2-44-2-windows", "x": -9.6, "z": 12, "yaw": -1.571, "pitch": 0.3, "n": 0, "level": 4.1},
+ {"name": "A3-47-2-back", "x": 17.6, "z": 2, "yaw": -1.571, "pitch": 0.18, "n": 0, "level": 4.1},
+ {"name": "A4-47-2-windows", "x": 21.0, "z": 2, "yaw": 1.571, "pitch": 0.3, "n": 0, "level": 4.1},
+ {"name": "A5-50-3-back", "x": -6.2, "z": -18, "yaw": 1.571, "pitch": 0.1, "n": 0, "level": 7.25},
+ {"name": "A6-51-3-back", "x": 17.6, "z": -18, "yaw": -1.571, "pitch": 0.1, "n": 0, "level": 7.25},
+ {"name": "A7-48-2-back-blinds", "x": -6.2, "z": -8, "yaw": 1.571, "pitch": 0.1, "n": 0, "level": 4.1},
+ {"name": "A8-48-2-ceiling", "x": -9.0, "z": -8, "yaw": -1.571, "pitch": 0.45, "n": 0, "level": 4.1},
+ {"name": "A9-lenox-shut", "x": -9.0, "z": -18, "yaw": -1.571, "pitch": 0.08, "n": 0, "level": 0},
+ {"name": "A10-street-up", "x": 7.5, "z": 4, "yaw": 1.2, "pitch": 0.5, "n": 0, "level": 0}
+]
