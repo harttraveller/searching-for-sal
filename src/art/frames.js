@@ -110,7 +110,8 @@ export function frame(row, w, h) {
       add('box', 0, y + 0.014, 0.152, L * 0.94, 0.008, 0.02, 0xffe2a8, 'white', 0, 0, 0, 'glow');
     }
   }, 1, 0, row.tilt ?? 0);
-  return true;
+  // The sheet's size on the wall, for anything set on the picture itself.
+  return { W, H };
 }
 // Where a picture was and is not: a cleaner patch of wall and the nail.
 export function ghost(row, w, h) {
