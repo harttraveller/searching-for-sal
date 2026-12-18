@@ -208,7 +208,9 @@ export function shopBack(id, accent, h = 3.96) {
       box(s * 0.352, 1.821, -7.865, 0.023, 0.004, 0.041, iron, 'white', 0, 0, s * 0.377);
     }
   }
-  if (!street) group(entry < 0 ? 2.72 : -2.413, 0, -8.061, 0, () => mail(id));
+  // At 47 the second flight's rail stands half a metre off the back wall
+  // at 2.72: the boxes go between the radiator and the meter cupboard.
+  if (!street) group(id === 3 ? -3.42 : entry < 0 ? 2.72 : -2.413, 0, -8.061, 0, () => mail(id));
 }
 
 const half = 0.526;
