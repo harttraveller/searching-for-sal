@@ -20,7 +20,9 @@ export function pipes() {
     timer = 0,
     answers = 0;
   worked.hear((kind, detail) => {
-    if (kind !== 'knock' || detail?.matter !== 'metal' || !detail.at || !onRadiator(detail.at)) return;
+    // The cast ribs are painted: the knuckle may hear iron or only paint.
+    if (kind !== 'knock' || !detail?.at || !onRadiator(detail.at)) return;
+    if (detail.matter !== 'metal' && detail.matter !== 'plain') return;
     if (visitor.size !== 0) return;
     knocks = Math.min(5, knocks + 1);
     clearTimeout(timer);
