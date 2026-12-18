@@ -16,7 +16,7 @@ import { label } from '../block.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
-import { pool, gravel, steppers, mossJoints, drift, puddle, bricks, steam } from './yard-ground.js';
+import { pool, gravel, steppers, mossJoints, drift, puddle, bricks, steam, spin, hinge } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const tin = 0x77756e,
@@ -263,7 +263,7 @@ function hose() {
   box(X, 0.6, Z - 0.02, 0.05, 0.05, 0.04, 0xb08a4a, 'white', 0, 0, 0, 'metal');
   line(X, 0.6, Z - 0.04, X, 0.58, Z - 0.12, 0.022, 0xb08a4a, 'pole', 'white', 'metal');
   let on = false;
-  const handle = animateParts(X, 0.645, Z - 0.03, (m) => {
+  const handle = spin(X, 0.645, Z - 0.03, (m) => {
     m.makeRotationY(on ? -pi / 2 : 0);
     return true;
   }, () => box(0, 0.017, 0, 0.07, 0.01, 0.014, 0x2a5a8a, 'white'));
@@ -290,14 +290,14 @@ function hose() {
     plane(0.04, -0.0105, -0.32, 0.36, 0.26, 0x7f9095, 'white', 0.3, -pi / 2, 0, 'dew');
     blade(0.1, -0.009, -0.35, 0.04, 0.03, 0.8, -1.45, 0x6a7a2a);
     // Water from the nozzle when the tap is on, a drip when it is shut.
-    const run = animateParts(0, 0, -0.16, (m, t) => {
+    const run = spin(0, 0, -0.16, (m, t) => {
       m.makeTranslation(0, on ? 0 : -1.5, 0);
       return true;
     }, () => {
       line(0, 0, 0, 0.0, -0.009, -0.12, 0.012, 0xb9cdd2, 'pole', 'white', 'dew');
-      plane(0, -0.009, -0.3, 0.12, 0.34, 0xa9bcc2, 'white', 0, -pi / 2, 0, 'dew');
+      plane(0.04, -0.0095, -0.16, 0.12, 0.3, 0xa9bcc2, 'white', 0.3, -pi / 2, 0, 'dew');
     });
-    const drip = animateParts(0, -0.004, -0.162, (m, t) => {
+    const drip = spin(0, -0.004, -0.162, (m, t) => {
       const p = (t % 1.7) / 1.7,
         swell = 0.2 + 0.8 * Math.min(1, p * 1.3);
       m.makeScale(swell, swell, swell);

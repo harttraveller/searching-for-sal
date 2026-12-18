@@ -13,7 +13,7 @@ import { variation } from '../street-trees.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
-import { pool, gravel, steppers, bed, bricks, mossJoints, drift, puddle } from './yard-ground.js';
+import { pool, gravel, steppers, bed, bricks, mossJoints, drift, puddle, spin, hinge } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const clay = [0xb4643f, 0xa65a3a, 0xc27a52, 0x9c5236, 0x8d6a55, 0xbb8466],
@@ -154,7 +154,7 @@ function gnome() {
         look = new T.Vector3(),
         ahead = new T.Vector3(0, 0, 1);
       let last = 0;
-      const mech = animateParts(
+      const mech = spin(
         ...at,
         (m) => {
           const now = performance.now() / 1000,
@@ -438,7 +438,7 @@ function tapAndWheel() {
     angle = 0,
     last = 0;
   // The handle turns a quarter as the tap is opened.
-  const handle = animateParts(X, 0.665, Z - 0.03, (m) => {
+  const handle = spin(X, 0.665, Z - 0.03, (m) => {
     m.makeRotationY(on ? -pi / 2 : 0);
     return true;
   }, () => {
@@ -448,7 +448,7 @@ function tapAndWheel() {
   // The run of water, hidden away while the tap is shut.
   // The run of water, put away under the flags while the tap is shut (a
   // part squashed flat instead stalls the renderer).
-  const stream = animateParts(X, 0.545, Z - 0.15, (m) => {
+  const stream = spin(X, 0.545, Z - 0.15, (m) => {
     m.makeTranslation(0, on ? 0 : -1.5, 0);
     return true;
   }, () => line(0, 0, 0, 0, -0.42, -0.012, 0.007, 0xb9cdd2, 'pole', 'white', 'dew'));
@@ -466,7 +466,7 @@ function tapAndWheel() {
     // The button stone and its frame of a cut cotton reel.
     pole(0.06, 0.012, -0.07, 0.022, 0.024, 0xc7a676, 'wood');
   });
-  const wheel = animateParts(X, 0.096, Z - 0.17, (m) => {
+  const wheel = spin(X, 0.096, Z - 0.17, (m) => {
     const now = performance.now() / 1000,
       dt = Math.min(0.1, now - last);
     last = now;
@@ -481,7 +481,7 @@ function tapAndWheel() {
       add('pole', 0, sin(a) * 0.036, cos(a) * 0.036, 0.026, 0.006, 0.026, k % 2 ? 0xc23a2a : 0xd8d4c8, 'white', a, 0, 0, 'alloy');
     }
   });
-  const button = animateParts(X + 0.06, 0.03, Z - 0.24, (m) => {
+  const button = spin(X + 0.06, 0.03, Z - 0.24, (m) => {
     m.makeRotationX(angle * 2.3);
     return !on && speed < 0.01;
   }, () => {
@@ -518,8 +518,8 @@ function sandbox() {
     ])
       add('cap', x, 0.255, z, w, 0.09, w, 0xcdb68e, 'stone', pi);
     box(-0.14, 0.235, -0.03, 0.16, 0.05, 0.16, 0xcdb68e, 'stone');
-    line(-0.14, 0.26, -0.03, -0.14, 0.38, -0.03, 0.003, 0xc9a76d, 'twig');
-    plane(-0.115, 0.36, -0.03, 0.05, 0.03, 0xd23c2a, 'white');
+    line(-0.14, 0.26, -0.03, -0.14, 0.325, -0.03, 0.003, 0xc9a76d, 'twig');
+    plane(-0.115, 0.31, -0.03, 0.05, 0.03, 0xd23c2a, 'white');
     add('cap', 0.25, 0.25, 0.2, 0.12, 0.13, 0.12, 0x2f6fae, 'white', pi / 2, 0, 0.3, 'metal');
     group(0.3, 0.21, -0.2, 0.6, () => {
       box(0, 0.04, 0, 0.16, 0.06, 0.09, 0xe0b021, 'white');
@@ -537,7 +537,7 @@ function sandbox() {
     line(0.05, 0.21, 0.25, 0.1, 0.36, 0.33, 0.012, 0xd23c2a);
     box(0.04, 0.215, 0.23, 0.07, 0.008, 0.06, 0xd23c2a, 'white', 0.6);
     // The lid: two boards on a batten, hinged at the back.
-    swing(0, 0.335, -0.47, -1.9, { axis: 'x', title: ['Lift the lid', 'Shut the lid'], sound: 'lid', time: 0.7 }, () => {
+    hinge(0, 0.335, -0.47, -1.9, { axis: 'x', title: ['Lift the lid', 'Shut the lid'], sound: 'lid', time: 0.7 }, () => {
       box(0, 0, 0.47, 1.26, 0.022, 0.96, 0x9b8160, 'wood');
       box(0, 0, 0.23, 1.26, 0.003, 0.003, 0x5a4a3a, 'wood');
       for (const x of [-0.45, 0.45]) box(x, -0.022, 0.47, 0.05, 0.022, 0.86, 0x8a7052, 'wood');
@@ -555,7 +555,7 @@ function chimes() {
   line(X, 2.05, Z, X, Y, Z, 0.003, 0xd8cfc0, 'twig');
   let struck = -100;
   const swingOf = (t, k) => (0.32 * Math.exp(-(t - struck) * 0.9) * sin((t - struck) * (5.1 + k * 0.4) + k));
-  const hoop = animateParts(X, Y, Z, (m) => {
+  const hoop = spin(X, Y, Z, (m) => {
     const t = performance.now() / 1000;
     m.makeRotationZ(swingOf(t, 0) * 0.4);
     return t - struck > 6;
@@ -572,7 +572,7 @@ function chimes() {
       len = 0.22 - k * 0.02;
     line(x, Y, z, x, Y - 0.08, z, 0.0015, 0xd8cfc0, 'twig');
     bars.push(
-      animateParts(x, Y - 0.08, z, (m) => {
+      spin(x, Y - 0.08, z, (m) => {
         const t = performance.now() / 1000;
         m.makeRotationX(swingOf(t, k)).multiply(new T.Matrix4().makeRotationZ(swingOf(t, k + 3) * 0.6));
         return t - struck > 6;

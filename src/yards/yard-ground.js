@@ -10,8 +10,15 @@
 // The rest breaks up the flags: bluestone stepping stones, a gravel strip,
 // a bed of earth cut into the paving, brick laid flat, moss in the joints,
 // drifts of leaves, and a puddle that holds the sky.
-import { add, plane, pole, ball, pi, canvas } from '../render.js';
+import { add, plane, pole, ball, pi, canvas, group, animateParts } from '../render.js';
+import { swing } from '../works.js';
 import { variation } from '../street-trees.js';
+
+// animateParts() and swing() turn their parts about (x, y, z) but draw
+// them where the build puts them in the enclosing frame. These two build
+// relative to the pivot instead, so a part can be drawn about (0, 0, 0).
+export const spin = (x, y, z, pose, build, radius) => animateParts(x, y, z, pose, () => group(x, y, z, 0, build), radius);
+export const hinge = (x, y, z, angle, options, build) => swing(x, y, z, angle, options, () => group(x, y, z, 0, build));
 
 let made = false;
 function sheets() {
