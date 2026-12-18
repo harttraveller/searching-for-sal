@@ -13,6 +13,7 @@ import { photograph, framed } from '../printshop.js';
 import { steam } from '../yards/yard-ground.js';
 import { worked } from '../works.js';
 import { variation } from '../street-trees.js';
+import { lift, sway } from './answers-47.js';
 
 const porcelain = 0xffedcf,
   steel = 0xb7b9b4,
@@ -287,17 +288,24 @@ function staffMeal() {
     line(0.1, 0.014, -0.08, 0.2, 0.012, 0.02, 0.004, 0xcfcfc8, 'pole', 'white', 'metal');
   });
   // The house red, a glass half down, and the ring of the one before.
-  pole(X + 0.15, top + 0.05, Z - 0.12, 0.032, 0.1, 0xeae8f0, 'white', 'bottleglass');
-  pole(X + 0.15, top + 0.025, Z - 0.12, 0.029, 0.05, wine);
+  lift(['Lift the glass of red', 'Set the glass down'], 'glass', () => {
+    pole(X + 0.15, top + 0.05, Z - 0.12, 0.032, 0.1, 0xeae8f0, 'white', 'bottleglass');
+    pole(X + 0.15, top + 0.025, Z - 0.12, 0.029, 0.05, wine);
+  });
   ring(X + 0.25, top + 0.002, Z - 0.02, 0.03, 0.002, 0x6a1a1a, pi / 2, 0);
   // The espresso, still warm.
-  pole(X - 0.05, top + 0.03, Z - 0.22, 0.03, 0.055, porcelain, 'white', 'porcelain');
-  round(X - 0.05, top + 0.004, Z - 0.22, 0.055, 0.006, porcelain, 'porcelain');
-  round(X - 0.05, top + 0.056, Z - 0.22, 0.027, 0.002, 0x3a1a0c);
+  lift(['Lift the espresso', 'Set the cup down'], 'cup', () => {
+    pole(X - 0.05, top + 0.03, Z - 0.22, 0.03, 0.055, porcelain, 'white', 'porcelain');
+    round(X - 0.05, top + 0.004, Z - 0.22, 0.055, 0.006, porcelain, 'porcelain');
+    round(X - 0.05, top + 0.056, Z - 0.22, 0.027, 0.002, 0x3a1a0c);
+  }, [0, 0.06, 0.03]);
   steam(X - 0.05, top + 0.06, Z - 0.22, 0.18);
   // The Courier folded open to the racing page, the note on top.
   box(X + 0.25, top + 0.006, Z + 0.18, 0.3, 0.012, 0.21, 0xe8e2d2, 'white', 0.25);
-  group(X + 0.2, top + 0.014, Z + 0.15, 0.1, () => slip('lcGone', 0, 0, 0, 0.13, 0xf8f2de, 0, -pi / 2));
+  // The note can be picked up off the paper and read close.
+  lift(['Pick up the note', 'Put the note back'], 'note', () =>
+    group(X + 0.2, top + 0.014, Z + 0.15, 0.1, () => slip('lcGone', 0, 0, 0, 0.13, 0xf8f2de, 0, -pi / 2)),
+    [-0.12, 0.32, 0.12], 'paper');
   // His apron over the chair back.
   group(X - 0.689, 0, Z, -pi / 2, () => {
     box(0, 0.78, 0.22, 0.4, 0.3, 0.012, 0xf2efe6, 'white', 0, 0.1);
@@ -313,12 +321,16 @@ function hooks() {
   box(X, 1.62, Z, 0.03, 0.06, 0.4, 0x6b3a1e, 'wood');
   for (const dz of [-0.12, 0.12]) line(X - 0.015, 1.62, Z + dz, X - 0.07, 1.66, Z + dz, 0.006, 0x8a7a5a, 'pole', 'white', 'metal');
   // An insulated bag, red, the shop's name long worn off its flap.
-  box(X - 0.25, 1.35, Z - 0.12, 0.36, 0.3, 0.12, 0xa3221a, 'white', 0, 0, 0.04);
-  box(X - 0.25, 1.5, Z - 0.12, 0.37, 0.02, 0.13, 0x6a1610);
-  line(X - 0.07, 1.66, Z - 0.12, X - 0.25, 1.5, Z - 0.12, 0.01, 0x1d1d1d);
+  sway(X - 0.07, 1.66, Z - 0.12, [X - 0.25, 1.35, Z - 0.12], 0.2, ['Swing the bag', 'Swing the bag again'], 0.12, () => {
+    box(X - 0.25, 1.35, Z - 0.12, 0.36, 0.3, 0.12, 0xa3221a, 'white', 0, 0, 0.04);
+    box(X - 0.25, 1.5, Z - 0.12, 0.37, 0.02, 0.13, 0x6a1610);
+    line(X - 0.07, 1.66, Z - 0.12, X - 0.25, 1.5, Z - 0.12, 0.01, 0x1d1d1d);
+  }, 'paper');
   // The chain lock in a hank, the key on its ring.
-  for (let k = 0; k < 18; k++) ring(X - 0.08, 1.58 - k * 0.022, Z + 0.12 + 0.01 * Math.sin(k), 0.012, 0.004, 0x5a5c58, pi / 2 * (k % 2), 0, 'metal');
-  box(X - 0.08, 1.17, Z + 0.12, 0.05, 0.07, 0.03, 0x2a2a2a, 'white', 0, 0, 0, 'metal');
+  sway(X - 0.07, 1.62, Z + 0.12, [X - 0.08, 1.36, Z + 0.12], 0.2, ['Rattle the chain', 'Rattle the chain again'], 0.2, () => {
+    for (let k = 0; k < 18; k++) ring(X - 0.08, 1.58 - k * 0.022, Z + 0.12 + 0.01 * Math.sin(k), 0.012, 0.004, 0x5a5c58, pi / 2 * (k % 2), 0, 'metal');
+    box(X - 0.08, 1.17, Z + 0.12, 0.05, 0.07, 0.03, 0x2a2a2a, 'white', 0, 0, 0, 'metal');
+  }, 'clink');
 }
 
 // ---- Under the middle table at a cat's height -----------------------------

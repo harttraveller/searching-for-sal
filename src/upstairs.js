@@ -25,6 +25,7 @@ import { world, top, floors, building as index, floorIndex } from './geography.j
 import { stairsPath, entryPaths } from './route.js';
 import { stairs } from './landings.js';
 import { section } from './render.js';
+import { roomEggs } from './eggs/rooms.js';
 import { suites, suiteName } from './suites.js';
 const oak = 0xe2af79,
   dark = 0x372c27;
@@ -274,6 +275,7 @@ export function apartment(i, left) {
           if (j === 3 && id === 2) fern();
           if (j === 3 && id === 6) darkroom();
           if (id === 1) (j === 2 ? twins : sewing)();
+          roomEggs(id, j);
         }),
       );
     }
@@ -283,6 +285,7 @@ export function apartment(i, left) {
     const [, , , , , , sx, sz, sy, scale] = studios[id];
     flat(id, accent, plaster);
     keepsakes(id, accent);
+    roomEggs(id, 1);
     if (id === 4) {
       mina();
       pedalThread();
