@@ -255,7 +255,7 @@ export function adaptColour(p, windowGain, out) {
 export const lampShadowing = `
 uniform highp sampler2DShadow lampShade;
 uniform mat4 lampView;
-uniform vec3 lampAtlas;
+uniform vec4 lampAtlas;
 // What stands over a point, within 1.8 m of its floor. Each storey of each
 // house is drawn once from above into the last eight rows of the lamps'
 // atlas (render.js, underMaps). The answer is 0 in the open and near 1
@@ -289,6 +289,30 @@ float underThings(vec3 p,vec3 n,float floorY,int row){
  covered*=.2;
  aloft*=1./3.;
  return clamp(max(0.,covered-aloft)+.5*min(covered,aloft),0.,1.);
+}
+// What stands low over a point of the floor itself. Each storey is drawn a
+// second time from 3 cm over its boards looking up (render.js, underMaps):
+// the height of the lowest thing over the point and, inside a thing that
+// stands on the floor, of its own top. x: something within 34 cm (a bed, a
+// sofa, a crate, and the hand's width of floor round its foot); y: within
+// 95 cm (a table, a chair's seat, a counter). Its tiles lie in the four
+// rows under the view from above, mirrored left to right.
+vec2 underFloor(vec3 p,int row){
+ if(lampAtlas.w<.5)return vec2(0.);
+ float b=float(row%8),storey=float(row/8);
+ float east=mod(b,2.),lot=floor(b*.5);
+ vec2 uv=vec2(1.-(p.x-(east>.5?15.25:-15.2))/11.3,(17.05-10.*lot-p.z)/10.1);
+ if(min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.)return vec2(0.);
+ float size=2.*lampAtlas.z;
+ vec2 grid=lampAtlas.xy*.5;
+ vec2 corner=vec2(b,grid.y-8.+storey);
+ vec2 texel=vec2(1./size);
+ // The eye of this map is 3 cm up and sees 1.8 m: 34 cm and 95 cm over
+ // the boards, as depths.
+ #define OVER(dx,dy,ref) (1.-texture(lampShade,vec3((corner+clamp(uv+vec2(dx,dy)*texel,1.5/size,1.-1.5/size))/grid,ref)))
+ float low=OVER(2.3,.6,.1718)+OVER(-.6,2.3,.1718)+OVER(-2.3,-.6,.1718)+OVER(.6,-2.3,.1718);
+ float mid=OVER(4.,1.2,.5108)+OVER(-1.2,4.,.5108)+OVER(-4.,-1.2,.5108)+OVER(1.2,-4.,.5108);
+ return vec2(low,mid)*.25;
 }
 float lampShadow(vec3 p,vec3 n,vec3 L,float tile){
  vec3 v=p-L;
@@ -338,6 +362,8 @@ export const interiorLight = `
   float roomLamp=0.,hallLamp=0.,bounce=0.;
   // Things stand in their own shade (underThings, above).
   float roofed=hall<.99&&P.y<13.4?underThings(P,n,deck*upstairs,row)*(1.-hall)*inside:0.;
+  // The boards themselves, and a rug on them, ask what is low over them.
+  vec2 lowMid=hall<.99&&n.y>.5&&abs(P.y-deck*upstairs-.005)<.027?underFloor(P,row)*(1.-hall)*inside:vec2(0.);
   if(hall<1.){
    for(int j=0;j<8;j++){
     vec4 light=texelFetch(lamps,ivec2(j,row),0);
@@ -497,13 +523,17 @@ export const interiorLight = `
   }
   float under=max(0.,-n.y);
   amb+=day*vec3(.36,.235,.12)*bounceGain*sunlitFloor*exp(-.21*abs(depth-3.6))*(.22+.5*under+.28*(1.-abs(n.y)));
-  roomDirect+=day*aperture*strength*vec3(1.883,1.22,.551)*incidence;
+  // Under a bed even the lamp's own light is mostly kept off the boards;
+  // under a table a third of it. The sun comes in low enough to get under
+  // a table, not under a sofa.
+  roomDirect*=1.-max(.75*lowMid.x,.3*lowMid.y);
+  roomDirect+=day*aperture*strength*vec3(1.883,1.22,.551)*incidence*(1.-.75*lowMid.x);
   float edge=min(wall,min(abs(7.91-depth),max(depth,0.)));
   // Walls darken where they meet a floor or a ceiling. Most of a stair
   // hall's walls pass the floor lines with neither, so the contact map
   // and the corner shade are both eased there.
   if(abs(n.y)<.5)ao=mix(ao,1.,.85*hall*inside);
-  ao*=1.-.62*roofed;
+  ao*=1.-max(.62*roofed,max(.88*lowMid.x,.5*lowMid.y));
   ao*=1.-inside*(.31*exp(-edge*4.)*a.y+.235*(1.-.7*hall)*(1.-a.y)*exp(-min(abs(height),abs(height-3.))*3.));
   if(row==7){
     // The shop's picture rail and lit fabric in the glazed showcase.
