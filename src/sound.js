@@ -1705,6 +1705,63 @@ export function soundscape() {
         start('mumble', 'pizza', 0.2, at, 0.9, 1.15);
       }
     },
+    // ---- The west row's answers (src/*/answers*.js) -----------------------
+    // One short sound each. k is 1 on the way out or up, 0 on the way back.
+    // fruit, pumpkin (taken up, set down), salami (pushed), steady (a hand
+    // on them), page (a book opened or shut), slide (a book drawn out a
+    // hand's length), stack (a book off a pile), board (a hinged board or
+    // a flap), tape (a cassette out of its rack, or turned), grille (a
+    // speaker's cloth frame), stool (a turn on its pin), mat, umbrella,
+    // vu (needles thrown), box (a carton's flaps), cup (china set down).
+    westAnswers(kind, k = 1) {
+      if (!playing) return;
+      if (kind === 'fruit') {
+        if (k) knock('leaf', 0.06, 1.8);
+        else knock('tock', 0.05, 1.5, 0.02);
+      } else if (kind === 'pumpkin') {
+        if (k) knock('leaf', 0.08, 1.2);
+        else knock('wood', 0.09, 0.62, 0.05);
+      } else if (kind === 'salami') {
+        knock('leaf', 0.1, 0.8);
+        for (let j = 0; j < 5; j++) knock('tick', 0.012, 0.5 + 0.05 * j, 0.25 + 0.31 * j);
+      } else if (kind === 'steady') knock('leaf', 0.08, 1.1);
+      else if (kind === 'page') {
+        knock('leaf', 0.12, k ? 1.3 : 1.05);
+        knock('leaf', 0.05, 2.1, 0.08);
+        if (!k) knock('wood', 0.05, 2.4, 0.18);
+      } else if (kind === 'slide') {
+        knock('runners', 0.05, 2.2);
+        knock('leaf', 0.05, 1.6, 0.03);
+      } else if (kind === 'stack') {
+        knock('leaf', 0.08, 0.9);
+        knock('wood', 0.05, k ? 2.1 : 1.8, k ? 0.02 : 0.2);
+      } else if (kind === 'board') {
+        knock('wood', 0.08, k ? 1.4 : 1.2, k ? 0 : 0.25);
+        knock('latch', 0.04, 1.4, 0.02);
+      } else if (kind === 'tape') {
+        knock('snap', 0.05, 1.9);
+        knock('tick', 0.04, 1.4, 0.05);
+      } else if (kind === 'grille') {
+        knock('snap', 0.08, 0.7);
+        knock('wood', 0.05, 1.5, 0.06);
+      } else if (kind === 'stool') {
+        creak(0.5, 120, k ? 160 : 140, 0.008);
+        knock('tick', 0.03, 0.8, 0.45);
+      } else if (kind === 'mat') {
+        knock('runners', 0.12, 0.45);
+        knock('leaf', 0.06, 0.6, 0.05);
+      } else if (kind === 'umbrella') {
+        knock('runners', 0.09, k ? 1.1 : 1.25);
+        knock('latch', 0.05, 1.1, k ? 0.25 : 0.2);
+      } else if (kind === 'vu') {
+        knock('snap', 0.12, 0.75);
+        if (k) for (let j = 0; j < 3; j++) knock('tick', 0.02, 2.4, 0.08 + j * 0.05);
+      } else if (kind === 'box') {
+        knock('leaf', 0.1, k ? 0.7 : 0.8);
+        knock('leaf', 0.06, 0.9, 0.12);
+      } else if (kind === 'cup') knock('tock', 0.07, k ? 2.3 : 2.1);
+      else knock('tock', 0.06, 1.2);
+    },
     // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
     // 'slicer' runs while 'on', where it stands ('at'). One short sound
     // each: switch, bell, tab (a number torn off), serve (the display
