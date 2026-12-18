@@ -923,6 +923,13 @@ export function soundscape() {
     win() {
       [329, 415, 493, 659, 830].forEach((n, i) => ring(n, i * 0.122, 0.044));
     },
+    // Toy xylophone bars hung as a chime in the yard at 45: struck by a
+    // hand, they knock each other for a while, out of tune with age.
+    chimes() {
+      [1046, 1178, 1311, 1571, 1752, 2093].forEach((f, i) => {
+        for (let k = 0; k < 3; k++) if (Math.random() < 0.7) chime(f, i * 0.07 + k * 0.31 + rand(0, 0.09), 1.6, 0.012 / (k + 1));
+      });
+    },
     // ---- Lenox Books, 50 Hudson ------------------------------------------
     // ladder   rubber wheels on the boards, the hook on the brass rail
     // book     cloth drawn over its neighbours, a board set down
