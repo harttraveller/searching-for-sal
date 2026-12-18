@@ -94,8 +94,10 @@ function rowhouse(key, corner) {
         entrance(x, y, paint, y > 1.5);
         continue;
       }
-      const lit = (i + 3 * k + key * 2) % 8 === 0,
-        glass = lit ? 0xe4ac64 : i + k === 0 ? 0x475063 : 0x454249;
+      // Every other pane is switched: dark glass by day, lit once the
+      // shared lampPower passes its own point (the convention of city/near.js).
+      const lit = (i + 3 * k + key) % 2 === 0,
+        glass = lit ? 0xff0000 | (12 + ((37 + 71 * (i + 2) + 29 * k + 13 * key) % 236)) : i + k === 0 ? 0x475063 : 0x454249;
       trim(x, v, 0.043, 1.237, 1.948, 0.072, iron);
       trim(x, v, 0.089, 1.066, 1.789, 0.032, glass);
       trim(x, v - 0.136, 0.119, 1.139, 0.07, 0.061, iron);
@@ -157,6 +159,58 @@ function boughArt() {
     for (let i = -1; i <= 1; i++) fork(128, 254, -pi / 2 + i * 0.357, 65, 4);
   });
 }
+// A tree with a crown of real volume: a trunk, limbs, branches, and the
+// leaves as lumps of foliage on the ends of the branches, lit by the sun
+// on one side. Late October: some still green, some gold, some bare.
+// `lump` is 'ball' where it is seen from close (yards, from a roof) and
+// 'pebble' (twenty faces) where it is always drawn.
+const seasons = [
+  [0x56703a, 0x4a6332, 0x6b7f3c, 0x7d8a3e],
+  [0xc8922c, 0xd8a83a, 0xb9762a, 0xe0b850],
+  [0xb0532a, 0xc46a2e, 0x9a4426, 0xcf8a3a],
+];
+export function crownTree(X, Z, n, lump = 'ball', size = 1) {
+  let state = 977 + n * 7919;
+  const r = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const bark = 0x3e3127,
+    season = n % 4 === 3 ? null : seasons[n % 3],
+    H = (5.2 + 1.6 * r()) * size;
+  add('twig', X, 1.3 * size, Z, 0.32 * size, 2.6 * size, 0.32 * size, bark, 'white', 0, 0, 0, 'ledge');
+  const limbs = 5;
+  for (let j = 0; j < limbs; j++) {
+    const a = j * 2.399 + n + r() * 0.5,
+      reach = (1.5 + 0.9 * r()) * size,
+      y0 = (2.3 + 0.3 * j) * size,
+      x1 = X + reach * Math.sin(a),
+      z1 = Z + reach * Math.cos(a),
+      y1 = y0 + (1.4 + 1.2 * r()) * size;
+    line(X, y0, Z, x1, y1, z1, (0.1 - j * 0.008) * size, bark, 'twig', 'white', 'ledge');
+    for (let i = 0; i < 3; i++) {
+      const b = a + (i - 1) * 0.7 + r() * 0.3,
+        l = (0.9 + 0.8 * r()) * size,
+        x2 = x1 + l * Math.sin(b),
+        z2 = z1 + l * Math.cos(b),
+        y2 = y1 + (0.6 + 0.9 * r()) * size;
+      line(x1, y1, z1, x2, y2, z2, 0.045 * size, bark, 'twig', 'white', 'ledge');
+      if (!season) {
+        // Bare: the fine twigs show against the sky instead.
+        for (let k = 0; k < 2; k++) {
+          const c = b + (k - 0.5) * 0.9;
+          line(x2, y2, z2, x2 + 0.7 * size * Math.sin(c), y2 + 0.6 * size, z2 + 0.7 * size * Math.cos(c), 0.02 * size, 0x4a3b30, 'twig', 'white', 'ledge');
+        }
+        continue;
+      }
+      const w = (1.3 + 0.8 * r()) * size;
+      add(lump, x2, y2 + 0.15 * size, z2, w, w * (0.75 + 0.2 * r()), w, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
+    }
+  }
+  if (season) {
+    // The top of the crown and its shaded heart.
+    add(lump, X, H + 0.6 * size, Z, 2.6 * size, 1.9 * size, 2.6 * size, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
+    add(lump, X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, 3.4 * size, 2.0 * size, 3.4 * size, season[1] - 0x0a0a04, 'white', 0, 0, 0, 'ledge');
+  }
+}
+
 export function tree(X, Z, n, setback) {
   const bark = 0x443428,
     k = n % 5;
@@ -241,7 +295,7 @@ export function neighbors(center, lane) {
       // Trim the canopies back from the corner buildings. Shoots reach
       // as far as 3.6 m from the trunk, including the spread of each spray.
       for (const d of [17.284 + j * 1.713, 30.37 - j, 42.184 + j])
-        tree(center + d * side, lane + j * 4.218, key + Math.ceil(d), -j * (d < 24 ? 3.28 : 1.84));
+        crownTree(center + d * side, lane + j * 4.218 - j * (d < 24 ? 1.2 : 0.6), key + Math.ceil(d), 'pebble', 0.9);
       if (j !== Math.sign(lane)) continue;
       trim(center + side * 25.773, 0.841, lane + j * 7.542, 4.664, 1.811, 0.221, 0x604030);
       for (let i = 0; i < 12; i++)
