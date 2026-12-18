@@ -34,7 +34,17 @@ function segments(id, j) {
 const flats = (fn) => K.onWall(0, -flatsFace, pi, fn);
 
 // What each landing carries besides the common wear: [where, kind, ...].
-export const ownHall = {};
+export const ownHall = {
+  // 46, second-floor landing, beside the door the critic stood at: the
+  // ghost of the old brass number, a pram's knocks, hands.
+  '2:1': [
+    ['F', 'ghost', -1.62, 1.68, 0.13, 0.17, false],
+    ['F', 'scuff', -1.8, 0.55, 0.5],
+    ['F', 'grime', -2.2, 1.15, 0.45, 0.6],
+  ],
+  // 48, third-floor landing: hands under the painted number at the turn.
+  '4:2': [[[0, -10.917, 0], 'grime', 0.72, 1.22, 0.5, 0.45]],
+};
 
 export function wallsInHall(id, j) {
   if (j > 3) return;
