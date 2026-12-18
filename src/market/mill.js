@@ -47,7 +47,6 @@ export function mill() {
       () => {
         for (const x of [-0.15, 0.15]) {
           ring(x, 1.08, 0, 0.23, 0.016, red, 0, pi / 2);
-          ring(x + Math.sign(x) * 0.008, 1.08, 0, 0.2, 0.004, gold, 0, pi / 2);
           add('pole', x, 1.08, 0, 0.07, 0.03, 0.07, red, 'white', 0, 0, pi / 2);
           for (let k = 0; k < 6; k++) {
             const a = (k * pi) / 3 + 0.3;

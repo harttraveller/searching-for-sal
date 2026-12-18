@@ -68,7 +68,7 @@ function bay() {
 
 // A fruit fly at true size, 2.5 mm, its middle at the origin of the
 // current frame, head toward +x.
-function fly(wings = 0.35) {
+function fly(wings = 0.35, legs = true) {
   add('ball', 0, 0, 0, 0.0011, 0.001, 0.001, 0x9a7a4a, 'white', 0, 0, 0, 'petal');
   add('ball', -0.0011, -0.0001, 0, 0.0015, 0.0011, 0.0011, 0x8c6a3c, 'white', 0, 0, 0, 'petal');
   for (let k = 0; k < 3; k++) add('ball', -0.0009 - 0.0004 * k, 0.0002, 0, 0.00025, 0.001, 0.0011, 0x2a1c12, 'white', 0, 0, 0, 'petal');
@@ -76,7 +76,7 @@ function fly(wings = 0.35) {
   for (const s of [-1, 1]) {
     add('ball', 0.0009, 0.0002, s * 0.0004, 0.0005, 0.0006, 0.0004, 0xb3261b, 'white', 0, 0, 0, 'petal');
     plane(-0.0008, 0.0006, s * 0.0007, 0.0024, 0.0009, 0xe6eef0, 'white', s * wings, -pi / 2 + 0.15 * s, 0, 'petal');
-    for (const k of [-1, 0, 1]) line(0.0003 * k, -0.0002, s * 0.0003, 0.0004 * k + 0.0002, -0.0012, s * 0.0011, 0.00008, 0x5a3f22, 'pole', 'white', 'petal');
+    if (legs) for (const k of [-1, 0, 1]) line(0.0003 * k, -0.0002, s * 0.0003, 0.0004 * k + 0.0002, -0.0012, s * 0.0011, 0.00008, 0x5a3f22, 'pole', 'white', 'petal');
   }
 }
 
@@ -100,27 +100,26 @@ function banana() {
     add('ball', 0.115, 0.012, 0.012, 0.05, 0.022, 0.028, 0xb89a58, 'white', 0, 0.4, 0);
     for (const s of [-1, 1]) add('ball', 0.105, 0.008, 0.012 + s * 0.017, 0.05, 0.006, 0.014, 0x5a3c14, 'white', 0, 0.4 + 0.3 * s, 0.1);
     for (let k = 0; k < 7; k++) add('pebble', 0.1 + 0.006 * k, 0.023, 0.006 + 0.003 * (k % 3), 0.0015, 0.0012, 0.0015, 0x2b1c10, 'white', 0, 0, 0, 'petal');
-    for (let k = 0; k < 5; k++) add('pebble', 0.125 + 0.004 * k, 0.0012, 0.03 + 0.006 * (k % 2), 0.006, 0.0016, 0.005, 0xd8c890, 'white', 0, 0, 0, 'dew');
+    for (let k = 0; k < 5; k++) add('pebble', 0.125 + 0.004 * k, 0.0008, 0.03 + 0.006 * (k % 2), 0.003, 0.001, 0.0026, 0x8a7440, 'white', 0, 0, 0, 'dew');
     // Four feeding on the flesh and the juice, one laying, its eggs.
     for (const [x, y, z, ry] of [[0.112, 0.0235, 0.02, 0.5], [0.126, 0.02, 0.004, 2.2], [0.135, 0.0026, 0.036, -1], [0.1, 0.022, 0.003, 3.6]])
       group(x, y + 0.0012, z, ry, () => fly(0.2), 1, -0.15);
     group(0.118, 0.0225, 0.012, 1.4, () => fly(0.1), 1, 0.35);
     for (let k = 0; k < 6; k++) add('pebble', 0.114 + 0.0012 * k, 0.0228, 0.01 + 0.0008 * (k % 2), 0.0005, 0.0003, 0.0002, 0xf6f2e6, 'white', 0, 0.3 * k, 0, 'petal');
-    // Three in the air, each on its own slow loop round the fruit.
-    for (let k = 0; k < 3; k++) {
-      const at = [0.09 + 0.02 * k, 0.04 + 0.012 * k, 0.015 - 0.015 * k];
-      animateParts(
-        at[0],
-        at[1],
-        at[2],
-        (m, t) => {
-          const a = t * (1.3 + 0.4 * k) + k * 2;
-          m.makeRotationY(-a - pi / 2).setPosition(0.025 * Math.cos(a), 0.006 * Math.sin(2.7 * t + k), 0.02 * Math.sin(a));
-        },
-        () => group(at[0], at[1], at[2], 0, () => fly(0.9)),
-        1.2,
-      );
-    }
+    // Three in the air, legs tucked, wheeling together over the fruit.
+    animateParts(
+      0.11,
+      0.04,
+      0.015,
+      (m, t) => m.makeRotationY(-1.4 * t).setPosition(0, 0.005 * Math.sin(2.7 * t), 0),
+      () => {
+        for (let k = 0; k < 3; k++) {
+          const a = (k * 2 * pi) / 3;
+          group(0.11 + 0.025 * Math.cos(a), 0.035 + 0.008 * k, 0.015 + 0.02 * Math.sin(a), -a, () => fly(0.9, false));
+        }
+      },
+      1.2,
+    );
   });
 }
 
