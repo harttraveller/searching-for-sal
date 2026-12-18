@@ -22,7 +22,7 @@ export function ring45(x, z, top = 0.47) {
   const R = 0.026,
     y = top + 0.0002;
   // The film, faint inside, a darker band at the edge, a rim of grains.
-  pole(x, y, z, R - 0.001, 0.0002, 0x8a5a32, 'white', 'petal');
+  pole(x, y - 0.0001, z, R - 0.001, 0.0001, 0x3a2414, 'white', 'petal');
   ring(x, y + 0.0001, z, R, 0x5a2e16);
   ring(x + 0.0004, y + 0.00005, z - 0.0002, R - 0.0016, 0x6a3a1c, 0.002);
   for (let k = 0; k < 120; k++) {
