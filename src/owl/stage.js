@@ -9,6 +9,7 @@ import { touch, touchKey } from '../touch.js';
 import { light } from '../works.js';
 import { lamps } from '../illumination.js';
 import { egg, every } from '../eggs/kit.js';
+import { day } from '../hours.js';
 import { slip, tag } from './sheet.js';
 import './words.js';
 
@@ -47,7 +48,7 @@ const open = [28, 33, 38, 43],
 export function strings() {
   open.forEach((midi, i) => {
     const j = i - 1.5;
-    touchKey(j * 0.0228, 0.9, 0.093, 0.02, 0.32, 0.024, 1.6, 'Pluck the ' + 'EADG'[i] + ' string', (audio) => {
+    touchKey(j * 0.0228, 0.95, 0.093, 0.023, 0.55, 0.03, 1.7, 'Pluck the ' + 'EADG'[i] + ' string', (audio) => {
       play(audio, 'pluck', midi);
       heard.push(i);
       if (heard.length > 4) heard.shift();
@@ -105,10 +106,13 @@ export function board() {
     const house = mine.filter((l) => !bar.includes(l) && l.at[1] > 2);
     return (groups = [stage, house, bar]);
   }
-  const state = [true, true, true];
+  const state = [true, true, true],
+    levers = [],
+    jewels = [];
   ['STAGE', 'HOUSE', 'BAR'].forEach((name, i) => {
     const x = bx - 0.16 + 0.16 * i,
-      jewel = capture(() => ball(x, by + 0.1, bz + 0.068, 0.016, 0.016, 0.01, 0xffb04a, 'white', 'glow'))[0];
+      jewel = capture(() => ball(x, by + 0.1, bz + 0.068, 0.024, 0.024, 0.012, 0xffb04a, 'white', 'glow'))[0];
+    jewels[i] = jewel;
     ring(x, by + 0.1, bz + 0.064, 0.011, 0.003, silver, pi / 2);
     tag('owlBoard' + i, x, by + 0.15, bz + 0.064, 0.13);
     box(x, by - 0.04, bz + 0.066, 0.05, 0.08, 0.008, silver, 'white', 0, 0, 0, 'metal');
@@ -126,6 +130,7 @@ export function board() {
       },
       6,
     );
+    levers[i] = motion;
     touch(x, by - 0.03, bz + 0.08, 0.05, 1.5, () => (state[i] ? 'Switch the ' + name.toLowerCase() + ' lights off' : 'Switch the ' + name.toLowerCase() + ' lights on'), (audio) => {
       state[i] = !state[i];
       motion.asleep = false;
@@ -135,6 +140,21 @@ export function board() {
       if (i === 0 && !state[0])
         egg('owl-ballad', 'For the ballad', 'Took the stage lights down to leave the room on its candles, as the note on the board asks.');
     });
+  });
+  // The band's lights come up for the first set and go down after the
+  // last: at 5 pm the cans over the kit are dark, at 9 they are on. A
+  // visitor's hand on the board holds until the next change of the hour.
+  let showing = null;
+  every(() => {
+    if (!jewels[0]?.mesh) return;
+    const h = day.hour % 24,
+      show = h >= 20.5 || h < 3;
+    if (show === showing) return;
+    showing = show;
+    state[0] = show;
+    levers[0].asleep = false;
+    light(find()[0], show);
+    tintPart(jewels[0], show ? 1 : 0.15);
   });
   slip('owlBoardNote', bx + 0.4, by + 0.02, bz + 0.005, 0.16, 0xf4e8c8, 0, 0, 0.06);
 }

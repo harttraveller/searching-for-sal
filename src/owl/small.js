@@ -1,10 +1,8 @@
 // Three places found only by getting small, in the shop frame.
 //
-// 34 cm, behind the velvet drape: the 1933 paint the drape has kept from
-// the light, the speakeasy's warning bulb still burning on its old bell
-// wire, and a length of skirting that comes away on a hinge. Two bottles
-// of rye are laid in the wall behind it, wrapped in the evening paper of
-// Repeal day.
+// 34 cm, behind the velvet drape: the speakeasy's warning bulb still
+// burning on its old bell wire, and under it a pine box whose lid lifts on
+// two bottles of rye laid in the evening paper of Repeal day.
 //
 // 7 cm, under the PA cradle: the short lease's listening room. Earplug
 // stools on a MetroCard floor, a row of grain-of-wheat bulbs run off a
@@ -14,7 +12,7 @@
 // 8 mm, on the first little table: a glass of iced water sweating in the
 // candlelight, beads of condensation on the glass, one of them slowly
 // running down to the ring on the walnut.
-import { animateParts, ball, box, capture, line, pi, plane, pole, ring, tintPart } from '../render.js';
+import { animateParts, ball, box, capture, line, pi, pole, ring, tintPart } from '../render.js';
 import { swing } from '../works.js';
 import { touch } from '../touch.js';
 import { egg } from '../eggs/kit.js';
@@ -25,53 +23,52 @@ import './words.js';
 const ember = 0xffa24a;
 
 function drape() {
-  const x = -4.932;
-  // The paint the drape kept: cream with an oxblood key along the dado.
-  plane(x, 0.5, -2.9, 1.5, 1.0, 0xe6d6ae, 'white', pi / 2);
-  for (let k = 0; k < 18; k++) {
-    const z = -3.6 + k * 0.08;
-    box(x + 0.003, 0.86, z, 0.004, 0.012, 0.06, 0x7a2424);
-    box(x + 0.003, 0.82 + (k % 2) * 0.04, z + 0.03, 0.004, 0.04, 0.012, 0x7a2424);
-  }
+  // The wainscot's face is at x -4.81 and its skirting at -4.75; the drape
+  // hangs at -4.45, which leaves a cat's way along the wall behind it.
+  const x = -4.81;
   // The warning bulb in its cage on a porcelain block, its wire up the wall.
-  pole(x + 0.02, 0.42, -2.9, 0.03, 0.04, 0xf1ece0);
-  ball(x + 0.06, 0.42, -2.9, 0.05, 0.06, 0.05, ember, 'white', 'glow');
-  for (const r of [0.034, 0.03]) ring(x + 0.06, 0.42, -2.9, r, 0.0018, 0x3a3a3a, 0, pi / 2);
-  ring(x + 0.06, 0.42, -2.9, 0.034, 0.0018, 0x3a3a3a, pi / 2);
-  line(x + 0.012, 0.44, -2.9, x + 0.012, 1.6, -2.95, 0.005, 0x2a2420);
-  slip('owlWire', x + 0.02, 0.6, -2.96, 0.14, 0xf0e2c0, pi / 2, 0, 0.08);
-  // The hinged skirting, and the cavity in the wall behind it.
-  const z0 = -2.75,
-    z1 = -3.15;
-  box(x - 0.03, 0.1, (z0 + z1) / 2, 0.06, 0.16, z0 - z1, 0xd2c09a);
-  box(x - 0.055, 0.1, (z0 + z1) / 2, 0.004, 0.16, z0 - z1, 0xd8c8a0);
+  box(x + 0.02, 0.42, -2.9, 0.04, 0.07, 0.07, 0xf1ece0);
+  ball(x + 0.07, 0.42, -2.9, 0.05, 0.065, 0.05, ember, 'white', 'glow');
+  for (const r of [0.034, 0.03]) ring(x + 0.07, 0.42, -2.9, r, 0.0018, 0x3a3a3a, 0, pi / 2);
+  ring(x + 0.07, 0.42, -2.9, 0.034, 0.0018, 0x3a3a3a, pi / 2);
+  line(x + 0.012, 0.455, -2.9, x + 0.012, 1.6, -2.95, 0.005, 0x2a2420);
+  slip('owlWire', x + 0.008, 0.62, -3.02, 0.14, 0xf0e2c0, pi / 2, 0, 0.08);
+  // A pine bottle box under it, the lid hinged on the wall side.
+  const x0 = -4.74,
+    x1 = -4.55,
+    z0 = -2.72,
+    z1 = -3.12,
+    cx = (x0 + x1) / 2,
+    cz = (z0 + z1) / 2,
+    h = 0.15;
+  for (const xx of [x0 + 0.006, x1 - 0.006]) box(xx, h / 2, cz, 0.012, h, z0 - z1, 0xc8a878, 'wood');
+  for (const zz of [z0 - 0.006, z1 + 0.006]) box(cx, h / 2, zz, x1 - x0, h, 0.012, 0xc8a878, 'wood');
+  box(cx, 0.006, cz, x1 - x0, 0.012, z0 - z1, 0xb89868, 'wood');
   for (const [z, c] of [
-    [-2.85, 0x4a2a10],
-    [-3.02, 0x3a2410],
+    [-2.84, 0x4a2a10],
+    [-3.0, 0x3a2410],
   ]) {
-    line(x - 0.03, 0.04, z + 0.06, x - 0.03, 0.04, z - 0.06, 0.028, c, 'pole', 'white', 'bottleglass');
-    line(x - 0.03, 0.04, z - 0.06, x - 0.03, 0.04, z - 0.1, 0.01, c, 'pole', 'white', 'bottleglass');
+    line(cx, 0.045, z + 0.07, cx, 0.045, z - 0.06, 0.03, c, 'pole', 'white', 'bottleglass');
+    line(cx, 0.045, z - 0.06, cx, 0.045, z - 0.1, 0.011, c, 'pole', 'white', 'bottleglass');
   }
-  slip('owlRepeal', x - 0.04, 0.14, -2.95, 0.15, 0xe8dcc0, pi / 2, 0, 0.1);
+  slip('owlRepeal', cx, 0.085, cz, 0.17, 0xe8dcc0, pi / 2, -pi / 2 + 0.15);
   swing(
-    x + 0.005,
-    0.02,
-    (z0 + z1) / 2,
-    -1.35,
+    x0 + 0.004,
+    h + 0.006,
+    cz,
+    1.7,
     {
       axis: 'z',
-      title: ['Pull the skirting board', 'Push it back'],
-      sound: 'cupboard',
-      time: 0.4,
+      title: ['Lift the lid', 'Close the lid'],
+      sound: 'lid',
+      time: 0.45,
       kind: 'lid',
       reach: 1.1,
       then: (open) =>
-        open && egg('owl-repeal', 'Repeal day', 'Pulled away the skirting behind the drape and found two bottles of rye in the 1933 paper.'),
+        open && egg('owl-repeal', 'Repeal day', 'Lifted the lid of a box behind the drape and found two bottles of rye in the paper of 5 December 1933.'),
     },
-    () => box(x + 0.005, 0.1, (z0 + z1) / 2, 0.012, 0.16, z0 - z1 + 0.004, 0x5a3220, 'wood'),
+    () => box(cx, h + 0.006, cz, x1 - x0 + 0.01, 0.012, z0 - z1 + 0.01, 0xb08a5a, 'wood'),
   );
-  box(x + 0.005, 0.1, -2.5, 0.012, 0.16, 0.5, 0x5a3220, 'wood');
-  box(x + 0.005, 0.1, -3.4, 0.012, 0.16, 0.5, 0x5a3220, 'wood');
 }
 
 function listening() {
@@ -85,10 +82,18 @@ function listening() {
   // The battery, its clip, the wire up the leg and the bulbs along the top.
   box(-1.8, 0.024, -2.52, 0.026, 0.048, 0.017, 0x1d1d1d, 'white', 0.3);
   box(-1.8, 0.05, -2.52, 0.02, 0.004, 0.012, 0xc9a24a, 'white', 0.3, 0, 0, 'metal');
-  line(-1.8, 0.052, -2.52, -1.765, 0.42, -2.45, 0.0012, 0x7a2424);
-  line(-1.765, 0.42, -2.45, -2.2, 0.42, -2.45, 0.0012, 0x7a2424);
+  line(-1.8, 0.052, -2.52, -1.765, 0.3, -2.45, 0.0012, 0x7a2424);
   const bulbs = capture(() => {
-    for (let k = 0; k < 5; k++) ball(-1.82 - k * 0.08, 0.41, -2.45, 0.008, 0.012, 0.008, 0xffd08a, 'white', 'glow');
+    for (let k = 0; k < 5; k++) {
+      const x = -1.8 - k * 0.08,
+        y = 0.22 + 0.06 * Math.abs(k - 2) * 0.5;
+      line(x + 0.035, y + 0.04, -2.45, x, y + 0.008, -2.45, 0.0012, 0x7a2424);
+      line(x, y + 0.008, -2.45, x - 0.045, y + 0.04, -2.45, 0.0012, 0x7a2424);
+      ball(x, y, -2.45, 0.014, 0.02, 0.014, 0xffd890, 'white', 'glow');
+    }
+    // One stands on the battery itself, over the log.
+    line(-1.81, 0.052, -2.52, -1.83, 0.085, -2.5, 0.0012, 0x7a2424);
+    ball(-1.83, 0.09, -2.5, 0.012, 0.016, 0.012, 0xffd890, 'white', 'glow');
   });
   let lit = true;
   touch(-1.8, 0.05, -2.52, 0.03, 0.4, () => (lit ? 'Unclip the battery' : 'Clip the battery on'), (audio) => {
@@ -107,7 +112,7 @@ function sweating() {
     x = tx + 0.12,
     z = tz + 0.1,
     y = 0.75;
-  pole(x, y + 0.0004, z, 0.05, 0.0008, 0xcfe0e8, 'white', 'bottleglass');
+  pole(x, y + 0.001, z, 0.05, 0.0008, 0xcfc6b2);
   pole(x, y + 0.055, z, 0.036, 0.11, 0xe7eef0, 'white', 'bottleglass');
   pole(x, y + 0.04, z, 0.033, 0.075, 0xd7e8ee, 'white', 'bottleglass');
   for (let k = 0; k < 2; k++) box(x + 0.01 - 0.02 * k, y + 0.07 + 0.008 * k, z, 0.024, 0.022, 0.024, 0xf2f8fa, 'white', k, 0.4, 0, 'bottleglass');
