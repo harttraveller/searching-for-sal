@@ -38,8 +38,10 @@ function openWalk(fits, p, feet, [x, z], h) {
 export function ladderControl(button) {
   let route = null,
     near = null;
-  function prompt(other = '') {
-    const message = route?.upper
+  // `faint` names a thing a pace out of reach: shown only when nothing else
+  // is offered, dimmed and without the key (style.css, #climb.far).
+  function prompt(other = '', faint = '') {
+    const own = route?.upper
       ? 'Reverse'
       : near?.upper
         ? near.name
@@ -50,6 +52,8 @@ export function ladderControl(button) {
           : near
             ? 'Climb ladder'
             : other;
+    const message = own || faint;
+    button.classList.toggle('far', !own && !!faint);
     if (!message) {
       button.hidden = true;
       return;
@@ -57,7 +61,7 @@ export function ladderControl(button) {
     if (button.lastElementChild.textContent !== message) button.lastElementChild.textContent = message;
     button.hidden = false;
   }
-  function approach(p, feet, yaw, h, fits, other) {
+  function approach(p, feet, yaw, h, fits, other, faint) {
     near = null;
     if (Math.abs(feet - roof) < 0.007)
       for (const site of ladders) {
@@ -76,7 +80,7 @@ export function ladderControl(button) {
     if (!near) near = lineWays(p, feet, h, roof);
     if (near?.fit < h && !openWalk(fits, p, feet, near.lower, near.fit)) near = null;
     if (!near && !other) near = pullUp(p, feet, yaw, h, fits);
-    prompt(other);
+    prompt(other, faint);
   }
   function engage() {
     if (route) route.dir = -route.dir;

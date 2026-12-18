@@ -18,7 +18,7 @@ Find the cabbie in a yellow checked shirt and a flat cap. Click Sal’s portrait
 | Click, then move the mouse | Look around. Esc opens the menu and releases the mouse. Drag or use the arrow keys for an alternative. |
 | Q / E, wheel or − / + | Shrink / grow. Step clear of low furniture and door frames before growing. |
 | F at a handhold | Climb a ladder, pull up to a worktop or follow a cable. Press again during the climb to reverse. |
-| F or click | Use what the center dot is on: a door, a drawer, a tap, a light switch, a lamp, a fridge, a telephone, a lift's rope. The line at the bottom of the screen says what F will do. The same key tags Sal. |
+| F or click | Use what the center dot is on: a door, a drawer, a tap, a light switch, a lamp, a fridge, a telephone, a lift's rope. The line at the bottom of the screen says what F will do. The dot opens into a ring on a thing that will answer from nearer. On anything else F raps it with a knuckle, and wood, glass, iron, china and cloth each sound like themselves. The same key tags Sal. |
 | Z, double-click or a two-finger click | Look closer, ×3. The wheel goes on to ×5 and ×9 and back. Z again lets go. |
 | H | Ask a neighbor, then reveal the place, then show directions. Press again to hide the route. |
 | V | Hide or restore the interface |
