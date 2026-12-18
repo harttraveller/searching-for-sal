@@ -48,6 +48,8 @@ import { hangOn } from './art/hanging.js';
 import { landingThings, doormat } from './halls/landing-things.js';
 import { hallDecor } from './halls/decor.js';
 import { skirting } from './halls/small.js';
+import { smallHall4446 } from './small/44-46.js';
+import { hall4850 } from './small/48-50.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -379,7 +381,11 @@ function entrancesAt(id, j) {
     panel(-4.912, -studioLobby);
     panel(studioLobby, 4.912);
     wall(0, 1.575, -6.4, 2 * studioLobby, 3.15, 0.12, plaster[id]);
-    sign('newsroom', 'THE NEWSROOM|←  Mel       Hal  →', 0.888, 0.34, 0, 1.625, -6.479, -1);
+    // Two people from the Gazette share this vestibule. What hangs here is
+    // a thing they would have carried home, not a label for a caller: the
+    // door plate of a paper's cuttings library, which the trade calls the
+    // morgue.
+    sign('newsroom', 'MORGUE|Return all cuttings to the desk', 0.62, 0.26, 0, 1.625, -6.479, -1);
     light(0, -7.088, 3, paint[id], 0);
   }
   let edge = -4.912;
@@ -866,6 +872,8 @@ function landingOf(id, j, p, st) {
   hallDecor(id, j);
   landingThings(id, j);
   skirting(id, j);
+  smallHall4446(id, j);
+  hall4850(id, j);
   if (j === 0) {
     // The notice, framed, on the back wall of the hall near the stair foot.
     const v = id === 3 ? 1.6 : starts[0] + 0.6;
