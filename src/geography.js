@@ -136,6 +136,28 @@ export function stringTop(x, f) {
 // Where the door stood before the stairs were rebuilt; the yard is laid out round it.
 export const yardDoor = [-4.147, 3.997, 3.697, -3.057, 2.517, 4.127, -3.817, -3.607];
 export const yardOpen = [false, true, false, false, true, false, false, false];
+// The openings in a house's rear wall, as back() in yards.js cuts them:
+// the yard door, the sash over it on each upper storey, and the second
+// sash where the stair leaves room. [u0, u1, y0, y1] each. From indoors a
+// yard can be seen through these and through nothing else (render.js).
+const rears = [];
+export function rearOpenings(id) {
+  if (rears[id]) return rears[id];
+  const p = plans[id],
+    x = yardDoor[id],
+    space = 4.833 - p.end - (p.turn ? 1.19 : 0),
+    out = [[x - 0.536, x + 0.536, 0, 2.363]];
+  for (let k = 1; k < 4; k++) {
+    const mid = floors[k] + 1.589;
+    out.push([x - 0.473, x + 0.473, mid - 0.876, mid + 0.876]);
+    if (space > 1.115) {
+      const r = space > 1.56 ? 0.612 : 0.473,
+        c = p.dir * (4.82 - space / 2);
+      out.push([c - r, c + r, mid - 0.876, mid + 0.876]);
+    }
+  }
+  return (rears[id] = out);
+}
 export const frontPost = 3.48;
 // Stair headhouses are set at slightly different heights. A beam over
 // the exit is the lintel for the roof door, clear of every landing.
