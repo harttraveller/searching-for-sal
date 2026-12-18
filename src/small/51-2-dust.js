@@ -14,7 +14,7 @@ const h = (k) => {
   const s = Math.sin(k * 91.7 + 47.3) * 24634.6345;
   return s - Math.floor(s);
 };
-export const dustAt = [-2.42, -1.8];
+export const dustAt = [-2.38, -1.76];
 
 function mite(x, z, yaw) {
   group(x, 0.00012, z, yaw, () => {
