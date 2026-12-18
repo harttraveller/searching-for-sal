@@ -16,6 +16,7 @@ import { label } from '../block.js';
 import { touch } from '../touch.js';
 import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
+import { pool, gravel, steppers, mossJoints, drift, puddle, bricks } from './yard-ground.js';
 
 const { sin, cos, PI } = Math;
 const tin = 0x77756e,
@@ -399,12 +400,43 @@ export function yard47() {
   box(-2.2, 1.08, -11.1, 0.1, 0.13, 0.05, 0x5b5d59, 'white', 0, 0, 0, 'metal');
   box(-2.2, 1.03, -11.15, 0.035, 0.06, 0.025, 0xe9e2d0, 'white');
   let on = true;
+  // What the bulbs throw: the table is the warm centre of the yard.
+  const throw47 = animateParts(0, 0, 0, (m) => {
+    m.makeTranslation(0, on ? 0 : -3, 0);
+    return true;
+  }, () => {
+    pool(-1.45, 0.009, -14.55, 3.3);
+    pool(-1.45, 0.0095, -14.55, 2.0);
+    pool(-1.45, 0.762, -14.55, 0.9);
+    for (const t of [0.3, 0.7]) pool(-2.2 + 5.2 * t, 0.007, -11.2 - 3.75 * t, 2.0);
+    for (const t of [0.6, 0.85]) pool(3.0 - 7.95 * t, 0.007, -14.95 - 2.05 * t, 1.8);
+  }, 30);
   touch(-2.2, 1.03, -11.15, 0.05, 1.7, () => (on ? 'Switch off the lights' : 'Switch on the lights'), (audio) => {
     on = !on;
+    throw47.asleep = false;
     for (const p of lit) tintPart(p, on ? 1 : 0.11);
     audio.hand('switch', on);
     worked.listen?.('switch', { id: 'yard-47' });
   });
+  // The lamp by the door; the lit kitchen window in the air shaft on its
+  // own floor and the brick across from it, spilling out into the yard.
+  pool(-2.24, 1.75, -11.085, 2.3, pi);
+  pool(-2.24, 0.005, -11.85, 2.4);
+  pool(4.0, 0.006, -12.35, 1.9);
+  pool(3.21, 1.4, -12.35, 2.2, pi / 2);
+  pool(4.0, 0.0065, -11.2, 1.4);
+  // The ground: old brick under the table, gravel under the herbs, stones
+  // from the door to the table, a puddle, fig leaves, bark from the block.
+  bricks(-1.45, -14.55, 2.7, 2.5, 0.2);
+  gravel(-4.62, -13.25, -4.62, -17.1, 0.66);
+  steppers([[-3.05, -11.95], [-2.6, -13.1]], 4791);
+  puddle(0.3, -12.95, 0.65, 4792);
+  mossJoints(18, 13, -5, -2.6, 4793);
+  const fig = [0xc9a032, 0xa8832a, 0x8a6a2a, 0xd8b84a, 0x6e5a2a];
+  drift(1.9, -15.3, 1.1, 0.3, 50, 4794, fig);
+  drift(-4.4, -17.6, 0.5, 0.25, 30, 4795, fig);
+  drift(4.4, -17.55, 0.5, 0.3, 30, 4796, fig);
+  drift(-0.75, -12.35, 0.55, 0.5, 40, 4797, [0x5a3a26, 0x7a5a3e, 0xc7a070]);
   // Laying down the hand that was left standing shows what Gio held.
   const prior = gio.then;
   gio.then = (open, audio, notify) => {
