@@ -137,7 +137,36 @@ Left bright: Luca's fizz (34%: fizz is bright), and two latches played
 very fast that measure under −49 LUFS-M (the bar tap shut, Luca's radio
 knob).
 
-KNOCK-SECTION
+## The knock (`tap(what, size)`, F on a thing with no working)
+
+Measured as `rap()` in `src/main.js` calls it, nine matters at the four
+sizes (36 rows, group `knock`). Before is the lead's voice as committed in
+`9b8016a`; now is after the changes below.
+
+- Quiet: all between −42.8 LUFS-M (wood and plain at 1.75 m, 6 dB under the
+  reference) and −56.9 (china at 8 mm); none near −69. Each smaller size is
+  2 to 4 dB quieter, as the voice intends.
+- Short: 0.19 to 0.74 s to 60 dB under the peak (cloth the longest: a
+  brush, not a rap).
+- Harsh: before, wood, plain and metal had 44 to 59% of their energy above
+  5 kHz (the plain knock played `wood` at rate 2, ×1.9 for 8 mm) and seven
+  began on their peak. Now the most is metal's 31% at 34 cm; no row is
+  flagged.
+- Told apart: by `apart.mjs`, the closest pair before was leaf and paper
+  (score 2.2: spectra 0.24 apart, 0.38 octaves, the same length, 0.8 dB:
+  one brush of the same sample each), then wood and plain (the same sample,
+  0.01 octaves apart, only 6 dB quieter). Now the closest pair at any size
+  scores 2.97 (leaf and paper at 1.75 m: 0.67 octaves apart, paper raps
+  twice); wood and plain stand 0.24 to 0.45 octaves and a spectrum 0.6
+  apart. Whether 3 is "plainly different" to an ear is not known: it is
+  the first thing to listen to.
+
+Changes: a `knuckle` sample (the `wood` impact with 0.35 noise instead of
+0.5 and a 2.2 ms rise) for wood and plain; plain is `landing` at 0.85 with
+a faint knuckle on top, a dull thud; paper raps twice at 2.2, leaf brushes
+once at 1.0; cloth, leaf and paper now rise in pitch for a smaller visitor
+as the other matters do (they only grew quieter).
+
 
 ## Listen to these first
 
