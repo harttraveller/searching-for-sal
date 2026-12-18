@@ -94,14 +94,16 @@ export function brazier() {
 export function dunes() {
   const top = 1.1965,
     r = variation(4741);
+  // The bed the ripples lie on: flour, not marble, between the crests.
+  box(0.71, top + 0.0003, -0.265, 0.23, 0.0006, 0.27, 0xf3ecdc);
   for (let i = 0; i < 9; i++) {
     const x = 0.62 + i * 0.022 + r(-0.003, 0.003);
     for (let j = 0; j < 7; j++) {
       const z = -0.37 + j * 0.035 + r(-0.006, 0.006),
-        h = 0.002 + 0.0018 * Math.sin(j * 0.9 + i) ** 2;
-      ball(x, top + h * 0.45, z, 0.011, h, 0.042, 0xfbf6ea);
-      // The steep lee face, downwind.
-      ball(x + 0.004, top + h * 0.3, z, 0.004, h * 0.8, 0.036, 0xf1e9d8);
+        h = 0.003 + 0.0025 * Math.sin(j * 0.9 + i) ** 2;
+      ball(x, top + h * 0.4, z, 0.012, h, 0.058, 0xfbf6ea);
+      // The steep lee face, downwind, in its own shadow.
+      ball(x + 0.0045, top + h * 0.28, z, 0.004, h * 0.8, 0.05, 0xe4dac6);
     }
   }
   // A grain of semolina, yellow, among the white; a scrap of dough.
