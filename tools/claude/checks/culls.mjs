@@ -1,4 +1,4 @@
-// Culling check: node tools/claude/checks/culls.mjs [--rule rear|moving] [--samples 200] [--seed 1] [--where indoors|street|roofs|all] [--noreload]
+// Culling check: node tools/claude/checks/culls.mjs [--rule rear|moving|street|empty|lean] [--samples 200] [--seed 1] [--where indoors|street|roofs|all] [--noreload]
 // A culling rule may only ever leave out what cannot be seen. This stands
 // the eye at many places, draws the frame as the game draws it and again
 // with the rule switched off (claude.sameWithout in probe-extra.js), and
