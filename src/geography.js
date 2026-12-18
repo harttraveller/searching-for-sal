@@ -50,11 +50,13 @@ function plan(street, entry, dir, end, turn, width, ground, upper) {
     return { n, going, rise, run: (n - 1) * going };
   });
   const starts = steps.map((s) => end - s.run);
+  // The wall string's capping is a path for the smallest visitors; on a
+  // straight stair it is wider, to pass the hinges of the yard door.
   const flights = [];
   for (let j = 0; j < 4; j++) {
     const s = steps[j];
     if (!turn)
-      flights.push({ j, ...s, d0: divide, d1: rearFace, foot: starts[j], sign: 1, base: floors[j], wall: [rearFace - stringPath, rearFace], open: divide });
+      flights.push({ j, ...s, d0: divide, d1: rearFace, foot: starts[j], sign: 1, base: floors[j], wall: [rearFace - 1.5 * stringPath, rearFace], open: divide });
     else {
       flights.push({ j, ...s, d0: divide, d1: spine[0], foot: starts[j], sign: 1, base: floors[j], wall: [spine[0] - stringPath, spine[0]], open: divide });
       flights.push({ j, ...s, d0: spine[1], d1: rearFace, foot: end, sign: -1, base: floors[j] + s.n * s.rise, wall: [rearFace - stringPath, rearFace], open: spine[1], far: true });
