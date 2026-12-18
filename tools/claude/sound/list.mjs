@@ -13,8 +13,8 @@ const placed = (group, id, setup, p, feet, len, extra = {}) => ({
   id,
   len,
   spans: [[Math.min(1.5, len / 4), len]],
-  run: `const p = { x: ${p[0]}, y: ${p[1]}, z: ${p[2]} }; h.beds.length = 0; ${setup};
-    for (let t = 0.03; t < ${len}; t += 0.1) at(t, () => h.listen(p, ${feet}, 1, 0, t, false));`,
+  run: `const p = { x: ${p[0]}, y: ${p[1]}, z: ${p[2]} }; h.beds.length = 0; ${setup}; h.listen(p, ${feet}, 1, 0, 0, false);
+    for (let t = 0.04; t < ${len}; t += 0.1) at(t, () => h.listen(p, ${feet}, 1, 0, t, false));`,
   ...extra,
 });
 // Places: the floor of a west shop (44), an east shop (47), a first-floor
@@ -173,7 +173,8 @@ export const sounds = [
   placed('seq', 'train (local, from street)', "h.start('local', 'train', 0.776, null, 1, 1, false, 0)", ST, 0, 30),
   placed('seq', 'train (local, in the vault)', "h.start('local', 'train', 0.776, null, 1, 1, false, 0)", [4.4, -3, -3], -4.6, 30),
   placed('seq', 'clock tick (watch shop, 1 m)', "h.start('tick', 'watch', 0.321, [18.98, 1.434, -13.91], 2.679, 0.704)", [18.4, 1.6, -13.2], 0, 1, { spans: [[0, 1]] }),
-  placed('seq', 'clock tock (heirloom, 0.5 m)', "h.start('tock', 'heirloom', 0.115, [-6.47, 10.46, 8.19], 0.37, 1.13)", [-6.6, 11.9, 8.6], 10.4, 1, { spans: [[0, 1]] }),
+  placed('seq', 'clock tock (heirloom, 1.75 m, beside)', "h.start('tock', 'heirloom', 0.115, [-6.47, 10.46, 8.19], 0.37, 1.13)", [-6.6, 12.0, 8.6], 10.4, 1, { spans: [[0, 1]] }),
+  placed('seq', 'clock tock (heirloom, 7 cm, 0.3 m)', "h.start('tock', 'heirloom', 0.115, [-6.47, 10.46, 8.19], 0.37, 0.732)", [-6.47, 10.47, 8.49], 10.4, 1, { spans: [[0, 1]] }),
   // ---- beds and loops ----
   placed('bed', 'street avenue (pavement)', "h.beds.push(['avenue', 'road', 0.395, null, 1, 0.964, true, 3])", ST, 0, 60, { loopKey: 'avenue' }),
   placed('bed', 'street motors (pavement)', "h.beds.push(['motors', 'road', 0.287, null, 1, 0.876, true, 3])", ST, 0, 60, { loopKey: 'motors' }),

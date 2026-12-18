@@ -87,11 +87,16 @@ try {
 } finally {
   await browser.close();
 }
-const file = here + 'out/' + tag + (group ? '-' + group : '') + '.json';
-let old = [];
-try {
-  old = JSON.parse(read(file, 'utf8'));
-} catch {}
-const merged = [...old.filter((r) => !rows.some((n) => n.id === r.id)), ...rows];
-writeFileSync(file, JSON.stringify(merged, null, 1));
-console.log(rows.length, 'rendered into', file.replace(root, ''));
+// Each row goes to the file of its group. A whole group replaces its
+// file; a run with --only updates just its own rows.
+for (const g of new Set(rows.map((r) => r.group))) {
+  const file = here + 'out/' + tag + '-' + g + '.json';
+  let old = [];
+  try {
+    old = JSON.parse(read(file, 'utf8'));
+  } catch {}
+  const mine = rows.filter((r) => r.group === g);
+  const merged = arg('only') ? [...old.map((r) => mine.find((n) => n.id === r.id) || r), ...mine.filter((n) => !old.some((r) => r.id === n.id))] : mine;
+  writeFileSync(file, JSON.stringify(merged, null, 1));
+}
+console.log(rows.length, 'rendered');

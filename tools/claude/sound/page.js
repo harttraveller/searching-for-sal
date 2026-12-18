@@ -197,6 +197,18 @@
     const from = Math.round(T0 * RATE);
     const out = { all: measure(buf, from) };
     if (entry.spans) out.spans = entry.spans.map(([f, t]) => measure(buf, from + Math.round(f * RATE), Math.min(buf.length, from + Math.round(t * RATE))));
+    // Every one-shot buffer the voice made or used: how far from zero it
+    // ends and starts, against its own peak (a cut-off end clicks).
+    out.ends = {};
+    for (const [k, b] of Object.entries(h.samples)) {
+      if (!b || !b.getChannelData) continue;
+      const d = b.getChannelData(0);
+      let pk = 0;
+      for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i]));
+      let e = 0;
+      for (let i = Math.max(0, d.length - 4); i < d.length; i++) e = Math.max(e, Math.abs(d[i]));
+      out.ends[k] = { end: db(e / pk), start: db(Math.abs(d[0]) / pk), seconds: b.duration };
+    }
     if (entry.loopKey) {
       // The join of a loop: its last sample against its first, beside the
       // largest step anywhere inside it.
@@ -206,6 +218,26 @@
         let inner = 0;
         for (let i = 1; i < d.length; i++) inner = Math.max(inner, Math.abs(d[i] - d[i - 1]));
         out.join = { seam: Math.abs(d[d.length - 1] - d[0]), inner, seconds: s.duration };
+        // Pops: 5 ms frames standing 6 dB or more over the median frame,
+        // at least 30 ms apart. A real hearth spits a few times a second
+        // at most; a loop that pops every 100 ms reads as frying.
+        const f = Math.round(0.005 * s.sampleRate), e = [];
+        for (let i = 0; i + f <= d.length; i += f) {
+          let q = 0;
+          for (let j = i; j < i + f; j++) q += d[j] * d[j];
+          e.push(10 * Math.log10(q / f + 1e-20));
+        }
+        const med = [...e].sort((x, y) => x - y)[e.length >> 1];
+        let pops = 0, lastPop = -99, top = -99, over9 = 0;
+        for (let i = 1; i < e.length - 1; i++) {
+          top = Math.max(top, e[i] - med);
+          if (e[i] - med >= 6 && e[i] >= e[i - 1] && e[i] >= e[i + 1] && i - lastPop >= 6) {
+            pops++;
+            lastPop = i;
+            if (e[i] - med >= 9) over9++;
+          }
+        }
+        out.pops = { perSecond: pops / s.duration, over9PerSecond: over9 / s.duration, loudestOverMedian: top };
       }
     }
     return out;
