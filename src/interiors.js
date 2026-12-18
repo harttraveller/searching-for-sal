@@ -13,6 +13,7 @@ import { ovenFire } from './luca/fire.js';
 import { lucaRoom, boothSeat } from './luca/index.js';
 import { tinyTown } from './toyroom.js';
 import { ferrisAngle, ferrisRim } from './toys/answers-45.js';
+import { stoolSeat } from './owl/answers-49.js';
 import { railTown } from './railway.js';
 import { sideB } from './side-b.js';
 import { cuckoo } from './timepieces.js';
@@ -909,7 +910,7 @@ function jazz() {
 
     cylinder(1.34, 0.386, z, 0.051, 0.772, ink);
     cylinder(1.34, 0.023, z, 0.225, 0.046, gilt);
-    cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood);
+    stoolSeat(1.34, 0.767, z, () => cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood), j);
     solid(1.34, 0.767, z, 0.366, 0.122, 0.366);
   }
   lamp(2.285, 1.15, -6.159, oxblood);

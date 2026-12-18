@@ -314,7 +314,7 @@ function kaleidoscope(x, z, yaw, col, seed) {
         },
         5,
       );
-      handle(0, 0, 0, 0.09, 'Look into the kaleidoscope', () => {
+      handle(0, 0, 0, 0.09, () => (chamber.n ? 'Turn it and look again' : 'Look into the kaleidoscope'), () => {
         chamber.start();
         lookInto(seed + chamber.n);
         egg('toy-kaleidoscope', 'Through the kaleidoscope', 'Looked into a kaleidoscope in the window at Tiny Town and turned it.');

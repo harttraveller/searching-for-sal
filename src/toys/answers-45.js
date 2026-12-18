@@ -5,9 +5,9 @@
 // Everything is built in the shop's own frame (x along the street, z into
 // the shop negative), like the rest of src/toys.
 import * as T from 'three';
-import { animateParts, box, ball, line, group, point, pi } from '../render.js';
+import { animateParts, box, ball, pole, line, group, point, pi } from '../render.js';
 import { doormat, pinwheels } from '../doorways.js';
-import { mover, slide } from '../works.js';
+import { mover, slide, worked } from '../works.js';
 import { touch, touchBox } from '../touch.js';
 import { railwayParts } from '../railway.js';
 import { paper, print } from '../printshop.js';
@@ -364,5 +364,46 @@ export function doorway() {
     });
     ball(-0.12, 0.008, -0.98, 0.016, 0.016, 0.016, 0x3a9a5a, 'white', 'dew');
     box(-0.05, 0.0035, -1.2, 0.05, 0.001, 0.028, 0xfff1cd, 'white', 0.4);
+  });
+}
+
+// ------------------------------------------------------------ the den drum
+// A tin drum with its two sticks, in the children's den under the train
+// table (shop frame). Beaten, the skin jumps and the sticks bounce; a
+// knuckle on it (src/knock.js, which sounds it) makes them jump as well.
+export function denDrum() {
+  const x = -1.55,
+    z = -1.75,
+    R = 0.075,
+    H = 0.07;
+  pole(x, H / 2, z, R, H, 0xc23a2a, 'white', 'metal');
+  for (const y of [0.006, H - 0.006]) pole(x, y, z, R + 0.004, 0.012, 0xe6b23a, 'white', 'metal');
+  for (let k = 0; k < 8; k++) {
+    const a = (k * pi) / 4;
+    line(x + R * cos(a), 0.012, z + R * sin(a), x + R * cos(a + pi / 4), H - 0.012, z + R * sin(a + pi / 4), 0.0012, 0xefe1b6);
+  }
+  const st = running(
+    x,
+    H,
+    z,
+    (m, e) => {
+      const b = e < 0.5 ? 0.012 * Math.abs(sin(e * 25)) * (1 - e / 0.5) : 0;
+      m.makeTranslation(0, b, 0);
+      return !(e < 0.5);
+    },
+    () => {
+      pole(x, H + 0.001, z, R - 0.004, 0.002, 0xefe6d2);
+      for (const s of [-1, 1]) line(x + 0.02 * s, H + 0.004, z - 0.03, x + 0.07 * s, H + 0.02, z + 0.09, 0.0035, 0xd6a572);
+    },
+    4,
+  );
+  const beat = (audio) => {
+    st.start();
+    audio.answers?.('drum', 1);
+  };
+  handle(x, H + 0.01, z, 0.09, () => (now() - st.t0 < 1.5 ? 'Beat it again' : 'Beat the drum'), beat, 1.2);
+  const box3 = new T.Box3().setFromPoints([point(x - R, 0, z - R), point(x + R, H + 0.02, z + R)]).expandByScalar(0.01);
+  worked.hear?.((kind, detail) => {
+    if (kind === 'knock' && detail?.at && box3.containsPoint(detail.at)) st.start();
   });
 }
