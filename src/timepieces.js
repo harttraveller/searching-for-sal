@@ -1,5 +1,6 @@
 import { touch } from './touch.js';
 import { swing } from './works.js';
+import { chestDrawer } from './brass/answers-51.js';
 import { write } from './handwriting.js';
 import * as T from 'three';
 import {
@@ -593,10 +594,13 @@ function walnutWall(clock) {
     // Customer's repaired kitchen timer, running behind the bench.
     for (let j = 0; j < 3; j++) {
       box(0.564, 0.377 + j * 0.341, 0.404, 0.704, 0.337, 0.523, j % 2 ? rose : old, 'wood');
-      box(0.564, 0.377 + j * 0.341, 0.672, 0.669, 0.277, 0.022, chestnut, 'wood');
-      ball(0.564, 0.36 + j * 0.341, 0.696, 0.05, 0.047, 0.056, brass, 'white', 'metal');
+      // Each drawer pulls out (brass/answers-51.js).
+      chestDrawer(j, 0.564, 0.377 + j * 0.341, 0.672, () => {
+        box(0.564, 0.377 + j * 0.341, 0.672, 0.669, 0.277, 0.022, chestnut, 'wood');
+        ball(0.564, 0.36 + j * 0.341, 0.696, 0.05, 0.047, 0.056, brass, 'white', 'metal');
+      });
     }
-    solid(0.564, 0.622, 0.416, 0.709, 1.247, 0.56);
+    solid(0.564, 0.622, 0.39, 0.709, 1.247, 0.5);
     box(0.564, 0.116, 0.392, 0.711, 0.232, 0.577, old, 'wood');
     box(0.564, 1.226, 0.382, 0.773, 0.043, 0.623, rose, 'wood');
   });

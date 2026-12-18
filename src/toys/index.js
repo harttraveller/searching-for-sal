@@ -6,6 +6,7 @@ import { windowBoard } from './window.js';
 import { animalWall, kites } from './walls.js';
 import { den, penguin } from './floor.js';
 import { topShelf } from './top-shelf.js';
+import { waveOff, doorway, denDrum } from './answers-45.js';
 
 export function toyShop() {
   robot();
@@ -15,6 +16,9 @@ export function toyShop() {
   den();
   penguin(-0.35, -3.3);
   topShelf();
+  waveOff();
+  doorway();
+  denDrum();
   // By the door, on the left wall, for the chandelier.
   lightSwitch(-4.87, 1.405, -0.45, pi / 2, { into: 2.5, within: 4 });
 }

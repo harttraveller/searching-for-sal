@@ -66,7 +66,7 @@ export function penguin(x, z) {
     7,
   );
   const ends = [point(x, 0.06, z), point(x, 0.06, z + 1)];
-  const target = handle(x, 0.06, z, 0.08, 'Wind the penguin', (audio) => {
+  const target = handle(x, 0.06, z, 0.08, () => (walk.n ? 'Wind him to walk back' : 'Wind the penguin'), (audio) => {
     if (now() - walk.t0 < T) return;
     if (walk.n) {
       st.from += st.dir;
