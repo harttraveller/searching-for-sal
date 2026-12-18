@@ -117,8 +117,9 @@ function bike() {
   // bottom: its torus is squashed and set low.
   const wheel = (centre, flat) => {
     const [x, y, z] = centre;
-    ring(x, y, z, R - 0.012, 0.016, rubber, 0, PI / 2 + yaw, 'metal');
-    ring(x, y, z, R - 0.03, 0.006, steel, 0, PI / 2 + yaw, 'metal');
+    // Tyre and rim share the guard hoops' section of ring (one batch).
+    ring(x, y, z, R - 0.012, (R - 0.012) * (0.0035 / 0.066), rubber, 0, PI / 2 + yaw, 'metal');
+    ring(x, y, z, R - 0.03, (R - 0.03) * (0.0035 / 0.066), steel, 0, PI / 2 + yaw, 'metal');
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * 2 * PI;
       line(x, y, z, x - sin(a) * (R - 0.03) * s, y + cos(a) * (R - 0.03), z - sin(a) * (R - 0.03) * c, 0.0012, steel, 'pole', 'white', 'metal');

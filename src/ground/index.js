@@ -2,13 +2,14 @@
 // curbFinds() (sweepings.js): the prints, the pavement's stamp, the leaf
 // drifts, the kerb and gutter, the tree pits, the small things and the
 // places made of them.
+import { section } from '../render.js';
 import { printed, tag } from './print.js';
 import { stamp } from './pavement.js';
 import { leafDrifts } from './leaves.js';
-import { kerbAndGutter, mossPatches } from './kerb.js';
+import { kerbAndGutter, micaFlakes, mossPatches } from './kerb.js';
 import { pits } from './pits.js';
 import { finds, findPrints } from './finds.js';
-import { places } from './places.js';
+import { openPlaces, places } from './places.js';
 
 function prints() {
   // The contractor pressed his stamp into the wet concrete in 1987.
@@ -22,6 +23,12 @@ export function groundWorks() {
   kerbAndGutter();
   mossPatches();
   pits();
-  finds();
-  places();
+  openPlaces();
+  // Everything smaller than a pixel from a standing eye in one section,
+  // drawn only while the eye is below 25 cm.
+  section(0, true, 'below', () => {
+    micaFlakes();
+    finds();
+    places();
+  });
 }

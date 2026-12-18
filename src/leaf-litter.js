@@ -138,15 +138,15 @@ export function leafShapes() {
     }
   }
 }
-// Leaner leaves for the drifts, where hundreds lie in one view: half the
-// spokes, five rings. And the oak's own picture.
+// Leaner leaves for the drifts, where hundreds lie in one view: ten
+// spokes, three rings, fifty triangles. And the oak's own picture.
 export function leanLeaves() {
   if (shapes.mapleLeanDome) return;
-  const n = 16,
-    rn = 5;
-  for (const [name, kinds] of [['maple', ['dome', 'tent']], ['fan', ['dome']], ['oak', ['dome']]]) {
+  const n = 10,
+    rn = 3;
+  for (const [name, kinds] of [['maple', ['dome']], ['fan', ['dome']], ['oak', ['dome']]]) {
     const p = profile(name, n);
-    p.veins = p.veins.map((v) => Math.round(v / 2));
+    p.veins = p.veins.map((v) => Math.round((v * n) / spokes));
     for (const kind of kinds) {
       const pos = [p.base[0], 1, p.base[1]],
         uv = [p.base[0] + 0.5, 0.5 - p.base[1]],

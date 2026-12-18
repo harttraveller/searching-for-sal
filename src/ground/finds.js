@@ -5,7 +5,7 @@
 // 25 cm (the two small sizes, and 34 cm on the road), so from full height
 // none of it is drawn, and from close by each is kept or dropped by its
 // own size.
-import { add, box, ring, section } from '../render.js';
+import { add, box, ring } from '../render.js';
 import { gardenHeight } from '../garden-height.js';
 import { cell, printed, written, tag } from './print.js';
 
@@ -48,10 +48,10 @@ export function cap(x, z, key, col, yaw = 0, upside = false, y = groundAt(x, z))
   } else tag(key, x, y + 0.00615, z, 0.021, yaw);
 }
 export function ringPull(x, z, yaw = 0, y = groundAt(x, z)) {
-  hoop(x, y + 0.0007, z, 0.0055, 0xb9bcbe, PI / 2, 0, 'alloy');
+  hoop(x, y + 0.0007, z, 0.0055, 0xb9bcbe, PI / 2, 0, 'metal');
   const c = cos(yaw),
     s = sin(yaw);
-  add('box', x + c * 0.009, y + 0.0004, z - s * 0.009, 0.011, 0.0005, 0.0085, 0xc3c5c6, 'white', 0, yaw, 0, 'alloy');
+  add('box', x + c * 0.009, y + 0.0004, z - s * 0.009, 0.011, 0.0005, 0.0085, 0xc3c5c6, 'white', 0, yaw, 0, 'metal');
 }
 export function butt(x, z, yaw = 0, burnt = 0.012, y = groundAt(x, z)) {
   const c = cos(yaw),
@@ -150,7 +150,6 @@ function cluster(r, x, z, kinds, spread = 0.12) {
   }
 }
 export function finds() {
-  section(0, true, 'below', () => {
     const r = variation(44045);
     // Round the start of the walk, in front of 44.
     cluster(r, 1.42, 8.3, ['cap', 'butt', 'butt', 'gum', 'glass']);
@@ -188,5 +187,4 @@ export function finds() {
         const n = 1 + Math.floor(r(0, 3));
         cluster(r, x + r(-0.05, 0.05), z, Array.from({ length: n }, () => kinds[Math.floor(r(0, kinds.length))]), 0.1);
       }
-  });
 }
