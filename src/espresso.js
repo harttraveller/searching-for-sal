@@ -1,5 +1,6 @@
 import {
   add,
+  animateParts,
   ball,
   box,
   canvas,
@@ -16,6 +17,8 @@ import {
 } from './render.js';
 import { iron, cream, brass, steam } from './block.js';
 import { handhold, ledge } from './perches.js';
+import { mover } from './works.js';
+import { touch } from './touch.js';
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { flat, paperOnWall as sign, ink, stains, ellipse, photograph, framed, print } from './printshop.js';
@@ -349,6 +352,8 @@ function gauge() {
     ellipse(c, 0, 0, 9, 9, '#271920');
   });
 }
+// The grinder's last dose, by the wall clock.
+const grinding = { since: -99, wheel: null };
 export function machine() {
   gauge();
   group(-2.477, 0, -3.388, pi / 2, () => {
@@ -396,9 +401,22 @@ export function machine() {
   group(-2.409, 1.099, -3.501, pi / 2, () => {
     eased(0, 0.043, 0.031, 0.327, 0.089, 0.411, green);
     eased(0, 0.282, -0.047, 0.281, 0.448, 0.253, green);
-    pole(0, 0.514, -0.047, 0.145, 0.039, silver);
-    for (let i = 0; i < 28; i++)
-      pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
+    // The dose wheel turns while the burrs run (coffee/bar.js works it).
+    grinding.wheel = animateParts(0, 0.513, -0.047, (m) => {
+      const t = performance.now() / 1000 - grinding.since;
+      m.makeRotationY(t < 2.4 ? t * 7 : 0);
+      return t > 2.4;
+    }, () => {
+      pole(0, 0.514, -0.047, 0.145, 0.039, silver);
+      for (let i = 0; i < 28; i++)
+        pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
+    });
+    touch(0, 0.45, 0.05, 0.16, 1.5, () => (performance.now() / 1000 - grinding.since < 2.4 ? 'Grinding' : 'Grind a dose'), (audio) => {
+      if (performance.now() / 1000 - grinding.since < 2.4) return;
+      grinding.since = performance.now() / 1000;
+      grinding.wheel.asleep = false;
+      audio.coffee?.('grind');
+    });
     add('cap', 0, 0.69, -0.047, 0.285, 0.331, 0.285, 0xe9ebe7, 'white', pi, 0, 0, 'bottleglass');
     add('cap', 0, 0.618, -0.047, 0.225, 0.181, 0.225, 0x472b1f, 'white', pi);
     pole(0, 0.86, -0.047, 0.151, 0.034, ebony);
@@ -434,9 +452,26 @@ export function pastry() {
     pole(0, 0.104, 0, 0.037, 0.184, brass);
     pole(0, 0.199, 0, 0.283, 0.029, white);
     ring(0, 0.213, 0, 0.274, 0.008, copper, pi / 2);
-    add('ovenDome', 0, 0.313, 0, 0.571, 0.469, 0.571, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
-    add('round', 0, 0.269, 0, 0.572, 0.108, 0.572, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
-    ball(0, 0.574, 0, 0.083, 0.078, 0.083, brass);
+    // The dome lifts off by its knob, and goes back.
+    mover(
+      0,
+      0.214,
+      0,
+      (m, s) => m.makeRotationX(-0.35 * s).setPosition(0, 0.3 * s, -0.06 * s),
+      {
+        title: ['Lift the cake dome', 'Put the dome back'],
+        sound: 'none',
+        kind: 'lid',
+        time: 0.6,
+        reach: 1.6,
+        then: (open, audio) => audio.coffee?.('dome', open ? 1 : 0),
+      },
+      () => {
+        add('ovenDome', 0, 0.313, 0, 0.571, 0.469, 0.571, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
+        add('round', 0, 0.269, 0, 0.572, 0.108, 0.572, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
+        ball(0, 0.574, 0, 0.083, 0.078, 0.083, brass);
+      },
+    );
     for (let i = -1; i <= 1; i++) {
       let x = i * 0.141;
       ball(x, 0.259, -0.091, 0.126, 0.089, 0.136, 0xb26524);
