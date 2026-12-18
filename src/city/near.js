@@ -50,7 +50,8 @@ const nightPane = () => 0xff0000 | (12 + Math.floor(r() * 236));
 function window(x, y, w, h, trim) {
   ledge(x, y, 0.02, w + 0.12, h + 0.1, 0.05, 0x29241f);
   const roll = r();
-  if (roll < 0.07) box(x, y, 0.046, w - 0.05, h - 0.07, 0.03, pick([0xf9c26b, 0xf3b65e, 0xffd28a]), 'white', 0, 0, 0, 'glow');
+  // Lit only after dark, each by its own switch point (the ledge shader).
+  if (roll < 0.07) ledge(x, y, 0.046, w - 0.05, h - 0.07, 0.03, (pick([0, 1, 2]), 0xff0000 | (12 + (Math.floor(roll * 1e5) % 236))));
   else ledge(x, y, 0.046, w - 0.05, h - 0.07, 0.03, roll < 0.52 ? nightPane() : pick([0x353d45, 0x2f363e, 0x404852]));
   ledge(x, y + 0.04 * h, 0.066, w - 0.05, 0.05, 0.02, trim);
   if (r() < 0.45) ledge(x + (r() < 0.5 ? -1 : 1) * w * 0.26, y + 0.05, 0.062, w * 0.42, h - 0.14, 0.01, pick(fabrics));

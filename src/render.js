@@ -6,6 +6,7 @@ import { rememberSurface, atAnkle } from './ground-life.js';
 import { looseSoil } from './dig.js';
 import { distanceGroups, reflectedDetail, eyeDetail, allDetail } from './visibility.js';
 import { lampPower, switchLight } from './moment.js';
+import { nightCommon, streetNight } from './night.js';
 import { outsideCar, autoGlass, enamel, slick } from './clearcoat.js';
 import { paintFunctions, roadPaint } from './asphalt.js';
 import { lens } from './lens.js';
@@ -13,14 +14,14 @@ import { closeSurface, stock, surfaces, leavesOfPaper } from './relief.js';
 import { registerContact } from './contact.js';
 import { roofing } from './bitumen.js';
 import { sunBearing, hourLight, hourUniforms, hourExposure } from './weather.js';
-import { cityLight, farPosition } from './horizon.js';
+import { cityLight, farPosition, litWindowLight } from './horizon.js';
 import { bondScale } from './masonry.js';
 import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './daylight.js';
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
 import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt } from './illumination.js';
-import { floors, roof, address, headhouses, headroom } from './geography.js';
+import { floors, roof, address, headhouses, headroom, rearOpenings, hallOpenings, backWall, building } from './geography.js';
 import { cameraPass, skinFirst } from './photography.js';
 import * as T from 'three';
 export const V = (...a) => new T.Vector3(...a),
@@ -268,6 +269,8 @@ export function section(i, left, level, build) {
   build();
   current = previous;
 }
+// For the review tools: what each section is, in the order they were made.
+export const sectionNames = () => sections.map((s) => `${s.level}${s.x < 0 ? 'W' : 'E'}${s.z}`);
 export const shapes = {
   box: new T.BoxGeometry(),
   plane: new T.PlaneGeometry(),
@@ -315,8 +318,32 @@ function windClocks(time) {
     for (const [mesh, i, base] of parts) {
       mesh.setMatrixAt(i, transform.multiplyMatrices(change, base));
       mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.userData.heart) stray(mesh, base.elements, transform.elements);
     }
     if (settled === true) m.asleep = true;
+  }
+}
+// A moving batch is culled like a still one, by a sphere that holds every
+// part wherever it has been: the sphere of the parts at rest, grown by the
+// farthest any of them has strayed from its place and by any swelling.
+// It only grows, so a part can never be outside it.
+function stray(mesh, a, b) {
+  const u = mesh.userData,
+    c = u.heart;
+  const dx = (b[0] - a[0]) * c.x + (b[4] - a[4]) * c.y + (b[8] - a[8]) * c.z + b[12] - a[12],
+    dy = (b[1] - a[1]) * c.x + (b[5] - a[5]) * c.y + (b[9] - a[9]) * c.z + b[13] - a[13],
+    dz = (b[2] - a[2]) * c.x + (b[6] - a[6]) * c.y + (b[10] - a[10]) * c.z + b[14] - a[14];
+  const was = Math.sqrt(
+      Math.max(a[0] * a[0] + a[1] * a[1] + a[2] * a[2], a[4] * a[4] + a[5] * a[5] + a[6] * a[6], a[8] * a[8] + a[9] * a[9] + a[10] * a[10]),
+    ),
+    is = Math.sqrt(
+      Math.max(b[0] * b[0] + b[1] * b[1] + b[2] * b[2], b[4] * b[4] + b[5] * b[5] + b[6] * b[6], b[8] * b[8] + b[9] * b[9] + b[10] * b[10]),
+    );
+  if (is > was * u.swell) u.swell = is / was;
+  const far = Math.sqrt(dx * dx + dy * dy + dz * dz) + Math.max(0, is - was) * c.w;
+  if (far > u.strayed) {
+    u.strayed = far;
+    mesh.boundingSphere.radius = u.rest + far;
   }
 }
 // Pieces that change after the block is built keep a handle. A static
@@ -580,6 +607,8 @@ uniform vec2 resolution;
 // keep their grain fixed to the world when it would be seen large.
 float footprint=1.;
 ${hourLight}
+${nightCommon}
+${litWindowLight}
 ${sunlightThroughGlass}
 ${lampShadowing}
 // One plain look into the sun's map, for light that only needs to know
@@ -903,22 +932,9 @@ void main(){
    }
  }
  amb*=1.-.19*nearFloor*(1.-up);
- // The street lamps: eight lanterns 4.2 m up on the kerbs. Each throws a
- // pool on the pavement and the road and a wash up the lower fronts. Only
- // after dusk (streetGlow is 0 by day, so the loop costs nothing then).
- vec3 lampsOut=vec3(0.);
- if(streetGlow>0.&&inside<1.){
-  float sum=0.;
-  for(int i=0;i<8;i++){
-   float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
-   vec3 v=vec3(i<4?1.11:10.26,4.05,lz)-P;
-   float l2=dot(v,v);
-   vec3 L=v*inversesqrt(l2);
-   float down=.12+.88*smoothstep(-.35,.55,L.y);
-   sum+=lanternPower(lz)*down*(.05+.95*max(0.,dot(L,n)))/(.6+.26*l2);
-  }
-  lampsOut=vec3(1.,.69,.4)*sum*streetGlow*2.2*(1.-inside);
- }
+ // The street after dark: lanterns, shop windows, the city's sky glow
+ // (night.js). Nothing here at 5:05, when night and streetGlow are 0.
+${streetNight}
  amb=mix(amb,(vec3(.146,.119,.112)+vec3(.137,.154,.185)*up)*roomBase,inside);
  // Light from a source in the room: lamps and the sun through the glass.
  // Contact shadow darkens it less than the returned light in amb.
@@ -1028,11 +1044,19 @@ void main(){
  #endif
  #ifdef GLOW
   irradiance=vec3(1.32,1.15,.94);
+  // The shops' awning bulbs and sconces go out when the shop shuts, the
+  // cab's roof light when its driver goes home (night.js, hours.js).
+  if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3)irradiance*=mix(.06,1.,shopIsOpen(P));
+  else if(P.x>2.&&P.x<9.6&&P.y>1.35&&P.y<1.75)irradiance*=mix(.06,1.,taxiLit);
   roomDirect=vec3(0.);
   ao=1.;
  #endif
  #if defined(LABEL)||defined(SIGN)
-  irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade)*mix(1.,.16,night*(1.-inside))+lampsOut;
+  // Paper and paint take a fixed light, so a page reads the same in every
+  // corner. Indoors that light is the room's own: the day at the windows
+  // and the lamps that are on. With neither, a poster is as dark as its wall.
+  float pageLight=clamp(windowGain/1.1+lampGain*(18.*roomFill+1.5*lamp),.035,1.);
+  irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade)*mix(1.,.16,night*(1.-inside))*mix(1.,pageLight,inside)+lampsOut;
   roomDirect=vec3(0.);
  #endif
  #if defined(NEON)||defined(RELAY)
@@ -1041,7 +1065,9 @@ void main(){
     float breakT=mod(time,9.17);
     daylightTube=breakT<.423?.19+.65*step(.23,sin(time*64.)):1.;
    #endif
-   gl_FragColor=vec4(albedo*daylightTube*vec3(1.71,1.33,1.17),1.);
+   // A shut shop's tubes are dark glass with a little of the street in them.
+   float lit=shopIsOpen(P);
+   gl_FragColor=vec4(albedo*daylightTube*vec3(1.71,1.33,1.17)*lit+(1.-lit)*albedo*(.06+irradiance*.25+lampsOut*.3),1.);
    return;
  #endif
  #ifdef PROJECTED
@@ -1569,7 +1595,7 @@ export function finish() {
       local.fromArray(page, k);
       if (drivers) {
         drivers[i].parts.push([m, i, local.clone()]);
-        m.frustumCulled = false;
+        if (service === 'train') m.frustumCulled = false;
       }
       m.setMatrixAt(i, local);
       m.setColorAt(i, tint.fromArray(page, k + 16));
@@ -1577,6 +1603,16 @@ export function finish() {
     pages.length = 0;
     if (['crown', 'tenement', 'curtainwall'].includes(mode)) m.frustumCulled = false;
     m.computeBoundingSphere();
+    if (drivers && service !== 'train') {
+      // See stray(): the shape's own centre and radius, and the sphere of
+      // the parts as they were built.
+      const shape = shapes[kind];
+      if (!shape.boundingSphere) shape.computeBoundingSphere();
+      m.userData.heart = new T.Vector4(...shape.boundingSphere.center.toArray(), shape.boundingSphere.radius);
+      m.userData.rest = m.boundingSphere.radius;
+      m.userData.strayed = 0;
+      m.userData.swell = 1;
+    }
     if(!drivers && service!=='train' && !['grain','pool','white','shellStripe','menu'].includes(map))
       shelve(textures[map],m,redraw.get(map));
     if (service !== 'train') distanceGroups(m, kind, mode, !!drivers, room);
@@ -1769,6 +1805,81 @@ const photograph = cameraPass(renderer, eye, sun, shadow, common.sunMatrix.value
 
 const frustum = new T.Frustum(),
   viewProj = new T.Matrix4();
+// Indoors, in front of a house's rear wall and under its roof, the yards
+// show only through that wall's openings (the yard door and the sashes over
+// it), and from a room only where one of those lines up with a doorway in
+// the wall between the rooms and the stair hall. This says what an eye
+// there can see: null when the eye is anywhere else (the street, a yard, a
+// roof, under the ground), where the wider rules below decide.
+const opening = new T.Box3(),
+  ownGlass = new T.Box3(),
+  seen = { any: false, lo: 0, hi: 0, centre: 0, west: false };
+const rearIn = 10.92,
+  rearOut = 11.08,
+  rearMid = 11,
+  yardEnd = 18.1;
+function throughRear(camera) {
+  const west = camera.x < 5.6,
+    depth = west ? -4 - camera.x : camera.x - 15.35;
+  if (depth < 0.12 || depth > rearIn - 0.08 || camera.y > roof - 0.1 || camera.y < -0.05) return null;
+  const i = Math.round((2 - camera.z) / 10);
+  if (i < -1 || i > 2) return null;
+  const centre = 2 - 10 * i,
+    id = building(i, west),
+    ue = west ? centre - camera.z : camera.z - centre,
+    ye = camera.y;
+  seen.any = false;
+  seen.lo = Infinity;
+  seen.hi = -Infinity;
+  seen.centre = centre;
+  seen.west = west;
+  const openings = rearOpenings(id);
+  // A house whose rear wall has not been surveyed keeps the wide rule.
+  if (!openings.length) return null;
+  // So does an eye with its own front glass or a looking glass in view:
+  // either can show the rear wall by reflection, from where the eye itself
+  // is not looking.
+  ownGlass.min.set(west ? -4.03 : 15.32, 0, centre - 4.7);
+  ownGlass.max.set(west ? -3.97 : 15.38, roof, centre + 4.7);
+  if (frustum.intersectsBox(ownGlass) || mirrors.glass(frustum)) return null;
+  // A straight line through a wall's opening crosses the middle of the wall
+  // inside the opening, so each wall is taken as its middle plane. 'through'
+  // is how much wider a doorway in the hall wall looks on the rear wall,
+  // 'beyond' how much wider the rear opening looks at the yards' far end.
+  const doorways = depth < backWall - 0.3 ? hallOpenings(id) : null,
+    through = (rearMid - depth) / (backWall - depth),
+    beyond = (yardEnd - depth) / (rearMid - depth);
+  for (const [u0, u1, y0, y1] of openings) {
+    const x0 = west ? -4 - rearOut : 15.35 + rearIn,
+      z0 = west ? centre - u1 : centre + u0;
+    opening.min.set(x0, y0, z0);
+    opening.max.set(x0 + rearOut - rearIn, y1, z0 + u1 - u0);
+    if (!frustum.intersectsBox(opening)) continue;
+    if (!doorways) {
+      seen.any = true;
+      seen.lo = Math.min(seen.lo, u0, ue + (u0 - ue) * beyond);
+      seen.hi = Math.max(seen.hi, u1, ue + (u1 - ue) * beyond);
+      continue;
+    }
+    for (const [p0, p1, q0, q1] of doorways) {
+      // The part of this opening that shows through that doorway.
+      const a = Math.max(u0, ue + (p0 - 0.05 - ue) * through),
+        b = Math.min(u1, ue + (p1 + 0.05 - ue) * through);
+      if (a >= b || Math.max(y0, ye + (q0 - 0.05 - ye) * through) >= Math.min(y1, ye + (q1 + 0.05 - ye) * through)) continue;
+      seen.any = true;
+      seen.lo = Math.min(seen.lo, a, ue + (a - ue) * beyond);
+      seen.hi = Math.max(seen.hi, b, ue + (b - ue) * beyond);
+    }
+  }
+  return seen;
+}
+// Whether the yard of the lot centred at z can be seen through the rear
+// openings found above. A crown may lean a little over the fence.
+function yardSeen(rear, z) {
+  if (!rear.any) return false;
+  const u = rear.west ? rear.centre - z : z - rear.centre;
+  return rear.hi > u - 7 && rear.lo < u + 7;
+}
 export function draw(t) {
   const beforeRead=seed;
   readNearby(eye.position, lens.reading);
@@ -1785,6 +1896,7 @@ export function draw(t) {
     camera.y < -0.222 ||
     (camera.y < 1.96 && grates.some(([x, z]) => Math.hypot(x - camera.x, z - camera.z) < 2.16));
   const nose = express(t);
+  const rear = throughRear(camera);
   for (const s of sections) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
@@ -1811,7 +1923,8 @@ export function draw(t) {
             : s.level === 'yard'
               ? sameSide &&
                 (roomX > 0.12 || camera.y > 11.1) &&
-                (Math.abs(camera.z - s.z) < 16.2 || camera.y > 11.1)
+                (Math.abs(camera.z - s.z) < 16.2 || camera.y > 11.1) &&
+                (!rear || yardSeen(rear, s.z))
               : (s.level === 3 &&
                   s.z === -18 &&
                   s.x > 0 &&

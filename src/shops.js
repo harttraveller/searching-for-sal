@@ -2,6 +2,8 @@ import { variation as plantSeed } from './street-trees.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
 import { outsideCoffee, tote } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
+import { deliWorks } from './market/deli.js';
+import { marketWorks } from './market/index.js';
 import { volume } from './reading.js';
 import { bouquet } from './flowers.js';
 import { section } from './render.js';
@@ -193,7 +195,8 @@ function market() {
   for (const z of [-2.94, 6.94]) wall(-8, 2, z, 8, 4, 0.19, 0xb77553, 'brick');
   for (let i = 0; i < 3; i++) {
     if (i === 0) group(0, 0.24, 0, 0, () => shelf(-11.294, 4.46, pi / 2));
-    if (i === 2) shelf(-11.615, -1.21, pi / 2);
+    // The preserves bay is the refrigeration bank now (market/cold.js).
+    if (i === 2) aisle++;
     if (i === 0 || i === 1) pendant(-9.68, 2.839, 5.06 - i * 2.991);
     group(0, 0, 5.978 - i * 3.813, 0, () => {
       for (let x of [-5.48, -10.417]) line(x, 3.881, 0, x, 3.332, 0, 0.009, iron);
@@ -281,7 +284,13 @@ function market() {
   // The food case is sealed. Its cooling vents are below the drawers.
   group(-8.42, 0, 3.4, pi / 2, () => {
     delicatessen();
-    wall(0, 0.371, -0.416, 3.24, 0.742, 0.87, 0xbb8a61, 'wood');
+    deliWorks();
+    // The plinth stands over a void 10 cm high; one bay of it, behind a
+    // broken length of the kick plate, is open (market/small.js).
+    wall(0, 0.421, -0.416, 3.24, 0.642, 0.87, 0xbb8a61, 'wood');
+    wall(-0.51, 0.05, -0.416, 2.22, 0.1, 0.87, 0xbb8a61, 'wood');
+    wall(1.415, 0.05, -0.416, 0.41, 0.1, 0.87, 0xbb8a61, 'wood');
+    wall(0.905, 0.05, -0.59, 0.61, 0.1, 0.522, 0xbb8a61, 'wood');
     for (const s of [-1, 1]) {
       box(s * 0.825, 0.414, 0.024, 1.487, 0.534, 0.04, green);
       for (let k = 0; k < 12; k++) box(s * 0.825, 0.218 + k * 0.033, 0.046, 1.36, 0.018, 0.02, iron);
@@ -293,7 +302,8 @@ function market() {
         box(x, 0.613, -0.888, 0.195, 0.027, 0.036, brass);
       }
     }
-    box(0, 0.045, 0.023, 3.25, 0.067, 0.06, iron);
+    box(-0.44, 0.045, 0.023, 2.37, 0.067, 0.06, iron);
+    box(1.24, 0.045, 0.023, 0.77, 0.067, 0.06, iron);
     box(0, 0.775, -0.41, 3.32, 0.083, 0.94, 0xdaa365);
     solid(0, 1.11, -0.47, 3.18, 0.662, 0.757);
     box(0, 1.11, -0.812, 3.18, 0.662, 0.073, 0x423327);
@@ -484,7 +494,6 @@ function market() {
           a,
         );
       }
-      line(0, 0.246, 0.152, 0.057, 0.351, 0.153, 0.005, red);
       ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
       pole(0, 0.409, 0, 0.035, 0.093, brass);
       add('cap', 0, 0.48, 0, 0.441, 0.069, 0.441, silver, 'white', pi);
@@ -525,6 +534,7 @@ function market() {
   for (let k = 0; k < 11; k++)
     add('pebble', -11.01 + rand(0, 0.142), 0.002, 4.46 + rand(-0.159, 0.115), 0.008, 0.004, 0.006, 0xb79861);
   for (let i = 0; i < 3; i++) crate(-5.11, 0, 2.34 - i * 0.974, i);
+  marketWorks();
 }
 function button(x, z, r, col) {
   contact(x, z, r * 1.7, r * 1.7);

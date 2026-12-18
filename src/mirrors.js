@@ -135,6 +135,22 @@ export function reflectedViews(renderer, eye, scene) {
     done.add(buffer);
     return true;
   }
+  // The small mirror that would show from here: the nearest one in view
+  // that the eye is in front of, on its own floor.
+  function glass(frustum) {
+    const { y } = eye.position;
+    let nearest = null,
+      best = Infinity;
+    for (let item of silver) {
+      const { box, axis, center, normal, range } = item;
+      if ((eye.position[axis] - center[axis]) * normal[axis] <= 0 || Math.abs(center.y - y) > 2.274) continue;
+      let d = box.distanceToPoint(eye.position);
+      if (d >= best || d > range || !frustum.intersectsBox(box)) continue;
+      nearest = item;
+      best = d;
+    }
+    return nearest;
+  }
   function refresh(frustum) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
     if (moving) {
@@ -168,16 +184,7 @@ export function reflectedViews(renderer, eye, scene) {
       view('y', roof, pools, false, roofs, 2)
     )
       available.z = 2;
-    let nearest,
-      best = Infinity;
-    for (let item of silver) {
-      const { box, axis, center, normal, range } = item;
-      if ((eye.position[axis] - center[axis]) * normal[axis] <= 0 || Math.abs(center.y - y) > 2.274) continue;
-      let d = box.distanceToPoint(eye.position);
-      if (d >= best || d > range || !frustum.intersectsBox(box)) continue;
-      nearest = item;
-      best = d;
-    }
+    const nearest = glass(frustum);
     if (nearest && view(nearest.axis, nearest.center[nearest.axis], silvered, true)) {
       uniforms.silverCenter.value.copy(nearest.center);
       uniforms.silverImage.value = silvered.texture;
@@ -187,5 +194,5 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.wetImage.value = pools.texture;
     for (const w of windows) w.uniform.value = w.texture.texture;
   }
-  return { uniforms, refresh };
+  return { uniforms, refresh, glass };
 }

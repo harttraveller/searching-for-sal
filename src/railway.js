@@ -761,6 +761,6 @@ export function railway() {
   rollingStock();
   consist.forEach((_, i) => pose(i));
   ready = true;
-  // A debugging handle for the tools.
-  if (typeof window !== 'undefined') window.railway = { train, rider, mark, L, poses, points };
 }
+// For the review tools, which import it: the game itself never asks.
+export const railwayParts = () => ({ train, rider, mark, L, poses, points });
