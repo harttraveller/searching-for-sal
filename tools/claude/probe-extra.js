@@ -5,7 +5,11 @@
 import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
 import { rearOpenings as claudeRearOpenings } from './geography.js';
-import { sectionNames as claudeSectionNames } from './render.js';
+import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules } from './render.js';
+import { everyMover as claudeEveryMover } from './works.js';
+import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.js';
+import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
+import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -18,7 +22,7 @@ import { sectionNames as claudeSectionNames } from './render.js';
   const style = document.createElement('style');
   style.textContent =
     'body.claude-clean header,body.claude-clean footer,body.claude-clean #note,' +
-    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,' +
+    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,body.claude-clean #feat,' +
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
@@ -35,7 +39,11 @@ import { sectionNames as claudeSectionNames } from './render.js';
     try {
       hourTick(clock, false);
     } catch (e) {}
+    // A door viewer or a telescope in use bends the picture after it is
+    // drawn, as the game's own frame does.
+    const stepBack = peep.on && peep.aim();
     draw(clock);
+    if (stepBack) stepBack();
   };
 
   // Functions from main.js scope, reachable from page.evaluate as claude.fn.*
@@ -69,7 +77,20 @@ import { sectionNames as claudeSectionNames } from './render.js';
     // Anything in main.js scope, by name: claude.peek('buildTimes').
     peek: (expression) => eval(expression),
     // The hour of the day: claude.hours.setHour(21), claude.hours.day.hour.
-    hours: { setHour: (h) => setHour(h), day },
+    // The photocells take some seconds of running game to follow the hour;
+    // a picture taken at once would have half the street's lanterns off.
+    hours: {
+      setHour: (h) => {
+        const r = setHour(h);
+        // hours.js sets the lanterns' hour at the next redraw: the same sum here.
+        const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+        const hh = ((h % 24) + 24) % 24;
+        claudeLampHour.value = Math.max(smooth(18 + 2 / 60, 18 + 10 / 60, hh) * (hh > 12 ? 1 : 0), hh < 12 ? 1 - smooth(7.1, 7.25, hh) : 0);
+        claudeLampPower.value = claudeLampHour.value;
+        return r;
+      },
+      day,
+    },
     errors: () => window.__claudeErrors || [],
     ready: () => tryGet(() => ready, false),
     // Freeze the game loop so only our draws reach the canvas.
@@ -356,13 +377,58 @@ import { sectionNames as claudeSectionNames } from './render.js';
       }
       return out;
     },
+    // One row of the lamp table as the shader reads it now: the lamps that
+    // burn (position, power, shadow tile), the room's fill, the hall globes
+    // and the riding lamps. Row = house (44 is 0 ... 51 is 7) + 8 * storey.
+    // Whether an eye is at a door viewer, a telescope or a keyhole just now.
+    peeping() {
+      const v = peep.on;
+      return v ? { on: true, back: !!v.back, kind: v.kind, at: v.at.toArray().map((n) => +n.toFixed(3)), eye: eye.position.toArray().map((n) => +n.toFixed(3)) } : { on: false, eye: eye.position.toArray().map((n) => +n.toFixed(3)) };
+    },
+    lampRow(row) {
+      let table = null;
+      scene.traverse((o) => (table ??= o.material?.uniforms?.lamps?.value ?? null));
+      if (!table) return 'no lamp table';
+      const d = table.image.data,
+        wide = table.image.width;
+      const at = (j) => Array.from(d.slice(4 * (wide * row + j), 4 * (wide * row + j) + 4), (v) => +v.toFixed(3));
+      const out = { lamps: [], fill: at(8), hall: [], riding: [] };
+      for (let j = 0; j < 8; j++) {
+        const l = at(j);
+        if (l[3] > 0.01) out.lamps.push({ at: l.slice(0, 3), power: l[3], tile: at(9 + j)[0] });
+      }
+      for (let j = 17; j < 21; j++) if (at(j)[3] > 0.01) out.hall.push(at(j));
+      for (let j = 21; j < 23; j++) if (at(j)[3] > 0.01) out.riding.push(at(j));
+      return out;
+    },
+    // Take one part of the picture away (and put it back), to see whose
+    // fault a mark is: 'lens' (the close-focus blur) or 'lampShadows' (the
+    // baked shadows of the ceiling lamps; without them every lamp shines
+    // through everything).
+    part(what, on) {
+      if (what === 'lens') lens.enabled = !!on;
+      else if (what === 'lampShadows') {
+        let view = null;
+        scene.traverse((o) => (view ??= o.material?.uniforms?.lampView?.value ?? null));
+        if (!view) return 'no lamp view';
+        this._lampView ??= view.clone();
+        if (on) view.copy(this._lampView);
+        else view.set(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+      } else return 'unknown part';
+      return on ? 'on' : 'off';
+    },
     // Switch one of the renderer's culling rules off (and on again), for
     // comparing frames: 'rear' (yards seen from indoors only through the
-    // rear wall's openings) or 'moving' (moving batches culled by sphere
-    // and by distance). Review only: the game has no such switch.
+    // rear wall's openings), 'moving' (moving batches culled by sphere
+    // and by distance) or 'street' (the street not drawn from indoors
+    // when the eye's own front wall is out of view).
     cull(rule, on) {
       const kept = (this._culls ??= {});
-      if (rule === 'rear') {
+      if (rule === 'street') {
+        // The street and the far row not drawn from indoors while the eye
+        // cannot see past its own front wall.
+        claudeRules.street = !!on;
+      } else if (rule === 'rear') {
         for (let id = 0; id < 8; id++) {
           const list = claudeRearOpenings(id);
           if (!on && list.length) {
@@ -437,7 +503,9 @@ import { sectionNames as claudeSectionNames } from './render.js';
       const A2 = this.pixels(frames);
       const [differ, worst] = count(A.data, B.data),
         [noise, noiseWorst] = count(A.data, A2.data);
-      return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise };
+      // Where the scene itself will not hold still (dust in the air at the
+      // smallest size), two draws differ by as much as the rule could.
+      return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise * 1.25 + 2 };
     },
     // Where on the screen a culling rule changes the picture: the box of
     // the differing pixels as fractions of the view (0,0 top left), a few
@@ -489,6 +557,63 @@ import { sectionNames as claudeSectionNames } from './render.js';
         onlyWithout: [...without].filter((k) => !withRule.has(k)),
         calls: [A.calls, B.calls],
       };
+    },
+    // Which batches a culling rule keeps out of the eye's own view from
+    // here: their names, how many instances, where their sphere sits on
+    // the screen (fractions, 0,0 top left) and how far its centre is.
+    culledBy(rule, most = 30) {
+      const seen = () => {
+        const drawnNow = new Map(),
+          hooked = [];
+        scene.traverse((o) => {
+          if (!o.isMesh) return;
+          const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender'),
+            prior = o.onBeforeRender;
+          hooked.push([o, own, prior]);
+          o.onBeforeRender = function (r, sc, cam) {
+            if (cam === eye && (o.isInstancedMesh ? o.count : 1)) drawnNow.set(o, o.isInstancedMesh ? o.count : 1);
+            return prior.apply(this, arguments);
+          };
+        });
+        try {
+          redraw();
+        } finally {
+          for (const [o, own, prior] of hooked) {
+            if (own) o.onBeforeRender = prior;
+            else delete o.onBeforeRender;
+          }
+        }
+        return drawnNow;
+      };
+      const withRule = seen();
+      this.cull(rule, false);
+      let without;
+      try {
+        without = seen();
+      } finally {
+        this.cull(rule, true);
+      }
+      const names = tryGet(() => claudeSectionNames(), []),
+        v = new ClaudeT.Vector3(),
+        rows = [];
+      for (const [o, count] of without) {
+        if (withRule.has(o)) continue;
+        const sphere = o.boundingSphere || o.geometry.boundingSphere;
+        let at = null,
+          d = null,
+          radius = null;
+        if (sphere) {
+          v.copy(sphere.center).applyMatrix4(o.matrixWorld);
+          d = +v.distanceTo(eye.position).toFixed(1);
+          radius = +sphere.radius.toFixed(2);
+          v.project(eye);
+          at = [+((v.x + 1) / 2).toFixed(3), +((1 - v.y) / 2).toFixed(3), v.z < 1 ? 'ahead' : 'behind'];
+        }
+        const [kind, sheet, mode, section] = (o.name || '').split(':');
+        rows.push({ name: `${kind}:${sheet}:${mode}`, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
+      }
+      rows.sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
+      return { kept: withRule.size, more: without.size - withRule.size, rows: rows.slice(0, most) };
     },
     // Where the draw calls of the view come from: the batches in the eye's
     // frustum counted by sheet, by kind, by mode and by section, with how
@@ -659,7 +784,181 @@ import { sectionNames as claudeSectionNames } from './render.js';
         things: [...seen.values()].map((e) => ({ ...e, u: r2(e.u), v: r2(e.v) })).sort((a, b) => a.d - b.d),
       };
     },
+    // Every part that moves when used (doors, drawers, lids, flaps). The
+    // place to aim at must stand where the part stands, in both rests.
+    // With no options: counts, and the settled movers whose target box is
+    // not the box of their parts (`gap`, metres). With { test: n }: the n
+    // nearest to `near` (default: the eye) are each worked for real: the
+    // eye is stood off one of six sides until the centre dot finds the
+    // thing, F is pressed, frames run until the part rests, the dot must
+    // find it again where it now stands with the other title, and F puts
+    // it back. `open: true` keeps only movers that stand worked (built
+    // open); `kind` filters by kind; `title` by a word of either title.
+    async movers({ test = 0, skip = 0, near = null, most = 30, kind = null, open = null, title = null, frames = 60 } = {}) {
+      const all = claudeEveryMover(),
+        r2 = (n) => +n.toFixed(2),
+        box = new ClaudeT.Box3(),
+        c = new ClaudeT.Vector3(),
+        from = near ? new ClaudeT.Vector3(...near) : eye.position.clone();
+      const gapOf = (item) => {
+        if (!item.target || item.fixed) return 0;
+        claudeBoundsOf(item.parts, box);
+        if (box.isEmpty()) return 0;
+        const b = item.target.bounds;
+        return Math.max(box.min.distanceTo(b.min), box.max.distanceTo(b.max));
+      };
+      const label = (item) => tryGet(() => (typeof item.target?.title === 'function' ? item.target.title() : item.target?.title), '?');
+      const pool = all.filter(
+        (item) =>
+          item.target &&
+          (kind == null || item.kind === kind) &&
+          (open == null || (item.state.s === 1) === open) &&
+          (title == null || item.title.some((t) => String(t).toLowerCase().includes(title.toLowerCase()))),
+      );
+      const out = {
+        movers: all.length,
+        withTarget: all.filter((i) => i.target).length,
+        fixedTarget: all.filter((i) => i.fixed).length,
+        builtOpen: all.filter((i) => i.state.s === 1 && i.state.goal === 1).length,
+        asleep: all.filter((i) => i.motion?.asleep).length,
+        chosen: pool.length,
+        kinds: all.reduce((m, i) => ((m[i.kind + (i.locked ? ':locked' : '') + (i.fixed ? ':fixed' : '')] = (m[i.kind + (i.locked ? ':locked' : '') + (i.fixed ? ':fixed' : '')] || 0) + 1), m), {}),
+      };
+      out.stale = pool
+        .filter((i) => i.motion?.asleep)
+        .map((i) => ({ title: label(i), kind: i.kind, at: i.target.at.toArray().map(r2), gap: r2(gapOf(i)) }))
+        .filter((e) => e.gap > 0.02)
+        .slice(0, most);
+      if (!test) return out;
+      const saved = { p: eye.position.clone(), yaw, pitch };
+      const held = paused;
+      paused = true;
+      const look = (x, y, z) => {
+        const dx = x - eye.position.x,
+          dy = y - eye.position.y,
+          dz = z - eye.position.z;
+        yaw = Math.atan2(-dx, -dz);
+        pitch = Math.atan2(dy, Math.hypot(dx, dz));
+        eye.rotation.set(pitch, yaw, 0, 'YXZ');
+        eye.updateMatrixWorld();
+      };
+      // Stand off each of six sides in turn until the dot is on the thing.
+      const find = (item) => {
+        const b = item.target.bounds,
+          at = b.getCenter(c).clone(),
+          reach = Math.min(1.1, 0.7 * item.reach);
+        for (const [dx, dy, dz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.5, 0.7], [-0.7, 0.5, -0.7], [0.7, 0.5, -0.7], [-0.7, 0.5, 0.7], [0, 1, 0.05]]) {
+          const half = Math.abs(dx) * (b.max.x - b.min.x) * 0.5 + Math.abs(dy) * (b.max.y - b.min.y) * 0.5 + Math.abs(dz) * (b.max.z - b.min.z) * 0.5;
+          const d = half + reach * 0.8;
+          eye.position.set(at.x + dx * d, at.y + dy * d, at.z + dz * d);
+          look(at.x, at.y, at.z);
+          const o = tryGet(() => withinReach(eye, 0, 0));
+          if (o === item.target) return [dx, dy, dz];
+        }
+        return null;
+      };
+      const rest = async (item) => {
+        for (let k = 0; k < frames; k++) {
+          redraw();
+          await frameOnce();
+          if (item.motion?.asleep && item.state.s === item.state.goal) return k;
+        }
+        return -1;
+      };
+      const list = pool
+        .map((item) => ({ item, d: item.target.at.distanceTo(from) }))
+        .sort((a, b) => a.d - b.d)
+        .slice(skip, skip + test);
+      out.tested = [];
+      for (const { item, d } of list) {
+        const e = { kind: item.kind, at: item.target.at.toArray().map(r2), d: r2(d), problems: [] };
+        // Wake it where it stands, as a visitor near it would.
+        eye.position.copy(item.target.at).add(c.set(0.4, 0.2, 0.4));
+        item.motion.asleep = false;
+        await rest(item);
+        e.before = label(item);
+        if (gapOf(item) > 0.02) e.problems.push('target ' + r2(gapOf(item)) + ' m off the part at rest');
+        const side = find(item);
+        if (!side) {
+          e.problems.push('the dot never found it from nine sides at rest (' + e.before + ')');
+          out.tested.push(e);
+          continue;
+        }
+        const goal = item.state.goal;
+        this.press('KeyF');
+        if (item.locked) {
+          e.after = 'locked: ' + tryGet(() => document.querySelector('#note').textContent, '');
+          out.tested.push(e);
+          continue;
+        }
+        if (item.state.goal === goal) e.problems.push('F did nothing');
+        const turns = await rest(item);
+        if (turns < 0) e.problems.push('never came to rest in ' + frames + ' frames');
+        e.after = label(item);
+        if (e.after === e.before) e.problems.push('title did not change');
+        if (gapOf(item) > 0.02) e.problems.push('target ' + r2(gapOf(item)) + ' m off the part once worked');
+        if (!find(item)) e.problems.push('the dot never found it from nine sides once worked (' + e.after + ')');
+        else {
+          this.press('KeyF');
+          const back = await rest(item);
+          if (item.state.goal !== goal || back < 0) e.problems.push('did not go back');
+          else if (label(item) !== e.before) e.problems.push('title did not come back');
+        }
+        if (item.state.goal !== goal) {
+          // Leave the world as it was found.
+          item.state.goal = goal;
+          item.motion.asleep = false;
+          await rest(item);
+        }
+        out.tested.push(e);
+      }
+      eye.position.copy(saved.p);
+      yaw = saved.yaw;
+      pitch = saved.pitch;
+      eye.rotation.set(pitch, yaw, 0, 'YXZ');
+      paused = held;
+      redraw();
+      out.failed = out.tested.filter((e) => e.problems.length).length;
+      return out;
+    },
     // Look straight at a point in the world from where the eye stands.
+    // Where the small life is, so that a look can be taken at it: the ant
+    // nests' holes (and how long each trail is), and the fallen leaves
+    // nearest a point.
+    nests() {
+      return tryGet(() => claudeAntNests().map((n) => ({ hole: n.hole.map((v) => +v.toFixed(4)), soil: !!n.soil, trail: +n.trail.L.toFixed(3), food: n.food ? [+n.food.x.toFixed(4), +n.food.z.toFixed(4), n.food.kind] : null })), []);
+    },
+    // Every nest whose crew is out: each worker as [metres along the trail
+    // from the hole, direction (1 out, -1 home), seconds left to wait (at
+    // the hole it is underground and not drawn), speed]. Two readings a few
+    // seconds apart show whether they walk or mill about.
+    ants() {
+      return tryGet(
+        () =>
+          [...claudeAntCrews].map(([index, crew]) => {
+            const n = claudeAntNests()[index];
+            return {
+              nest: index,
+              hole: n.hole.map((v) => +v.toFixed(3)),
+              L: +n.trail.L.toFixed(4),
+              ants: crew.ants.map((a) => [+a.s.toFixed(4), a.dir, +Math.max(0, a.wait).toFixed(2), +a.v.toFixed(4)]),
+              scouts: crew.scouts.map((sc) => [+sc.x.toFixed(4), +sc.z.toFixed(4)]),
+            };
+          }),
+        [],
+      );
+    },
+    leaves(x = 0, z = 0, most = 8) {
+      return tryGet(
+        () =>
+          claudeFallenLeaves
+            .map((l) => ({ at: [+l[0].toFixed(4), +l[1].toFixed(4), +l[2].toFixed(4)], size: +l[3].toFixed(4), rise: +l[4].toFixed(4), name: l[6], kind: l[7], d: Math.hypot(l[0] - x, l[2] - z) }))
+            .sort((a, b) => a.d - b.d)
+            .slice(0, most)
+            .map((l) => ({ ...l, d: +l.d.toFixed(3) })),
+        [],
+      );
+    },
     aim(x, y, z) {
       const dx = x - eye.position.x,
         dy = y - eye.position.y,
@@ -975,6 +1274,24 @@ import { sectionNames as claudeSectionNames } from './render.js';
     },
     release(code) {
       dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    },
+    // What the game's own frames put on the canvas: runs play() and copies
+    // the canvas after each of the game's frames, before the browser shows
+    // it. Returns the last copy as a JPEG data URL. (A screenshot of a page
+    // left by play() can show an empty canvas: opening the page again
+    // resizes it, and a resized canvas is blank until the next frame.)
+    async filmed(seconds = 1) {
+      const c = document.createElement('canvas'),
+        g = c.getContext('2d');
+      let shots = 0;
+      const r = await this.play(seconds, () => {
+        const v = renderer.domElement;
+        if (c.width !== v.width || c.height !== v.height) (c.width = v.width), (c.height = v.height);
+        g.drawImage(v, 0, 0);
+        shots++;
+        return false;
+      });
+      return { ...r, shots, picture: c.toDataURL('image/jpeg', 0.88) };
     },
     // Let the game's own loop run for some wall-clock seconds.
     async play(seconds = 1, until) {

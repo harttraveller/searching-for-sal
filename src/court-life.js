@@ -658,7 +658,8 @@ function marketBeds() {
   });
 }
 function cookout() {
-  group(-2.019, 0, -16.178, -0.186, () => {
+  // 49's yard (yards/yard-49.js) keeps the grill by the bins, its chairs gone.
+  group(-1.35, 0, -12.0, -0.186, () => {
     for (let s of [-1, 1]) {
       for (let t of [-1, 1]) line(0.274 * s, 0, 0.29 * t, 0.194 * s, 0.694, 0.187 * t, 0.023, steel);
       ring(s * 0.25, 0.083, -0.285, 0.068, 0.017, iron, 0, pi / 2);
@@ -694,8 +695,6 @@ function cookout() {
     add('grillCover', 0, 0, 0, 1, 1, 1, 0x415864, 'stone');
     ring(0, 0.527, 0, 0.341, 0.008, 0x878276, pi / 2);
   });
-  foldingChair(-0.611, -15.836, 0.079, green);
-  foldingChair(1.72, -15.331, -0.566, 0xa03020);
 }
 // A very small air shaft. Cold light from above and a warm window
 // point to the finds at its foot. Its mouth is just wide enough to enter.

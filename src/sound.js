@@ -23,6 +23,10 @@ export function soundscape() {
     previous = null;
   // The wind on the line across the street (see wind() below).
   let gale = null;
+  // The bar sink's tap at Village Coffee while it runs.
+  let coffeeTap = null;
+  // How much of Luca's fire is heard: less with the oven door shut.
+  let lucaHeat = 1;
   const samples = {},
     voices = new Set(),
     beds = [],
@@ -315,7 +319,7 @@ export function soundscape() {
       start('cup', 'cafe', 0.222, [-7.3, 1, -7.1], 4.82, rand(0.91, 1.14)),
     );
     occasional('oven', 9.2, 14.1, 5.99, () =>
-      start('oven', 'pizza', 0.2, [21.31, 1.7, -1.38], 2.5, rand(0.66, 1.02)),
+      start('oven', 'pizza', 0.2 * lucaHeat, [21.31, 1.7, -1.38], 2.5, rand(0.66, 1.02)),
     );
     occasional('dove', 9, 26, 3.66, () => {
       const point = p.y > 12 ? [-6.635, 14.1, 5.06] : p.x < 6 ? [-1.02, 0.29, 1.33] : [11.79, 0.33, -3.11];
@@ -1034,6 +1038,72 @@ export function soundscape() {
         ring(1702, 0.007, 0.015);
       }
     },
+    // ---- Village Coffee, 48 Hudson (src/coffee) ---------------------------
+    // shot    the pump's buzz while a shot runs and the drip into the cup
+    // wand    the steam valve opened over the pitcher (the recording)
+    // grind   burrs through a dose: a rasp that empties to a whine
+    // dome    the glass cake dome lifted off its stand ('k' 1) or set back
+    // coin    a quarter into the tip jar; 'k' is how many are in it
+    // tap     the bar sink's tap, running while 'k' is 1
+    // clock   a chess clock pressed; flag: the flag falls
+    // pour    sugar from a glass pourer
+    // gauge   a fingernail on a gauge glass, and the needle settling
+    // 'at' is where in the world, for the two that are field recordings.
+    coffee(kind, k = 0, at = null) {
+      if (!ac) return;
+      if (kind === 'tap' && !k) {
+        if (coffeeTap) {
+          coffeeTap.volume = 0;
+          coffeeTap.src.stop(ac.currentTime + 0.3);
+          coffeeTap = null;
+        }
+        knock('latch', 0.06, 1.9);
+        return;
+      }
+      if (!playing) return;
+      if (kind === 'shot') {
+        knock('latch', 0.08, 1.3);
+        chime(100, 0.05, 2.6, 0.012, 'sawtooth', -0.1);
+        chime(50, 0.05, 2.8, 0.02, 'triangle', -0.1);
+        for (let j = 0; j < 16; j++) chime(rand(900, 1300), 2.6 + j * rand(0.35, 0.6), 0.05, 0.003);
+      } else if (kind === 'wand') {
+        knock('latch', 0.06, 1.6);
+        if (at) start('wand', 'cafe', 0.3, at, 3.2, rand(0.96, 1.04));
+      } else if (kind === 'grind') {
+        knock('snap', 0.06, 0.8);
+        creak(2.4, 90, 140, 0.012);
+        creak(2.4, 180, 260, 0.006);
+        for (let j = 0; j < 30; j++) knock('tick', 0.02, rand(1.4, 2.2), j * 0.075 + rand(0, 0.03));
+        knock('runners', 0.08, 1.6, 0.1);
+      } else if (kind === 'dome') {
+        chime(1864, k ? 0 : 0.28, 0.9, 0.008);
+        chime(2797, k ? 0.005 : 0.285, 0.5, 0.004);
+        if (!k) knock('tick', 0.06, 0.9, 0.28);
+      } else if (kind === 'coin') {
+        const f = 2400 + 160 * Math.min(k, 12);
+        chime(f, 0.32, 0.4, 0.01);
+        chime(f * 1.52, 0.322, 0.25, 0.005);
+        knock('tick', 0.05, 1.8, 0.32);
+        if (k > 2) chime(f * 0.92, 0.41, 0.3, 0.005);
+      } else if (kind === 'tap') {
+        knock('latch', 0.06, 1.7);
+        make('water');
+        if (!coffeeTap && at) coffeeTap = start('water', 'cafe', 0.28, at, 2.6, 1.35, true);
+      } else if (kind === 'clock') {
+        knock('snap', 0.16, k ? 0.62 : 0.7);
+        knock('tock', 0.06, 1.6, 0.01);
+      } else if (kind === 'flag') {
+        knock('tick', 0.06, 2.4);
+        chime(1320, 0, 0.12, 0.004, 'triangle');
+      } else if (kind === 'pour') {
+        for (let j = 0; j < 5; j++) knock('leaf', 0.06, 2.4 + 0.2 * j, 0.25 + j * 0.09);
+        knock('tick', 0.04, 2.6, 0.05);
+      } else if (kind === 'gauge') {
+        knock('tick', 0.08, 2.2);
+        chime(3520, 0, 0.12, 0.004);
+        knock('tick', 0.02, 2.8, 0.18);
+      }
+    },
     // ---- Tiny Town's toys (src/toys) -----------------------------------
     // 'notes' are [midi, beat] pairs, 'beat' the seconds of one beat.
     toy(kind, notes = [], beat = 0.4) {
@@ -1327,6 +1397,93 @@ export function soundscape() {
         else knock('wood', 0.05, 2, 0.1);
       }
     },
+    // ---- Luca's Pizza, 47 Hudson (src/luca) ------------------------------
+    // Things that run while 'on', one voice where each stands ('at'):
+    //   fizz     soda from a fountain tap
+    //   mixer    the dough mixer's motor and its hook in the bowl
+    //   cold     the fridge's compressor, heard while its door is open
+    //   tone     the dial tone in the wall phone's receiver
+    // and one short sound each: ovenDoor (the iron door on its pins, and
+    // the fire heard through it or not), log (a split laid on the coals:
+    // a soft settling, the flare's breath, two quiet ticks), dough (a
+    // round pressed out on floured marble), shake (a shaker), seat (the
+    // booth's lid), frame (a frame turned on its nail), bellows (a glove
+    // finger squeezed: two short breaths), phone (the receiver lifted
+    // or hung up), radio (the knob's click), crossed (somebody else's
+    // call on the line).
+    luca(kind, on = true, at = null) {
+      if (!ac) return;
+      const loops = {
+        fizz: ['lcFizz', 0.16, 1.4, 1],
+        mixer: ['hum', 0.07, 2.2, 0.62],
+        cold: ['hum', 0.05, 1.6, 1.9],
+        tone: ['lcTone', 0.05, 0.9, 1],
+      };
+      if (loops[kind]) {
+        const [key, volume, range, pitch] = loops[kind];
+        if (key === 'lcFizz' && !samples.lcFizz) {
+          // Carbonated water into a cup: fine bright noise with bubbles.
+          const n = 2 * 22050,
+            s = (samples.lcFizz = ac.createBuffer(1, n, 22050)),
+            d = s.getChannelData(0);
+          let low = 0;
+          for (let j = 0; j < n; j++) {
+            const w = rand(-1, 1);
+            low += 0.6 * (w - low);
+            d[j] = 0.25 * (w - low) + (Math.random() < 0.004 ? rand(-0.6, 0.6) : 0) + 0.15 * low;
+          }
+        } else if (key === 'lcTone' && !samples.lcTone) {
+          // 350 and 440 together, the North American dial tone.
+          const n = 22050,
+            s = (samples.lcTone = ac.createBuffer(1, n, 22050)),
+            d = s.getChannelData(0);
+          for (let j = 0; j < n; j++) d[j] = 0.3 * Math.sin((6.283185 * 350 * j) / 22050) + 0.3 * Math.sin((6.283185 * 440 * j) / 22050);
+        } else make(key);
+        beds3['lc' + kind] ??= [key, 'pizza', volume, range, pitch];
+        return keep('lc' + kind + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'lc' + kind, on, at, 1);
+      }
+      if (!playing) return;
+      if (kind === 'ovenDoor') {
+        lucaHeat = on ? 1 : 0.3;
+        for (const v of voices)
+          if (v.key === 'oven') {
+            v.base ??= v.volume;
+            v.volume = v.base * lucaHeat;
+          }
+        knock('latch', 0.12, 0.7);
+        knock('landing', on ? 0.06 : 0.12, 0.75, on ? 0.05 : 0.6);
+        creak(0.7, 90, 120, 0.004, 0.05);
+      } else if (kind === 'log') {
+        knock('wood', 0.1, 0.62);
+        knock('landing', 0.06, 0.55, 0.08);
+        knock('leaf', 0.08, 0.35, 0.2);
+        knock('runners', 0.06, 0.4, 0.5);
+        knock('tick', 0.025, 0.9, 1.1);
+        knock('tick', 0.02, 1.1, 1.9);
+      } else if (kind === 'dough') {
+        knock('landing', 0.06, 1.7);
+        knock('leaf', 0.05, 0.6, 0.04);
+      } else if (kind === 'shake') {
+        for (let j = 0; j < 4; j++) knock('tick', 0.03, rand(2.4, 3), j * 0.09);
+      } else if (kind === 'seat') {
+        knock('wood', 0.1, on ? 1.1 : 0.9, on ? 0 : 0.35);
+        knock('runners', 0.06, 0.5);
+      } else if (kind === 'frame') {
+        knock('tick', 0.06, 1.4);
+        knock('leaf', 0.06, 1.2, 0.1);
+        knock('wood', 0.04, 1.8, 0.3);
+      } else if (kind === 'bellows') {
+        knock('runners', 0.09, 2.4);
+        knock('runners', 0.07, 2.6, 0.32);
+      } else if (kind === 'phone') {
+        knock('latch', 0.1, on ? 1.3 : 1.1);
+        if (!on) chime(1180, 0.02, 0.05, 0.004, 'triangle');
+      } else if (kind === 'radio') knock('snap', 0.08, 1.5);
+      else if (kind === 'crossed') {
+        make('mumble');
+        start('mumble', 'pizza', 0.05, at, 0.9, 1.15);
+      }
+    },
     // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
     // 'slicer' runs while 'on', where it stands ('at'). One short sound
     // each: switch, bell, tab (a number torn off), serve (the display
@@ -1413,6 +1570,82 @@ export function soundscape() {
       } else if (kind === 'squeak') {
         creak(0.12, 1500, 2300, 0.02);
         creak(0.1, 2200, 1600, 0.014, 0.14);
+      }
+    },
+    // ---- The Night Owl, 49 Hudson (src/owl) ------------------------------
+    // One short sound each, by kind: kick, snare, tom (k: 0 rack, 1 floor),
+    // ride, crash (the cracked one), hat (k: 1 closed by the pedal), pluck
+    // (k: the bass string's MIDI note), mic (k: 1 on), pour, ice, knob (the
+    // cigarette machine's pull).
+    owl(kind, k = 0) {
+      if (!playing) return;
+      // Struck skins and plates, each made once from noise and sines.
+      const make = (key, seconds, f) => {
+        if (samples[key]) return;
+        const n = Math.round(seconds * 22050),
+          sample = ac.createBuffer(1, n, 22050),
+          d = sample.getChannelData(0);
+        let low = 0;
+        for (let j = 0; j < n; j++) {
+          const t = j / 22050;
+          low += 0.35 * (rand(-1, 1) - low);
+          d[j] = Math.min(1, 900 * t) * f(t, rand(-1, 1), low);
+        }
+        samples[key] = sample;
+      };
+      if (kind === 'kick') {
+        // The head's pitch falls as it settles; felt beater, no click.
+        make('owlKick', 0.45, (t, n) => Math.exp(-9 * t) * (0.7 * Math.sin(6.283 * (52 * t + 9 * (1 - Math.exp(-30 * t)))) + 0.05 * n * Math.exp(-60 * t)));
+        knock('owlKick', 0.5, 1);
+      } else if (kind === 'snare') {
+        make('owlSnare', 0.32, (t, n) => Math.exp(-16 * t) * (0.25 * Math.sin(6.283 * 196 * t) + 0.45 * n * Math.exp(-4 * t)));
+        knock('owlSnare', 0.28, 1);
+      } else if (kind === 'tom') {
+        make('owlTom', 0.6, (t, n) => Math.exp(-7 * t) * (0.6 * Math.sin(6.283 * (130 * t + 4 * (1 - Math.exp(-20 * t)))) + 0.04 * n * Math.exp(-40 * t)));
+        knock('owlTom', 0.36, k ? 0.72 : 1.12);
+      } else if (kind === 'ride' || kind === 'crash' || kind === 'hat') {
+        // A bright inharmonic wash; the cracked crash buzzes and dies early.
+        make('owlPlate', 2.4, (t, n, low) => Math.exp(-1.7 * t) * (0.5 * (n - low) + 0.1 * Math.sin(6.283 * 3170 * t) * Math.exp(-3 * t)));
+        if (kind === 'ride') {
+          knock('owlPlate', 0.07, 1);
+          for (const [f, v] of [[612, 0.006], [1471, 0.004], [2240, 0.003]]) chime(f, 0, 2.2, v, 'sine', -0.2);
+          knock('tick', 0.06, 1.6);
+        } else if (kind === 'crash') {
+          knock('owlPlate', 0.13, 0.82);
+          chime(431, 0, 0.6, 0.006, 'sawtooth', -0.2);
+        } else {
+          make('owlHat', 0.16, (t, n, low) => Math.exp(-30 * t) * 0.6 * (n - low));
+          knock(k ? 'owlHat' : 'owlPlate', k ? 0.16 : 0.05, k ? 1 : 1.4);
+          if (k) knock('tick', 0.05, 1.2, 0.01);
+        }
+      } else if (kind === 'pluck') {
+        // A gut string pulled by the side of the finger: low, round, short.
+        const hz = 440 * 2 ** ((k - 69) / 12);
+        chime(hz, 0, 1.5, 0.05, 'triangle');
+        chime(hz * 2, 0, 0.7, 0.016);
+        chime(hz * 3, 0, 0.3, 0.006);
+        knock('wood', 0.05, 0.6);
+      } else if (kind === 'mic') {
+        // The PA comes up with a thump and a faint mains hum.
+        knock('landing', k ? 0.3 : 0.18, k ? 0.62 : 0.8);
+        if (k) {
+          chime(60, 0.03, 1.4, 0.008);
+          chime(120, 0.03, 1.1, 0.004);
+        }
+      } else if (kind === 'pour') {
+        for (let j = 0; j < 7; j++) chime(330 + j * 34 + (j % 2) * 20, 0.05 + j * 0.085, 0.07, 0.01, 'triangle');
+        knock('leaf', 0.06, 2.2, 0.05);
+      } else if (kind === 'ice') {
+        for (let j = 0; j < 4; j++) {
+          knock('tick', 0.06, 1.9 + 0.2 * (j % 3), j * 0.06 + 0.02 * (j % 2));
+          chime(2700 + 310 * j, j * 0.06, 0.12, 0.004);
+        }
+        knock('runners', 0.05, 2.4);
+      } else if (kind === 'knob') {
+        knock('latch', 0.16, 0.8);
+        knock('runners', 0.08, 1.6, 0.08);
+        knock('wood', 0.12, 1.3, 0.3);
+        knock('landing', 0.08, 1.7, 0.36);
       }
     },
     // ---- Achievements and the line across the street ----

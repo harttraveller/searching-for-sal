@@ -42,6 +42,82 @@ vec3 shopTint(int i){
   i==6?vec3(1.,.7,.42)*.95:          // Lenox Books
   vec3(1.,.8,.55)*.85;               // Brass & Bell
 }
+// After dark the lanterns reach the upper rooms through their own glass.
+// Each throws the shape of a window up on to a ceiling or across to the
+// back wall, with the meeting rail a bar through it, dimmer where a
+// slatted blind hangs, and broken by the leaves of the plane trees at
+// the kerb. The lanterns stand below every upstairs sill, so their light
+// only travels upwards and no furniture stands in it: the glass and the
+// leaves decide. The row is the storey's row of the lamp table,
+// whose columns 23 to 27 hold the clear glass of its windows
+// (illumination.js): [u, bottom, top, half width], the width negative
+// where a slatted blind hangs from the head down to the top.
+vec3 lanternsThroughGlass(vec3 P,vec3 n,float depth,float deck,int row){
+ bool west=P.x<5.6;
+ float centre=12.-10.*float((row%8)/2);
+ float s=0.;
+ for(int i=0;i<8;i++){
+  float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
+  float reach=1.-smoothstep(9.,13.,abs(lz-P.z));
+  if(reach<=0.)continue;
+  float power=lanternPower(lz);
+  if(power<.01)continue;
+  vec3 L=vec3(i<4?1.11:10.26,4.05,lz);
+  vec3 v=L-P;
+  float facing=dot(v,n);
+  if(facing<=0.)continue;
+  float t=depth/abs(v.x);
+  vec3 C=P+v*t;
+  float y=C.y-deck;
+  float u=west?centre-C.z:C.z-centre;
+  // The flame is a hand wide: the edge of its light is sharp by the
+  // window and a hand soft on the far wall.
+  float soft=.004+.11*t/(1.03-t);
+  float open=0.;
+  for(int k=0;k<5;k++){
+   vec4 pane=texelFetch(lamps,ivec2(23+k,row),0);
+   if(pane.z<=pane.y)break;
+   float wide=abs(pane.w);
+   float across=1.-smoothstep(wide-soft,wide+soft,abs(u-pane.x));
+   if(across<=0.)continue;
+   float low=smoothstep(pane.y-soft,pane.y+soft,y);
+   float above=smoothstep(pane.z-soft,pane.z+soft,y);
+   float high=low*(1.-above);
+   // Through the slats of a blind, a third of the light.
+   if(pane.w<0.)high=max(high,above*(1.-smoothstep(2.52-soft,2.52+soft,y))*.3);
+   // The meeting rail and the bar down the middle of each sash, lost
+   // where the edge has gone softer than they are wide.
+   float rail=1.-min(1.,.032/soft)*(1.-smoothstep(0.,.032+soft,abs(y-1.48)));
+   float bar=1.-min(1.,.014/soft)*(1.-smoothstep(0.,.014+soft,abs(u-pane.x)));
+   open=max(open,across*high*rail*bar);
+  }
+  if(open<.002)continue;
+  float l2=dot(v,v);
+  float inv=inversesqrt(l2);
+  // A lantern is capped: most of its light goes sideways and down.
+  float up=.16+.84*smoothstep(-.55,.3,v.y*inv);
+  // The plane trees stand between the lanterns on both kerbs. A lantern
+  // across the street shines through two rows of them; one on this side
+  // through whichever crown hangs over its way to the glass.
+  bool near=(i<4)==west;
+  float cover=.8;
+  if(near){
+   vec3 M=L+(C-L)*(1.5/abs(C.x-L.x));
+   cover=0.;
+   for(int j=0;j<4;j++){
+    float tz=west?(j==0?-.84:j==1?-11.2:j==2?-20.6:12.35):(j==0?10.2:j==1?1.9:j==2?-6.12:-17.1);
+    cover=max(cover,1.-smoothstep(1.8,3.6,length(vec2(M.z-tz,(M.y-6.4)*.7))));
+   }
+  }
+  // Leaf shadows ride on the patch and move when the wind does.
+  vec2 q=vec2(C.z,C.y)*5.1+float(i)*4.1;
+  float sway=sin(time*.7+float(i)*1.9);
+  float leaf=sin(q.x+1.6*sin(q.y*.83+.35*sway))*sin(q.y*1.21+1.3*sin(q.x*.77-.3*sway))+.45*sin(q.x*2.3+q.y*1.9+.5*sway);
+  float through=mix(1.,.08+.92*smoothstep(-.35,.45,leaf),cover);
+  s+=power*reach*open*up*through*(near?1.:.4)*facing*inv/(.5+.13*l2);
+ }
+ return vec3(1.,.76,.5)*s;
+}
 // Light reaching P (normal n) out of doors after dark.
 vec3 streetNightLight(vec3 P,vec3 n,float glow,float dusk){
  vec3 sum=vec3(0.);

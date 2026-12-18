@@ -1,0 +1,61 @@
+NEWS SINCE THE BRIEFS WERE WRITTEN (18 December, 09:00 UTC). Where this differs from the header or from your job file, this wins.
+
+The machine
+- TWO browsers since 10:40 UTC, not four (the world has grown to about 5 GB of memory a browser, and three no longer fit in this machine: the guard was stopping one at every load). Eight agents share them, so a turn at a browser can be twenty minutes away: plan your work so that it needs few turns, and do everything a turn can do in one sitting. A guard stops any browser that grows too big or sits idle while others wait. So: a call can fail with "Target closed" or "browser has gone": that is the guard or a turn passing to another agent, not your fault; run the call again. If one of your own calls has run more than four minutes with no output, stop it (your own process id only) and run it again.
+- Pictures at `--w 800 --h 450` or smaller. Any `cam.mjs eval` that takes no picture: add `--w 320 --h 180`. `cam.mjs` defaults to 1600 by 900, which is far too slow here.
+- Do your looking in sittings: write code for a good while, then one `cam.mjs reload` and a batch of views and evals, then `node tools/claude/cam.mjs stop` so that another agent gets the browser. A world takes about 55 s to build. With three browsers on four cores a drawn frame can take seconds, so "play it in real time" checks are slow: prefer `claude.drive(points, { draw: false })`, which runs the game's own movement 60 steps a second without drawing, and `node tools/claude/checks/stairs.mjs --fast --n 0` for the stairs.
+- Never `cd` out of your worktree. Never `pkill` or `killall` anything. Stop only process ids you started, or use `node tools/claude/cam.mjs stop`.
+- Nothing may hang debugging state on `window` in the shipped game.
+- The lead pushes a fresh build to the branch after every checked batch of merges, and it is played from there. So commit only steps that load cleanly, and do not leave a half-built thing where a visitor would meet it.
+
+The game, as merged so far
+- Stairs are real stairs (treads and risers, strings, newels, handrails) in all eight houses; `stairFloor`, `treadHeight`, `stringTop`, `stairsPath(room, level, h)`. Do not put anything on a flight or a landing's walking line.
+- Every house has a freight lift at the back of the hall (`src/lifts.js`; `bayOf(id)` gives the bay). On each roof a brick machine room stands over the lift bay. Keep clear of both.
+- Light was redone: one sun with a baked shadow map, lamps with pools, dark halls. Nobody is "redoing light" any more, whatever your job file says: what you build has to look right in the light as it is.
+- Day and night are merged (`src/hours.js`, `src/time.js`): the clock runs from 5:05 pm, dusk is at about 6:20 pm, a whole day takes about forty minutes. Street lamps and each household's lamps follow the hour. In the review build `claude.hours.setHour(21)` sets the hour and `claude.hours.day.hour` reads it; `?hour=21.5` starts there. Look at what you build at 5:05 pm AND at 9 pm: a thing that only reads in daylight is half built. Do not edit `src/hours.js`, `src/moment.js`, `lampPower` or the sky.
+- Every landing now has its household's own things outside its door, keys under eight mats and a dado for each house (`src/halls/`). Do not put anything on a landing without reading `src/halls/landing-things.js`.
+- At 3 am the households are asleep and their flats are dark; at 9 pm most are lamp-lit. A thing you build indoors is seen in both. Signs, papers and pictures in a dark room now take the room's light (they used to glow).
+- The lead is changing how the renderer decides what to draw (`draw()`, `windClocks` and the culling in `src/render.js`, all of `src/visibility.js`): do not edit those. What it means for you: a moving part (anything built inside `animateParts`, `swing`, `slide`, `mover`) is now skipped when it is out of view or too small to see, by a sphere that follows how far it has strayed from where it was built; so build a moving part where it rests, never parked somewhere else and brought in by its pose from far away.
+- The freight lift's car has a real bulb that rides with it (`ridingLamp` in `src/illumination.js`; the lamp table is 23 columns wide now).
+- Achievements exist (`src/feats.js`). An easter egg is told with `worked.listen?.('egg', { id, name, line })`. Twelve eggs live in `src/eggs/` with a kit (`src/eggs/kit.js`): read it before writing your own.
+- Art on walls: `src/art/` (three agents' work). Handwriting: `hand()`/`write()` in `src/handwriting.js`.
+- Outdoor painted pools of light, steam, gravel, stepping stones, beds, moss joints, leaf drifts, puddles: `src/yards/yard-ground.js` (`pool(x, y, z, size, face)` and the rest). Lamps reach nothing outdoors, so outdoor light on the ground is painted with `pool`. Do not stack two pools at one spot.
+- The street's furniture answers now (`src/streetworks/`): letters to post at the mailbox, the newsstand, the payphone, a hydrant cap, the clock post's winding door, the pay station, flyer tabs, pigeons that fly up, a bench, a dog's lead.
+- The city behind the yards is built now (`src/city/near.js`): backs of houses with fire escapes, yards, a row on the next street.
+
+Merged since 08:20 (all in `main-3s1yg3` now)
+- The block after dark (`src/night.js`, a shader chunk; `shops` in `src/hours.js`): lantern pools, each shop's window light on the pavement, awning bulbs and signs lighting what is under them, figures and cars lit by the night, and **shops keep hours** (a shut shop keeps one lamp on at the back; its neon and window light go out). Do not edit `src/night.js` or the night part of the shader without asking the lead. If you build something outdoors, look at it at 9 pm and at 3 am as well as at 5:05 pm.
+- Hudson Market was rebuilt (`src/market/`); five more easter eggs are on the street (`src/eggs/potsy.js`, `boat.js`, `express.js`, `soundcheck.js`, `shopbell.js`).
+- From inside a house, a yard is now drawn only where the eye can see it through a doorway of the hall wall and an opening of the rear wall (`hallOpenings`, `rearOpenings` in `src/geography.js`). If you cut a new opening in a hall wall or a rear wall, or glaze one, tell the lead in your report: the yard would not be drawn through it.
+- The centre dot forgives a near miss now (`src/touch.js`): a thing within a few hundredths of the view of the dot answers when nothing is exactly under it. Small handles are easier to hit; do not make targets bigger than the thing to compensate.
+- Nothing may hang state on `window` or `globalThis`, timing figures included: three such handles were removed this hour. Export what a tool needs and import it in `tools/claude/probe-extra.js`.
+
+Merged since 09:00
+- Village Coffee was rebuilt (`src/coffee/`); the yards of 49 and 51 have a piano that plays and a time ball that drops (`src/yards/yard-49.js`, `yard-51.js`).
+- The four corner houses across Perry and Charles are built whole (`src/city/across.js`), and the yard and cross-street trees have crowns of real volume (`crownTree()` in `src/neighbors.js`).
+- A trap: outside the block's own walls never use mode 'lit'. The shader takes `depth = max(-P.x-4, P.x-15.35)` as "inside a house", so a 'lit' thing beyond x = -4 or x = 15.35 that is not in a house gets no sun and glows with the nearest flat's lamps. Outdoors use 'ledge' (or the outdoor modes the street already uses).
+- Street trees no longer change their leaves every third frame at rest (their level of detail was being re-decided for each mirror view). If you see anything else that flickers or swims while the eye is still or barely moving, especially at 7 cm and 8 mm, put the standing point and the thing in your report: the owner's note says "especially at a small scale when moving slightly textures often glitch" and each cause found is worth more than a new object.
+
+Merged since 10:00
+- Luca's Pizza was rebuilt (`src/luca/`): an oven one can see into behind a pair of sliding iron doors, a fire that answers a log, a working aisle, a wall phone, a booth seat that lifts.
+- The lead is working in `src/illumination.js`, `src/addresses.js`, `src/sashes.js`, `src/night.js`, `src/mirrors.js` and the drawing rules of `src/render.js` (the street lanterns now reach the upstairs rooms through their own glass after dark, and less of the street is drawn from indoors). Do not edit those files; say in your report what you needed from them.
+- All 958 worked parts (doors, drawers, cupboards, taps, fridges, switches...) are being used for real by a probe, kind by kind: `await claude.movers({ test: 6, kind: 'drawer', near: [x, y, z] })` stands the eye off each one, finds it with the centre dot, presses F, waits for it to rest, checks its title changed and that the place to aim at followed the part, then puts it back. Run it on whatever you build with `mover`, `swing` or `slide` (give `near` as your place and `kind` as your kind, or `title: 'part of the prompt'`) and put the result in your report.
+
+Review probes (in `tools/claude/probe-extra.js`, on `main-3s1yg3`)
+- `claude.offers()` lists every thing in the current view that would answer a use from where you stand: `{ centre, things: [{ title, at, d, n, u, v }] }` (what it offers, where it is, how far, how many of 48 by 27 screen points hit it, the hit nearest the middle). Use it after you build anything a visitor can work: stand where a visitor would stand, at each size it is meant for, and see that your thing is in the list with a target big enough to find (n of 3 or less is a thing nobody will find). A blind playtest of Tiny Town found none of twenty new working things in four hours.
+- `claude.aim(x, y, z)` turns the eye to a point; then `claude.prompt()` and `claude.press('KeyF')`.
+- `claude.calls()` now names sections (`yardW-8`, `shopE2`, `home2W12`...) and gives `trisBySection` in thousands. `claude.drawn()` counts what one frame really sends to the card, by pass and by section: use it for your cost numbers.
+
+Two traps other agents fell into
+- `animateParts(x, y, z, pose, build)` and `swing`/`slide`/`mover` in `src/works.js`: (x, y, z) is only the pivot. `build` still draws in the enclosing frame, so build the part where it stands at rest, not relative to the pivot (or wrap your build in `group(x, y, z, …)` if you want pivot-relative coordinates: see `spin()` and `hinge()` in `src/yards/yard-ground.js`).
+- Never scale a part to zero or near zero in one axis (`makeScale(1, 0.0001, 1)`): the world then never finishes building. Move the part out of sight instead.
+
+Frame cost is a budget, not an afterthought
+- Before you build, stand in your place and run `claude.cost(2, 26)` and `claude.calls()` (320 by 180). Run them again at the end. Report both. Unless your job file says otherwise you may add at most 30 draw calls and 60,000 triangles seen from any one standing point. Put what you build in the `section()` of its room or yard so it is not drawn from elsewhere; instance repeated things; reuse existing maps and shapes.
+
+Commits
+- End each commit message with the single line `Claude-Session: https://claude.ai/code/session_01BRifsarXiZ4mg4pRDjta2R`. No model name anywhere.
+
+Your first commands, in this order:
+  git merge --ff-only main-3s1yg3 || git reset --hard main-3s1yg3
+  sh tools/claude/worktree.sh

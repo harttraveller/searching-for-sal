@@ -45,6 +45,27 @@ try {
       q[0] = start;
       status[start] = 2;
       let end = 1;
+      // The flood does not climb the stairs (a step is higher than it will
+      // go) nor the roof ladders: start it again in every flat, on every
+      // landing and on each roof, at the first free place near the middle.
+      for (const level of [4.1, 7.25, 10.4, 13.55])
+        for (const sx of [-7, 19, -13.4, 24.75])
+          for (const sz of [12, 2, -8, -18]) {
+            if (level > 13 && (sx < -10 || sx > 22)) continue;
+            for (const [dx, dz] of [[0, 0], [0.8, 0], [-0.8, 0], [0, 1.2], [0, -1.2], [0.8, 1.2], [-0.8, -1.2], [0, 2.4], [0, -2.4]]) {
+              const x = sx + dx,
+                z = sz + dz;
+              const y = elevation(x, z, level);
+              if (Math.abs(y - level) > 0.5 || !fits(x, z, 1.75, y)) continue;
+              const k = index(x, z, y);
+              if (!status[k]) {
+                status[k] = 2;
+                ys[k] = y;
+                q[end++] = k;
+              }
+              break;
+            }
+          }
       const cells = [];
       for (let head = 0; head < end; head++) {
         const i = q[head] % layer,
@@ -67,6 +88,7 @@ try {
       for (const c of pool) by[kind(c)].push(c);
       const kinds = Object.keys(by).filter((k) => by[k].length);
       const views = [];
+      if (!kinds.length) return { views, reachable: cells.length };
       for (let tries = 0; views.length < n && tries < n * 60; tries++) {
         const list = by[kinds[Math.floor(r() * kinds.length)]];
         const [cx, cy, cz] = list[Math.floor(r() * list.length)];
