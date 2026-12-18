@@ -256,6 +256,40 @@ export const lampShadowing = `
 uniform highp sampler2DShadow lampShade;
 uniform mat4 lampView;
 uniform vec3 lampAtlas;
+// What stands over a point, within 1.8 m of its floor. Each storey of each
+// house is drawn once from above into the last eight rows of the lamps'
+// atlas (render.js, underMaps). The answer is 0 in the open and near 1
+// under a bed: a thing low over the point counts in full, a shelf high
+// above it for half. Every reading is at a fixed place in the world, so
+// the shade holds still when the eye moves.
+float underThings(vec3 p,vec3 n,float floorY,int row){
+ float drop=floorY+1.8-p.y;
+ // Over the map's eye, or under the boards (the small places down there
+ // keep the light they were built in).
+ if(drop<.05||drop>1.83)return 0.;
+ float b=float(row%8),storey=float(row/8);
+ float east=mod(b,2.),lot=floor(b*.5);
+ // A wall or a leg asks about the floor in front of it, clear of its own
+ // top: the readings below reach 9 cm round the point.
+ vec2 at=p.xz+n.xz*.12;
+ vec2 uv=vec2((at.x-(east>.5?15.25:-15.2))/11.3,(17.05-10.*lot-at.y)/10.1);
+ if(min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.)return 0.;
+ float size=2.*lampAtlas.z;
+ vec2 grid=lampAtlas.xy*.5;
+ vec2 corner=vec2(b,grid.y-4.+storey);
+ vec2 texel=vec2(1./size);
+ // Anything more than 3 cm over the point, and anything more than 45 cm.
+ // A slope rises under its own readings, so it asks from higher up.
+ float lean=.12*(1.-max(0.,n.y));
+ float refLow=(drop-.04-lean)/1.99,refHigh=(drop-.46-lean)/1.99;
+ float covered=0.,aloft=0.;
+ #define UNDER(dx,dy,ref) (1.-texture(lampShade,vec3((corner+clamp(uv+vec2(dx,dy)*texel,1.5/size,1.-1.5/size))/grid,ref)))
+ covered+=UNDER(0.,0.,refLow)+UNDER(2.3,.9,refLow)+UNDER(-.9,2.3,refLow)+UNDER(-2.3,-.9,refLow)+UNDER(.9,-2.3,refLow);
+ if(refHigh>.01)aloft+=UNDER(3.6,1.5,refHigh)+UNDER(-3.1,2.4,refHigh)+UNDER(-.5,-3.9,refHigh);
+ covered*=.2;
+ aloft*=1./3.;
+ return clamp(max(0.,covered-aloft)+.5*min(covered,aloft),0.,1.);
+}
 float lampShadow(vec3 p,vec3 n,vec3 L,float tile){
  vec3 v=p-L;
  float dist=length(v);
@@ -302,6 +336,8 @@ export const interiorLight = `
   vec3 faced=P+n*.12;
   float hall=smoothstep(7.76,8.19,max(-faced.x-4.,faced.x-15.35));
   float roomLamp=0.,hallLamp=0.,bounce=0.;
+  // Things stand in their own shade (underThings, above).
+  float roofed=hall<.99&&P.y<13.4?underThings(P,n,deck*upstairs,row)*(1.-hall)*inside:0.;
   if(hall<1.){
    for(int j=0;j<8;j++){
     vec4 light=texelFetch(lamps,ivec2(j,row),0);
@@ -467,6 +503,7 @@ export const interiorLight = `
   // hall's walls pass the floor lines with neither, so the contact map
   // and the corner shade are both eased there.
   if(abs(n.y)<.5)ao=mix(ao,1.,.85*hall*inside);
+  ao*=1.-.62*roofed;
   ao*=1.-inside*(.31*exp(-edge*4.)*a.y+.235*(1.-.7*hall)*(1.-a.y)*exp(-min(abs(height),abs(height-3.))*3.));
   if(row==7){
     // The shop's picture rail and lit fabric in the glazed showcase.
