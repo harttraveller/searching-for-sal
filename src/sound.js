@@ -23,6 +23,8 @@ export function soundscape() {
     previous = null;
   // The wind on the line across the street (see wind() below).
   let gale = null;
+  // The bar sink's tap at Village Coffee while it runs.
+  let coffeeTap = null;
   const samples = {},
     voices = new Set(),
     beds = [],
@@ -1032,6 +1034,72 @@ export function soundscape() {
       } else if (kind === 'bell') {
         ring(1688, 0, 0.036);
         ring(1702, 0.007, 0.015);
+      }
+    },
+    // ---- Village Coffee, 48 Hudson (src/coffee) ---------------------------
+    // shot    the pump's buzz while a shot runs and the drip into the cup
+    // wand    the steam valve opened over the pitcher (the recording)
+    // grind   burrs through a dose: a rasp that empties to a whine
+    // dome    the glass cake dome lifted off its stand ('k' 1) or set back
+    // coin    a quarter into the tip jar; 'k' is how many are in it
+    // tap     the bar sink's tap, running while 'k' is 1
+    // clock   a chess clock pressed; flag: the flag falls
+    // pour    sugar from a glass pourer
+    // gauge   a fingernail on a gauge glass, and the needle settling
+    // 'at' is where in the world, for the two that are field recordings.
+    coffee(kind, k = 0, at = null) {
+      if (!ac) return;
+      if (kind === 'tap' && !k) {
+        if (coffeeTap) {
+          coffeeTap.volume = 0;
+          coffeeTap.src.stop(ac.currentTime + 0.3);
+          coffeeTap = null;
+        }
+        knock('latch', 0.06, 1.9);
+        return;
+      }
+      if (!playing) return;
+      if (kind === 'shot') {
+        knock('latch', 0.08, 1.3);
+        chime(100, 0.05, 2.6, 0.012, 'sawtooth', -0.1);
+        chime(50, 0.05, 2.8, 0.02, 'triangle', -0.1);
+        for (let j = 0; j < 16; j++) chime(rand(900, 1300), 2.6 + j * rand(0.35, 0.6), 0.05, 0.003);
+      } else if (kind === 'wand') {
+        knock('latch', 0.06, 1.6);
+        if (at) start('wand', 'cafe', 0.3, at, 3.2, rand(0.96, 1.04));
+      } else if (kind === 'grind') {
+        knock('snap', 0.06, 0.8);
+        creak(2.4, 90, 140, 0.012);
+        creak(2.4, 180, 260, 0.006);
+        for (let j = 0; j < 30; j++) knock('tick', 0.02, rand(1.4, 2.2), j * 0.075 + rand(0, 0.03));
+        knock('runners', 0.08, 1.6, 0.1);
+      } else if (kind === 'dome') {
+        chime(1864, k ? 0 : 0.28, 0.9, 0.008);
+        chime(2797, k ? 0.005 : 0.285, 0.5, 0.004);
+        if (!k) knock('tick', 0.06, 0.9, 0.28);
+      } else if (kind === 'coin') {
+        const f = 2400 + 160 * Math.min(k, 12);
+        chime(f, 0.32, 0.4, 0.01);
+        chime(f * 1.52, 0.322, 0.25, 0.005);
+        knock('tick', 0.05, 1.8, 0.32);
+        if (k > 2) chime(f * 0.92, 0.41, 0.3, 0.005);
+      } else if (kind === 'tap') {
+        knock('latch', 0.06, 1.7);
+        make('water');
+        if (!coffeeTap && at) coffeeTap = start('water', 'cafe', 0.28, at, 2.6, 1.35, true);
+      } else if (kind === 'clock') {
+        knock('snap', 0.16, k ? 0.62 : 0.7);
+        knock('tock', 0.06, 1.6, 0.01);
+      } else if (kind === 'flag') {
+        knock('tick', 0.06, 2.4);
+        chime(1320, 0, 0.12, 0.004, 'triangle');
+      } else if (kind === 'pour') {
+        for (let j = 0; j < 5; j++) knock('leaf', 0.06, 2.4 + 0.2 * j, 0.25 + j * 0.09);
+        knock('tick', 0.04, 2.6, 0.05);
+      } else if (kind === 'gauge') {
+        knock('tick', 0.08, 2.2);
+        chime(3520, 0, 0.12, 0.004);
+        knock('tick', 0.02, 2.8, 0.18);
       }
     },
     // ---- Tiny Town's toys (src/toys) -----------------------------------
