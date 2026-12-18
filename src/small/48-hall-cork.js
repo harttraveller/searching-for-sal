@@ -40,7 +40,7 @@ export function corkBoard() {
   pole(wx - 0.04, 0.001, z, 0.014, 0.002, 0x8a8f94, 'white', 'porcelain');
   thimble(wx - 0.04, 0.002, z, 0.9);
   pool(wx - 0.06, z, 0.11);
-  touch(wx - 0.008, 0.055, z, 0.05, 0.14, 'Read the notices', (audio, notify) => {
+  touch(wx - 0.008, 0.055, z, 0.05, 0.2, 'Read the notices', (audio, notify) => {
     notify('S.L.T.A. NOTICE, 1 Oct. 2026. Dues: four 3¢ stamps for one bay, two for each bay more, to the Treasurer in the sorting room under No. 50, Tue. & Sat. 7–9 a.m. 52 on the roll. O. Pell, Sec. — Under it: FOUND, 3rd landing, one coat button, brown, four holes. Ask A. Marsh.', 9000);
     tell('small-48-hall-board', 'The notice board', 'Read the short lease’s notice board at the foot of the end wall on the second-floor landing of 48.');
   }, () => lens.height < 0.1);

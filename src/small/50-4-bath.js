@@ -77,7 +77,7 @@ export function waterStore() {
   // The notice and the tally, propped against the foot by the room.
   slip('p50water', 4.058 - 0.03, 0.03, -6.07, 0.04, 0xeee6d2, pi / 2 + 0.25, -0.1);
   slip('p50tally', 4.058 - 0.03, 0.03, -5.98, 0.04, 0xf2ead8, pi / 2 - 0.1, -0.1);
-  touch(4.03, 0.03, -6.03, 0.03, 0.12, 'Read the notices', (audio, notify) => {
+  touch(4.03, 0.03, -6.03, 0.03, 0.2, 'Read the notices', (audio, notify) => {
     notify('WATER OFF, Nos. 50 & 51, Wed. 4 Nov., 10 a.m. to 6 p.m. Store two cans a bay, fourteen bays this side. From the drip, not the tap. O. Pell, Sec. — and the keeper’s tally: a drop each 20 seconds, 600 drops a can, 22 of 28 filled. A. M.', 9000);
   }, () => lens.height < 0.1);
   // A lamp for whoever minds the can.

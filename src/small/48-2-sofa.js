@@ -74,7 +74,7 @@ export function underSofa() {
         2,
       );
     });
-    touch(-0.008 + 0.004, 0.002, 0.004, 0.006, 0.04, 'Look at the case', (audio, notify) => {
+    touch(-0.008 + 0.004, 0.002, 0.004, 0.006, 0.06, 'Look at the case', (audio, notify) => {
       notify('A clothes moth’s larva in the case it spins of silk and the wool it eats, adding at both ends as it grows: grey, then navy, then a red thread, then navy again. It drags the case with it when it moves. Behind it, its droppings are the colour of the cloth.', 9000);
     }, () => lens.height < 0.02);
   });

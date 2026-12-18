@@ -43,7 +43,7 @@ export function stairLamp() {
   // The card, nailed to the wall beside it, and the light it throws.
   slip('p50lamp', wx + 0.004, 0.05, z - 0.06, 0.042, 0xeee6d2, pi / 2, 0, 0.02);
   box(wx + 0.006, 0.083, z - 0.06, 0.004, 0.002, 0.002, 0x5a5a58, 'white', 0, 0, 0, 'alloy');
-  touch(wx + 0.004, 0.05, z - 0.06, 0.025, 0.12, 'Read the card', (audio, notify) => {
+  touch(wx + 0.004, 0.05, z - 0.06, 0.025, 0.2, 'Read the card', (audio, notify) => {
     notify('STAIR LAMP · No. 50 · 2nd, trimmed & filled: Mon 19 Oct Brandt, Thu 22 Brandt, Mon 26 Reyes, Thu 29 Reyes. Wick from Hogan; oil one dram a night. R. B.', 8000);
   }, () => lens.height < 0.1);
   pool(lx + 0.04, z, 0.22);

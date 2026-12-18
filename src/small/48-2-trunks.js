@@ -73,7 +73,7 @@ export function trunks() {
       });
     // The count, on a card propped against the skirting.
     slip('p48pins', -4.784, 0.026, -6.19, 0.034, 0xeee4cc, pi / 2, -0.08);
-    touch(-4.782, 0.024, -6.19, 0.02, 0.12, 'Read the card', (audio, notify) => {
+    touch(-4.782, 0.024, -6.19, 0.02, 0.2, 'Read the card', (audio, notify) => {
       audio.hand?.('paper', true);
       notify('PINS · 48 – 2F (Mrs Adler), up from the boards, by leave. Oct. 1–28: 61. Lampmen: Szabo 6, Brandt 6, Reyes 4, Marsh 6, Pell 2. To Hogan, for wick: 12. In hand 25 (4 bent). R. Brandt.', 8000);
     }, small);

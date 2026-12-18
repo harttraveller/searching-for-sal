@@ -56,7 +56,7 @@ export function teaRing() {
     // A fleck of leaf.
     plane(0.004, 0.0004, 0.006, 0.0022, 0.0012, 0x3a2a14, 'white', 0.6, -pi / 2, 0, 'petal');
   });
-  touch(cx - 0.034, top + 0.001, cz, 0.006, 0.04, 'Look at the ring', (audio, notify) => {
+  touch(cx - 0.034, top + 0.001, cz, 0.006, 0.06, 'Look at the ring', (audio, notify) => {
     notify('Where a glass of tea stood. As the spill dried its edge stayed put, and the water lost there was made up from the middle, carrying the grains of the tea out with it: a dark rim round a pale floor. Sugar from the spoon lies beside it, each grain a little slanted prism.', 9000);
     tell('small-50-3-tea', 'The tea ring', 'Climbed the chess players’ coffee table at eight millimetres and stood at the rim of a dried tea ring.');
   }, () => lens.height < 0.02);

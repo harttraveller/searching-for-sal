@@ -56,15 +56,15 @@ export function behindRadiator() {
   });
   // The count, propped on the wall.
   slip('p50margin', rx - 0.06, 0.027, -0.1335, 0.036, 0xeee6d2, 0, -0.06);
-  touch(rx - 0.06, 0.027, -0.135, 0.02, 0.12, 'Read the card', (audio, notify) => {
+  touch(rx - 0.06, 0.027, -0.135, 0.02, 0.2, 'Read the card', (audio, notify) => {
     notify('MARGIN · 50 – 2F (Mr North), from the basket only, by leave. Oct.: 25 sheets, 4 strips a sheet. Minutes (Sec.) 60. Lending shelf, binding 24. In hand 16. O. Pell, Sec.', 8000);
   }, () => lens.height < 0.1);
   // Their lamp, at the dark end by the valve.
   thimble(rx - 0.32, 0, -0.17);
   pool(rx - 0.25, -0.19, 0.12);
   // The light out of the open end, and the strip on the top rib.
-  seam(rx + 0.36, -0.19, 0.1, pi / 2, 0.08);
-  pool(rx + 0.4, -0.2, 0.07, 0xffa850);
+  seam(rx + 0.44, -0.19, 0.1, pi / 2, 0.08);
+  pool(rx + 0.48, -0.2, 0.07, 0xffa850);
   group(rx - 0.08, 0.405, -0.316, 0, () => {
     plane(0, 0.0015, 0, 0.026, 0.12, margin, 'white', 0, -pi / 2, 0, 'petal');
     plane(0, -0.022, 0.06, 0.026, 0.045, margin, 'white', 0, -0.15, 0, 'petal');

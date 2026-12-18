@@ -58,7 +58,7 @@ export function vinegarFly() {
     // The one held in the skin of the drop, on its back.
     group(0.003, 0.0026, -0.002, 2.1, () => group(0, 0.0009, 0, 0, () => fly(false), 1, 0, pi));
   });
-  touch(cx - 0.008, top + 0.001, cz, 0.006, 0.04, 'Look at the flies', (audio, notify) => {
+  touch(cx - 0.008, top + 0.001, cz, 0.006, 0.06, 'Look at the flies', (audio, notify) => {
     notify('A splash of stop bath, which is weak acetic acid: vinegar. Vinegar flies find it. One drinks at the edge. The other walked in and the skin of the drop has it on its back, its wings stuck to the surface, too weak to lift the water that wets them.', 9000);
     tell('small-50-4-flies', 'The stop bath', 'Climbed Dee Ruiz’s darkroom bench at eight millimetres and watched a vinegar fly drink at a splash of stop bath.');
   }, () => lens.height < 0.02);

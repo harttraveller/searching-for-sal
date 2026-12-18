@@ -90,7 +90,7 @@ export function paperBall() {
       }
       line(-0.004, 0.0002, 0, -0.0095, 0.0005, 0, 0.00003, 0x9a9282, 'pole', 'white', 'petal');
     });
-    touch(-0.006, 0.002, 0.002, 0.006, 0.04, 'Look at the silverfish', (audio, notify) => {
+    touch(-0.006, 0.002, 0.002, 0.006, 0.06, 'Look at the silverfish', (audio, notify) => {
       notify('A silverfish, grazing the starch size off the inside of the page. It does not eat the ink: where it has fed the paper is scraped thin and pale, and the typing stands out on what is left. It sheds its scales as it goes.', 9000);
     }, () => lens.height < 0.02);
   });

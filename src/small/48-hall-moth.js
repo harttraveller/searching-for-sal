@@ -57,7 +57,7 @@ export function mothScales() {
       plane(-0.012 + Math.cos(a) * d * 0.6, 0.00008, 0.004 + Math.sin(a) * d * 0.4, 0.0001, 0.00022, k % 4 ? brown : orange, 'white', a, -pi / 2, 0, 'petal');
     }
   });
-  touch(mx, 0.003, mz, 0.012, 0.05, 'Look at the moth', (audio, notify) => {
+  touch(mx, 0.003, mz, 0.012, 0.06, 'Look at the moth', (audio, notify) => {
     notify('A large yellow underwing, dead under the landing light. Up close its wing is a roof of shingles: each scale a flattened hair, ridged along its length, laid in overlapping rows. Where it beat against the glass they are rubbed off, the clear membrane shows through, and the rubbed scales lie fanned across the boards like dust.', 9000);
     tell('small-48-hall-moth', 'The underwing', 'Stood on the third-floor landing of 48 at eight millimetres beside a dead moth and saw its wing was made of scales.');
   }, () => lens.height < 0.02);

@@ -100,7 +100,7 @@ export function wicks() {
     for (let k = 0; k < 6; k++) line(-0.065, 0.0068, 0.0 + k * 0.004, -0.02, 0.0068, 0.0 + k * 0.004, 0.0006, 0xf2ece0, 'pole', 'white', 'petal');
     thimble(0.05, t, 0.015);
   });
-  touch(bx + 0.045, 0.14, bz + 0.05, 0.02, 0.12, 'Read the rota', (audio, notify) => {
+  touch(bx + 0.045, 0.14, bz + 0.05, 0.02, 0.2, 'Read the rota', (audio, notify) => {
     notify('LAMPMEN, WEST, NOVEMBER. Sun 1 Szabo. Sun 8 Reyes. Sun 15 Marsh. Sun 22 Brandt. Sun 29 Pell. The 8th and 22nd exchanged, Brandt and Reyes, by agreement. Wick from the 4F rack: ends only. O. Pell, Sec.', 9000);
   }, () => lens.height < 0.1);
   // The light from the box's mouth across the boards.
