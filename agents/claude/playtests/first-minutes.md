@@ -41,7 +41,7 @@ Game time `t`, block clock `h`. Line pictures `r1-NN` (under the menu until r1-0
 | 14:00 | 10:10 | 8.31 4.42 | Luca's Pizza front across the road (`r1b-17`) | fine |
 | 14:30 | 10:33 | 9.28 4.42 | the east pavement at night, a man reading a paper at the newsstand | stopped to look |
 
-(The browser was taken at 14:30 of game time; the run was not finished: no door to a stair hall was found by walking the west pavement, no paper was read.)
+(The browser was taken at 14:30 of game time; the run was not finished: no door to a stair hall was found by walking the west pavement, no paper was read. A fourth sitting, written to walk into the "50 APARTMENTS" passage seen in run 3 and go up, waited from 18:12 to 19:11 UTC for a browser and never got one: going in and up, and the flats, are not covered by this playtest.)
 
 - **First dull moment**: 3:00, the record bins: seven bins, one working, the same tilt every time, no record you can pull out and look at. `-7.87 14.03 2.95 -0.94 0 0`.
 - **First dead thing**: 1:30, F on the crates of fruit beside the start: nothing, and nothing else within reach of the start in any direction. `-0.47 9.43 1.10 -0.35 0 0`.
