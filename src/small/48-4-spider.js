@@ -81,7 +81,7 @@ export function jumper() {
     ball(0, 0.0012, 0, 0.0022, 0.0018, 0.0042, 0x22201e, 'white', 'petal');
     for (const s of [-1, 1]) ball(s * 0.0022, 0.0019, -0.0008, 0.0026, 0.0003, 0.0046, 0xc8ccd0, 'white', 'glass');
   });
-  touch(x, 0.002, z, 0.006, 0.05, 'Look at the spider', (audio, notify) => {
+  touch(x, 0.002, z, 0.006, 0.06, 'Look at the spider', (audio, notify) => {
     notify('A zebra jumping spider. It hunts by sight and has turned to watch you with its two great front eyes; behind each lens the retina is at the end of a long tube that the spider moves to look, so the eyes seem to darken as it looks straight at you.', 9000);
     tell('small-48-4-spider', 'The jumping spider', 'Was watched, turn by turn, by a zebra jumping spider on the floor of Celeste Lewis’s attic.');
   }, () => lens.height < 0.02);

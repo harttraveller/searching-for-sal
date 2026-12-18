@@ -48,7 +48,7 @@ export function rosin() {
     line(a, b, c, d, e, f, 0.00008, 0xf0ece0, 'pole', 'white', 'petal');
     if (k % 2) ball((a + d) / 2, b + 0.00012, (c + f) / 2, 0.00022, 0.0002, 0.00026, pale, 'white', 'glass');
   }
-  touch(cx + 0.015, top + 0.002, cz - 0.04, 0.012, 0.05, 'Look at the rosin', (audio, notify) => {
+  touch(cx + 0.015, top + 0.002, cz - 0.04, 0.012, 0.06, 'Look at the rosin', (audio, notify) => {
     notify('Pine rosin, worn glassy where the bow is drawn across it. The dust is what the bow leaves; the hair across the table is one hair of the bow, white horse tail, beaded with rosin caught in the scales that lap its surface.', 9000);
     tell('small-48-3-rosin', 'Rosin', 'Climbed onto the Duet’s coffee table at eight millimetres and walked through the rosin dust from Luis’s bow.');
   }, () => lens.height < 0.02);

@@ -57,7 +57,7 @@ export function crinoid() {
       plane(Math.cos(a) * d, 0.00015, Math.sin(a) * d, 0.0009 + 0.0004 * (k % 3), 0.0006, k % 2 ? calcite : 0xcfc6b2, 'white', a, -pi / 2, 0, 'porcelain');
     }
   });
-  touch(cx, 0.001, cz, 0.01, 0.04, 'Look at the stone', (audio, notify) => {
+  touch(cx, 0.001, cz, 0.01, 0.06, 'Look at the stone', (audio, notify) => {
     notify('The landing is limestone laid down in a warm shallow sea about 340 million years ago, mostly broken sea lilies. Worn flat, it shows them cut through: the round plates of a crinoid’s stem, each with a hole in its middle where the nerve ran and fine ridges round its face; a length of stem with its plates stacked like coins; a shell cut across.', 10000);
     tell('small-50-hall-crinoid', 'The sea lilies', 'Stood on the third-floor landing of 50 at eight millimetres on the plates of a crinoid three hundred and forty million years old.');
   }, () => lens.height < 0.02);

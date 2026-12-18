@@ -85,7 +85,7 @@ export function treasurer() {
   pole(ox - 0.02, 0.012, oz + 0.002, 0.011, 0.024, 0xb8905a, 'white', 'lit');
   // The account, propped on the back board of the case.
   slip('p50dues', -1.148, 0.04, oz - 0.005, 0.042, 0xeee6d2, pi / 2, -0.08);
-  touch(-1.145, 0.04, oz - 0.005, 0.022, 0.12, 'Read the account', (audio, notify) => {
+  touch(-1.145, 0.04, oz - 0.005, 0.022, 0.2, 'Read the account', (audio, notify) => {
     notify('DUES · OCTOBER 2026. 52 on the roll. Paid in full 38, part paid 5, owing 9. Stamps in hand: 3¢ × 140. Received Tue & Sat 7–9 a.m., sorting room under No. 50. R. Szabo (Mrs), Treas.', 9000);
   }, () => lens.height < 0.1);
   // Stamps pinned up to dry on the back board, steamed off envelopes.
