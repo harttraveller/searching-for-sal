@@ -396,10 +396,13 @@ window.probe = {
         const { door, name } = storeInfo(i, left);
         const [x, z] = world(i, left, door, -1.22);
         this.at(x, z, left ? Math.PI / 2 : -Math.PI / 2, 0, 2);
-        const [u, v] = world(i, left, 0, 8.18);
+        // The hall is open now: look along the stair lane at the first riser.
+        const plan = plans[building(i, left)],
+          f = plan.flights[0];
+        const [u, v] = world(i, left, plan.dir * (plan.starts[0] - 1), (f.d0 + f.d1) / 2);
         const testRay = new T.Raycaster(
-          new T.Vector3(u, 0.58, v),
-          new T.Vector3(left ? -1 : 1, 0, 0),
+          new T.Vector3(u, 0.08, v),
+          new T.Vector3(0, 0, (left ? -1 : 1) * plan.dir),
           0.55,
           1.7,
         );
@@ -418,21 +421,24 @@ window.probe = {
         const room = { i, left };
         const first = stairsPath(room, 0)[0];
         const plan = plans[building(i, left)];
-        // Test both directions against the actual slope. At a return
-        // landing the down and up signs must both lead to the same end.
-        for (const up of [true, false]) {
-          const { direction, approach, end } = stairPortal(plan, up);
-          const lane = up ? plan.near : plan.far;
-          const start = up ? floors[0] : floors[1];
-          const endPoint = world(i, left, end - direction * 0.17, lane);
-          const landing = world(i, left, approach, lane);
-          if (
-            (approach - end) * direction < 0.3 ||
-            !clear(fits, [...landing, start], [...world(i, left, approach, plan.hall), start], heights[0]) ||
-            (elevation(...endPoint, start) - start) * (up ? 1 : -1) <= 0
-          )
-            failures.push(name + ' wrong ' + (up ? 'up' : 'down') + ' arrow');
-        }
+        // Test both ends of every flight against the actual slope: the foot
+        // opens off the landing and climbs, the head opens off the landing
+        // above and falls. A return stair's head is beside its foot.
+        for (let level = 0; level < 5; level++)
+          for (const up of [true, false]) {
+            if (up ? level === 4 : level === 0) continue;
+            const { direction, approach, end } = stairPortal(plan, up, level);
+            const lane = up ? plan.near : plan.far;
+            const start = floors[level];
+            const endPoint = world(i, left, end - direction * 0.17, lane);
+            const landing = world(i, left, approach, lane);
+            if (
+              (approach - end) * direction < 0.3 ||
+              !clear(fits, [...landing, start], [...world(i, left, approach, plan.hall), start], heights[0]) ||
+              (elevation(...endPoint, start) - start) * (up ? 1 : -1) <= 0
+            )
+              failures.push(name + (up ? ' stair foot ' : ' stair head ') + level);
+          }
         const regular = route(fits, -0.474, 9.43, 0, heights[0], [name, ...first]);
         let start = [-0.474, 9.43, 0];
         for (const p of [...(regular || []), first]) {
@@ -441,14 +447,15 @@ window.probe = {
         }
         for (let j = 0; j < floors.length; j++) {
           if (j) {
-            const stairs = stairsPath(room, j - 1);
-            for (let k = 1; k < stairs.length; k++)
-              for (const h of heights) {
+            for (const h of heights) {
+              const stairs = stairsPath(room, j - 1, h);
+              for (let k = 1; k < stairs.length; k++) {
                 const a = stairs[k - 1],
                   b = stairs[k];
                 if (!clear(fits, a, b, h) || !clear(fits, b, a, h))
                   failures.push(name + ' stairs ' + [j, k, h]);
               }
+            }
           }
           for (const { inside, outside, closed } of entryPaths(room, j)) {
             for (const h of heights) {
@@ -783,9 +790,9 @@ window.probe = {
         for (const j of [i + 1, i - 1, i - w, i + w]) {
           const x = (j % w) * step - 24,
             z = Math.floor(j / w) * step - 24;
-          const y = elevation(x, z, base),
+          const y = elevation(x, z, base, h),
             k = j + floorIndex(y) * layer;
-          if (status[k] || Math.abs(y - base) > 0.161) continue;
+          if (status[k] || !(Math.abs(y - base) <= 0.161)) continue;
           status[k] = fits(x, z, h, base) ? 2 : 1;
           if (status[k] === 2) {
             if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
