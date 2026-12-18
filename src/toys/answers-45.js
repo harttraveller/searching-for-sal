@@ -367,6 +367,20 @@ export function doorway() {
   });
 }
 
+// ------------------------------------------------------------ boxed games
+// A boxed game on the wall shelves, drawn out a hand's length to read its
+// lid and pushed back. In the shelf unit's frame, its front toward +z.
+export function pullBox(build) {
+  slide(
+    0,
+    0,
+    0,
+    [0, 0, 0.14],
+    { title: ['Pull the box out', 'Push the box back'], sound: 'paper', kind: 'game', time: 0.35, reach: 1.7 },
+    build,
+  );
+}
+
 // ------------------------------------------------------------ the den drum
 // A tin drum with its two sticks, in the children's den under the train
 // table (shop frame). Beaten, the skin jumps and the sticks bounce; a

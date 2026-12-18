@@ -2,9 +2,10 @@
 // bar stools turn on their columns; each table's candle is pinched out and
 // lit again from its matchbook; the mat inside the street door lifts. In
 // the shop frame (x across the room, +z toward the street).
-import { box, group, pole, tintPart } from '../render.js';
+import { ball, box, group, pole, tintPart, pi } from '../render.js';
 import { doormat, turning } from '../doorways.js';
 import { touch } from '../touch.js';
+import { slide } from '../works.js';
 
 const { min, exp } = Math;
 
@@ -40,14 +41,41 @@ const spun = [0, 0, 0, 0, 0, 0];
 
 // A table's candle in its red glass: pinched out, and lit again from the
 // matchbook beside it. 'glows' are the flame and the lit glass, as built.
-export function candle(x, y, z, glows) {
+export function candle(x, y, z, glows, mx, mz) {
   let lit = true;
-  touch(x, y + 0.06, z, 0.07, 1.6, () => (lit ? 'Pinch out the candle' : 'Light the candle'), (audio) => {
-    lit = !lit;
+  const light = (on, audio) => {
+    lit = on;
     for (const p of glows) tintPart(p, lit ? 1 : 0.06);
-    if (lit) audio.answers?.('spring');
-    else audio.hand('cloth');
+  };
+  touch(x, y + 0.06, z, 0.07, 1.6, () => (lit ? 'Pinch out the candle' : 'Light the candle'), (audio) => {
+    if (lit) {
+      light(false);
+      audio.hand('cloth');
+    } else strike(audio);
   });
+  // The matchbook: a match struck burns a few seconds over it, and lights
+  // the candle if the candle is out.
+  const flame = turning(
+    mx,
+    y,
+    mz,
+    (m, e) => {
+      const on = e < 3.2 ? 1 : 0;
+      m.makeTranslation(0, 0.05 * on + 0.002 * Math.sin(e * 31) * on, 0);
+      return !(e < 3.2);
+    },
+    () => {
+      pole(mx, y - 0.035, mz, 0.0015, 0.04, 0xe8dcc0);
+      ball(mx, y - 0.012, mz, 0.008, 0.016, 0.008, 0xffb040, 'white', 'glow');
+    },
+    4,
+  );
+  const strike = (audio) => {
+    flame.start();
+    audio.answers?.('spring');
+    if (!lit) setTimeout(() => light(true), 600);
+  };
+  touch(mx, y + 0.01, mz, 0.06, 1.8, () => (flame.busy(3.2) ? 'Strike another match' : 'Strike a match'), strike);
 }
 
 // Inside the street door (at x 0.08, 1.75 m wide). Under the mat: a
@@ -81,5 +109,32 @@ export function stemware(xs, build) {
     for (const p of parts) p.start();
     const notes = [84, 86, 88, 91, 93];
     notes.forEach((m, k) => setTimeout(() => audio.answers?.('note', m), 120 * k));
+  });
+}
+
+// A drink left on a table, lifted and set down again, in the frame it is
+// built in.
+export function liftDrink(build) {
+  slide(0, 0, 0, [0, 0.08, 0.03], { title: ['Lift the drink', 'Set the drink down'], sound: 'glass', kind: 'glass', time: 0.45, reach: 1.8 }, build);
+}
+
+// The snare brushes laid on the drummer's stool side, in the shop frame:
+// a hand sweeps them round on their handles and back, a soft swish.
+export function brushes(x, y, z, build) {
+  const st = turning(
+    x,
+    y,
+    z,
+    (m, e) => {
+      m.makeRotationY(e < 1.2 ? 0.35 * Math.sin((pi * e) / 1.2) * Math.sin((pi * e) / 0.6) : 0);
+      return !(e < 1.3);
+    },
+    build,
+    4,
+  );
+  touch(x + 0.12, y, z, 0.17, 1.9, () => (st.busy(1.3) ? 'Sweep the brushes again' : 'Sweep the brushes'), (audio) => {
+    st.start();
+    audio.answers?.('paper');
+    setTimeout(() => audio.answers?.('paper'), 600);
   });
 }

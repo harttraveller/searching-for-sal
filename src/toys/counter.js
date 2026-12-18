@@ -223,7 +223,7 @@ function bell() {
     4,
   );
   add('ball', 0, 0.01, 0, 0.09, 0.098, 0.09, 0xe3c070, 'white', 0, 0, 0, 'metal');
-  handle(0, 0.07, 0, 0.06, () => (now() - dome.t0 < 1.5 ? 'Ring it again' : 'Ring the bell'), (audio) => {
+  handle(0, 0.07, 0, 0.07, () => (now() - dome.t0 < 1.5 ? 'Ring it again' : 'Ring the bell'), (audio) => {
     dome.start();
     audio.counter(false);
   });
@@ -246,7 +246,8 @@ function lamp() {
 export function counterTop() {
   group(0.33, 0.825, -0.04, 0.38, till, 0.9);
   group(-0.27, 0.825, -0.235, 0.06, musicBox);
-  group(0.02, 0.825, -0.27, 0, bell);
+  // The bell stands at the customer's edge, where a hand comes to it.
+  group(-0.06, 0.825, 0.2, 0, bell);
   group(-0.53, 0.825, -0.27, 0, lamp);
   group(-0.5, 0.825, 0.27, 0.2, jackInTheBox);
 }

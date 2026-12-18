@@ -24,7 +24,7 @@ import { eased } from './edges.js';
 import { toyShop } from './toys/index.js';
 import { counterTop } from './toys/counter.js';
 import { railway, railControl } from './railway.js';
-import { nestingDoll, balloonSway, balloonHandle, rocker, puppetPose, puppetHandle, abcBlocks } from './toys/answers-45.js';
+import { nestingDoll, balloonSway, balloonHandle, rocker, puppetPose, puppetHandle, abcBlocks, pullBox } from './toys/answers-45.js';
 const { sin, cos, atan2 } = Math;
 const red = 0xb63826,
   blue = 0x287887,
@@ -370,8 +370,13 @@ function stock() {
           const skin = toys[Math.floor(r(0, 8))];
           const z = 0.447 + r(-0.056, 0.026);
           let num = id++ % 100;
-          box(X, y + size / 2, z - 0.117, b - 0.003, size, 0.232, skin);
-          plate('games', num, X, y + size / 2, z, b - 0.004, size);
+          const boxed = () => {
+            box(X, y + size / 2, z - 0.117, b - 0.003, size, 0.232, skin);
+            plate('games', num, X, y + size / 2, z, b - 0.004, size);
+          };
+          // Within a hand's reach, a box pulls out to be looked at (answers-45.js).
+          if (y > 0.4 && y < 1.7) pullBox(boxed);
+          else boxed();
           u += b + r(0.004, 0.029);
         }
         for (let k = 0; k < 5; k++)
