@@ -227,7 +227,7 @@ piece('second-artie-list', {
   by: 'Vic',
   year: 2026,
   paint(g, w, h, r) {
-    paper(g, w, h, '#f3eee0', r, 1);
+    paper(g, w, h, '#e6ddc6', r, 1);
     g.fillStyle = '#26231f';
     g.font = typed(26);
     g.textAlign = 'left';
