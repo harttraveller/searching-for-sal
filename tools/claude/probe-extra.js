@@ -6,6 +6,7 @@ import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
 import { rearOpenings as claudeRearOpenings } from './geography.js';
 import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules } from './render.js';
+import { listed as claudeFeatsListed, doorways as claudeDoorways } from './feats.js';
 import { everyMover as claudeEveryMover } from './works.js';
 import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.js';
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
@@ -1325,6 +1326,82 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
         seconds: +((performance.now() - t0) / 1000).toFixed(2),
         errors: (window.__claudeErrors || []).slice(before),
       };
+    },
+    // The achievements: what the menu lists, and what has been earned.
+    feats() {
+      return {
+        tally: tally(),
+        list: claudeFeatsListed().map((f) => ({ id: f.id, family: f.family, name: f.name, line: f.line, hint: f.hint, secret: f.secret, needs: f.needs ?? null, at: f.at || 0 })),
+        toast: tryGet(() => {
+          const b = document.querySelector('#feat');
+          return b.hidden ? null : b.textContent;
+        }),
+        storage: [localStorage.length, sessionStorage.length],
+      };
+    },
+    doorways: () => claudeDoorways,
+    // walk() without the picture: stand at (x, z) on the floor nearest
+    // `level`, at size n, facing (a, b). Returns false where nobody can stand.
+    place(x, z, a, b, n = 0, level = 0) {
+      climb.cancel();
+      strideMotion.cancel();
+      size = n;
+      stature = heights[n];
+      yaw = a;
+      pitch = b;
+      eye.near = Math.min(0.078, stature * 0.113);
+      eye.updateProjectionMatrix();
+      const floor = footing(x, z, level, stature);
+      if (!Number.isFinite(floor)) return false;
+      feet = floor;
+      eye.position.set(x, feet + stature * 0.923, z);
+      eye.rotation.set(b, a, 0, 'YXZ');
+      syncSize();
+      move(0.01);
+      return true;
+    },
+    // One tick of the achievements from where the visitor stands now.
+    tick() {
+      featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: document.querySelector('h1').textContent, yaw, pitch, clock });
+    },
+    // The game's own frame without drawing: movement, the achievements,
+    // the city clock and the hour, `hz` steps a second of simulated time.
+    // keysDown are held throughout; `until()` stops it early.
+    async run(seconds = 1, { hz = 60, keysDown = [], until = null, each = null } = {}) {
+      const before = (window.__claudeErrors || []).length;
+      const n = Math.round(seconds * hz),
+        dt = 1 / hz;
+      playing = true;
+      for (const k of keysDown) keys.add(k);
+      let i = 0;
+      try {
+        for (; i < n; i++) {
+          if (each) each({ keys, clock, i, feet, x: eye.position.x, z: eye.position.z });
+          move(dt);
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: document.querySelector('h1').textContent, yaw, pitch, clock });
+          const rate = cityRate(stature);
+          if (streetMotion) clock += dt * rate;
+          characterTime += dt * rate;
+          if (i % 6 === 0) {
+            tryGet(() => photocells(dt * 6, reduced));
+            tryGet(() => hourTick(clock, false));
+            tryGet(() => updateStreet(clock, characterTime, streetMotion));
+          }
+          if (until && until()) break;
+          if (i % 240 === 0) await new Promise((r) => setTimeout(r));
+        }
+      } finally {
+        for (const k of keysDown) keys.delete(k);
+        paused = true;
+      }
+      return { steps: i, sim: +(i / hz).toFixed(2), at: [+eye.position.x.toFixed(3), +eye.position.z.toFixed(3), +feet.toFixed(3)], size, ...this.prompt(), errors: (window.__claudeErrors || []).slice(before) };
+    },
+    // Face a direction and walk: held W for `seconds` of simulated time.
+    face(y, p = pitch) {
+      yaw = y;
+      pitch = p;
+      eye.rotation.set(p, y, 0, 'YXZ');
+      eye.updateMatrixWorld();
     },
     // Time a few frames at the current view (ms per draw, CPU side + GPU sync).
     async perf(n = 30) {
