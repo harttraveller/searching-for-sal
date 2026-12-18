@@ -477,7 +477,7 @@ function move(dt) {
   }
   shrunk = false;
   // A visitor standing in a freight lift goes where the car goes.
-  feet = carry(p, feet, strideMotion.busy);
+  feet = carry(p, feet, strideMotion.busy, dt);
   // The railway at 45 carries a rider and moves anyone small off the line.
   const carried = trainStep(p, feet, cm, dt, fits, footing, audio);
   if (carried) {

@@ -251,10 +251,7 @@ export function freightLift(id) {
     phase: 'idle',
     gate: 0,
     gateGoal: 0,
-    last: 0,
     timer: 0,
-    seen: 0,
-    seenWeight: 0,
     lever: 1,
     thrown: 0,
     passed: 0,
@@ -690,7 +687,7 @@ function callStation(L, j, level, zg, opening) {
   ball(x, level + 1.23, zg + 0.02, 0.026, 0.026, 0.014, k.control === 'buttons' ? 0xd8d0c0 : 0x1d1b19, 'white', 'metal');
   touch(x, level + 1.23, zg + 0.02, 0.05, 1.2, () => (L.at === j ? 'Ring for the car' : 'Call the car'), (audio, notify) => request(L, j, audio, notify)).arm = true;
   box(x, level + 0.012, zg + 0.07, 0.13, 0.024, 0.09, 0x6f6a5f, 'white', 0, 0, 0, 'metal');
-  touch(x, level + 0.03, zg + 0.07, 0.07, 0.34, 'Press the toe plate: call the car', (audio, notify) => request(L, j, audio, notify), () => lens.height < 0.5);
+  touch(x, level + 0.03, zg + 0.07, 0.07, 0.6, 'Press the toe plate: call the car', (audio, notify) => request(L, j, audio, notify), () => lens.height < 0.5);
 }
 function gateTitle(L, j, car) {
   if (L.at !== j || L.phase !== 'idle') return 'Try the gate';
@@ -782,6 +779,7 @@ function car(L) {
   rides(0, -0.13, zc, 2 * cx, 0.25, dc);
   const gateSolid = rides(0, gateGap + 0.93, zg, 2 * gx, 1.86, 0.05, 'gate');
   const touchesCar = [];
+  L.touches = touchesCar;
   const bulb = point(0, carHigh - 0.3, zc),
     pitLamp = point(0, -0.25, L.zi - 0.3);
   L.lit = null;
@@ -791,32 +789,12 @@ function car(L) {
     0,
     0,
     (m) => {
-      tick(L);
       m.makeTranslation(0, L.y, 0);
       if (L.y !== L.lit) {
         L.lit = L.y;
         ridingLamp(id, 0, bulb.x, L.y + bulb.y, bulb.z, L.look.bulb, 2.6);
         // The pit lamp is seen only with the car away from the bottom.
         ridingLamp(id, 1, pitLamp.x, pitLamp.y, pitLamp.z, L.y > 1.2 ? 0.22 : 0, 0.4);
-      }
-      for (const f of L.follow) {
-        if (f.kind === 'car') {
-          f.b.min.y = f.min + L.y;
-          f.b.max.y = f.max + L.y;
-        } else if (f.kind === 'gate') {
-          const shut = L.gate === 0 && L.gateGoal === 0;
-          f.b.min.y = shut ? f.min + L.y : hidden;
-          f.b.max.y = f.max + L.y;
-        } else if (f.kind === 'landing') {
-          const shut = !(L.at === f.j && L.phase === 'idle' && (L.gate > 0 || L.gateGoal > 0));
-          f.b.min.y = shut ? f.min : hidden;
-        }
-      }
-      for (const t of touchesCar) {
-        if (t.box) {
-          t.o.bounds.min.y = t.box.min.y + L.y;
-          t.o.bounds.max.y = t.box.max.y + L.y;
-        } else t.o.at.y = t.y + L.y;
       }
       return settled(L);
     },
@@ -1005,7 +983,7 @@ function controls(L, touchesCar) {
       ring(x - s * 0.13 + Math.cos(a) * 0.01, 0.006 + i * 0.006, z + 0.12 + Math.sin(a) * 0.01, 0.07 + (i % 3) * 0.006, 0.006, 0x8c7a5a, Math.PI / 2, a);
     }
     const local = new T.Box3().setFromPoints([point(x - 0.06, 0.005, z - 0.06), point(x + 0.06, 2.15, z + 0.06)]);
-    const rope = touchBox(local.clone(), 1.45, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []);
+    const rope = touchBox(local.clone(), 2.0, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []);
     rope.available = () => inCar(L);
     nearBox(rope, local);
     return;
@@ -1031,17 +1009,28 @@ function controls(L, touchesCar) {
         ball(wx - s * 0.05, 1.15, wz + 0.18, 0.035, 0.035, 0.05, 0x1a1715, 'white', 'metal');
       },
     );
-    const t = (up) => (L.at === 0 ? true : L.at === 3 ? false : up);
-    near(
-      touch(wx - s * 0.06, 1.15, wz + 0.1, 0.09, 1.1, () => (L.phase !== 'idle' ? 'Hold on' : t(lookingUp()) ? 'Throw the switch up: to the ' + storey[next(L, true)] : 'Throw the switch down: to the ' + storey[next(L, false)]), (audio, notify) => request(L, next(L, t(lookingUp())), audio, notify)),
-      1.15,
-    );
-    touchesCar.at(-1).o.arm = true;
+    // The handle is thrown by its end: the upper side of the knob to go
+    // up, the lower side to go down, wherever the visitor's eye is.
+    for (const up of [true, false]) {
+      const y = 1.15 + (up ? 0.075 : -0.075);
+      const o = touch(
+        wx - s * 0.06,
+        y,
+        wz + 0.15,
+        0.07,
+        1.1,
+        () => (L.phase !== 'idle' ? 'Hold on' : 'Throw the switch ' + (up ? 'up' : 'down') + ': to the ' + storey[next(L, up)]),
+        (audio, notify) => request(L, next(L, up), audio, notify),
+        () => L.phase !== 'idle' || (up ? L.at < 3 : L.at > 0),
+      );
+      o.arm = true;
+      near(o, y);
+    }
     box(wx - s * 0.2, 0.012, wz + 0.05, 0.2, 0.024, 0.14, 0x5d5a52, 'white', 0, 0, 0, 'metal');
     for (let i = 0; i < 5; i++) box(wx - s * 0.2, 0.026, wz - 0.02 + i * 0.035, 0.18, 0.004, 0.008, 0x8a877c, 'white', 0, 0, 0, 'metal');
     const way = () => (L.at === 0 ? 1 : L.at === 3 ? -1 : L.lever);
     near(
-      touch(wx - s * 0.2, 0.03, wz + 0.05, 0.09, 0.32, () => 'Stand on the treadle: ' + (way() > 0 ? 'up' : 'down') + ' to the ' + storey[clamp(L.at + way(), 0, 3)], (audio, notify) => request(L, clamp(L.at + way(), 0, 3), audio, notify), () => lens.height < 0.5),
+      touch(wx - s * 0.2, 0.03, wz + 0.05, 0.09, 0.6, () => 'Stand on the treadle: ' + (way() > 0 ? 'up' : 'down') + ' to the ' + storey[clamp(L.at + way(), 0, 3)], (audio, notify) => request(L, clamp(L.at + way(), 0, 3), audio, notify), () => lens.height < 0.5),
       0.03,
     );
     return;
@@ -1068,7 +1057,7 @@ function controls(L, touchesCar) {
     box(x, 0.016, z, 0.09, 0.032, 0.07, 0x2a2826, 'white', 0, 0, 0, 'metal');
     pole(x, 0.036, z, 0.025, 0.012, up ? 0x8e8a7d : 0x6d6a60, 'white', 'metal');
     near(
-      touch(x, 0.04, z, 0.06, 0.3, () => 'Press the toe button: ' + (up ? 'up' : 'down') + ' to the ' + storey[next(L, up)], (audio, notify) => {
+      touch(x, 0.04, z, 0.06, 0.6, () => 'Press the toe button: ' + (up ? 'up' : 'down') + ' to the ' + storey[next(L, up)], (audio, notify) => {
         audio.lift?.('button');
         request(L, next(L, up), audio, notify);
       }, () => lens.height < 0.5 && (up ? L.at < 3 : L.at > 0)),
@@ -1182,11 +1171,35 @@ function overhead(L) {
 }
 
 // ---- Running -----------------------------------------------------------
-// One step of the car's life, by the wall clock, in the car's own pose.
-function tick(L) {
-  const now = performance.now() / 1000,
-    dt = Math.min(0.1, Math.max(0, now - L.last));
-  L.last = now;
+// The solids and the targets that ride with the car, put where the car and
+// the gates are now. Run with every step of the car, drawn or not, so that
+// what stops a visitor is never a frame behind what is seen.
+function sync(L) {
+  for (const f of L.follow) {
+    if (f.kind === 'car') {
+      f.b.min.y = f.min + L.y;
+      f.b.max.y = f.max + L.y;
+    } else if (f.kind === 'gate') {
+      const shut = L.gate === 0 && L.gateGoal === 0;
+      f.b.min.y = shut ? f.min + L.y : hidden;
+      f.b.max.y = f.max + L.y;
+    } else if (f.kind === 'landing') {
+      const shut = !(L.at === f.j && L.phase === 'idle' && (L.gate > 0 || L.gateGoal > 0));
+      f.b.min.y = shut ? f.min : hidden;
+    }
+  }
+  for (const t of L.touches) {
+    if (t.box) {
+      t.o.bounds.min.y = t.box.min.y + L.y;
+      t.o.bounds.max.y = t.box.max.y + L.y;
+    } else t.o.at.y = t.y + L.y;
+  }
+}
+// One step of the car's life. It runs with the visitor's own movement
+// (carry, below), by the game's step, never by the drawing: a car moved by
+// a frame drawn while the visitor stood still would leave them behind.
+function tick(L, dt) {
+  dt = Math.min(0.1, Math.max(0, dt));
   if (L.gate !== L.gateGoal) {
     L.gate = L.gateGoal > L.gate ? Math.min(1, L.gate + dt / 0.95) : Math.max(0, L.gate - dt / 0.85);
     if (L.gate === 0 && L.gateGoal === 0) L.audio?.lift?.('shut', L.k.year < 1915);
@@ -1257,17 +1270,19 @@ export function liftFloor(x, z, from, h) {
     return best;
   }
 }
-// Keep a visitor's feet on whatever in a shaft they stand on as it moves.
-export function carry(p, feet, busy) {
+// Run every car one step and keep a visitor's feet on whatever in a shaft
+// they stand on as it moves: the platform, or the top of the weight.
+export function carry(p, feet, busy, dt = 1 / 60) {
   for (const L of lifts) {
     const y = L.y,
-      w = weightBase(L, y) + 1.5;
-    if (!busy && inside(L.shaft, p.x, p.z)) {
-      if (inside(L.platform, p.x, p.z) && Math.abs(feet - L.seen) < 0.03) feet = y;
-      else if (inside(L.weight, p.x, p.z) && Math.abs(feet - L.seenWeight) < 0.03) feet = w;
-    }
-    L.seen = y;
-    L.seenWeight = w;
+      w = weightBase(L, y) + 1.5,
+      here = !busy && inside(L.shaft, p.x, p.z),
+      onCar = here && inside(L.platform, p.x, p.z) && Math.abs(feet - y) < 0.03,
+      onWeight = here && !onCar && inside(L.weight, p.x, p.z) && Math.abs(feet - w) < 0.03;
+    tick(L, dt);
+    sync(L);
+    if (onCar) feet = L.y;
+    else if (onWeight) feet = weightBase(L, L.y) + 1.5;
   }
   return feet;
 }
