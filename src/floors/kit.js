@@ -432,7 +432,7 @@ export const left = {
       add('cap', 0.42, 0.295, 0.05, 0.07, 0.03, 0.07, 0x1c1c1c, 'white', 0, 0, 0, 'lit');
     });
   },
-  tape(x, z, r) {
+  tape(x, z, a, r) {
     // Rolls of coloured tape, the dancers' marks.
     for (const [k, c] of [0xe23a3a, 0x3a8ae2, 0xf0d23a].entries())
       ring(x + k * 0.07, 0.009 + (k === 2 ? 0.018 : 0), z + (k === 2 ? 0.03 : r(-0.02, 0.02)) - (k === 2 ? 0.0 : 0), 0.035, 0.018, c, 0, 0, 'lit');
