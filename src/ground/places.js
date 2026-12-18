@@ -39,7 +39,7 @@ function dam(r) {
   // Foam caught on the upstream side, and grit banked against the twig.
   for (let i = 0; i < 70; i++) {
     const d = r(0.0004, 0.0019);
-    add('ball', 1.69 + r(0, 0.06), y + 0.0006 + d * 0.4, z + 0.008 + r(0, 0.02) * r(), d, d * 0.8, d, 0xe9ece8, 'white', 0, 0, 0, 'dew');
+    add('ball', 1.69 + r(0, 0.06), y + 0.0006 + d * 0.4, z + 0.008 + r(0, 0.02) * r(), d, d * 0.8, d, 0xe9ece8, 'white', 0, 0, 0, 'lit');
   }
   for (let i = 0; i < 60; i++) {
     const d = r(0.0006, 0.003);
@@ -61,13 +61,13 @@ function cistern(r) {
   for (let k = 0; k < 9; k++) {
     const [u, v, w] = at(k / 8);
     const s = k === 8 ? 0.0011 : 0.0007 + 0.0003 * sin((k / 8) * PI);
-    add('ball', u, v, w, s, s * 0.95, s * 1.1, k === 8 ? 0x3a3028 : 0x8e8470, 'white', 0, 0, 0, 'petal');
+    add('ball', u, v, w, s, s * 0.95, s * 1.1, k === 8 ? 0x3a3028 : 0x8e8470, 'white', 0, 0, 0, 'lit');
   }
-  line(...at(0), x + 0.0005, y + 0.0056, z - 0.001, 0.00018, 0x5e5240, 'pole', 'white', 'petal');
+  line(...at(0), x + 0.0005, y + 0.0056, z - 0.001, 0.00018, 0x5e5240, 'pole', 'white', 'lit');
   const [hx, hy, hz] = at(1.05);
-  for (const s of [-1, 1]) line(hx, hy, hz, hx + s * 0.0006, hy - 0.0005, hz + 0.0003, 0.00008, 0xb0a890, 'pole', 'white', 'petal');
+  for (const s of [-1, 1]) line(hx, hy, hz, hx + s * 0.0006, hy - 0.0005, hz + 0.0003, 0.00008, 0xb0a890, 'pole', 'white', 'lit');
   // Fallen in and sunk: a grain of pollen, a scale of bark.
-  add('ball', x - 0.004, y + 0.0012, z + 0.003, 0.0009, 0.0006, 0.0009, 0xc8a84a, 'white', 0, 0, 0, 'petal');
+  add('ball', x - 0.004, y + 0.0012, z + 0.003, 0.0009, 0.0006, 0.0009, 0xc8a84a, 'white', 0, 0, 0, 'lit');
   found(x, y, z, 0.05, 0.012, 'g3-cistern', 'The cistern', 'Found a bottle cap full of rain in the pit at 44, and a mosquito larva hanging in it by its breathing tube.');
 }
 // 3. Moss in the joint of two flags, in front of 44 (8 mm).
@@ -85,8 +85,8 @@ function mossForest(r) {
       const tx = x + sin(lean) * h * cos(a),
         tz = z + sin(lean) * h * sin(a);
       line(x, s * 0.4, z, tx, h, tz, 0.00011, 0x9a3a1c, 'twig');
-      add('ball', tx + 0.0004, h - 0.0003, tz, 0.0016, 0.0009, 0.0009, j % 6 ? 0x8c5a2a : 0x6a8040, 'white', 0, a, -0.6, 'petal');
-      if (j % 4 === 0) add('ball', tx + 0.0009, h - 0.00055, tz, 0.0006, 0.0005, 0.0006, 0xd8d0b8, 'white', 0, a, -0.6, 'petal');
+      add('ball', tx + 0.0004, h - 0.0003, tz, 0.0016, 0.0009, 0.0009, j % 6 ? 0x8c5a2a : 0x6a8040, 'white', 0, a, -0.6, 'lit');
+      if (j % 4 === 0) add('ball', tx + 0.0009, h - 0.00055, tz, 0.0006, 0.0005, 0.0006, 0xd8d0b8, 'white', 0, a, -0.6, 'lit');
     }
   }
   found(-0.78, 0, z, 0.08, 0.012, 'g3-moss', 'Moss in the joint', 'Walked into the moss between two flags in front of 44 at eight millimetres and stood under its capsules.');
@@ -102,7 +102,7 @@ function mica(r) {
     if (kind < 2)
       add('plane', x, y + 0.0002, z, s, s * r(0.6, 1), 1, kind ? 0x1d1a18 : 0xdcd6c8, 'white', -PI / 2 + r(-0.3, 0.3), r(0, PI), r(-0.3, 0.3), 'metal');
     else if (kind < 4) add('pebble', x, y + s * 0.15, z, s, s * 0.4, s * 0.8, 0xd6d8d4, 'white', r(0, 3), r(0, 3), 0, 'glass');
-    else add('pebble', x, y + s * 0.15, z, s * 1.2, s * 0.35, s, 0xd9a48c, 'white', r(0, 3), r(0, 3), 0, 'porcelain');
+    else add('pebble', x, y + s * 0.15, z, s * 1.2, s * 0.35, s, 0xd9a48c, 'white', r(0, 3), r(0, 3), 0, 'lit');
   }
   found(1.58, 0.002, 9.4, 0.08, 0.012, 'g3-mica', 'The mica in the kerb', 'Stood on the granite kerb at 44 at eight millimetres among its flakes of mica.');
 }
@@ -124,7 +124,7 @@ function filter(r) {
     const px = ex - s * d * cos(a) * 0,
       py = 0.0039 + d * sin(a),
       pz = ez + d * cos(a);
-    line(px - c * 0.0004 + s * d * cos(a), py, pz, px - c * L + s * (d * cos(a) + r(-0.001, 0.001)), py + r(-0.001, 0.0006), pz + s * 0 + r(-0.001, 0.001), 0.00008, 0xe8dcc0, 'pole', 'white', 'petal');
+    line(px - c * 0.0004 + s * d * cos(a), py, pz, px - c * L + s * (d * cos(a) + r(-0.001, 0.001)), py + r(-0.001, 0.0006), pz + s * 0 + r(-0.001, 0.001), 0.00008, 0xe8dcc0, 'pole', 'white', 'lit');
   }
   // A pill bug rolled tight at the mouth, its plates banded.
   const bx = ex - c * 0.0034,
@@ -147,12 +147,12 @@ function mooring(r) {
   const rx = 1.745,
     rz = 10.26;
   for (let k = 0; k < 5; k++) {
-    box(rx + (k - 2) * 0.0024, -0.1155, rz, 0.0021, 0.0021, 0.043, 0xd8b07a, 'white', 0.03, 0, 0, 'petal');
-    add('ball', rx + (k - 2) * 0.0024, -0.1155, rz - 0.022, 0.0034, 0.003, 0.0045, k % 2 ? 0x8a2a1c : 0x7a2418, 'white', 0, 0, 0, 'petal');
+    box(rx + (k - 2) * 0.0024, -0.1155, rz, 0.0021, 0.0021, 0.043, 0xd8b07a, 'white', 0.03, 0, 0, 'lit');
+    add('ball', rx + (k - 2) * 0.0024, -0.1155, rz - 0.022, 0.0034, 0.003, 0.0045, k % 2 ? 0x8a2a1c : 0x7a2418, 'white', 0, 0, 0, 'lit');
   }
-  for (const t of [-0.012, 0.012]) line(rx - 0.006, -0.1143, rz + t, rx + 0.006, -0.1143, rz + t, 0.0002, 0xe8e2d4, 'pole', 'white', 'petal');
-  line(1.666, -0.098, z, rx - 0.004, -0.1144, rz - 0.012, 0.00025, 0xe8e2d4, 'pole', 'white', 'petal');
-  line(rx - 0.004, -0.1144, rz - 0.012, rx - 0.006, -0.1143, rz - 0.012, 0.00025, 0xe8e2d4, 'pole', 'white', 'petal');
+  for (const t of [-0.012, 0.012]) line(rx - 0.006, -0.1143, rz + t, rx + 0.006, -0.1143, rz + t, 0.0002, 0xe8e2d4, 'pole', 'white', 'lit');
+  line(1.666, -0.098, z, rx - 0.004, -0.1144, rz - 0.012, 0.00025, 0xe8e2d4, 'pole', 'white', 'lit');
+  line(rx - 0.004, -0.1144, rz - 0.012, rx - 0.006, -0.1143, rz - 0.012, 0.00025, 0xe8e2d4, 'pole', 'white', 'lit');
   found(1.8, -0.1175, 10.3, 0.12, 0.071, 'g3-mooring', 'The mooring ring', 'Found a brass ring let into the kerb at 44, and a raft of matches tied to it on the gutter stream.');
 }
 // 8. The pins, a ladder up the kerb between two stones at 44 (7 cm).
@@ -166,7 +166,7 @@ function pins() {
       add('ball', 1.698, y + 0.001, z + s * 0.011, 0.0026, 0.0026, 0.0026, heads[(k + (s > 0)) % 6], 'white', 0, 0, 0, 'porcelain');
     }
     // A rung of waxed thread between the two pins.
-    line(1.685, y + 0.0011, z - 0.011, 1.685, y + 0.0011, z + 0.011, 0.0003, 0xd8cfb4, 'pole', 'white', 'petal');
+    line(1.685, y + 0.0011, z - 0.011, 1.685, y + 0.0011, z + 0.011, 0.0003, 0xd8cfb4, 'pole', 'white', 'lit');
   }
   handhold('pin ladder', point(1.682, -0.1175, z), point(1.682, -0.1175, z - 1), 0.05, 0.04, 0.1195);
   found(1.76, -0.1175, z, 0.1, 0.071, 'g3-pins', 'The pin ladder', 'Climbed out of the gutter at 44 at seven centimetres on dressmaker’s pins pushed into the joint of the kerb.');
