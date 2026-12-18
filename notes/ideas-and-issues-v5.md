@@ -13,7 +13,7 @@
 ## issues
 
 - [x] if you end up in the subway you're stuck, or at least it's not evident to me how you get out. I kept trying to climb the ladder to no avail. either make the ladders operable or put a tiny elevator, maybe like a bucket that you can get into beside it. if the ladder is not made operable due to jankiness it should definitely be removed.
-- [ ] fire sound is harshly crackly. should be softer
+- [x] fire sound is harshly crackly. should be softer
 - [ ] especially at a small scale when moving slightly textures often glitch
 - [x] text associated with various signs is so low resolution as to be unreadable, see: [](./image/low-res-text.jpeg)
     - [x] additionally, when the signs were readable before, the text was way too big. signs like menus displaying text should be realistic

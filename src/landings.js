@@ -50,6 +50,7 @@ import { hangOn } from './art/hanging.js';
 import { landingThings, doormat } from './halls/landing-things.js';
 import { hallDecor } from './halls/decor.js';
 import { skirting } from './halls/small.js';
+import { hall4951 } from './small/49-51.js';
 import { smallHall4446 } from './small/44-46.js';
 import { letterBoxes } from './halls/mail.js';
 import { hallWorks, hallPlate } from './halls/works.js';
@@ -868,6 +869,7 @@ function landingOf(id, j, p, st) {
   hallDecor(id, j);
   landingThings(id, j);
   skirting(id, j);
+  hall4951(id, j);
   smallHall4446(id, j);
   hallWorks(id, j);
   hall4850(id, j);
