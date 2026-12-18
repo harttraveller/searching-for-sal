@@ -23,7 +23,7 @@
 - [x] when entering apartment, there are two hallways to go down, and one of them almost always has a dead end, or (sometimes) something shoved in (like a coat check or a heat) to justify the hallways existence. I have never encountered an apartment hallway designed this way. Why not add the cargo elevator there? would require some architectural reshuffling.
 - [x] this sink would just pour water out onto the floor: [](./image/flat-sink.jpeg)
 - [x] text should never be lines: Any time there's text (eg: on a newspaper), it should never be some lines meant as a placeholder for text, it should be readable on closer inspection and actually tell something interesting or relevant. Not necessarily to Sal, which is where most of the text seems to gravitate towards, but possibly stuff completely unrelated to him that helps with world building.
-- [ ] getting close to the leaves on the ground reveals they are just flat textures. They should be raised, and maybe even tiny tartigrades could be seen moving around underneat the leaves: [](./image/flat-leaves.jpeg)
+- [x] getting close to the leaves on the ground reveals they are just flat textures. They should be raised, and maybe even tiny tartigrades could be seen moving around underneat the leaves: [](./image/flat-leaves.jpeg)
 - [x] the dust on the ground persists, floating over open letter boxes to underground tunnel system in the stores
 - [ ] there is a general lack of implied narrative
 - [ ] the lighting is the most important thing for realism I feel, and right now its still just so flat. there needs to be far more contrast, shadows cast. this is one of the most important things for 

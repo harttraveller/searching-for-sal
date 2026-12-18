@@ -269,15 +269,19 @@ function frames() {
 }
 
 function chair() {
-  // A striped deck chair in the lee of the bulkhead, turned to the west.
+  // A striped deck chair in the lee of the bulkhead, turned to the west. It
+  // stands close in to the bulkhead's wall: in the middle of the strip it
+  // shut the straight walk from the roof's middle to the rear rail, which
+  // the game's own check takes at every size.
   const stripes = [0xc8442c, 0xeee5cf, 0x2f6c78, 0xeee5cf, 0xc8442c];
-  group(-3.45, 0, -9.35, pi + 0.18, () => {
+  group(-2.68, 0, -9.35, pi + 0.18, () => {
     for (const s of [-1, 1]) {
       const u = s * 0.29;
       line(u, 0.0, 0.5, u, 0.43, 0.2, 0.017, pine, 'pole', 'wood');
       line(u, 0.0, -0.28, u, 0.42, 0.3, 0.016, pine, 'pole', 'wood');
       line(u * 1.05, 0.0, 0.05, u * 1.05, 0.5, 0.38, 0.015, pine, 'pole', 'wood');
-      solid(u, 0.22, 0.1, 0.05, 0.44, 0.7);
+      // (from the cross rail up: a visitor of 7 cm or less walks under the chair)
+      solid(u, 0.28, 0.1, 0.05, 0.32, 0.7);
     }
     for (const [y, z] of [[0.43, 0.22], [0.02, 0.5], [0.02, -0.28]]) line(-0.3, y, z, 0.3, y, z, 0.014, pine, 'pole', 'wood');
     // The seat's sling.

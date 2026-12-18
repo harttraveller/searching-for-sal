@@ -1,19 +1,42 @@
 import { hand } from './handwriting.js';
 import { pierMatch } from './pier-match.js';
-import { scarf } from './pavement-cafe.js';
+import { scarf, tote } from './pavement-cafe.js';
 // Furthest chair faces down the block. The keyboard and seated rig share
 // one reference point so the writer's fingers actually meet the keycaps.
 import { manuscript } from './manuscript.js';
 import { gazette } from './gazette.js';
 import { pocketPrint } from './parcels.js';
 import * as T from 'three';
-import { canvas, solid, group, line, pole, box, plane, pi, textures } from './render.js';
+import { canvas, solid, solids, group, line, pole, box, plane, pi, textures } from './render.js';
+import { whileOut } from './night-things.js';
 const steel = 0x25282d,
   silver = 0xc0bfbe,
   oak = 0xae7143;
 export const writer = [-1.94, -9.65],
   phone = [-3.452, -2.676],
   reader = [12.802, -0.044];
+// The three who stand on the block keep hours, as the shops do (hours.js):
+// the writer packs up when Village Coffee shuts and chains its tables, the
+// Market's man has a last cigarette after closing, and nobody reads a paper
+// on the pavement once the light has gone. `here` says who is out now, and
+// each one's collision goes home with them.
+export const here = [true, true, true],
+  bodies = new Set();
+const stood = [[], [], []];
+function keep(id, b) {
+  stood[id].push([b, b.min.y]);
+  bodies.add(b);
+}
+// Sends one of them home or brings them back. Nobody sits down on top of a
+// visitor: a return waits until the place is clear.
+export function attend(id, on, at) {
+  if (here[id] === on) return;
+  if (on)
+    for (const [b] of stood[id])
+      if (at.x > b.min.x - 0.32 && at.x < b.max.x + 0.32 && at.z > b.min.z - 0.32 && at.z < b.max.z + 0.32) return;
+  for (const [b, low] of stood[id]) b.min.y = on ? low : 1e9;
+  here[id] = on;
+}
 // A magazine piece on medallion debt, fourth draft. The writer keeps
 // typing the same two sentences about a driver and taking them out.
 const copy = [
@@ -102,19 +125,25 @@ export function furnishSidewalk() {
       chair();
       scarf();
     });
-    solid(0, 0.95, 0.025, 0.443, 0.926, 0.367);
-    for (let s of [-1, 1]) solid(0.112 * s, 0.313, 0.407, 0.112, 0.602, 0.165);
-    // Notebook, key matrix and illuminated manuscript.
-    box(0, 0.794, 0.476, 0.343, 0.016, 0.237, silver);
-    manuscript();
-    box(0, 0.914, 0.619, 0.343, 0.225, 0.011, steel, 'white', 0, 0.218);
-    box(0, 0.914, 0.624, 0.341, 0.222, 0.006, silver, 'white', 0, 0.218);
-    plane(0, 0.916, 0.612, 0.317, 0.201, 0xdfe7ec, 'chapter', pi, -0.218, 0, 'display');
-    solid(0, 0.911, 0.62, 0.342, 0.24, 0.03);
-    pole(0.252, 0.789, 0.493, 0.084, 0.006, 0xd6c9a7);
+    keep(0, solid(0, 0.95, 0.025, 0.443, 0.926, 0.367));
+    for (let s of [-1, 1]) keep(0, solid(0.112 * s, 0.313, 0.407, 0.112, 0.602, 0.165));
+    // Notebook, key matrix and illuminated manuscript, the saucer and the
+    // bag at the table's foot: the writer's own, taken home when she goes
+    // (they shrink into the table's iron foot, 0.68 along from her chair).
+    whileOut(() => here[0], 0, 0.008, 0.68, () => {
+      box(0, 0.794, 0.476, 0.343, 0.016, 0.237, silver);
+      manuscript();
+      box(0, 0.914, 0.619, 0.343, 0.225, 0.011, steel, 'white', 0, 0.218);
+      box(0, 0.914, 0.624, 0.341, 0.222, 0.006, silver, 'white', 0, 0.218);
+      plane(0, 0.916, 0.612, 0.317, 0.201, 0xdfe7ec, 'chapter', pi, -0.218, 0, 'display');
+      keep(0, solid(0, 0.911, 0.62, 0.342, 0.24, 0.03));
+      pole(0.252, 0.789, 0.493, 0.084, 0.006, 0xd6c9a7);
+      group(0, 0, 0.68, 0, tote);
+      keep(0, solids.at(-1));
+    });
   });
-  solid(phone[0] - 0.034, 0.85, phone[1], 0.43, 1.7, 0.39);
-  solid(reader[0], 0.87, reader[1], 0.338, 1.74, 0.432);
+  keep(1, solid(phone[0] - 0.034, 0.85, phone[1], 0.43, 1.7, 0.39));
+  keep(2, solid(reader[0], 0.87, reader[1], 0.338, 1.74, 0.432));
 }
 function sinWave(x, y, s, t, flutter) {
   return -8.3 + 3.91 * Math.sin(s + 4.21 * t + 3 * x) + 13.41 * flutter * Math.sin(17 * t - 3.3 * y + s);

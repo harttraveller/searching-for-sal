@@ -14,7 +14,7 @@ import { groceries } from './parcels.js';
 import { hat } from './headwear.js';
 import { cigaretteSmoke } from './smoke.js';
 import { errand } from './errands.js';
-import { writer, manny, phone, reader, typePage, paperMesh, writingTime } from './sidewalk.js';
+import { writer, manny, phone, reader, typePage, paperMesh, writingTime, bodies } from './sidewalk.js';
 export { furnishSidewalk } from './sidewalk.js';
 export const actors = [],
   neighbors = [];
@@ -475,7 +475,7 @@ function pose(r, t) {
 }
 export function updatePeople(t, crowdTime = t) {
   for (const rig of actors) pose(rig, t);
-  for (const rig of neighbors) animateNeighbor(rig, crowdTime);
+  for (const rig of neighbors) if (rig.id > 2 || rig.target.visible) animateNeighbor(rig, crowdTime);
 }
 
 // Feet, wrists and props have concrete destinations. A two-link chain
@@ -844,8 +844,10 @@ function walk(r, t) {
 }
 let sidewalkFixtures;
 function blocked(x, z) {
+  // Those who stand on the block are walked round even while they are at
+  // home (their boxes are parked then, sidewalk.js): their places are kept.
   sidewalkFixtures ??= solids.filter(
-    ({ min, max }) => min.x < 15.6 && max.x > -4.3 && min.y < 1.74 && max.y > 0.002,
+    (b) => (b.min.x < 15.6 && b.max.x > -4.3 && b.min.y < 1.74 && b.max.y > 0.002) || bodies.has(b),
   );
   return sidewalkFixtures.some(
     ({ min, max }) => x > min.x - 0.249 && x < max.x + 0.249 && z > min.z - 0.249 && z < max.z + 0.249,
