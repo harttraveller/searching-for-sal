@@ -18,6 +18,7 @@ import { silver } from '../moss.js';
 import { write } from '../handwriting.js';
 import { peg } from '../drying.js';
 import { pot } from './yard-44.js';
+import { floorPool, wallPool, doorLampPools } from './pools.js';
 
 const { sin, cos, hypot, min } = Math;
 const shutterGreen = [0x9fb4a4, 0x93a898, 0xaabba8, 0x8ca290],
@@ -236,7 +237,8 @@ function bamboo() {
     const x = r(grove.x0, grove.x1),
       z = r(grove.z1, grove.z0);
     if (nearPath(walk, x, z) < 0.25) continue;
-    plane(x, r(0.001, 0.004), z, r(0.02, 0.03), r(0.08, 0.13), [0xa89a62, 0x8a7a4a, 0xb8a878, 0x6a6a3a][k % 4], 'white', r(0, 2 * pi), -pi / 2, 0, 'petal');
+    const d = r(0.05, 0.09);
+    plane(x, r(0.001, 0.004), z, d, d, [0xa89a62, 0x8a7a4a, 0xb8a878, 0x6a6a3a][k % 4], 'maple', r(0, 2 * pi), -pi / 2, 0, 'petal');
   }
   for (let k = 0; k < 70; k++) {
     const a = r(0, pi / 2),
@@ -273,6 +275,9 @@ function lantern() {
   const flame = capture(() => {
     ball(x - 0.02, y + 0.09, z, 0.018, 0.04, 0.018, 0xffc874, 'white', 'glow');
     plane(x - 0.02, y + 0.09, z, 0.03, 0.05, 0xffffff, 'white', pi / 2, 0, 0, 'fire');
+    wallPool(4.835, 1.15, -15.7, 1.8, 1.9, 0x7a4c1a, -pi / 2);
+    floorPool(4.2, 0, -15.9, 2.2, 2.0, 0x5a3814);
+    floorPool(bench.x, 0.46, bench.z, 0.6, 1.3, 0x5a3814);
   });
   touch(x - 0.02, y + 0.1, z, 0.1, 1.7, () => (lit ? 'Turn down the lamp' : 'Light the lamp'), (audio) => {
     lit = !lit;
@@ -583,7 +588,60 @@ function borders() {
     fern(x, 0, z, h, seed, seed % 3 === 0);
 }
 
+// The ground: a bed cut into the flags either side of the path, brick
+// edged, thyme, moss and hellebores in it; earth under the bamboo; leaves
+// drifted in the corners; a puddle by the bins.
+function ground() {
+  const r = variation(5071);
+  // The grove floor: earth, not flags.
+  plane((grove.x0 + grove.x1) / 2, 0.0012, (grove.z0 + grove.z1) / 2, grove.x1 - grove.x0, grove.z0 - grove.z1, 0x3a2c1e, 'white', 0, -pi / 2, 0, 'petal');
+  // Two beds cut into the paving, right of the path from the door, and
+  // between the path and the back wall.
+  const beds = [
+    [-1.45, -13.6, 2.6, 2.3],
+    [0.05, -15.3, 1.6, 1.2],
+  ];
+  for (const [cx, cz, w, d] of beds) {
+    plane(cx, 0.0015, cz, w, d, 0x34281c, 'white', 0, -pi / 2, 0, 'petal');
+    for (let k = 0; k < Math.round((w + d) * 2 / 0.23); k++) {
+      const t = (k * 0.23) / (2 * (w + d));
+      let x, z, yaw;
+      if (t < w / (2 * (w + d))) [x, z, yaw] = [cx - w / 2 + t * 2 * (w + d), cz + d / 2, 0];
+      else if (t < 0.5) [x, z, yaw] = [cx + w / 2, cz + d / 2 - (t - w / (2 * (w + d))) * 2 * (w + d), pi / 2];
+      else if (t < 0.5 + w / (2 * (w + d))) [x, z, yaw] = [cx + w / 2 - (t - 0.5) * 2 * (w + d), cz - d / 2, 0];
+      else [x, z, yaw] = [cx - w / 2, cz - d / 2 + (t - 0.5 - w / (2 * (w + d))) * 2 * (w + d), pi / 2];
+      box(x, 0.02, z, 0.21, 0.04, 0.09, [0x8a3a2a, 0x9a4a32, 0x7a3428][k % 3], 'stone', yaw + r(-0.08, 0.08));
+    }
+    // Planting: moss and thyme over the whole, hellebores and ferns in it.
+    for (let k = 0; k < (w * d * 40) | 0; k++) {
+      const x = cx + r(-w / 2 + 0.06, w / 2 - 0.06),
+        z = cz + r(-d / 2 + 0.06, d / 2 - 0.06);
+      if (k % 2) silver(x, 0.002, z, r(0.03, 0.08), r(0.03, 0.06), 0.02, [0x4d6420, 0x5d7a2a, 0x6f8a36][k % 3]);
+      else blade(x, 0.004, z, r(0.04, 0.07), 0.02, r(0, 6.3), -1.25, 0x6b7f56, 'lanceolate');
+    }
+    for (let k = 0; k < (w * d * 1.6) | 0; k++) {
+      const x = cx + r(-w / 2 + 0.2, w / 2 - 0.2),
+        z = cz + r(-d / 2 + 0.2, d / 2 - 0.2);
+      for (let j = 0; j < 8; j++) blade(x, 0.01, z, r(0.16, 0.26), 0.12, j * 0.8 + r(-0.2, 0.2), r(-0.9, -0.3), [0x2f5a2e, 0x3f6a34, 0x2a4a2a][j % 3], 'cordate');
+      if (k % 2) for (let j = 0; j < 3; j++) ball(x + 0.06 * cos(j * 2), 0.2, z + 0.06 * sin(j * 2), 0.04, 0.03, 0.04, [0xd8c8d0, 0x8a4a6a, 0xe0d8c0][j], 'white', 'petal');
+    }
+  }
+  // Leaves drifted into the corners and along the fence.
+  const tones = [0xd8b040, 0xc09030, 0xa87a2a, 0x8a5a2a];
+  for (let k = 0; k < 260; k++) {
+    const c = k % 3;
+    const x = c === 0 ? r(-4.9, -4.2) : c === 1 ? r(-4.9, -1.5) : r(-3.0, 0.9),
+      z = c === 0 ? r(-17.8, -12.2) : c === 1 ? r(-17.85, -17.3) : r(-14.85, -14.4);
+    const d = r(0.06, 0.12);
+    plane(x, r(0.001, 0.006), z, d, d, tones[k % 4], 'maple', r(0, 6.3), -pi / 2, r(-0.2, 0.2), 'petal');
+  }
+  // A puddle by the bin bay that holds the sky.
+  ball(1.2, 0.0005, -12.9, 1.1, 0.002, 0.6, 0x5a6a78, 'white', 'dew');
+  doorLampPools(-3.817, 1);
+}
+
 export function yard50() {
+  ground();
   borders();
   sheet();
   shutters();

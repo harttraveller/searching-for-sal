@@ -16,6 +16,7 @@ import { touch } from '../touch.js';
 import { silver } from '../moss.js';
 import { write } from '../handwriting.js';
 import { pot } from './yard-44.js';
+import { floorPool, wallPool, doorLampPools } from './pools.js';
 
 const { sin, cos, min, max } = Math;
 const face = -11.09;
@@ -37,7 +38,7 @@ function ivyWall() {
       const t = i / n;
       let nx = px + lean * 0.14 + r(-0.05, 0.05),
         ny = py + 0.14 * (depth ? 0.65 + r(0, 0.5) : 1);
-      nx = max(-4.62, min(1.9, nx));
+      nx = max(-4.62, min(1.4, nx));
       if (ny > 7.6) break;
       const pz = face - 0.012 - w,
         nz = face - 0.012 - w * 0.9;
@@ -183,7 +184,11 @@ function lamp() {
     line(0.4, 0, -0.02, 0.4, -0.25, -0.02, 0.012, 0x6a6a62, 'pole', 'white', 'metal');
   });
   let on = true;
-  const bulb = capture(() => box(x, y, face - 0.05, 0.17, 0.12, 0.03, 0xffd59a, 'white', 0, 0, 0, 'glow'));
+  const bulb = capture(() => {
+    box(x, y, face - 0.05, 0.17, 0.12, 0.03, 0xffd59a, 'white', 0, 0, 0, 'glow');
+    wallPool(x, y - 0.2, face - 0.2, 1.9, 1.8, 0x6a4418, pi);
+    floorPool(x, 0.0, -11.9, 1.6, 1.4, 0x3a2410);
+  });
   // The pull cord, a bootlace with a cotton reel on the end.
   line(x + 0.08, y - 0.08, face - 0.07, x + 0.08, y - 0.7, face - 0.07, 0.0015, 0x2a2622, 'twig');
   pole(x + 0.08, y - 0.72, face - 0.07, 0.012, 0.025, 0xc8a26a, 'wood');
@@ -453,8 +458,39 @@ function papers() {
   );
 }
 
+// The ground under the pergola: the grape's leaves are down, drifted at
+// the fence feet and trodden flat on the way to the crates; a puddle by
+// the bin bay; pea gravel along the 46 fence where the pots stand.
+function ground() {
+  const r = variation(4841);
+  const hide = [-1.01, -14.78];
+  const tones = [0xc98a2c, 0xa8642a, 0x8a5a2a, 0xd8a640, 0x6a4a2a, 0xb87a34];
+  for (let k = 0; k < 560; k++) {
+    let x = r(-4.8, 4.8),
+      z = r(-17.7, -12.0);
+    // Thicker at the edges and the back.
+    if (k % 3 === 0) x = (k % 2 ? 1 : -1) * r(3.9, 4.85);
+    if (k % 5 === 0) z = r(-17.75, -16.9);
+    if (Math.hypot(x - hide[0], z - hide[1]) < 0.75) continue;
+    const d = r(0.12, 0.26);
+    plane(x, r(0.001, 0.005), z, d, d, tones[k % 6], 'maple', r(0, 2 * pi), -pi / 2, r(-0.2, 0.2), 'petal');
+  }
+  // Pea gravel along the fence foot, the pots on it.
+  plane(-4.6, 0.0015, -12.4, 0.75, 1.6, 0x9a907e, 'stone', 0, -pi / 2, 0, 'petal');
+  for (let k = 0; k < 90; k++) ball(r(-4.95, -4.25), 0.003, r(-13.2, -11.6), 0.014, 0.008, 0.012, [0x8a8070, 0xb0a690, 0x6a6458][k % 3], 'white', 'petal');
+  // The puddle that holds the sky, where the flags have sunk.
+  ball(0.15, 0.0005, -12.75, 0.9, 0.002, 0.55, 0x5a6a78, 'white', 'dew');
+  // The warm centre: the bulb strings over the crates and the walk.
+  floorPool(0.2, 0, -13.5, 8.4, 2.6, 0x5a3a14);
+  floorPool(0.0, 0, -15.6, 7.4, 3.6, 0x3a2610);
+  floorPool(4.3, 0.31, -12.8, 1.2, 1.4, 0x6a4418);
+  wallPool(4.9, 1.2, -13.2, 2.8, 2.0, 0x4a3012, -pi / 2);
+  doorLampPools(2.517, -1);
+}
+
 export function yard48() {
   papers();
+  ground();
   ivyWall();
   sparrows();
   web();
