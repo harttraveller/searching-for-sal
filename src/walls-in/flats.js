@@ -58,6 +58,12 @@ function on(wall, fn) {
 // Flats whose words are placed by hand in 'own'.
 const noWords = new Set([]);
 export const own = {
+  // 49, second floor: the pier by the bathroom passage, and the stain
+  // where the bath upstairs ran over.
+  '5:1': [
+    [[-1.66, -7.53, -pi / 2], 'grime', 0, 1.2, 0.34, 0.6],
+    [[0, -7.79, 0], 'leak', -1.6, 2.45, 0.6],
+  ],
   // 45, third floor: the twins' star behind the door, at a third-grader's
   // reach; 45, fourth floor: the same star at their grandmother's.
   '1:2': [['B', 'sticker', 1.53 - 0.78, 0.62]],
@@ -85,10 +91,20 @@ export const own = {
     ['E', 'patch', -2.8, 1.95, 0.3, 0.25],
   ],
   '5:3': [
+    // The lobby by the Morgue sign: an older notice's tape and pins
+    // left beside it, and hands at the door.
+    [[0, -6.49, pi], 'tape', -0.62, 1.86, 0.22, 0.3],
+    [[0, -6.49, pi], 'grime', -0.86, 1.15, 0.28, 0.5],
     ['B', 'holes', 2.1, 1.55, 5],
     ['F', 'ghost', -2.45, 1.6, 0.45, 0.55],
   ],
-  '0:3': [['E', 'ghost', -0.57, 1.55, 0.35, 0.45]],
+  // The critic's walls. 44, fifth floor: hands round the bathroom door
+  // on the pier beside it, and the calendar that hung there.
+  '0:3': [
+    ['E', 'ghost', -0.57, 1.55, 0.35, 0.45],
+    [[2.38, -5.69, -pi / 2], 'grime', -0.05, 1.18, 0.34, 0.62],
+    [[2.38, -5.69, -pi / 2], 'ghost', 0.02, 1.62, 0.2, 0.27],
+  ],
   '2:2': [['W', 'ghost', 0.57, 1.6, 0.35, 0.45]],
 };
 
