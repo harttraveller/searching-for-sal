@@ -1,4 +1,5 @@
 import { nightMail } from './homes/afterwork.js';
+import { upper as smallUpper } from './small/45-47.js';
 import { mirror } from './homes/fortyeight.js';
 import { proofMail } from './homes/prints.js';
 import { photograph } from './printshop.js';
@@ -1380,6 +1381,7 @@ export function suites(id, level) {
   residence = n;
   seed = 89597 + n * 992;
   assets();
+  smallUpper(id, level);
   if (plan === studios) {
     // Hal and Mel enter through facing doors in an inset lobby. The other
     // two studio pairs each have a private door off the main gallery.

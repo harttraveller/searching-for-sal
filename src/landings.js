@@ -1,4 +1,5 @@
 import { hand, typed } from './handwriting.js';
+import { hall as smallHall } from './small/45-47.js';
 import { touch } from './touch.js';
 import { notices } from './notices.js';
 import { saddle, leafEdge } from './saddles.js';
@@ -876,6 +877,7 @@ function landingOf(id, j, p, st) {
   smallHall4446(id, j);
   hall4850(id, j);
   wallsInHall(id, j);
+  smallHall(id, j);
   if (j === 0) {
     // The notice, framed, on the back wall of the hall near the stair foot.
     const v = id === 3 ? 1.6 : starts[0] + 0.6;
