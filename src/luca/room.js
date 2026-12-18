@@ -146,6 +146,13 @@ function fridge() {
   // A white cake box tied with red string: somebody's order for tomorrow.
   box(X + 0.1, 1.48, Z + 0.15, 0.3, 0.14, 0.28, 0xf7f4ee);
   for (const s of [0, pi / 2]) box(X + 0.1, 1.551, Z + 0.15, 0.31, 0.003, 0.004, 0xb2271d, 'white', s);
+  // On top, out of the way: flat pizza boxes still tied in their bundle,
+  // two cases of soda, the summer's box fan.
+  box(X - 0.12, H + 0.1, Z + 0.02, 0.46, 0.06, 0.46, 0xd8c09a);
+  box(X - 0.12, H + 0.1, Z + 0.02, 0.47, 0.004, 0.01, 0x8a6a3a);
+  for (let k = 0; k < 2; k++) box(X + 0.2, H + 0.13 + k * 0.12, Z - 0.05, 0.28, 0.12, 0.4, k ? 0xb02820 : 0x2a6a3a, 'white', 0.05 * k);
+  box(X - 0.12, H + 0.33, Z - 0.1, 0.44, 0.44, 0.14, 0x6e7a7a);
+  add('round', X - 0.12, H + 0.33, Z - 0.02, 0.38, 0.01, 0.38, 0x3a3e3e, 'white', pi / 2, 0, 0);
   // The door, hinged on the right.
   swing(
     X + W / 2,
@@ -169,6 +176,9 @@ function fridge() {
       box(X - W / 2 + 0.07, 1.15, front + 0.09, 0.03, 0.5, 0.03, 0xdcdcd6, 'white', 0, 0, 0, 'metal');
       for (const y of [0.93, 1.37]) box(X - W / 2 + 0.07, y, front + 0.075, 0.025, 0.025, 0.03, 0xdcdcd6, 'white', 0, 0, 0, 'metal');
       box(X + 0.1, 1.78, front + 0.062, 0.18, 0.04, 0.004, 0xb98d3c, 'white', 0, 0, 0, 'metal');
+      // Magnets: the beer distributor's, a plumber's, a souvenir of Bari.
+      for (let k = 0; k < 5; k++)
+        box(X - 0.18 + k * 0.09, 1.52 + 0.06 * Math.sin(k * 2.1), front + 0.062, 0.045, 0.03 + 0.01 * (k % 2), 0.006, [0xc8302a, 0x2c5a9a, 0xe8c040, 0x3a7a3a, 0xf2f0ea][k]);
       // Inside the door: bottles in the racks.
       for (let k = 0; k < 4; k++) pole(X - 0.2 + k * 0.13, 1.17, front - 0.05, 0.03, 0.2, k % 2 ? 0x2a5a2a : 0x8a1a12, 'white', 'bottleglass');
       box(X, 1.08, front - 0.05, W - 0.12, 0.02, 0.08, 0xd8dcd8);
