@@ -1,4 +1,8 @@
 import { ballooning } from './ballooning.js';
+import { roof45 } from './roofs/roof-45.js';
+import { roof47 } from './roofs/roof-47.js';
+import { roof51 } from './roofs/roof-51.js';
+import { handwheel } from './roofs/kit.js';
 import { dropPeriod, dripAge, dropHeight, drop } from './bitumen.js';
 import { profiledSurface } from './contact.js';
 import { glassDetails, roofGarden } from './roof-craft.js';
@@ -216,8 +220,10 @@ function tower(id) {
     line(0.172, faucet, 0, 0.693, faucet, 0, 0.047, pipe);
     pole(0.691, 0.682, 0, 0.04, 0.128, pipe);
     pole(0.462, 0.847, 0, 0.013, 0.183, metal);
-    ring(0.462, 0.937, 0, 0.097, 0.014, 0x8b3026, pi / 2);
-    for (let n of [-1, 1]) line(0.402, 0.937, 0.067 * n, 0.525, 0.937, -0.067 * n, 0.011, 0x8b3026);
+    handwheel(id, () => {
+      ring(0.462, 0.937, 0, 0.097, 0.014, 0x8b3026, pi / 2);
+      for (let n of [-1, 1]) line(0.402, 0.937, 0.067 * n, 0.525, 0.937, -0.067 * n, 0.011, 0x8b3026);
+    });
     section(Math.floor(id / 2) - 1, !(id % 2), 'deck', () => ballooning(id, r, legs, s));
     if (id === 7) leak(drop[0] - u, dropHeight, -drop[1] - v);
     // Ladder follows the rear wall and curves over the tank rim.
@@ -327,6 +333,9 @@ export function rooftopWorks(id) {
     if (id === 4 || id === 7) roofLife(id);
   });
   if (id !== 4 && id !== 7) roofLife(id);
+  if (id === 1) roof45();
+  if (id === 3) roof47();
+  if (id === 7) roof51();
   if (id === 2) terraceGarden();
   if (id === 2) aerial();
   if (tanks[id]) tower(id);
