@@ -188,7 +188,7 @@ function chalk(id, j) {
     }
     c.fillText(tallies[id][j % 3], 100, 182);
     if ((id + j) % 3 === 0) c.fillText(['10/2', '9/27', '10/14', '10/21'][j], 190, 140);
-  }, 22000);
+  }, 12000);
 }
 // The cage cars are woven wire in angle frames. One sheet serves them all.
 function wireMesh() {
@@ -895,17 +895,17 @@ function pitContents(L) {
   // Spring buffers under the car and the weight, on steel channels.
   for (const side of [-1, 1]) {
     const x = side * (cx * 0.55);
-    box(x, pitFloor + 0.03, zc, 0.22, 0.06, 0.22, 0x3a3936, 'white', 0, 0, 0, 'metal');
+    box(x, pitFloor + 0.03, zc, 0.22, 0.06, 0.22, 0x2e2d2a, 'white', 0, 0, 0, 'lit');
     for (let i = 0; i < 9; i++) ring(x, pitFloor + 0.08 + i * 0.045, zc, 0.075, 0.011, 0x24231f, Math.PI / 2, 0, 'metal');
     pole(x, pitFloor + 0.5, zc, 0.05, 0.02, 0x2b2a27, 'white', 'metal');
     solid(x, pitFloor + 0.26, zc, 0.18, 0.5, 0.18);
   }
   const zw = L.zw,
     wx = L.wx;
-  box(wx, pitFloor + 0.2, zw, 0.3, 0.4, 0.2, 0x3a3936, 'white', 0, 0, 0, 'metal');
+  box(wx, pitFloor + 0.2, zw, 0.3, 0.4, 0.2, 0x2e2d2a, 'white', 0, 0, 0, 'lit');
   for (let i = 0; i < 5; i++) ring(wx, pitFloor + 0.43 + i * 0.04, zw, 0.06, 0.01, 0x24231f, Math.PI / 2, 0, 'metal');
   // The weight's guard, a sheet screen across the back of the pit.
-  box(wx, pitFloor + 0.5, L.zr - 0.02, 0.76, 1.0, 0.01, 0x5a5850, 'white', 0, 0, 0, 'metal');
+  box(wx, pitFloor + 0.5, L.zr - 0.02, 0.76, 1.0, 0.01, 0x3b3d36, 'white', 0, 0, 0, 'lit');
   solid(wx, pitFloor + 0.5, L.zr - 0.02, 0.76, 1.0, 0.02);
   // Governor tension sheave and its weight, on its guide.
   const gx = -s * (half - 0.1);
@@ -1482,7 +1482,11 @@ export function liftClimb(p, feet, h) {
       if (Math.abs(feet - pitFloor) < 0.009) return { ...passage(p, feet, top, foot, '', 'Shrink and climb out of the pit', 1.2), fit: 0.07 };
       return;
     }
-    let r = passage(p, feet, top, foot, 'Climb down into the pit', 'Climb out of the pit');
+    // Down the ladder only with the car away from the bottom landing; with
+    // it there, only something as small as what falls down the gap fits.
+    const open = L.y > 2.3 || h < 0.01;
+    let r = passage(p, feet, top, foot, h < 0.01 && L.y < 2.3 ? 'Drop through the gap by the sill' : 'Climb down into the pit', 'Climb out of the pit');
+    if (r && !r.up && !open) r = undefined;
     if (!r && L.board && L.at === 3 && L.phase === 'idle') r = passage(p, feet, ...L.board, 'Climb down to the pit', 'Climb onto the weight');
     if (!r && L.string && L.at === 0 && L.phase === 'idle') r = passage(p, feet, ...L.string, 'Climb down the string ladder', 'Climb the string ladder', 0.16);
     return r;
