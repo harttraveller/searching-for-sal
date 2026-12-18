@@ -8,6 +8,7 @@
 // desk, +z toward the street, top at 0.983).
 import { add, box, group, line, pi, pole, ring, solid, wall } from '../render.js';
 import { slide } from '../works.js';
+import { swivel } from './answers.js';
 import { till } from '../printshop.js';
 import { brass } from '../block.js';
 import { slip } from './sheet.js';
@@ -115,7 +116,7 @@ function stool() {
       line(0.14 * Math.cos(a), 0.0, 0.14 * Math.sin(a), 0.1 * Math.cos(a), 0.64, 0.1 * Math.sin(a), 0.012, 0x2b2622, 'pole', 'white', 'metal');
     }
     ring(0, 0.24, 0, 0.125, 0.008, 0x2b2622, pi / 2, 0, 'metal');
-    add('round', 0, 0.655, 0, 0.34, 0.04, 0.34, 0x6b2a22, 'white', 0, 0, 0, 'velvet');
+    swivel(0.655, 0x6b2a22);
     solid(0, 0.33, 0, 0.3, 0.66, 0.3);
   });
 }
