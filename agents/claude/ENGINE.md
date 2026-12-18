@@ -62,19 +62,22 @@ shaders. Then:
 ## Seeing the game
 
 The machine has four processor cores and no GPU. A software renderer builds
-the world in about 45 s when the machine is quiet (several times that when
-other agents are drawing) and draws a 1600 by 900 frame in many seconds;
-480 by 270 is many times faster. Four browser slots are shared by all the
-agents and the lead, and four pictures being drawn at once is all the
-machine can do. A browser nobody has used for a minute and a half is given
-to whoever is waiting, and a tool waits up to eight minutes for one. So a
-look is a sitting: write a good deal of code first, then reload once and
+the world in about two minutes when the machine is quiet and up to five when
+other agents are drawing, and draws a 1600 by 900 frame in many seconds;
+800 by 450 is enough to judge a picture and 320 by 180 enough for a reading.
+Three browser slots are shared by all the agents and the lead: a loaded
+world holds about 5 GB, the machine has 16.5 GB and a swap file, and a
+fourth browser only slows the other three. A browser nobody has used for a
+minute and a half is given to whoever is waiting; one held for a quarter of
+an hour while others wait is taken in the middle of whatever it is doing;
+and a tool waits up to eight minutes for a slot. So a look is a sitting:
+write a good deal of code first, check both bundles
+(`node tools/claude/checks/bundle.mjs` and `--review`), then load once and
 take every picture and reading you need in a row (a views file with
 `cam.mjs views`, or several calls one after another), then `cam.mjs stop`.
-Take large pictures only to judge beauty.
 
 ```
-node tools/claude/cam.mjs reload --w 480 --h 270     build src + probes, restart the browser, load
+node tools/claude/cam.mjs reload --w 800 --h 450     build src + probes, load the world afresh
 node tools/claude/cam.mjs walk  x z yaw pitch [n] [feet] [name]      stand there and take a picture
 node tools/claude/cam.mjs fly   x y z yaw pitch [n] [name]           eye anywhere, no collision
 node tools/claude/cam.mjs eval  "claude.prompt()"                    run JavaScript in the page
@@ -82,8 +85,9 @@ node tools/claude/cam.mjs stop                                       give the sl
 ```
 
 - Pictures land in `tools/claude/shots/` (use `--dir tmp/<job>`); read them
-  with the Read tool. Add `--w 480 --h 270` for checks you only need to see
-  roughly, the default 1600 by 900 for anything you judge for beauty.
+  with the Read tool. Give `--w 800 --h 450` for pictures you judge and
+  `--w 320 --h 180` for readings; larger costs more of everyone's turn than
+  it shows.
 - Yaw 0 looks toward −z (north); +yaw turns left (π/2 looks west). `n` is
   the size: 0 = 1.75 m, 1 = 34 cm, 2 = 7 cm, 3 = 8 mm. For `walk`, the sixth
   number is the **height of the feet in metres** (4.1 for the first floor),
@@ -99,6 +103,20 @@ node tools/claude/cam.mjs stop                                       give the sl
   URL: the quickest way to read a sign or a note you drew),
   `claude.peek('expression')` (anything in `main.js` scope, for example
   `claude.peek('fits(-11.9, 12.6, 1.75, 4.1)')`).
+- Later probes. `claude.prompt()` returns `{climb, nearly, guide, note,
+  place, size, climbing}`: `climb` is what F would do now, `nearly` the
+  dimmed line for a thing a pace out of reach. `claude.offers()` lists every
+  thing that answers F as seen from where you stand (`{centre, things:
+  [{title, at, d, n, u, v}]}`), `claude.far()` the thing the dot is ringing,
+  `claude.aim(x, y, z)` turns the eye to a point, `claude.knock()` says what
+  a knuckle would hit and `claude.knocks()` what F has rapped. `await
+  claude.run(seconds, { keysDown: ['KeyW'] })` plays the game's own frames
+  with keys held (a walk as a visitor makes it) and `claude.face(yaw,
+  pitch)` turns the head. `claude.hours.setHour(21)` sets the block's clock,
+  `claude.eyeNow()` reads how far the eye has opened, `claude.cost(3)`
+  counts the real draw calls and triangles of a frame by pass, `await
+  claude.movers({ kind })` works every moving thing of a kind and says
+  which did not move, and `claude.feats()` lists the achievements earned.
 - After a change always check `claude.errors()` is empty.
 
 Without a browser: `node tools/claude/sheets.mjs --list [regexp]` lists
@@ -112,6 +130,16 @@ Checks that take minutes (run them when your brief says, not after every
 edit): `node build.mjs --test && node tools/claude/checks/suite.mjs` runs the
 game's own `?check` (routes to every hiding place at every size, stairs,
 handholds, shop aisles, the walkers).
+`node tools/claude/checks/stairs.mjs --fast` climbs every stair as a visitor
+does (without `--fast` it keeps real time and times out on a machine with
+no graphics card). `node tools/claude/checks/smoke.mjs` loads the release
+`index.html` itself, walks, and opens the menu's achievements page.
+`node tools/claude/checks/culls.mjs --rule <name>` asks at many places
+whether a culling rule changes the picture; `sh
+tools/claude/checks/movers.sh kind…` works a sample of every drawer, tap,
+door and lid; `node tools/claude/checks/basecost.mjs [test.html]` counts
+what one frame sends to the card from fixed points in any test build, old
+or new. One of these at a time: they share the lead's browser turn.
 
 ## The block
 

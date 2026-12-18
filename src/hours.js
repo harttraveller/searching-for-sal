@@ -14,7 +14,7 @@ import * as T from 'three';
 import { hourUniforms as U, hourSky, hourExposure, hourFilm } from './weather.js';
 import { hourAt, setHour as setClockHour, startHour, startsAsBefore } from './time.js';
 import { lampHour, morning } from './moment.js';
-import { roomLamps } from './illumination.js';
+import { roomLamps, quietHome } from './illumination.js';
 import { neighbors } from './characters.js';
 import { light, worked } from './works.js';
 import { bakeSun, bakeStreetscape, sun as keyDirection, bakes } from './render.js';
@@ -189,7 +189,17 @@ function wanted(home, h) {
 }
 const keyOf = (home, h) => (wanted(home, h) ?? []).map((l) => all(home).indexOf(l)).join(',');
 const all = (home) => roomLamps(home.row);
+// A household is quiet when its own hours have its lamps out and it is
+// not the working day: in bed, or out for the evening. The rest of what
+// glows in the flat goes out with the lamps then (illumination.js).
+function quiet(home, h) {
+  if (home.open != null || wanted(home, h)) return false;
+  const start = home.evening[0][0],
+    end = home.morning[1];
+  return !(ahead(end, h) < ahead(end, start));
+}
 function apply(home, h) {
+  quietHome(home.row, quiet(home, h));
   const on = new Set(wanted(home, h) ?? []);
   const list = all(home);
   light(
