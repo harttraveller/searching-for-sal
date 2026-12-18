@@ -1,0 +1,26 @@
+## Your job: the art on the walls, second part: posters that never existed, and the stupid pieces
+
+Read as well: `agents/claude/lore/art-plan.md` in full (the agent before you built the gallery: a registry of pieces under `src/art/`, a hanging plan in `src/art/hanging.js`, frames, and the memory rules: follow its instructions for adding a piece and hanging it), sections 0, 1.3 and 9 of `agents/claude/lore/engine-notes.md`, `agents/claude/lore/facts-flats.md` and `agents/claude/lore/facts-shops-street.md` (settled facts), `docs/residents.md`, and `src/art/type.js` (setting type for posters).
+
+Hart's words: "all the art everywhere is insanely generic. why not keep some of them (eg: green coat, with a picture of a green coat with the title green coat I liked because it was so stupid, like shitpost tier cynical mockery of art), but mix this with [...] classic wall posters (like view of famous cities, or planets, or movies, even if made up for copyright purposes)." And the art should fit whose wall it hangs on. "Every frame should be a painting, beautiful."
+
+Every picture is painted by code onto a canvas; no image assets. Nothing may copy a real poster, film, band, brand or artwork: everything is invented, in the manner of its kind and period, and good enough that a visitor wishes it existed.
+
+1. **Posters, thirty or more, in families**, each designed as a working designer of its decade would (grid, two or three inks, real typesetting through `src/art/type.js`, a printer's line and a union bug in the margin, fold lines and tape marks where it was used):
+   - travel: invented railway and airline posters of real places (the Hudson Line to the Catskills, a ferry to an island that does not exist), 1930s to 1960s flat colour;
+   - cities by night, skylines and maps: a transit diagram of an invented system; a bird's-eye view of this very block;
+   - space: planets as travel destinations, an eclipse path, an invented observatory's open night;
+   - films that were never made (titles, casts and studios invented; one-sheets of the 1940s, 1970s and 1990s; one for a film whose last reel Ruth is said to own: the facts file says what plays at the Bijou);
+   - music: gig posters for the Night Owl across sixty years in the changing styles of gig posters (letterpress boxing style, psychedelic, punk photocopy, modern screen print), consistent with the facts file (the June Lee Trio plays tonight at nine);
+   - causes and notices that became decoration: a tenants' rally of 1974, a block party, a lost-cat bill someone framed;
+   - exhibition posters for invented shows, including one for the two or three invented artists whose mathematical prints the agent before you hung (their names are in the art plan).
+2. **The stupid pieces**, in the family of "Green coat" (a picture of a green coat titled Green coat: keep it exactly): eight to ten more, each a flat deadpan picture of one ordinary thing with its name as the title, as if a gallery took it seriously (a museum label beside one or two giving medium, year and a price that is too high). They are funny because nobody in the picture is trying to be. Do not explain the joke and do not let it spread: they hang in two or three places only (a cafe that shows local artists, one flat whose owner collects them, the hall of the house where the artist lives: decide who the artist is and leave one unfinished on an easel).
+3. **Hang them** through the plan table where each would be: film posters with Ruth and at the record shop, gig posters at the Night Owl and with June and the musicians, travel posters where someone came from the place or dreams of going, the tenants' rally with whoever was there in 1974 (the people files say who is old enough). Replace the weakest of what hangs now. Leave a few rolled in a tube, pinned unframed, or stacked against a wall.
+
+Words on posters follow CANON.md: they were printed for their own reasons; dates, prices and addresses must be right for their year (a weekday that matches its date).
+
+Memory is the hard limit: follow the art plan's rules (the engine's print system repaints a picture large only while somebody stands near it); report before and after totals and stay within the allowance the plan gives you. Seeded numbers from `src/art/kit.js`; never `rand()`.
+
+You own: new files under `src/art/` (name them `poster-*.js` and `plain-*.js`), your rows in `src/art/hanging.js`. Nothing else.
+
+Before you finish: `claude.errors()` empty; every piece read at full size as a PNG (`claude.textureURL` or `node tools/claude/sheets.mjs`) and judged harshly; eight pictures of pieces hanging in rooms from standing height looked at; `git merge main-3s1yg3`. Do not run the long suite (the lead runs it after merging). In the report: the count by family, memory before and after, the best ten with where they hang, and the ones you would still throw out.

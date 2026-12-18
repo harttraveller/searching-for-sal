@@ -1,75 +1,96 @@
-# Handoff · 17 Dec 2026, 10:50
+# Handoff · 18 Dec 2026, 11:35 UTC
 
-Written by Claude for whichever session carries on, on the Mac this was built on or in a cloud session. Read this first, then `agents/claude/README.md`, then `notes/ideas-and-issues-v5.md`, which is Hart's list and the real backlog.
+Written by Claude for whichever session carries on. Read this first, then `agents/claude/ENGINE.md` (how the game is built, the review tools, the traps), `agents/claude/CANON.md` (what the world is and is not), then `notes/ideas-and-issues-v5.md`, which is Hart's list and the real backlog.
+
+This file was last rewritten part of the way through a long cloud session on the branch `main-3s1yg3`. If a later date stands at the top, trust that one.
 
 ## Where the game stands
 
-`index.html` was built at 10:33 and holds everything below. Hart reloads that file to play, so rebuild it (`node build.mjs`) as soon as a fix is verified, and say so.
+The branch `main-3s1yg3` holds the work; `main` is as Hart left it on 17 Dec. `index.html` on the branch is rebuilt (`node build.mjs`) and pushed only after the checks under "Checks" pass, so the file on the branch is always a build that loaded clean. `git log -1 --format=%cd -- index.html` says how old it is; the sources may be ahead of it.
 
-| In the build | Write-up |
+What a visitor finds now that was not there on 17 Dec, by Hart's line numbers where a line asked for it:
+
+| In the sources | Hart's line |
 | --- | --- |
-| Golden-hour light back, with long shadows and a bloom at the street's end | `done/032` |
-| Field notes from inside the game (B, Shift+B, `?debug`) | `done/032`, `README.md` at the root |
-| Staircase wall slot closed in all eight buildings, roof headhouses lit as rooms | `done/032` §5 |
-| Room sounds stop at party walls and floors, softer oven fire | `done/033` |
-| Kitchen sinks are bowls let into the worktop, with a waste and a swan-neck tap | below |
-| Fruit and lamp bulbs upstairs are spheres again | below |
-| Sign lettering is sharp close to, and the two wall menus are real menus | below |
+| A day that runs: sun, moon, sky, street lanterns on photocells, each household's lamps on its own hours, shops that keep hours, the block after dark | 79 (ticked) |
+| Real staircases in all eight houses, tread by tread, with rails and open wells | 81, 83 (ticked); 36 left for Hart |
+| A freight lift in every house that carries the visitor at every size it was tried at | 72, 23 |
+| Use things with F: 958 worked parts (doors, drawers, cupboards, taps, fridges, switches, ovens), zoom with Z | 33 (ticked) |
+| Handwritten notes and papers, rewritten as the residents' own; no placeholder lines; needless labels gone | 25, 30, 34 (ticked); 28 for Hart to judge |
+| Doors that are locked say "Locked, maybe there's another way in..." | Hart's message of 17 Dec |
+| Door viewers at eye height that can be looked through | 22 |
+| Achievements for the session (about seventy feats, a toast, a page in the menu), nothing stored | 74 to 78 |
+| A washing line across Hudson Street to walk at 7 cm | 77 |
+| Easter eggs: more than thirty, each reported to the achievements when found | 73 |
+| Art on the walls: programmed prints, pixel pieces, thirty posters, a painter's nineteen pictures, hung to suit the household | 80 |
+| Seven shops rebuilt as places (Side B, Hudson Market, Village Coffee, Lenox Books, Tiny Town with a railway to ride, Luca's, Brass & Bell); the Night Owl was in work at the time of writing | 45 |
+| Eight back yards, each a different place | 45 |
+| Street furniture that answers (mailbox, newsstand, payphone, hydrant, clock post, pay station) | "things I try do nothing" |
+| The city round the block: backs and yards of the next streets, four corner houses built whole | 38 |
+| Interior light: lamps cast shadows and fall off, unlit rooms fall dark, the sun patch bounces; after dark the street lanterns throw the windows' shapes into the upper rooms | 20, 29 |
+| Ants that walk in columns to a nest, leaves that stand on their lobes, life under a leaf, dust kept off the letter-box slots | 31, 26, 27 |
+| A loading bar with the stage named | 71 |
 
-Last checks, all on the 10:33 sources with the sound on: `?check` passes 92 hiding spots with no page or console errors (10:46). Between 10:53 and 10:57: the stairs to the roof in 44 and 49 Hudson (all eight last ran at 10:14, before the sink and lettering work), the soak ("nothing threw and nothing froze"), field notes 24 of 24, and every subway ladder leads out at every size.
+Ticked in Hart's notes so far (each was in a pushed build and checked): 25, 30, 33, 34, 79, 81, 83. The rest of the table is in the sources but not ticked: tick a line only after it has been seen in the pushed build.
 
-## Done since ticket 033 (items 1 to 3 are written up in `done/034`)
+Harsh view of where it still fails (see the critics' rounds in `agents/claude/critiques/`): out of doors nothing was made for 7 cm and 8 mm (marks 2.0 and 1.4 out of 5 against 2.8 at full height); yard walls, house backs and parapets are clean planes of one brick map; pavement and road read as one dark slab; dark ironwork reads as unlit cut-outs; past the barriers at Charles and Perry the roads are empty; several rooms' small places are weak as pictures (the under-leaf room, the ant column). Job files that answer each of these are in `agents/claude/briefs/`.
 
-1. **Kitchen sink** (`kitchenSink()` in `src/suites.js`, Hart's line 24, ticked). It was a padded slab lying on the worktop. Now the stone is four pieces round an opening and a steel bowl hangs in the cabinet. Each of the 19 sinks holds one of three leavings: a plate and mug, three pears from the market, or a saucepan left to soak.
-2. **A shape-name clash.** `src/wheels.js` registered a car's rim as `shapes.bead`. `src/suites.js` uses `bead` for a small sphere. The wheel won, so every tomato and lamp bulb in the flats drew as a ring. The rim is now `rimBead`. `shapes` is one global table: give any new shape a name nobody else could pick.
-3. **Sharper lettering** (Hart's lines 18 and 19, ticked).
-   - Cause: `canvas()` in `src/render.js` caps every drawing by area (37,000 or 54,000 texels). The cafe's board got 5 texels to a character.
-   - `canvas()` now measures the smallest print while it paints and repaints small-print drawings larger. Lettering (one byte a texel) grows until its print has 12 texels to a character. Colour drawings grow to 8, and only while they stay under 90,000 texels. Cost: 303 MB to 350 MB of textures.
-   - The shader steepens a letter's edge when it is magnified (`#ifdef INK` in `src/render.js`), so close-up text is crisp where it used to smear.
-   - `type()` in `src/interiors.js` and `label()` in `src/block.js` set a long line smaller. They used to squeeze its letters thin.
-   - The cafe's board (`coffeeMenu()` in `src/interiors.js`) and Luca's slate (`pizzaBoard()` in `src/luca.js`) are full menus in letters three to four centimetres tall. They were three and five giant lines.
-   - Proof that repainting moved nothing: `checks/worldhash.mjs` gives `2af433ab` before and after.
-   - **Still weak:** print on colour drawings (letters, newspapers, record jackets, book spines). 257 of them had print under 10 texels a character before the change, and a colour drawing only grows to 8, because colour costs four bytes a texel. The right fix is to draw text-on-paper as lettering (two inks, one byte), which is also where Hart's "notes should be handwritten" belongs.
-4. **Light shafts were tried and pulled** (ticket 033 §5). Walking the shadow map gave a veil, not beams. A radial smear from the sun's place on the screen, in `src/photography.js`, is the next thing to try.
-5. **The repository was cleaned** (see "The repository" below).
+## How the work was done, and how to carry it on
 
-## Next, in the order I would take them
+One lead session merged the work of sub-agents, each in its own git worktree on its own branch, each given three texts: a common header, a news file, and a job file (`agents/claude/briefs/`: `00_header.txt`, `01_news.txt`, then one numbered job). `agents/claude/briefs/README.md` says which jobs ran and which are still waiting. A job names the files its agent owns, so that two agents never edit one file; new things go in new files called from an existing builder with one line.
 
-Line numbers are Hart's, in `notes/ideas-and-issues-v5.md`.
+What made it work, and what did not:
+- A fan-out of fifteen agents on the largest model spent the account's usage limit in about 35 minutes. Seven on the cheaper model, each committing after every working step, ran for a day.
+- Agents report in the form ENGINE.md gives. Their own doubts ("not looked at", "unproven") were the most useful lines: every one was true.
+- A merge is `git merge --no-ff --no-commit <branch>`, then the bundle check, then a scan of the staged diff for `window.`, `globalThis` and storage, then the commit. The long checks run on batches of merges, before a push.
+- Critics and blind playtesters (`agents/claude/critiques/`, `agents/claude/playtests/`) found more than any amount of building. Give a critic Hart's own words and tell it to be as harsh.
 
-1. **Zoom to read** (33). Menus now have realistic small letters, so this matters more. Double click or a two-finger click narrows the view. Ease it, and scale the look speed with it.
-2. **Rooms are still flat** (20, 29). Hart calls light the most important thing. No object casts a shadow indoors and lamps throw no pools. Candidates: ambient occlusion from the depth buffer in the lens pass; lamp pools with a darker `roomBase` (`src/weather.js`); a shadow map for one lamp a room.
-3. **Ants** (31). They bob in circles. They should walk forward in a stream and turn down into their hole.
-4. **Needless labels** (30): the "coat check" sign, "BACK YARD", labelled pumpkins. Price labels stay.
-5. **Textures glitch at small sizes** (17). Hart's picture is `notes/image/glitchy-floor.jpeg`: a pale strip with a saw-tooth edge on a wood floor, by a green-and-cream striped box and a ribbed red mat. I have not found the place. Two suspects: a decal fighting the floor for depth, or a window beam showing its depth-map texels.
-6. Then: flat leaves (26), dust over the letter boxes (27), peepholes (22), wider stairs (36) and real steps (81), a loading bar (71), text that is never placeholder lines (25), the dead-end hallways and a cargo lift (23, 72), the grey void from the roofs (38).
-7. The large ones need Hart's eye as they go: boring rooms (45), generic art (80), more easter eggs (73), achievements (74), day and night (79).
+## Checks
 
-Smaller things I noticed and did not do: the bookshop's upright spines carry no titles; the mouse hole is easy to miss from full height (ticket 033 §4); basin corners are square; `shapes.bead` is an 8 by 5 sphere and looks faceted close to.
+In the order they cost. Run them with the sound on where a browser is involved (sound starts only on a real key press: W A S D, Q, E, F, H or an arrow).
+
+1. `node tools/claude/checks/bundle.mjs` (and `--review`): bundles in memory, seconds. Catches a bad import or a syntax error before a four-minute world build does.
+2. `node tools/claude/cam.mjs build`, `reload`, then `eval "JSON.stringify(claude.errors())"`: the review build loads and nothing threw. A GLSL error shows here and nowhere earlier.
+3. Pictures: `node tools/claude/cam.mjs views FILE.json --dir NAME --w 800 --h 450`, then `node tools/claude/sheet.mjs` for a contact sheet. Look at them. `sh tools/claude/hours.sh FILE.json 17.0833 21 3 7 12` takes one set at several hours.
+4. `sh tools/claude/checks/movers.sh drawer door tap ...`: works a sample of each kind of part for real (finds it with the centre dot, presses F, waits, checks the title changed and the aim point followed, puts it back).
+5. `node build.mjs --test && node tools/claude/checks/suite.mjs`: the project's own `?check` (92 hiding spots reachable and tag-able, no page errors). About seven minutes on a machine with no graphics card.
+6. `node tools/claude/checks/stairs.mjs`: climbs all eight stairs to the roof.
+7. `node tools/claude/checks/culls.mjs --rule rear|moving|street`: a drawing rule that hides things must never change the picture.
+8. `node build.mjs && node tools/claude/checks/smoke.mjs`: loads the release `index.html` itself, presses real keys, reads the page's faults, and confirms nothing debugging hangs on `window`. Only then commit `index.html` and push.
+
+Review probes live in `tools/claude/probe-extra.js` (never in the shipped game): `claude.offers()` lists what would answer a use from where the eye stands; `claude.movers()` works parts; `claude.cost()`, `claude.calls()`, `claude.drawn()` give frame cost by section; `claude.whereDiffers(rule)` shows what a culling rule changed; `claude.hours.setHour(h)` sets the clock; `claude.peek('expression')` reads the bundle's own scope.
+
+## A cloud container: what bites
+
+- No graphics card: Chrome draws with a software renderer. The world takes 65 to 250 s to build, a 1600 by 900 picture many seconds. Always pass `--w 800 --h 450` (or 320 by 180 for logic).
+- Memory: a browser with the world loaded takes about 5 GB and the container allows 13.4 GB with no swap, so two browsers at most. `tools/claude/cloud/memguard.mjs` stops a whole browser before the kernel kills half of one; `tools/claude/cloud/fair.mjs` hands the browser slots round a team of agents (slot files in `/tmp/claude-browsers`). Start both with `nohup node ... &` after any restart.
+- Never run two browser tools from one checkout at once, and do every experiment inside one `cam.mjs eval` or one shell script: the page can be given to another agent between two commands.
+- The container is reclaimed when idle: commit and push to keep anything.
+
+## Traps met this session (ENGINE.md has the full list)
+
+- Nothing may hang state on `window` or `globalThis` in the game; a tool imports what it needs in `probe-extra.js`.
+- Out of doors never use mode `lit`: the shader takes anything beyond x = -4 or x = 15.35 as inside a house.
+- A light term in the shared shader that names a place must also name its storey: the glow of Luca's oven lit the walls of the flat above for a day before a night picture showed it.
+- `shapes` is one global table: give a new shape a name nobody else could pick.
+- A part scaled to zero in one axis stops the world from ever finishing its build.
+- Never `rand()` at build time; `variation(seed)` in `src/street-trees.js` gives a seeded one.
+- A backtick inside a GLSL template string ends the JavaScript string.
+- Pictures taken straight after an hour change had half the lanterns off; `claude.hours.setHour` now sets the photocells too.
 
 ## How Hart wants this done
 
-- **Be a harsh critic.** Judge pictures against real photographs and paintings. Say what is still ugly or dull first. No praise for basic progress. Beauty outranks literal accuracy. Hart wants the imagination supplied: rooms with implied stories, wonder at the 7 cm and 8 mm sizes.
-- Tick a line in Hart's notes only when the fix is in `index.html` and checked. Change only that one character.
-- Run checks with the sound on. Sound starts only on a real W A S D, Q, E, F, H or arrow key press.
-- Hart commits. On Hart's Mac I committed only when asked. A cloud session has to commit to keep its work: use its own branch, and never rewrite `main`.
+- **Be a harsh critic.** Judge pictures against real photographs and paintings. Say what is still ugly or dull first. No praise for basic progress. Beauty outranks literal accuracy. Hart wants the imagination supplied: rooms with implied stories, wonder at the 7 cm and 8 mm sizes, "no matter where you look".
+- "The vast majority of the time that I have tried to do something, it has not worked": whatever looks as if it should work, works. Prove it by using it with the game's own controls, not by reading the code.
+- Tick a line in Hart's notes only when the fix is in the pushed `index.html` and checked. Change only that one character.
+- Hart commits on his own machine. A cloud session commits to keep its work, on its own branch, and never rewrites or force-pushes `main`. No pull request unless Hart asks for one.
 - Stop only programs you started.
-
-## Tools, and what changes off Hart's Mac
-
-- `npm ci` in the root and in `tools/claude`.
-- `node build.mjs` writes `index.html`. `node build.mjs --test` writes `.local/test.html`. `node tools/claude/checks/suite.mjs` runs the project's own `?check` on it.
-- `node tools/claude/cam.mjs build` writes my review build; `views FILE.json --dir NAME` photographs it; `sheet.mjs` makes contact sheets. A view's `level` is a floor height in metres (4.1, 7.25, 10.4, 13.55), not an index.
-- The tools drive a headless Chrome. `tools/claude/lib.mjs` looks for one in the usual places, or set `CLAUDE_CHROME`. Off a Mac it uses the software renderer: **untested**, and expect it to be very slow (the first shader compile took 25 s on Metal). Use a small picture (`--w 640 --h 360`) and long timeouts.
-- The review build carries no sound recordings. Check recorded sounds on `.local/test.html` (`checks/notes.mjs` does).
-- The field-notes catcher (`node tools/reports.mjs`) listens on `127.0.0.1` only, so it is no use to a cloud session. From `file://` with `?debug`, a note downloads as a page and a picture that Hart can add to `notes/reports/`.
-- GitHub reports 4 known vulnerabilities in the tools' packages (`tools/claude/package.json`: puppeteer-core, sharp and what they pull in). They are review tools and do not ship in the game. Dependabot will offer the updates again.
 
 ## The repository
 
-The project went to GitHub on 17 Dec so that a cloud session could reach it. **Treat everything written into this repository as published.** Keep personal details and machine-specific files out of it.
+**Treat everything written into this repository as published.** Keep personal details and machine-specific files out of it.
 
-- `tools/claude/.chrome-profile` is the profile of the tools' headless browser. It was committed by accident (862 files, 202 MB) and is now ignored. Never commit a browser profile.
-- `main` was rewritten on 17 Dec to take that folder out of every commit. All 23 commits are otherwise identical (same files, authors, dates and messages), but 13 of them have new ids, and the tags `v5` and `v5.9` moved with them. A commit id written down before that date may no longer exist.
-- Do not rewrite or force-push `main` again without Hart's word.
-- Heavy, and still in history: `tools/gemini/shots` (417 MB) and `tools/claude/shots` (245 MB) are review screenshots. Whether to drop them is Hart's call. Commit a new picture only when a ticket cites it.
+- `tools/claude/.chrome-profile` is the profile of the tools' headless browser. It was committed by accident once and is now ignored. Never commit a browser profile.
+- `main` was rewritten on 17 Dec to take that folder out of every commit. Do not rewrite or force-push `main` again without Hart's word.
+- Heavy, and still in history: `tools/gemini/shots` (417 MB) and `tools/claude/shots` (245 MB). Commit a new picture only when a ticket or a write-up cites it.
+- Two Dependabot pull requests (semver, sharp: the review tools' packages, not the game) were open and untouched at the time of writing.
