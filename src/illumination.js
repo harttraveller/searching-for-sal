@@ -53,11 +53,11 @@ export function fixture(e) {
 //   columns 9-16  the shadow tile of the lamp in the same place, or -1
 //   columns 17-20 the globes of the stair hall on this storey
 const wide = 21,
-  hallGlobe = 1.45,
+  hallGlobe = 1.1,
   // The share of a room's lamp power that comes back off its walls,
   // ceiling and floor as a soft fill. Dark paper and dark wood return
   // little, which is why a lamp-lit room has corners.
-  returned = 0.0064;
+  returned = 0.0048;
 export const shadowed = 4;
 let data, table;
 function writeRow(i) {
@@ -183,7 +183,8 @@ export const interiorLight = `
     float lambert=.02+.98*max(0.,dot(L,n));
     // A ceiling lamp throws its pool down and a little light up onto the
     // ceiling round it. A table lamp's shade sends most of it down and out.
-    float beam=light.w>1.?.1+.9*smoothstep(.15,.92,L.y)+.16*smoothstep(.3,.98,-L.y):.3+.7*smoothstep(-.5,.55,L.y);
+    float cone=smoothstep(.4,.97,L.y);
+    float beam=light.w>1.?.05+.95*cone*cone+.14*smoothstep(.3,.98,-L.y):.22+.78*smoothstep(-.4,.6,L.y);
     float tile=texelFetch(lamps,ivec2(9+j,row),0).x;
     float shadow=tile>-.5?lampShadow(P,n,light.xyz,tile):1.;
     roomLamp+=light.w*lambert*beam*shadow/(.2+l2);

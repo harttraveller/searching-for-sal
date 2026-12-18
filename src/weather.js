@@ -20,7 +20,7 @@ export const roomSun = [0.806, 0.309, -0.504];
 export const hourLight = `
 const float sunGain=1.75,skyGain=.72,shadeCool=1.,toe=.1;
 const float hazeNear=.003,hazeSun=.013,hazeSpread=2.5,knee=.6;
-const float roomBase=.14,windowGain=1.25,lampGain=1.5,beamGain=1.,bounceGain=1.;
+const float roomBase=.1,windowGain=1.1,lampGain=1.3,beamGain=2.1,bounceGain=1.3;
 `;
 export const skyPaint = `
 varying vec3 D;
