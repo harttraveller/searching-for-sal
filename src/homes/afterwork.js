@@ -952,7 +952,8 @@ function ed() {
     }
   });
   if (!hangOn('ed:wall0', -4.79, 1.7, -0.53, half, 0.6, 0.6)) framed(13, -4.792, 1.86, -1.233, 0.783, half);
-  framed(4, -4.792, 1.75, -2.071, 0.608, half);
+  // (clear of the fire-escape door's casing, which it used to overlap)
+  framed(4, -4.792, 1.75, -2.176, 0.608, half);
   group(-4.647, 0, -3.667, half, () => {
     wallBooks(0, 1.769, 0, 1.204, [12, 4, 6, 61, 22, 24, 33, 41, 32, 91]);
     wallBooks(0, 2.258, 0, 1.204, [10, 18, 65, 51, 52, 93, 81, 84, 23, 66, 90, 4, 3]);
