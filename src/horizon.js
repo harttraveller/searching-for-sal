@@ -218,6 +218,9 @@ export const cityLight = `
    hue=mix(hue,vec3(l),.55*smoothstep(300.,900.,D));
    vec3 air=farAir(ray)*mix(1.,mix(.8,.97,facing),step(0.,west));
    hue=mix(hue,air,aer*.93);
+   // After dark nothing far is paler than the air at its bearing: a mass
+   // is a silhouette against the sky, its light only what it shines.
+   hue=mix(hue,min(hue,air*.9),cityNight);
   }
  #endif
  hue+=shine*(1.-.55*veil);

@@ -99,8 +99,11 @@ vec3 farAir(vec3 d){
  c+=vec3(1.,.8,.5)*.3*exp(-a*2.3)+vec3(1.,.74,.42)*.26*w*w*exp(-h*7.);
  vec3 blue=mix(vec3(.46,.4,.46),vec3(.075,.13,.29),smoothstep(0.,.5,h))+vec3(.6,.3,.14)*w*w*exp(-h*6.)*.9;
  vec3 dark=mix(vec3(.2,.135,.095),vec3(.012,.016,.032),smoothstep(0.,.42,h))+vec3(.05,.03,.02)*exp(-h*14.);
- c=mix(c,blue,clamp(night*2.,0.,1.));
- return mix(c,dark,clamp(night*2.-1.,0.,1.));
+ // The hour's own night (hours.js) reaches only the sky dome; the far city
+ // follows its windows' cityNight, which rises through the same dusk.
+ float nt=max(night,cityNight);
+ c=mix(c,blue,clamp(nt*2.,0.,1.));
+ return mix(c,dark,clamp(nt*2.-1.,0.,1.));
 }
 vec3 farSky(vec3 d){
  float h=max(d.y,0.);
