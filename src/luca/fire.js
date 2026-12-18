@@ -367,10 +367,10 @@ export function ovenFire() {
   // A log on the fire: the touch sits at the mouth and is offered only
   // while the door stands open.
   touch(
-    0,
-    hearth + 0.22,
-    face + 0.05,
-    0.42,
+    0.32,
+    hearth + 0.14,
+    face - 0.12,
+    0.2,
     2.2,
     'Put a log on the fire',
     (audio, notify) => {

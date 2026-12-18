@@ -64,7 +64,7 @@ export function brazier() {
     0.006,
     Z + 0.025,
     0.02,
-    0.6,
+    0.4,
     'Work the bellows',
     (audio) => {
       glow = 1;
@@ -74,7 +74,7 @@ export function brazier() {
         worked.listen?.('egg', { id: 'luca-bellows', name: 'The lampmen’s fire', line: 'You worked the glove-finger bellows at the short lease’s brazier under Luca’s oven.' });
       }
     },
-  ).arm = true;
+  );
   animateParts(
     X,
     0,

@@ -221,9 +221,10 @@ function highShelf() {
 function backWall() {
   // Tucked into the corner of the big photograph's frame.
   group(2.17 + 0.62, 2.62, -7.69, 0, () => slip('lcMass', 0, 0, 0, 0.07, 0xfbf8f0), 1, 0, -0.12);
-  // A frame hung with its face to the wall, on its nail by the stairs door.
-  const X = 0.62,
-    Y = 2.42,
+  // A frame hung with its face to the wall, on its nail between the
+  // fridge and the sideboard, at a hand's height.
+  const X = 1.3,
+    Y = 1.72,
     Z = -7.725;
   pole(X, Y + 0.2, Z + 0.004, 0.004, 0.012, 0x7a6a4a);
   mover(
