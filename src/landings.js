@@ -407,8 +407,6 @@ function nook(id, j, p) {
   const rack = id === 6 || id === 4;
   wall(x, 0.236, -10.639, w - 0.13, 0.472, 0.539, trim, 'wood');
   box(x, 0.487, -10.638, w - 0.073, 0.041, 0.579, timber, 'wood');
-  const kind = ['Parcel shelf', 'Coat check', 'Steam heat', 'Book exchange'];
-  const title = kind[id === 1 ? 0 : id === 3 ? 1 : id === 4 ? 2 : 3];
   if (rack) {
     const count = Math.floor((w - 0.25) / 0.118);
     for (let k = 0; k < count; k++) {
@@ -447,7 +445,6 @@ function nook(id, j, p) {
       }
     }
   }
-  sign('bay' + id, title, 0.75, 0.117, x, 1.978, -10.898);
   light(x, -10, 3.05, trim, j % 3);
 }
 // ---------------------------------------------------------------------------
@@ -853,13 +850,17 @@ function landingOf(id, j, p, st) {
     box(u, yy - 0.0875, -(d0 + d1) / 2, v1 - v0 - 0.004, 0.125, d1 - d0 - 0.004, plaster[id], st.ceiling ?? 'white');
   };
   const R = rearFace;
+  // Above the ground floor each flat's own floor runs out to 8 m under its
+  // door. Start the landing there, so that two floors never share a plane
+  // at a door head.
+  const front = j || id === 2 ? 8 : 7.935;
   if (j === 4) {
     const { lo, hi } = headhouses[id];
-    slab(lo, hi, backWall, divide);
+    slab(lo, hi, front, divide);
     slab(lo, starts[3], divide, R);
     if (!turn) slab(end, hi, divide, R);
   } else {
-    slab(-W, W, backWall, divide);
+    slab(-W, W, front, divide);
     if (turn) {
       slab(-W, starts[j], divide, spine[1]);
       slab(-W, j ? starts[j - 1] : starts[0], spine[1], R);
