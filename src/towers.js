@@ -5,6 +5,7 @@ import { ballooning } from './ballooning.js';
 import { roof45 } from './roofs/roof-45.js';
 import { roof47 } from './roofs/roof-47.js';
 import { roof51 } from './roofs/roof-51.js';
+import { roof49 } from './roofs/roof-49.js';
 import { handwheel } from './roofs/kit-east.js';
 import { dropPeriod, dripAge, dropHeight, drop } from './bitumen.js';
 import { profiledSurface } from './contact.js';
@@ -339,6 +340,7 @@ export function rooftopWorks(id) {
   if (id === 1) roof45();
   if (id === 3) roof47();
   if (id === 7) roof51();
+  if (id === 5) roof49();
   if (id === 0) roof44();
   if (id === 2) terraceGarden();
   if (id === 2) roof46();
