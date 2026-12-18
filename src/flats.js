@@ -9,6 +9,7 @@ import { larder, stand } from './homes/larder.js';
 import { mover, swing, lightSwitch } from './works.js';
 import { brass, iron, cream, label, glow, green } from './block.js';
 import { volume } from './reading.js';
+import { smallFlat4446 } from './small/44-46.js';
 
 const oak = 0xbe8652,
   tin = 0xb4b6b3,
@@ -357,6 +358,7 @@ function newel(x, z, id) {
   glow(x, 0.771, z, 0.431);
 }
 export function flat(id, accent, plaster) {
+  smallFlat4446(id, 1);
   const s = id % 2 ? -1 : 1;
   galley(id, s, accent);
   // Each bed has its own relationship to the living space. Full walls
