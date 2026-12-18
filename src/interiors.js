@@ -12,6 +12,7 @@ import { pie, woodbox, makeLine, wallMemories, pizzaBoard, condiment } from './l
 import { ovenFire } from './luca/fire.js';
 import { lucaRoom, boothSeat } from './luca/index.js';
 import { tinyTown } from './toyroom.js';
+import { ferrisAngle, ferrisRim } from './toys/answers-45.js';
 import { railTown } from './railway.js';
 import { sideB } from './side-b.js';
 import { cuckoo } from './timepieces.js';
@@ -793,7 +794,7 @@ function toys() {
         0,
         1.467,
         0,
-        (m, v) => m.makeRotationZ(-v * 0.21),
+        (m, v) => m.makeRotationZ(-v * 0.21 - ferrisAngle()),
         () => {
           box(x / 2, 1.467 + (y - 1.467) / 2, 0.226, 0.032, 1.218, 0.039, gilt, 'white', 0, 0, -t);
           bulb(x, y, 0.292, 0.081);
@@ -805,8 +806,8 @@ function toys() {
         0,
         (m, v) =>
           m.makeTranslation(
-            1.213 * Math.sin(t + v * 0.21) - x,
-            1.467 + 1.213 * Math.cos(t + v * 0.21) - y,
+            1.213 * Math.sin(t + v * 0.21 + ferrisAngle()) - x,
+            1.467 + 1.213 * Math.cos(t + v * 0.21 + ferrisAngle()) - y,
             0,
           ),
         () => {
@@ -819,6 +820,7 @@ function toys() {
     disc(0, 1.467, 0.397, 0.159, 0.023, gilt);
     ring(0, 1.467, 0.419, 0.194, 0.007, 0xffce76, 0, 0, 'glow');
     print(0, 1.46, 0.412, 0.231, 0.185, type('NY', null, '#381d16', 1.2));
+    ferrisRim();
   });
   tinyTown();
 }

@@ -2,7 +2,8 @@
 // floor run: a chess set left at the end of a famous game, a zoetrope with
 // a horse in it, four tops to spin and two kaleidoscopes to look into.
 import { animateParts, add, box, ball, pole, line, ring, group, pi } from '../render.js';
-import { paint, running, handle, egg, generator } from './kit.js';
+import { paint, running, handle, egg, generator, now } from './kit.js';
+import { resign } from './answers-45.js';
 
 const { sin, cos, max, min, floor } = Math;
 const ivory = 0xe9d7a8,
@@ -63,7 +64,11 @@ function chess() {
     for (const p of list.split(' ')) {
       const f = 'abcdefgh'.indexOf(p[1]),
         r = Number(p[2]) - 1;
-      group((3.5 - f) * s, 0.0135, -(3.5 - r) * s, 0, () => piece(p[0], white, 0, 0));
+      const x = (3.5 - f) * s,
+        z = -(3.5 - r) * s;
+      // The mated king can be laid down (answers-45.js).
+      if (!white && p[0] === 'K') resign(x, 0.0135, z, () => group(x, 0.0135, z, 0, () => piece(p[0], white, 0, 0)));
+      else group(x, 0.0135, z, 0, () => piece(p[0], white, 0, 0));
     }
   };
   place(true, position.white);
@@ -138,7 +143,7 @@ function zoetrope() {
       6,
     ));
   }
-  handle(0, 0.15, 0, 0.12, 'Spin the zoetrope', (audio) => {
+  handle(0, 0.15, 0, 0.12, () => (now() - spin.t0 < T ? 'Spin the zoetrope again' : 'Spin the zoetrope'), (audio) => {
     spin.start();
     audio.toy?.('whirr');
     for (const m of zoeFigures) m.asleep = false;
@@ -190,7 +195,7 @@ function top(x, z, yaw, size, col, band, seed) {
     },
     6,
   );
-  handle(x, 0.05, z, 0.07, 'Spin the top', (audio) => {
+  handle(x, 0.05, z, 0.07, () => (now() - state.t0 < T ? 'Spin the top again' : 'Spin the top'), (audio) => {
     state.start();
     audio.toy?.('wind');
   }, 2.2);
