@@ -106,9 +106,9 @@ ticks) and the flare event (the same cut slowed, −48.2) were left too.
 3. `chime()` rises over at most two fifths of the note: the shortwave tick
    sounds (−60 LUFS-M, a 5 ms pip); notes of 43 ms or longer are unchanged.
 4. The talk on a loudspeaker (`mumble`) is normalised to a 0.3 peak: talk
-   −15.9 → −36.2 LUFS-M, near the radio. Luca's crossed line, which uses the
-   same sample, was raised from 0.05 to 0.2 to keep it near the dial tone
-   (−31.5 → −40.0; it was 20 dB over the dial tone before).
+   −15.9 → −36.2 LUFS-M, 3 dB under the radio. Luca's crossed line, which
+   uses the same sample, was raised from 0.05 to 0.2 so that it is not lost:
+   −31.5 → −40.0, 3 dB under the dial tone in the same receiver (−37.2).
 5. Running water: the `water` sample is rolled off above about 3.5 kHz
    (two poles, run round the loop so its seam stays shut), and the levels
    lowered: tap 0.2 → 0.09 (−22.3 → −35.0), bath 0.3 → 0.18 (−18.8 →
