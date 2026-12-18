@@ -31,3 +31,28 @@ prompt anywhere. Reach is about 1.4 m, so everything has to be walked up to.
 | 50 Books | middle -8 -18 | facing E only: ceiling "Switch off" -5.96,2.75 (n 6) |
 | 50 Books | back -11 -18 | "Spin the globe" -10.45,0.86,-18.82 (n 122); four "Open the drawer" at -11.48 (n 14, 29, 8, 3); two ceiling lamps n 3 and 1 |
 | 51 Clocks | door 16.3 -18 | facing S: "Switch off" 17.27,1.52,-16.98 (n 111), "Ring bell" 16.98,1.28,-16.75 (n 38), "Switch off" 16.83,1.19,-16.59 |
+
+## 44 Side B Records (west, z 8.25-15.75, x -4.8 to -11.8)
+
+Grid: offers() from 30 standing points 1.5 m apart, 4 directions x pitch -0.1 and -0.55.
+38 things answer. Nothing answers from the doorway (x -5 to -5.8, z 11-13).
+
+What `offers()` named (best stand `x z yaw pitch`, best n of 48x27):
+- "Try it" -11.85,1.02,14.68: n 648 from -11.8 14.25 3.142 -0.1 (a huge target, back SW corner; only 3 of 30 points)
+- counter lamp "Switch off" -10.6,1.29,12.7 n 426; second desk lamp -10.77,1.11,9.31 n 244; listening-desk lamp -6.28,1.31,10.21 n 114 (1 point only)
+- "Tear off a number" x4 on the back-wall flyer -11.66,1.65,8.33-8.58 (n 213/119/38/30)
+- "Flip through" x17 along the two bin rows z 12.64 and z 13.43/14.44 (n 18-115): the shop's main thing, good targets
+- wall switch -11.86,1.41,12.7 n 77; "Ring no sale" -10.69,1.03,13.1 n 77
+- "Put the needle down" -6.38,1.11,8.73 n 65 and 9.54 n 42; "Press 45" -6.19,1.08,9.87 n 13; "Look through the glass at the stylus" -6.25,1.1,9.6 n 8 (all only from -7.3 9.75)
+- ceiling "Switch off" -6.19,2.55,16.01 n 41; -9.85,2.55,16.01 n 35; -9.98,3.15,13.58 n 4
+- "Play the tape" -10.75,1.07,9.16 n 14; "Switch the amplifier on" -10.38,0.55,10.67 n 12
+
+Seen in the pictures and NOT in any list (does nothing from anywhere on the grid):
+orange armchair and the note lying on its seat (-8.5, 9.5); the two big floor speakers
+beside the hi-fi stack and at the back wall; the stacked amps with VU meters as a whole
+(only two small spots answer); the "NEW ARRIVALS" bin by the south window (-5.5, 15);
+the crate of LPs on the floor (-8.5, 10.5) and the box under the listening desk; the
+cassette wall ("CASSETTES / DUBS"); the records shelved on every wall; the umbrella
+stand and door mat; the window-seat records; the posters and the hand-written notes
+("27 May 84 JACK + K" on the back wall, "...needed for nights" card); the bar stool by
+the counter; the cardboard box on the floor at the back (-9.5, 9.5).
