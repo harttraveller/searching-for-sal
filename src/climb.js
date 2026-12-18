@@ -5,6 +5,7 @@ import { roof, world } from './geography.js';
 import { tanks } from './eaves.js';
 import { clear } from './route.js';
 import { liftClimb } from './lifts.js';
+import { lineWays } from './washline.js';
 
 export const ladders = Object.entries(tanks).map(([n, [u, v, r, h, t]]) => {
   const id = +n,
@@ -72,6 +73,7 @@ export function ladderControl(button) {
       near = { ...serviceMast, foot: serviceMast.x, x0: p.x, z0: p.z };
     if (!near) near = cellarLadder(p, feet, h);
     if (!near) near = liftClimb(p, feet, h);
+    if (!near) near = lineWays(p, feet, h, roof);
     if (near?.fit < h && !openWalk(fits, p, feet, near.lower, near.fit)) near = null;
     if (!near && !other) near = pullUp(p, feet, yaw, h, fits);
     prompt(other);
