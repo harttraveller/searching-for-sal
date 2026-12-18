@@ -2,6 +2,7 @@ import { box, wall, solid, add, plane, pole, ring, line, group, point, pi, ball 
 import { brass, iron, cream, label, glow, steam } from './block.js';
 
 import { neighbors } from './neighbors.js';
+import { nearCity } from './city/near.js';
 export const crossingsAt = [-27.6, 21.7];
 export const center = 5.65;
 const safety = 0xd75a19,
@@ -216,4 +217,5 @@ export function ends() {
   }
   worksite();
   shoot();
+  nearCity();
 }

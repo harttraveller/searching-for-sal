@@ -66,6 +66,12 @@ const stock = [
   [0xdeb993, 0xefd1a9, 0xc79f89],
   [0x8d594a, 0xa9806b, 0x654e47],
 ];
+export function rowSpec(key) {
+  const [wall, paint, cornice] = stock[key % stock.length],
+    stories = key % 3 === 1 ? 4 : 3;
+  const y = key % 3 ? 1.655 : 1.253;
+  return { wall, paint, cornice, stories, y, h: y + stories * 3.152 + 0.136 };
+}
 function rowhouse(key, corner) {
   const [wall, paint, cornice] = stock[key % stock.length],
     stories = key % 3 === 1 ? 4 : 3;
@@ -151,7 +157,7 @@ function boughArt() {
     for (let i = -1; i <= 1; i++) fork(128, 254, -pi / 2 + i * 0.357, 65, 4);
   });
 }
-function tree(X, Z, n, setback) {
+export function tree(X, Z, n, setback) {
   const bark = 0x443428,
     k = n % 5;
   stile(X, 1.31, Z, 0.235, 2.657, bark);
