@@ -336,3 +336,10 @@ export function hourTick(clock, busy) {
   }
   previous = h;
 }
+
+// For the bell panels on the street (src/street-answers/bells.js): whether a
+// household's lamps burn at hour h, and whether it is quiet (in bed or out).
+export function household(row, h = day.hour) {
+  const home = homes.find((m) => m.row === row);
+  return home ? { lit: !!wanted(home, h), quiet: quiet(home, h) } : null;
+}
