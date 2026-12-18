@@ -110,7 +110,12 @@ function alternate(kind, source) {
   return g;
 }
 export function distanceGroups(mesh, kind, mode, animated, room) {
-  if (['crown', 'tenement', 'curtainwall', 'ledge', 'slab', 'ground'].includes(mode)) return;
+  if (['crown', 'tenement', 'curtainwall', 'slab', 'ground'].includes(mode)) return;
+  // The outdoor mode of the city round the block (city/, neighbors.js,
+  // skyline.js, horizon.js) was left out of the size rule: its pieces
+  // were all drawn from everywhere, sills and railings a pixel wide at
+  // 60 m among them. It takes the rule now, as every other batch does.
+  const optional = mode === 'ledge';
   // Moving parts use stable indices. Their root can move a long way
   // from its initial position, so keep the whole rig together.
   const count = mesh.count,
@@ -149,7 +154,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     east = max(east, center.x + half);
   }
   const far = limits ? farShape(kind, source) : null;
-  groups.push({ mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
+  groups.push({ mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, optional, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
 }
 // From inside a house whose own front is out of view, nothing east of the
 // west row's front wall (or west of the east row's) can be seen: no line of
@@ -281,6 +286,11 @@ export function reflectedDetail(camera, height, lean = true) {
   for (const g of groups) if (!g.limits) whole(g, camera.position, pixels);
   for (const lod of crowns) lod.update(camera);
   for (const g of groups) {
+    if (g.optional && !slim.on) {
+      g.mesh.count = g.count;
+      g.mesh.geometry = g.source;
+      continue;
+    }
     g.mesh.count = g.out ? 0 : g.mirror;
     const simple = slim.on || !g.mine ? g.simple : null;
     if (slim.on && g.far && g.farEnough) g.mesh.geometry = g.far;
@@ -291,6 +301,11 @@ export function reflectedDetail(camera, height, lean = true) {
 }
 export function eyeDetail(lean = true) {
   for (const g of groups) {
+    if (g.optional && !slim.on) {
+      g.mesh.count = g.count;
+      g.mesh.geometry = g.source;
+      continue;
+    }
     g.mesh.count = g.out ? 0 : g.near;
     const simple = slim.on || !g.mine ? g.simple : null;
     g.mesh.geometry = slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
