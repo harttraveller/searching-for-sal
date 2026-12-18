@@ -33,8 +33,19 @@ export function touchKey(x, y, z, w, h, d, reach, title, use) {
 const raycaster = new Raycaster(),
   screen = new Vector2(),
   contact = new Vector3(),
-  span = new Box3();
+  span = new Box3(),
+  grown = new Box3();
+// The thing the visitor's aim is on. An aim that is on nothing is helped a
+// little: the nearest thing within a few degrees of it answers, nearest
+// first, so a bell the size of a fist does not have to be hit dead centre.
+const help = [0, 0.02, 0.04, 0.06];
 export function withinReach(camera, u = 0, v = 0) {
+  for (const slack of help) {
+    const found = aimedAt(camera, u, v, slack);
+    if (found) return found;
+  }
+}
+function aimedAt(camera, u, v, slack) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1));
   let chosen;
   let best = Infinity;
@@ -52,10 +63,12 @@ export function withinReach(camera, u = 0, v = 0) {
       raycaster.setFromCamera(screen.set(u, v), camera);
       cast = true;
     }
+    // How far the aim may miss this thing by, at its distance.
+    const miss = slack * Math.sqrt(d2);
     let limit,
       score = d2;
     if (o.bounds) {
-      if (!ray.intersectBox(o.bounds, contact)) continue;
+      if (!ray.intersectBox(miss ? grown.copy(o.bounds).expandByScalar(miss) : o.bounds, contact)) continue;
       score = contact.distanceToSquared(camera.position);
       limit = Math.sqrt(score) - 0.003;
       // A small control set in a larger thing (a keyhole in a door) is
@@ -63,10 +76,13 @@ export function withinReach(camera, u = 0, v = 0) {
       if (o.fine) score = Math.max(0, Math.sqrt(score) - o.fine) ** 2;
       if (score >= best) continue;
     } else {
-      const r = o.radius;
+      const r = o.radius + miss;
       if (ray.distanceSqToPoint(o.at) > r * r) continue;
       limit = Math.sqrt(d2) - r;
     }
+    // A near miss looks past the thing at whatever it stands on or in,
+    // which must not count as hiding it.
+    if (miss) limit -= miss + 0.05;
     // Only a solid that overlaps the stretch from the eye to the thing can
     // hide it. The cheap overlap test spares a ray test on every other one.
     span.makeEmpty().expandByPoint(camera.position).expandByPoint(ray.at(Math.max(0, limit), contact));

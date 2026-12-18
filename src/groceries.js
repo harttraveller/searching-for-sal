@@ -463,7 +463,6 @@ export function delicatessen() {
     const at = (q) => [0.804 + 0.282 * q, 1.569 - 0.073 * sin(q * pi), -0.376 + 0.073 * q];
     line(...at(t), ...at(v), 0.0021, j % 2 ? red : cream);
   }
-  box(-0.317, 1.483, -0.736, 0.673, 0.006, 0.211, 0xe9d9b6);
 }
 const dark = 0x242420,
   red = 0xc73921;
@@ -521,7 +520,8 @@ export function restock() {
     }
     till(0, 0.916, 0, 0.759, 0x474340, '6.87');
   });
-  group(-10.331, 0, -1.994, 0.139, () => {
+  // Moved up by the door when the freezer came in.
+  group(-5.95, 0, 5.92, -0.08, () => {
     solid(0, 0.305, 0, 0.857, 0.619, 0.486);
     for (let k = -3; k <= 3; k++) box(0.142 * k, 0.053, 0, 0.132, 0.096, 0.493, 0xb68b65, 'wood');
     for (let x of [-0.221, 0.177]) {

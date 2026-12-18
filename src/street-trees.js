@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { scene, material, shapes, canvas, line, group, solid, add, pi } from './render.js';
 import { beds } from './garden-height.js';
+import { crowns } from './visibility.js';
 
 // Local seed per organism. Adding a finer vein or a shoot to one tree
 // should never move the other trees or the bric-a-brac on Hudson Street.
@@ -130,6 +131,9 @@ function crown(x, z, s, data, meshes, mat) {
     leaves.layers.enable(1);
     lod.addLevel(leaves, [0, 6.1, 15.2][level], 0.11);
   }
+  // See crowns in visibility.js: one choice a frame, made from the eye.
+  lod.autoUpdate = false;
+  crowns.push(lod);
   scene.add(lod);
 }
 
