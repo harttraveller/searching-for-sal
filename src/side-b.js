@@ -25,6 +25,7 @@ import { paperFish } from './sideb/fish.js';
 import { reelDeck } from './sideb/reel.js';
 import { windows, tearOffs } from './sideb/window.js';
 import { slip } from './sideb/sheet.js';
+import { brolly, sideBDoor } from './sideb/answers.js';
 import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
 import { swing } from './works.js';
@@ -374,6 +375,8 @@ function dollarCrate() {
     for (let s of [-1, 1]) {
       wall(0.351 * s, 0.158, 0, 0.021, 0.317, 0.56, wood, 'wood');
       for (let i = 0; i < 3; i++) wall(0.24 * s, 0.044 + 0.092 * i, 0.278, 0.211, 0.082, 0.018, wood, 'wood');
+      // The lot on each side tips toward the middle when flipped through.
+      swing(0.171 * s, 0.012, 0, 0.3 * s, { axis: 'z', title: ['Flip through', 'Let it fall back'], sound: 'none', kind: 'thing', reach: 1.5, then: (o, audio) => audio.answers?.('box', o ? 1 : 0) }, () => {
       for (let j = 0; j < 18; j++)
         box(
           (0.171 + j * 0.0093) * s,
@@ -388,6 +391,7 @@ function dollarCrate() {
           s * 0.024,
           -s * 0.042,
         );
+      });
       group(0.145 * s, 0.177, -0.078, (-s * pi) / 2, () => jacket(s === 1 ? 0 : 27, 0, 0, 0, -0.056));
     }
     wall(0, 0.154, -0.279, 0.711, 0.308, 0.018, wood, 'wood');
@@ -578,7 +582,7 @@ function rainCheck() {
     pole(0, 0.201, 0, 0.118, 0.004, 0x251d1b);
     solid(0, 0.43, 0, 0.19, 0.855, 0.191);
     for (let j = 0; j < 2; j++) ring(0, 0.172 - j * 0.118, 0, 0.127, 0.008, brass, pi / 2);
-    group(
+    brolly(() => group(
       0,
       0.204,
       0,
@@ -617,7 +621,7 @@ function rainCheck() {
       1,
       0,
       -0.117,
-    );
+    ));
   });
 }
 export function sideB() {
@@ -716,4 +720,5 @@ export function sideB() {
   amplifier();
   tickets();
   rainCheck();
+  sideBDoor();
 }
