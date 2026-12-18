@@ -19,6 +19,7 @@ import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
 import { stepMotion } from './footstep.js';
 import { fineFits, fineFooting } from './contact.js';
+import { railFloor, trainStep, railPrompt, railUse } from './railway.js';
 import { safeRoof, fitsAttic } from './eaves.js';
 import { additionalHides } from './beyond.js';
 import { ladderControl } from './climb.js';
@@ -59,6 +60,8 @@ import { inkwell } from './handwriting.js';
 import { cityRate } from './time.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
+import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
+import { featsTick, featsUI, hidingPlaces, featsPage, tally, touched, listenTo, mark } from './feats.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s),
@@ -184,6 +187,7 @@ function indexBlock() {
   additionalHides(hides);
   hides.forEach((a, d) => pairWithWitnesses(a.slice(offset[d]), beyondWitnesses[d]));
   for (const [d, choices] of hides.entries()) for (const spot of choices) spot.clearance = heights[d];
+  hidingPlaces(hides[2]);
 }
 let notePlace;
 function notify(text, ms = 4000) {
@@ -200,6 +204,7 @@ function notify(text, ms = 4000) {
   notification = setTimeout(() => ($('#note').hidden = true), ms);
 }
 function reset() {
+  lineReset();
   lens.cut = true;
   zoomStep = -1;
   $('#aim').classList.remove('zoomed');
@@ -291,6 +296,8 @@ function newRound(d, forced) {
 function floorAt(x, z, from, h) {
   const base =
     liftFloor(x, z, from, h) ??
+    lineFloor(x, z, from, h) ??
+    railFloor(x, z, from, h) ??
     excavation(x, z, from, h) ??
     basementFloor(x, z, from, h) ??
     underfoot(x, z, from, h) ??
@@ -331,7 +338,7 @@ function fits(x, z, h, from = 0) {
 }
 function resizeBody(step) {
   if (!ready || won || paused) return;
-  if (climb.active) {
+  if (climb.active || falling()) {
     notify('Finish climbing to change size.', 1450);
     return;
   }
@@ -394,8 +401,9 @@ function easeZoom(dt) {
   lens.reading = ray.ray.at(Math.min(far, 9), sight);
 }
 function look(dx, dy) {
-  // An eye at a door viewer sees what the viewer shows.
-  if (peep.on) return;
+  // An eye at a door viewer sees what the viewer shows; a glass on a
+  // mount can be steered a little.
+  if (peep.on) return peep.turn(dx, dy);
   // The same sweep of the hand covers less of a magnified picture.
   dx /= lens.zoom;
   dy /= lens.zoom;
@@ -415,6 +423,12 @@ function move(dt) {
   }
   stature += (h - stature) * (1 - Math.exp(-dt * 10));
   if (Math.abs(h - stature) < 0.001) stature = h;
+  if (falling()) {
+    strideMotion.cancel();
+    feet = fall(p, dt);
+    p.y = feet + stature * 0.923;
+    return;
+  }
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
@@ -431,6 +445,13 @@ function move(dt) {
   shrunk = false;
   // A visitor standing in a freight lift goes where the car goes.
   feet = carry(p, feet, strideMotion.busy);
+  // The railway at 45 carries a rider and moves anyone small off the line.
+  const carried = trainStep(p, feet, cm, dt, fits, footing, audio);
+  if (carried) {
+    if (strideMotion.busy) strideMotion.cancel();
+    feet = carried.feet;
+    if (carried.turn) look(-carried.turn, 0);
+  }
   const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
   const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   const moving = !strideMotion.busy && !!(strafe || forward);
@@ -489,12 +510,13 @@ function move(dt) {
     stride += (dist * 6.6) / stature;
     playing = true;
   }
+  feet = lineTick(p, feet, cm, dt, clock) ?? feet;
   const bob = moving && !reduced ? 0.009 * Math.sin(stride) : 0;
   p.y = strideMotion.tick(p, dt, feet, stature) + stature * (0.923 + bob);
   eye.near = Math.min(0.078, stature * 0.113);
   easeZoom(dt);
   eye.updateProjectionMatrix();
-  climb.approach(p, feet, yaw, cm, fits, withinReach(eye)?.title);
+  climb.approach(p, feet, yaw, cm, fits, withinReach(eye)?.title ?? railPrompt(p, feet, cm));
   const { depth, i, left, u } = address(p.x, p.z);
   // The heading is for finding your way and nothing else. It gives what
   // the view cannot: which house, which floor, whose door, the way you would
@@ -647,7 +669,13 @@ function use(u = 0, v = 0) {
     }
     return true;
   }
-  return tag(u, v) || activate(eye, u, v, audio, notify);
+  const ridden = railUse(eye.position, feet, heights[size], fits, footing, notify);
+  if (ridden !== undefined) {
+    strideMotion.cancel();
+    feet = ridden;
+    return true;
+  }
+  return tag(u, v) || activate(eye, u, v, audio, touched(withinReach(eye, u, v), notify));
 }
 $('#climb').onclick = () => {
   use();
@@ -714,6 +742,7 @@ function tag(u = 0, v = 0) {
     return true;
   }
   won = true;
+  mark('found', { difficulty, seconds, hints, size });
   $('#note').hidden = $('#guide').hidden = true;
   climb.cancel();
   firstEvening();
@@ -753,6 +782,9 @@ function frame(now) {
       if (!won) {
         attempt('movement', () => move(dt));
         attempt('the guide', updateGuide);
+        attempt('achievements', () =>
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: $('h1').textContent, yaw, pitch, clock }),
+        );
       } else if (now > celebrateUntil) show('win');
       // Simulated street time and perceived time separate as you shrink.
       // Keep movement, the search timer and Sal's response in real seconds.
@@ -822,6 +854,7 @@ function show(which) {
       row('new', 'New hiding place', 'shuffle') +
       row('level', 'Difficulty · ' + modes[difficulty], 'levels') +
       row('home', 'Back to where you started', 'back') +
+      row('feats', 'Achievements · ' + tally().join(' of '), 'scroll') +
       row('motion', 'Street motion · ' + (streetMotion ? 'On' : 'Off'), 'clock') +
       row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus') +
       row('help', 'How to play', 'question');
@@ -842,6 +875,8 @@ function show(which) {
             '</small></span></button>',
         )
         .join('');
+  } else if (which === 'feats') {
+    content.innerHTML = featsPage() + primary('menu', 'Back');
   } else if (which === 'help') {
     content.innerHTML =
       '<h2>Searching for Sal</h2><p>Sal drives the yellow cab at the curb outside the coffee shop. He is somewhere on this block, in a yellow checked shirt and a flat cap. ' +
@@ -895,7 +930,7 @@ menu.onclick = (e) => {
   } else if (a === 'home') {
     reset();
     resume();
-  } else if (a === 'help' || a === 'level') show(a);
+  } else if (a === 'help' || a === 'level' || a === 'feats' || a === 'menu') show(a);
   else if (a !== undefined) newRound(+a);
 };
 $('#close').onclick = resume;
@@ -1070,6 +1105,9 @@ const breathe = () =>
 const buildTimes = [];
 async function init() {
   $('.avatar img').src = art.sal;
+  listenTo(audio);
+  lineSetup({ fits, footing, audio, notify });
+  featsUI(document, audio);
   buildTimes.push(['Unpacking', Math.round(performance.now())]);
   const stages = [
     // Every handwriting face is loaded before the first canvas is painted:
@@ -1085,6 +1123,7 @@ async function init() {
         litter();
         pigeons();
         furnishSidewalk();
+        washLine();
       },
     ],
     [
