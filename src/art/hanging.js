@@ -164,6 +164,11 @@ export const plan = {
   '3:bed-1': { piece: 'plain-teaspoon', frame: 'oak', mat: 0.06, why: 'Mrs Park: Teaspoon, bought at the café for the sixth cup that went missing' },
   '8:bed-1': { piece: 'plain-bag', frame: 'black', mat: 0.07, why: 'Ari and Luis: Paper bag, the aunts’ Wednesday hero comes in one' },
   '6:bed1': { piece: 'plain-chair', frame: 'black', mat: 0.07, why: 'Bea: Folding chair, from the café show; the aunts at 48 bring their own' },
+  // 50/2: the second print of the stock Grand Central photograph.
+  'artie:wall0': { piece: 'second-artie-list', frame: 'black', mat: 0.04, why: 'Artie: every house that turned the book down, typed on the Royal; Vic started it after the same editor got it twice' },
+  'artie:desk0': { bare: true, why: 'Artie: the screenprint came down; Vic’s card went over the bed' },
+  'artie:desk1': { bare: true, why: 'Artie: as above' },
+  '11:bed1': { piece: 'plain-shoe', frame: 'black', mat: 0.07, why: 'Mel: One brown shoe, from the café show; the paper ran the review' },
   'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 

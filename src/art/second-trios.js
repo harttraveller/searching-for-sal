@@ -5,6 +5,7 @@ import { piece } from './registry.js';
 import { rng, noise, css, mix, tau, sin, cos, PI, paper, fade, foxing, clamp } from './kit.js';
 import { type } from './type.js';
 import { hand } from '../handwriting.js';
+import { kayTrio } from './second-print.js';
 
 const W = 740,
   H = 1000;
@@ -619,6 +620,7 @@ piece('second-bea-otis', {
 export const trios = {
   0: ['second-sanborn', 'second-theo-river', 'second-clara-front'],
   6: ['second-otis-lines', 'second-bea-otis', 'second-bea-hoist'],
+  10: kayTrio,
   14: ['second-dario-plot', 'second-nina-steps', 'second-dario-gels'],
 };
 void rng;

@@ -16,6 +16,7 @@ const heads = {
   ruth: ['second-ruth-frame0', 'second-ruth-frame1', 'second-ruth-frame2'],
   sol: ['second-sol-train', 'second-sol-street'],
   ed: ['second-ed-scorecard', 'second-ed-diagram'],
+  artie: ['second-artie-card'],
 };
 export function headArt(key, j) {
   const name = heads[key]?.[j];
