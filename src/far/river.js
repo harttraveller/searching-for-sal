@@ -6,7 +6,7 @@ import { C, bulkhead, jersey } from './plan.js';
 // along the Manhattan shore, the Jersey shore across the water with its own
 // skyline, the bridges over the East River, and the boats.
 //
-// The ground is one disc of 64 by 72 cells centred on the block, out to
+// The ground is one disc of 72 rings by 56 cells centred on the block, out to
 // 14 km, in mode 'farland' (far/glsl.js): the shader paints the streets of
 // far/plan.js, the yards, the park, the Jersey side and the river with its
 // glitter and wakes, so the edge of the built city never opens onto
@@ -30,7 +30,7 @@ const LIT = 0.97,
 
 function disc() {
   const rings = [],
-    segments = 72;
+    segments = 56;
   for (let R = 16; R < 14000; R *= 1.1) rings.push(R);
   rings.push(14000);
   const pos = [],
@@ -109,7 +109,7 @@ function shore() {
     const x = bulkhead + between(4, 17),
       s = between(5, 8);
     crown(x, z, 0.45, 0.45, -0.3, s * 0.45, 0x3d3128, 'farDrum');
-    add('ball', x, -0.3 + s * 0.85, z, s * 0.95, s * 0.8, s * 0.95, pick([0x6c7a3c, 0x8a8434, 0xa8782e, 0x5a6a34, 0x9a5a26]), 'white', 0, 0, 0, 'crown');
+    add('farBall', x, -0.3 + s * 0.85, z, s * 0.95, s * 0.8, s * 0.95, pick([0x6c7a3c, 0x8a8434, 0xa8782e, 0x5a6a34, 0x9a5a26]), 'white', 0, 0, 0, 'crown');
   }
   crown(bulkhead + 0.5, 0, 1, 4800, -0.3, 1.4, 0x6a645c);
 }
@@ -265,15 +265,10 @@ function aircraft() {
   b(5, 0, 1.3, 0, 0.5, 0.4, 0.5, lamp(BEACON));
   b(5, 0, -1.3, 2.6, 0.7, 0.6, 0.7, lamp(LANDING));
 }
-// A contrail, high over Jersey, catching the sun.
-function trail() {
-  line(-9000, 5200, -6000, 3000, 6400, -9000, 9, 0xf3ece2, 'box', 'white', 'crown');
-  line(-9000, 5220, -6020, -14000, 5000, -4600, 24, 0xe7e1d8, 'box', 'white', 'crown');
-}
-
 export function river() {
   seed = 7121;
   disc();
+  shapes.farBall ??= new T.IcosahedronGeometry(0.5, 0);
   add('farDisc', C, -0.3, -3, 1, 1, 1, 0xffff00, 'white', 0, 0, 0, 'farland');
   shore();
   across();
@@ -282,5 +277,4 @@ export function river() {
   bridge(3700, 950, 4350, 1250, 101, 0x7f8486, 0x6f7578);
   boats();
   aircraft();
-  trail();
 }

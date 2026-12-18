@@ -89,7 +89,7 @@ function house(x, z, w, d, face, q, fine) {
       oz = z + fz * (d / 2 + 0.1);
     crown(ox, oz, sw, sd, -0.3, 4.1, pick(shopfronts));
     // The shop's own light, after dusk: a strip of lit glass in the band.
-    if (r() < 0.6) crown(ox + fx * 0.28, oz + fz * 0.28, fx ? 0.1 : w * 0.7, fz ? 0.1 : d * 0.7, 0.5, 2.4, lamp(r()));
+    if (r() < 0.45) crown(ox + fx * 0.28, oz + fz * 0.28, fx ? 0.1 : w * 0.7, fz ? 0.1 : d * 0.7, 0.5, 2.4, lamp(r()));
   }
   const roof = r();
   const ux = between(-0.3, 0.3) * w,
@@ -103,7 +103,7 @@ function house(x, z, w, d, face, q, fine) {
   } else if (roof < 0.7) {
     crown(x + ux, z + uz, between(2.6, 3.6), between(3, 4.4), H, between(2.3, 3), pick([0x7c6556, 0x8e7a6a, 0x6a5d55]));
   }
-  if (r() < 0.55) crown(x - ux * 1.2, z - uz * 1.2, 0.8, between(0.8, 2.6), H, between(1, 2.2), pick([0x7a4636, 0x5e4a40, 0x8a8078]));
+  if (r() < 0.3) crown(x - ux * 1.2, z - uz * 1.2, 0.8, between(0.8, 2.6), H, between(1, 2.2), pick([0x7a4636, 0x5e4a40, 0x8a8078]));
   return H;
 }
 
