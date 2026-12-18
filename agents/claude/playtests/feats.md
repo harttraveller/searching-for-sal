@@ -146,7 +146,7 @@ stops in the Pneumatic.
 | `station` | Closed 1962 | Stood on the closed platform at Hudson – Perry. | The local still runs under the street. | earned (down the grate at 7 cm) |
 | `slate` | Lost property | Climbed the Slate. | Someone keeps what falls through the grates. | earned ("Climb the slate") |
 | `shelf` | Signal 12 | Followed the cable down to the signal shelf. | One scupper on the platform is signed. | earned ("Follow the cable") |
-| `stops` | Eight stops | Stood in every stop of the Pneumatic. | The post has four stops on each side. | not earned yet: the probe entered the post by the hatch, not the shop slots; slot entry needs 8 mm |
+| `stops` | Eight stops | Stood in every stop of the Pneumatic. | The post has four stops on each side. | not earned: the post is entered at 8 mm through the slot at the back of each shop (7.2 m back); the probe's run along both lines never got a browser |
 | `cross-post` | Cross post | Went under Hudson Street in the post. | The post lines meet between the middle shops. | earned (8 mm, "Up to the Pneumatic") |
 | `dig` | Header bond | Stood at the bottom of the dig in the yard of 44. | A paving stone is up in one of the yards. | not tried |
 | `lamp-post` | Inside the post | Climbed up inside the hollow lamp post to its lantern. | One lamp post on Hudson Street is hollow. | earned (7 cm, "Climb ladder" up the mast, feet 4.1 m) |
@@ -176,15 +176,15 @@ stops in the Pneumatic.
 | `meter` | Waiting time | Read the meter in Sal’s cab. | Sal’s cab is at the curb. | earned ("Check meter", receipt) |
 | `intercom` | Three bells | Rang every bell at one street door. | Each building has an intercom. | earned (buzzed 2F, 3F, 4F at 44) |
 | `bike-bell` | Bell | Rang the bell on a bicycle. | A bicycle is leaning outside the market. | earned |
-| `lift` | Freight | Rode a freight lift. | Somebody has put a lift in the back. | FIXED: any car arriving anywhere counted (toy lift, spilled letters, empty cars); now only a car in the building you stand in. Earned before the fix by riding; the ride re-check after it was cut off (browser lost) |
-| `lift-up` | Ground to fourth | Rode a lift from the ground floor to the top. | Somebody has put a lift in the back. | FIXED (as lift); same caveat |
+| `lift` | Freight | Rode a freight lift. | Somebody has put a lift in the back. | FIXED (any car arriving anywhere counted, even the toy lift and spilled letters; now only a car in your building); not ridden since the fix |
+| `lift-up` | Ground to fourth | Rode a lift from the ground floor to the top. | Somebody has put a lift in the back. | FIXED (as lift); not ridden since the fix |
 | `lifts` | Eight lifts | Rode the lift in every building. | Somebody has put a lift in the back. | not earned (needs all eight buildings; the eight-lift ride run was cut off) |
 | `train` | Passenger | Rode the toy train. | There is a train small enough to ride. | earned (7 cm, "Climb into the wagon" at the floor halt in Tiny Town) |
 | `train-circuit` | Full circuit | Rode the toy train all the way round. | There is a train small enough to ride. | earned (138 s of riding at 7 cm) |
 | `yard-door` | Back door | Opened a yard door. | The yard doors are kept latched. | earned (hall door to a back yard) |
 | `night` | After dark | Was on the block when night came. | Stay long enough. | earned (from 18:18, 38 s of play) |
 | `dawn` | First light | Was on the block when the sun came up. | Stay the night. | earned (from 7:12, sunrise crossed after about 84 s) |
-| `ants` | The line of ants | Followed the ants to where they were going. | Ants are busy somewhere. | FIXED: nothing ever reported 'ant'; now fires when you follow a pavement nest to its crumb at 8 mm. Not yet earned in play |
+| `ants` | The line of ants | Followed the ants to where they were going. | Ants are busy somewhere. | FIXED (nothing ever reported 'ant'; now fires when you follow a pavement nest to its crumb at 8 mm); not tried in play since |
 | `scope` | Keyhole | Looked through a keyhole. | Some doors still have a keyhole. | earned (keyhole) |
 | `scopes` | Three ways of looking | Looked through three different kinds of glass or hole. | There is more than one way to look through something. | earned (keyhole, gazing ball, telescope) |
 
