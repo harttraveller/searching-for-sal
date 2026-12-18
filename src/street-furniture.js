@@ -22,6 +22,7 @@ import { benchAndBasket } from './streetworks/bench.js';
 import { touch } from './touch.js';
 import { leadAndBowl } from './streetworks/lead.js';
 import * as T from 'three';
+import { loosePlate, standpipeCap } from './street-answers/fittings.js';
 const { cos, sin } = Math;
 const steel = 0xb5b5ac,
   dark = 0x242328,
@@ -121,9 +122,12 @@ function regulations(x, z, side, meter) {
     pole(0, 0.059, 0, 0.104, 0.118, iron);
     for (let k = 0; k < 52; k++)
       add('pole', 0, 0.176 + 0.038 * k, 0.039, 0.012, 0.009, 0.012, 0x171916, 'white', pi / 2);
-    box(0, 2.655, 0, 0.459, 0.641, 0.017, steel);
-    plane(0, 2.655, 0.0098, 0.451, 0.631, 0xffffff, 'streetClean', 0, 0, 0, 'sign');
-    plane(0, 2.655, -0.0098, 0.451, 0.631, 0xffffff, 'streetClean', pi, 0, 0, 'sign');
+    // The plate hangs on its top bolt: src/street-answers/fittings.js.
+    loosePlate(0, 2.852, 0, () => {
+      box(0, 2.655, 0, 0.459, 0.641, 0.017, steel);
+      plane(0, 2.655, 0.0098, 0.451, 0.631, 0xffffff, 'streetClean', 0, 0, 0, 'sign');
+      plane(0, 2.655, -0.0098, 0.451, 0.631, 0xffffff, 'streetClean', pi, 0, 0, 'sign');
+    });
     if (meter) {
       box(0, 2.098, 0, 0.449, 0.441, 0.018, green);
       plane(
@@ -272,8 +276,11 @@ function standpipe(x, z) {
       group(s * 0.061, 0.603, 0.474, s * 0.654, () => {
         add('pole', 0, 0, 0.076, 0.175, 0.195, 0.175, 0xb49862, 'white', pi / 2, 0, 0, 'alloy');
         ring(0, 0, 0.151, 0.088, 0.009, brass, 0, 0, 'alloy');
-        add('pole', 0, 0, 0.181, 0.171, 0.026, 0.171, red, 'white', pi / 2);
-        box(0, 0, 0.208, 0.047, 0.047, 0.031, brass);
+        // One cap of each pair comes off: src/street-answers/fittings.js.
+        (s > 0 ? standpipeCap : (b) => b())(() => {
+          add('pole', 0, 0, 0.181, 0.171, 0.026, 0.171, red, 'white', pi / 2);
+          box(0, 0, 0.208, 0.047, 0.047, 0.031, brass);
+        });
         for (let j = 0; j < 21; j++) {
           const t = j / 20;
           add(
