@@ -8,6 +8,7 @@ import { handhold } from './perches.js';
 import { point } from './render.js';
 import { artiesDesk, wastebasket } from './homes/royal.js';
 import { second, artFor } from './homes/editions.js';
+import { hangOn } from './art/hanging.js';
 import { studios } from './flats.js';
 // The tenants know one another, and each has left work in progress along
 // the old party wall.
@@ -190,6 +191,7 @@ function entry(id, accent) {
     plane(-0.38, 1.771, -0.026, 1.161, 0.862, cream, key);
     for (let s of [0, 1]) {
       let x = 0.613 + s * 0.421;
+      if (hangOn(second[id] + ':desk' + s, x, 1.708, -0.0745, 0, 0.389, 0.471)) continue;
       box(x, 1.708, -0.061, 0.389, 0.471, 0.061, cream);
       plane(x, 1.709, -0.028, 0.342, 0.402, paper, id ? artFor(second[id], s) : 'print' + (3 + s));
       face(x, 1.953, -0.02, 0.027, 0.067, red);

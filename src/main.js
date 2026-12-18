@@ -59,6 +59,8 @@ import { inkwell } from './handwriting.js';
 import { cityRate } from './time.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
+import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
+import { featsTick, featsUI, hidingPlaces, featsPage, tally, touched, listenTo, mark } from './feats.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s),
@@ -184,6 +186,7 @@ function indexBlock() {
   additionalHides(hides);
   hides.forEach((a, d) => pairWithWitnesses(a.slice(offset[d]), beyondWitnesses[d]));
   for (const [d, choices] of hides.entries()) for (const spot of choices) spot.clearance = heights[d];
+  hidingPlaces(hides[2]);
 }
 let notePlace;
 function notify(text, ms = 4000) {
@@ -200,6 +203,7 @@ function notify(text, ms = 4000) {
   notification = setTimeout(() => ($('#note').hidden = true), ms);
 }
 function reset() {
+  lineReset();
   lens.cut = true;
   zoomStep = -1;
   $('#aim').classList.remove('zoomed');
@@ -290,11 +294,12 @@ function newRound(d, forced) {
 // footprint and a height interval. Resolve the two axes separately to slide.
 function floorAt(x, z, from, h) {
   const base =
+    lineFloor(x, z, from, h) ??
     railFloor(x, z, from, h) ??
     excavation(x, z, from, h) ??
     basementFloor(x, z, from, h) ??
     underfoot(x, z, from, h) ??
-    surfaceAt(x, z, from, h, elevation(x, z, from));
+    surfaceAt(x, z, from, h, elevation(x, z, from, h));
   return h < 0.11 && base === -0.12 ? base + markHeight(x, z) : base;
 }
 function footing(x, z, from, h) {
@@ -329,9 +334,35 @@ function fits(x, z, h, from = 0) {
   }
   return true;
 }
+// Where a body of height h can stand nearest to the visitor: here if it
+// fits, else the closest free place within `reach` on the same floor.
+// A body that grows must be able to walk there as it is, so that no one
+// grows through a wall.
+function roomFor(h, reach) {
+  const x = eye.position.x,
+    z = eye.position.z;
+  if (fits(x, z, h, feet)) return [x, z];
+  const stride = 0.14 * stature;
+  const walkable = (px, pz, r) => {
+    if (h < stature) return true;
+    for (let d = stride; d < r; d += stride)
+      if (!fits(x + ((px - x) * d) / r, z + ((pz - z) * d) / r, stature, feet)) return false;
+    return true;
+  };
+  for (let ring = 1; ring <= 6; ring++) {
+    const r = (reach * ring) / 6;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * 6.283185 + ring * 0.4,
+        px = x + r * Math.sin(a),
+        pz = z + r * Math.cos(a);
+      if (fits(px, pz, h, feet) && walkable(px, pz, r)) return [px, pz];
+    }
+  }
+  return null;
+}
 function resizeBody(step) {
   if (!ready || won || paused) return;
-  if (climb.active) {
+  if (climb.active || falling()) {
     notify('Finish climbing to change size.', 1450);
     return;
   }
@@ -341,7 +372,11 @@ function resizeBody(step) {
     strideMotion.cancel();
     feet = footing(eye.position.x, eye.position.z, feet, stature);
   }
-  if (!fits(eye.position.x, eye.position.z, heights[n], feet)) {
+  // A leaf or a table leg underfoot is no reason to refuse. A smaller body
+  // may stand anywhere the larger one covered; a larger one may take a short
+  // step to the side.
+  const spot = roomFor(heights[n], step > 0 ? 0.157 * stature + 0.03 : 0.45);
+  if (!spot) {
     notify(
       step < 0
         ? 'There’s no room to grow here. Step into the open first.'
@@ -350,6 +385,8 @@ function resizeBody(step) {
     );
     return;
   }
+  eye.position.x = spot[0];
+  eye.position.z = spot[1];
   size = n;
   directions = null;
   syncSize();
@@ -416,6 +453,12 @@ function move(dt) {
   }
   stature += (h - stature) * (1 - Math.exp(-dt * 10));
   if (Math.abs(h - stature) < 0.001) stature = h;
+  if (falling()) {
+    strideMotion.cancel();
+    feet = fall(p, dt);
+    p.y = feet + stature * 0.923;
+    return;
+  }
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
@@ -495,6 +538,7 @@ function move(dt) {
     stride += (dist * 6.6) / stature;
     playing = true;
   }
+  feet = lineTick(p, feet, cm, dt, clock) ?? feet;
   const bob = moving && !reduced ? 0.009 * Math.sin(stride) : 0;
   p.y = strideMotion.tick(p, dt, feet, stature) + stature * (0.923 + bob);
   eye.near = Math.min(0.078, stature * 0.113);
@@ -659,7 +703,7 @@ function use(u = 0, v = 0) {
     feet = ridden;
     return true;
   }
-  return tag(u, v) || activate(eye, u, v, audio, notify);
+  return tag(u, v) || activate(eye, u, v, audio, touched(withinReach(eye, u, v), notify));
 }
 $('#climb').onclick = () => {
   use();
@@ -726,6 +770,7 @@ function tag(u = 0, v = 0) {
     return true;
   }
   won = true;
+  mark('found', { difficulty, seconds, hints, size });
   $('#note').hidden = $('#guide').hidden = true;
   climb.cancel();
   firstEvening();
@@ -765,6 +810,9 @@ function frame(now) {
       if (!won) {
         attempt('movement', () => move(dt));
         attempt('the guide', updateGuide);
+        attempt('achievements', () =>
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: $('h1').textContent, yaw, pitch, clock }),
+        );
       } else if (now > celebrateUntil) show('win');
       // Simulated street time and perceived time separate as you shrink.
       // Keep movement, the search timer and Sal's response in real seconds.
@@ -834,6 +882,7 @@ function show(which) {
       row('new', 'New hiding place', 'shuffle') +
       row('level', 'Difficulty · ' + modes[difficulty], 'levels') +
       row('home', 'Back to where you started', 'back') +
+      row('feats', 'Achievements · ' + tally().join(' of '), 'scroll') +
       row('motion', 'Street motion · ' + (streetMotion ? 'On' : 'Off'), 'clock') +
       row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus') +
       row('help', 'How to play', 'question');
@@ -854,6 +903,8 @@ function show(which) {
             '</small></span></button>',
         )
         .join('');
+  } else if (which === 'feats') {
+    content.innerHTML = featsPage() + primary('menu', 'Back');
   } else if (which === 'help') {
     content.innerHTML =
       '<h2>Searching for Sal</h2><p>Sal drives the yellow cab at the curb outside the coffee shop. He is somewhere on this block, in a yellow checked shirt and a flat cap. ' +
@@ -907,7 +958,7 @@ menu.onclick = (e) => {
   } else if (a === 'home') {
     reset();
     resume();
-  } else if (a === 'help' || a === 'level') show(a);
+  } else if (a === 'help' || a === 'level' || a === 'feats' || a === 'menu') show(a);
   else if (a !== undefined) newRound(+a);
 };
 $('#close').onclick = resume;
@@ -1082,6 +1133,9 @@ const breathe = () =>
 const buildTimes = [];
 async function init() {
   $('.avatar img').src = art.sal;
+  listenTo(audio);
+  lineSetup({ fits, footing, audio, notify });
+  featsUI(document, audio);
   buildTimes.push(['Unpacking', Math.round(performance.now())]);
   const stages = [
     // Every handwriting face is loaded before the first canvas is painted:
@@ -1097,6 +1151,7 @@ async function init() {
         litter();
         pigeons();
         furnishSidewalk();
+        washLine();
       },
     ],
     [
