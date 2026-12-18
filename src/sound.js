@@ -1021,6 +1021,61 @@ export function soundscape() {
         }
       }
     },
+    // ---- Things found by chance (src/eggs) ----
+    // One method for all of them, by kind. 'k' is a number some kinds take.
+    egg(kind, k = 0) {
+      if (!playing) return;
+      if (kind === 'clank') {
+        // A loose iron cover rocking in its frame: one edge, then the other.
+        knock('landing', 0.32, 0.62);
+        knock('latch', 0.16, 0.55, 0.11);
+        chime(523, 0.11, 0.5, 0.006, 'triangle');
+      } else if (kind === 'scrape') {
+        creak(0.3, 210, 150, 0.026);
+        creak(0.26, 230, 160, 0.022, 0.42);
+        knock('wood', 0.05, 0.55, 0.05);
+      } else if (kind === 'riser') {
+        // A dry riser, cast iron, capped at the roof 14 m up: the knock, the
+        // ring of the pipe and the knock coming back down it, 82 ms a trip.
+        knock('tock', 0.26, 0.42);
+        ring(196, 0.01, 0.022, 0.1, 0.7);
+        for (let j = 1; j < 10; j++) knock('tick', 0.09 * 0.74 ** j, 0.46, j * 0.082);
+      } else if (kind === 'pebble') {
+        // A pebble down a flue: off the walls, quicker as it falls, then
+        // ash in a grate four floors down.
+        let t = 0.16;
+        for (let j = 0; j < 9; j++) {
+          knock('tick', 0.08 * 0.82 ** j, 0.8 + 0.05 * (j % 3), t);
+          t += 0.2 * 0.84 ** j;
+        }
+        knock('landing', 0.05, 0.7, 1.62);
+      } else if (kind === 'vane') {
+        creak(0.9, 190, 380, 0.012);
+        creak(1.4, 300, 170, 0.008, 1);
+      } else if (kind === 'spoons') {
+        // Old spoons on strings: thin plated steel, high and inharmonic.
+        for (let j = 0; j < 5; j++) {
+          const f = [2310, 2740, 1980, 3150, 2520][(j + k) % 5];
+          chime(f, j * 0.13, 1.2, 0.006, 'sine', 0.3 - 0.15 * j);
+          chime(f * 2.76, j * 0.13, 0.4, 0.002, 'sine', 0.3 - 0.15 * j);
+        }
+      } else if (kind === 'clap') {
+        // One clap on a tiled platform, and the tunnels giving it back.
+        knock('snap', 0.34, 0.5);
+        for (const [d, v] of [[0.09, 0.12], [0.17, 0.09], [0.31, 0.07], [0.47, 0.05], [0.68, 0.035], [0.94, 0.02]]) knock('snap', v, 0.46, d);
+      } else if (kind === 'drip') {
+        chime(1400 + 300 * k, 0, 0.09, 0.008);
+        chime(2100 + 300 * k, 0.012, 0.06, 0.004);
+      } else if (kind === 'hop') {
+        knock('wood', 0.05, 1.6 + 0.08 * k);
+      } else if (kind === 'tick') knock('tick', 0.06, 1 + 0.1 * k);
+      else if (kind === 'squeak') {
+        // A dry pulley on its pin: two short rising squeals. 'k' is nearness.
+        const v = 0.004 + 0.012 * k;
+        creak(0.16, 820, 1240, v);
+        creak(0.12, 900, 1320, v * 0.7, 0.19);
+      }
+    },
     // ---- Achievements and the line across the street ----
     // An achievement: two soft struck notes, a fourth apart, well under
     // the street.
