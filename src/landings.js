@@ -39,7 +39,6 @@ import {
   studioLobby,
   nose,
   stringCap,
-  stringPath,
   halfLanding,
   rearFace,
 } from './geography.js';
@@ -660,9 +659,9 @@ function flightOf(id, p, f, st) {
   const xa = xFoot + 0.25;
   const stringCol = st.string ?? (st.cut ? st.step : riserCol);
   board(xa, run - nose, capTop(xa), stringDepth, wallFace + inward * 0.014, 0.028, stringCol, st.string ? 'white' : 'wood');
-  board(xFoot + 0.02, run - nose, capTop(xFoot + 0.02), 0.03, capZ, stringPath, st.rail[0], 'wood');
+  board(xFoot + 0.02, run - nose, capTop(xFoot + 0.02), 0.03, capZ, f.wall[1] - f.wall[0], st.rail[0], 'wood');
   under(xFoot, xa + 0.08, base, capTop(xa + 0.08), wallFace + inward * 0.014, 0.028, stringCol, st.string ? 'white' : 'wood');
-  box(U(run + 0.15 - nose), f.base + n * rise + stringCap / 2, -capZ, 0.35, stringCap, stringPath, st.rail[0], 'wood');
+  box(U(run + 0.15 - nose), f.base + n * rise + stringCap / 2, -capZ, 0.35, stringCap, f.wall[1] - f.wall[0], st.rail[0], 'wood');
   // The open side: a string, the balusters, the rail.
   const openZ = f.open,
     out = openZ <= d0 + 0.001 ? -1 : 1;
