@@ -11,7 +11,7 @@
 // lot, z = -depth). One table, `machines`, says where each shaft stands
 // and what is in it; the bay comes from the stair survey in geography.js.
 import * as T from 'three';
-import { box, wall, plane, line, pole, ball, ring, solid, group, point, animateParts, lettering, eye } from './render.js';
+import { add, box, wall, plane, line, pole, ball, ring, solid, group, point, animateParts, lettering, eye } from './render.js';
 import { iron, brass } from './block.js';
 import * as geo from './geography.js';
 import { touch, touchBox } from './touch.js';
@@ -266,20 +266,24 @@ function build(L) {
     zc = (zf + zr) / 2,
     dc = zf - zr;
   Object.assign(L, { half, zi, cx, zf, zr, zc, dc, skip: [] });
-  // The shipper rope runs through the car at the front corner on the
-  // party-wall side; the gate folds the other way.
-  L.ropeX = s * (cx - 0.085);
-  L.ropeZ = zf - 0.14;
+  // The shipper rope runs through the car at the back corner on the
+  // party-wall side, past the counterweight's run; the gate folds the
+  // other way. The weight rides at the back, toward the party wall.
+  L.ropeX = s * (cx - 0.08);
+  L.ropeZ = zr + 0.075;
+  L.wx = s * (half - 0.4);
+  L.zw = -D / 2 + 0.13;
   L.shaft = rect(-half, half, -D / 2, zi);
   L.platform = rect(-cx, cx, zr, zi);
-  L.guard = rect(-0.42, 0.42, -D / 2, zr - 0.01);
+  L.guard = rect(L.wx - 0.38, L.wx + 0.38, -D / 2, zr - 0.01);
+  L.room = rect(-half, half, -D / 2, D / 2 + 0.12);
   const paint = k.paint,
     steel = 0x3a3936,
     oak = 0x9a7650,
     grime = 0x4a4136;
   const top = floors[4] - 0.2; // underside of the machine floor
   L.top = top;
-  L.weightTop = top - 0.32 - 1.5; // weight's base with the car at the bottom
+  L.weightTop = pitFloor + 0.65 + stops[3]; // the weight's foot with the car at the bottom
   // Rails and brackets, pit to overhead: two for the car on the side
   // walls, two for the weight on the back wall. Grease in a dark seam.
   const span = top - pitFloor;
@@ -292,7 +296,7 @@ function build(L) {
       box(side * (half - 0.03), y, zc, 0.05, 0.11, 0.17, steel, 'white', 0, 0, 0, 'metal');
       for (const dz of [-0.06, 0.06]) ball(side * (half - 0.052), y, zc + dz, 0.014, 0.01, 0.014, 0x27251f, 'white', 'metal');
     }
-    const wx = side * 0.37;
+    const wx = L.wx + side * 0.34;
     box(wx, pitFloor + span / 2, -D / 2 + 0.075, 0.01, span, 0.04, steel, 'white', 0, 0, 0, 'metal');
     box(wx, pitFloor + span / 2, -D / 2 + 0.03, 0.06, span, 0.01, steel, 'white', 0, 0, 0, 'metal');
   }
@@ -318,6 +322,7 @@ function build(L) {
   car(L);
   weight(L);
   ropes(L);
+  shaftRope(L);
 }
 
 // ---- A landing ---------------------------------------------------------
@@ -439,17 +444,15 @@ function callStation(L, j, level, zg, opening) {
     s = L.dir;
   const x = s * (opening / 2 + 0.11);
   if (k.control === 'rope') {
-    // The shipper rope runs down the shaft behind the jamb, in reach
-    // through the gate at any height.
-    const r = L.ropeX;
-    const bounds = new T.Box3().setFromPoints([point(r - 0.05, level + 0.005, L.ropeZ - 0.05), point(r + 0.05, level + 2.05, L.ropeZ + 0.05)]);
-    touchBox(
-      bounds,
-      1.45,
-      () => (L.at === j && L.phase === 'idle' ? ropeTitle(L) : 'Pull the rope: call the car'),
-      (audio, notify) => (L.at === j && L.phase === 'idle' ? ropeUse(L, audio, notify) : request(L, j, audio, notify)),
-      L.skip,
-    );
+    // A bell cord on the jamb, its toggle let down low for the boys who
+    // bring the deliveries.
+    const cx = s * (opening / 2 + 0.085),
+      cz = zg + 0.055;
+    line(cx, level + header - 0.02, cz, cx, level + 0.26, cz, 0.004, 0x8b7b5c);
+    pole(cx, level + 0.23, cz, 0.011, 0.07, 0x6a4a2c, 'wood');
+    ring(cx, level + header - 0.02, cz, 0.012, 0.003, brass, 0, 0, 'metal');
+    const bounds = new T.Box3().setFromPoints([point(cx - 0.04, level + 0.18, cz - 0.04), point(cx + 0.04, level + header, cz + 0.04)]);
+    touchBox(bounds, 1.45, () => (L.at === j ? 'Pull the bell cord' : 'Pull the bell cord: call the car'), (audio, notify) => request(L, j, audio, notify), L.skip);
     return;
   }
   // A push in a brass plate on the jamb, and a toe plate below it for a
@@ -743,11 +746,11 @@ function controls(L, touchesCar) {
     const x = L.ropeX,
       z = L.ropeZ;
     for (const y of [0.04, 2.18]) ring(x, y, z, 0.03, 0.007, 0x3a3936, Math.PI / 2, 0, 'metal');
-    box(x, 2.2, (z + zf) / 2, 0.03, 0.03, zf - z + 0.06, 0x3a3936, 'white', 0, 0, 0, 'metal');
-    plane(s * (cx - 0.005) - s * 0.0, 1.6, zf - 0.35, 0.2, 0.067, 0xffffff, ropePlate(), (-s * Math.PI) / 2, 0, 0, 'sign');
+    box(x, 2.2, (z + zr) / 2, 0.03, 0.03, z - zr + 0.04, 0x3a3936, 'white', 0, 0, 0, 'metal');
+    plane(s * (cx - 0.005), 1.6, zr + 0.34, 0.2, 0.067, 0xffffff, ropePlate(), (-s * Math.PI) / 2, 0, 0, 'sign');
     for (let i = 0; i < 7; i++) {
       const a = i * 0.9;
-      ring(x - s * 0.12 + Math.cos(a) * 0.01, 0.006 + i * 0.006, z - 0.05 + Math.sin(a) * 0.01, 0.07 + (i % 3) * 0.006, 0.006, 0x8c7a5a, Math.PI / 2, a);
+      ring(x - s * 0.13 + Math.cos(a) * 0.01, 0.006 + i * 0.006, z + 0.12 + Math.sin(a) * 0.01, 0.07 + (i % 3) * 0.006, 0.006, 0x8c7a5a, Math.PI / 2, a);
     }
     const local = new T.Box3().setFromPoints([point(x - 0.06, 0.005, z - 0.06), point(x + 0.06, 2.15, z + 0.06)]);
     nearBox(touchBox(local.clone(), 1.45, () => (L.phase === 'idle' ? ropeTitle(L) : 'Hold on'), (audio, notify) => ropeUse(L, audio, notify), []), local);
@@ -821,13 +824,14 @@ function controls(L, touchesCar) {
 // ---- The counterweight, ropes, pit and overhead ---------------------------
 function weight(L) {
   const { D } = L;
-  const z = -D / 2 + 0.13,
-    w = 0.66,
-    h = 1.5;
-  L.weight = rect(-w / 2 + 0.02, w / 2 - 0.02, z - 0.06, z + 0.06);
+  const z = L.zw,
+    w = 0.6,
+    h = 1.5,
+    x0 = L.wx;
+  L.weight = rect(x0 - w / 2 + 0.02, x0 + w / 2 - 0.02, z - 0.06, z + 0.06);
   moving(
     L,
-    0,
+    x0,
     0,
     0,
     (m) => {
@@ -836,18 +840,19 @@ function weight(L) {
     },
     () => {
       const b = L.weightTop;
-      for (const side of [-1, 1]) box(side * (w / 2 - 0.02), b + h / 2, z, 0.04, h, 0.1, 0x33322f, 'white', 0, 0, 0, 'metal');
-      for (const y of [b + 0.04, b + h - 0.05]) box(0, y, z, w, 0.09, 0.12, 0x2f2e2b, 'white', 0, 0, 0, 'metal');
-      for (let y = b + 0.1; y < b + h - 0.12; y += 0.085) box(0, y + 0.04, z, w - 0.09, 0.078, 0.1, 0x45433e, 'white', 0, 0, 0, 'metal');
-      for (const dx of [-0.05, 0, 0.05]) pole(dx, b + h + 0.05, z, 0.011, 0.1, 0x6b6862, 'white', 'metal');
-      for (const side of [-1, 1]) box(side * 0.37, b + 0.05, z - 0.04, 0.05, 0.08, 0.06, 0x2a2926, 'white', 0, 0, 0, 'metal');
+      for (const side of [-1, 1]) box(x0 + side * (w / 2 - 0.02), b + h / 2, z, 0.04, h, 0.1, 0x33322f, 'white', 0, 0, 0, 'metal');
+      for (const y of [b + 0.04, b + h - 0.045]) box(x0, y, z, w, 0.09, 0.12, 0x2f2e2b, 'white', 0, 0, 0, 'metal');
+      for (let y = b + 0.1; y < b + h - 0.12; y += 0.085) box(x0, y + 0.04, z, w - 0.09, 0.078, 0.1, (y * 37) % 3 < 1 ? 0x4c4943 : 0x45433e, 'white', 0, 0, 0, 'metal');
+      for (const dx of [-0.05, 0, 0.05]) pole(x0 + dx, b + h + 0.05, z, 0.011, 0.1, 0x6b6862, 'white', 'metal');
+      for (const side of [-1, 1]) box(x0 + side * 0.32, b + 0.05, z - 0.04, 0.05, 0.08, 0.06, 0x2a2926, 'white', 0, 0, 0, 'metal');
+      if (L.k.control === 'rope') weightDeck(L, x0, b + h, z);
     },
   );
 }
 function ropes(L) {
   const { zc, D, top } = L;
-  const sheave = top + 0.1;
-  const zw = -D / 2 + 0.13;
+  const sheave = top + 0.27;
+  const zw = L.zw;
   // Hoist ropes: from the crosshead to the sheave, and from the sheave
   // down to the weight. Each set stretches about its top end.
   const carTop = carHigh + 0.17,
@@ -875,14 +880,14 @@ function ropes(L) {
       return settled(L);
     },
     () => {
-      for (const dx of [-0.05, 0, 0.05]) line(dx, weightTop, zw, dx, sheave, zw, 0.0065, 0x4a4845, 'pole', 'white', 'metal');
+      for (const dx of [-0.05, 0, 0.05]) line(L.wx + dx, weightTop, zw, L.wx + dx, sheave, zw, 0.0065, 0x4a4845, 'pole', 'white', 'metal');
     },
   );
   // The governor rope, a loop from the overhead to the tension weight in
   // the pit, and the shipper rope where there is one.
   const gx = -L.dir * (L.half - 0.1);
-  for (const dz of [-0.03, 0.03]) line(gx, pitFloor + 0.35, zc + dz, gx, sheave, zc + dz, 0.0045, 0x55524c, 'pole', 'white', 'metal');
-  if (L.k.control === 'rope') line(L.ropeX, pitFloor + 0.3, L.ropeZ, L.ropeX, sheave - 0.05, L.ropeZ, 0.0105, 0x9a8a68);
+  for (const dz of [-0.13, 0.13]) line(gx, pitFloor + 0.35, zc + dz, gx, floors[4] + 0.42, zc + dz, 0.0045, 0x55524c, 'pole', 'white', 'metal');
+  if (L.k.control === 'rope') line(L.ropeX, pitFloor + 0.3, L.ropeZ, L.ropeX, floors[4] + 0.55, L.ropeZ, 0.0105, 0x9a8a68);
 }
 function pitContents(L) {
   const { half, zc, D, cx } = L,
@@ -895,24 +900,29 @@ function pitContents(L) {
     pole(x, pitFloor + 0.5, zc, 0.05, 0.02, 0x2b2a27, 'white', 'metal');
     solid(x, pitFloor + 0.26, zc, 0.18, 0.5, 0.18);
   }
-  const zw = -D / 2 + 0.13;
-  box(0, pitFloor + 0.2, zw, 0.3, 0.4, 0.2, 0x3a3936, 'white', 0, 0, 0, 'metal');
-  for (let i = 0; i < 5; i++) ring(0, pitFloor + 0.45 + i * 0.04, zw, 0.06, 0.01, 0x24231f, Math.PI / 2, 0, 'metal');
+  const zw = L.zw,
+    wx = L.wx;
+  box(wx, pitFloor + 0.2, zw, 0.3, 0.4, 0.2, 0x3a3936, 'white', 0, 0, 0, 'metal');
+  for (let i = 0; i < 5; i++) ring(wx, pitFloor + 0.43 + i * 0.04, zw, 0.06, 0.01, 0x24231f, Math.PI / 2, 0, 'metal');
   // The weight's guard, a sheet screen across the back of the pit.
-  box(0, pitFloor + 0.5, L.zr - 0.02, 0.86, 1.0, 0.01, 0x5a5850, 'white', 0, 0, 0, 'metal');
-  solid(0, pitFloor + 0.5, L.zr - 0.02, 0.86, 1.0, 0.02);
+  box(wx, pitFloor + 0.5, L.zr - 0.02, 0.76, 1.0, 0.01, 0x5a5850, 'white', 0, 0, 0, 'metal');
+  solid(wx, pitFloor + 0.5, L.zr - 0.02, 0.76, 1.0, 0.02);
   // Governor tension sheave and its weight, on its guide.
   const gx = -s * (half - 0.1);
-  ring(gx, pitFloor + 0.35, zc, 0.03, 0.008, 0x2b2a27, 0, Math.PI / 2, 'metal');
+  ring(gx, pitFloor + 0.35, zc, 0.13, 0.01, 0x2b2a27, 0, Math.PI / 2, 'metal');
+  line(gx, pitFloor + 0.35, zc, gx, pitFloor + 0.12, zc, 0.012, 0x3a3936, 'pole', 'white', 'metal');
   box(gx, pitFloor + 0.2, zc, 0.06, 0.18, 0.08, 0x4a4842, 'white', 0, 0, 0, 'metal');
   // Oil in a drip pan, a century of things off the platform's edge.
   box(0, pitFloor + 0.006, zc + 0.1, 0.5, 0.012, 0.32, 0x17140f, 'white', 0, 0, 0, 'metal');
+  pitLadder(L);
+  fallen(L);
+  if (L.k.control === 'rope') stop(L);
 }
 function overhead(L) {
   const { W, D, zc, top } = L;
-  // Steel beams under the machine floor, and the sheave between them.
-  for (const z of [zc - 0.2, zc + 0.2]) box(0, top + 0.09, z, W, 0.18, 0.1, 0x33322f, 'white', 0, 0, 0, 'metal');
-  box(0, top + 0.19, 0, W, 0.02, D, 0x56534c, 'stone');
+  // Steel beams under the machine floor.
+  for (const z of [zc - 0.45, zc + 0.3]) box(0, top + 0.09, z, W, 0.18, 0.1, 0x33322f, 'white', 0, 0, 0, 'metal');
+  machineRoom(L);
 }
 
 // ---- Running -----------------------------------------------------------
@@ -977,6 +987,7 @@ function tick(L) {
 // of the weight, whichever is nearest the feet. Answers nothing outside.
 export function liftFloor(x, z, from, h) {
   for (const L of lifts) {
+    if (from > floors[4] - 0.4 && inside(L.room, x, z)) return h <= 0.08 ? floors[4] : NaN;
     if (!inside(L.shaft, x, z)) continue;
     let best = NaN,
       gap = Infinity;
@@ -1007,10 +1018,471 @@ export function carry(p, feet, busy) {
 // The heading, as the super would log it.
 export function liftPlace(x, z, feet) {
   for (const L of lifts) {
+    if (feet > floors[4] - 0.4 && inside(L.room, x, z)) return 44 + L.id + ' Hudson, elevator machine room';
     if (!inside(L.shaft, x, z)) continue;
     const house = 44 + L.id + ' Hudson, ';
     if (feet < -0.3) return house + 'elevator pit';
     if (inside(L.platform, x, z) && Math.abs(feet - L.y) < 0.05) return house + 'freight elevator';
     return house + 'elevator shaft';
+  }
+}
+
+// ---- The pit ----------------------------------------------------------
+// Steel rungs down the inside of the gate wall, beside the opening.
+function pitLadder(L) {
+  const { zi, opening } = L,
+    s = L.dir;
+  const x = -s * (opening / 2 - 0.12),
+    z = zi - 0.05;
+  for (const dx of [-0.2, 0.2]) line(x + dx, pitFloor, z + 0.04, x + dx, -0.03, z + 0.04, 0.009, 0x34332f, 'pole', 'white', 'metal');
+  for (let y = pitFloor + 0.28; y < 0; y += 0.28) line(x - 0.2, y, z, x + 0.2, y, z, 0.011, 0x3d3c38, 'pole', 'white', 'metal');
+  const top = point(x, 0, zi + 0.05),
+    foot = point(x, pitFloor, zi - 0.16);
+  L.ladder = [
+    [top.x, top.z, 0],
+    [foot.x, foot.z, pitFloor],
+  ];
+  // A caged lamp on the wall, and a stop switch the mechanics use.
+  ball(x + s * 0.38, -0.32, zi - 0.02, 0.05, 0.07, 0.05, 0xffd49a, 'white', 'glow');
+  for (let a = 0; a < 4; a++) line(x + s * 0.38 + Math.cos(a * 1.57) * 0.04, -0.37, zi - 0.03 + Math.sin(a * 1.57) * 0.02, x + s * 0.38, -0.25, zi - 0.01, 0.002, 0x232220);
+  box(x - s * 0.36, -0.5, zi - 0.015, 0.09, 0.14, 0.03, 0x4a2a1e, 'white', 0, 0, 0, 'metal');
+  pole(x - s * 0.36, -0.5, zi - 0.03, 0.018, 0.02, 0xa3251c, 'white', 'metal');
+}
+// What has gone down the gap between the platform and the sill in a
+// century of loading, by house.
+const finds = [
+  ['pick', 'dime', 'butt', 'key'],
+  ['flour', 'dime', 'pin', 'tie'],
+  ['tie', 'penny', 'butt', 'cap'],
+  ['cork', 'penny', 'cap', 'pin'],
+  ['beans', 'dime', 'button', 'butt'],
+  ['matches', 'cap', 'penny', 'button'],
+  ['ticket', 'pencil', 'dime', 'pin'],
+  ['screw', 'button', 'penny', 'key'],
+];
+function fallen(L) {
+  const { zi, id } = L,
+    s = L.dir;
+  const h = (n) => {
+    const v = Math.sin(n * 12.9898 + id * 78.233) * 43758.5453;
+    return v - Math.floor(v);
+  };
+  const y = pitFloor + 0.0004;
+  finds[id].forEach((kind, n) => {
+    const x = (h(n) - 0.5) * L.opening * 0.8,
+      z = zi - 0.06 - h(n + 9) * 0.35,
+      a = h(n + 3) * 6.28;
+    if (kind === 'dime') pole(x, y + 0.0007, z, 0.009, 0.00135, 0xb8b6ae, 'white', 'metal');
+    else if (kind === 'penny') pole(x, y + 0.0008, z, 0.0095, 0.0015, 0x8a5a3a, 'white', 'metal');
+    else if (kind === 'cap') {
+      pole(x, y + 0.003, z, 0.0132, 0.006, [0xa52a22, 0x2d5c9a, 0xc9a43a][id % 3], 'white', 'metal');
+    } else if (kind === 'butt') {
+      box(x, y + 0.004, z, 0.022, 0.008, 0.008, 0xd9d2c0, 'white', a);
+      box(x + Math.cos(a) * 0.014, y + 0.004, z - Math.sin(a) * 0.014, 0.008, 0.0082, 0.0082, 0xb98a4a, 'white', a);
+    } else if (kind === 'key') {
+      box(x, y + 0.0012, z, 0.04, 0.0024, 0.008, 0xc4a25a, 'white', a, 0, 0, 'metal');
+      ring(x - Math.cos(a) * 0.026, y + 0.0012, z + Math.sin(a) * 0.026, 0.009, 0.0025, 0xc4a25a, Math.PI / 2, 0, 'metal');
+    } else if (kind === 'pin') line(x, y + 0.0006, z, x + Math.cos(a) * 0.05, y + 0.0006, z - Math.sin(a) * 0.05, 0.0006, 0x2a2622);
+    else if (kind === 'button') pole(x, y + 0.0012, z, 0.0058, 0.0024, 0xe8e2d2, 'white', 'porcelain');
+    else if (kind === 'pick') box(x, y + 0.0004, z, 0.026, 0.0008, 0.03, 0x6a2a7a, 'white', a, 0, 0, 'porcelain');
+    else if (kind === 'cork') add('pole', x, y + 0.012, z, 0.023, 0.044, 0.023, 0xb48a5a, 'white', Math.PI / 2, a, 0);
+    else if (kind === 'pencil') line(x, y + 0.0035, z, x + Math.cos(a) * 0.07, y + 0.0035, z - Math.sin(a) * 0.07, 0.0035, 0xd8a83a);
+    else if (kind === 'screw') pole(x, y + 0.002, z, 0.0012, 0.004, 0x9a9890, 'white', 'metal');
+    else if (kind === 'ticket') box(x, y + 0.0002, z, 0.055, 0.0004, 0.028, 0xd7c49a, 'white', a);
+    else if (kind === 'tie') line(x, y + 0.0008, z, x + Math.cos(a) * 0.09, y + 0.0008, z - Math.sin(a) * 0.09, 0.0016, 0x3a7a3a);
+    else if (kind === 'matches') box(x, y + 0.002, z, 0.038, 0.004, 0.048, 0x1d1f26, 'white', a);
+    else if (kind === 'beans')
+      for (let i = 0; i < 14; i++) ball(x + (h(i + 20) - 0.5) * 0.12, y + 0.003, z + (h(i + 40) - 0.5) * 0.08, 0.011, 0.006, 0.008, 0x3a2216);
+    else if (kind === 'flour') for (let i = 0; i < 5; i++) box(x + (h(i + 20) - 0.5) * 0.3, y + 0.0004, z + (h(i + 30) - 0.5) * 0.2, 0.12, 0.0008, 0.09, 0xe9e3d3, 'white', h(i) * 3);
+  });
+}
+// The short lease's stop at the foot of the weight: a thread ladder down
+// the weight's rail and their notice pinned by it.
+const loading = ['Mon. & Thu. before 9', 'mornings to 7, flour days', '', 'Tue. & Sat. afternoons', 'Tue. & Fri. mornings'];
+function stopNotice(L) {
+  const { id, k } = L,
+    secs = Math.round(stops[3] / k.speed + 2.5);
+  return sheet('lift-lease' + id, 240, 300, '#ddd3b8', '#24221f', (c, w, h) => {
+    c.textAlign = 'center';
+    c.font = 'bold 14px Georgia';
+    c.fillText('SHORT LEASE TENANTS’ ASSOCIATION', w / 2, 22, w - 16);
+    c.font = '12px Georgia';
+    c.fillText('No. ' + (44 + id) + ' Hudson, the weight', w / 2, 42);
+    c.fillRect(30, 50, w - 60, 1);
+    write(c, 'Board from the ladder when the car stands at the 4th floor. A pull on the rope sends the car down and the weight up, 34 ft. in ' + secs + ' seconds. Alight at the string ladder for the machine floor; the door gap is 3½ in. Two to a crossing. Parcels lashed to the crosshead. Not while the porter loads, ' + loading[id] + '. Rope greased Oct. 12; keep to the dry side.', 14, 72, { who: 'O. Pell', px: 15, width: w - 28, leading: 17 });
+    c.font = hand('O. Pell', 16);
+    c.textAlign = 'right';
+    c.fillText('O. Pell, Sec.', w - 14, h - 16);
+  }, 26000);
+}
+function stop(L) {
+  const { zr } = L,
+    s = L.dir;
+  const x = L.wx - s * 0.3,
+    z = zr + 0.01;
+  // Two waxed threads with matchstick rungs, tied off on the rail bracket.
+  const top = weightBase(L, stops[3]) + 1.5;
+  for (const dx of [-0.012, 0.012]) line(x + dx, pitFloor, z, x + dx, top, z, 0.0006, 0xd8cfa8);
+  for (let y = pitFloor + 0.03; y < top; y += 0.035) box(x, y, z, 0.034, 0.0022, 0.0022, 0xc9a26a);
+  plane(x + s * 0.06, pitFloor + 0.045, zr - 0.009, 0.06, 0.075, 0xffffff, stopNotice(L), 0, 0, 0, 'lit');
+  ball(x + s * 0.06, pitFloor + 0.1, zr - 0.004, 0.004, 0.004, 0.004, 0xb0a890, 'white', 'metal');
+  // A watch glass on a wire, their lamp at the foot of the ladder.
+  ball(x - s * 0.05, pitFloor + 0.035, z + 0.01, 0.014, 0.018, 0.014, 0xfff0c0, 'white', 'glow');
+  ring(x - s * 0.05, pitFloor + 0.036, z + 0.01, 0.009, 0.0012, brass, Math.PI / 2, 0, 'metal');
+  const lower = point(x, pitFloor, zr + 0.05),
+    upper = point(L.wx - s * 0.18, top, L.zw);
+  L.board = [
+    [upper.x, upper.z, top],
+    [lower.x, lower.z, pitFloor],
+  ];
+}
+// On the weight's crosshead the short lease has lashed a deck: the end
+// of a boxwood rule, a rail of hairpins.
+function weightDeck(L, x0, y, z) {
+  const s = L.dir;
+  box(x0 - s * 0.16, y + 0.0015, z, 0.18, 0.003, 0.026, 0xd9c28a, 'wood');
+  for (let i = 0; i < 9; i++) box(x0 - s * (0.08 + i * 0.0254 * 0.5 * 2) * 0.9, y + 0.0031, z + 0.011, 0.0008, 0.0002, 0.006, 0x2a2420);
+  for (let i = 0; i < 6; i++) {
+    const x = x0 - s * (0.08 + i * 0.03);
+    line(x, y + 0.003, z - 0.012, x, y + 0.03, z - 0.012, 0.0006, 0x26221e);
+  }
+  line(x0 - s * 0.08, y + 0.03, z - 0.012, x0 - s * 0.23, y + 0.03, z - 0.012, 0.0006, 0x26221e);
+  for (const dx of [0.1, 0.22]) line(x0 - s * dx, y + 0.001, z - 0.02, x0 - s * dx, y + 0.001, z + 0.02, 0.0007, 0xd8cfa8);
+}
+
+// ---- The machine room ---------------------------------------------------
+const mechanic = [
+  ['Shipper rope respliced at 3rd fl., new stop ball at top.', 'Cwt crosshead: thread, matchsticks, end of a rule, lashed on. Left as found.'],
+  ['Flour in the controller again. Blew out contacts.', 'Pit: 2 lb. flour, a bread knife, cleared.'],
+  ['Car switch contacts dressed, 2.', 'Treadle spring renewed.'],
+  ['Car gate pickets riveted, 3.', 'Stop ball at 1st fl. slipping, reset.'],
+  ['Coffee chaff in pit, swept. Sheave grooves wearing, quote to Carmody Est.', 'Cwt crosshead: thread, matchsticks, end of a rule, lashed on. Left as found.'],
+  ['Leveling at 3rd fl. 1/2 in. low, adj.', 'Pit wet after the Perry St. main, pumped.'],
+  ['Button 3 sticking, cleaned.', 'Gate contact at 1st fl. adj.'],
+  ['1958 relay panel: 2 relays renewed.', 'Toe button DN replaced.'],
+];
+function logCard(L) {
+  const { id, k } = L;
+  return sheet('lift-log' + id, 300, 200, '#e6ddc4', '#1f2230', (c, w, h) => {
+    c.font = 'bold 11px Georgia';
+    c.textAlign = 'left';
+    c.fillText(44 + id + ' HUDSON ST.   FREIGHT   ' + k.maker.split(' ')[0] + ' ' + k.year, 10, 16);
+    c.font = '8px Georgia';
+    c.fillText('DATE', 10, 32);
+    c.fillText('WORK', 62, 32);
+    c.fillText('MECH.', 262, 32);
+    c.fillRect(8, 36, w - 16, 0.8);
+    const rows = [
+      ['3/4/25', 'Ropes gauged 1/2 in., wear in limits. Brake .012', 'F.D.'],
+      ['9/9/25', mechanic[id][0], 'F.D.'],
+      ['2/14/26', 'Oiled worm, 1 qt 600W. Governor tripped ' + Math.round(k.speed * 118 * 1.3) + ' f.p.m., sealed.', 'R.K.'],
+      ['10/20/26', mechanic[id][1], 'F.D.'],
+    ];
+    rows.forEach(([d, t, m], n) => {
+      const who = m === 'F.D.' ? 'elevator mechanic Frank Dolan' : 'elevator mechanic Ray Kowalski';
+      const y = 54 + n * 38;
+      c.font = hand(who, 12, 'pencil');
+      c.fillText(d, 10, y);
+      write(c, t, 62, y, { who, px: 12, width: 190, leading: 13, tool: 'pencil' });
+      c.font = hand(who, 12, 'pencil');
+      c.fillText(m, 262, y);
+      c.fillRect(8, y + 22, w - 16, 0.4);
+    });
+  }, 30000);
+}
+function machineRoom(L) {
+  const { D, half, zc, id, k } = L,
+    s = L.dir;
+  const R = floors[4];
+  const hh = geo.headhouses[id],
+    bay = bayOf(id);
+  // Where the stair bulkhead's wall stands, if it laps into the bay.
+  const lap = Math.max(0, hh.hi - bay[0]);
+  const xc = -s * (half - lap), // inner limit on the core side
+    xp = s * half;
+  const h = 2.22,
+    brickTone = 0x8a4f3a;
+  L.room = rect(Math.min(xc, xp), Math.max(xc, xp), -D / 2, D / 2 + 0.12);
+  const mid = (xc + xp) / 2,
+    wide = Math.abs(xp - xc);
+  // Brick on three sides; the bulkhead's own wall on the fourth.
+  wall(s * (half + 0.07), R + h / 2, 0, 0.14, h, D + 0.24, brickTone, 'brick');
+  if (lap < 0.05) wall(-s * (half + 0.06), R + h / 2, 0, 0.12, h, D + 0.24, brickTone, 'brick');
+  // The back wall with a wired-glass window onto the yards.
+  const zb = -D / 2 - 0.04;
+  const wx0 = mid + s * 0.1;
+  const win = [0.56, 0.62],
+    sill = 1.05;
+  for (const side of [-1, 1]) {
+    const edge = wx0 + side * win[0] / 2,
+      far = side * s > 0 ? xp + s * 0.14 : xc - s * 0.12,
+      w = Math.abs(far - edge);
+    wall((edge + far) / 2, R + h / 2, zb, w, h, 0.12, brickTone, 'brick');
+  }
+  wall(wx0, R + sill / 2, zb, win[0], sill, 0.12, brickTone, 'brick');
+  wall(wx0, R + (h + sill + win[1]) / 2, zb, win[0], h - sill - win[1], 0.12, brickTone, 'brick');
+  plane(wx0, R + sill + win[1] / 2, zb, win[0], win[1], 0xb8c4c0, 'white', 0, 0, 0, 'wired');
+  for (const dx of [-0.14, 0, 0.14]) box(wx0 + dx, R + sill + win[1] / 2, zb + 0.01, 0.018, win[1], 0.03, 0x3d3a34);
+  // The front, with a steel door the mechanics keep padlocked.
+  const door = 0.78,
+    dx = xc + s * (0.12 + door / 2),
+    zf = D / 2 + 0.04;
+  for (const side of [-1, 1]) {
+    const edge = dx + side * door / 2,
+      far = side * s > 0 ? xp + s * 0.14 : xc - s * 0.12,
+      w = Math.abs(far - edge);
+    if (w > 0.01) wall((edge + far) / 2, R + h / 2, zf, w, h, 0.12, brickTone, 'brick');
+  }
+  wall(dx, R + (h + 1.98) / 2, zf, door, h - 1.98, 0.12, brickTone, 'brick');
+  box(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.04, 0x5a6058, 'white', 0, 0, 0, 'metal');
+  solid(dx, R + 0.09 + 0.945, zf + 0.03, door - 0.02, 1.89, 0.06);
+  for (const y of [0.35, 1.0, 1.65]) box(dx, R + y, zf + 0.052, door - 0.08, 0.035, 0.004, 0x4a5048, 'white', 0, 0, 0, 'metal');
+  const hasp = dx - s * (door / 2 - 0.08);
+  box(hasp, R + 1.05, zf + 0.06, 0.03, 0.1, 0.012, 0x3a3631, 'white', 0, 0, 0, 'metal');
+  ring(hasp, R + 0.99, zf + 0.075, 0.018, 0.004, 0x9a958a, 0, 0, 'metal');
+  box(hasp, R + 0.955, zf + 0.075, 0.034, 0.03, 0.016, 0x7a6a3a, 'white', 0, 0, 0, 'metal');
+  touch(hasp, R + 1.0, zf + 0.08, 0.12, 1.4, 'Try the door', (audio, notify) => {
+    audio.hand('locked');
+    notify('Padlocked. The elevator company has the key.', 2600);
+  }).arm = true;
+  // The roof: a slab, felt, and a coping a little under the bulkhead's.
+  box(mid, R + h + 0.05, 0, wide + 0.3, 0.1, D + 0.36, 0x6a5a4a, 'stone');
+  box(mid, R + h + 0.105, 0, wide + 0.26, 0.01, D + 0.32, 0x2a2826);
+  // Inside: the machine floor, the traction machine over the shaft, the
+  // governor, the controller on the back wall.
+  box(mid, R - 0.01, 0, wide, 0.02, D, 0x5a5750, 'stone');
+  for (let i = 0; i < 5; i++) box(mid + (i - 2) * 0.27, R + 0.0005, -0.2 + ((i * 7) % 5) * 0.12, 0.2, 0.001, 0.14, 0x1d1a15, 'white', i);
+  const zs = zc - 0.32,
+    my = R + 0.32;
+  // Traction sheave, half below the floor, and the bed it turns on.
+  L.machine = { zs, my };
+  for (const dz of [-0.24, 0.24]) {
+    box(s * 0.42, R + 0.06, zs + dz, 1.0, 0.12, 0.08, 0x2d2c29, 'white', 0, 0, 0, 'metal');
+    solid(s * 0.42, R + 0.06, zs + dz, 1.0, 0.12, 0.08);
+  }
+  moving(
+    L,
+    0,
+    R + 0.07,
+    zs,
+    (m) => {
+      m.makeRotationX(L.y / 0.32);
+      return settled(L);
+    },
+    () => {
+      ring(0, R + 0.07, zs, 0.32, 0.035, 0x3a3936, 0, Math.PI / 2, 'metal');
+      for (const dx of [-0.05, 0, 0.05]) ring(dx, R + 0.07, zs, 0.3, 0.008, 0x55524c, 0, Math.PI / 2, 'metal');
+      for (let a = 0; a < 6; a++) line(0, R + 0.07, zs, 0, R + 0.07 + Math.sin(a * 1.047) * 0.29, zs + Math.cos(a * 1.047) * 0.29, 0.018, 0x34332f, 'box', 'white', 'metal');
+      pole(0, R + 0.07, zs, 0.06, 0.16, 0x2a2926, 'white', 'metal');
+    },
+  );
+  solid(0, R + 0.2, zs, 0.16, 0.4, 0.66);
+  // Worm gear case, brake drum, motor, in a line along the shaft.
+  box(s * 0.22, my, zs, 0.22, 0.5, 0.48, 0x3e4a44, 'white', 0, 0, 0, 'metal');
+  box(s * 0.22, my + 0.27, zs, 0.18, 0.05, 0.4, 0x34403a, 'white', 0, 0, 0, 'metal');
+  solid(s * 0.22, my, zs, 0.22, 0.5, 0.48);
+  moving(
+    L,
+    s * 0.42,
+    my,
+    zs,
+    (m) => {
+      m.makeRotationX(L.y * 9);
+      return settled(L);
+    },
+    () => {
+      add('pole', s * 0.42, my, zs, 0.27, 0.09, 0.27, 0x4a4844, 'white', 0, 0, Math.PI / 2, 'metal');
+      for (let a = 0; a < 3; a++) box(s * 0.42, my + Math.sin(a * 2.09) * 0.11, zs + Math.cos(a * 2.09) * 0.11, 0.092, 0.02, 0.02, 0x2a2926, 'white', 0, a * 2.09, 0, 'metal');
+    },
+  );
+  // Brake: two arms with shoes, lifted by a magnet while the car runs.
+  for (const side of [-1, 1]) {
+    moving(
+      L,
+      s * 0.42,
+      my + 0.3,
+      zs + side * 0.16,
+      (m) => {
+        m.makeRotationX(side * (L.phase === 'run' || L.phase === 'start' ? 0.06 : 0));
+        return settled(L);
+      },
+      () => {
+        box(s * 0.42, my + 0.08, zs + side * 0.16, 0.06, 0.46, 0.03, 0x2b2a27, 'white', 0, 0, 0, 'metal');
+        box(s * 0.42, my, zs + side * 0.145, 0.08, 0.14, 0.02, 0x6a5a48, 'white', 0, 0, 0, 'metal');
+      },
+    );
+  }
+  add('pole', s * 0.42, my + 0.34, zs, 0.12, 0.3, 0.12, 0x2b3a36, 'white', Math.PI / 2, 0, 0, 'metal');
+  add('pole', s * 0.66, my, zs, 0.34, 0.3, 0.34, 0x384a3f, 'white', 0, 0, Math.PI / 2, 'metal');
+  add('pole', s * 0.82, my, zs, 0.3, 0.04, 0.3, 0x2a2926, 'white', 0, 0, Math.PI / 2, 'metal');
+  for (const dz of [-0.13, 0.13]) box(s * 0.66, R + 0.1, zs + dz, 0.26, 0.08, 0.05, 0x2d2c29, 'white', 0, 0, 0, 'metal');
+  solid(s * 0.66, my, zs, 0.34, 0.36, 0.34);
+  box(s * 0.66, my + 0.19, zs, 0.1, 0.03, 0.12, 0xb8a060, 'white', 0, 0, 0, 'metal');
+  // The deflector sheave for the weight's ropes.
+  moving(
+    L,
+    L.wx,
+    R + 0.07,
+    L.zw + 0.15,
+    (m) => {
+      m.makeRotationX(-L.y / 0.15);
+      return settled(L);
+    },
+    () => {
+      ring(L.wx, R + 0.07, L.zw + 0.15, 0.15, 0.025, 0x3a3936, 0, Math.PI / 2, 'metal');
+      for (let a = 0; a < 4; a++) line(L.wx, R + 0.07, L.zw + 0.15, L.wx, R + 0.07 + Math.sin(a * 1.57) * 0.14, L.zw + 0.15 + Math.cos(a * 1.57) * 0.14, 0.012, 0x34332f, 'box', 'white', 'metal');
+    },
+  );
+  for (const dx of [-0.05, 0, 0.05]) line(L.wx + dx * 0.6, R + 0.22, L.zw + 0.15, dx, R + 0.39, zs, 0.0065, 0x4a4845, 'pole', 'white', 'metal');
+  // Governor on its stand, its fly-balls spinning with the car.
+  const gx = -s * (half - 0.1);
+  box(gx, R + 0.2, zc, 0.12, 0.4, 0.2, 0x3a3936, 'white', 0, 0, 0, 'metal');
+  solid(gx, R + 0.2, zc, 0.12, 0.4, 0.2);
+  moving(
+    L,
+    gx,
+    R + 0.42,
+    zc,
+    (m) => {
+      m.makeRotationX(L.y / 0.13);
+      return settled(L);
+    },
+    () => {
+      ring(gx, R + 0.42, zc, 0.13, 0.014, 0x3a3936, 0, Math.PI / 2, 'metal');
+      for (let a = 0; a < 3; a++) line(gx, R + 0.42, zc, gx, R + 0.42 + Math.sin(a * 2.09) * 0.12, zc + Math.cos(a * 2.09) * 0.12, 0.01, 0x34332f, 'box', 'white', 'metal');
+    },
+  );
+  moving(
+    L,
+    gx,
+    R + 0.72,
+    zc,
+    (m) => {
+      m.makeRotationY(L.y * 2.2);
+      return settled(L);
+    },
+    () => {
+      pole(gx, R + 0.68, zc, 0.012, 0.3, 0x55524c, 'white', 'metal');
+      for (const side of [-1, 1]) {
+        line(gx, R + 0.8, zc, gx + side * 0.09, R + 0.68, zc, 0.006, 0x55524c, 'pole', 'white', 'metal');
+        ball(gx + side * 0.1, R + 0.67, zc, 0.06, 0.06, 0.06, 0x8a8478, 'white', 'metal');
+      }
+    },
+  );
+  // The controller: a slate panel with its contactors, a knife switch.
+  const cxp = -s * Math.max(0.3, half - lap - 0.5),
+    zp = -D / 2 + 0.03;
+  box(cxp, R + 0.85, zp, 0.62, 1.2, 0.035, 0x2c2e30, 'stone');
+  for (const side of [-1, 1]) box(cxp + side * 0.33, R + 0.6, zp + 0.03, 0.03, 1.2, 0.03, 0x34332f, 'white', 0, 0, 0, 'metal');
+  for (let r = 0; r < 3; r++)
+    for (let c = 0; c < 3; c++) box(cxp + (c - 1) * 0.17, R + 1.18 - r * 0.2, zp + 0.035, 0.1, 0.12, 0.05, r ? 0x3a3734 : 0x5a3a2a, 'white', 0, 0, 0, 'metal');
+  for (const [n, way] of [[-1, 1], [1, -1]]) {
+    moving(
+      L,
+      cxp + n * 0.12,
+      R + 0.5,
+      zp + 0.05,
+      (m) => {
+        m.makeTranslation(0, 0, Math.sign(L.thrown) === way && (L.phase === 'run' || L.phase === 'start') ? -0.015 : 0);
+        return settled(L);
+      },
+      () => {
+        box(cxp + n * 0.12, R + 0.5, zp + 0.06, 0.13, 0.16, 0.04, 0x4a3a2a, 'white', 0, 0, 0, 'metal');
+        box(cxp + n * 0.12, R + 0.5, zp + 0.085, 0.09, 0.03, 0.02, 0xb89a5a, 'white', 0, 0, 0, 'metal');
+      },
+    );
+  }
+  for (const dx of [-0.1, 0, 0.1]) line(cxp + dx, R + 1.3, zp + 0.05, cxp + dx, R + 1.38, zp + 0.1, 0.006, 0x8a8478, 'box', 'white', 'metal');
+  solid(cxp, R + 0.75, zp + 0.04, 0.68, 1.5, 0.1);
+  plane(dx + s * 0.0, R + 1.35, zf - 0.065, 0.2, 0.135, 0xffffff, logCard(L), Math.PI, 0, 0, 'lit');
+  // A bare bulb on its cord, an oil can, a rag.
+  line(mid, R + h, -0.1, mid, R + h - 0.32, -0.1, 0.004, 0x1a1a1a);
+  ball(mid, R + h - 0.36, -0.1, 0.055, 0.075, 0.055, 0xffe2b0, 'white', 'glow');
+  pole(xc + s * 0.25, R + 0.08, -D / 2 + 0.25, 0.05, 0.16, 0x6a6a5a, 'white', 'metal');
+  line(xc + s * 0.25, R + 0.16, -D / 2 + 0.25, xc + s * 0.33, R + 0.3, -D / 2 + 0.25, 0.006, 0x6a6a5a, 'pole', 'white', 'metal');
+  box(xc + s * 0.4, R + 0.008, -D / 2 + 0.4, 0.22, 0.016, 0.15, 0x8a7d62, 'white', 0.4);
+  // How a hand small enough to get under the door sends the car: the
+  // shipper rope where there is one, the contactors where there is not.
+  if (k.control !== 'rope') {
+    for (const [n, up] of [[-1, true], [1, false]]) {
+      const x = cxp + n * 0.12;
+      box(x, R + 0.15, zp + 0.045, 0.08, 0.06, 0.03, up ? 0x6a3a2a : 0x3a4a5a, 'white', 0, 0, 0, 'metal');
+      touch(x, R + 0.15, zp + 0.07, 0.06, 0.32, () => (up ? 'Push in the up contactor: send the car up' : 'Push in the down contactor: send the car down'), (audio, notify) => request(L, up ? 3 : 0, audio, notify), () => lens.height < 0.5 && L.phase === 'idle' && (up ? L.at < 3 : L.at > 0));
+    }
+  } else {
+    // The operating sheave the rope turns, linked to the controller.
+    moving(
+      L,
+      L.ropeX,
+      R + 0.55,
+      L.ropeZ + 0.07,
+      (m) => {
+        m.makeRotationX(0.9 * L.thrown);
+        return settled(L);
+      },
+      () => {
+        ring(L.ropeX, R + 0.55, L.ropeZ + 0.07, 0.07, 0.008, 0x3a3936, 0, Math.PI / 2, 'metal');
+        line(L.ropeX, R + 0.55, L.ropeZ + 0.07, L.ropeX, R + 0.62, L.ropeZ + 0.07, 0.006, 0x3a3936, 'box', 'white', 'metal');
+      },
+    );
+    // The short lease's string ladder down to the weight at the top of its run.
+    const lx = L.wx - s * 0.18,
+      bottom = weightBase(L, 0) + 1.5;
+    for (const ddx of [-0.012, 0.012]) line(lx + ddx, bottom, L.zw, lx + ddx, R, L.zw, 0.0006, 0xd8cfa8);
+    for (let y = bottom + 0.03; y < R; y += 0.035) box(lx, y, L.zw, 0.034, 0.0022, 0.0022, 0xc9a26a);
+    const upper = point(lx, R, L.zw + 0.18),
+      lower = point(lx, bottom, L.zw);
+    L.string = [
+      [upper.x, upper.z, R],
+      [lower.x, lower.z, bottom],
+    ];
+  }
+}
+
+// ---- The shipper rope from outside the car ----------------------------
+// From the pit, the weight or the machine room a pull runs the car to the
+// end of its travel, where the stop ball throws the controller back.
+function shaftRope(L) {
+  if (L.k.control !== 'rope') return;
+  const x = L.ropeX,
+    z = L.ropeZ;
+  const bounds = new T.Box3().setFromPoints([point(x - 0.05, pitFloor, z - 0.05), point(x + 0.05, floors[4] + 0.5, z + 0.05)]);
+  const way = () => (L.at === 0 ? true : L.at === 3 ? false : lookingUp());
+  touchBox(
+    bounds,
+    1.45,
+    () => (L.phase !== 'idle' ? 'The rope is running' : way() ? 'Pull down on the rope: send the car up' : 'Pull up on the rope: send the car down'),
+    (audio, notify) => {
+      if (L.phase === 'idle') request(L, way() ? 3 : 0, audio, notify);
+    },
+    [...L.skip, ...L.follow.map((f) => f.b)],
+  ).available = () => !inCar(L);
+}
+function inCar(L) {
+  const p = eye.position;
+  return inside(L.platform, p.x, p.z) && Math.abs(p.y - 0.923 * lens.height - L.y) < 0.3;
+}
+
+// ---- Climbs: the pit ladder, the thread ladder to the weight, the
+// string ladder to the machine floor --------------------------------------
+function passage(p, y, upper, lower, down, up, range = 0.13) {
+  const rising = Math.abs(y - lower[2]) < 0.009;
+  const a = rising ? lower : upper;
+  if (Math.abs(y - a[2]) > 0.009 || Math.hypot(p.x - a[0], p.z - a[1]) > range) return;
+  return { first: [p.x, p.z, y], upper, lower, up: rising, name: rising ? up : down };
+}
+export function liftClimb(p, feet, h) {
+  for (const L of lifts) {
+    if (!inside(L.room, p.x, p.z, 0.3)) continue;
+    if (!L.ladder) return;
+    const [top, foot] = L.ladder;
+    if (h > 0.071) {
+      if (Math.abs(feet - pitFloor) < 0.009) return { ...passage(p, feet, top, foot, '', 'Shrink and climb out of the pit', 1.2), fit: 0.07 };
+      return;
+    }
+    let r = passage(p, feet, top, foot, 'Climb down into the pit', 'Climb out of the pit');
+    if (!r && L.board && L.at === 3 && L.phase === 'idle') r = passage(p, feet, ...L.board, 'Climb down to the pit', 'Climb onto the weight');
+    if (!r && L.string && L.at === 0 && L.phase === 'idle') r = passage(p, feet, ...L.string, 'Climb down the string ladder', 'Climb the string ladder', 0.16);
+    return r;
   }
 }
