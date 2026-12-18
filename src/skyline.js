@@ -561,6 +561,12 @@ function moreStreet(dir) {
 }
 
 export function atmosphere() {
+  // The far city is not drawn again in the mirrors (the wet road, the shop
+  // glass): at their size it is a band of haze that costs its triangles
+  // twice. Built by now, so its batches can be found by their mode.
+  scene.traverse((o) => {
+    if (o.isMesh && ['tenement', 'curtainwall', 'crown', 'farland'].includes((o.name || '').split(':')[2])) o.layers.disable(1);
+  });
   const sky = new T.Mesh(
     new T.SphereGeometry(365, 42, 22),
     new T.ShaderMaterial({

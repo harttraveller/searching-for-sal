@@ -117,12 +117,12 @@ function shore() {
 // Three glass towers on West Street between Perry and Charles.
 export function glassTowers() {
   for (const [z, h] of [
-    [-12, 51],
-    [7, 51],
-    [-35, 46],
+    [-12, 52.3],
+    [7, 52.3],
+    [-35, 52.3],
   ]) {
-    body(C - 306, z, 18, 15, -0.3, h, 0x7891a4, 'curtainwall');
-    crown(C - 306, z, 18.4, 15.4, h, 0.6, 0xd9dcd8);
+    body(C - 306, z, 16, 14, -0.3, h, 0x8a959c, 'curtainwall');
+    crown(C - 306, z, 16.4, 14.4, h, 0.6, 0xd9dcd8);
     crown(C - 306, z, 6, 5, h + 0.6, 3, 0x9a9c98);
   }
 }
@@ -132,35 +132,27 @@ export function glassTowers() {
 // south-west. Masses only; the windows are the shader's.
 function across() {
   const brick = [0x9c5943, 0xa8705a, 0x8e5341, 0x96725d, 0xb68876];
-  const glass = [0x6a8aa5, 0x7b93a8, 0x5a6678, 0x8ea0ae];
+  const glass = [0x828c94, 0x8e959a, 0x6e767c, 0x9aa0a2];
   for (let z = -3400; z < 3400; z += between(55, 85)) {
     const shore = jersey(z);
-    const towers = z > -700 && z < 900 ? 0.5 : z > 1100 && z < 2300 ? 0.55 : 0.05;
-    for (let k = 0; k < 9; k++) {
+    // Low Hoboken and Newport across from the block; the towers of Jersey
+    // City only to the south-west.
+    const towers = z > 1100 && z < 2600 ? 0.5 : 0;
+    for (let k = 0; k < 6; k++) {
       const x = shore - 18 - k * between(60, 80);
       const tall = r() < towers * (k < 4 ? 1 : 0.5);
       const glassy = tall && r() < 0.7;
       const w = between(30, 60),
         d = between(30, 55);
-      const h = tall ? between(60, 160) : between(10, 26) + (z > 900 ? 10 : 0);
+      const h = tall ? between(60, 160) : between(9, 18) + (z > 900 ? 8 : 0);
       body(x, z + between(-10, 10), w, d, -0.3, h, glassy ? pick(glass) : pick(brick), glassy ? 'curtainwall' : 'tenement');
       if (tall && r() < 0.6) crown(x, z, w * 0.5, d * 0.5, h, 4, lamp(BEACON));
     }
   }
-  // 30 Hudson Street at Exchange Place, and the waterfront row at Newport.
-  body(-1780, 1720, 50, 50, -0.3, 238, 0x90a4b4, 'curtainwall');
+  // The tallest tower of the Jersey City cluster.
+  body(-1780, 1720, 50, 50, -0.3, 238, 0x8e979e, 'curtainwall');
   crown(-1780, 1720, 26, 26, 238, 8, 0x6d7780);
   crown(-1780, 1720, 2, 2, 246, 2, lamp(BEACON));
-  for (const [z, h] of [
-    [-260, 128],
-    [-120, 150],
-    [60, 132],
-    [240, 140],
-    [420, 118],
-  ]) {
-    body(jersey(z) - 40, z, 42, 36, -0.3, h, 0x7b8a99, 'curtainwall');
-    crown(jersey(z) - 40, z, 2, 2, h, 2, lamp(BEACON));
-  }
   // The shore: a sea wall and lamps along it.
   for (let z = -3400; z < 3400; z += 200) {
     const a = jersey(z),

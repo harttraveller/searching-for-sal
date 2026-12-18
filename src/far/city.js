@@ -27,7 +27,7 @@ const between = (a, b) => a + (b - a) * r();
 const bricks = [0x9c5943, 0x8f4a36, 0xa8705a, 0x96725d, 0xb68876, 0x7d4636, 0xbf8674, 0x8e5341, 0x9c7364, 0xc49a7a];
 const stones = [0xd6c3a5, 0xc9b28f, 0xbfae97, 0xe2d2b5, 0xa89a88];
 const lofts = [0x8a6f5c, 0x9d8a74, 0x7a6a60, 0xb59a7c, 0x6e5c52];
-const glass = [0x6186a1, 0x7591ab, 0x505867, 0x6a7a8a, 0x8797a5];
+const glass = [0x7d8790, 0x8a9096, 0x6c737a, 0x959a9c, 0x7a8288];
 const cornices = [0xd8c5a6, 0x5a4a40, 0x3d3532, 0xcbb593, 0x7a6450, 0xe4d6bc];
 const shopfronts = [0x2f2a2a, 0x3b2f28, 0x24292f, 0x4a2b25, 0x2c3a33, 0x55483a];
 
@@ -41,9 +41,11 @@ const lamp = (t) => 0xff0000 | Math.round((0.605 + 0.34 * t) * 255);
 // What the neighbourhood builds at (x, z): storeys and the palette.
 function quarter(x, z) {
   const dx = x - C;
-  if (z < -560) return { low: 5, high: 11, tall: 0.08, glass: 0.07, walls: [...bricks, ...lofts] };
-  if (dx < -150) return { low: 4, high: 8, tall: 0.06, glass: 0.03, walls: [...lofts, ...bricks] };
-  if (dx > 650 || z > 650) return { low: 5, high: 10, tall: 0.07, glass: 0.03, walls: [...bricks, ...stones] };
+  // West of Hudson Street the Village stays four to six storeys to the
+  // river; the tall city is to the north and the south, far off (horizon.js).
+  if (dx < 0 && z > -560) return { low: 4, high: 6, tall: 0, glass: 0, walls: dx < -150 ? [...lofts, ...bricks] : bricks };
+  if (z < -560) return { low: 5, high: 10, tall: 0.06, glass: 0.03, walls: [...bricks, ...lofts] };
+  if (dx > 650 || z > 650) return { low: 5, high: 9, tall: 0.05, glass: 0.02, walls: [...bricks, ...stones] };
   return { low: 4, high: 6, tall: 0.03, glass: 0, walls: bricks };
 }
 
@@ -150,36 +152,39 @@ function block(b) {
     D = z1 - z0;
   const fine = distance < 330;
   if (distance > 820) {
-    // Far off: two or three masses for the block, a cornice line on each.
+    // Far off: one mass for the block, its roof line broken once.
     const q = quarter((x0 + x1) / 2, (z0 + z1) / 2);
-    const n = W > D ? Math.max(1, Math.round(W / 70)) : Math.max(1, Math.round(D / 70));
-    for (let i = 0; i < n; i++) {
-      const f0 = i / n,
-        f1 = (i + 1) / n;
-      const bx0 = W > D ? x0 + W * f0 : x0,
-        bx1 = W > D ? x0 + W * f1 : x1;
-      const bz0 = W > D ? z0 : z0 + D * f0,
-        bz1 = W > D ? z0 : z0 + D * f1;
-      const zb0 = W > D ? z0 : bz0,
-        zb1 = W > D ? z1 : bz1;
-      const cx = (bx0 + bx1) / 2,
-        cz = (zb0 + zb1) / 2;
-      const tall = r() < q.tall * 1.5,
-        glassy = r() < q.glass * 1.5;
-      const storeys = tall ? between(11, 20) : between(q.low, q.high + 1);
-      const H = 1.3 + storeys * 3.25;
-      body(cx, cz, bx1 - bx0 - 1, zb1 - zb0 - 1, -0.3, H + 0.3, glassy ? pick(glass) : pick(q.walls), glassy ? 'curtainwall' : 'tenement');
-      if (r() < 0.5) crown(cx, cz, (bx1 - bx0) * 0.4, (zb1 - zb0) * 0.4, H, between(3, 7), 0x5e5049);
+    const cx = (x0 + x1) / 2,
+      cz = (z0 + z1) / 2;
+    const tall = r() < q.tall,
+      glassy = r() < q.glass;
+    const storeys = tall ? between(10, 16) : between(q.low, q.high + 1);
+    const H = 1.3 + storeys * 3.25;
+    body(cx, cz, W - 1, D - 1, -0.3, H + 0.3, glassy ? pick(glass) : pick(q.walls), glassy ? 'curtainwall' : 'tenement');
+    if (r() < 0.45) body(cx + between(-0.25, 0.25) * W, cz, W * 0.4, D * 0.7, H, between(3, 10), pick(q.walls));
+    return;
+  }
+  if (!fine) {
+    // The middle distance: houses on the two long street fronts, built
+    // through the block (no yards to see from a roof this far off).
+    const lot = between(18, 30);
+    if (W >= D) {
+      frontage([x0, x1, z0, (z0 + z1) / 2], 'n', D / 2, false, lot);
+      frontage([x0, x1, (z0 + z1) / 2, z1], 's', D / 2, false, lot);
+    } else {
+      // (frontage() keeps the east and west rows off the corners: widen.)
+      frontage([x0, (x0 + x1) / 2, z0 - W / 2, z1 + W / 2], 'w', W / 2, false, lot);
+      frontage([(x0 + x1) / 2, x1, z0 - W / 2, z1 + W / 2], 'e', W / 2, false, lot);
     }
     return;
   }
-  const lot = fine ? between(7, 10.5) : between(13, 22);
+  const lot = between(7, 10.5);
   const d = Math.min(fine ? between(14, 19) : between(17, 24), Math.min(W, D) / 2);
   if (Math.min(W, D) < 2 * d + 4) {
     // A narrow block is built through: one row of houses facing its
     // longer streets.
     if (W >= D) frontage([x0, x1, z0, z1], 'n', D, fine, lot);
-    else frontage([x0, x1, z0, z1], 'w', W, fine, lot);
+    else frontage([x0, x1, z0 - W, z1 + W], 'w', W, fine, lot);
     return;
   }
   for (const side of ['n', 's', 'w', 'e']) frontage([x0, x1, z0, z1], side, d, fine, lot);
