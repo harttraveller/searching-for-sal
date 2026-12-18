@@ -20,6 +20,7 @@ import { editions, plate, ellipse, framed, stains } from '../printshop.js';
 import { variation } from '../street-trees.js';
 import { eased } from '../edges.js';
 import { glow } from '../block.js';
+import { shelfBook, pileBook } from './answers.js';
 const oak = 0x925d34,
   brass = 0xc39451,
   black = 0x1e2222,
@@ -177,32 +178,29 @@ export function books(ids, x, y, z, max = 1, s = 0.221, back = 0) {
     const shade = spine(i);
     let X = x + w * 0.5 + cursor,
       Z = z + r(-0.012, 0.011);
-    box(X, y + h * 0.494, Z - 0.5 * d, w, 0.99 * h, d, shade);
-    box(X, y + h - 0.003, Z - 0.5 * d, w * 0.784, 0.006, d * 0.943, 0xdac196);
-    plate('homeSpines', i, X, y + h * 0.5, Z + 0.0003, w, h);
+    shelfBook(spines[i % 100], X, y + h * 0.5, Z - 0.5 * d, d, () => {
+      box(X, y + h * 0.494, Z - 0.5 * d, w, 0.99 * h, d, shade);
+      box(X, y + h - 0.003, Z - 0.5 * d, w * 0.784, 0.006, d * 0.943, 0xdac196);
+      plate('homeSpines', i, X, y + h * 0.5, Z + 0.0003, w, h);
+    }, [X, y + h * 0.494, Z - 0.5 * d, w, 0.99 * h, d]);
     cursor += w + 0.0021;
   }
   return x + cursor;
 }
 export function stack(ids, x, y, z, a = 0, scale = 1) {
-  for (let i of ids) {
+  ids.forEach((i, k) => {
     const h = 0.041 * scale;
-    group(
-      x,
-      y + h * 0.5,
-      z,
-      a,
-      () => {
-        box(0, 0, 0, 0.242, 0.036, 0.182, 0xdecba7);
-        for (let k of [-1, 1]) box(0, 0.019 * k, 0, 0.246, 0.003, 0.185, spine(i));
-        box(0, 0, 0.092, 0.245, 0.041, 0.007, spine(i));
-        plate('homeSpines', i, 0, 0, 0.0958, 0.041, 0.244, 0, 0, half);
-      },
-      scale,
-    );
+    const volume = () => {
+      box(0, 0, 0, 0.242, 0.036, 0.182, 0xdecba7);
+      for (let k of [-1, 1]) box(0, 0.019 * k, 0, 0.246, 0.003, 0.185, spine(i));
+      box(0, 0, 0.092, 0.245, 0.041, 0.007, spine(i));
+      plate('homeSpines', i, 0, 0, 0.0958, 0.041, 0.244, 0, 0, half);
+    };
+    // The top one of the pile comes up into the hand.
+    group(x, y + h * 0.5, z, a, () => (k === ids.length - 1 ? pileBook(spines[i % 100], 0, 0, 0, volume, [0, 0, 0, 0.242, 0.036, 0.182]) : volume()), scale);
     a += 0.11 * sin(i * 3.92);
     y += h;
-  }
+  });
   return y;
 }
 export function wallBooks(x, h, z, width, sequence, col = oak) {

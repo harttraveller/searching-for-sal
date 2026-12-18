@@ -6,6 +6,9 @@ import { floors, roof, backWall } from './geography.js';
 import { Box3, Raycaster, Vector2, Vector3 } from 'three';
 
 const objects = [];
+// Everything that answers, for a builder that must not put a second
+// target on a thing that has one (homes/answers.js).
+export const everyTouch = () => objects;
 // A title can be a function, for a thing whose next use depends on how it
 // stands: 'Open' on a shut drawer, 'Close' on an open one.
 function file(o, title) {
