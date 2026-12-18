@@ -18,7 +18,7 @@ import { rooms } from './rooms.js';
 import * as K from './kit.js';
 import { found } from '../small/kit-48-50.js';
 
-const side = 4.858, // the party walls' plaster face
+const side = 4.865, // the party walls' plaster face
   back = 7.88, // the flats' side of the hall wall
   front = 0.131; // the street wall's inner face
 const rails = [0x8a6d4e, 0xd8cdb6, 0x6d5a44, 0xcfc2a6, 0x7a8478, 0xd2c6ae, 0x5e4c3c, 0xc9bda2];
@@ -85,8 +85,8 @@ export const own = {
     ['E', 'patch', -2.8, 1.95, 0.3, 0.25],
   ],
   '5:3': [
-    ['B', 'holes', 1.6, 1.55, 5],
-    ['F', 'ghost', 0, 1.6, 0.5, 0.6],
+    ['B', 'holes', 2.1, 1.55, 5],
+    ['F', 'ghost', -2.45, 1.6, 0.45, 0.55],
   ],
   '0:3': [['E', 'ghost', -0.57, 1.55, 0.35, 0.45]],
   '2:2': [['W', 'ghost', 0.57, 1.6, 0.35, 0.45]],
@@ -169,7 +169,14 @@ function byRule(b, j, n, doors) {
       // Keep off the window reveals and the door's own casing.
       const x0 = along[k](a),
         x1 = along[k](c);
-      spans.push({ wall: wallOf[k], lo: Math.min(x0, x1) + 0.15, hi: Math.max(x0, x1) - 0.15, k });
+      let parts = [[Math.min(x0, x1) + 0.15, Math.max(x0, x1) - 0.15]];
+      // On the hall wall, never in a doorway or a recessed door's lobby.
+      if (k === 'back')
+        for (const e of doors) {
+          const [z0, z1] = e.side ? [-1.7, 1.7] : [e.u - 0.78, e.u + 0.78];
+          parts = parts.flatMap(([p, q]) => (q <= z0 || p >= z1 ? [[p, q]] : [[p, z0], [z1, q]].filter(([m, o]) => o - m > 0.2)));
+        }
+      for (const [lo, hi] of parts) spans.push({ wall: wallOf[k], lo, hi, k });
     }
   const usable = spans.filter((q) => q.hi - q.lo > 0.5 && q.k !== 'front').sort((p, q) => q.hi - q.lo - (p.hi - p.lo));
   const take = (min) => {
@@ -202,7 +209,8 @@ function byRule(b, j, n, doors) {
       x = g.lo + (g.hi - g.lo) * (0.35 + 0.3 * r());
     on(g.wall, () => {
       K.ghost(x, 1.5 + 0.12 * r(), w, h);
-      if (g.hi - x > 0.7) K.holes(x + w / 2 + 0.2, 1.58, n);
+      if (x + w / 2 + 0.85 < g.hi) K.holes(x + w / 2 + 0.2, 1.58, n);
+      else if (x - w / 2 - 0.85 > g.lo) K.holes(x - w / 2 - 0.85, 1.58, n);
     });
   }
   // A patch of newer plaster high on the next widest; or a crack opened again.

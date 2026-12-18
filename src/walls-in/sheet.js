@@ -664,6 +664,7 @@ export function end() {
   g.computeBoundingBox();
   g.computeBoundingSphere();
   const kind = 'wallsInMarks' + shapeCount++;
+  (tally[room] ??= {})._shape = shapeCount - 1;
   shapes[kind] = g;
   add(kind, 0, 0, 0, 1, 1, 1, 0xffffff, 'wallsInSheet', 0, 0, 0, 'powder');
 }
