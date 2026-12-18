@@ -12,7 +12,7 @@ import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.j
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
 import { eyeJump as claudeEyeJump } from './illumination.js';
-import { underleafPools as claudeUnderleafPools } from './underleaf.js';
+import { underleafPools as claudeUnderleafPools, underleafBears as claudeUnderleafBears } from './underleaf.js';
 import { slim as claudeSlim } from './visibility.js';
 
 {
@@ -26,7 +26,7 @@ import { slim as claudeSlim } from './visibility.js';
   const style = document.createElement('style');
   style.textContent =
     'body.claude-clean header,body.claude-clean footer,body.claude-clean #note,' +
-    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,body.claude-clean #feat,' +
+    'body.claude-clean #aim,body.claude-clean #guide,body.claude-clean #stick,body.claude-clean #feat,body.claude-clean #opening,' +
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
@@ -1126,6 +1126,10 @@ import { slim as claudeSlim } from './visibility.js';
     // the tardigrades walk: [x, ground, z, radius, leaf].
     underleaf() {
       return tryGet(() => claudeUnderleafPools.map((p) => p.map((v) => +v.toFixed(5))), []);
+    },
+    // The tardigrades drawn in that water last frame: [x, y, z, heading].
+    bears() {
+      return tryGet(() => claudeUnderleafBears.map((p) => p.map((v) => +v.toFixed(5))), []);
     },
     aim(x, y, z) {
       const dx = x - eye.position.x,
