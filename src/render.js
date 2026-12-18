@@ -1718,7 +1718,7 @@ export function draw(t) {
         : s.level === 'post'
           ? camera.y < 0.13 && (roomX > 5 || camera.y < -0.131)
           : s.level === 'aback'
-            ? roomX > 0.12 || camera.y > 5.9
+            ? (roomX > 0.12 && sameSide) || camera.y > 5.9
           : s.level === 'deck'
             ? camera.y > 11.12 && Math.abs(camera.z - s.z) < 35.1
             : s.level === 'yard'
