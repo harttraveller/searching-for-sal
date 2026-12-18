@@ -45,8 +45,11 @@ export function warmth(heaters, glass) {
     () => {
       pilot = capture(() => box(0.28, 0.585, -0.244, 0.012, 0.012, 0.008, 0xff3a22, 'white', 0, 0, 0, 'glow'))[0];
     },
-    4,
+    14,
   );
+  // Theo's repair tag on a string from the handle.
+  line(0.33, 0.66, -0.25, 0.345, 0.6, -0.235, 0.0006, 0xe8e0cc, 'pole', 'white', 'petal');
+  slip('sbAmpTag', 0.35, 0.56, -0.232, 0.045, 0xd9c08a, 0, 0, 0.12);
   // The toggle itself: a bat handle through a ring nut.
   pole(0.28, 0.55, -0.243, 0.008, 0.006, 0x8f8a80, 'white', 'metal');
   box(0.28, 0.556, -0.236, 0.004, 0.016, 0.004, 0xd7d2c4, 'white', 0, 0.5, 0, 'metal');
