@@ -102,7 +102,19 @@
       if (f > 5000) hi += p[k];
       if (f < 80) lo += p[k];
     }
-    return { centroid: total ? cen / total : 0, above5k: total ? hi / total : 0, below80: total ? lo / total : 0 };
+    // Third-octave bands from 63 Hz to 16 kHz, as shares of the energy:
+    // two sounds with near the same shares are told apart only by time.
+    const bands = new Array(25).fill(0);
+    for (let k = 1; k < N / 2; k++) {
+      const b = Math.round(3 * Math.log2((k * RATE) / N / 63));
+      if (b >= 0 && b < 25) bands[b] += p[k];
+    }
+    return {
+      centroid: total ? cen / total : 0,
+      above5k: total ? hi / total : 0,
+      below80: total ? lo / total : 0,
+      bands: bands.map((x) => +(total ? x / total : 0).toFixed(4)),
+    };
   }
   function measure(buf, from = 0, to = buf.length) {
     const L = buf.getChannelData(0).subarray(from, to), R = buf.getChannelData(1).subarray(from, to);
@@ -150,6 +162,7 @@
       centroid: sp.centroid,
       above5k: sp.above5k,
       below80: sp.below80,
+      bands: sp.bands,
       crest: db(peak) - (10 * Math.log10(rms || 1e-30) + 3.01),
       dc: sum / n,
       onset: db(onset) - db(peak),
