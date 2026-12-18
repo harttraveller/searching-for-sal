@@ -71,6 +71,7 @@ function writeRow(i) {
   const hall = halls[i % 8];
   data[4 * (wide * i + 8)] = hall.on ? 1 : 0;
   data[4 * (wide * i + 8) + 1] = returned * lit.reduce((sum, lamp) => sum + lamp.power, 0);
+  data[4 * (wide * i + 8) + 2] = hall.tiles?.[i >> 3] ?? -1;
   hall.fixtures[i >> 3].slice(0, 4).forEach((at, k) => data.set([...at, hall.on ? hallGlobe : 0], 4 * (wide * i + 17 + k)));
   table.needsUpdate = true;
 }
@@ -83,12 +84,20 @@ export function lampTable() {
   // tile of their own (render.js, lampShadows).
   let tile = 0;
   for (const row of rows) for (const lamp of row.slice(0, shadowed)) if (lamp.power > 1) lamp.tile = tile++;
+  // The first globe of each stair-hall storey casts too: the balusters
+  // and rails of the open well throw their bars on the walls and steps.
+  for (const hall of halls) hall.tiles = hall.fixtures.map((list) => (list.length ? tile++ : -1));
   table = new T.DataTexture(data, wide, 32, T.RGBAFormat, T.FloatType);
   rows.forEach((_, i) => writeRow(i));
   return table;
 }
 // The lamps that own a shadow tile, for the bake.
-export const shadowCasters = () => rows.flat().filter((lamp) => lamp.tile != null);
+export const shadowCasters = () => [
+  ...rows.flat().filter((lamp) => lamp.tile != null),
+  ...halls.flatMap((hall) =>
+    hall.fixtures.flatMap((list, k) => (hall.tiles?.[k] >= 0 ? [{ at: list[0], row: hall.hall + 8 * k, tile: hall.tiles[k], stairs: true }] : [])),
+  ),
+];
 export const lamps = () => [...rows.flat(), ...halls];
 // The lamps of one building storey (a household upstairs), for hours.js.
 export const roomLamps = (row) => rows[row] ?? [];
@@ -203,13 +212,16 @@ export const interiorLight = `
    for(int k=-1;k<2;k++){
     int r=row+8*k;
     if(r<0||r>31)continue;
+    float hallTile=texelFetch(lamps,ivec2(8,r),0).z;
     for(int j=17;j<21;j++){
      vec4 light=texelFetch(lamps,ivec2(j,r),0);
      if(light.w<.01)break;
      vec3 v=light.xyz-P;
      float l2=dot(v,v);
      vec3 L=v*inversesqrt(l2+.0001);
-     hallLamp+=light.w*(.03+.97*max(0.,dot(L,n)))*(.55+.45*smoothstep(-.2,.6,L.y))/(.12+l2);
+     float e=light.w*(.03+.97*max(0.,dot(L,n)))*(.55+.45*smoothstep(-.2,.6,L.y))/(.12+l2);
+     if(j==17&&hallTile>-.5&&e>.004)e*=.18+.82*lampShadow(P,n,light.xyz,hallTile);
+     hallLamp+=e;
     }
    }
   }
@@ -222,6 +234,7 @@ export const interiorLight = `
   // lamp power, gone when the lamps are off. Ceilings and walls take a
   // little more of it than the floor.
   float fill=mix(room.y,.035*room.x,hall);
+  roomFill=fill;
   amb+=fill*tungsten*lampGain*(.78+.22*(1.-up))*inside;
   float pane=abs(mod(localZ,2.5)-1.25);
   float lit=exp(-max(0.,depth)*.43)*mix(1.,.49+.51*exp(-2.*pane*pane),upstairs);
