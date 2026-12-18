@@ -1,4 +1,4 @@
-# Handoff · 18 Dec 2026, 11:35 UTC
+# Handoff · 18 Dec 2026, 15:30 UTC
 
 Written by Claude for whichever session carries on. Read this first, then `agents/claude/ENGINE.md` (how the game is built, the review tools, the traps), `agents/claude/CANON.md` (what the world is and is not), then `notes/ideas-and-issues-v5.md`, which is Hart's list and the real backlog.
 
@@ -6,7 +6,7 @@ This file was last rewritten part of the way through a long cloud session on the
 
 ## Where the game stands
 
-The branch `main-3s1yg3` holds the work; `main` is as Hart left it on 17 Dec. `index.html` on the branch is rebuilt (`node build.mjs`) and pushed only after the checks under "Checks" pass, so the file on the branch is always a build that loaded clean. `git log -1 --format=%cd -- index.html` says how old it is; the sources may be ahead of it.
+The branch `main-3s1yg3` holds the work; `main` is as Hart left it on 17 Dec. `index.html` on the branch is rebuilt (`node build.mjs`) and pushed only after the checks under "Checks" pass, so the file on the branch is always a build that loaded clean. `git log -1 --format=%cd -- index.html` says how old it is; the sources may be ahead of it. A friend of Hart's plays from that file, so push a fresh, checked one after each batch of merges.
 
 What a visitor finds now that was not there on 17 Dec, by Hart's line numbers where a line asked for it:
 
@@ -14,36 +14,41 @@ What a visitor finds now that was not there on 17 Dec, by Hart's line numbers wh
 | --- | --- |
 | A day that runs: sun, moon, sky, street lanterns on photocells, each household's lamps on its own hours, shops that keep hours, the block after dark | 79 (ticked) |
 | Real staircases in all eight houses, tread by tread, with rails and open wells | 81, 83 (ticked); 36 left for Hart |
-| A freight lift in every house that carries the visitor at every size it was tried at | 72, 23 |
-| Use things with F: 958 worked parts (doors, drawers, cupboards, taps, fridges, switches, ovens), zoom with Z | 33 (ticked) |
+| A freight lift in every house, in a bay off the stair hall, that carries the visitor at every size it was tried at | 72 (ticked); 23 left for Hart |
+| Use things with F: about a thousand worked parts (doors, drawers, cupboards, taps, fridges, switches, ovens), zoom with Z | 33 (ticked) |
+| F on anything else raps it with a knuckle, in the sound of what it is made of; the centre dot opens into a ring on a thing that would answer from nearer, across a room; a thing a pace out of reach is named, dimmed, with "step closer" | "things I try do nothing" |
 | Handwritten notes and papers, rewritten as the residents' own; no placeholder lines; needless labels gone | 25, 30, 34 (ticked); 28 for Hart to judge |
 | Doors that are locked say "Locked, maybe there's another way in..." | Hart's message of 17 Dec |
-| Door viewers at eye height that can be looked through | 22 |
-| Achievements for the session (about seventy feats, a toast, a page in the menu), nothing stored | 74 to 78 |
+| Door viewers at eye height that can be looked through | 22 (ticked) |
+| Achievements for the session (seventy-one feats, a toast, a page in the menu), nothing stored; 59 were earned by play in a blind run, Hart's four examples among them | 74 to 78 |
 | A washing line across Hudson Street to walk at 7 cm | 77 |
-| Easter eggs: more than thirty, each reported to the achievements when found | 73 |
-| Art on the walls: programmed prints, pixel pieces, thirty posters, a painter's nineteen pictures, hung to suit the household | 80 |
-| Seven shops rebuilt as places (Side B, Hudson Market, Village Coffee, Lenox Books, Tiny Town with a railway to ride, Luca's, Brass & Bell); the Night Owl was in work at the time of writing | 45 |
+| Easter eggs: more than thirty, each reported to the achievements when found; a second set in work | 73 |
+| Art on the walls: programmed prints, pixel pieces, thirty posters, a painter's nineteen pictures, hung to suit the household; a second pass in work | 80 |
+| All eight shops rebuilt as places (Side B, Hudson Market, Village Coffee, Lenox Books, Tiny Town with a railway to ride, Luca's, the Night Owl, Brass & Bell) | 45 |
 | Eight back yards, each a different place | 45 |
 | Street furniture that answers (mailbox, newsstand, payphone, hydrant, clock post, pay station) | "things I try do nothing" |
-| The city round the block: backs and yards of the next streets, four corner houses built whole | 38 |
-| Interior light: lamps cast shadows and fall off, unlit rooms fall dark, the sun patch bounces; after dark the street lanterns throw the windows' shapes into the upper rooms | 20, 29 |
+| The city round the block: backs and yards of the next streets, four corner houses built whole; the far city in work | 38 |
+| Interior light: lamps cast shadows and fall off, unlit rooms fall dark, the sun patch bounces; after dark the street lanterns throw the windows' shapes into the upper rooms; indoors the eye takes half of the lamps' colour out and opens to the dark at the small sizes | 20, 29 |
+| Small places made for 7 cm and 8 mm inside the flats of 44, 46, 48 and 50 (thirty-two); 45, 47, 49 and 51 in work | "little worlds" |
 | Ants that walk in columns to a nest, leaves that stand on their lobes, life under a leaf, dust kept off the letter-box slots | 31, 26, 27 |
-| A loading bar with the stage named | 71 |
+| A loading bar with the stage named | 71 (ticked) |
 
-Ticked in Hart's notes so far (each was in a pushed build and checked): 25, 30, 33, 34, 79, 81, 83. The rest of the table is in the sources but not ticked: tick a line only after it has been seen in the pushed build.
+Ticked in Hart's notes so far (each was in a pushed build and checked): 22, 25, 30, 33, 34, 71, 72, 79, 81, 83. The rest of the table is in the sources but not ticked: tick a line only after it has been seen in the pushed build.
 
-Harsh view of where it still fails (see the critics' rounds in `agents/claude/critiques/`): out of doors nothing was made for 7 cm and 8 mm (marks 2.0 and 1.4 out of 5 against 2.8 at full height); yard walls, house backs and parapets are clean planes of one brick map; pavement and road read as one dark slab; dark ironwork reads as unlit cut-outs; past the barriers at Charles and Perry the roads are empty; several rooms' small places are weak as pictures (the under-leaf room, the ant column). Job files that answer each of these are in `agents/claude/briefs/`.
+Left for Hart on purpose, with the facts in the session's final report: 23 (the lifts stand in a bay off each stair hall; nothing shows that this is the dead-end hallway he meant), 36 (stairs were widened where the house allows; the widths are in the report), 16 (the fire was softened by measurement; nobody here can hear it).
+
+Harsh view of where it still fails (see the critics' rounds in `agents/claude/critiques/` and the playtests in `agents/claude/playtests/`): out of doors little was made for 7 cm and 8 mm (marks 2.0 and 1.4 out of 5 against 2.8 at full height); yard walls, house backs and parapets are clean planes of one brick map; dark ironwork reads as unlit cut-outs; past the barriers at Charles and Perry the roads are empty; in the flats the floor at small sizes is a smear with nothing on it; stair halls at night are an orange wash; from a shop door few things answer; dozens of new sounds have never been heard by anyone. Job files that answer each of these are in `agents/claude/briefs/` (its README says which ran).
 
 ## How the work was done, and how to carry it on
 
 One lead session merged the work of sub-agents, each in its own git worktree on its own branch, each given three texts: a common header, a news file, and a job file (`agents/claude/briefs/`: `00_header.txt`, `01_news.txt`, then one numbered job). `agents/claude/briefs/README.md` says which jobs ran and which are still waiting. A job names the files its agent owns, so that two agents never edit one file; new things go in new files called from an existing builder with one line.
 
 What made it work, and what did not:
-- A fan-out of fifteen agents on the largest model spent the account's usage limit in about 35 minutes. Seven on the cheaper model, each committing after every working step, ran for a day.
+- A fan-out of fifteen agents on the largest model spent the account's usage limit in about 35 minutes. Seven to eleven on the cheaper model, each committing after every working step, ran for a day.
+- Browser time, not the number of agents, limits what gets done: every look at the game needs one of three software-rendered browsers for minutes. An agent whose job needs no picture (the sounds, the writing) costs nothing there. Keep the lead's own sittings short, write them as one script, and end them with `cam.mjs stop`.
 - Agents report in the form ENGINE.md gives. Their own doubts ("not looked at", "unproven") were the most useful lines: every one was true.
-- A merge is `git merge --no-ff --no-commit <branch>`, then the bundle check, then a scan of the staged diff for `window.`, `globalThis` and storage, then the commit. The long checks run on batches of merges, before a push.
-- Critics and blind playtesters (`agents/claude/critiques/`, `agents/claude/playtests/`) found more than any amount of building. Give a critic Hart's own words and tell it to be as harsh.
+- A merge is `git merge --no-ff --no-commit <branch>`, then the bundle check, then a scan of the staged diff for `window.`, `globalThis`, storage and `Math.random`, then a read of a sample of the writing against CANON.md and the fiction's date (Thursday 29 October 2026: nothing in the world is dated later unless it is plainly an appointment), then the commit. The long checks run on batches of merges, before a push.
+- Critics and blind playtesters found more than any amount of building. Give a critic Hart's own words and tell it to be as harsh. Send work back when its pictures are not better than the ones before it: the far city went back once.
 
 ## Checks
 
@@ -53,18 +58,21 @@ In the order they cost. Run them with the sound on where a browser is involved (
 2. `node tools/claude/cam.mjs build`, `reload`, then `eval "JSON.stringify(claude.errors())"`: the review build loads and nothing threw. A GLSL error shows here and nowhere earlier.
 3. Pictures: `node tools/claude/cam.mjs views FILE.json --dir NAME --w 800 --h 450`, then `node tools/claude/sheet.mjs` for a contact sheet. Look at them. `sh tools/claude/hours.sh FILE.json 17.0833 21 3 7 12` takes one set at several hours.
 4. `sh tools/claude/checks/movers.sh drawer door tap ...`: works a sample of each kind of part for real (finds it with the centre dot, presses F, waits, checks the title changed and the aim point followed, puts it back).
-5. `node build.mjs --test && node tools/claude/checks/suite.mjs`: the project's own `?check` (92 hiding spots reachable and tag-able, no page errors). About seven minutes on a machine with no graphics card.
-6. `node tools/claude/checks/stairs.mjs`: climbs all eight stairs to the roof.
-7. `node tools/claude/checks/culls.mjs --rule rear|moving|street`: a drawing rule that hides things must never change the picture.
-8. `node build.mjs && node tools/claude/checks/smoke.mjs`: loads the release `index.html` itself, presses real keys, reads the page's faults, and confirms nothing debugging hangs on `window`. Only then commit `index.html` and push.
+5. `node build.mjs --test && node tools/claude/checks/suite.mjs`: the project's own `?check` (92 hiding spots reachable and tag-able, no page errors). Six to ten minutes on a machine with no graphics card.
+6. `node tools/claude/checks/stairs.mjs --fast`: climbs all eight stairs to the roof. Without `--fast` it draws every frame at 1280 by 720 and times out on a software renderer.
+7. `node tools/claude/checks/culls.mjs --rule rear|moving|street|empty`: a drawing rule that hides things must never change the picture.
+8. `node build.mjs && node tools/claude/checks/smoke.mjs`: loads the release `index.html` itself, presses real keys, opens the menu's achievements page, reads the page's faults, and confirms nothing debugging hangs on `window`. Only then commit `index.html` and push.
+9. `node tools/claude/checks/basecost.mjs [page]`: draw calls, triangles and the graphics process's memory at fixed standing points, for any built page, to set one build beside another.
 
-Review probes live in `tools/claude/probe-extra.js` (never in the shipped game): `claude.offers()` lists what would answer a use from where the eye stands; `claude.movers()` works parts; `claude.cost()`, `claude.calls()`, `claude.drawn()` give frame cost by section; `claude.whereDiffers(rule)` shows what a culling rule changed; `claude.hours.setHour(h)` sets the clock; `claude.peek('expression')` reads the bundle's own scope.
+Review probes live in `tools/claude/probe-extra.js` (never in the shipped game): `claude.offers()` lists what would answer a use from where the eye stands; `claude.prompt()` gives what F would do now (`climb`) and what is named a pace out of reach (`nearly`); `claude.knock()` says what a knuckle would find and `claude.knocks()` what F has rapped; `claude.far()` the thing the dot has opened on; `claude.movers()` works parts; `claude.feats()` lists the achievements and `claude.run()` plays the game's own frames without drawing; `claude.cost()` counts real draw calls, `claude.drawn()` the objects in the frame's lists (not the same number); `claude.whereDiffers(rule)` shows what a culling rule changed; `claude.hours.setHour(h)` sets the clock; `claude.eyeNow()` reads the eye's exposure and white balance; `claude.peek('expression')` reads the bundle's own scope.
 
 ## A cloud container: what bites
 
-- No graphics card: Chrome draws with a software renderer. The world takes 65 to 250 s to build, a 1600 by 900 picture many seconds. Always pass `--w 800 --h 450` (or 320 by 180 for logic).
-- Memory: a browser with the world loaded takes about 5 GB and the container allows 13.4 GB with no swap, so two browsers at most. `tools/claude/cloud/memguard.mjs` stops a whole browser before the kernel kills half of one; `tools/claude/cloud/fair.mjs` hands the browser slots round a team of agents (slot files in `/tmp/claude-browsers`). Start both with `nohup node ... &` after any restart.
+- No graphics card: Chrome draws with a software renderer. The world takes 65 to 260 s to build, a 1600 by 900 picture many seconds. Always pass `--w 800 --h 450` (or 320 by 180 for logic).
+- Memory: a browser with the world loaded takes about 5 GB and the shell's memory group allows 13.4 GB. Without swap the kernel killed browsers twenty times in a day. A swap file fixes that (`fallocate -l 16G FILE && chmod 600 FILE && mkswap FILE && swapon FILE`, in a directory of your own, never at `/`): at the limit cold textures are paged out instead. With swap three browsers run; a fourth only makes all of them slower, because the four cores are the limit then.
+- `tools/claude/cloud/memguard.mjs` stops a whole browser before the kernel kills half of one (with swap: only when the swap runs short); `tools/claude/cloud/fair.mjs` hands the browser slots round a team of agents (slot files in `/tmp/claude-browsers`; a holder that never pauses gives its browser up after a quarter of an hour when others wait). Start both with `nohup node ... &` after any restart, and turn the swap on again.
 - Never run two browser tools from one checkout at once, and do every experiment inside one `cam.mjs eval` or one shell script: the page can be given to another agent between two commands.
+- A helper that prints only an eval's last line hides its error: print the line that says `Error` when there is one.
 - The container is reclaimed when idle: commit and push to keep anything.
 
 ## Traps met this session (ENGINE.md has the full list)
@@ -77,6 +85,8 @@ Review probes live in `tools/claude/probe-extra.js` (never in the shipped game):
 - Never `rand()` at build time; `variation(seed)` in `src/street-trees.js` gives a seeded one.
 - A backtick inside a GLSL template string ends the JavaScript string.
 - Pictures taken straight after an hour change had half the lanterns off; `claude.hours.setHour` now sets the photocells too.
+- A file that several programs rewrite and read (the browser slots) must be replaced whole (write a temporary file, rename it): read half written, a slot's record looked like nobody's, and its holder lost a loaded world.
+- A room's batch whose every instance has been trimmed away still passed through the frame (program, textures, uniforms, no draw). `rules.empty` in `src/render.js` leaves such a batch out: 1,400 fewer objects in the frame's lists at the start point, 2,200 looking down the street from a top flat. It cannot change the picture, because three.js issues no draw for a batch of no instances; where `claude.sameWithout('empty')` reports a few pixels it is the reflections taking their turns between the two frames (the pass list it prints shows a different mirror in each).
 
 ## How Hart wants this done
 
