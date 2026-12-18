@@ -5,10 +5,18 @@
 // dark rim and the middle is nearly clean. One pine nut floated out of the
 // cup with it and dried where the rim stopped it. Built in the storey's
 // frame; the table top is at 'top'.
-import { ball, pole, ring as torus } from '../render.js';
+import { ball, box, pole } from '../render.js';
 import { around, found, pi } from './kit-45-47.js';
 
-const ring = (x, y, z, r, c, mode) => torus(x, y, z, r, r * 0.15, c, pi / 2, 0, mode);
+// A dried band, flat on the table: short segments round a circle (a torus
+// would stand up off the table as thick as it is wide).
+function ring(x, y, z, r, c, w = 0.0012) {
+  const n = 56;
+  for (let k = 0; k < n; k++) {
+    const a = ((k + 0.5) / n) * 2 * pi;
+    box(x + r * Math.cos(a), y, z + r * Math.sin(a), w, 0.00025, ((2 * pi * r) / n) * 1.08, c, 'white', -a, 0, 0, 'petal');
+  }
+}
 
 export function ring45(x, z, top = 0.47) {
   const R = 0.026,
@@ -16,7 +24,7 @@ export function ring45(x, z, top = 0.47) {
   // The film, faint inside, a darker band at the edge, a rim of grains.
   pole(x, y, z, R - 0.001, 0.0002, 0x8a5a32, 'white', 'petal');
   ring(x, y + 0.0001, z, R, 0x5a2e16);
-  ring(x + 0.0004, y + 0.0002, z - 0.0002, R - 0.0016, 0x6a3a1c);
+  ring(x + 0.0004, y + 0.00005, z - 0.0002, R - 0.0016, 0x6a3a1c, 0.002);
   for (let k = 0; k < 120; k++) {
     const a = (k / 120) * 2 * pi + Math.sin(k * 3.7) * 0.02,
       r = R - 0.0005 - ((k * 7) % 5) * 0.00025;
