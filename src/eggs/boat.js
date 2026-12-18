@@ -4,7 +4,7 @@
 // the gutter and held at the grate. Pushed back up the gutter it rides the
 // water down again, turning, and knocks against the bars where it was.
 // World frame, from street().
-import { animateParts, box, plane, pole, pi } from '../render.js';
+import { animateParts, box, pole, pi } from '../render.js';
 import { touch } from '../touch.js';
 import { egg, play } from './kit.js';
 
@@ -14,8 +14,6 @@ const X = 2.03,
   Z = 5.74,
   road = -0.12;
 export function brassBoat() {
-  // A dark wet strip down the gutter to the grate.
-  plane(2.0, road + 0.0012, 4.9, 0.26, 1.6, 0x4c4e4c, 'white', 0, -pi / 2, 0, 'rainpool');
   let since = -99;
   const now = () => performance.now() / 1000;
   const boat = animateParts(

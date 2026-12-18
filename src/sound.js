@@ -205,6 +205,10 @@ export function soundscape() {
       chime(46, 0, 4.2, 0.03 * k, 'triangle');
       chime(61, 0.4, 3.4, 0.02 * k, 'triangle');
       for (let j = 0; j < 22; j++) knock('latch', (0.05 + 0.05 * Math.sin(j * 0.6)) * k, 0.62 + 0.04 * (j % 3), 0.5 + j * 0.13);
+    } else if (kind === 'shopbell') {
+      // A shop bell on a spring: three strikes as it swings, up, or down.
+      const notes = k ? [2637, 2349, 1976, 1760] : [1760, 1976, 2349, 2637];
+      notes.forEach((f, j) => ring(f / 2, j * 0.11, 0.012 - 0.002 * j, 0.1));
     } else if (kind === 'boat') {
       // Tin on wet asphalt, then on cast iron.
       if (k === 0) for (let j = 0; j < 3; j++) chime(380 + 70 * j, j * 0.11, 0.18, 0.005);
