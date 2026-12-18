@@ -1,6 +1,6 @@
 # The first twenty minutes, played cold
 
-A visitor's playtest of the review build of `main-3s1yg3` at 9b8016a ("The knock, the ring and the eye"), 18 December 16:00 to 19:15 UTC. Played only with the game's own keys from where the game puts a visitor (`claude.run` with keys held, `claude.face`, `claude.press`, `claude.aim` to turn to a thing as the mouse would); no source read but `run`, `face`, `place` in the probes. Pictures are in `first-minutes/` beside this file, 800 by 450. Standing points are `x z yaw pitch n feet`.
+A visitor's playtest of the review build of `main-3s1yg3` at 9b8016a ("The knock, the ring and the eye"), 18 December 16:00 to 19:15 UTC. Played only with the game's own keys from where the game puts a visitor (`claude.run` with keys held, `claude.face`, `claude.press`, `claude.aim` to turn to a thing as the mouse would); no source read but `run`, `face`, `place` in the probes. Pictures are in `first-minutes/` beside this file, 800 by 450 (only those cited by file name with `.jpg` are committed; the rest were looked at and are named for the record). Standing points are `x z yaw pitch n feet`.
 
 How it was played, honestly: browser turns were scarce (one turn of fifteen minutes in the first ninety), so each run is a prepared script that walks to the nearest thing that answers, presses F, and takes a picture every half minute of game time. Where the script was blind (it went to the nearest answering thing, which a person would tire of sooner), that is said. In run 1 the first twelve pictures are covered by the pause menu, which my script left open (my fault, not the game's); the log of those lines (positions, prompts, presses) is real.
 
@@ -49,7 +49,32 @@ Game time `t`, block clock `h`. Line pictures `r1-NN` (under the menu until r1-1
 
 ## Run 2: the shrinker
 
-(to come)
+Fresh load, same start. Q within the first second, then at each size a look round in four quarters (`claude.offers()` for what answers within reach, a picture each), then the nearest answering thing, then Q again. Then E three times, walk into the first shop the start faces (Hudson Market, 3 s), and the same there. The clock runs slower when small (34 cm: about 6 minutes of clock per minute of play; 7 cm and 8 mm: about 4).
+
+| t | h | where | what | mark |
+|---|---|---|---|---|
+| 0:30 | 5:08 | start, 34 cm | Q: the camera drops to cat height, nothing else changes | fine |
+| 1:00 | 5:11 | -0.47 9.43 0.24 -0.12 1 0 | the chalk hopscotch, the hydrant, the crates from below, low sun: a lovely frame (`r2-02`) | stopped to look |
+| 1:30–2:30 | 5:14–5:19 | same, three quarters | one thing within reach in four directions: "Pick up the end of the lead" | dull |
+| 3:00 | 5:22 | -0.23 9.13 -0.69 -0.27 1 0 | a red dog's lead tied to the lamp post: F says "The clip is open and the lead is still tied. Whatever was on it slipped its collar, not the knot." (`r2-06`). The first line of story in the game, and it is good. F again says the same; nothing follows from it | stopped to look |
+| 3:30 | 5:25 | -1.38 7.08, 34 cm | nothing within reach; turned and walked | dull |
+| 4:00 | 5:27 | same, 7 cm | Q again | fine |
+| 4:30–6:00 | 5:29–5:34 | -1.38 7.08, 7 cm, four quarters | weeds in the paving joints, a leaf, the hopscotch lines as wide as roads, a sky at the end of the street (`r2-09`, `r2-11`). **Nothing within reach in any direction** | dull |
+| 6:30–7:00 | 5:36–5:38 | -2.02 5.83, 7 cm | nothing; walked into the foot of the shopfront | dull |
+| 7:30 | 5:39 | 8 mm | Q again | fine |
+| 8:00–9:30 | 5:40–5:43 | -2.02 5.83, 8 mm, four quarters | asphalt grain the size of boulders, an orange brick plinth, the hydrant across the road out of focus (`r2-16`, `r2-18`). Nothing made for 8 mm within reach, nothing rings | dull |
+| 10:00 | 5:45 | 8 mm, F at the ground | the knock: "stone" (the only knock of the three runs; `claude.knocks()` = `box:stone:ground`) | fine |
+| 10:30 | 5:48 | E E E, 1.75 m | grew back in three presses | fine |
+| 11:00 | 5:52 | -8.10 4.34 1.44 -0.05 0 0, Hudson Market | inside the first shop: a blank paper-towel roll, a red blob with no shape, low-poly canisters under a "TAKE A NUMBER · CARDS $10 MIN" board (`r2-22`) | ugly |
+| 11:30–13:00 | 5:55–6:04 | same, 34 cm, four quarters | a barrel ("Lift the barrel lid", 1.5 m away), cereal boxes with price tags, a blank teal wall (`r2-24`) | dull |
+| 13:30–14:00 | 6:07–6:09 | -8.31 3.21 … 4.72, 34 cm | walked into a teal shelf end: a dark frame of flat planks (`r2-28`) | ugly |
+| 14:30–17:00 | 6:11–6:21 | -8.31 4.72, 7 cm, four quarters | floorboards and the shop seen low, the street through the door (`r2-30`, `r2-31`); nothing within reach | dull |
+| 17:30–20:00 | 6:23–6:36 | -8.36 5.03, 8 mm, four quarters | boards, grit, the barrel's foot as a black wall (`r2-36`, `r2-39`); nothing within reach | dull |
+
+- At no size, on the street or in the shop, was anything made for the small visitor within a few steps of where the game puts you. A shrinker who does not already know where to go (the achievements page's riddles are the only clue) finds pleasant low views and nothing to do. Hart's "even if you don't see them, when you get smaller, you realize they're there" is not true of the first twenty minutes.
+- **First dull moment**: 1:30, 34 cm at the start: one thing within reach. `-0.47 9.43 1.81 -0.12 1 0`.
+- **First dead thing**: 4:30, 7 cm on the pavement at the start: nothing in four directions. `-1.38 7.08 0.51 -0.12 2 0`, `r2-11.jpg`.
+- **First ugly frame**: 11:00, the counter display just inside Hudson Market. `-8.10 4.34 1.44 -0.05 0 0`, `r2-22.jpg`.
 
 ## Run 3: the one who waits for night
 
