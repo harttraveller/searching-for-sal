@@ -1,7 +1,6 @@
-// Up in the plane tree outside 46, caught in the lower crown: a kite made
-// from a sheet of the Gazette on two garden canes, with a tail of rag
-// bows, and its string hanging down through the branches to just within
-// a grown-up's reach. Pull the string and the kite comes out of the leaves
+// Up in the plane tree outside 46, caught in the lower crown: a red paper
+// kite on two garden canes, with a tail of rag bows, and its string
+// hanging down through the branches to just within a grown-up's reach. Pull the string and the kite comes out of the leaves
 // and sideslips down to the pavement. World frame, from street().
 import { animateParts, box, line, plane, pi } from '../render.js';
 import { touch } from '../touch.js';
@@ -29,12 +28,13 @@ export function kite() {
       return t >= 1;
     },
     () => {
-      const paper = 0xf2ecdc,
+      const paper = 0xc23a2c,
         cane = 0xb59a62;
       // Built hanging: facing south toward the search's start, leaning
       // back into the branches.
       const f = (x, y) => [K[0] + x, K[1] + y * Math.cos(tilt), K[2] + y * Math.sin(tilt)];
-      plane(...K, span, span, paper, 'edition0', 0, tilt, pi / 4, 'lit');
+      plane(...K, span, span, paper, 'white', 0, tilt, pi / 4, 'lit');
+      plane(K[0], K[1] - 0.001 * Math.sin(tilt), K[2] - 0.001 * Math.cos(tilt), span, span, 0x8e2a20, 'white', pi, -tilt, pi / 4, 'lit');
       line(...f(0, -0.35), ...f(0, 0.35), 0.0035, cane);
       line(...f(-0.35, 0), ...f(0.35, 0), 0.0035, cane);
       // The tail: a string and six bows of torn sheet, red and white.
@@ -72,6 +72,6 @@ export function kite() {
     play('kite', 0);
     setTimeout(() => play('kite', 1), 2500);
     end.at.set(E[0], 0.02, E[2]);
-    egg('kite', 'Out of the tree', 'Pulled the string hanging from the plane tree outside 46 and brought down a kite made of the Gazette.');
+    egg('kite', 'Out of the tree', 'Pulled the string hanging from the plane tree outside 46 and brought its kite down.');
   });
 }

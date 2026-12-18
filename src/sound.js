@@ -255,6 +255,12 @@ export function soundscape() {
         for (let j = 0; j < 4; j++) knock('leaf', 0.12, 0.8 + 0.1 * j, j * 0.09);
         for (let j = 0; j < 6; j++) knock('runners', 0.05, 1.6 + 0.2 * (j % 2), 0.5 + j * 0.31);
       } else knock('leaf', 0.1, 0.7);
+    } else if (kind === 'coin') {
+      // A quarter let go in a coin chute: down the steel, then into the
+      // return's cup, spinning out.
+      for (let j = 0; j < 5; j++) knock('tick', 0.05 - 0.006 * j, 1.5 + 0.1 * j, 0.07 * j);
+      knock('latch', 0.08, 1.4, 0.42);
+      for (let j = 0; j < 7; j++) chime(3900 + 120 * (j % 2), 0.48 + 0.045 * j * (1 - j * 0.06), 0.12, 0.004 * (1 - j / 8));
     } else if (kind === 'lap') {
       // A tongue in a steel bowl: quick small wet clicks, twice over.
       for (let j = 0; j < 7; j++) {
