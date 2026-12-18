@@ -45,7 +45,7 @@ export const kerbTone = (side, k) =>
 // The concrete contractor's stamp in a corner of the flag at the start of
 // the walk (west, k = 5, j = 1), pressed into the wet concrete in 1987.
 export function stamp(tag) {
-  tag('stamp', -0.47, 0.0006, 10.22, 0.2, 0, -Math.PI / 2, 0);
+  tag('stamp', -0.47, 0.0006, 10.22, 0.2, Math.PI, -Math.PI / 2, 0);
 }
 
 // The face of the flags, the cut, the crack. Runs inside '#ifdef GROUND',
@@ -75,7 +75,7 @@ export const pavementPaint = `
    jw=.005+.004*stone;
   } else {
    // Old flags have lost their skin: sand and pebble show, warm and open.
-   vec3 tint=fresh?vec3(1.04,1.04,1.03):mix(vec3(.95,.92,.86),vec3(1.03,1.,.95),h);
+   vec3 tint=fresh?vec3(1.14,1.14,1.13):mix(vec3(.95,.92,.86),vec3(1.03,1.,.95),h);
    float worn=fresh?.15:.55+.45*k2;
    col*=tint*(1.+worn*(.22*(pore.r-.5)+.14*(g.b-.5)+.1*(pore.b-.5)));
    // The saw cut across a new flag, and the trowelled border round it.

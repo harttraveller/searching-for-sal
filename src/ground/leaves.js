@@ -70,7 +70,8 @@ function drift(r, x, z, len, yaw, width, open, n, mix, y = 0, wet = false) {
     } else {
       // A honey locust leaflet: 2 to 3 cm, folded a little along its rib.
       const l = r(0.018, 0.03);
-      add('seed', px, lay + 0.0006, pz, l * 0.42, 0.0013, l, soak(locust[i % 5]), 'white', tiltX, a, tiltZ, mode);
+      // The ginkgo's fan, drawn narrow, in the same batch.
+      add('fanLeanDome', px, lay + 0.0006, pz, l * 0.45, l * 0.12, l, soak(locust[i % 5]), 'fan', tiltX, a, tiltZ, mode);
     }
   }
 }
