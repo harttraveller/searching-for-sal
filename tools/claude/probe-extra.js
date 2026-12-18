@@ -5,12 +5,14 @@
 import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
 import { rearOpenings as claudeRearOpenings } from './geography.js';
-import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules } from './render.js';
+import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules, eyeAdapted as claudeEyeAdapted } from './render.js';
 import { listed as claudeFeatsListed, doorways as claudeDoorways } from './feats.js';
 import { everyMover as claudeEveryMover } from './works.js';
 import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.js';
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
+import { eyeJump as claudeEyeJump } from './illumination.js';
+import { underleafPools as claudeUnderleafPools } from './underleaf.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -27,6 +29,21 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
+  // A batch is named kind:sheet:mode:section:motion, and a kind may itself
+  // hold colons (the rounded boxes of edges.js are 'round:a:b:c:edge'), so
+  // the last four parts are read from the end.
+  const nameOf = (o) => {
+    const p = (o.name || '').split(':');
+    if (p.length < 5) return { kind: o.name || '', sheet: undefined, mode: undefined, section: undefined, motion: undefined, short: o.name || '' };
+    const kind = p.slice(0, -4).join(':');
+    return { kind, sheet: p.at(-4), mode: p.at(-3), section: p.at(-2), motion: p.at(-1), short: `${kind}:${p.at(-4)}:${p.at(-3)}` };
+  };
+  const claudeKnocks = [];
+  tryGet(() =>
+    worked.hear((kind, d) => {
+      if (kind === 'knock') claudeKnocks.push({ matter: d.matter, d: +d.distance.toFixed(3), name: nameOf(d).short });
+    }),
+  );
   const frameOnce = () => new Promise((r) => requestAnimationFrame(r));
   const redraw = () => {
     try {
@@ -123,7 +140,14 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     // Walk-mode placement: real footing and collision (uses Codex's probe).
     walk(x, z, a, b, n = 0, level = 0) {
       window.probe.at(x, z, a, b, n, level);
+      // The eye has been there all along: no half-adapted first frames.
+      tryGet(() => claudeEyeJump());
       return this.state();
+    },
+    // What the eye has settled on: exposure gain, white point (three), how far
+    // it has opened to the dark at a small size, the picture's measured mean.
+    eyeNow() {
+      return tryGet(() => claudeEyeAdapted().map((v) => +v.toFixed(3)));
     },
     // Fly-mode placement: any eye position. n picks the near-plane scale.
     // Goes through probe.at (aerial) so near plane, focus and details match
@@ -408,6 +432,13 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     // through everything).
     part(what, on) {
       if (what === 'lens') lens.enabled = !!on;
+      else if (what === 'soft') {
+        // The defocus at 7 cm and 8 mm: [7.4, 12.54] is what it was before 18 Dec.
+        this._soft ??= [...lens.soft];
+        lens.soft = Array.isArray(on) ? on : this._soft;
+        lens.cut = true;
+        return lens.soft.join(' ');
+      }
       else if (what === 'lampShadows') {
         let view = null;
         scene.traverse((o) => (view ??= o.material?.uniforms?.lampView?.value ?? null));
@@ -429,6 +460,9 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
         // The street and the far row not drawn from indoors while the eye
         // cannot see past its own front wall.
         claudeRules.street = !!on;
+      } else if (rule === 'empty') {
+        // Batches with nothing to draw taken out of the frame.
+        claudeRules.empty = !!on;
       } else if (rule === 'rear') {
         for (let id = 0; id < 8; id++) {
           const list = claudeRearOpenings(id);
@@ -517,7 +551,7 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           names = tryGet(() => claudeSectionNames(), []);
         scene.traverseVisible((o) => {
           if (!o.isMesh || !(o.isInstancedMesh ? o.count : 1)) return;
-          const section = (o.name || '').split(':')[3];
+          const { section } = nameOf(o);
           set.add(section ? (names[section] ?? section) : '(none)');
         });
         return set;
@@ -610,8 +644,8 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           v.project(eye);
           at = [+((v.x + 1) / 2).toFixed(3), +((1 - v.y) / 2).toFixed(3), v.z < 1 ? 'ahead' : 'behind'];
         }
-        const [kind, sheet, mode, section] = (o.name || '').split(':');
-        rows.push({ name: `${kind}:${sheet}:${mode}`, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
+        const { short, section } = nameOf(o);
+        rows.push({ name: short, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
       }
       rows.sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
       return { kept: withRule.size, more: without.size - withRule.size, rows: rows.slice(0, most) };
@@ -638,7 +672,7 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
         if (!count) return void empty++;
         all++;
         if (count === 1) single++;
-        const [kind, sheet, mode, section, motion] = (o.name || '').split(':');
+        const { kind, sheet, mode, section, motion } = nameOf(o);
         if (!o.name) unnamed++;
         if (motion === '1') moving++;
         const add = (g, k) => (by[g][k] = (by[g][k] || 0) + 1);
@@ -658,12 +692,36 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           .join(', ');
       return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section), trisBySection: head(Object.fromEntries(Object.entries(tris).map(([k, v]) => [k, Math.round(v)]))) };
     },
+    // The batches of the sections whose name starts with `prefix`, after a
+    // frame: how many there are, how many the frame left visible, and the
+    // first few of those (their shape, sheet and mode, and how many pieces).
+    meshesOf(prefix, some = 12) {
+      const names = tryGet(() => claudeSectionNames(), []);
+      redraw();
+      const out = { batches: 0, visible: 0, some: [] };
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const { section, short } = nameOf(o),
+          where = section ? names[section] : null;
+        if (!where || !where.startsWith(prefix)) return;
+        out.batches++;
+        if (!o.visible) return;
+        out.visible++;
+        if (out.some.length < some) out.some.push(`${where} ${short} x${o.count ?? 1}`);
+      });
+      return out;
+    },
     // What one frame really sends to the card, by section: draw calls and
     // thousands of triangles, after every cull and at the detail in use,
     // for the main view and each mirror and shadow pass together.
-    drawn(most = 14) {
+    drawn(most = 14, loose = 0) {
       const names = tryGet(() => claudeSectionNames(), []),
         by = {},
+        // What belongs to no section, by its light mode and by its shape
+        // and sheet (asked for with `loose`: how many rows of each).
+        free = { mode: {}, kind: {} },
+        // and what each looking glass draws, by batch
+        mirrored = {},
         passes = {},
         targets = new Map(),
         hooked = [];
@@ -673,7 +731,8 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           prior = o.onBeforeRender;
         hooked.push([o, own, prior]);
         o.onBeforeRender = function (r, sc, cam, geometry) {
-          const section = (o.name || '').split(':')[3],
+          const named = nameOf(o),
+            section = named.section,
             where = section ? (names[section] ?? section) : '(none)',
             e = (by[where] ??= [0, 0]),
             thousands = (((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1)) / 1000;
@@ -684,15 +743,33 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           let pass = 'main';
           if (cam !== eye) {
             const t = r.getRenderTarget();
-            if (!targets.has(t)) targets.set(t, 'mirror' + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
+            // Which looking glass: the reflected eye stands behind the
+            // west row's glass, behind the east row's, or under the road.
+            const c = cam.position,
+              which = c.y < eye.position.y - 0.02 ? 'wet' : c.x < -4 && eye.position.x > -4 ? 'westGlass' : c.x > 15.35 && eye.position.x < 15.35 ? 'eastGlass' : 'glass';
+            if (!targets.has(t)) targets.set(t, which + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
             pass = targets.get(t);
           }
           const q = (passes[pass] ??= [0, 0, 0, 0]);
           q[0]++;
           q[1] += thousands;
+          if (loose && pass !== 'main') {
+            const tag = named.mode ? named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet + ':' + named.mode + (section ? '@' + (names[section] ?? section) : '') : '(other)',
+              f = ((mirrored[pass] ??= {})[tag] ??= [0, 0]);
+            f[0]++;
+            f[1] += thousands;
+          }
           if (!section) {
             q[2]++;
             q[3] += thousands;
+            if (loose) {
+              const tags = named.mode ? [named.mode, named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet] : ['(other)', o.name || o.type];
+              for (const [k, tag] of [['mode', tags[0]], ['kind', tags[1]]]) {
+                const f = (free[k][tag] ??= [0, 0]);
+                f[0]++;
+                f[1] += thousands;
+              }
+            }
           }
           return prior.apply(this, arguments);
         };
@@ -716,6 +793,32 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
           .slice(0, most)
           .map(([k, [c, t]]) => `${k} ${c}/${Math.round(t)}k`)
           .join(', '),
+        ...(loose
+          ? {
+              mirrors: Object.fromEntries(
+                Object.entries(mirrored).map(([pass, rows]) => [
+                  pass,
+                  Object.entries(rows)
+                    .sort((a, b) => b[1][1] - a[1][1])
+                    .slice(0, loose)
+                    .map(([tag, [c, t]]) => `${tag} ${c}/${Math.round(t)}k`)
+                    .join(', '),
+                ]),
+              ),
+            }
+          : {}),
+        ...(loose
+          ? Object.fromEntries(
+              ['mode', 'kind'].map((k) => [
+                k === 'mode' ? 'looseByMode' : 'looseByKind',
+                Object.entries(free[k])
+                  .sort((a, b) => b[1][1] - a[1][1])
+                  .slice(0, loose)
+                  .map(([tag, [c, t]]) => `${tag} ${c}/${Math.round(t)}k`)
+                  .join(', '),
+              ]),
+            )
+          : {}),
       };
     },
     gpu() {
@@ -757,6 +860,54 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
       const named = {};
       for (const c of scene.children) if (c.name) named[c.name] = (named[c.name] || 0) + 1;
       return { meshes: rows.length, instances, triangles: Math.round(tris), named, rows };
+    },
+    // Every batch in the world by what its name says it is made of: sheet
+    // and mode, with how many batches and pieces carry the pair and the
+    // three shapes that carry it most. For checking the knock's table
+    // (src/knock.js) against what is really built.
+    names() {
+      const by = {};
+      scene.traverse((o) => {
+        if (!o.isMesh || !o.name) return;
+        const { kind, sheet, mode } = nameOf(o);
+        if (mode == null) return;
+        const e = (by[sheet + ':' + mode] ??= { batches: 0, pieces: 0, kinds: {} }),
+          k = kind.replace(/^round:.*/, 'round');
+        e.batches++;
+        e.pieces += o.isInstancedMesh ? o.instanceMatrix.count : 1;
+        e.kinds[k] = (e.kinds[k] || 0) + 1;
+      });
+      return Object.entries(by)
+        .sort((a, b) => b[1].pieces - a[1].pieces)
+        .map(
+          ([k, e]) =>
+            `${k} ${e.batches}/${e.pieces} ` +
+            Object.entries(e.kinds)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 3)
+              .map(([n]) => n)
+              .join(','),
+        );
+    },
+    // The knock: what a knuckle would find in front of the eye (src/knock.js),
+    // and what the game's own F has rapped since the page loaded.
+    knock(reach) {
+      return tryGet(() => {
+        const hit = knuckle(eye, reach ?? heights[size] * 0.62);
+        return hit && { matter: hit.matter, d: +hit.distance.toFixed(3), name: nameOf(hit).short };
+      });
+    },
+    knocks() {
+      return claudeKnocks;
+    },
+    // The thing the dot has opened on: one that would answer from nearer.
+    far() {
+      return tryGet(() => {
+        const o = beyondReach(eye);
+        if (!o) return null;
+        const d = o.bounds ? o.bounds.distanceToPoint(eye.position) : o.at.distanceTo(eye.position);
+        return { title: o.title, d: +d.toFixed(2), named: nearly(eye, o), dot: document.querySelector('#aim').classList.contains('far') };
+      });
     },
     // Everything in this view that would answer a use, found by trying a
     // grid of points on the screen as a click there would. For each thing:
@@ -959,6 +1110,11 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
             .map((l) => ({ ...l, d: +l.d.toFixed(3) })),
         [],
       );
+    },
+    // The water under the one or two leaves nearest the eye at 8 mm, where
+    // the tardigrades walk: [x, ground, z, radius, leaf].
+    underleaf() {
+      return tryGet(() => claudeUnderleafPools.map((p) => p.map((v) => +v.toFixed(5))), []);
     },
     aim(x, y, z) {
       const dx = x - eye.position.x,
@@ -1254,8 +1410,12 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
       const b = document.querySelector('#climb'),
         g = document.querySelector('#guide'),
         n = document.querySelector('#note');
+      // `climb` is what F would do now. A thing a pace out of reach is named
+      // on the same line, dimmed: that is `nearly`, never `climb`.
+      const faint = b.classList.contains('far');
       return {
-        climb: b.hidden ? null : b.lastElementChild.textContent,
+        climb: b.hidden || faint ? null : b.lastElementChild.textContent,
+        nearly: !b.hidden && faint ? b.lastElementChild.textContent : null,
         guide: g.hidden ? null : g.textContent,
         note: n.hidden ? null : n.textContent,
         place: document.querySelector('h1').textContent,

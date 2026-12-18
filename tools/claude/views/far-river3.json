@@ -1,0 +1,46 @@
+[
+ {
+  "name": "perry-st",
+  "mode": "walk",
+  "x": -6,
+  "z": -26.4,
+  "yaw": 1.5708,
+  "pitch": 0.0,
+  "n": 0,
+  "level": 0,
+  "t": 143
+ },
+ {
+  "name": "charles-st",
+  "mode": "walk",
+  "x": -6,
+  "z": 20.2,
+  "yaw": 1.5708,
+  "pitch": 0.0,
+  "n": 0,
+  "level": 0,
+  "t": 143
+ },
+ {
+  "name": "charles-44",
+  "mode": "walk",
+  "x": -19.5,
+  "z": 14.5,
+  "yaw": 1.59,
+  "pitch": -0.03,
+  "n": 0,
+  "level": 13.55,
+  "t": 143
+ },
+ {
+  "name": "perry-50",
+  "mode": "walk",
+  "x": -19.5,
+  "z": -20.5,
+  "yaw": 1.55,
+  "pitch": -0.03,
+  "n": 0,
+  "level": 13.55,
+  "t": 143
+ }
+]

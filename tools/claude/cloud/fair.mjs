@@ -4,7 +4,7 @@
 // and its slot freed (or handed to the lead's checkout when the lead waits).
 // It only ever touches browsers started by this session's own tools, as
 // recorded in the slot files.
-import { readFileSync, readdirSync, writeFileSync, rmSync, mkdirSync, rmdirSync, statSync, readlinkSync, appendFileSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, renameSync, rmSync, mkdirSync, rmdirSync, statSync, readlinkSync, appendFileSync } from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -14,17 +14,31 @@ const dir = '/tmp/claude-browsers',
   idleOthers = 100000,
   idleLead = 50000,
   turnOthers = 360000,
-  turnLead = 120000;
+  turnLead = 120000,
+  hardOthers = 900000;
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const nap = new Int32Array(new SharedArrayBuffer(4));
 const say = (...a) => appendFileSync(log, new Date().toISOString().slice(11, 19) + ' ' + a.join(' ') + '\n');
 function slots() {
   const out = [];
   for (let k = 0; k < 4; k++) {
-    try {
-      out.push({ k, ...JSON.parse(readFileSync(path.join(dir, k + '.json'), 'utf8')) });
-    } catch {
-      out.push({ k, owner: null });
+    // A record caught half written does not parse: look again, do not take
+    // the slot for free.
+    let record = null;
+    for (let n = 0; n < 5 && !record; n++) {
+      let text;
+      try {
+        text = readFileSync(path.join(dir, k + '.json'), 'utf8');
+      } catch {
+        break;
+      }
+      try {
+        record = JSON.parse(text);
+      } catch {
+        Atomics.wait(nap, 0, 0, 12);
+      }
     }
+    out.push(record ? { k, ...record } : { k, owner: null });
   }
   return out;
 }
@@ -118,11 +132,25 @@ for (;;) {
           .sort((a, b) => since.get(a.k).at - since.get(b.k).at)[0];
         why = 'turn over';
       }
+      // A holder that never pauses between calls: after a quarter of an hour
+      // with others waiting its browser is taken in the middle of whatever it
+      // is doing. Never the lead's, never a reserved slot.
+      if (!idle) {
+        idle = held
+          .filter((s) => s.owner && s.owner !== lead && !s.keep && now - since.get(s.k).at > hardOthers)
+          .sort((a, b) => since.get(a.k).at - since.get(b.k).at)[0];
+        why = 'taken after a quarter of an hour, busy or not,';
+      }
       if (idle) {
         const done = await locked(() => {
           const again = slots()[idle.k];
-          if (again.owner !== idle.owner || again.used !== idle.used) return false;
-          if (leadWaits) writeFileSync(path.join(dir, idle.k + '.json'), JSON.stringify({ owner: lead, pid: 0, used: Date.now() }));
+          if (again.owner !== idle.owner || (again.used !== idle.used && !why.startsWith('taken'))) return false;
+          if (leadWaits) {
+            // Replaced whole, never rewritten in place (see lib.mjs).
+            const file = path.join(dir, idle.k + '.json');
+            writeFileSync(file + '.fair.tmp', JSON.stringify({ owner: lead, pid: 0, used: Date.now() }));
+            renameSync(file + '.fair.tmp', file);
+          }
           else rmSync(path.join(dir, idle.k + '.json'), { force: true });
           return true;
         });
