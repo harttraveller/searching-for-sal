@@ -23,7 +23,7 @@ function curl(x0, x1, r, band, seed = 0) {
       z = r * Math.sin(a);
     const c = tones[(Math.floor(k / 3) + seed) % 4];
     // A tile of the ribbon, tangent to the tube, leaning with the pitch.
-    add('box', x, y, z, band * 1.02, 0.00016, ((2 * pi * r) / n) * 1.08, c, 'white', a, Math.atan2(pitch, 2 * pi * r), 0, 'petal');
+    add('box', x, y, z, band * 1.02, 0.00016, ((2 * pi * r) / n) * 1.08, c, 'white', a, 0, 0, 'petal');
   }
 }
 

@@ -108,6 +108,6 @@ export function marsh45(x, z, yaw) {
     flame(-0.02, H - 0.02, z0 + 0.07, 0.0028, 0xffd08a);
     pool(-0.01, t, z0 + 0.065, 0.2, 0.12, 0x6a4418);
     pool(0, 0.003, z0 + D + 0.09, 0.26, 0.2, 0x4a3010);
-    found(region([-W / 2, z0], [W / 2, z0 + D], [0.07], 0.12), '45-hall-marsh', 'Lost property', 'Found A. Marsh’s lost-property box at the foot of the hall wall: six things in a month, none claimed.');
+    found(region([-W / 2, z0 + D], [W / 2, z0 + D + 0.14], [0.07], 0.05), '45-hall-marsh', 'Lost property', 'Stood on the lid of A. Marsh’s lost-property box and looked in: six things in a month, none claimed.');
   });
 }

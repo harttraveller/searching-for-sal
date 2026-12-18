@@ -64,7 +64,7 @@ export function upper(id, level) {
 // The stair halls (landings.js landingOf), j the storey.
 export function hall(id, j) {
   if (id === 1 && j === 1) marsh45(3.2, -8.003, pi);
-  if (id === 1 && j === 3) ladybirds45(-4.835, -8.017, pi / 2);
+  if (id === 1 && j === 3) ladybirds45(-1.7, -8.006, pi / 2);
   if (id === 3 && j === 0) flour47(-1.65, -7.95, pi);
-  if (id === 3 && j === 2) notice47(-3.6, -8.012, pi);
+  if (id === 3 && j === 2) notice47(-3.6, -8.03, pi);
 }
