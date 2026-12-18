@@ -36,6 +36,7 @@ import {
   stains,
 } from './printshop.js';
 import { handhold } from './perches.js';
+import { sideboard } from './luca/room.js';
 const { cos, sin, sqrt } = Math;
 const porcelain = 0xffedcf,
   aluminium = 0xa9aca6;
@@ -428,7 +429,10 @@ export function woodbox() {
 export function makeLine() {
   group(-2.735, 0, -2.753, pi / 2, () => {
     handhold('Luca’s marble', point(0, 0, 0), point(1, 0, 0), 4.466, 1.138, 1.1965, false, -0.299);
-    wall(0, 0.552, 0, 4.314, 1.104, 1.04, 0xfff3dd, 'brick');
+    // Tiled on the customer's side; open shelves on the working side (luca/aisle.js).
+    box(0, 0.552, 0.21, 4.314, 1.104, 0.62, 0xfff3dd, 'brick');
+    for (const s of [-1, 1]) box(s * 2.15, 0.552, -0.2, 0.03, 1.104, 0.62, 0x9a9c98, 'white', 0, 0, 0, 'metal');
+    solid(0, 0.552, 0, 4.314, 1.104, 1.04);
     box(0, 1.152, 0, 4.466, 0.089, 1.138, 0xe5d4bd, 'stone');
     for (let z of [-0.521, 0.521]) for (let y of [0.056, 1.069]) box(0, y, z, 4.327, 0.089, 0.019, 0x792c1b);
     for (let i = 0; i < 18; i++)
@@ -486,10 +490,7 @@ export function makeLine() {
           );
       });
     print(0.61, y, 0.062, 0.887, 0.81, 'dusted', 0.26, -pi / 2);
-    group(0.538, y, 0.096, 0.326, () => {
-      disk(0, 0.013, 0, 0.155, 0.024, 0xffdd9f);
-      ring(0, 0.024, 0, 0.141, 0.016, 0xffe9cd, pi / 2);
-    });
+    // The stretched round on the flour is pressed by hand: luca/aisle.js.
     // San Marzano puree, a ladle, a damp towel and a board drawer.
     group(1.062, y, 0.111, 0, () => {
       ball(0, 0.068, 0, 0.277, 0.156, 0.277, aluminium);
@@ -594,11 +595,10 @@ export function wallMemories() {
   box(2.17, 3.109, -7.362, 1.172, 0.022, 0.108, 0xffd68a, 'white', 0, 0, 0, 'glow');
   // The house stacks clean plates and water just inside the handoff.
   group(2.269, 0, -7.394, 0, () => {
-    wall(0, 0.463, 0, 1.967, 0.926, 0.566, 0x782e1b, 'wood');
+    // Hollow, with a shelf in each of its three bays: sideboard() in luca/room.js.
+    sideboard();
     box(0, 0.966, 0, 2.033, 0.085, 0.63, 0xc7bb9d, 'stone');
     for (let j = 0; j < 3; j++) {
-      box((j - 1) * 0.626, 0.485, 0.292, 0.582, 0.753, 0.036, 0x8e4c23, 'wood');
-      ball((j - 1) * 0.626 + 0.189, 0.773, 0.324, 0.052, 0.052, 0.052, brass);
       for (let k = 0; k < 6 + j * 3; k++)
         disk((j - 1) * 0.329, 1.0195 + k * 0.018, 0.026, 0.134, 0.015, porcelain);
     }
