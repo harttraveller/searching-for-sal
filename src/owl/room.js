@@ -68,7 +68,7 @@ function table(i, x, z) {
       ball(-0.06, top + 0.05, -0.04, 0.045, 0.055, 0.045, 0xff7a3a, 'white', 'glow');
       ball(-0.06, top + 0.056, -0.04, 0.018, 0.034, 0.018, 0xffe0a0, 'white', 'glow');
     });
-    candle(-0.06, top, -0.04, flame);
+    candle(-0.06, top, -0.04, flame, 0.12, -0.12);
     matches(0.12, top, -0.12, 0.4 + i);
     if (i === 1) {
       // Two rye, one finished.

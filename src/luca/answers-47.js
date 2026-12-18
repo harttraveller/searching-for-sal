@@ -143,3 +143,29 @@ export function lucaDoor() {
     box(0.52, 0.002, -0.95, 0.024, 0.002, 0.024, 0xb8b6ae, 'white', 0, 0, 0, 'metal');
   });
 }
+
+// Picked up off the staff table and set down again (luca/room.js frame):
+// the espresso, the house red, the Courier.
+export function lift(title, kind, build, d = [0, 0.07, 0.02], sound = 'glass') {
+  slide(0, 0, 0, d, { title, sound, kind, time: 0.45, reach: 1.8 }, build);
+}
+
+// A thing hung on a hook, set swinging by a hand: pivot at the hook,
+// rocking about x (along the wall), dying away over a few seconds.
+export function sway(x, y, z, at, r, titles, amp, build, sound) {
+  const st = turning(
+    x,
+    y,
+    z,
+    (m, e) => {
+      m.makeRotationX(e < 5 ? amp * Math.exp(-0.8 * e) * Math.sin(5 * e) : 0);
+      return !(e < 5.2);
+    },
+    build,
+    4,
+  );
+  touch(...at, r, 1.9, () => (st.busy(4) ? titles[1] : titles[0]), (audio) => {
+    st.start();
+    audio.answers?.(sound);
+  });
+}

@@ -30,7 +30,7 @@ import {
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { lookingGlass } from './mirrors.js';
-import { stemware } from './owl/answers-49.js';
+import { stemware, liftDrink, brushes } from './owl/answers-49.js';
 import { handhold } from './perches.js';
 import { hangOn } from './art/hanging.js';
 import { kit, strings, microphone } from './owl/stage.js';
@@ -392,14 +392,16 @@ export function club() {
     pole(x, 2.971, -7.473, 0.09, 0.214, 0xffbc71, 'white', 'glow');
     ring(x, 3.078, -7.473, 0.094, 0.009, bronze, pi / 2);
   }
-  cocktail(-4.03, 1.363, -6.208);
+  liftDrink(() => cocktail(-4.03, 1.363, -6.208));
   // Snare brushes.
-  for (let dx of [-0.049, 0.058]) {
-    let z = -2.21 + 0.587 + dx;
-    line(-3.727, 0.616, z, -3.599, 0.616, z - 0.011, 0.009, black);
-    for (let t = -4; t <= 4; t++)
-      line(-3.599, 0.616, z - 0.011, -3.483, 0.614, z + t * 0.01, 0.001, silver, 'twig');
-  }
+  brushes(-3.727, 0.616, -2.21 + 0.587, () => {
+    for (let dx of [-0.049, 0.058]) {
+      let z = -2.21 + 0.587 + dx;
+      line(-3.727, 0.616, z, -3.599, 0.616, z - 0.011, 0.009, black);
+      for (let t = -4; t <= 4; t++)
+        line(-3.599, 0.616, z - 0.011, -3.483, 0.614, z + t * 0.01, 0.001, silver, 'twig');
+    }
+  });
   // A little standing-room table to the piano player's right.
   group(-1.714, 0, -6.464, 0.09, () => {
     pole(0, 0.48, 0, 0.027, 0.942, black);
@@ -407,7 +409,7 @@ export function club() {
     pole(0, 0.962, 0, 0.391, 0.056, 0x774324, 'wood');
     solid(0, 0.481, 0, 0.057, 0.962, 0.057);
     solid(0, 0.962, 0, 0.717, 0.056, 0.721);
-    cocktail(0.055, 0.99, 0.093, true);
+    liftDrink(() => cocktail(0.055, 0.99, 0.093, true));
     pole(0.128, 1.056, -0.18, 0.048, 0.132, 0xad2926);
     ball(0.126, 1.14, -0.18, 0.024, 0.046, 0.019, 0xffba70, 'white', 'glow');
   });
