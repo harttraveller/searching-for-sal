@@ -53,7 +53,8 @@ export function ladderControl(button) {
             ? 'Climb ladder'
             : other;
     const message = own || faint;
-    button.classList.toggle('far', !own && !!faint);
+    // (the game's own check drives this with a bare object for a button)
+    button.classList?.toggle('far', !own && !!faint);
     if (!message) {
       button.hidden = true;
       return;
