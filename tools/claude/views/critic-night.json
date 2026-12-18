@@ -1,0 +1,162 @@
+[
+ {
+  "name": "00-street-175cm",
+  "mode": "walk",
+  "x": 12.057,
+  "z": 13.066,
+  "yaw": 5.4,
+  "pitch": -0.14,
+  "n": 0,
+  "level": 0
+ },
+ {
+  "name": "01-street-7cm",
+  "mode": "walk",
+  "x": 14.067,
+  "z": -13.247,
+  "yaw": 3.47,
+  "pitch": -0.1,
+  "n": 2,
+  "level": 0
+ },
+ {
+  "name": "02-street-175cm",
+  "mode": "walk",
+  "x": 13.817,
+  "z": 1.537,
+  "yaw": 4.79,
+  "pitch": -0.34,
+  "n": 0,
+  "level": 0
+ },
+ {
+  "name": "03-street-8mm",
+  "mode": "walk",
+  "x": 12.059,
+  "z": 10.031,
+  "yaw": 4.44,
+  "pitch": -0.07,
+  "n": 3,
+  "level": 0.004
+ },
+ {
+  "name": "04-street-175cm",
+  "mode": "walk",
+  "x": -2.84,
+  "z": 13.44,
+  "yaw": 3.76,
+  "pitch": 0,
+  "n": 0,
+  "level": 0
+ },
+ {
+  "name": "05-street-7cm",
+  "mode": "walk",
+  "x": 6.773,
+  "z": -18.187,
+  "yaw": 5.21,
+  "pitch": 0,
+  "n": 2,
+  "level": -0.12
+ },
+ {
+  "name": "06-street-7cm",
+  "mode": "walk",
+  "x": 5.339,
+  "z": -16.562,
+  "yaw": 2.51,
+  "pitch": 0.22,
+  "n": 2,
+  "level": -0.12
+ },
+ {
+  "name": "07-street-8mm",
+  "mode": "walk",
+  "x": -2.978,
+  "z": -18.457,
+  "yaw": 5.96,
+  "pitch": -0.23,
+  "n": 3,
+  "level": 0
+ },
+ {
+  "name": "08-street-8mm",
+  "mode": "walk",
+  "x": 2.255,
+  "z": -12.791,
+  "yaw": 2.85,
+  "pitch": 0.35,
+  "n": 3,
+  "level": -0.12
+ },
+ {
+  "name": "09-street-175cm",
+  "mode": "walk",
+  "x": 14.249,
+  "z": 15.155,
+  "yaw": 6.23,
+  "pitch": 0.04,
+  "n": 0,
+  "level": 0
+ },
+ {
+  "name": "10-street-34cm",
+  "mode": "walk",
+  "x": 3.141,
+  "z": 5.495,
+  "yaw": 2.01,
+  "pitch": 0.09,
+  "n": 1,
+  "level": -0.12
+ },
+ {
+  "name": "11-street-7cm",
+  "mode": "walk",
+  "x": 0.694,
+  "z": 10.348,
+  "yaw": 1.78,
+  "pitch": 0.03,
+  "n": 2,
+  "level": 0
+ },
+ {
+  "name": "12-street-34cm",
+  "mode": "walk",
+  "x": 5.683,
+  "z": -9.204,
+  "yaw": 4.11,
+  "pitch": 0.16,
+  "n": 1,
+  "level": -0.12
+ },
+ {
+  "name": "13-street-7cm",
+  "mode": "walk",
+  "x": 14.568,
+  "z": -8.469,
+  "yaw": 2.73,
+  "pitch": -0.01,
+  "n": 2,
+  "level": 0
+ },
+ {
+  "name": "14-street-7cm",
+  "mode": "walk",
+  "x": -1.384,
+  "z": 11.367,
+  "yaw": 2.61,
+  "pitch": -0.09,
+  "n": 2,
+  "level": 0
+ },
+ {
+  "name": "15-street-8mm",
+  "mode": "walk",
+  "x": 4.215,
+  "z": 9.458,
+  "yaw": 4.85,
+  "pitch": 0.35,
+  "n": 3,
+  "level": -0.12
+ }
+]
