@@ -35,7 +35,7 @@ export const floorIndex = (y) => (y < top / 2 ? 0 : y < 5.675 ? 1 : y < 8.825 ? 
 // rear wall. A knee wall (the spine) parts the two lanes.
 export const nose = 0.025,
   stringCap = 0.045,
-  stringPath = 0.07,
+  stringPath = 0.1,
   spineWidth = 0.1,
   halfLanding = 1.19,
   hallWall = 4.86,
