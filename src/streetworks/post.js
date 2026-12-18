@@ -6,7 +6,7 @@ import * as T from 'three';
 import { animateParts, plane } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
-import { cell, papers } from './papers.js';
+import { paper, papers } from './papers.js';
 
 const { min, max, sin } = Math;
 const turn = new T.Matrix4();
@@ -147,8 +147,6 @@ export function postDoor(hinge, parts) {
 // flags in front of the box.
 export function lodged(from, to) {
   papers();
-  const back = cell('cardBack'),
-    front = cell('cardFront');
   card = { t: -1 };
   const [ax, ay, az] = from,
     [bx, by, bz] = to;
@@ -173,8 +171,8 @@ export function lodged(from, to) {
     },
     () => {
       // Built flat, as it lies when it lands: message up.
-      plane(ax, ay + 0.0012, az, 0.14, 0.088, 0xffffff, back, 0, -Math.PI / 2, 0, 'paper');
-      plane(ax, ay + 0.0006, az, 0.14, 0.088, 0xffffff, front, 0, Math.PI / 2, 0, 'paper');
+      paper('cardBack', ax, ay + 0.0012, az, 0.14, 0.088, 0, -Math.PI / 2, 0);
+      paper('cardFront', ax, ay + 0.0006, az, 0.14, 0.088, 0, Math.PI / 2, 0);
     },
     16,
   );

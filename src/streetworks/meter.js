@@ -5,7 +5,7 @@
 import { animateParts, plane } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
-import { cell, papers } from './papers.js';
+import { paper, papers } from './papers.js';
 
 const { min, max } = Math;
 const now = () => performance.now() / 1000;
@@ -31,7 +31,7 @@ export function meterWorks() {
       else m.makeScale(1, e, 1).setPosition(0, 0, 0);
       return st.s === st.goal;
     },
-    () => plane(sx, sy - 0.05, sz, 0.05, 0.1, 0xffffff, cell('slip'), 0, -0.12, 0, 'paper'),
+    () => paper('slip', sx, sy - 0.05, sz, 0.05, 0.1, 0, -0.12, 0),
     8,
   );
   slip.asleep = true;

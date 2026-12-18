@@ -5,7 +5,7 @@
 // centred at y 0.484, and the door is on its +x face.
 import { box, pole, plane, add } from '../render.js';
 import { swing, worked } from '../works.js';
-import { cell, papers } from './papers.js';
+import { paper, papers } from './papers.js';
 
 export function clockDoor(paint, brass) {
   papers();
@@ -25,7 +25,7 @@ export function clockDoor(paint, brass) {
   pole(x + 0.012, y - 0.103, -0.06, 0.03, 0.04, 0x8c6c3a, 'white', 'metal');
   add('pole', x + 0.012, y - 0.07, -0.05, 0.003, 0.05, 0.003, 0x8c6c3a, 'white', 0.3, 0, 0, 'metal');
   // The windings card, tucked behind the frame at the top.
-  plane(x + 0.0025, y + 0.088, -0.03, 0.1, 0.055, 0xffffff, cell('tag'), Math.PI / 2, 0, 0.04, 'paper');
+  paper('tag', x + 0.0025, y + 0.088, -0.03, 0.1, 0.055, Math.PI / 2, 0, 0.04);
   let first = true;
   swing(
     x + 0.006,

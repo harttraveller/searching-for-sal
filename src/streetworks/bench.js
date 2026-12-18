@@ -56,11 +56,11 @@ export function benchAndBasket() {
     // The fill, nearly to the rim: a bag liner, a cup, a paper, a box.
     const top = 0.72;
     solid(0, top / 2 - 0.0005, 0, 2 * r + 0.02, top - 0.001, 2 * r + 0.02);
-    pole(0, top / 2, 0, 2 * r - 0.03, top, 0x1d1f22, 'white', 'alloy');
-    pole(-0.12, top + 0.05, -0.06, 0.08, 0.1, 0xeee8dc, 'white', 'alloy');
-    pole(-0.12, top + 0.06, -0.06, 0.084, 0.04, 0x8a5a36, 'white', 'alloy');
+    pole(0, top / 2 - 0.01, 0, 2 * r - 0.09, top - 0.02, 0x2c312c);
+    pole(-0.12, top + 0.05, -0.06, 0.08, 0.1, 0xeee8dc);
+    pole(-0.12, top + 0.06, -0.06, 0.084, 0.04, 0x8a5a36);
     plane(0.05, top + 0.006, -0.12, 0.2, 0.25, 0xffffff, 'edition0', 0.6, -Math.PI / 2 + 0.08, 0.05, 'paper');
-    box(0.11, top + 0.012, 0.0, 0.2, 0.022, 0.2, 0xd8c7a6, 'white', -0.3, 0.1, 0.05, 'alloy');
+    box(0.11, top + 0.012, 0.0, 0.2, 0.022, 0.2, 0xb9925d, 'white', -0.3, 0.1, 0.05);
     handhold('litter basket', point(0, 0, 0), point(1, 0, 0), 2 * r - 0.04, 2 * r - 0.04, top, true, 0, 0.03);
     const a = point(-0.25, 0.6, -0.25),
       b = point(0.25, 0.9, 0.25);

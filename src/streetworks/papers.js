@@ -4,7 +4,7 @@
 // from its own rectangle of the sheet, so the whole street spends one
 // canvas on them.
 import * as T from 'three';
-import { canvas, shapes } from '../render.js';
+import { add, canvas, shapes } from '../render.js';
 import { typed, write, hand } from '../handwriting.js';
 
 const W = 1024,
@@ -33,6 +33,12 @@ export function cell(name) {
   }
   shapes[kind] = g;
   return kind;
+}
+// A paper from the sheet, placed like plane(): w by h, facing +z after
+// the turn (ry, then rx, then rz).
+export function paper(name, x, y, z, w, h, ry = 0, rx = 0, rz = 0, mode = 'lit') {
+  papers();
+  add(cell(name), x, y, z, w, h, 1, 0xffffff, 'sfPapers', rx, ry, rz, mode);
 }
 let painted = false;
 export function papers() {

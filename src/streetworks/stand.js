@@ -7,7 +7,7 @@ import * as T from 'three';
 import { animateParts, box, plane, point, add, eye } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
-import { cell, papers } from './papers.js';
+import { paper, papers } from './papers.js';
 import { heard } from './ear.js';
 
 const { min, max } = Math;
@@ -67,12 +67,13 @@ function daily(x, y, z, yaw, map) {
     6,
   );
   motion.asleep = true;
+  // Aimed at the lip of the counter over the stack: the papers lie under it.
   touch(
     x,
-    y,
-    z,
+    0.8,
+    0.6,
     0.13,
-    1.6,
+    1.7,
     () => (st.goal ? 'Put the paper back' : held ? 'Put the other paper back first' : 'Take a paper'),
     (audio, notify) => {
       if (held && held !== st) return;
@@ -99,11 +100,11 @@ export function standWorks(stacks) {
   // The dailies: three stacks have a top paper that comes off.
   for (const [x, y, z, yaw, map] of stacks) daily(x, y, z, yaw, map);
   // Al's card, propped against the mint boxes, and his stool.
-  plane(-0.05, counter + 0.07, 0.235, 0.15, 0.1, 0xffffff, cell('back5'), 0, -0.32, 0, 'paper');
+  paper('back5', -0.05, counter + 0.07, 0.235, 0.15, 0.1, 0, -0.32, 0);
   box(-0.05, counter + 0.004, 0.205, 0.15, 0.004, 0.02, 0xc9c2ae, 'white', 0, 0, 0, 'paper');
   // The radio on the counter's back corner, a Panasonic in a leather case.
-  const rx = 0.41,
-    rz = -0.22,
+  const rx = 0.27,
+    rz = -0.24,
     ry = counter;
   box(rx, ry + 0.06, rz, 0.17, 0.11, 0.055, 0x5b3a26, 'white', 0.35);
   box(rx + 0.012, ry + 0.068, rz + 0.029, 0.09, 0.07, 0.004, 0xb8b2a2, 'white', 0.35, 0, 0, 'alloy');
