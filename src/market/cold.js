@@ -78,26 +78,26 @@ function cooler() {
       box(0, y + 0.035, 0.68, 1.64, 0.05, 0.006, 0xc9ccc6, 'white', 0, 0, 0, L);
     }
     // Left bay: milk and cream on the top three, eggs and butter below.
-    const L = -0.8,
-      R = 0.04;
-    row(6, L, 0.76, 1.765, 0.5, quart);
-    row(6, L, 0.76, 1.765, 0.3, quart);
-    row(7, L, 0.76, 1.385, 0.5, carton);
-    row(7, L, 0.76, 1.385, 0.32, carton);
-    row(2, L, 0.76, 1.005, 0.5, eggs);
-    row(2, L, 0.76, 1.005, 0.32, eggs);
-    row(5, L, 0.76, 0.625, 0.52, butter);
-    row(8, L, 0.76, 0.625, 0.36, cup);
-    row(6, L, 0.76, 0.245, 0.5, quart);
+    const west = -0.8,
+      east = 0.04;
+    row(6, west, 0.76, 1.765, 0.5, quart);
+    row(6, west, 0.76, 1.765, 0.3, quart);
+    row(7, west, 0.76, 1.385, 0.5, carton);
+    row(7, west, 0.76, 1.385, 0.32, carton);
+    row(2, west, 0.76, 1.005, 0.5, eggs);
+    row(2, west, 0.76, 1.005, 0.32, eggs);
+    row(5, west, 0.76, 0.625, 0.52, butter);
+    row(8, west, 0.76, 0.625, 0.36, cup);
+    row(6, west, 0.76, 0.245, 0.5, quart);
     // Right bay: seltzer, beer, and the gaps where it has sold.
-    row(8, R, 0.76, 1.765, 0.5, cup);
-    row(7, R, 0.76, 1.385, 0.5, seltzer);
-    row(7, R, 0.76, 1.385, 0.3, seltzer);
-    row(5, R, 0.76, 1.005, 0.52, (x, y, z, k) => k !== 2 && seltzer(x, y, z, k));
-    row(9, R, 0.76, 0.625, 0.52, (x, y, z, k) => k % 4 !== 3 && beer(x, y, z, k));
-    row(9, R, 0.76, 0.625, 0.4, beer);
-    row(9, R, 0.76, 0.245, 0.5, beer);
-    row(9, R, 0.76, 0.245, 0.38, beer);
+    row(8, east, 0.76, 1.765, 0.5, cup);
+    row(7, east, 0.76, 1.385, 0.5, seltzer);
+    row(7, east, 0.76, 1.385, 0.3, seltzer);
+    row(5, east, 0.76, 1.005, 0.52, (x, y, z, k) => k !== 2 && seltzer(x, y, z, k));
+    row(9, east, 0.76, 0.625, 0.52, (x, y, z, k) => k % 4 !== 3 && beer(x, y, z, k));
+    row(9, east, 0.76, 0.625, 0.4, beer);
+    row(9, east, 0.76, 0.245, 0.5, beer);
+    row(9, east, 0.76, 0.245, 0.38, beer);
     // Two glass doors, hinged at the outer sides.
     for (const [hinge, sign] of [[-0.83, 1], [0.83, -1]]) {
       const c = hinge + sign * 0.41;
