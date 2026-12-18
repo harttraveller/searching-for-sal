@@ -97,6 +97,17 @@ painting('second-ed-window', {
     s.fillRect(140, 0, w - 140, h);
   },
   sign: { text: 'W. Ames 25', x: 790, y: 962, size: 30, colour: '#2a1e18', who: 'wendell ames, a house painter' },
+  after(g) {
+    // Under the signature, scratched into the wet paint with the brush's
+    // end: seen only from a hand's breadth away.
+    g.save();
+    g.translate(560, 990);
+    g.rotate(-0.03);
+    g.font = hand('wendell ames, a house painter', 15, 'pencil');
+    g.fillStyle = 'rgba(214,190,150,0.8)';
+    g.fillText('for H. Vega, who leaves the zero up', 0, 0);
+    g.restore();
+  },
 });
 
 // Pop's scorecard: Mets and Pirates, a Sunday at Shea, kept in his own
