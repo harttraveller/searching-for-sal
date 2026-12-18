@@ -554,7 +554,7 @@ function banquette(color) {
   if (color === 0x30574e)
     for (let i = 0; i < 3; i++)
       if (hangOn('cafe:wall' + i, 4.716 + 0.0165, 2.291, -1.69 - i * 2.121, -pi / 2, 1.02, 1.315))
-        hangOn('cafe:label' + i, 4.716 + 0.0165, 1.55, -1.69 - i * 2.121 - 0.72, -pi / 2, 0.15, 0.1);
+        hangOn('cafe:label' + i, 4.716 + 0.0165, 1.55, -1.69 - i * 2.121 + 0.72, -pi / 2, 0.15, 0.1);
       else
       wallArt(
         4.716,

@@ -418,7 +418,7 @@ piece('poster-letting', {
     line(g, 'HUDSON STREET', w / 2, m + h * 0.07, w - 2 * m, 'deco', dark);
     line(g, 'BETWEEN PERRY AND CHARLES', w / 2, m + h * 0.105, (w - 2 * m) * 0.7, 'fair', brick);
     // The block in a bird's-eye view: two rows of four, the street between.
-    const cx = w / 2, cy = h * 0.4, sx = w * 0.066, sy = h * 0.026;
+    const cx = w / 2, cy = h * 0.47, sx = w * 0.06, sy = h * 0.022;
     const iso = (a, b, c = 0) => [cx + (a - b) * sx, cy + (a + b) * sy - c];
     ink(g, '#c9c2b0', () => poly(g, [iso(-0.5, -4.5), iso(1.5, -4.5), iso(1.5, 4.5), iso(-0.5, 4.5)]));
     const heights = [4, 4, 4, 4, 4, 4, 4, 4];
