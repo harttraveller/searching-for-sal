@@ -190,6 +190,23 @@ export const entrances = [
   [[door(0.83, true)], [door(-0.15, false)], [door(-0.93, true, 7.47)]],
   [[door(0.95, false, 7.49)], [door(1.48, false, 7.28)], [door(-0.32, true)]],
 ];
+// The openings in the wall between the rooms and the stair hall, at depth
+// backWall, as [u0, u1, y0, y1]: the shop's back passage, and on each storey
+// above it the flats' doorways, taken at the full height of the storey. The
+// eye in a room sees the hall, and anything beyond it, only through these.
+const hallGaps = [];
+export function hallOpenings(id) {
+  if (hallGaps[id]) return hallGaps[id];
+  const { entry, street } = plans[id],
+    out = [[street < 0 ? -4.82 : entry - 0.56, street > 0 ? 4.82 : entry + 0.56, 0, 2.374]];
+  for (let j = 1; j < 4; j++)
+    for (const e of entrances[id][j - 1]) {
+      const mid = e.side ? 0 : e.u,
+        w = e.side ? studioLobby : 0.526 + (e.depth < backWall ? 0.06 : 0);
+      out.push([mid - w, mid + w, floors[j], floors[j] + 3.15]);
+    }
+  return (hallGaps[id] = out);
+}
 export function inHall({ i, left, u, depth }, feet) {
   if (depth >= backWall) {
     if (feet < roof) return depth <= 11.02;

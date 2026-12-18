@@ -11,7 +11,33 @@ const matrix = new T.Matrix4(),
 const anchor = new T.Vector3(Infinity, 0, 0);
 const { min, max, hypot } = Math;
 let lastPixels = 0;
-function alternate(kind) {
+// The leaves of vines.js are strips of thirteen rows of three points. Seen
+// from a few metres off, these rows are enough to keep each outline (the
+// fig's two lobes included) at a third to a half of the triangles.
+const leafRows = { cordate: [0, 2, 4, 7, 10, 12], lanceolate: [0, 3, 6, 9, 12], figLeaf: [0, 2, 3, 5, 7, 10, 12] };
+function fewerRows(source, rows) {
+  const from = source.attributes.position,
+    uvs = source.attributes.uv;
+  if (!from || !uvs || from.count !== 39) return null;
+  const position = [],
+    uv = [],
+    index = [];
+  for (const [n, j] of rows.entries())
+    for (let i = 0; i < 3; i++) {
+      const k = j * 3 + i;
+      position.push(from.getX(k), from.getY(k), from.getZ(k));
+      uv.push(uvs.getX(k), uvs.getY(k));
+      const v = n * 3 + i;
+      if (n && i) index.push(v - 4, v - 1, v, v - 4, v, v - 3);
+    }
+  const g = new T.BufferGeometry();
+  g.setIndex(index);
+  g.setAttribute('position', new T.Float32BufferAttribute(position, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+function alternate(kind, source) {
   if (coarse.has(kind)) return coarse.get(kind);
   let g;
   if (kind === 'ball') g = new T.SphereGeometry(0.5, 6, 4);
@@ -19,6 +45,7 @@ function alternate(kind) {
   else if (kind === 'seed') g = new T.IcosahedronGeometry(0.5, 0);
   else if (kind === 'twig') g = new T.CylinderGeometry(0.32, 0.5, 1, 4);
   else if (kind.startsWith('ring0.')) g = new T.TorusGeometry(1, +kind.slice(4), 4, 12);
+  else if (leafRows[kind]) g = fewerRows(source, leafRows[kind]);
   if (g) coarse.set(kind, g);
   return g;
 }
@@ -29,30 +56,58 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
   const count = mesh.count,
     source = mesh.geometry;
   const limits = animated ? null : new Float32Array(count * 4);
-  const simple = alternate(kind);
-  if (!limits && !simple) return;
-  if (limits) {
-    if (!source.boundingBox) source.computeBoundingBox();
-    source.boundingBox.getSize(size);
-    for (let j = 0; j < count; j++) {
-      mesh.getMatrixAt(j, matrix);
-      const m = matrix.elements,
-        k = j * 4;
-      source.boundingBox.getCenter(center).applyMatrix4(matrix);
-      const x = size.x * hypot(m[0], m[1], m[2]),
-        y = size.y * hypot(m[4], m[5], m[6]),
-        z = size.z * hypot(m[8], m[9], m[10]);
-      const w = max(x, y, z),
-        b = x + y + z - w - min(x, y, z);
-      // Keep long fine rails, wires and inscriptions visible.
-      const extent = w * (mode === 'glow' ? 2.5 : 0.691) + 0.309 * b;
-      limits[k] = center.x;
-      limits[k + 1] = center.y;
-      limits[k + 2] = center.z;
-      limits[k + 3] = extent;
+  const simple = alternate(kind, source);
+  // The largest piece of a moving batch: the batch goes as a whole once
+  // even that is too small to see from where the eye is.
+  let reach = 0,
+    west = Infinity,
+    east = -Infinity;
+  if (!source.boundingBox) source.computeBoundingBox();
+  source.boundingBox.getSize(size);
+  for (let j = 0; j < count; j++) {
+    mesh.getMatrixAt(j, matrix);
+    const m = matrix.elements,
+      k = j * 4;
+    const x = size.x * hypot(m[0], m[1], m[2]),
+      y = size.y * hypot(m[4], m[5], m[6]),
+      z = size.z * hypot(m[8], m[9], m[10]);
+    const w = max(x, y, z),
+      b = x + y + z - w - min(x, y, z);
+    // Keep long fine rails, wires and inscriptions visible.
+    const extent = w * (mode === 'glow' ? 2.5 : 0.691) + 0.309 * b;
+    reach = max(reach, extent);
+    if (!limits) continue;
+    source.boundingBox.getCenter(center).applyMatrix4(matrix);
+    limits[k] = center.x;
+    limits[k + 1] = center.y;
+    limits[k + 2] = center.z;
+    limits[k + 3] = extent;
+    // How far west and east the batch reaches, whichever way a piece is
+    // turned: see streetSeen().
+    const half = hypot(x, y, z) / 2;
+    west = min(west, center.x - half);
+    east = max(east, center.x + half);
+  }
+  groups.push({ mesh, limits, count, source, simple, detail: source, room, near: count, mirror: count, reach, west, east, out: false });
+}
+// From inside a house whose own front is out of view, nothing east of the
+// west row's front wall (or west of the east row's) can be seen: no line of
+// sight leaves a house but through its own front or its own rear wall.
+// `side` is -1 for an eye so placed in the west row, 1 in the east row and
+// 0 for an eye that may see the street. A batch that lies wholly on the
+// far side of that wall then draws nothing, in the eye's view and in every
+// mirror's. Batches of a room or a yard have their own rules in render.js.
+const westFront = -4.1,
+  eastFront = 15.45;
+export function streetSeen(side) {
+  for (const g of groups) {
+    if (g.room) continue;
+    if (g.limits) g.out = side < 0 ? g.west > westFront : side > 0 ? g.east < eastFront : false;
+    else {
+      const s = g.mesh.boundingSphere;
+      g.out = !!s && !!g.mesh.userData.heart && (side < 0 ? s.center.x - s.radius > westFront : side > 0 ? s.center.x + s.radius < eastFront : false);
     }
   }
-  groups.push({ mesh, limits, count, source, simple, detail: source, room, near: count, mirror: count });
 }
 function swap(a, i, j, n) {
   const l = i * n,
@@ -130,6 +185,17 @@ function sort(g, p, pixels) {
   g.near = end;
   g.mirror = front;
 }
+// Moving parts keep their places in the buffer, so a moving batch is drawn
+// whole or not at all. Its sphere (render.js, stray) holds every part
+// wherever it has gone, and a part that swells counts at its largest. This
+// is asked every frame: the batch may be coming toward a still eye.
+function whole(g, p, pixels) {
+  const u = g.mesh.userData,
+    s = g.mesh.boundingSphere;
+  if (!s || !u.heart) return;
+  const d = hypot(s.center.x - p.x, s.center.y - p.y, s.center.z - p.z) - s.radius;
+  g.near = g.mirror = d > 0.61 + pixels * g.reach * u.swell ? 0 : g.count;
+}
 export function reflectedDetail(camera, height) {
   const pixels = Math.max(246, (height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * 0.58);
   const update = anchor.distanceToSquared(camera.position) > 0.106 || lastPixels !== pixels;
@@ -138,14 +204,15 @@ export function reflectedDetail(camera, height) {
     lastPixels = pixels;
     for (const item of groups) sort(item, anchor, pixels);
   }
+  for (const g of groups) if (!g.limits) whole(g, camera.position, pixels);
   for (const g of groups) {
-    g.mesh.count = g.mirror;
+    g.mesh.count = g.out ? 0 : g.mirror;
     if (g.simple) g.mesh.geometry = g.simple;
   }
 }
 export function eyeDetail() {
   for (const g of groups) {
-    g.mesh.count = g.near;
+    g.mesh.count = g.out ? 0 : g.near;
     if (g.simple) g.mesh.geometry = g.detail;
   }
 }

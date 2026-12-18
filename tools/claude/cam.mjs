@@ -23,8 +23,11 @@ const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => {
   const prev = all[i - 1];
   return !(prev && prev.startsWith('--') && !['--reload'].includes(prev));
 });
-const W = Number(arg('w', 1600)),
-  H = Number(arg('h', 900));
+// A machine with no graphics card draws 1600 by 900 too slowly to load in
+// (a page there can go four minutes without answering), so it starts small.
+const slow = process.platform !== 'darwin';
+const W = Number(arg('w', slow ? 800 : 1600)),
+  H = Number(arg('h', slow ? 450 : 900));
 const jpg = arg('jpg') ? Number(arg('jpg')) : undefined;
 
 function build() {
