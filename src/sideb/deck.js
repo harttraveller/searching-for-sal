@@ -144,11 +144,10 @@ function deck(x, z, side, label) {
     ),
   );
   // The speed key. A record cut at 33⅓ played at 45 runs a third fast.
-  const key = at(x - 0.188, 1.08, z + 0.165);
   touch(
-    key[0],
-    key[1],
-    key[2],
+    x - 0.188,
+    1.08,
+    z + 0.165,
     0.03,
     1.4,
     () => (spin.speed > 1 ? 'Press 33' : 'Press 45'),

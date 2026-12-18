@@ -52,7 +52,7 @@ export function warmth(heaters, glass) {
   box(0.28, 0.556, -0.236, 0.004, 0.016, 0.004, 0xd7d2c4, 'white', 0, 0.5, 0, 'metal');
   const c = point(0.28, 0.55, -0.24);
   let heard = null;
-  touch(c.x, c.y, c.z, 0.03, 1.5, () => (state.on ? 'Switch the amplifier off' : 'Switch the amplifier on'), (audio) => {
+  touch(0.28, 0.55, -0.24, 0.03, 1.5, () => (state.on ? 'Switch the amplifier off' : 'Switch the amplifier on'), (audio) => {
     state.on = !state.on;
     motion.asleep = false;
     audio.sideB?.('amp', state.on);
