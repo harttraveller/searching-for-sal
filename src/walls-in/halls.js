@@ -145,6 +145,25 @@ function byRule(id, j) {
     const s = spans[k]?.find(([a]) => a < 8.2);
     if (s) face[k](() => K.rub(along[k](8.08), 1.25, 0.22, 1.3));
   }
+  // The rear brick round the yard window: the bell wire of 1888 down its
+  // jamb to nothing, the brick rubbed by hands that lean to look out, and
+  // the stain where the gutter overflowed.
+  const rs = (spans.rear ?? []).slice().sort((p, q) => p[0] - q[0]);
+  for (let k = 1; k < rs.length; k++) {
+    const g0 = rs[k - 1][1],
+      g1 = rs[k][0];
+    if (g1 - g0 < 0.9 || g1 - g0 > 2.6) continue;
+    const side = (id + j) % 2 ? g1 + 0.16 : g0 - 0.16;
+    face.rear(() => {
+      K.wire([[side, 3.1, 0.008], [side, 1.98, 0.008], [side + ((id + j) % 2 ? 0.05 : -0.05), 1.96, 0.008]], 0x3a3029);
+      K.rub(side + ((id + j) % 2 ? 0.2 : -0.2), 1.3, 0.24, 0.7);
+    });
+    break;
+  }
+  if (rs.length) {
+    const w = rs.reduce((p, q) => (q[1] - q[0] > p[1] - p[0] ? q : p));
+    if (w[1] - w[0] > 1.0 && (id + j) % 3 !== 1) face.rear(() => K.leak(w[0] + (w[1] - w[0]) * 0.6, 2.5, 0.55));
+  }
   // A ghost of the board or the mirror that hung here, and a long crack.
   const g = take(0.7);
   if (g) face[g.k](() => K.ghost(g.lo + (g.hi - g.lo) * (0.3 + 0.4 * r()), 1.75, 0.4 + 0.2 * r(), 0.5, (id + j) % 2 === 0));
