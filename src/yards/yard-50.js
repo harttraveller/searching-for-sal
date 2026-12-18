@@ -10,7 +10,7 @@
 // corner, is the dwarf bamboo the shop's founder planted in 1972: knee high,
 // a forest at 7 cm, with a bench, a lamp and a deer-scarer in it.
 import { box, add, solid, plane, group, pole, ball, ring, line, pi, canvas, capture, tintPart } from '../render.js';
-import { blade, creeper } from '../vines.js';
+import { blade, creeper, fern } from '../vines.js';
 import { variation } from '../street-trees.js';
 import { mover, swing, slide, worked } from '../works.js';
 import { touch } from '../touch.js';
@@ -20,9 +20,9 @@ import { peg } from '../drying.js';
 import { pot } from './yard-44.js';
 
 const { sin, cos, hypot, min } = Math;
-const shutterGreen = [0x5e7466, 0x56695c, 0x6a7c6c, 0x4f6457],
+const shutterGreen = [0x9fb4a4, 0x93a898, 0xaabba8, 0x8ca290],
   culmGreens = [0x7c8f3e, 0x6b8236, 0x8f9a48, 0x5d7431, 0xa39a52],
-  leafGreens = [0x4f7a39, 0x5d8a3e, 0x3f6a34, 0x6f9446, 0x8aa04f, 0xb9b07a],
+  leafGreens = [0x3f6a34, 0x4f7a39, 0x2f5a2e, 0x5d8a3e, 0x6f9446, 0xd2caa0],
   stoneGrey = [0x8f8b84, 0x7f7b74, 0x9c968c, 0x86827a];
 
 // The screen and the grove. Screen A along z -14.95 from x 1.0 to the wall,
@@ -121,8 +121,8 @@ function wicket() {
     () =>
       group(gate.x, 0, gate.z0, pi / 2, () => {
         // Pickets on two rails, the bottom ones stopping short for the cats.
-        for (let j = 0; j < 9; j++) box(0.06 + j * 0.122, 0.66, 0, 0.075, 1.02 - (j % 2) * 0.05, 0.022, 0x8a9a86, 'wood');
-        for (const y of [0.34, 0.98]) box(w / 2, y, 0.02, w - 0.02, 0.07, 0.022, 0x7a8a76, 'wood');
+        for (let j = 0; j < 9; j++) box(0.06 + j * 0.122, 0.66, 0, 0.075, 1.02 - (j % 2) * 0.05, 0.022, 0xc8c4b0, 'wood');
+        for (const y of [0.34, 0.98]) box(w / 2, y, 0.02, w - 0.02, 0.07, 0.022, 0xb8b4a0, 'wood');
         line(0.06, 0.34, 0.03, w - 0.06, 0.98, 0.03, 0.012, 0x7a8a76, 'pole', 'wood');
         // A thumb latch and a bit of string to lift it from the far side.
         box(w - 0.05, 0.92, 0.04, 0.09, 0.016, 0.012, 0x3a3632, 'white', 0, 0, 0, 'metal');
@@ -177,23 +177,23 @@ function path() {
 function bamboo() {
   const r = variation(5021);
   const culms = [];
-  for (let n = 0; n < 1400 && culms.length < 230; n++) {
+  for (let n = 0; n < 3000 && culms.length < 330; n++) {
     const x = r(grove.x0 + 0.05, grove.x1 - 0.04),
       z = r(grove.z1 + 0.05, grove.z0 - 0.05);
     const dw = nearPath(walk, x, z),
       dt = nearPath(trail, x, z);
     if (dw < 0.36 || dt < 0.07) continue;
     if (hypot(x - bench.x, z - bench.z) < 0.55 || hypot(x - basin.x, z - basin.z) < 0.45) continue;
-    if (culms.some(([u, v]) => hypot(u - x, v - z) < 0.075)) continue;
+    if (culms.some(([u, v]) => hypot(u - x, v - z) < 0.065)) continue;
     // Taller toward the walls, low where it meets the path.
-    const h = min(1.3, 0.28 + dw * 0.85 + r(-0.12, 0.2));
+    const h = min(1.15, 0.3 + dw * 0.7 + r(-0.12, 0.18));
     culms.push([x, z, h]);
   }
   for (const [x, z, h] of culms) {
     const lean = r(-0.12, 0.12),
       tip = [x + lean, h, z + r(-0.12, 0.12)],
       c = culmGreens[Math.floor(r(0, 5))];
-    const rad = 0.0035 + h * 0.003;
+    const rad = 0.0022 + h * 0.0022;
     const nodes = Math.max(3, Math.round(h / 0.11));
     let px = x,
       py = 0,
@@ -208,21 +208,23 @@ function bamboo() {
       // A node ring on the lower culm, where it can be seen at 7 cm.
       if (k < 3) ring(nx, ny, nz, rad * 1.25, rad * 0.35, c - 0x101008, pi / 2, 0, 'sprig');
       // Leaves in fans from the upper nodes.
-      if (t > 0.35) {
-        const fan = t > 0.8 ? 4 : 2;
-        for (let j = 0; j < fan; j++)
+      if (t > 0.25) {
+        const fan = t > 0.7 ? 6 : 3;
+        for (let j = 0; j < fan; j++) {
+          const len = r(0.11, 0.2) * (0.75 + h * 0.25);
           blade(
             nx,
             ny,
             nz,
-            r(0.09, 0.17) * (0.7 + h * 0.3),
-            0.022,
+            len,
+            len * 0.26,
             r(0, 2 * pi),
-            r(-0.5, 0.25),
+            r(-0.25, 0.35),
             leafGreens[Math.floor(r(0, 6))],
             'lanceolate',
             r(-0.3, 0.3),
           );
+        }
       }
       px = nx;
       py = ny;
@@ -230,11 +232,11 @@ function bamboo() {
     }
   }
   // Last year's leaves under it, pale and curled, and moss by the wall.
-  for (let k = 0; k < 220; k++) {
+  for (let k = 0; k < 420; k++) {
     const x = r(grove.x0, grove.x1),
       z = r(grove.z1, grove.z0);
     if (nearPath(walk, x, z) < 0.25) continue;
-    plane(x, r(0.001, 0.004), z, r(0.012, 0.02), r(0.07, 0.12), [0xc9b57a, 0xb39a5e, 0xd8c890][k % 3], 'white', r(0, 2 * pi), -pi / 2, 0, 'petal');
+    plane(x, r(0.001, 0.004), z, r(0.02, 0.03), r(0.08, 0.13), [0xa89a62, 0x8a7a4a, 0xb8a878, 0x6a6a3a][k % 4], 'white', r(0, 2 * pi), -pi / 2, 0, 'petal');
   }
   for (let k = 0; k < 70; k++) {
     const a = r(0, pi / 2),
@@ -565,7 +567,24 @@ function smallWorlds() {
   });
 }
 
+// Ferns and hellebores along the back wall and the fence, the path's edge.
+function borders() {
+  for (const [x, z, h, seed] of [
+    [-1.5, -17.55, 0.55, 5061],
+    [-0.8, -17.6, 0.45, 5062],
+    [-0.1, -17.55, 0.6, 5063],
+    [0.55, -17.6, 0.4, 5064],
+    [-4.6, -13.3, 0.5, 5065],
+    [-4.55, -12.7, 0.42, 5066],
+    [-2.0, -17.6, 0.38, 5067],
+    [-1.25, -16.05, 0.3, 5068],
+    [-2.4, -14.9, 0.34, 5069],
+  ])
+    fern(x, 0, z, h, seed, seed % 3 === 0);
+}
+
 export function yard50() {
+  borders();
   sheet();
   shutters();
   wicket();

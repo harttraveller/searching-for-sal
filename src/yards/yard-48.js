@@ -43,16 +43,20 @@ function ivyWall() {
         nz = face - 0.012 - w * 0.9;
       line(px, py, pz, nx, ny, nz, w * (1 - 0.5 * t), depth ? 0x5a3a2a : 0x4a3428, 'twig');
       stems.push([nx, ny, depth]);
-      if (!depth && i > 4 && i % 5 === 2) grow(nx, ny, r(1.0, 2.4), w * 0.45, r(-1.3, 1.3), 1);
-      else if (depth === 1 && i % 6 === 3) grow(nx, ny, r(0.4, 1.0), w * 0.6, r(-1.5, 1.5), 2);
+      if (!depth && i > 3 && i % 3 === 1) grow(nx, ny, r(1.0, 2.6), w * 0.45, r(-1.4, 1.4), 1);
+      else if (depth === 1 && i % 3 === 2) grow(nx, ny, r(0.4, 1.1), w * 0.6, r(-1.6, 1.6), 2);
       px = nx;
       py = ny;
     }
   };
   for (const [x, h] of [
-    [-3.9, 6.2],
+    [-4.3, 5.2],
+    [-3.6, 6.6],
+    [-2.6, 4.4],
     [-2.05, 7.3],
+    [-1.2, 5.8],
     [-0.45, 6.8],
+    [0.4, 4.9],
     [1.25, 5.6],
   ])
     grow(x, 0.15, h, 0.032, r(-0.25, 0.25), 0);
@@ -60,12 +64,12 @@ function ivyWall() {
   // patch over the nest, which has its own flap.
   for (const [x, y] of stems) {
     if (y < 0.6) continue;
-    const k = y < 1.3 ? 1 : 3 + (r() < 0.4 ? 1 : 0);
+    const k = y < 1.0 ? 2 : 6 + Math.floor(r(0, 3));
     for (let j = 0; j < k; j++) {
-      const lx = x + r(-0.13, 0.13),
-        ly = y + r(-0.1, 0.1);
+      const lx = x + r(-0.2, 0.2),
+        ly = y + r(-0.14, 0.12);
       if (Math.abs(lx - nest.x) < 0.3 && Math.abs(ly - nest.y) < 0.26) continue;
-      const s = r(0.1, 0.19),
+      const s = r(0.13, 0.24),
         red = ly > 1.6 || r() < 0.5;
       blade(lx, ly, face - r(0.02, 0.14), s, s * 1.05, pi + r(-0.9, 0.9), r(0.2, 1.4), red ? ivyRed[Math.floor(r(0, 7))] : ivyGreen[Math.floor(r(0, 3))], 'figLeaf', r(-0.5, 0.5));
     }
