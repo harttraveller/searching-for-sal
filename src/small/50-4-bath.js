@@ -27,10 +27,12 @@ note(
   21,
 );
 
+// Film cans of two makes: black with grey lids, and the milky ones.
 const black = 0x1a1a1c,
+  milky = 0xd8d6cc,
   cap = 0x8e9196;
-function can(x, z, full) {
-  pole(x, 0.0255, z, 0.0155, 0.051, black, 'white', 'lit');
+function can(x, z, full, k = 0) {
+  pole(x, 0.0255, z, 0.0155, 0.051, k % 3 ? milky : black, 'white', 'lit');
   pole(x, 0.0522, z, 0.0162, 0.0034, cap, 'white', 'porcelain');
   if (!full) return;
   // A scrap of tape on the full ones, and the meniscus seen through the
@@ -72,7 +74,7 @@ export function waterStore() {
     const row = k % 2,
       x = 4.79 - row * 0.036,
       z = -6.16 - Math.floor(k / 2) * 0.034;
-    can(x, z, k < 22);
+    can(x, z, k < 22, k);
   }
   // The notice and the tally, propped against the foot by the room.
   slip('p50water', 4.058 - 0.03, 0.03, -6.07, 0.04, 0xeee6d2, pi / 2 + 0.25, -0.1);
@@ -80,6 +82,8 @@ export function waterStore() {
   touch(4.03, 0.03, -6.03, 0.03, 0.2, 'Read the notices', (audio, notify) => {
     notify('WATER OFF, Nos. 50 & 51, Wed. 4 Nov., 10 a.m. to 6 p.m. Store two cans a bay, fourteen bays this side. From the drip, not the tap. O. Pell, Sec. — and the keeper’s tally: a drop each 20 seconds, 600 drops a can, 22 of 28 filled. A. M.', 9000);
   }, () => lens.height < 0.1);
+  // A lamp by the rows, where the room can see it.
+  thimble(4.12, 0, -6.34);
   // A lamp for whoever minds the can.
   thimble(tx - 0.03, 0, dz + 0.06);
   pool(tx - 0.02, dz + 0.1, 0.16);

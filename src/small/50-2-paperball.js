@@ -46,8 +46,10 @@ export function paperBall() {
       if (y < -0.75) continue;
       const yaw = Math.atan2(x, z),
         pitch = -Math.asin(y);
-      const size = r * (0.62 + 0.18 * Math.sin(k * 2.3));
-      plane(x * r, r + y * r * 0.92, z * r, size, size * 0.8, k % 3 ? page : fold, 'white', yaw, pitch, 0.6 * Math.sin(k * 1.7), 'petal');
+      // Creased: each facet sunk or proud of the ball, and tipped.
+      const size = r * (0.55 + 0.3 * Math.abs(Math.sin(k * 2.3))),
+        d = r * (0.86 + 0.16 * Math.sin(k * 5.1));
+      plane(x * d, r + y * d * 0.92, z * d, size, size * (0.55 + 0.35 * Math.abs(Math.cos(k * 3.7))), k % 3 ? page : fold, 'white', yaw + 0.5 * Math.sin(k * 7.3), pitch + 0.45 * Math.cos(k * 4.1), 1.4 * Math.sin(k * 1.7), 'petal');
     }
     // The ridges of the creases, sharp, on the outside.
     for (let k = 0; k < 9; k++) {

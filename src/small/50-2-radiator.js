@@ -43,7 +43,7 @@ export function behindRadiator() {
   thread(rx - 0.25, 0.052, z, rx + 0.05, 0.05, z, 0xd8ceb8, 0.0003);
   for (let k = 0; k < 6; k++) {
     const x = rx - 0.22 + k * 0.045;
-    for (const s of [-1, 1]) plane(x, 0.036, z + s * 0.0012, 0.024, 0.032, margin, 'white', 0, s * 0.05, 0, 'petal');
+    for (const s of [-1, 1]) plane(x, 0.036, z + s * 0.0012, 0.024, 0.032, margin, 'white', (k % 2 ? 0.7 : -0.6), s * 0.05, 0, 'petal');
   }
   // The press: cut strips stacked square, the nut on top. The nut lifts.
   const px = rx + 0.16;
@@ -64,6 +64,8 @@ export function behindRadiator() {
   pool(rx - 0.25, -0.19, 0.12);
   // The light out of the open end, and the strip on the top rib.
   seam(rx + 0.44, -0.19, 0.1, pi / 2, 0.08);
+  // A second lamp at the open end, a porch light for the way in.
+  thimble(rx + 0.41, 0, -0.17, 0.9);
   pool(rx + 0.48, -0.2, 0.07, 0xffa850);
   group(rx - 0.08, 0.405, -0.316, 0, () => {
     plane(0, 0.0015, 0, 0.026, 0.12, margin, 'white', 0, -pi / 2, 0, 'petal');
