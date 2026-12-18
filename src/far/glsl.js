@@ -88,6 +88,20 @@ float farWake(float k,vec2 p){
  float arms=exp(-arm/(1.5+behind*.02))*exp(-behind/(240.*size))*step(0.,behind);
  return clamp(moving/18.,0.,1.)*(trail*.9+arms*.55);
 }
+// The sky at the bearing d, as weather.js paints it for the hour, without
+// its clouds: the golden sky of the afternoon, the blue hour, the night.
+vec3 farAir(vec3 d){
+ float h=max(d.y,0.),a=length(sun-d);
+ float w=clamp(.45+.62*dot(d,sun),0.,1.);
+ vec3 peach=mix(vec3(.91,.722,.696),vec3(1.,.639,.334),w);
+ vec3 pale=mix(vec3(.493,.657,.816),vec3(.918,.794,.586),w);
+ vec3 c=mix(peach,pale,smoothstep(.0,.214,h));
+ c+=vec3(1.,.8,.5)*.3*exp(-a*2.3)+vec3(1.,.74,.42)*.26*w*w*exp(-h*7.);
+ vec3 blue=mix(vec3(.46,.4,.46),vec3(.075,.13,.29),smoothstep(0.,.5,h))+vec3(.6,.3,.14)*w*w*exp(-h*6.)*.9;
+ vec3 dark=mix(vec3(.2,.135,.095),vec3(.012,.016,.032),smoothstep(0.,.42,h))+vec3(.05,.03,.02)*exp(-h*14.);
+ c=mix(c,blue,clamp(night*2.,0.,1.));
+ return mix(c,dark,clamp(night*2.-1.,0.,1.));
+}
 vec3 farSky(vec3 d){
  float h=max(d.y,0.);
  vec3 low=mix(vec3(.78,.7,.62),vec3(1.,.78,.55),clamp(.5+.6*dot(d,sun),0.,1.));
