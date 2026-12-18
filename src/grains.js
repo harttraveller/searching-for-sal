@@ -82,7 +82,9 @@ export function streetScale() {
         const angle = 2.4 * b,
           xx = x + 0.067 * Math.cos(angle),
           size = 0.009 + 0.04 * rng();
-        reed(
+        // Only where the joint stays damp: in patches, not a ruled line.
+        const damp = Math.sin(xx * 1.7 + z * 0.9) * Math.sin(xx * 0.63 - z * 2.1 + 1.3) > 0.28;
+        (damp ? reed : skip)(
           xx,
           -0.003,
           z,

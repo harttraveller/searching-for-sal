@@ -3,7 +3,7 @@
 // scripts can connect, shoot and disconnect without rebuilding the world.
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync, rmdirSync, rmSync, statSync, readdirSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, rmdirSync, rmSync, statSync, readdirSync, renameSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -65,12 +65,32 @@ const idleFor = 100000;
 const slotted = !mac && !process.env.CLAUDE_CDP_PORT;
 const slotFile = (k) => path.join(slotsDir, k + '.json');
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// A record that does not parse was caught half written by a tool that
+// still rewrites it in place: look again rather than take the slot for
+// free. (Read as "nobody holds this", it cost the holder its browser: the
+// next tool in line took the slot and stopped the browser on its port.)
+const nap = new Int32Array(new SharedArrayBuffer(4));
 function readSlot(k) {
-  try {
-    return JSON.parse(readFileSync(slotFile(k), 'utf8'));
-  } catch {
-    return null;
+  for (let n = 0; n < 5; n++) {
+    let text;
+    try {
+      text = readFileSync(slotFile(k), 'utf8');
+    } catch {
+      return null;
+    }
+    try {
+      return JSON.parse(text);
+    } catch {}
+    Atomics.wait(nap, 0, 0, 12);
   }
+  return null;
+}
+// A record is replaced whole, never rewritten in place, so that another
+// checkout reading at the same moment sees the old one or the new one.
+function writeSlot(k, record) {
+  const tmp = slotFile(k) + '.' + process.pid + '.tmp';
+  writeFileSync(tmp, JSON.stringify(record));
+  renameSync(tmp, slotFile(k));
 }
 function running(pid) {
   if (!(pid > 1)) return false;
@@ -139,7 +159,7 @@ const mine = () => {
 function touchSlot(more) {
   const s = slot >= 0 && readSlot(slot);
   if (s && s.owner === root)
-    writeFileSync(slotFile(slot), JSON.stringify({ ...s, ...more, used: s.keep ? s.used : Date.now() }));
+    writeSlot(slot, { ...s, ...more, used: s.keep ? s.used : Date.now() });
 }
 async function claimSlot() {
   if (!slotted) return;
@@ -159,7 +179,7 @@ async function claimSlot() {
       const k = free >= 0 ? free : idle;
       if (k < 0) return null;
       const evicted = readSlot(k)?.pid;
-      writeFileSync(slotFile(k), JSON.stringify({ owner: root, pid: 0, used: Date.now() }));
+      writeSlot(k, { owner: root, pid: 0, used: Date.now() });
       return { k, evicted, taken: true };
     });
     if (got) {

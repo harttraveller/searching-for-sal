@@ -76,9 +76,14 @@ export function soundscape() {
     samples.tock = impact(0.098, 1097, 88, 0.36);
     samples.landing = impact(0.122, 104, 38, 0.26);
     samples.catch = impact(0.266, 187, 21, 0.76);
-    samples.snap = impact(0.034, 2650, 190, 0.5);
-    samples.latch = impact(0.095, 610, 56, 0.6);
+    // The switch and the latch rise over about a millisecond, not 0.4 ms:
+    // still a click under the hand, without the tick of a spark.
+    samples.snap = impact(0.034, 2650, 190, 0.5, 900);
+    samples.latch = impact(0.095, 610, 56, 0.6, 900);
     samples.wood = impact(0.21, 142, 27, 0.5);
+    // The wood sample for a knuckle (tap): less grain, and a rise of 2 ms,
+    // since the smallest visitor plays it three times fast.
+    samples.knuckle = impact(0.21, 142, 27, 0.35, 450);
     samples.runners = rush(0.34, 0.5);
     samples.leaf = rush(0.16, 0.2);
   }
@@ -98,15 +103,21 @@ export function soundscape() {
   function knock(key, volume, rate = 1, delay = 0) {
     if (!playing || !samples[key]) return;
     const sound = ac.createBufferSource(),
+      top = ac.createBiquadFilter(),
       weight = ac.createGain();
     sound.buffer = samples[key];
     sound.playbackRate.value = rate * rand(0.96, 1.04);
+    // A soft ceiling: the noise in these samples, played fast, would
+    // otherwise reach far above anything a knuckle or a latch makes.
+    top.frequency.value = 6800;
+    top.Q.value = 0.5;
     weight.gain.value = volume;
-    sound.connect(weight).connect(master);
+    sound.connect(top).connect(weight).connect(master);
     weight.connect(verb);
     sound.start(ac.currentTime + delay);
     sound.onended = () => {
       sound.disconnect();
+      top.disconnect();
       weight.disconnect();
     };
   }
@@ -134,14 +145,14 @@ export function soundscape() {
       for (const v of [o, band, g]) v.disconnect();
     };
   }
-  function impact(length, hz, decay, noise) {
+  function impact(length, hz, decay, noise, rise = 2351) {
     const sample = ac.createBuffer(1, Math.round(length * 22050), 22050);
     const d = sample.getChannelData(0);
     for (let j = 0; j < d.length; j++) {
       const t = j / 22050,
         a = 6.283185 * t * hz;
       d[j] =
-        Math.min(1, 2351 * t) *
+        Math.min(1, rise * t) *
         Math.exp(-decay * t) *
         (0.174 * Math.sin(a) + 0.073 * Math.sin(1.7 * a) + noise * rand(-1, 1));
     }
@@ -157,7 +168,9 @@ export function soundscape() {
     o.type = type;
     o.frequency.value = freq;
     g.gain.setValueAtTime(0, start);
-    g.gain.linearRampToValueAtTime(volume, start + 0.017);
+    // A note shorter than the usual 17 ms rise was silent: the fall was due
+    // before the rise ended. Rise over at most two fifths of the note.
+    g.gain.linearRampToValueAtTime(volume, start + Math.min(0.017, length * 0.4));
     g.gain.exponentialRampToValueAtTime(0.00001, start + length);
     o.connect(g).connect(side).connect(master);
     side.connect(verb);
@@ -219,6 +232,75 @@ export function soundscape() {
       else {
         knock('tick', 0.09, 1.25);
         knock('tick', 0.04, 1.3, 0.24);
+      }
+    } else eggsPath(kind, k);
+  }
+  // ---- Eggs on the way in, third set (src/eggs: skully, buzzed, bellback,
+  // knocks) ----
+  function eggsPath(kind, k) {
+    if (kind === 'skully') {
+      // A waxed crown cap: the flick of a fingernail, the skid over
+      // bluestone, the click as it stops. 0 is picking it up.
+      if (k === 0) return knock('tick', 0.05, 1.5);
+      knock('snap', 0.1, 1.25);
+      knock('runners', 0.045, 2.1, 0.02);
+      knock('tick', 0.06, 1.12, 0.46);
+      if (k === 13) knock('tick', 0.035, 0.9, 0.54);
+    } else if (kind === 'release') {
+      // A street door's electric strike: a coarse 120 Hz hum, then the
+      // latch letting go.
+      for (let j = 0; j < 4; j++) {
+        chime(120, j * 0.28, 0.36, 0.016, 'sawtooth', -0.1);
+        chime(240, j * 0.28, 0.3, 0.005, 'square', -0.1);
+      }
+      knock('latch', 0.09, 0.9, 1.12);
+    } else if (kind === 'bellback') {
+      // Another rider's bell, a thumb bell pitched higher, a block off,
+      // twice and then twice again a little nearer.
+      for (const [t, v, pan] of [[0, 0.004, -0.7], [0.15, 0.004, -0.7], [0.95, 0.006, -0.5], [1.1, 0.006, -0.5]]) {
+        chime(2093, t, 0.9, v, 'sine', pan);
+        chime(2101, t, 0.7, v * 0.7, 'sine', pan);
+        chime(4304, t, 0.3, v * 0.4, 'sine', pan);
+      }
+    } else if (kind === 'kite') {
+      // Out of the leaves, the paper slapping as it sideslips; then down.
+      if (k === 0) {
+        for (let j = 0; j < 4; j++) knock('leaf', 0.12, 0.8 + 0.1 * j, j * 0.09);
+        for (let j = 0; j < 6; j++) knock('runners', 0.05, 1.6 + 0.2 * (j % 2), 0.5 + j * 0.31);
+      } else knock('leaf', 0.1, 0.7);
+    } else if (kind === 'coin') {
+      // A quarter let go in a coin chute: down the steel, then into the
+      // return's cup, spinning out.
+      for (let j = 0; j < 5; j++) knock('tick', 0.05 - 0.006 * j, 1.5 + 0.1 * j, 0.07 * j);
+      knock('latch', 0.08, 1.4, 0.42);
+      for (let j = 0; j < 7; j++) chime(3900 + 120 * (j % 2), 0.48 + 0.045 * j * (1 - j * 0.06), 0.12, 0.004 * (1 - j / 8));
+    } else if (kind === 'lap') {
+      // A tongue in a steel bowl: quick small wet clicks, twice over.
+      for (let j = 0; j < 7; j++) {
+        knock('snap', 0.03, 0.5 + 0.06 * (j % 3), 0.28 * j + (j > 3 ? 0.3 : 0));
+        chime(900 + 140 * (j % 3), 0.28 * j + 0.01 + (j > 3 ? 0.3 : 0), 0.08, 0.003);
+      }
+    } else if (kind === 'tape') {
+      // A tape stopped, spooled back, and the knocks played out of a small
+      // speaker in the room above: thin, a little slow, with hiss.
+      creak(0.5, 900, 2600, 0.006);
+      for (let j = 0; j < k; j++) {
+        knock('tock', 0.035, 0.85, 1.1 + j * 0.27);
+        chime(1650, 1.1 + j * 0.27, 0.1, 0.003);
+      }
+      knock('runners', 0.03, 2.4, 1.0);
+    } else if (kind === 'broom') {
+      // A broom handle on the floor above, twice, hard.
+      knock('landing', 0.22, 0.75, 0);
+      knock('landing', 0.2, 0.78, 0.38);
+    } else if (kind === 'rap') {
+      // A knock answered: k is how many raps, a little apart, through a
+      // wall or down a pipe (k >= 10: on iron, ringing).
+      const n = k % 10,
+        iron = k >= 10;
+      for (let j = 0; j < n; j++) {
+        knock(iron ? 'tock' : 'wood', iron ? 0.05 : 0.09, iron ? 0.7 : 0.8, j * 0.24);
+        if (iron) chime(310, j * 0.24, 0.6, 0.004, 'sine', 0.1);
       }
     }
   }
@@ -534,9 +616,9 @@ export function soundscape() {
     later = [],
     airs = new Map();
   const beds3 = {
-    tap: ['water', 'room', 0.2, 1.5, 1],
-    bath: ['water', 'room', 0.3, 2.2, 0.62],
-    refill: ['water', 'room', 0.09, 1.6, 1.45],
+    tap: ['water', 'room', 0.09, 1.5, 1],
+    bath: ['water', 'room', 0.18, 2.2, 0.62],
+    refill: ['water', 'room', 0.05, 1.6, 1.45],
     gas: ['water', 'room', 0.03, 0.9, 1.9],
     hum: ['hum', 'room', 0.1, 1.1, 1],
     kettle: ['wand', 'room', 0.12, 1.6, 0.8],
@@ -564,7 +646,20 @@ export function soundscape() {
   }
   function make(key) {
     if (samples[key] || !ac) return;
-    if (key === 'water') samples.water = wash(1.6, 0.35, 40);
+    if (key === 'water') {
+      // Running water, its hiss rolled off above about 3.5 kHz. Two poles,
+      // run twice round the loop so that the end leads into the start.
+      const sample = (samples.water = wash(1.6, 0.35, 40)),
+        d = sample.getChannelData(0);
+      let a = 0,
+        b = 0;
+      for (let pass = 0; pass < 2; pass++)
+        for (let j = 0; j < d.length; j++) {
+          a += 0.62 * (d[j] - a);
+          b += 0.62 * (a - b);
+          if (pass) d[j] = b;
+        }
+    }
     else if (key === 'hum') {
       // Twenty-four turns of a sixty-cycle motor, so the loop has no seam.
       const sample = (samples.hum = ac.createBuffer(1, 8820, 22050)),
@@ -617,6 +712,11 @@ export function soundscape() {
         b1 = w;
         d[j] = 0.5 * y + 0.35 * w;
       }
+      // The two resonators ring to about twice full scale: bring the
+      // peak to 0.3, near the radio's level.
+      let peak = 0;
+      for (let j = 0; j < n; j++) peak = Math.max(peak, Math.abs(d[j]));
+      for (let j = 0; j < n; j++) d[j] *= 0.3 / (peak || 1);
     }
   }
   // Start whatever should be sounding and is not, and keep appointments.
@@ -686,7 +786,7 @@ export function soundscape() {
     const m = motor;
     m.whine.frequency.setTargetAtTime(90 + 330 * level, t, 0.08);
     m.low.frequency.setTargetAtTime(260 + 900 * level, t, 0.1);
-    m.gain.gain.setTargetAtTime(level > 0 ? 0.035 + 0.05 * level : 0, t, level > 0 ? 0.12 : 0.25);
+    m.gain.gain.setTargetAtTime(level > 0 ? 0.014 + 0.02 * level : 0, t, level > 0 ? 0.12 : 0.25);
     m.hissGain.gain.setTargetAtTime(0.05 * level, t, 0.15);
     clearTimeout(m.stop);
     if (level === 0)
@@ -772,7 +872,7 @@ export function soundscape() {
       if (!playing) return;
       if (kind === 'flush') {
         make('cistern');
-        start('cistern', 'room', 0.5, at, 2.3, rand(0.95, 1.05));
+        start('cistern', 'room', 0.12, at, 2.3, rand(0.95, 1.05));
         later.push([ac.currentTime + 2.7, () => keep(name, 'refill', true, at)]);
         later.push([
           ac.currentTime + 10.5,
@@ -843,6 +943,43 @@ export function soundscape() {
       else if (kind === 'thud') knock('landing', 0.2, 0.9);
       else if (kind === 'key') knock('tick', 0.09, 0.8);
       else knock('tock', 0.08, 1);
+    },
+    // A knuckle on a thing that has no working of its own (knock.js): two
+    // raps, in the voice of what it is made of. A smaller visitor raps
+    // higher and lighter.
+    tap(what = 'plain', size = 0) {
+      if (!playing) return;
+      const high = [1, 1.2, 1.5, 1.9][size] ?? 1,
+        soft = [1, 0.8, 0.62, 0.48][size] ?? 1;
+      const twice = (key, volume, rate) => {
+        knock(key, volume * soft, rate * high);
+        knock(key, volume * soft * 0.8, rate * high * 1.05, 0.14);
+      };
+      if (what === 'wood') twice('knuckle', 0.11, 1.6);
+      else if (what === 'stone') twice('landing', 0.11, 1.8);
+      else if (what === 'metal') {
+        twice('latch', 0.08, 1.5);
+        chime(880 * high, 0, 0.32, 0.005 * soft, 'triangle');
+        chime(1320 * high, 0.14, 0.27, 0.004 * soft, 'triangle');
+      } else if (what === 'glass')
+        for (const t of [0, 0.14]) {
+          chime(2093 * high, t, 0.42, 0.009 * soft);
+          chime(3144 * high, t + 0.004, 0.24, 0.005 * soft);
+        }
+      else if (what === 'china') {
+        chime(1568 * high, 0, 0.5, 0.008 * soft);
+        chime(2637 * high, 0.003, 0.3, 0.004 * soft);
+      } else if (what === 'soft') knock('runners', 0.08 * soft, 0.6 * high);
+      // A leaf is one soft brush; paper two dry, higher taps (they measured
+      // alike as one brush each).
+      else if (what === 'leaf') knock('leaf', 0.1 * soft, 1.0 * high);
+      else if (what === 'paper') twice('leaf', 0.1, 2.2);
+      else {
+        // Plain (paint on plaster, board): a dull thud with a faint top,
+        // not a quieter wood, which it measured as.
+        twice('landing', 0.1, 0.85);
+        twice('knuckle', 0.022, 1.3);
+      }
     },
     travel(up) {
       // A brushed resonance follows the change of scale.
@@ -1068,7 +1205,7 @@ export function soundscape() {
         for (let j = 0; j < 16; j++) chime(rand(900, 1300), 2.6 + j * rand(0.35, 0.6), 0.05, 0.003);
       } else if (kind === 'wand') {
         knock('latch', 0.06, 1.6);
-        if (at) start('wand', 'cafe', 0.3, at, 3.2, rand(0.96, 1.04));
+        if (at) start('wand', 'cafe', 0.17, at, 3.2, rand(0.96, 1.04));
       } else if (kind === 'grind') {
         knock('snap', 0.06, 0.8);
         creak(2.4, 90, 140, 0.012);
@@ -1088,7 +1225,7 @@ export function soundscape() {
       } else if (kind === 'tap') {
         knock('latch', 0.06, 1.7);
         make('water');
-        if (!coffeeTap && at) coffeeTap = start('water', 'cafe', 0.28, at, 2.6, 1.35, true);
+        if (!coffeeTap && at) coffeeTap = start('water', 'cafe', 0.12, at, 2.6, 1.35, true);
       } else if (kind === 'clock') {
         knock('snap', 0.16, k ? 0.62 : 0.7);
         knock('tock', 0.06, 1.6, 0.01);
@@ -1145,6 +1282,74 @@ export function soundscape() {
           knock('tick', 0.025, 2.2, t);
           t += b * beat;
         }
+      }
+    },
+    // ---- What the east row's shop things answer (src/toys/answers-45.js,
+    // src/luca/answers-47.js, src/owl/answers-49.js, src/brass/answers-51.js).
+    // 'k' is a count, an index or a midi note, by kind.
+    answers(kind, k = 0) {
+      if (!playing) return;
+      const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+      if (kind === 'dominoes') {
+        // A run of k wooden tiles going over one on the next, quickening.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.05, 1.25 + 0.006 * j, t);
+          t += 0.085 - 0.0012 * Math.min(j, 25);
+        }
+        knock('wood', 0.06, 1.9, t + 0.05);
+      } else if (kind === 'stand') {
+        for (let j = 0; j < 6; j++) knock('tick', 0.025, 1.6, j * 0.16);
+      } else if (kind === 'ratchet') {
+        // A pawl over the teeth of a wheel, slowing as the wheel coasts.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.045, 1.9, t);
+          t += 0.09 + 0.012 * j;
+        }
+      } else if (kind === 'growl') {
+        // An old bear's growler: a reed and a bellows, tipped.
+        creak(0.75, 150, 98, 0.05);
+        creak(0.55, 300, 196, 0.012, 0.05);
+      } else if (kind === 'wagon') {
+        knock('runners', 0.12, 0.55);
+        knock('tock', 0.04, 0.7, 0.28);
+      } else if (kind === 'block') {
+        knock('wood', 0.14, 1.7);
+        knock('tock', 0.05, 1.35, 0.06);
+      } else if (kind === 'beads') {
+        for (let j = 0; j < Math.max(1, k); j++) knock('tick', 0.07, 1.15 + 0.03 * j, j * 0.045);
+      } else if (kind === 'doll') {
+        // The halves of a turned doll parting on their lip.
+        knock('tock', 0.08, 1.25);
+        knock('wood', 0.04, 2.1, 0.04);
+      } else if (kind === 'propeller') {
+        for (let j = 0; j < 16; j++) knock('tick', 0.035 * (1 - j / 18), 2.4 - 0.04 * j, j * (0.03 + 0.004 * j));
+      } else if (kind === 'shopbell') {
+        // A brass bell on a coiled spring over a shop door: struck, and
+        // struck again, smaller, as the spring bounces.
+        for (let j = 0; j < 5; j++) ring(hz(k || 86), j * 0.13, 0.024 * 0.55 ** j, 0.2, 1);
+      } else if (kind === 'note') {
+        // A struck bar: a xylophone key, a glass, a bell plate.
+        const f = hz(k);
+        chime(f, 0, 0.9, 0.032, 'triangle');
+        chime(f * 3.98, 0, 0.16, 0.007);
+        knock('tick', 0.03, 1.8);
+      } else if (kind === 'drum') {
+        knock('landing', 0.22, 0.8 + 0.05 * k);
+        knock('catch', 0.05, 1.5);
+      } else if (kind === 'paper') {
+        knock('leaf', 0.1, 1.1);
+        knock('leaf', 0.06, 1.4, 0.12);
+      } else if (kind === 'clink') {
+        chime(2637, 0, 0.35, 0.012);
+        chime(3951, 0.01, 0.25, 0.006);
+        knock('tick', 0.04, 2.4);
+      } else if (kind === 'spring') {
+        creak(0.35, 380, 520, 0.012);
+        knock('latch', 0.06, 1.6, 0.3);
+      } else if (kind === 'tick') {
+        for (let j = 0; j < Math.max(1, k); j++) knock(j % 2 ? 'tock' : 'tick', 0.05, 1.4, j * 0.5);
       }
     },
     // ---- The street's furniture (streetworks/) ----
@@ -1248,9 +1453,9 @@ export function soundscape() {
       if (!ac) return;
       const loops = {
         trio: ['trio', 0.4, 2.7],
-        band: ['sbBand', 0.36, 2.7],
+        band: ['sbBand', 0.22, 2.7],
         crackle: ['sbCrackle', 0.09, 1.3],
-        tape: ['sbSea', 0.34, 2.3],
+        tape: ['sbSea', 0.22, 2.3],
         valves: ['hum', 0.03, 0.6],
       };
       if (loops[kind]) {
@@ -1275,7 +1480,8 @@ export function soundscape() {
             click = 0;
           samples.sbCrackle = fill(1.8, (t) => {
             low += 0.02 * (rand(-1, 1) - low);
-            if (Math.random() < 0.0011) click = rand(0.3, 1) * (Math.random() < 0.5 ? -1 : 1);
+            // Ticks well under the hiss's peaks: a played record, not frying.
+            if (Math.random() < 0.0011) click = rand(0.08, 0.3) * (Math.random() < 0.5 ? -1 : 1);
             click *= 0.82;
             const scratch = t > 0.61 && t < 0.616 ? Math.sin(t * 9000) * 0.6 : 0;
             return 0.5 * low + click + scratch;
@@ -1432,6 +1638,13 @@ export function soundscape() {
             low += 0.6 * (w - low);
             d[j] = 0.25 * (w - low) + (Math.random() < 0.004 ? rand(-0.6, 0.6) : 0) + 0.15 * low;
           }
+          // Take the top off the fizz (one pole near 5 kHz), round the loop.
+          let soft = 0;
+          for (let pass = 0; pass < 2; pass++)
+            for (let j = 0; j < n; j++) {
+              soft += 0.75 * (d[j] - soft);
+              if (pass) d[j] = soft;
+            }
         } else if (key === 'lcTone' && !samples.lcTone) {
           // 350 and 440 together, the North American dial tone.
           const n = 22050,
@@ -1481,8 +1694,65 @@ export function soundscape() {
       } else if (kind === 'radio') knock('snap', 0.08, 1.5);
       else if (kind === 'crossed') {
         make('mumble');
-        start('mumble', 'pizza', 0.05, at, 0.9, 1.15);
+        start('mumble', 'pizza', 0.2, at, 0.9, 1.15);
       }
+    },
+    // ---- The west row's answers (src/*/answers*.js) -----------------------
+    // One short sound each. k is 1 on the way out or up, 0 on the way back.
+    // fruit, pumpkin (taken up, set down), salami (pushed), steady (a hand
+    // on them), page (a book opened or shut), slide (a book drawn out a
+    // hand's length), stack (a book off a pile), board (a hinged board or
+    // a flap), tape (a cassette out of its rack, or turned), grille (a
+    // speaker's cloth frame), stool (a turn on its pin), mat, umbrella,
+    // vu (needles thrown), box (a carton's flaps), cup (china set down).
+    westAnswers(kind, k = 1) {
+      if (!playing) return;
+      if (kind === 'fruit') {
+        if (k) knock('leaf', 0.06, 1.8);
+        else knock('tock', 0.05, 1.5, 0.02);
+      } else if (kind === 'pumpkin') {
+        if (k) knock('leaf', 0.08, 1.2);
+        else knock('wood', 0.09, 0.62, 0.05);
+      } else if (kind === 'salami') {
+        knock('leaf', 0.1, 0.8);
+        for (let j = 0; j < 5; j++) knock('tick', 0.012, 0.5 + 0.05 * j, 0.25 + 0.31 * j);
+      } else if (kind === 'steady') knock('leaf', 0.08, 1.1);
+      else if (kind === 'page') {
+        knock('leaf', 0.12, k ? 1.3 : 1.05);
+        knock('leaf', 0.05, 2.1, 0.08);
+        if (!k) knock('wood', 0.05, 2.4, 0.18);
+      } else if (kind === 'slide') {
+        knock('runners', 0.05, 2.2);
+        knock('leaf', 0.05, 1.6, 0.03);
+      } else if (kind === 'stack') {
+        knock('leaf', 0.08, 0.9);
+        knock('wood', 0.05, k ? 2.1 : 1.8, k ? 0.02 : 0.2);
+      } else if (kind === 'board') {
+        knock('wood', 0.08, k ? 1.4 : 1.2, k ? 0 : 0.25);
+        knock('latch', 0.04, 1.4, 0.02);
+      } else if (kind === 'tape') {
+        knock('snap', 0.05, 1.9);
+        knock('tick', 0.04, 1.4, 0.05);
+      } else if (kind === 'grille') {
+        knock('snap', 0.08, 0.7);
+        knock('wood', 0.05, 1.5, 0.06);
+      } else if (kind === 'stool') {
+        creak(0.5, 120, k ? 160 : 140, 0.008);
+        knock('tick', 0.03, 0.8, 0.45);
+      } else if (kind === 'mat') {
+        knock('runners', 0.12, 0.45);
+        knock('leaf', 0.06, 0.6, 0.05);
+      } else if (kind === 'umbrella') {
+        knock('runners', 0.09, k ? 1.1 : 1.25);
+        knock('latch', 0.05, 1.1, k ? 0.25 : 0.2);
+      } else if (kind === 'vu') {
+        knock('snap', 0.12, 0.75);
+        if (k) for (let j = 0; j < 3; j++) knock('tick', 0.02, 2.4, 0.08 + j * 0.05);
+      } else if (kind === 'box') {
+        knock('leaf', 0.1, k ? 0.7 : 0.8);
+        knock('leaf', 0.06, 0.9, 0.12);
+      } else if (kind === 'cup') knock('tock', 0.07, k ? 2.3 : 2.1);
+      else knock('tock', 0.06, 1.2);
     },
     // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
     // 'slicer' runs while 'on', where it stands ('at'). One short sound
@@ -1508,7 +1778,7 @@ export function soundscape() {
           }
           samples.mkSlicer = sample;
         }
-        beds3.mkSlicer ??= ['mkSlicer', 'market', 0.3, 1.8, 1];
+        beds3.mkSlicer ??= ['mkSlicer', 'market', 0.16, 1.8, 1];
         return keep('mkSlicer' + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'mkSlicer', on, at);
       }
       if (!playing) return;
@@ -1589,20 +1859,20 @@ export function soundscape() {
         for (let j = 0; j < n; j++) {
           const t = j / 22050;
           low += 0.35 * (rand(-1, 1) - low);
-          d[j] = Math.min(1, 900 * t) * f(t, rand(-1, 1), low);
+          d[j] = Math.min(1, 900 * t, (seconds - t) / 0.04) * f(t, rand(-1, 1), low);
         }
         samples[key] = sample;
       };
       if (kind === 'kick') {
         // The head's pitch falls as it settles; felt beater, no click.
         make('owlKick', 0.45, (t, n) => Math.exp(-9 * t) * (0.7 * Math.sin(6.283 * (52 * t + 9 * (1 - Math.exp(-30 * t)))) + 0.05 * n * Math.exp(-60 * t)));
-        knock('owlKick', 0.5, 1);
+        knock('owlKick', 0.16, 1);
       } else if (kind === 'snare') {
         make('owlSnare', 0.32, (t, n) => Math.exp(-16 * t) * (0.25 * Math.sin(6.283 * 196 * t) + 0.45 * n * Math.exp(-4 * t)));
         knock('owlSnare', 0.28, 1);
       } else if (kind === 'tom') {
         make('owlTom', 0.6, (t, n) => Math.exp(-7 * t) * (0.6 * Math.sin(6.283 * (130 * t + 4 * (1 - Math.exp(-20 * t)))) + 0.04 * n * Math.exp(-40 * t)));
-        knock('owlTom', 0.36, k ? 0.72 : 1.12);
+        knock('owlTom', 0.14, k ? 0.72 : 1.12);
       } else if (kind === 'ride' || kind === 'crash' || kind === 'hat') {
         // A bright inharmonic wash; the cracked crash buzzes and dies early.
         make('owlPlate', 2.4, (t, n, low) => Math.exp(-1.7 * t) * (0.5 * (n - low) + 0.1 * Math.sin(6.283 * 3170 * t) * Math.exp(-3 * t)));
@@ -1611,7 +1881,7 @@ export function soundscape() {
           for (const [f, v] of [[612, 0.006], [1471, 0.004], [2240, 0.003]]) chime(f, 0, 2.2, v, 'sine', -0.2);
           knock('tick', 0.06, 1.6);
         } else if (kind === 'crash') {
-          knock('owlPlate', 0.13, 0.82);
+          knock('owlPlate', 0.08, 0.82);
           chime(431, 0, 0.6, 0.006, 'sawtooth', -0.2);
         } else {
           make('owlHat', 0.16, (t, n, low) => Math.exp(-30 * t) * 0.6 * (n - low));

@@ -1,5 +1,6 @@
 import { hand, typed } from './handwriting.js';
 import { bluestone } from './sweepings.js';
+import { flag, kerbTone } from './ground/pavement.js';
 import { vaultLights, baseCourse } from './bakeshop.js';
 import { curbFlag } from './street-furniture.js';
 import { shopfront } from './shopfronts.js';
@@ -415,10 +416,10 @@ function paving() {
           // kerb's road face, as the east one does. In one plane the two
           // fought over every pixel of the kerb.
           const trim = !side && j === 2 ? 0.01 : 0;
-          box(base + 0.95 + 1.91 * j - trim / 2, -0.053, k * 1.91, 1.9 - trim, 0.106, 1.9, hue, 'stone', 0, 0, 0, 'ground');
+          flag(side, k, j, base + 0.95 + 1.91 * j - trim / 2, k * 1.91, 1.9 - trim, hue);
         }
       }
-      if (!end) box(side ? 9.72 : 1.58, -0.055, k * 1.91, 0.16, 0.114, 1.9, 0xdad2c1, 'stone');
+      if (!end) box(side ? 9.72 : 1.58, -0.055, k * 1.91, 0.16, 0.114, 1.9, kerbTone(side, k), 'granite');
     }
   }
 }
