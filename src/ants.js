@@ -682,6 +682,9 @@ function worker(ox, oy, oz, walked, sc, legs, cargo, full, look, time, id) {
   }
 }
 const live = new Map();
+// For the review tools: each nest's crew as it stands (place along the
+// trail, direction, seconds left to wait at the hole or the food).
+export const antCrews = live;
 let lastClock = null;
 export function antTraffic() {
   return (p, feet) => {
