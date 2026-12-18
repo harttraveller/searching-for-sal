@@ -4,49 +4,49 @@ Each sub-agent of the cloud session of 17 to 19 December 2026 was started in its
 
 The files are kept as they were given, less three lines about the owner's whereabouts. Paths to view files point at `tools/claude/views/lead-*.json`.
 
-Status when this was written (18 Dec, 15:50 UTC). A job marked *waiting* has not been given to anyone.
+Status when this was written (19 Dec, about 00:00 UTC). A job marked *not given* never went to anyone.
 
 | Job | What | Status |
 | --- | --- | --- |
 | 21, 25, 26, 27 (24 is their template) | The eight back yards | merged |
 | 22, 23 | Tiny Town: the railway, the stock | merged |
-| 31, 32, 33, 34, 35, 37 (30 template) | Side B, Hudson Market, Village Coffee, Lenox Books, Luca's, Brass & Bell | merged |
-| 36 | The Night Owl | merged |
-| 40 | The rest of what a hand goes to in the flats (switches, wardrobes, radios, sashes) | waiting (the shops' and halls' share went to 88 and 65a) |
+| 31 to 37 (30 template) | The eight shops as places | merged |
+| 40 | The rest of what a hand goes to in the flats | not given as written: its shops' and halls' share went to 88 and 65a, the flats' to 96 |
 | 41 | The ground at 8 mm and 7 cm | replaced by 83 |
-| 43, 44 (42 template) | The roofs, west and east | waiting |
+| 43, 44 (42 template) | The roofs, west and east: 44, 46, 50 and 45, 47, 51 | merged |
 | 45, 45b | The city next to the block; the corner houses across Perry and Charles | merged |
-| 46 | The far city | running (sent back twice: first the far towers were generic by day and lit in blocks at night; then, good by day, it was a blackout at 9 pm with pale unlit towers) |
+| 46 | The far city | merged (sent back twice first) |
 | 47, 48 (three parts) | Art on the walls | merged |
-| 50, 51 (49 template) | Little worlds inside 44/46, 48/50 | merged |
-| 52, 53 | Little worlds inside 45/47, 49/51 | running |
-| 60 | The parked cars answer | waiting |
+| 50, 51, 52, 53 (49 template) | Little worlds inside all eight houses | merged |
+| 60 | The parked cars answer; Sal's cab opens | merged |
 | 61 | The street's furniture answers | merged |
-| 62 | The two closed ends of the street | waiting |
-| 63, 64 | Under the street: the post tubes, the station | waiting |
-| 65a | Stair halls: things that work | running |
-| 65c | The cellar | waiting |
-| 65b | The landings | merged |
-| 66, 66b | Day and night; the block after dark | merged |
-| 67 | Easter eggs (two sets) | merged |
-| 67b | More easter eggs | running |
+| 62 | The two closed ends of the street | not given |
+| 63, 64 | Under the street: the post tubes, the station | not given |
+| 65a, 65b | Stair halls: things that work; the landings | merged |
+| 65c | The cellar | not given |
+| 66, 66b, 81 | Day and night; the block after dark; the night's second pass | merged |
+| 67, 67b | Easter eggs | merged |
 | 68 | The words left over | merged |
 | 69, 69b | The freight lifts, second and third pass | merged |
-| 74 | Blind playtest, east shops | merged (`agents/claude/playtests/`) |
-| 74b | Blind playtest, five rebuilt shops | merged (`agents/claude/playtests/five-shops.md`) |
-| 71, 72, 73, 76 (70 template) | Blind playtests: flats west and east, shops west, the street | waiting |
+| 74, 74b | Blind playtests: east shops; five rebuilt shops | merged (`agents/claude/playtests/`) |
+| 71, 72, 73, 76 (70 template) | Blind playtests: flats west and east, shops west, the street | not given (89 and 94 played the street and a house instead) |
 | 76b | Earn every achievement by play | merged (`agents/claude/playtests/feats.md`) |
-| 77 | Harsh critic: street, yards, roofs | merged (`agents/claude/critiques/street.md`) |
-| 79 | Harsh critic: flats and stair halls | merged (`agents/claude/critiques/flats.md`) |
-| 78 (75 template) | Harsh critic: shops | waiting |
-| 80 | The flicker at small sizes (Hart's line 17) | running |
-| 81 | The night, second pass (roofs, yards, shut shops, the small hours) | waiting |
-| 82 | No bare wall outdoors | waiting |
-| 83 | The street's ground | running |
-| 84 | The block's ironwork takes light | waiting |
-| 85 | The floors of the flats and halls | waiting |
-| 86 | Indoor walls: wear and fittings | running |
-| 87 | Art that belongs to its household | running |
-| 88 | The shops' things answer (given twice: the east row, the west row) | running |
-| 89 | The first twenty minutes, played blind | waiting |
-| 90 | Every sound measured, the harsh ones softened (needs no world browser) | running |
+| 77, 79 | Harsh critics: street, yards, roofs; flats and stair halls | merged (`agents/claude/critiques/`) |
+| 78 (75 template) | Harsh critic: shops | not given |
+| 80 | The flicker at small sizes (Hart's line 17) | merged |
+| 82 | No bare wall outdoors | not given |
+| 83 | The street's ground | merged |
+| 84 | The block's ironwork takes light | not given |
+| 85 | The floors of the flats and halls | merged |
+| 86 | Indoor walls: wear and fittings | merged |
+| 87 | Art that belongs to its household | merged |
+| 88 | The shops' things answer (given twice: the east row, the west row) | merged |
+| 89 | The first twenty minutes, played blind | merged (`agents/claude/playtests/first-minutes.md`) |
+| 90 | Every sound measured, the harsh ones softened (needs no world browser) | merged (`agents/claude/sound.md`) |
+| 91 | Frame cost | merged |
+| 92 | The street answers: bells, fruit, signs, caps | merged |
+| 93 | The first two shops a visitor enters: Side B, Hudson Market | merged |
+| 94 | Going in and up, played blind | merged, part played (`agents/claude/playtests/going-up.md`) |
+| 95 | The roof of 49 | see the handoff |
+| 96 | In a flat, the things a hand tries first must answer | see the handoff |
+| 97 | Template: a critic who works only from pictures already taken (costs no browser) | used for the last round |

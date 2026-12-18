@@ -1,0 +1,29 @@
+## Your job: the roof of 49 Hudson (The Night Owl), the last bare roof on the east side
+
+Corrections to the header and news you have just read: it is about 21:35 UTC on 18 December. There are three browsers and four or five agents. Your hard stop is 23:10 UTC: your final report must be sent by then, with everything committed. Plan for one roof, done properly.
+
+Your first commands, in this order:
+  git merge --ff-only main-3s1yg3 || git reset --hard main-3s1yg3
+  sh tools/claude/worktree.sh
+The branch you start from holds two merges the lead has not yet seen in a browser (the night's second pass and the parked cars). If, on your FIRST load and before any change of yours, the world does not build or `claude.errors()` is not empty, send the lead the error text at once (SendMessage to "main"), then carry on writing code and try again after `git merge main-3s1yg3` ten minutes later.
+
+Read as well: section 13 of `agents/claude/lore/inventory-shops-street.md` (the eight roofs), `agents/claude/lore/facts-flats.md`, `docs/residents.md` and `docs/people/` for 49's people (June Lee and her piano on the first floor; Kay and Rosie above her; Hal and Mel at the top; the club downstairs), and the three finished east roofs, which are your pattern: `src/roofs/roof-45.js`, `roof-47.js`, `roof-51.js` with their shared `src/roofs/kit-east.js` (use the kit; add to it only at its end). They are called from `src/towers.js` (`if (id === 1) roof45();` and so on): add `if (id === 5) roof49();` beside them and build everything in a new `src/roofs/roof-49.js`.
+
+Hart's words: "most environments are boring". "Every frame should be a painting, beautiful." "The vast majority of the time that I have tried to do something, it has not worked." "Make it so that no matter where you are there are a plentiful number of little worlds, such that even if you don't see them, when you get smaller, you realize they're there."
+
+A New York tenement roof is somebody's place: tar beach. Whose is this one? A jazz club's roof at five past five on a Thursday in late October: the musicians' air between sets, June's, Hal's and Mel's. Decide, list thirty things, cut the generic (no second deck chair with a radio: 45 has that; no flag staff: 47; no weather screen: 51), and build the best twelve.
+
+1. Look first: pictures from the stair door, the middle and the parapet at 1.75 m, one at 7 cm, one at 8 mm; and one each of 47's and 51's roofs to see the standard. Say harshly what is wrong with 49's.
+2. Things that answer: at least five, each proved with `claude.offers()` from where a visitor would stand (a target found on 4 or more screen points) and worked once with `claude.aim` + `claude.press('KeyF')` + `claude.play(1.2)`, the prompt read back before and after. Then `await claude.movers({ test: 8, near: [x, y, z] })` at the roof's middle: every mover must pass.
+3. Life interrupted: who was just up here, and what did they leave half done?
+4. Small worlds (CANON.md): something at 34 cm (under the tank, behind the bulkhead), one work of the short lease at 7 cm with its own paper if it would have one, and at 8 mm real biology only (lichen on the coping, the silt of a gutter, a paper wasps' nest).
+5. One easter egg: `worked.listen?.('egg', { id: 'short-id', name: 'A short title', line: 'One plain sentence in the past tense saying what the visitor did.' })`.
+6. Light: the late sun rakes across the roof: give it glass, tin and a wet patch to catch, and long shadows to throw. After dark any lamp you add must be a `glow` piece that switches; the night light on the tar comes from `roofNightLight` in `src/night.js` (read it; do not add a new light term to the shader).
+
+No captions. Writing follows CANON.md (who wrote it, to whom, why; nothing addressed to the visitor; nothing dated after Thursday 29 October 2026 unless plainly an appointment to come), by hand through `write()` in `src/handwriting.js`.
+
+Rules that will bite: never `rand()` or `Math.random`; nothing on `window` or `globalThis`; reuse shapes, maps and modes; one instance per small thing; papers on one shared sheet; no new texture larger than 512 by 512 and say what you add. No `solid(`, `wall(`, `shut:` or `ajar:` within 0.75 m of the stair door, a tank ladder, a party-wall gap or a hiding place; a solid for a piece of furniture in the open deck is allowed. The roofs on each side join and the game's check walks them. Cost: at most 30 more draw calls and 40,000 more triangles seen from the roof's middle (`claude.cost(2, 26)` before and after, at 320 by 180), and nothing of yours drawn from the street (use the roof's `section()` as the other three do).
+
+Before you finish: `claude.errors()` empty; the roof walked from its door at 1.75 m; four pictures looked at and criticised harshly; `node tools/claude/checks/bundle.mjs`; `git merge main-3s1yg3`. Do not run the long suite.
+
+Your final report (40 lines at most): what you built; for every thing worth a picture or a try a views-file entry the lead can use as it stands ({"name","mode":"walk","x","z","yaw","pitch","n","level"}); every prompt, where to stand and aim, what it does; what you saw working yourself and what is unproven; cost before and after; solids added; what is weak or ugly, harshly.
