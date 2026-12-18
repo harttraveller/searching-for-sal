@@ -1,5 +1,6 @@
 import { hands } from '../time.js';
 import { animateParts, add, ball, box, canvas, group, line, pi, plane, pole } from '../render.js';
+import { ruthPoster } from '../art/second-walls.js';
 
 const cream = 0xffedcb,
   blue = 0x206089,
@@ -39,61 +40,10 @@ function bird(c) {
 }
 
 function poster() {
-  canvas('ruthCanary', 264, 384, (c) => {
-    c.fillStyle = paper;
-    c.fillRect(0, 0, 264, 384);
-    c.fillStyle = ink;
-    c.fillRect(8, 8, 248, 368);
-    c.fillStyle = paper;
-    c.beginPath();
-    c.arc(175, 110, 74, 0, 2 * pi);
-    c.fill();
-    c.fillStyle = ink;
-    c.fill(new Path2D('M98 129 L200 87 L242 100 L249 181 L176 208 L121 188 Z'));
-    bird(c);
-    // The skyline is punched out of the lower block.
-    for (let j = 0; j < 10; j++) {
-      const x = 12 + j * 24,
-        top = 192 + Math.round(27 * Math.sin(j * 0.44)) + (j % 3) * 8;
-      c.fillStyle = j % 3 ? paper : yellow;
-      c.fillRect(x, top, 22, 282 - top);
-      c.fillRect(x + 4, top - 6, 14, 6);
-      c.fillStyle = ink;
-      for (let y = top + 4; y < 277; y += 10)
-        for (let i = 0; i < 3; i++) if ((y + i) % 7) c.fillRect(x + 3 + i * 6, y, 3, 5);
-    }
-    c.fillStyle = yellow;
-    c.fillRect(151, 159, 3, 17);
-    c.fillRect(160, 159, 3, 17);
-    c.fill(new Path2D('M111 187 L124 185 L137 175 H169 L182 186 L195 188 V200 H111 Z'));
-    c.fillStyle = ink;
-    c.fill(new Path2D('M130 185 L138 178 H150 V185 Z M154 178 H168 L176 185 H154 Z'));
-    for (const x of [129, 177]) {
-      c.beginPath();
-      c.arc(x, 200, 6, 0, 2 * pi);
-      c.fillStyle = paper;
-      c.fill();
-      c.lineWidth = 4;
-      c.strokeStyle = ink;
-      c.stroke();
-    }
-    c.fillStyle = yellow;
-    c.textAlign = 'center';
-    c.font = 'bold 46px Georgia';
-    c.fillText('CANARY,', 132, 322, 229);
-    c.font = 'bold 34px Georgia';
-    c.fillText('UPTOWN', 132, 352, 229);
-    c.fillStyle = paper;
-    c.font = 'bold 11px Georgia';
-    c.fillText('A   P I C T U R E   B Y   R U T H   E L L I S O N', 132, 370, 217);
-    for (let j = 1; j <= 2600; j++) {
-      c.fillStyle = j % 2 ? '#fff0b533' : '#0f182529';
-      c.fillRect((j * 79) % 264, (j * j * 0.859) % 384, 1.5, 1);
-    }
-  });
+  // Her two-ink print of the bird and the cab: src/art/second-ruth.js.
   group(4.865, 1.889, -1.98, -pi / 2, () => {
     box(0, 0, 0.021, 1.108, 1.58, 0.044, dark);
-    plane(0, 0, 0.045, 1.041, 1.514, 0xffffff, 'ruthCanary', 0, 0, 0, 'sign');
+    plane(0, 0, 0.045, 1.041, 1.514, 0xffffff, ruthPoster(), 0, 0, 0, 'sign');
   });
 }
 
