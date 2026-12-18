@@ -302,6 +302,14 @@ export function soundscape() {
         knock(iron ? 'tock' : 'wood', iron ? 0.05 : 0.09, iron ? 0.7 : 0.8, j * 0.24);
         if (iron) chime(310, j * 0.24, 0.6, 0.004, 'sine', 0.1);
       }
+    } else if (kind === 'taps') {
+      // Shuffle, ball, change on the boards above (pipes.js asks for it; it
+      // had no voice and was silent): a brush out and back, then three
+      // taps of the shoes, heard through the ceiling, low and soft.
+      knock('runners', 0.05, 1.4, 0);
+      knock('wood', 0.07, 0.75, 0.12);
+      knock('wood', 0.06, 0.85, 0.24);
+      knock('wood', 0.08, 0.7, 0.42);
     }
   }
   // A voice is a source in metres or an ambient bed with no position.
