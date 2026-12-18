@@ -121,6 +121,13 @@ export const sounds = [
   one('shop', 'piano C2', 'a.piano(36)', 5),
   one('shop', 'railway whistle (near)', "a.railway('whistle', 1)"),
   one('shop', 'railway bell (near)', "a.railway('bell', 1)", 3),
+  // the east row's answers (src/toys/answers-45.js, luca/answers-47.js,
+  // owl/answers-49.js, brass/answers-51.js)
+  ...[
+    ['dominoes', 28, 4], ['stand', 0, 2], ['ratchet', 10, 3], ['growl', 0, 2], ['wagon', 0, 2], ['block', 0, 2],
+    ['beads', 4, 2], ['doll', 0, 2], ['propeller', 0, 3], ['shopbell', 86, 3], ['note', 72, 2], ['note', 96, 2],
+    ['drum', 1, 2], ['paper', 0, 2], ['clink', 0, 2], ['spring', 0, 2], ['tick', 2, 2],
+  ].map(([k, n, len]) => one('shop', `answers ${k}${n ? ' ' + n : ''}`, `a.answers('${k}', ${n})`, len)),
   // ---- the street, the yards, the lifts ----
   ...['post', 'keys', 'slip', 'coin', 'shutter'].map((k) => one('street', `street ${k}`, `a.street('${k}', 2)`, 2)),
   one('street', 'street dial (payphone)', "a.street('dial')", 3),
