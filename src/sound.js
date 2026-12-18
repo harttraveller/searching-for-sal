@@ -81,6 +81,9 @@ export function soundscape() {
     samples.snap = impact(0.034, 2650, 190, 0.5, 900);
     samples.latch = impact(0.095, 610, 56, 0.6, 900);
     samples.wood = impact(0.21, 142, 27, 0.5);
+    // The wood sample for a knuckle (tap): less grain, and a rise of 2 ms,
+    // since the smallest visitor plays it three times fast.
+    samples.knuckle = impact(0.21, 142, 27, 0.35, 450);
     samples.runners = rush(0.34, 0.5);
     samples.leaf = rush(0.16, 0.2);
   }
@@ -883,7 +886,7 @@ export function soundscape() {
         knock(key, volume * soft, rate * high);
         knock(key, volume * soft * 0.8, rate * high * 1.05, 0.14);
       };
-      if (what === 'wood') twice('wood', 0.11, 1.6);
+      if (what === 'wood') twice('knuckle', 0.11, 1.6);
       else if (what === 'stone') twice('landing', 0.11, 1.8);
       else if (what === 'metal') {
         twice('latch', 0.08, 1.5);
@@ -897,12 +900,16 @@ export function soundscape() {
       else if (what === 'china') {
         chime(1568 * high, 0, 0.5, 0.008 * soft);
         chime(2637 * high, 0.003, 0.3, 0.004 * soft);
-      } else if (what === 'soft') knock('runners', 0.08 * soft, 0.6);
-      else if (what === 'leaf') knock('leaf', 0.1 * soft, 1.2);
-      else if (what === 'paper') knock('leaf', 0.12 * soft, 1.6);
+      } else if (what === 'soft') knock('runners', 0.08 * soft, 0.6 * high);
+      // A leaf is one soft brush; paper two dry, higher taps (they measured
+      // alike as one brush each).
+      else if (what === 'leaf') knock('leaf', 0.1 * soft, 1.0 * high);
+      else if (what === 'paper') twice('leaf', 0.1, 2.2);
       else {
-        twice('wood', 0.06, 2);
-        twice('tock', 0.03, 0.7);
+        // Plain (paint on plaster, board): a dull thud with a faint top,
+        // not a quieter wood, which it measured as.
+        twice('landing', 0.1, 0.85);
+        twice('knuckle', 0.022, 1.3);
       }
     },
     travel(up) {

@@ -48,6 +48,11 @@ export const sounds = [
     run: `const p = { x: ${W[0]}, y: 0.007, z: ${W[2]} }; h.beds.length = 0; a.depth(3); h.listen(p, 0, 0.3, 0, 0, false);
       for (let t = 0.04; t < 3; t += 0.1) at(t, () => h.listen(p, 0, 0.3, 0, t, false)); at(1, () => ${call.replace(/"/g, "'")});`,
   })),
+  // ---- the knock: a knuckle on a thing with no working (knock.js, main.js
+  // rap()), nine matters at the visitor's four sizes ----
+  ...['glass', 'china', 'metal', 'soft', 'leaf', 'paper', 'stone', 'wood', 'plain'].flatMap((m) =>
+    [0, 1, 2, 3].map((n) => one('knock', `tap ${m} ${['1.75 m', '34 cm', '7 cm', '8 mm'][n]}`, `a.tap('${m}', ${n})`, 1.2)),
+  ),
   // ---- hands on things (works.js sound: and direct callers) ----
   ...['switch', 'cupboard', 'fridge', 'lid'].flatMap((k) => [
     one('hand', `hand ${k} open`, `a.hand('${k}', true)`),
