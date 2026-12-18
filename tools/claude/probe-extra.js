@@ -329,7 +329,17 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
           const g = o.geometry;
           const n = (g.index ? g.index.count : g.attributes.position.count) / 3;
           const count = o.isInstancedMesh ? o.count : 1;
-          rows.push([Math.round(n * count), count, o.material.name || o.material.type, o.name || '']);
+          const m = o.material,
+            b = o.boundingSphere || g.boundingSphere;
+          rows.push([
+            Math.round(n * count),
+            count,
+            Object.keys(m.defines || {}).join('+'),
+            m.uniforms?.map?.value?.name || '',
+            b ? b.center.toArray().map((v) => Math.round(v)).join(',') + ' r' + Math.round(b.radius) : '',
+            o.frustumCulled ? '' : 'never culled',
+            o.name || '',
+          ]);
         });
         rows.sort((a, b) => b[0] - a[0]);
         out.drawn = rows.length;
@@ -553,7 +563,7 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       }
     },
     // The game's own stair route from one level to the next, and its doors.
-    stairsPath: (i, left, level) => claudeStairsPath({ i, left }, level),
+    stairsPath: (i, left, level, h) => claudeStairsPath({ i, left }, level, h),
     entryPaths: (i, left, level) => claudeEntryPaths({ i, left }, level),
     // Real play. The game's own frame loop runs unpaused, exactly as for a
     // player; this only holds W and steers toward waypoints [x, z, feet].

@@ -31,6 +31,7 @@ import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { lookingGlass } from './mirrors.js';
 import { handhold } from './perches.js';
+import { hangOn } from './art/hanging.js';
 const { sin, cos } = Math;
 const rose = 0x983b35,
   amber = 0xd2882c,
@@ -378,7 +379,7 @@ export function club() {
     for (let j of [-1, 0, 1]) cocktail(0.872 * j + 0.17, 1.15, 0.181);
   });
   for (let [j, x] of [0.692, 1.779, 2.848].entries())
-    framed([1, 3, 2][j], x, 2.027 + 0.178 * cos(j * 3), -7.712, 0.994, 0, brass);
+    if (!hangOn('owl:back' + j, x, 1.98, -7.714, 0, 0.8, 1.12)) framed([1, 3, 2][j], x, 2.027 + 0.178 * cos(j * 3), -7.712, 0.994, 0, brass);
   // Gold line around each picture, with milk-glass sconces above.
   for (let x of [0.901, 2.73]) {
     line(x, 2.866, -7.86, x, 2.866, -7.48, 0.016, brass);
