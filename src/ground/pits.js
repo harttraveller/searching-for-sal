@@ -37,19 +37,22 @@ function guard() {
     x1 = 1.56,
     z0 = 11.5,
     z1 = 13.2,
-    top = 0.43;
+    top = 0.43,
+    // The bottom rail stands a hand above the ground, as they do to let
+    // water and litter through: the two smallest visitors walk under it.
+    foot = 0.1;
   const post = (x, z) => {
     pole(x, top / 2, z, 0.009, top, iron, 'white', 'metal');
     add('ball', x, top + 0.008, z, 0.022, 0.022, 0.022, iron, 'white', 0, 0, 0, 'metal');
   };
   const run = (ax, az, bx, bz, n) => {
     line(ax, top, az, bx, top, bz, 0.007, iron, 'pole', 'white', 'metal');
-    line(ax, 0.05, az, bx, 0.05, bz, 0.006, iron, 'pole', 'white', 'metal');
+    line(ax, foot, az, bx, foot, bz, 0.006, iron, 'pole', 'white', 'metal');
     for (let i = 1; i < n; i++) {
       const t = i / n,
         x = ax + (bx - ax) * t,
         z = az + (bz - az) * t;
-      line(x, 0.05, z, x, top, z, 0.0042, iron, 'pole', 'white', 'metal');
+      line(x, foot, z, x, top, z, 0.0042, iron, 'pole', 'white', 'metal');
       // The hoops on top, one between each pair of pickets.
       const u = (i - 0.5) / n;
       ring(ax + (bx - ax) * u, top, az + (bz - az) * u, 0.066, 0.0035, iron, 0, Math.atan2(bx - ax, bz - az) + PI / 2, 'metal');
@@ -66,10 +69,11 @@ function guard() {
   run(x0, z0, x1, z0, 8);
   run(x0, z1, x1, z1, 8);
   // No wall goes with the guard. It is knee high and of thin rod: a grown
-  // visitor steps over it, a cat-sized one goes between the pickets and
-  // the smallest under the rail. As three walls it also shut off the
-  // hiding place among the bulbs at the bed's north end, a hand's width
-  // inside the north run (the game's check, 18 Dec).
+  // visitor steps over it, and a visitor of 7 cm or less walks under the
+  // bottom rail. As three walls, and again with the rail at 5 cm, it shut
+  // off the hiding place among the bulbs, a hand's width inside the run
+  // at z1: the bed's own stones close the kerb side to anyone that small
+  // (the game's check, 18 Dec).
   // The sign, on the side to the pavement, wired at its top corners.
   signArt();
   box(x0 - 0.008, 0.29, 12.35, 0.006, 0.17, 0.245, 0xd8ccb2);
