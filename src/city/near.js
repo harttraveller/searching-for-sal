@@ -275,15 +275,19 @@ function yard(w, depth, seedTree) {
 // `rearAt`, the fronts at 57.
 function row(side, detail) {
   const toward = side < 0 ? pi / 2 : -pi / 2;
+  // z from, z to, the back's distance out, which end faces a cross street.
   const lots = [
-    [-19.7, -14.6, 48.9],
-    [-14.6, -9.0, 48.9],
-    [-9.0, -2.9, 41.9],
-    [-2.9, 3.2, 41.9],
-    [3.2, 8.6, 48.9],
-    [8.6, 13.8, 48.9],
+    [-19.7, -14.6, 48.9, -1],
+    [-14.6, -9.0, 48.9, 0],
+    [-9.0, -2.9, 41.9, 0],
+    [-2.9, 3.2, 41.9, 0],
+    [3.2, 8.6, 48.9, 0],
+    [8.6, 13.8, 48.9, 1],
+    // Across Perry and Charles, the corners of the next blocks.
+    [-46.4, -35.5, 48.9, 1],
+    [29.6, 40.5, 48.9, -1],
   ];
-  for (const [index, [za, zb, rearAt]] of lots.entries()) {
+  for (const [index, [za, zb, rearAt, end]] of lots.entries()) {
     // Each house draws its own numbers, so the massing (always drawn) and
     // the detail (in the side's 'aback' section) can be built apart.
     r = generator(9001 + index * 131 + (side + 1) * 977);
@@ -301,9 +305,9 @@ function row(side, detail) {
       if (!detail) {
         box(0, H / 2, -depth / 2, width, H, depth, wall, 'fieldRed');
         box(0, H / 2, -depth - 0.04, width - 0.1, H - 0.2, 0.06, wall, 'white', 0, 0, 0, 'city');
-        if (index === 0 || index === lots.length - 1) {
+        if (end) {
           // The corner onto Perry or Charles shows its painted side.
-          const s = (index === 0 ? -1 : 1) * (side < 0 ? -1 : 1);
+          const s = end * (side < 0 ? -1 : 1);
           box(s * (width / 2 + 0.03), H / 2, -depth / 2, 0.06, H - 0.2, depth - 0.2, wall, 'white', 0, 0, 0, 'city');
         }
         ledge(0, H + 0.05, -depth / 2, width + 0.2, 0.2, depth + 0.2, 0x4e4540);
@@ -365,6 +369,8 @@ function ground() {
     for (const [z0, z1] of [
       [-23.99, -19.6],
       [13.7, 18.08],
+      [-35.49, -31.22],
+      [25.32, 29.59],
     ])
       box(C + side * 52.94, -0.107, (z0 + z1) / 2, 8.11, 0.195, z1 - z0, 0xab9a87, 'stone');
     box(C + side * 28.975, -0.107, -21.22, 2.45, 0.195, 3.24, 0xab9a87, 'stone');
@@ -456,7 +462,7 @@ export function nearCity() {
       }
       // Street trees on the next street over, turning.
       for (let j = 0; j < 4; j++)
-        group(C + side * (side < 0 ? 63.2 : 63.2), 0, -15 + j * 8.3, 0, () => tree(0, 0, 3 + j + side, 0), 1.25);
+        group(C + side * 58.3, 0, -15 + j * 8.3, 0, () => tree(0, 0, 3 + j + side, 0), 1.25);
     });
   }
 }
