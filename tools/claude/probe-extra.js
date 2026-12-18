@@ -7,7 +7,7 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
 import { rearOpenings as claudeRearOpenings } from './geography.js';
 import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules } from './render.js';
 import { everyMover as claudeEveryMover } from './works.js';
-import { antNests as claudeAntNests } from './ants.js';
+import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.js';
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
 
@@ -928,6 +928,26 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     nests() {
       return tryGet(() => claudeAntNests().map((n) => ({ hole: n.hole.map((v) => +v.toFixed(4)), soil: !!n.soil, trail: +n.trail.L.toFixed(3), food: n.food ? [+n.food.x.toFixed(4), +n.food.z.toFixed(4), n.food.kind] : null })), []);
     },
+    // Every nest whose crew is out: each worker as [metres along the trail
+    // from the hole, direction (1 out, -1 home), seconds left to wait (at
+    // the hole it is underground and not drawn), speed]. Two readings a few
+    // seconds apart show whether they walk or mill about.
+    ants() {
+      return tryGet(
+        () =>
+          [...claudeAntCrews].map(([index, crew]) => {
+            const n = claudeAntNests()[index];
+            return {
+              nest: index,
+              hole: n.hole.map((v) => +v.toFixed(3)),
+              L: +n.trail.L.toFixed(4),
+              ants: crew.ants.map((a) => [+a.s.toFixed(4), a.dir, +Math.max(0, a.wait).toFixed(2), +a.v.toFixed(4)]),
+              scouts: crew.scouts.map((sc) => [+sc.x.toFixed(4), +sc.z.toFixed(4)]),
+            };
+          }),
+        [],
+      );
+    },
     leaves(x = 0, z = 0, most = 8) {
       return tryGet(
         () =>
@@ -1254,6 +1274,24 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     },
     release(code) {
       dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+    },
+    // What the game's own frames put on the canvas: runs play() and copies
+    // the canvas after each of the game's frames, before the browser shows
+    // it. Returns the last copy as a JPEG data URL. (A screenshot of a page
+    // left by play() can show an empty canvas: opening the page again
+    // resizes it, and a resized canvas is blank until the next frame.)
+    async filmed(seconds = 1) {
+      const c = document.createElement('canvas'),
+        g = c.getContext('2d');
+      let shots = 0;
+      const r = await this.play(seconds, () => {
+        const v = renderer.domElement;
+        if (c.width !== v.width || c.height !== v.height) (c.width = v.width), (c.height = v.height);
+        g.drawImage(v, 0, 0);
+        shots++;
+        return false;
+      });
+      return { ...r, shots, picture: c.toDataURL('image/jpeg', 0.88) };
     },
     // Let the game's own loop run for some wall-clock seconds.
     async play(seconds = 1, until) {
