@@ -1,6 +1,7 @@
 import { hand, typed } from './handwriting.js';
 import { hall as smallHall } from './small/45-47.js';
 import { touch } from './touch.js';
+import { bellPanel } from './street-answers/bells.js';
 import { notices } from './notices.js';
 import { saddle, leafEdge } from './saddles.js';
 import * as T from 'three';
@@ -1029,19 +1030,15 @@ export function callPanel(id) {
       76900,
     );
     plane(-0.026, -0.036, 0.0232, 0.151, 0.241, 0xffffff, 'panel' + id, 0, 0, 0, 'label');
-    let hit = -Infinity;
+    const buttons = [];
     for (let j = 0; j < 3; j++) {
       const y = -0.114 + 0.079 * j;
       add('pole', 0.077, y, 0.029, 0.046, 0.012, 0.046, 0x393129, 'white', pi / 2);
       ball(0.077, y, 0.038, 0.037, 0.037, 0.018, brass, 'white', 'metal');
-      touch(0.077, y, 0.046, 0.033, 1.46, 'Buzz ' + (2 + j) + 'F', (a, notify) => {
-        const now = performance.now();
-        if (now - hit < 859) return;
-        hit = now;
-        a.buzzer(j);
-        notify(intercom[id][j], 4140);
-      });
+      buttons.push(point(0.077, y, 0.046));
     }
+    // Who answers, and how often: src/street-answers/bells.js.
+    bellPanel(id, point(0.02, -0.02, 0.04), buttons, intercom[id]);
     for (let j of [-1, 1])
       for (let k of [-1, 1]) {
         const x = 0.102 * j,
