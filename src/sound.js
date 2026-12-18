@@ -1,6 +1,6 @@
 import { capsuleZ, below } from './conduit.js';
 import { trio } from './trio.js';
-import { trainTime, timeOfDay } from './time.js';
+import { trainTime, timeOfDay, clockAt } from './time.js';
 import { strikers, bench, changes, quarters } from './brass/strikes.js';
 import { takeoffs } from './pigeons.js';
 import { heard } from './streetworks/ear.js';
@@ -261,8 +261,8 @@ export function soundscape() {
   function brassQuarters(p, t) {
     if (p.x < 11 || p.z > -10 || p.y > 4) return;
     for (const c of strikers) {
-      const was = Math.floor((timeOfDay + t + c.err) / 900),
-        now = Math.floor((timeOfDay + streetTime + c.err) / 900);
+      const was = Math.floor((clockAt(t) + c.err) / 900),
+        now = Math.floor((clockAt(streetTime) + c.err) / 900);
       if (was === now) continue;
       const [x, y, z] = c.at,
         vol = (0.05 * c.loud) / (1 + (Math.hypot(p.x - x, p.z - z, p.y - y) / 3.4) ** 3);
@@ -281,7 +281,7 @@ export function soundscape() {
           at += 3.1;
         }
       if (q === 0) {
-        const hour = Math.floor((timeOfDay + streetTime + c.err) / 3600) % 12 || 12;
+        const hour = Math.floor((clockAt(streetTime) + c.err) / 3600) % 12 || 12;
         for (let k = 0; k < hour; k++) {
           ring(c.hour, at + 0.8 + k * 1.9, vol * 1.4, 0.1, rate);
           chime(c.hour * 0.5, at + 0.8 + k * 1.9, 3.2, vol * 0.5, 'sine', 0.1);
