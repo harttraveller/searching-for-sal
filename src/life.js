@@ -7,6 +7,7 @@ import { steam, lights } from './block.js';
 import { person, updatePeople, spawnNeighbors, neighbors } from './characters.js';
 import { antSpoil, onTrail } from './ants.js';
 import { leafShapes, fallenLeaves } from './leaf-litter.js';
+import { keepLeaf } from './ground/leaves.js';
 export { person };
 
 function leafArt() {
@@ -132,6 +133,7 @@ export function litter() {
     const name = ginkgo ? 'fan' : 'maple',
       kind = i % 3 ? 'Dome' : 'Tent',
       lift = k * (0.1 + 9 * curl) * (damp ? 0.12 : 1);
+    if (!keepLeaf(x, z, i)) continue;
     fallenLeaves.push([x, y + 0.00029, z, k, lift, a, name, kind, damp]);
     add(
       name + kind,
