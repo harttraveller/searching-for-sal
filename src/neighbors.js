@@ -200,8 +200,13 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1) {
         }
         continue;
       }
-      const w = (1.3 + 0.8 * r()) * size;
-      add(lump, x2, y2 + 0.15 * size, z2, w, w * (0.75 + 0.2 * r()), w, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
+      // Foliage in small clumps round the branch end, so the crown reads
+      // as many sprays and not as one smooth cushion.
+      for (let k = 0, m = lump === 'ball' ? 3 : 1; k < m; k++) {
+        const w = (m > 1 ? 0.75 + 0.55 * r() : 1.3 + 0.8 * r()) * size,
+          c = b + k * 2.1;
+        add(lump, x2 + 0.45 * k * size * Math.sin(c), y2 + (0.15 + 0.35 * (k % 2) - 0.2 * (k > 1)) * size, z2 + 0.45 * k * size * Math.cos(c), w, w * (0.7 + 0.25 * r()), w, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
+      }
     }
   }
   if (season) {
