@@ -49,7 +49,7 @@ function held(x, y, z, title, build, extra = {}) {
       kind: 'thing',
       reach: 1.7,
       time: extra.time ?? 0.55,
-      then: (up, audio) => audio.answers?.(extra.sound ?? 'fruit', up ? 1 : 0),
+      then: (up, audio) => audio.westAnswers?.(extra.sound ?? 'fruit', up ? 1 : 0),
     },
     build,
   );
@@ -123,10 +123,10 @@ export function hung(x, y, z, j, build) {
         const t = now();
         if (t - hang.push < 6 && hang.calm < hang.push) {
           hang.calm = t;
-          audio.answers?.('steady');
+          audio.westAnswers?.('steady');
         } else {
           hang.push = t;
-          audio.answers?.('salami');
+          audio.westAnswers?.('salami');
         }
         for (const p of hang.list) p.asleep = false;
         worked.listen?.('thing', { kind: 'salami' });

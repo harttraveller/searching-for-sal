@@ -1705,7 +1705,7 @@ export function soundscape() {
     // a flap), tape (a cassette out of its rack, or turned), grille (a
     // speaker's cloth frame), stool (a turn on its pin), mat, umbrella,
     // vu (needles thrown), box (a carton's flaps), cup (china set down).
-    answers(kind, k = 1) {
+    westAnswers(kind, k = 1) {
       if (!playing) return;
       if (kind === 'fruit') {
         if (k) knock('leaf', 0.06, 1.8);

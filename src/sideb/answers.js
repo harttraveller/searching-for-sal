@@ -19,7 +19,7 @@ export function brolly(build) {
       kind: 'thing',
       time: 0.4,
       reach: 1.6,
-      then: (up, audio) => audio.answers?.('umbrella', up ? 1 : 0),
+      then: (up, audio) => audio.westAnswers?.('umbrella', up ? 1 : 0),
     },
     build,
   );
@@ -38,7 +38,7 @@ export function swivel(top, colour) {
       kind: 'thing',
       time: 0.7,
       reach: 1.5,
-      then: (on, audio) => audio.answers?.('stool', on ? 1 : 0),
+      then: (on, audio) => audio.westAnswers?.('stool', on ? 1 : 0),
     },
     () => {
       add('round', 0, top, 0, 0.34, 0.04, 0.34, colour, 'white', 0, 0, 0, 'velvet');
@@ -67,7 +67,7 @@ export function doorMat(x, z, yaw, under, { w = 0.86, d = 0.56, colour = 0x8a6a3
         kind: 'mat',
         time: 0.45,
         reach: 1.7,
-        then: (up, audio) => audio.answers?.('mat', up ? 1 : 0),
+        then: (up, audio) => audio.westAnswers?.('mat', up ? 1 : 0),
       },
       () => {
         box(0, 0.005, 0, w, 0.009, d, colour);

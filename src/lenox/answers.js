@@ -174,7 +174,7 @@ function opener(i, x, base, z, w, h, d) {
       reach: 1.6,
       then: (open, audio) => {
         cover.asleep = false;
-        audio.answers?.('page', open ? 1 : 0);
+        audio.westAnswers?.('page', open ? 1 : 0);
       },
     },
     () => {
@@ -223,7 +223,7 @@ export function shelved(i, x, base, z, w, h, d) {
       kind: 'book',
       time: 0.3,
       reach: 1.6,
-      then: (open, audio) => audio.answers?.('slide', open ? 1 : 0),
+      then: (open, audio) => audio.westAnswers?.('slide', open ? 1 : 0),
     },
     () => volume(i, x, base, z, w, h, d),
   );
@@ -259,7 +259,7 @@ export function lenoxAnswers() {
       kind: 'book',
       time: 0.6,
       reach: 1.6,
-      then: (up, audio) => audio.answers?.('stack', up ? 1 : 0),
+      then: (up, audio) => audio.westAnswers?.('stack', up ? 1 : 0),
     },
     () => {
       box(x, y, z, 0.236, 0.034, 0.316, 0x2b3047, 'white', 0.08);

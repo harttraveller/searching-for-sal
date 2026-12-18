@@ -28,7 +28,7 @@ export function bagInHand(x, y, z, build) {
       kind: 'thing',
       time: 0.55,
       reach: 1.6,
-      then: (up, audio) => audio.answers?.('box', up ? 1 : 0),
+      then: (up, audio) => audio.westAnswers?.('box', up ? 1 : 0),
     },
     build,
   );
