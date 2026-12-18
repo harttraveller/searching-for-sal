@@ -1,4 +1,4 @@
-import { box, add, group, section, line, plane, point, pi } from '../render.js';
+import { box, add, group, section, line, plane, point, pi, animateParts } from '../render.js';
 import { steam } from '../block.js';
 import { distantTank } from '../horizon.js';
 import { rowSpec, tree } from '../neighbors.js';
@@ -309,7 +309,8 @@ function row(side, detail) {
         ledge(0, H + 0.05, -depth / 2, width + 0.2, 0.2, depth + 0.2, 0x4e4540);
         return;
       }
-      back(width, base, storeys, storey, trim, wall, 2);
+      // The corner houses' backs stand against the houses on Perry and Charles.
+      if (middle) back(width, base, storeys, storey, trim, wall, 2);
       roofTop(width, -depth, 0, H + 0.15, wall, {
         tank: r() < (middle ? 0.8 : 0.35),
         deck: r() < 0.25,
@@ -381,6 +382,58 @@ function ground() {
   }
 }
 
+// A brick church tower with a copper spire, rising over the roofs to the
+// south-west, and a school's long front to the north-east.
+function landmarks() {
+  group(C - 47, 0, 74, 0.21, () => {
+    box(0, 11, 0, 5.6, 22, 5.6, 0x8c4f3c, 'fieldRed');
+    for (const y of [6.5, 14.2, 21.9]) ledge(0, y, 0, 5.9, 0.3, 5.9, 0xc9b597);
+    for (let s = 0; s < 4; s++)
+      group(0, 0, 0, (s * pi) / 2, () => {
+        ledge(0, 18.6, 2.81, 1.3, 3.2, 0.06, 0x221d1b);
+        ledge(0, 20.3, 2.83, 1.5, 0.25, 0.1, 0xc9b597);
+        ledge(0, 10.5, 2.81, 0.8, 2.2, 0.06, 0x2a2523);
+        for (const t of [-1, 1]) add('pole', t * 2.5, 22.9, 2.5, 0.4, 1.7, 0.4, 0xc9b597, 'white', 0, 0, 0, 'ledge');
+      });
+    add('tankCap', 0, 27.6, 0, 4.6, 9.4, 4.6, copper, 'white', 0, pi / 4, 0, 'ledge');
+    add('pole', 0, 33.2, 0, 0.08, 1.8, 0.08, 0xc9a04a, 'white', 0, 0, 0, 'ledge');
+    box(0, 7.5, -12, 9, 15, 18, 0x8c4f3c, 'fieldRed');
+    add('tankCap', 0, 16.2, -12, 9.4, 2.6, 18.4, 0x4c4542, 'white', 0, 0, 0, 'ledge');
+  });
+  group(C + 52, 0, -66, -0.06, () => {
+    box(0, 10, 0, 34, 20, 16, 0xb39070, 'white', 0, 0, 0, 'city');
+    ledge(0, 20.25, 0, 34.6, 0.5, 16.6, 0x8a7560);
+    for (let j = -6; j <= 6; j++) ledge(j * 2.6, 10, 8.04, 0.5, 20, 0.12, 0xc8b393);
+    for (let k = 1; k < 5; k++) ledge(0, k * 4.1, 8.06, 34, 0.35, 0.16, 0xc8b393);
+    ledge(0, 22, 0, 6, 3.5, 5, 0xa08568);
+  });
+}
+
+// Pigeons wheeling over the next row: one turning mechanism for the flock.
+function flock(x, y, z) {
+  const q = generator(77);
+  animateParts(
+    x,
+    y,
+    z,
+    (m, t) => {
+      m.makeRotationY(t * 0.52);
+      m.setPosition(0, 1.4 * Math.sin(t * 0.37), 0);
+    },
+    () => {
+      for (let k = 0; k < 15; k++) {
+        const a = k * 0.41 + q() * 0.3,
+          R = 6.5 + q() * 4.5;
+        group(x + R * Math.sin(a), y + q() * 2.8, z + R * Math.cos(a), a + pi / 2, () => {
+          ledge(0, 0, 0, 0.13, 0.09, 0.32, 0x4b4a52);
+          for (const s of [-1, 1]) ledge(s * 0.21, 0.03, 0, 0.34, 0.015, 0.15, 0x5c5b63, 0, 0, s * (0.3 + 0.3 * q()));
+        });
+      }
+    },
+    140,
+  );
+}
+
 export function nearCity() {
   r = generator(4417);
   ground();
@@ -397,6 +450,13 @@ export function nearCity() {
       // The fence where the yards of Perry and Charles meet.
       ledge(C + side * 34.95, 0.9, -2.95, 13.9, 1.8, 0.06, 0x5d4a3a);
       for (let j = 0; j < 6; j++) ledge(C + side * (28.3 + j * 2.7), 0.95, -2.95, 0.1, 1.9, 0.1, 0x4a3a2c);
+      if (side < 0) {
+        flock(C - 49, 24.5, -4);
+        landmarks();
+      }
+      // Street trees on the next street over, turning.
+      for (let j = 0; j < 4; j++)
+        group(C + side * (side < 0 ? 63.2 : 63.2), 0, -15 + j * 8.3, 0, () => tree(0, 0, 3 + j + side, 0), 1.25);
     });
   }
 }
