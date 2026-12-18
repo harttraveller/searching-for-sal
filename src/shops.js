@@ -7,6 +7,7 @@ import { marketWorks } from './market/index.js';
 import { marketAnswers, pantryDrawer } from './market/answers.js';
 import { volume } from './reading.js';
 import { bouquet } from './flowers.js';
+import { liftBunch } from './street-answers/fittings.js';
 import { section } from './render.js';
 import {
   contact,
@@ -119,7 +120,8 @@ function produce() {
     group(-3.22, y, z, 0.12, () => {
       add('cap', 0, 0.21, 0, 0.39, 0.42, 0.39, silver, 'white', pi);
       for (const a of [0.025, 0.363, 0.419]) ring(0, a, 0, 0.127 + 0.16 * a, 0.012, 0xc1bba8, pi / 2);
-      bouquet(i);
+      // Two bunches lift out of their pails: src/street-answers/fittings.js.
+      (i === 1 || i === 6 ? liftBunch : (b) => b())(() => bouquet(i));
       solid(0, 0.401, 0, 0.44, 0.8, 0.44);
     });
   }

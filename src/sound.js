@@ -1269,6 +1269,14 @@ export function soundscape() {
         knock('leaf', 0.09, 1.2);
         knock('leaf', 0.05, 1.7, 0.09);
         knock('leaf', 0.06, 0.9, 1.1);
+      } else if (kind === 'stems') {
+        // Wet stems out of a pail: a rustle, then drips back into it.
+        knock('leaf', 0.08, 0.9);
+        for (let j = 0; j < 5; j++) chime(1900 + 260 * ((j * 3) % 4), 0.25 + j * 0.17, 0.08, 0.004);
+      } else if (kind === 'button') {
+        // A steel push button in a cast box: a stiff click and its return.
+        knock('snap', 0.09, 1.5);
+        knock('tick', 0.05, 1.1, 0.12);
       } else if (kind === 'crank') {
         let t = 0;
         for (const [m, b] of notes) {
