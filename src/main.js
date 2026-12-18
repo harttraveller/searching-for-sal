@@ -460,6 +460,7 @@ function move(dt) {
     strideMotion.cancel();
     feet = fall(p, dt);
     p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
     return;
   }
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
@@ -468,6 +469,7 @@ function move(dt) {
   if (climb.active) {
     feet = climb.travel(p, dt, stature, !reduced);
     p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
     directions = null;
     if (shrunk && !climb.active) {
       shrunk = false;
