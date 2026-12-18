@@ -153,6 +153,17 @@ export const plan = {
   '14:room1': { piece: 'dario-stage', frame: 'oak', mat: 0, why: 'Dario: oil on board from the back of the house the night he lit his first show' },
   // Second floor, on the side wall (upstairs.js, hangOn ':side').
   'lou:side0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
+  // ---- The last pass (second-*.js): what each household would own.
+  // 51/2: in the frame where the stock Grand Central photograph hung.
+  'ed:wall0': { piece: 'second-ed-window', frame: 'oak', mat: 0, why: 'Ed: the painter who rode up Broadway with Sal painted Pop’s window, the calendars at 2 and 3, and brought it down in the spring' },
+  // Generic screenprints taken down; in their place an impression from Iris
+  // Mora's Plain things, bought at the café show this autumn.
+  'sol:desk0': { piece: 'plain-key', frame: 'black', mat: 0.03, why: 'Sol: Door key, from the café show; he cuts the shop’s keys himself and liked the bit' },
+  'sol:desk1': { bare: true, why: 'Sol: the second print came down; the gear train needs the light' },
+  'ed:desk1': { bare: true, why: 'Ed: the scorecard went over the bed; nothing here but the Catskills bill' },
+  '3:bed-1': { piece: 'plain-teaspoon', frame: 'oak', mat: 0.06, why: 'Mrs Park: Teaspoon, bought at the café for the sixth cup that went missing' },
+  '8:bed-1': { piece: 'plain-bag', frame: 'black', mat: 0.07, why: 'Ari and Luis: Paper bag, the aunts’ Wednesday hero comes in one' },
+  '6:bed1': { piece: 'plain-chair', frame: 'black', mat: 0.07, why: 'Bea: Folding chair, from the café show; the aunts at 48 bring their own' },
   'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 
