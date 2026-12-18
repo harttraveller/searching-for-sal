@@ -69,6 +69,44 @@ feat in play and then reading why:
 - Feats that wait for their system to be offered (lift, train, yard door,
   night, dawn, scope, ants) are now listed from the start.
 
+## The menu page (800x450)
+
+- The count reads "2 of 71 this visit. Nothing is kept when the page is
+  closed." Earned rows show name and line; unearned rows show name and
+  hint. Eggs are not listed until found; the egg heading then carries a
+  count ("Found by chance · 25").
+- The list scrolls inside its own box with the Back button below it; no
+  row runs off the right edge (page1.png in `tools/claude/shots/tmp/feats/`).
+- The toast ("Cat height / Stood 34 cm tall.") sits at the top right and
+  does not cover the centre dot (toast1.png). It leaves on real time
+  (4.6 s, gone at 5.4 s), not game time, so the probe's fast runs keep it
+  up; queued toasts follow one by one.
+- With a few earned (page3.png, page4.png): earned rows in yellow, secret
+  feats (hint '?') show as "?" until earned, no row wider than the box.
+  Toasts queued behind each other: the first goes ("gone") 4.6 s after it
+  appears, the next shows, and so on.
+- New round: the list keeps what was earned this visit (by design, "this
+  visit"). Reload: 0 of 71. localStorage and sessionStorage stay empty
+  throughout.
+
+## What a first-time visitor earns in ten minutes
+
+Without trying: **Cat height** (the first Q), **The short lease** (the
+second Q, which every small-world hint asks for), and **After dark**: every
+visit starts at 5:05 pm and the night comes at 6:23, about 9 min 45 s of
+street time (`src/time.js` runs that hour eight times fast), so a visitor
+who stays ten minutes at full size gets it; a small visitor's clock runs
+slower. Next most likely: **Roof access** (stairs past the fourth floor)
+and the pigeons egg (they fly up at a full-size visitor).
+
+## Good ones nobody will find
+
+Draft 2 (under the ash door, 8 mm), the signal shelf ("Signal 12"),
+Down to the local (the hatch in the cross post), the lamp-post ladder at
+7 cm, the whole washing-line walk (Petit, 1974 and Terminal velocity),
+the three readings (inscription, the cent, the damaskeen), and Eight
+stops in the Pneumatic.
+
 ## The list
 
 ### Ways in
@@ -81,7 +119,7 @@ feat in play and then reading why:
 | `grate` | Through the bars | Climbed down a street grate to the closed station. | Three grates at the curb are numbered. | earned ("Down through the grate" at 7 cm, 6.8 s) |
 | `hatch` | Down to the local | Took the inspection hatch from the post to the station. | The cross post has a hatch in its floor. | FIXED and earned: the hatch lands in 'Under Hudson Street', which arrival left out ("Down to the local" at 8 mm, 6.5 s) |
 | `vault-light` | Through the glass | Climbed down through the missing vault light. | One prism in the violet pavement glass is gone. | FIXED and earned: the place name it waited for never exists; now fires under the glass in Under 45 Hudson |
-| `ash-pit` | Draft 2 | Went under the ash door into the cinder slot. | The bakery oven has an ash door with a gap under it. | not tried yet |
+| `ash-pit` | Draft 2 | Went under the ash door into the cinder slot. | The bakery oven has an ash door with a gap under it. | earned at 8 mm: through the slider in the ash door, walking west from the vault floor (the first slot tried) |
 
 ### Sizes
 
@@ -98,19 +136,19 @@ feat in play and then reading why:
 | id | name | line | hint | result |
 |---|---|---|---|---|
 | `roof` | Roof access | Went out onto a roof. | The stairs go on past the fourth floor. | earned |
-| `roofs-west` | West side, from above | Walked all four roofs on the west side. | The roofs on each side join. | not tried yet |
-| `roofs-east` | East side, from above | Walked all four roofs on the east side. | The roofs on each side join. | not tried yet |
+| `roofs-west` | West side, from above | Walked all four roofs on the west side. | The roofs on each side join. | earned: from the roof of 44, walk the boards through the gaps in the party walls, about 6.6 m back from the front (no climbing) |
+| `roofs-east` | East side, from above | Walked all four roofs on the east side. | The roofs on each side join. | earned (the same at 45 to 51) |
 | `tank` | Tank ladder | Climbed a roof water tank. | Three roofs have tanks with ladders. | earned ("Climb ladder" at 44) |
 | `tanks` | All three tanks | Climbed the water tanks at 44, 47 and 51. | Three roofs have tanks with ladders. | earned (44, 47, 51) |
 | `yard` | Out the back | Stood in a back yard. | Each building has a yard behind the stairs. | FIXED and earned: places are named 'Behind NN Hudson', the regex wanted another form |
 | `yards` | Eight yards | Stood in all eight back yards. | Each building has a yard behind the stairs. | FIXED and earned (all eight back yards) |
-| `homes` | Twenty-four households | Stood in every home on the block. | One home on each upper floor, some behind shut doors. | not tried yet |
+| `homes` | Twenty-four households | Stood in every home on the block. | One home on each upper floor, some behind shut doors. | not tried (24 homes, several behind bolted doors) |
 | `station` | Closed 1962 | Stood on the closed platform at Hudson – Perry. | The local still runs under the street. | earned (down the grate at 7 cm) |
 | `slate` | Lost property | Climbed the Slate. | Someone keeps what falls through the grates. | earned ("Climb the slate") |
 | `shelf` | Signal 12 | Followed the cable down to the signal shelf. | One scupper on the platform is signed. | earned ("Follow the cable") |
-| `stops` | Eight stops | Stood in every stop of the Pneumatic. | The post has four stops on each side. | not tried yet |
+| `stops` | Eight stops | Stood in every stop of the Pneumatic. | The post has four stops on each side. | not earned yet: the probe entered the post by the hatch, not the shop slots; slot entry needs 8 mm |
 | `cross-post` | Cross post | Went under Hudson Street in the post. | The post lines meet between the middle shops. | earned (8 mm, "Up to the Pneumatic") |
-| `dig` | Header bond | Stood at the bottom of the dig in the yard of 44. | A paving stone is up in one of the yards. | not tried yet |
+| `dig` | Header bond | Stood at the bottom of the dig in the yard of 44. | A paving stone is up in one of the yards. | not tried |
 | `lamp-post` | Inside the post | Climbed up inside the hollow lamp post to its lantern. | One lamp post on Hudson Street is hollow. | earned (7 cm, "Climb ladder" up the mast, feet 4.1 m) |
 | `oven` | Cold oven | Walked up the peel into the bakery oven. | The peel’s handle reaches the first flour bin. | not earned: no route found to the peel at 8 mm (path search gave up) |
 | `fire-escape` | Fire escape | Climbed down the fire escape at 44 from its roof. | One fire escape can be reached from its roof. | earned ("Down the fire escape" from the parapet of 44, 4.8 s) |
@@ -123,7 +161,7 @@ feat in play and then reading why:
 
 | id | name | line | hint | result |
 |---|---|---|---|---|
-| `lights-out` | Lights out | Switched off every lamp in a home. | Every lamp is its own switch. | FIXED and earned: any dark home counted; now only rows whose lamp you worked |
+| `lights-out` | Lights out | Switched off every lamp in a home. | Every lamp is its own switch. | FIXED and earned on the fixed build: switched off the 23 lamps of one flat |
 | `doors` | Twelve doors | Opened twelve different doors. | Doors open. | earned (6 doors) |
 | `drawers` | Rummaging | Opened twenty drawers and cupboards. | There is something in every drawer. | earned (26 tried) |
 | `fridge` | Cold shelf | Opened a refrigerator. | The kitchens upstairs are in use. | earned |
@@ -132,21 +170,21 @@ feat in play and then reading why:
 | `peephole` | Fisheye | Looked through a door viewer. | The flat doors have viewers. | earned ("Put an eye to the keyhole") |
 | `peephole-back` | Wrong way round | Looked into a home through its door viewer, from the hall. | A door viewer works from both sides. | earned (from the hall side) |
 | `ring-twice` | Ring twice | Rang twice at the counter of Brass & Bell. | There is a bell on the counter at Brass & Bell. | earned ("Ring bell" twice within a second at Brass & Bell) |
-| `piano` | All 88 | Played every key of the piano at the Night Owl. | The Night Owl has a piano. | 55 of 88 keys pressed: neighbouring keys take the dot; retrying |
+| `piano` | All 88 | Played every key of the piano at the Night Owl. | The Night Owl has a piano. | earned: all 88 keys, from one stool-side spot, aiming each key until the dot named it |
 | `payphone` | Somebody answered | Got an answer from the payphone. | The payphone answers numbers that are posted on the block. | earned (dialled 0147) |
 | `payphone-all` | Four numbers | Got all four answers from the payphone. | The payphone answers numbers that are posted on the block. | earned (five numbers, cleared with * between) |
 | `meter` | Waiting time | Read the meter in Sal’s cab. | Sal’s cab is at the curb. | earned ("Check meter", receipt) |
 | `intercom` | Three bells | Rang every bell at one street door. | Each building has an intercom. | earned (buzzed 2F, 3F, 4F at 44) |
 | `bike-bell` | Bell | Rang the bell on a bicycle. | A bicycle is leaning outside the market. | earned |
-| `lift` | Freight | Rode a freight lift. | Somebody has put a lift in the back. | FIXED and earned: any car arriving anywhere (toy lift, spilled letters) counted; now only a car in the building you stand in |
-| `lift-up` | Ground to fourth | Rode a lift from the ground floor to the top. | Somebody has put a lift in the back. | FIXED (same as lift) |
-| `lifts` | Eight lifts | Rode the lift in every building. | Somebody has put a lift in the back. | not tried yet |
+| `lift` | Freight | Rode a freight lift. | Somebody has put a lift in the back. | FIXED: any car arriving anywhere counted (toy lift, spilled letters, empty cars); now only a car in the building you stand in. Earned before the fix by riding; the ride re-check after it was cut off (browser lost) |
+| `lift-up` | Ground to fourth | Rode a lift from the ground floor to the top. | Somebody has put a lift in the back. | FIXED (as lift); same caveat |
+| `lifts` | Eight lifts | Rode the lift in every building. | Somebody has put a lift in the back. | not earned (needs all eight buildings; the eight-lift ride run was cut off) |
 | `train` | Passenger | Rode the toy train. | There is a train small enough to ride. | earned (7 cm, "Climb into the wagon" at the floor halt in Tiny Town) |
 | `train-circuit` | Full circuit | Rode the toy train all the way round. | There is a train small enough to ride. | earned (138 s of riding at 7 cm) |
 | `yard-door` | Back door | Opened a yard door. | The yard doors are kept latched. | earned (hall door to a back yard) |
 | `night` | After dark | Was on the block when night came. | Stay long enough. | earned (from 18:18, 38 s of play) |
-| `dawn` | First light | Was on the block when the sun came up. | Stay the night. | earned (waited from 7:12 through sunrise, about 84 s) |
-| `ants` | The line of ants | Followed the ants to where they were going. | Ants are busy somewhere. | FIXED: nothing ever reported 'ant'; now fires when you follow a pavement nest to its crumb |
+| `dawn` | First light | Was on the block when the sun came up. | Stay the night. | earned (from 7:12, sunrise crossed after about 84 s) |
+| `ants` | The line of ants | Followed the ants to where they were going. | Ants are busy somewhere. | FIXED: nothing ever reported 'ant'; now fires when you follow a pavement nest to its crumb at 8 mm. Not yet earned in play |
 | `scope` | Keyhole | Looked through a keyhole. | Some doors still have a keyhole. | earned (keyhole) |
 | `scopes` | Three ways of looking | Looked through three different kinds of glass or hole. | There is more than one way to look through something. | earned (keyhole, gazing ball, telescope) |
 
