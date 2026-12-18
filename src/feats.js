@@ -118,7 +118,9 @@ export function touched(item, notify) {
   };
 }
 // The sound object reaches every handler; its calls say what was played.
+export let sounds = null;
 export function listenTo(audio) {
+  sounds = audio;
   for (const name of ['piano', 'counter', 'keypad', 'buzzer', 'bicycle', 'receipt', 'fixture']) {
     const play = audio[name];
     if (typeof play !== 'function') continue;
@@ -225,6 +227,7 @@ export function featsTick(s) {
     }
   }
   mark('tick', s);
+  toastStep?.(performance.now());
 }
 
 // ---- The list ------------------------------------------------------------------
@@ -514,21 +517,18 @@ hearWorks();
 // ---- On screen -------------------------------------------------------------------
 // A line of type at the right edge for each one earned, and a soft sound.
 // Hidden with the rest of the interface (V), and never in the way.
+// The queue runs on the game's own tick by time elapsed, not on timers, so a
+// toast whose timers were dropped (a paused or hidden page) cannot hold it.
+let toastStep = null;
 export function featsUI(doc, audio) {
   const box = doc.getElementById('feat');
   const queue = [];
-  let busy = false;
-  function next() {
-    const f = queue.shift();
-    if (!f) {
-      busy = false;
-      return;
-    }
-    busy = true;
-    if (doc.body.classList.contains('unframed') || !box) {
-      next();
-      return;
-    }
+  let shown = null,
+    since = 0;
+  function show(f, now) {
+    shown = f;
+    since = now;
+    if (doc.body.classList.contains('unframed') || !box) return;
     box.innerHTML = '';
     const head = doc.createElement('b'),
       line = doc.createElement('span');
@@ -538,16 +538,30 @@ export function featsUI(doc, audio) {
     box.hidden = false;
     box.classList.remove('gone');
     audio?.feat?.();
-    setTimeout(() => box.classList.add('gone'), 4600);
-    setTimeout(() => {
-      box.hidden = true;
-      next();
-    }, 5400);
   }
+  let last = 0;
+  toastStep = (now) => {
+    // Time the page spent paused or hidden does not count against a toast.
+    if (now - last > 2500) since += now - last;
+    last = now;
+    if (shown) {
+      const t = now - since;
+      if (t > 4600 && box && !box.classList.contains('gone')) box.classList.add('gone');
+      if (t < 5400) return;
+      shown = null;
+      if (box) box.hidden = true;
+    }
+    const f = queue.shift();
+    if (f) show(f, now);
+  };
   onEarn((f) => {
     queue.push(f);
-    if (!busy) next();
+    if (!shown) toastStep(performance.now());
   });
+  // Nudges in case the tick is not running (the win screen); if they are
+  // dropped, the tick still moves the queue on.
+  const nudge = () => toastStep(performance.now());
+  setInterval?.(nudge, 1000);
 }
 const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 // The page in the menu: every achievement this build can earn.

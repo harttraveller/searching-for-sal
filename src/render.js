@@ -247,6 +247,7 @@ export function section(i, left, level, build) {
     level === 'post' ||
     level === 'stairs' ||
     level === 'yard' ||
+    level === 'aback' ||
     level === 'deck';
   const layer = level === 'home' ? 1 : level === 'shop' ? 0 : level;
   current = {
@@ -1716,6 +1717,8 @@ export function draw(t) {
         ? camera.y < 0.25
         : s.level === 'post'
           ? camera.y < 0.13 && (roomX > 5 || camera.y < -0.131)
+          : s.level === 'aback'
+            ? (roomX > 0.12 && sameSide) || camera.y > 5.9
           : s.level === 'deck'
             ? camera.y > 11.12 && Math.abs(camera.z - s.z) < 35.1
             : s.level === 'yard'
