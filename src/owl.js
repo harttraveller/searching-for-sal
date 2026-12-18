@@ -30,6 +30,7 @@ import {
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { lookingGlass } from './mirrors.js';
+import { stemware } from './owl/answers-49.js';
 import { handhold } from './perches.js';
 import { hangOn } from './art/hanging.js';
 import { kit, strings, microphone } from './owl/stage.js';
@@ -332,11 +333,14 @@ function rack() {
     for (let x of [-0.337, -0.171, 0, 0.171, 0.337]) {
       line(x, 2.649, 0.021, x, 2.649, 0.337, 0.009, brass);
       line(x + 0.058, 2.649, 0.021, x + 0.058, 2.649, 0.337, 0.009, brass);
-      pole(x + 0.028, 2.665, 0.251, 0.042, 0.007, silver);
-      pole(x + 0.028, 2.609, 0.251, 0.004, 0.111, silver);
-      ball(x + 0.028, 2.509, 0.251, 0.099, 0.129, 0.099, 0xe3d2b8, 'white', 'bottleglass');
-      ring(x + 0.028, 2.466, 0.251, 0.043, 0.00158, silver, pi / 2);
     }
+    // They ring and swing under a finger (owl/answers-49.js).
+    stemware([-0.309, -0.143, 0.028, 0.199, 0.365], (x) => {
+      pole(x, 2.665, 0.251, 0.042, 0.007, silver);
+      pole(x, 2.609, 0.251, 0.004, 0.111, silver);
+      ball(x, 2.509, 0.251, 0.099, 0.129, 0.099, 0xe3d2b8, 'white', 'bottleglass');
+      ring(x, 2.466, 0.251, 0.043, 0.00158, silver, pi / 2);
+    });
   });
 }
 

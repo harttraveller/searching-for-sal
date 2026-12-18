@@ -4,7 +4,7 @@
 import { add, box, ball, pole, line, ring, group, pi } from '../render.js';
 import { slide, swing } from '../works.js';
 import { paperOnWall as sign } from '../printshop.js';
-import { paint, running, handle, smooth } from './kit.js';
+import { paint, running, handle, smooth, now } from './kit.js';
 import { jackInTheBox } from './floor.js';
 
 const { sin, cos } = Math;
@@ -223,7 +223,7 @@ function bell() {
     4,
   );
   add('ball', 0, 0.01, 0, 0.09, 0.098, 0.09, 0xe3c070, 'white', 0, 0, 0, 'metal');
-  handle(0, 0.07, 0, 0.06, 'Ring the bell', (audio) => {
+  handle(0, 0.07, 0, 0.06, () => (now() - dome.t0 < 1.5 ? 'Ring it again' : 'Ring the bell'), (audio) => {
     dome.start();
     audio.counter(false);
   });
