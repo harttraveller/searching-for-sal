@@ -421,10 +421,12 @@ export function delicatessen() {
   // Ticket 43 is next up. Benny tears the number tabs along the V.
   group(-1.303, 1.483, -0.147, -0.221, () => {
     pole(0, 0.12, 0, 0.019, 0.242, iron);
-    add('pole', 0, 0.271, 0, 0.231, 0.117, 0.231, 0xd3442b, 'white', 0, 0, pi / 2);
+    // A Turn-O-Matic wheel, the roll of tickets showing through its sides.
+    add('pole', 0, 0.271, 0, 0.17, 0.08, 0.17, 0xd3442b, 'white', 0, 0, pi / 2);
+    for (const s of [-1, 1]) add('pole', s * 0.0405, 0.271, 0, 0.11, 0.003, 0.11, 0xf1e6c8, 'white', 0, 0, pi / 2);
     box(0, 0.242, 0.089, 0.118, 0.088, 0.087, 0xc63a1f, 'white', 0, 0.182);
     box(0, 0.236, 0.134, 0.094, 0.013, 0.027, 0x221c14);
-    add('pole', -0.061, 0.271, 0, 0.061, 0.012, 0.061, brass, 'white', 0, 0, pi / 2);
+    add('pole', -0.046, 0.271, 0, 0.04, 0.012, 0.04, brass, 'white', 0, 0, pi / 2);
     print(
       0,
       0.212,

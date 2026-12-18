@@ -7,7 +7,7 @@
 // Built in the frame of the deli case's group (shops.js): x along the
 // case, +z toward the shop floor, the counter top at 1.483.
 import * as T from 'three';
-import { add, animateParts, ball, box, group, line, pi, point, pole, ring } from '../render.js';
+import { add, animateParts, ball, box, group, line, pi, point, pole } from '../render.js';
 import { touchBox } from '../touch.js';
 import { swing } from '../works.js';
 import { cell, slip } from './sheet.js';
@@ -124,17 +124,17 @@ function pickles() {
     const r = 0.085,
       h = 0.24;
     // The pickles standing in the brine, and the dill and garlic among them.
-    for (let k = 0; k < 11; k++) {
+    for (let k = 0; k < 17; k++) {
       const a = k * 2.4,
-        d = 0.045 * Math.sqrt((k + 0.5) / 11);
-      add('ball', d * Math.cos(a), 0.09 + 0.05 * ((k * 3) % 4) * 0.5, d * Math.sin(a), 0.036, 0.13, 0.034, k % 3 ? 0x56702c : 0x6b8236, 'white', 0.18 * Math.sin(k), 0, 0.2 * Math.cos(k * 1.7));
+        d = 0.062 * Math.sqrt((k + 0.5) / 17);
+      add('ball', d * Math.cos(a), 0.075 + 0.045 * (k % 3), d * Math.sin(a), 0.034, 0.12, 0.032, k % 3 ? 0x4f6a26 : 0x67803a, 'white', 0.25 * Math.sin(k * 1.3), 0, 0.3 * Math.cos(k * 1.7));
     }
     for (let k = 0; k < 4; k++) line(0.02 * Math.cos(k * 1.6), 0.03, 0.02 * Math.sin(k * 1.6), 0.05 * Math.cos(k * 1.6 + 0.4), 0.19, 0.05 * Math.sin(k * 1.6 + 0.4), 0.0018, 0x5e6a2a);
     for (let k = 0; k < 3; k++) ball(0.055 * Math.cos(k * 2.1 + 1), 0.025 + k * 0.05, 0.055 * Math.sin(k * 2.1 + 1), 0.016, 0.014, 0.016, 0xece4cc);
     // The brine's top, cloudy, and the glass round it.
-    pole(0, 0.2, 0, r - 0.006, 0.002, 0xb7b06a);
-    pole(0, h / 2, 0, r, h, glass, 'white', 'bottleglass');
-    pole(0, h + 0.004, 0, r - 0.004, 0.008, glass, 'white', 'bottleglass');
+    pole(0, 0.2, 0, 2 * r - 0.012, 0.002, 0xb7b06a);
+    pole(0, h / 2, 0, 2 * r, h, glass, 'white', 'bottleglass');
+    pole(0, h + 0.004, 0, 2 * r - 0.008, 0.008, glass, 'white', 'bottleglass');
     // The tin lid lifts on its hinge of habit: set back crooked.
     swing(
       -r,
@@ -151,8 +151,7 @@ function pickles() {
         then: (open, audio) => audio.firstShops?.('jar', open),
       },
       () => {
-        pole(0, h + 0.02, 0, r + 0.004, 0.024, 0xc9c3b0, 'white', 'metal');
-        ring(0, h + 0.008, 0, r + 0.004, 0.003, 0xa8a291, 0, 0, 'metal');
+        pole(0, h + 0.02, 0, 2 * r + 0.008, 0.024, 0xc9c3b0, 'white', 'metal');
       },
     );
   });

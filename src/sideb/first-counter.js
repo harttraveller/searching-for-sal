@@ -137,12 +137,11 @@ export function bankersLamp(x, y, z, yaw) {
     group(0, 0.345, 0.045, 0, () => {
       // The cased-glass shade, a half round, lit from within; its white
       // lining and the long bulb under it.
-      shade = capture(() => add('pole', 0, 0, 0, 0.13, 0.27, 0.11, 0x2f8f58, 'white', 0, 0, pi / 2, 'glow'));
-      add('pole', 0, -0.001, 0, 0.122, 0.262, 0.1, 0xf2ead8, 'white', 0, 0, pi / 2);
+      shade = capture(() => add('pole', 0, 0.012, 0, 0.085, 0.27, 0.125, 0x1f6e44, 'white', 0, 0, pi / 2, 'glow'));
+      add('pole', 0, 0.011, 0, 0.08, 0.262, 0.118, 0xf2ead8, 'white', 0, 0, pi / 2);
       box(0, -0.028, 0, 0.268, 0.012, 0.13, 0x112018);
       bulb = capture(() => box(0, -0.03, 0, 0.2, 0.026, 0.05, 0xffd99a, 'white', 0, 0, 0, 'glow'));
-      ring(-0.13, 0, 0, 0.065, 0.005, brass, 0, pi / 2, 'metal');
-      ring(0.13, 0, 0, 0.065, 0.005, brass, 0, pi / 2, 'metal');
+      for (const s of [-1, 1]) add('pole', s * 0.136, 0.012, 0, 0.09, 0.004, 0.13, brass, 'white', 0, 0, pi / 2, 'metal');
     }, 1, -0.2);
     // Its light on the desk under the shade.
     pool = capture(() => {

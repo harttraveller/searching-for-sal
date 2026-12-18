@@ -14,7 +14,7 @@ export function oldSign(c, w, h) {
   c.lineWidth = 2;
   c.strokeRect(6, 7, w - 16, h - 11);
   // The letters, as the sign shaded them.
-  c.fillStyle = '#e8dcc21a';
+  c.fillStyle = '#e8dcc20f';
   c.font = 'bold 74px Georgia';
   c.textAlign = 'center';
   c.fillText('SIDE B', w / 2, 112);
@@ -44,5 +44,5 @@ export function oldSign(c, w, h) {
   c.restore();
   // Jack's marker, on the paint.
   c.fillStyle = '#efe4c8e6';
-  write(c, 'Down 27 May 94.|23 years on this wall.|Jack & Rena Ferro', 250, 232, { who: 'jack ferro', px: 30, width: 330, leading: 36, tool: 'felt' });
+  write(c, 'Down 27 May 94.|23 years on this wall.|Jack & Rena Ferro', 250, 232, { who: 'jack ferro', px: 25, width: 320, leading: 31, tool: 'felt' });
 }
