@@ -53,15 +53,6 @@ export function kerbAndGutter() {
     const s = r(0.003, 0.012);
     plane(1.668 + r(0, 0.04), gutterTop + 0.0007, z, s, s, 0x2f8a64, 'pool', 0, -PI / 2);
   }
-  // Mica in the granite: dense on the stones in front of 44 and 45, thin
-  // elsewhere. Each flake a millimetre or two, tilted a little.
-  const flake = (x, z) => {
-    const s = r(0.0006, 0.0019);
-    add('plane', x, 0.0024, z, s, s * r(0.6, 1), 1, [0xd8d2c4, 0xc9c2b0, 0x9a948a][Math.floor(r(0, 3))], 'white', -PI / 2 + r(-0.25, 0.25), r(0, PI), r(-0.25, 0.25), 'metal');
-  };
-  for (let i = 0; i < 900; i++) flake(1.505 + r(0, 0.15), r(5.7, 13.4));
-  for (let i = 0; i < 500; i++) flake(9.645 + r(0, 0.15), r(5.7, 13.4));
-  for (let i = 0; i < 400; i++) flake(1.505 + r(0, 0.15), r(-21, 15));
   // The last of the shower, running in the gutter to the basin at 44.
   for (let z = 12.4, x = 1.712; z > 6.42; ) {
     const l = r(0.22, 0.42),
@@ -71,11 +62,28 @@ export function kerbAndGutter() {
     x = 1.7 + 0.012 * sin(z * 3.1);
   }
 }
+// Drawn only for an eye below 25 cm (the 'below' section, groundWorks):
+// from a standing height a flake is less than a pixel.
+export function micaFlakes() {
+  const r = variation(5150);
+  // Mica in the granite: dense on the stones in front of 44 and 45, thin
+  // elsewhere. Each flake a millimetre or two, tilted a little.
+  const flake = (x, z) => {
+    const s = r(0.0006, 0.0019);
+    add('plane', x, 0.0024, z, s, s * r(0.6, 1), 1, [0xd8d2c4, 0xc9c2b0, 0x9a948a][Math.floor(r(0, 3))], 'white', -PI / 2 + r(-0.25, 0.25), r(0, PI), r(-0.25, 0.25), 'metal');
+  };
+  for (let i = 0; i < 900; i++) flake(1.505 + r(0, 0.15), r(5.7, 13.4));
+  for (let i = 0; i < 500; i++) flake(9.645 + r(0, 0.15), r(5.7, 13.4));
+  for (let i = 0; i < 400; i++) flake(1.505 + r(0, 0.15), r(-21, 15));
+}
 // Moss in patches on the damp, shaded side of things: the north ends of
 // the pits' setts, the foot of the frontages, joints near the basin.
 export function mossPatches() {
   const r = variation(9917);
-  const clump = (x, z, n, spread, y = 0, big = 1) => {
+  // Half as many cushions as first drawn, each a little bigger: the
+  // patches read the same from a stride away at a third of the cost.
+  const clump = (x, z, n, spread, y = 0, big = 1.2) => {
+    n = Math.ceil(n / 2);
     for (let i = 0; i < n; i++) {
       const a = r(0, 2 * PI),
         d = spread * r(0, 1) ** 0.7,
@@ -101,7 +109,7 @@ export function mossPatches() {
   clump(-3.98, 8.6, 10, 0.1);
   clump(15.27, 11.47, 14, 0.12);
   // Round the catch basin at 44, where the water stands.
-  clump(1.62, 6.6, 10, 0.06, 0.002, 0.7);
+  clump(1.62, 6.6, 10, 0.06, 0.002, 0.85);
   clump(-0.26, 6.68, 12, 0.08);
   // The bluestone's joints in front of 50.
   for (let i = 0; i < 6; i++) clump(-3.6 + r(0, 3.3), -21 + r(0, 7), 8, 0.1);

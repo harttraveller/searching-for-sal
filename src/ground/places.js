@@ -21,7 +21,7 @@
 //   the pins: dressmaker's pins pushed into the joint of two kerb stones,
 //     a ladder from the gutter to the pavement, and it can be climbed;
 //   the tyre: the leaves and water held back by a parked car's tyre.
-import { add, box, line, plane, point, ring, section } from '../render.js';
+import { add, box, line, plane, point, ring } from '../render.js';
 import { handhold } from '../perches.js';
 import { silver } from '../moss.js';
 import { found } from '../small/kit-48-50.js';
@@ -36,8 +36,6 @@ function dam(r) {
     z = 8.95;
   line(1.668, y + 0.0013, z + 0.004, 1.79, y + 0.0011, z - 0.01, 0.0013, 0x5a3e26, 'twig');
   line(1.7, y + 0.0028, z + 0.002, 1.745, y + 0.0012, z + 0.015, 0.0008, 0x6b4a2e, 'twig');
-  add('mapleLeanDome', 1.725, y + 0.0016, z + 0.03, 0.055, 0.004, 0.055, 0xb08a52, 'maple', 0.22, 0.5, 0.08, 'dew');
-  add('oakLeanDome', 1.705, y + 0.0028, z + 0.04, 0.04, 0.003, 0.04, 0x8a4a24, 'oakLeaf', 0.35, 2.1, -0.2, 'dew');
   // Foam caught on the upstream side, and grit banked against the twig.
   for (let i = 0; i < 70; i++) {
     const d = r(0.0004, 0.0019);
@@ -164,7 +162,7 @@ function pins() {
   for (let k = 0; k < 6; k++) {
     const y = -0.104 + k * 0.0205;
     for (const s of [-1, 1]) {
-      line(1.6605, y, z + s * 0.011, 1.698, y + 0.001, z + s * 0.011, 0.00035, 0xb9bcbe, 'pole', 'white', 'alloy');
+      line(1.6605, y, z + s * 0.011, 1.698, y + 0.001, z + s * 0.011, 0.00035, 0xb9bcbe, 'pole', 'white', 'metal');
       add('ball', 1.698, y + 0.001, z + s * 0.011, 0.0026, 0.0026, 0.0026, heads[(k + (s > 0)) % 6], 'white', 0, 0, 0, 'porcelain');
     }
     // A rung of waxed thread between the two pins.
@@ -176,28 +174,34 @@ function pins() {
 // 9. Behind a parked tyre on the east side (7 cm): leaves, water and
 // what they hold back.
 function tyreDam(r) {
-  add('plane', 9.42, -0.1168, 9.1, 0.34, 0.3, 1, 0x47505a, 'pool', -PI / 2, 0.2, 0, 'rainpool');
   cap(9.52, 9.02, 'capPresidente', 0x2d6a3e, 1.2, false, -0.1175);
   butt(9.36, 9.08, 2.6, 0.01, -0.119);
-  found(9.45, -0.1175, 9.3, 0.25, 0.071, 0.25, 0.071, 'g3-tyre', 'Behind the tyre', 'Stood in the gutter at 45 at seven centimetres where a parked car’s tyre held back the leaves.');
+  found(9.45, -0.1175, 9.4, 0.25, 0.071, 'g3-tyre', 'Behind the tyre', 'Stood in the gutter at 45 at seven centimetres where a parked car’s tyre held back the leaves.');
 }
 // 10. The crust in front of 47, and its ants (8 mm): laid with the nests
 // in ants.js; here only where it is reported from.
 function crustPlace() {
   found(12.24, 0, 1.12, 0.09, 0.012, 'g3-crust', 'The crust', 'Watched a column of pavement ants working a crust of pizza dropped in front of 47, at eight millimetres.');
 }
+// The parts of the places big enough to be seen standing: the dam's two
+// leaves (sharing the drifts' batches) and the water behind the tyre.
+export function openPlaces() {
+  const y = -0.1175,
+    z = 8.95;
+  add('mapleLeanDome', 1.725, y + 0.0016, z + 0.03, 0.055, 0.004, 0.055, 0x8c6a3e, 'maple', 0.22, 0.5, 0.08, 'petal');
+  add('oakLeanDome', 1.705, y + 0.0028, z + 0.04, 0.04, 0.003, 0.04, 0x6e3a1c, 'oakLeaf', 0.35, 2.1, -0.2, 'petal');
+  plane(9.42, -0.1168, 9.1, 0.34, 0.3, 0x47505a, 'white', 0.2, -PI / 2, 0, 'rainpool');
+}
 export function places() {
-  section(0, true, 'below', () => {
-    const r = variation(88001);
-    dam(r);
-    cistern(r);
-    mossForest(r);
-    mica(r);
-    filter(r);
-    pearl();
-    mooring(r);
-    pins();
-    tyreDam(r);
-    crustPlace();
-  });
+  const r = variation(88001);
+  dam(r);
+  cistern(r);
+  mossForest(r);
+  mica(r);
+  filter(r);
+  pearl();
+  mooring(r);
+  pins();
+  tyreDam(r);
+  crustPlace();
 }

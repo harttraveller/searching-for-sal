@@ -94,7 +94,8 @@ export const pavementPaint = `
   // A utility cut in front of 44: a strip of asphalt with a tar seal.
   float cut=max(abs(P.x+2.38)-1.66,abs(P.z-13.98+.012*sin(P.x*6.))-.21);
   if(cut<0.){
-   col=irradiance*vec3(.15,.145,.14)*(.72+.55*pore.r+.35*g.g+.2*detail);
+   // Old asphalt, greyed by sun and salt, its stone showing through.
+   col=irradiance*vec3(.25,.24,.225)*(.74+.34*pore.r+.22*g.g+.14*detail)+irradiance*vec3(.13,.12,.1)*smoothstep(.72,.92,pore.g);
    edge=1.;joint=0.;
   }
   float seal=1.-smoothstep(.0,.018+.008*g.r,abs(cut));

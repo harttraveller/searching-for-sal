@@ -42,6 +42,7 @@ function drift(r, x, z, len, yaw, width, open, n, mix, y = 0, wet = false) {
   const c = cos(yaw),
     s = sin(yaw);
   const [wp, wo, wg] = mix;
+  n = Math.round(n * 0.8);
   for (let i = 0; i < n; i++) {
     const t = r(0, len),
       d = width * r(0, 1) ** 1.8,
@@ -53,20 +54,23 @@ function drift(r, x, z, len, yaw, width, open, n, mix, y = 0, wet = false) {
       tiltZ = pile * r(-0.35, 0.35),
       a = r(0, 2 * PI),
       p = r(0, 1);
-    const mode = wet ? 'dew' : 'petal';
+    // Wet leaves in the gutter are darker and flatter, in the same batch
+    // as the dry ones.
+    const mode = 'petal',
+      soak = (c) => (wet ? ((c >> 1) & 0x7f7f7f) + 0x10100c : c);
     if (p < wp) {
       const k = r(0.11, 0.22);
-      add(i % 3 ? 'mapleLeanDome' : 'mapleLeanTent', px, lay, pz, k, k * (wet ? 0.03 : r(0.08, 0.22)), k, plane[i % 6], 'maple', tiltX, a, tiltZ, mode);
+      add('mapleLeanDome', px, lay, pz, k, k * (wet ? 0.03 : r(0.08, 0.22) * (i % 3 ? 1 : 1.5)), k, soak(plane[i % 6]), 'maple', tiltX, a, tiltZ, mode);
     } else if (p < wp + wo) {
       const k = r(0.075, 0.12);
-      add('oakLeanDome', px, lay, pz, k, k * (wet ? 0.03 : r(0.1, 0.2)), k, oak[i % 4], 'oakLeaf', tiltX, a, tiltZ, mode);
+      add('oakLeanDome', px, lay, pz, k, k * (wet ? 0.03 : r(0.1, 0.2)), k, soak(oak[i % 4]), 'oakLeaf', tiltX, a, tiltZ, mode);
     } else if (p < wp + wo + wg) {
       const k = r(0.045, 0.07);
-      add('fanLeanDome', px, lay, pz, k, k * (wet ? 0.03 : r(0.1, 0.18)), k, ginkgo[i % 3], 'fan', tiltX, a, tiltZ, mode);
+      add('fanLeanDome', px, lay, pz, k, k * (wet ? 0.03 : r(0.1, 0.18)), k, soak(ginkgo[i % 3]), 'fan', tiltX, a, tiltZ, mode);
     } else {
       // A honey locust leaflet: 2 to 3 cm, folded a little along its rib.
       const l = r(0.018, 0.03);
-      add('seed', px, lay + 0.0006, pz, l * 0.42, 0.0013, l, locust[i % 5], 'white', tiltX, a, tiltZ, mode);
+      add('seed', px, lay + 0.0006, pz, l * 0.42, 0.0013, l, soak(locust[i % 5]), 'white', tiltX, a, tiltZ, mode);
     }
   }
 }
@@ -86,7 +90,7 @@ export function leafDrifts() {
   drift(r, 15.2, 13.2, 1.9, 0, 0.4, -1, 55, L); // Tiny Town's step
   // Held back against the front tyre of the red car at 45 (8.574 7.41),
   // where the east gutter runs south to its basin.
-  drift(r, 9.22, 8.98, 0.42, PI / 2, 0.3, -1, 55, [0.5, 0.2, 0.05], -0.1185, true);
+  drift(r, 9.22, 9.22, 0.42, PI / 2, 0.3, -1, 55, [0.5, 0.2, 0.05], -0.1185, true);
   // Down the block.
   drift(r, 1.45, -3.2, 2.8, 0, 0.3, -1, 60, P);
   drift(r, -3.92, -2.0, 1.6, 0, 0.42, 1, 45, [0.4, 0.3, 0.1]);
