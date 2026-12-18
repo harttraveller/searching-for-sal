@@ -1,5 +1,6 @@
 import { jackets, topLights, shelfRow, newYork } from './lenox.js';
 import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
+import { lenoxAnswers, shelved } from './lenox/answers.js';
 import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
 import { owlNight } from './owl/index.js';
@@ -12,6 +13,8 @@ import { pie, woodbox, makeLine, wallMemories, pizzaBoard, condiment } from './l
 import { ovenFire } from './luca/fire.js';
 import { lucaRoom, boothSeat } from './luca/index.js';
 import { tinyTown } from './toyroom.js';
+import { ferrisAngle, ferrisRim } from './toys/answers-45.js';
+import { stoolSeat } from './owl/answers-49.js';
 import { railTown } from './railway.js';
 import { sideB } from './side-b.js';
 import { cuckoo } from './timepieces.js';
@@ -656,7 +659,7 @@ function books() {
           const end = (j + 1) * 1.091 - w / 2 - 0.043;
           if ((k === 2 || k === 3) && j === 0 && n === 6) {
             for (let t = 0; t < 11; t++)
-              volume(
+              shelved(
                 14 + (k - 2) * 11 + t,
                 end - 0.956 + t * 0.09,
                 h + 0.032,
@@ -715,6 +718,7 @@ function books() {
   table(1.501, -6.01, 0.537, 0.54, 0.678);
   lamp(1.496, 0.681, -6.062);
   lenoxHands();
+  lenoxAnswers();
 }
 
 function roof(x, y, z, w, c) {
@@ -793,7 +797,7 @@ function toys() {
         0,
         1.467,
         0,
-        (m, v) => m.makeRotationZ(-v * 0.21),
+        (m, v) => m.makeRotationZ(-v * 0.21 - ferrisAngle()),
         () => {
           box(x / 2, 1.467 + (y - 1.467) / 2, 0.226, 0.032, 1.218, 0.039, gilt, 'white', 0, 0, -t);
           bulb(x, y, 0.292, 0.081);
@@ -805,8 +809,8 @@ function toys() {
         0,
         (m, v) =>
           m.makeTranslation(
-            1.213 * Math.sin(t + v * 0.21) - x,
-            1.467 + 1.213 * Math.cos(t + v * 0.21) - y,
+            1.213 * Math.sin(t + v * 0.21 + ferrisAngle()) - x,
+            1.467 + 1.213 * Math.cos(t + v * 0.21 + ferrisAngle()) - y,
             0,
           ),
         () => {
@@ -819,6 +823,7 @@ function toys() {
     disc(0, 1.467, 0.397, 0.159, 0.023, gilt);
     ring(0, 1.467, 0.419, 0.194, 0.007, 0xffce76, 0, 0, 'glow');
     print(0, 1.46, 0.412, 0.231, 0.185, type('NY', null, '#381d16', 1.2));
+    ferrisRim();
   });
   tinyTown();
 }
@@ -907,7 +912,7 @@ function jazz() {
 
     cylinder(1.34, 0.386, z, 0.051, 0.772, ink);
     cylinder(1.34, 0.023, z, 0.225, 0.046, gilt);
-    cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood);
+    stoolSeat(1.34, 0.767, z, () => cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood), j);
     solid(1.34, 0.767, z, 0.366, 0.122, 0.366);
   }
   lamp(2.285, 1.15, -6.159, oxblood);

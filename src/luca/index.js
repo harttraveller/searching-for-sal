@@ -5,9 +5,11 @@
 import './words.js';
 import { aisle } from './aisle.js';
 import { room, boothSeat } from './room.js';
+import { lucaDoor } from './answers-47.js';
 
 export { boothSeat };
 export function lucaRoom() {
   aisle();
   room();
+  lucaDoor();
 }
