@@ -1,4 +1,4 @@
-// Real-play stair check: node tools/claude/checks/stairs.mjs [--only 0,3] [--n 0] [--shift] [--w 1280 --h 720] [--timeout 90]
+// Real-play stair check: node tools/claude/checks/stairs.mjs [--only 0,3] [--n 0] [--shift] [--w 1280 --h 720] [--timeout 90] [--fast]
 // (needs: node tools/claude/cam.mjs reload)
 // For each of the eight buildings it stands the visitor in the ground-floor
 // stair hall, lets the game's own frame loop run, holds W and steers along
@@ -12,9 +12,12 @@ const shift = process.argv.includes('--shift');
 const sound = !process.argv.includes('--mute');
 // A software renderer draws a large window too slowly to climb in time:
 // there, give a smaller window or a longer time.
-const width = +arg('w', 1280),
-  height = +arg('h', 720),
-  timeout = +arg('timeout', 90);
+// --fast runs the game's own movement without drawing, sixty steps to the
+// second, and counts the time limit in simulated seconds.
+const fast = process.argv.includes('--fast');
+const width = +arg('w', fast ? 320 : 1280),
+  height = +arg('h', fast ? 180 : 720),
+  timeout = +arg('timeout', fast ? 6000 : 90);
 const browser = await connect();
 const page = await gamePage(browser, { reload: true, width, height });
 let bad = 0;
@@ -23,7 +26,7 @@ try {
     const left = id % 2 === 0,
       i = Math.floor(id / 2) - 1;
     const result = await page.evaluate(
-      async (i, left, n, shift, sound, timeout) => {
+      async (i, left, n, shift, sound, timeout, fast) => {
         const c = window.claude;
         const points = [];
         for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level, [1.75, 0.34, 0.07, 0.008][n]));
@@ -33,7 +36,7 @@ try {
         c.ui(true);
         window.probe.at(x, z, 0, 0, n, 0);
         c.hold(false);
-        return await c.drive(points.slice(1), { timeout, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
+        return await c.drive(points.slice(1), { timeout, draw: !fast, reach: n >= 2 ? 0.035 : 0.22, keysDown: shift ? ['ShiftLeft'] : [], sound });
       },
       i,
       left,
@@ -41,11 +44,12 @@ try {
       shift,
       sound,
       timeout,
+      fast,
     );
     const ok = result.reached === result.of && !result.dead && !result.errors.length;
     if (!ok) bad++;
     console.log(
-      `${44 + id} Hudson: ${ok ? 'ok' : 'FAIL'} reached ${result.reached}/${result.of} in ${result.seconds}s, ${result.frames} frames, worst ${result.worstFrameMs} ms` +
+      `${44 + id} Hudson: ${ok ? 'ok' : 'FAIL'} reached ${result.reached}/${result.of} in ${result.seconds}s${fast ? ' simulated (' + result.took + ' s)' : ''}, ${result.frames} frames, worst ${result.worstFrameMs} ms` +
         (result.dead ? ' | FRAME LOOP DEAD' : '') +
         (result.blocked ? ' | blocked' : '') +
         ` | at ${JSON.stringify(result.at)} | ${result.sound}` +
