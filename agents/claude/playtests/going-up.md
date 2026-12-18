@@ -2,7 +2,7 @@
 
 A visitor's playtest of the review build of `main-3s1yg3` at 87102ec (18 December, 19:40 to 21:13 UTC, when the machine restarted), then of later merges. Played with the game's own keys from where the game puts a visitor (`claude.run` with keys held, `claude.face`, `claude.aim` to turn to a thing as a mouse would, `claude.press`). No source read but `run`, `face`, `place` in the probes. Standing points are `x z yaw pitch n feet`. Pictures in `going-up/` beside this file, 800 by 450.
 
-How it was played, honestly: each sitting is a script that walks, looks round in eight to twelve directions (`claude.offers()`, `claude.far()`), uses what answers and takes a picture. Climbing is done by feeling for the way up (a step of W in sixteen headings, then W along the one that rose): a person with eyes would find the stair quicker. Four sittings, about twenty minutes of browser in ninety minutes of waiting. (Committed after every sitting.)
+How it was played, honestly: each sitting is a script that walks, looks round in eight to twelve directions (`claude.offers()`, `claude.far()`), uses what answers and takes a picture. Climbing is done by feeling for the way up (a step of W in sixteen headings, then W along the one that rose): a person with eyes would find the stair quicker. Seven sittings, about twenty-five minutes of browser in two and a half hours of waiting (each turn came 8 to 25 minutes after asking). **Which world**: everything in "The first five minutes" and the time line down to the flat is on the older world (87102ec); the card, the first-floor stair hall and the second-floor lift are on the merged world (ac74ca6 at 21:19, then 3bb1327/18052f7 at 22:15). At 22:20 the lead closed the browser slot for memory: runs 2 (a flat at night) and 3 (the first five minutes on tonight's merge) were **not played**; their scripts are ready (`tools/claude/shots/tmp/up-r2.mjs`, `up-r3.mjs`).
 
 ## The first five minutes (run 1)
 
@@ -47,9 +47,18 @@ How it was played, honestly: each sitting is a script that walks, looks round in
 
 After the restart (world at ac74ca6, then 3bb1327): two more climbs of 50's stair reached the first floor again (sim 0:15 to 4:08 with the feel-walk; a person sees the flight at once). From the first-floor landing window, `-14.63 -13.96 * 0 0 4.1` at 6:02 pm (`r1g-04-stairhall.jpg`): **the best frame indoors so far** — a brick wall with a cast-iron "2", the flight on up with its turned balusters and handrail, a hanging enamel shade lit warm, a flat door with its small sign, the yards and a water tower through the glass. **stopped to look.** From that spot, though, nothing answers (`offers` empty in twelve directions) and the dot rings on nothing, not even the flat door at the top of the next flight.
 
-Not yet reached at the restart: a locked door, going under a door small, the upper floors, the roof.
+Merged world (18052f7), 22:17–22:20, the last sitting before the slot was closed:
 
-## The changes that would most improve it (so far)
+| t | h | where | what | mark |
+|---|---|---|---|---|
+| 0:15 | 5:07 | the kerb outside 50, `-1.0 -13.9 1.57 0.05 0 0` | still **nothing rings and nothing answers** from the kerb (`far` null, offers empty) | dead |
+| 4:09 | 5:42 | first-floor landing, `-14.63 -13.78 * 0 0 4.1` | offers empty in twelve directions | dull |
+| 9:20 | 6:28 | second-floor landing, `-12.32 -22.56 * 0 0 7.25` | arrived with the face against a wall: a frame of two flat browns, nothing else (`r1h-04-landing2-wall.jpg`) | ugly |
+| 9:22 | 6:28 | same | **the lift**: "Call the car" (n = 9, small) and "Try the gate" (n = 70). F on "Call the car": nothing said, the prompt stays "Call the car", no sound reported; F on the gate: "Latched while the car is running." Looking at the gate (`r1h-06-liftgate.jpg`): a blue steel gate, the brick shaft and cables above, a counterweight: a real lift shaft, well made | fine, but no answer to the call |
+
+Not reached before the slot was closed: a locked door, going under a door small, the third and fourth floors, the roof, the lift ride, run 2 (night), run 3.
+
+## The ten changes that would most improve it, most valuable first
 
 1. **Make the apartment passages ring from the pavement.** "50 APARTMENTS" is the way up and it is silent from 2.5 m: let the bell panel (or the brass sign) ring on the dot from the kerb, and the name slips be legible at arm's length.
 2. **Light the foot of the stairs.** At 5:10 pm the stair foot of 50 is a black wall (`r1-13-stairfoot-black.jpg`); a stranger sees no flight. A globe or a lit window at the turn.
@@ -59,6 +68,8 @@ Not yet reached at the restart: a locked door, going under a door small, the upp
 6. **Bells that let you in**: after the voices, a buzz and the latch clicking, or the door to the corridor ajar.
 7. **Do not offer things on the floor below** ("Switch off" at y 2.75 seen from the 4.1 floor at 34 cm).
 8. **The black frames at 7 cm** in the flat (`r1d-flat-7cm-black.jpg`) and at the stair foot.
+9. **The card steers people away from the flats and the small sizes.** "Sal is full size. He is on the street, in a shop, in a yard or on a roof." A stranger who reads it has no reason to ring a bell, climb, enter a flat or press Q. Add one line that invites them in and down ("The neighbours are home; some doors are open. Get small and look closer.").
+10. **"Call the car" must answer at once**: a click, the car's hum in the shaft, a note ("The car is coming up"), the prompt changing to "Waiting for the car". As it is the press looks dead; the gate line ("Latched while the car is running") is good.
 
 ## What worked and must not be broken
 
@@ -74,3 +85,6 @@ Not yet reached at the restart: a locked door, going under a door small, the upp
 - Offers through the floor at 34 cm in 50 2nd North (three "Switch off" at y 2.75–3.18).
 - Black frames: the stair foot of 50 (`-14.4 -14.7`, both sittings), 7 cm in the flat (`-9.76 -18.43`).
 - Back door at the stair foot leads to the yard; easy to take for the way on.
+- Arriving at the second-floor landing of 50 (`-12.32 -22.56`, 7.25) the eye can stand pressed to a wall: a frame of two flat colours (`r1h-04-landing2-wall.jpg`). Also on the pavement at `-3.4 -3.5` facing west (`r1-in-wall.jpg`).
+- The second-floor lift's "Call the car" target is small (n = 9 of 1296 points at 0.6 m).
+- Never stuck: every place walked into could be walked out of with the keys. `claude.walk` was never used.
