@@ -48,6 +48,7 @@ import { hangOn } from './art/hanging.js';
 import { landingThings, doormat } from './halls/landing-things.js';
 import { hallDecor } from './halls/decor.js';
 import { skirting } from './halls/small.js';
+import { smallHall4446 } from './small/44-46.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -870,6 +871,7 @@ function landingOf(id, j, p, st) {
   hallDecor(id, j);
   landingThings(id, j);
   skirting(id, j);
+  smallHall4446(id, j);
   if (j === 0) {
     // The notice, framed, on the back wall of the hall near the stair foot.
     const v = id === 3 ? 1.6 : starts[0] + 0.6;
