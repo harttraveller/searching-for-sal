@@ -1624,7 +1624,6 @@ function lampShadows() {
   renderer.autoClear = clear;
   scene.background = sky;
   common.lampShade.value = lampTarget.depthTexture;
-  window.__lampDebug = { lampTarget, renderer, common };
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 export function reflections() {
