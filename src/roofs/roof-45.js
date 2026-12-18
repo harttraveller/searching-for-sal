@@ -216,12 +216,15 @@ function peppers() {
   for (const s of [-1, 1]) box(tx + s * 0.22, 0.095, tz, 0.19, 0.19, 0.39, 0x8f8b84, 'stone');
   pole(tx, 0.2, tz, 0.44, 0.022, 0xc8a46a, 'wood');
   ring(tx, 0.212, tz, 0.44, 0.012, 0xa9874f, pi / 2);
-  for (let k = 0; k < 74; k++) {
+  for (let k = 0; k < 110; k++) {
     const a = g() * 2 * pi,
-      d = Math.sqrt(g()) * 0.38;
-    const red = [0xb3241a, 0xa01d17, 0xc2361f, 0x8a1c15, 0x9c2a1b][k % 5];
-    add('ball', tx + cos(a) * d, 0.222, tz + sin(a) * d, 0.022, 0.018, 0.1 + g() * 0.03, red, 'white', 0, g() * pi, 0, 'glaze');
+      d = Math.sqrt(g()) * 0.39;
+    const red = [0xc8261a, 0xb01e16, 0xd83a20, 0x9a1c14, 0xbf2e1a][k % 5];
+    add('ball', tx + cos(a) * d, 0.222 + (k % 3) * 0.006, tz + sin(a) * d, 0.024, 0.02, 0.1 + g() * 0.03, red, 'white', 0, g() * pi, 0, 'lit');
   }
+  // Three blown off the tray onto the tar, and a peg from the basket.
+  for (const [x, z, a] of [[2.62, -3.72, 0.4], [2.9, -3.35, 2.1], [2.45, -3.1, 1.2]]) add('ball', x, 0.011, z, 0.024, 0.02, 0.11, 0xb4241a, 'white', 0, a, 0, 'lit');
+  box(2.75, 0.008, -3.55, 0.011, 0.014, 0.072, 0xc9a77a, 'wood', 0.7);
   solid(tx, 0.11, tz, 0.9, 0.22, 0.9);
   for (const [x, z, seed] of [[4.25, -5.2, 1], [4.25, -5.65, 2], [3.7, -5.75, 3]]) {
     const r = generator(4600 + seed);
@@ -236,9 +239,9 @@ function peppers() {
         tx2 = X + cos(a) * 0.12,
         tz2 = Z + sin(a) * 0.12;
       line(X, 0.33, Z, tx2, 0.33 + h, tz2, 0.004, 0x4b5a26, 'twig');
-      for (let j = 0; j < 3; j++)
-        blade(X + (tx2 - X) * (0.4 + j * 0.25), 0.33 + h * (0.4 + j * 0.25), Z + (tz2 - Z) * (0.4 + j * 0.25), 0.07, 0.03, a + j * 1.9, -0.3 + r() * 0.6, [0x3f6b2a, 0x56732e, 0x6d7a35][j], 'lanceolate');
-      if (k % 2 === 0) add('ball', tx2, 0.33 + h - 0.05, tz2, 0.02, 0.07, 0.02, k % 4 ? 0x5a7a2a : 0xb82a1c, 'white', 0.2, 0, 0, 'glaze');
+      for (let j = 0; j < 4; j++)
+        blade(X + (tx2 - X) * (0.3 + j * 0.22), 0.33 + h * (0.3 + j * 0.22), Z + (tz2 - Z) * (0.3 + j * 0.22), 0.11, 0.05, a + j * 1.9, -0.3 + r() * 0.6, [0x3f6b2a, 0x56732e, 0x6d7a35, 0x7a7a3a][j], 'lanceolate');
+      if (k % 2 === 0) add('ball', tx2, 0.33 + h - 0.05, tz2, 0.024, 0.08, 0.024, k % 4 ? 0x5a7a2a : 0xc42a1c, 'white', 0.2, 0, 0, 'lit');
     }
   }
 }
@@ -271,7 +274,7 @@ function chalking() {
   const ox = -1.05,
     oz = -4.35;
   const P = (a, b) => [ox - a, oz + b];
-  const S = (pts, c, w = 0.04) => scrawl(pts.map(([a, b]) => P(a, b)), c, w);
+  const S = (pts, c, w = 0.04) => scrawl(pts.map(([a, b]) => P(a, b)), c, w * 1.45);
   const pink = 0xf0a6b4,
     yellow = 0xf2d36a,
     red = 0xd7473a,
