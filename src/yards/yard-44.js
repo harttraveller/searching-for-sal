@@ -6,6 +6,8 @@
 // Ken has carried his work down to the deck at the back to write Evelyn
 // Glass's eulogy by the last of the light. He has got up and gone in.
 import { box, add, solid, plane, group, pole, ball, ring, line, pi, canvas, point, capture, tintPart, animateParts } from '../render.js';
+import { hourUniforms } from '../weather.js';
+const { yardLit } = hourUniforms;
 import { pool } from './yard-ground.js';
 import { label } from '../block.js';
 import { blade, creeper } from '../vines.js';
@@ -378,6 +380,7 @@ function bulbs() {
     on = !on;
     throw44.asleep = false;
     for (const p of all) tintPart(p, on ? 1 : 0.11);
+    yardLit.value[0] = on ? 1 : 0;
     audio.hand('switch', on);
     worked.listen?.('lamp', { yard: 44, on });
   };

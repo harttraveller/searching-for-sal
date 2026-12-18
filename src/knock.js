@@ -13,7 +13,7 @@ const inverse = new T.Matrix4(),
   at = new T.Vector3();
 // Light, mist and drops are not there to be knocked on. The knuckle goes
 // through to whatever is behind them.
-const nothing = /^(haze|lightgap|projected|warmpool|fire|flame|neon|gossamer|dew|rainpool|powder|cinema|relay|scar|stream|engineOil|gearOil)$/;
+const nothing = /^(haze|lightgap|projected|warmpool|fire|flame|neon|gossamer|dew|film|rainpool|powder|cinema|relay|scar|stream|engineOil|gearOil)$/;
 const byMode = [
   [/glass|vitrine|frontage|prism|auto|wired|glaze|silvered|mirror|display|lantern|glow|ice/, 'glass'],
   [/porcelain|enamel/, 'china'],

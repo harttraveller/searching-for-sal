@@ -56,6 +56,14 @@ for (let id = 0; id < 8; id++)
 tags.cell('mtOff', 0.7, (c, w) =>
   write(c, 'GAS OFF|9/22 W.B.|range cock|leaks. Con Ed|to restore.', 12, 40, { who: 'W. Brannigan, super', px: 30, leading: 38, width: w - 16 }),
 );
+// The trim paint in gloss, a coat lighter than on the rails: over the wood
+// sheet the darker houses' cupboards (47's slate, 50's brown) stood as black
+// boxes on a lit wall.
+const blend = (c, to, t) =>
+  (Math.round((c >> 16) + (((to >> 16) & 255) - (c >> 16)) * t) << 16) |
+  (Math.round(((c >> 8) & 255) + (((to >> 8) & 255) - ((c >> 8) & 255)) * t) << 8) |
+  Math.round((c & 255) + ((to & 255) - (c & 255)) * t);
+const gloss = (c) => blend(c, 0xd9cfb8, 0.28);
 const words = (s) => (s > 4.5 ? 'going round fast' : s > 2.5 ? 'turning steadily' : s > 1 ? 'turning slowly' : 'barely moving');
 const read = new Map();
 export function meterCupboard(id, W = 0.8) {
@@ -65,12 +73,13 @@ export function meterCupboard(id, W = 0.8) {
     D = 0.24,
     y0 = 1.12,
     yc = y0 + H / 2,
-    col = paint[id];
+    col = gloss(paint[id]),
+    rail = blend(paint[id], 0xd9cfb8, 0.4);
   // The carcass, open at the front, its inside painted the same and gone dim.
   box(0, yc, 0.01, W, H, 0.02, 0x5a5448, 'wood');
-  for (const s of [-1, 1]) box((s * (W - 0.02)) / 2, yc, D / 2, 0.02, H, D, col, 'wood');
-  for (const y of [y0 + 0.01, y0 + H - 0.01]) box(0, y, D / 2, W, 0.02, D, col, 'wood');
-  box(0, y0 + H + 0.02, D / 2 + 0.01, W + 0.04, 0.03, D + 0.03, col, 'wood');
+  for (const s of [-1, 1]) box((s * (W - 0.02)) / 2, yc, D / 2, 0.02, H, D, col, 'white');
+  for (const y of [y0 + 0.01, y0 + H - 0.01]) box(0, y, D / 2, W, 0.02, D, col, 'white');
+  box(0, y0 + H + 0.02, D / 2 + 0.01, W + 0.04, 0.03, D + 0.03, col, 'white');
   // The main pipe along the top, and a fuse board's cleat beside it.
   line(-W / 2 + 0.03, y0 + H - 0.06, 0.06, W / 2 - 0.03, y0 + H - 0.06, 0.06, 0.016, 0x6f6a5c);
   const seen = read.get(id) ?? read.set(id, new Set()).get(id);
@@ -186,12 +195,12 @@ export function meterCupboard(id, W = 0.8) {
       },
     },
     () => {
-      box(0, yc, D + 0.012, W, H, 0.022, col, 'wood');
+      box(0, yc, D + 0.012, W, H, 0.022, col, 'white');
       for (const y of [yc - 0.19, yc + 0.19])
         for (const s of [-1, 1]) {
-          box(0, y + s * 0.15, D + 0.026, W - 0.16, 0.022, 0.008, col, 'wood');
+          box(0, y + s * 0.15, D + 0.026, W - 0.16, 0.022, 0.008, rail, 'white');
         }
-      for (const s of [-1, 1]) box(s * (W / 2 - 0.08), yc, D + 0.026, 0.022, H - 0.14, 0.008, col, 'wood');
+      for (const s of [-1, 1]) box(s * (W / 2 - 0.08), yc, D + 0.026, 0.022, H - 0.14, 0.008, rail, 'white');
       box(W / 2 - 0.05, yc, D + 0.03, 0.02, 0.06, 0.012, 0x9a7a3a, 'white', 0, 0, 0, 'metal');
       ball(W / 2 - 0.05, yc, D + 0.04, 0.03, 0.03, 0.025, 0xb08a46, 'white', 'metal');
     },

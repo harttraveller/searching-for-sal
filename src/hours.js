@@ -18,6 +18,7 @@ import { roomLamps, quietHome } from './illumination.js';
 import { neighbors } from './characters.js';
 import { light, worked } from './works.js';
 import { bakeSun, bakeStreetscape, sun as keyDirection, bakes } from './render.js';
+import { nightTick } from './night-things.js';
 
 const deg = Math.PI / 180;
 const smooth = (a, b, x) => {
@@ -326,6 +327,7 @@ export function hourTick(clock, busy) {
   // The shops' signs and window light follow their hours; the street's
   // people thin out late and are gone in the small hours.
   for (const shop of shops) U.shopOpen.value[shop.row] = isOpen(shop, h) ? 1 : 0;
+  nightTick(h);
   streetPeople(h);
   U.taxiLit.value = h >= 0.75 && h < 6 ? 0 : 1;
 
@@ -339,4 +341,11 @@ export function hourTick(clock, busy) {
     }
   }
   previous = h;
+}
+
+// For the bell panels on the street (src/street-answers/bells.js): whether a
+// household's lamps burn at hour h, and whether it is quiet (in bed or out).
+export function household(row, h = day.hour) {
+  const home = homes.find((m) => m.row === row);
+  return home ? { lit: !!wanted(home, h), quiet: quiet(home, h) } : null;
 }

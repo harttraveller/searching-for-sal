@@ -421,10 +421,12 @@ export function delicatessen() {
   // Ticket 43 is next up. Benny tears the number tabs along the V.
   group(-1.303, 1.483, -0.147, -0.221, () => {
     pole(0, 0.12, 0, 0.019, 0.242, iron);
-    add('pole', 0, 0.271, 0, 0.231, 0.117, 0.231, 0xd3442b, 'white', 0, 0, pi / 2);
+    // A Turn-O-Matic wheel, the roll of tickets showing through its sides.
+    add('pole', 0, 0.271, 0, 0.17, 0.08, 0.17, 0xd3442b, 'white', 0, 0, pi / 2);
+    for (const s of [-1, 1]) add('pole', s * 0.0405, 0.271, 0, 0.11, 0.003, 0.11, 0xf1e6c8, 'white', 0, 0, pi / 2);
     box(0, 0.242, 0.089, 0.118, 0.088, 0.087, 0xc63a1f, 'white', 0, 0.182);
     box(0, 0.236, 0.134, 0.094, 0.013, 0.027, 0x221c14);
-    add('pole', -0.061, 0.271, 0, 0.061, 0.012, 0.061, brass, 'white', 0, 0, pi / 2);
+    add('pole', -0.046, 0.271, 0, 0.04, 0.012, 0.04, brass, 'white', 0, 0, pi / 2);
     print(
       0,
       0.212,
@@ -436,13 +438,7 @@ export function delicatessen() {
       -0.735,
     );
   });
-  group(-0.889, 1.481, -0.535, 0, () => {
-    for (let s of [-1, 1]) box(s * 0.303, 0.122, 0, 0.024, 0.239, 0.043, iron);
-    add('pole', 0, 0.179, 0, 0.188, 0.577, 0.188, cream, 'white', 0, 0, pi / 2);
-    box(0, 0.031, -0.104, 0.617, 0.009, 0.173, 0xffebbf);
-    line(-0.305, 0.053, -0.129, 0.305, 0.053, -0.129, 0.008, brass);
-    add('pole', 0, 0.178, 0, 0.033, 0.64, 0.033, 0x714422, 'white', 0, 0, pi / 2);
-  });
+  // The paper roll is built with the counter's front: market/first-counter.js.
   // Condiments and stacks of prepared paper. A length of red and
   // white butcher's twine is still looped over the brass handle.
   for (let j = 0; j < 42; j++) {

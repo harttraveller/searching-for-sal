@@ -75,6 +75,15 @@ function throughFloor(eye, thing) {
   const depth = eye.x < 5.6 ? -4 - eye.x : eye.x - 15.35;
   return depth < backWall || depth > 11.05;
 }
+// In the rooms upstairs nothing answers through the floor the visitor
+// stands on, however near: a visitor the size of a cat in a flat is within
+// a lamp's reach of the shop's pendants under the boards.
+function underFloor(eye, thing) {
+  const depth = eye.x < 5.6 ? -4 - eye.x : eye.x - 15.35;
+  if (depth < 0.2 || depth > backWall) return false;
+  const floor = floors.filter((f) => f > 0 && eye.y >= f - 0.02).pop();
+  return floor !== undefined && thing.y < floor - 0.35;
+}
 function aimedAt(camera, u, v, slack, stretch = 1, past = 3.5) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1));
   let chosen;
@@ -89,7 +98,7 @@ function aimedAt(camera, u, v, slack, stretch = 1, past = 3.5) {
     const own = o.arm ? o.reach * arm : o.reach,
       reach = stretch > 1 ? Math.min(own * stretch, own + past * arm) : own;
     if (d2 > reach * reach || (!o.bounds && d2 > best) || (o.available && !o.available())) continue;
-    if (stretch > 1 && throughFloor(camera.position, o.at)) continue;
+    if (stretch > 1 ? throughFloor(camera.position, o.at) : underFloor(camera.position, o.at)) continue;
     if (!cast) {
       camera.updateMatrixWorld();
       raycaster.setFromCamera(screen.set(u, v), camera);

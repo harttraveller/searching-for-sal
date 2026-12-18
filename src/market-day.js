@@ -18,6 +18,7 @@ import { label, iron, cream, brass } from './block.js';
 import { sheet } from './paper.js';
 import { spilled } from './streetworks/post.js';
 import { variation } from './street-trees.js';
+import { cardClip, liftPumpkin } from './street-answers/start.js';
 const { sin, cos } = Math,
   tau = 2 * pi,
   rand = variation(411757);
@@ -106,7 +107,8 @@ export function delivery() {
     0,
     'sign',
   );
-  group(0.134, 0.423, 0.322, -0.114, () => {
+  // The card and one pumpkin answer a hand: src/street-answers/start.js.
+  cardClip(0.134, 0.348, 0.322, () => group(0.134, 0.423, 0.322, -0.114, () => {
     box(0, 0, 0, 0.256, 0.149, 0.004, cream);
     plane(
       0,
@@ -122,7 +124,7 @@ export function delivery() {
       'sign',
     );
     ball(-0.066, 0.057, 0.003, 0.008, 0.008, 0.005, 0x504633);
-  });
+  }));
   const fruit = (x, y, z, s, c) => {
     add('sugarPumpkin', x, y, z, s, s, s, c, 'rind', 0.114, x * 37, 0.103);
     line(x, y + s * 0.264, z, x - 0.016, y + s * 0.547, z + 0.007, s * 0.055, 0x636334, 'twig');
@@ -144,7 +146,7 @@ export function delivery() {
   for (let j = -1; j <= 1; j++)
     for (let k of [-1, 1]) fruit(j * 0.2, 0.207, k * 0.124, rand(0.178, 0.225), 0xfb8216);
   for (let j = -1; j <= 1; j++) fruit(j * 0.198, 0.33 + 0.011 * cos(j), 0.003, 0.193, 0xf78e22);
-  for (let k of [-1, 1]) fruit(0.119, 0.353, k * 0.159, 0.17, k < 0 ? 0xeb650d : 0xffd78d);
+  for (let k of [-1, 1]) (k < 0 ? liftPumpkin : (u, v, w, b) => b())(0.119, 0.353, k * 0.159, () => fruit(0.119, 0.353, k * 0.159, 0.17, k < 0 ? 0xeb650d : 0xffd78d));
   for (let j = 0; j < 123; j++) {
     const x = rand(-0.24, 0.239),
       z = rand(-0.322, 0.401);

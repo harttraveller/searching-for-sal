@@ -35,12 +35,12 @@ export function meterWorks() {
     60,
   );
   let typed = 0;
-  touch(0.075, 1.272, 0.21, 0.09, 1.2, 'Press the keys', (audio, notify) => {
+  touch(0.075, 1.272, 0.21, 0.12, 2.6, 'Press the keys', (audio, notify) => {
     audio.street?.('keys');
     typed++;
     notify(typed % 4 ? 'ENTER PLATE  ' + 'X'.repeat(min(8, typed)) : 'ENTER PLATE  — press OK', 1800);
   }).arm = true;
-  touch(-0.124, 1.238, 0.212, 0.05, 1.2, () => (st.goal ? 'Tear off the slip' : 'Press OK'), (audio, notify) => {
+  touch(-0.124, 1.238, 0.212, 0.07, 2.6, () => (st.goal ? 'Tear off the slip' : 'Press OK'), (audio, notify) => {
     st.last = now();
     slip.asleep = false;
     if (st.goal) {

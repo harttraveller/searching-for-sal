@@ -1,6 +1,8 @@
 import { hand, typed } from './handwriting.js';
+import { oldSign } from './sideb/first-plaque.js';
 import { hall as smallHall } from './small/45-47.js';
 import { touch } from './touch.js';
+import { bellPanel } from './street-answers/bells.js';
 import { notices } from './notices.js';
 import { saddle, leafEdge } from './saddles.js';
 import * as T from 'three';
@@ -183,25 +185,8 @@ export function shopBack(id, accent, h = 3.96) {
       'oldScrews',
       596,
       354,
-      (c, w, h) => {
-        c.fillStyle = '#d5c2a11f';
-        c.fillRect(6, 7, w - 16, h - 11);
-        c.strokeStyle = '#1a181679';
-        c.lineWidth = 2;
-        c.strokeRect(6, 7, w - 16, h - 11);
-        c.translate(36, 55);
-        c.rotate(-0.037);
-        for (let i = 0; i < 18; i++) {
-          c.fillStyle = i % 3 ? '#110e1256' : '#d4c1bb73';
-          c.fillRect(47 + 17 * i, 58 + ((i * 67) % 146), 37 + i * 4, 0.94);
-        }
-        c.fillStyle = '#fff7e0b4';
-        c.fillRect(48, 65, 134, 53);
-        c.fillStyle = '#282326';
-        c.font = 'bold 16px Courier';
-        c.fillText('27 May 94', 56, 88);
-        c.fillText('JACK + R.', 56, 108);
-      },
+      // What the wall kept of the old sign: sideb/first-plaque.js.
+      oldSign,
       false,
       137000,
     );
@@ -940,7 +925,22 @@ export function stairs(i, left, id) {
     const far = p.flights[1],
       fa = along(p, far);
     const fy = fa.throat(far.run) - soffitDepth / Math.cos(fa.angle) - 0.02;
-    box(dir * starts[0], fy / 2, -(spine[1] + rearFace) / 2, 0.024, fy, rearFace - spine[1], st.dado, 'wood');
+    // The wall across the far lane, under the far flight, is finished as the
+    // hall's own walls are: dado colour to the rail, plaster above, a
+    // skirting and stiles in the trim paint. (It was one dark-stained board
+    // from floor to soffit, turned from both globes: a black slab beside
+    // the foot of the stair.)
+    const lane = rearFace - spine[1],
+      mid = -(spine[1] + rearFace) / 2,
+      uf = dir * starts[0],
+      dadoTop = 1.1;
+    box(uf, dadoTop / 2, mid, 0.024, dadoTop, lane, st.dado, 'white');
+    box(uf, (dadoTop + fy) / 2, mid, 0.024, fy - dadoTop, lane, plaster[id], 'white');
+    box(uf - dir * 0.015, dadoTop, mid, 0.024, 0.04, lane, paint[id], 'wood');
+    box(uf - dir * 0.015, 0.07, mid, 0.018, 0.14, lane, paint[id], 'wood');
+    const stiles = Math.max(2, Math.round(lane / 0.42));
+    for (let k = 0; k <= stiles; k++)
+      box(uf - dir * 0.016, 0.14 + (dadoTop - 0.16) / 2, mid - lane / 2 + 0.03 + ((lane - 0.06) * k) / stiles, 0.008, dadoTop - 0.16, 0.055, paint[id], 'wood');
   } else {
     const hy = floors[1] - ground.rise - 0.06;
     box(dir * (end - 0.012), hy / 2, -(divide + rearFace) / 2, 0.024, hy, rearFace - divide, st.dado, 'wood');
@@ -1031,19 +1031,15 @@ export function callPanel(id) {
       76900,
     );
     plane(-0.026, -0.036, 0.0232, 0.151, 0.241, 0xffffff, 'panel' + id, 0, 0, 0, 'label');
-    let hit = -Infinity;
+    const buttons = [];
     for (let j = 0; j < 3; j++) {
       const y = -0.114 + 0.079 * j;
       add('pole', 0.077, y, 0.029, 0.046, 0.012, 0.046, 0x393129, 'white', pi / 2);
       ball(0.077, y, 0.038, 0.037, 0.037, 0.018, brass, 'white', 'metal');
-      touch(0.077, y, 0.046, 0.033, 1.46, 'Buzz ' + (2 + j) + 'F', (a, notify) => {
-        const now = performance.now();
-        if (now - hit < 859) return;
-        hit = now;
-        a.buzzer(j);
-        notify(intercom[id][j], 4140);
-      });
+      buttons.push(point(0.077, y, 0.046));
     }
+    // Who answers, and how often: src/street-answers/bells.js.
+    bellPanel(id, [0.02, -0.02, 0.04], buttons, intercom[id]);
     for (let j of [-1, 1])
       for (let k of [-1, 1]) {
         const x = 0.102 * j,

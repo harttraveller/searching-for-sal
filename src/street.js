@@ -39,6 +39,7 @@ import { express as ventDraught } from './eggs/express.js';
 import { brassBoat } from './eggs/boat.js';
 import { payphoneRings } from './eggs/soundcheck.js';
 import { pathEggs } from './eggs/path.js';
+import { streetAnswers } from './street-answers/index.js';
 export const streetHides = [
   ['By the basil pot in the tree bed north of Village Coffee', 1.168, -10.518],
   ['Among the daffodil bulbs in the tree bed outside Side B', 1.081, 13.122],
@@ -609,6 +610,7 @@ export function street() {
   manhole();
   newsstand();
   pathEggs();
+  streetAnswers();
 }
 
 // The base of each rebound post is bolted to the painted hatching.
