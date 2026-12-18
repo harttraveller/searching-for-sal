@@ -460,7 +460,7 @@ function stand() {
       box(0, 0, 0, 0.5, 0.3, 0.006, 0x222222, 'white', 0, 0, 0, 'metal');
       box(0, -0.15, 0.02, 0.5, 0.008, 0.04, 0x222222, 'white', 0, 0, 0, 'metal');
       // Page two underneath; page one on top, turned on its left edge.
-      plane(0.117, 0.0, 0.0045, 0.23, 0.29, 0xffffff, 'r49chart2', 0, 0, 0, 'paper');
+      plane(0.117, 0.0, 0.0045, 0.23, 0.29, 0xffffff, 'r49chart2', 0, 0, 0, 'sign');
       mover(
         -0.001,
         0,
@@ -475,7 +475,7 @@ function stand() {
           hit: [0.115, 0, 0.01, 0.23, 0.29, 0.03],
         },
         () => {
-          plane(0.117, 0.0, 0.0075, 0.23, 0.29, 0xffffff, 'r49chart1', 0, 0, 0, 'paper');
+          plane(0.117, 0.0, 0.0075, 0.23, 0.29, 0xffffff, 'r49chart1', 0, 0, 0, 'sign');
           plane(0.117, 0.0, 0.0068, 0.23, 0.29, 0xeee6d4, 'white', pi, 0, 0, 'paper');
         },
       );
