@@ -683,12 +683,34 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           .join(', ');
       return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section), trisBySection: head(Object.fromEntries(Object.entries(tris).map(([k, v]) => [k, Math.round(v)]))) };
     },
+    // The batches of the sections whose name starts with `prefix`, after a
+    // frame: how many there are, how many the frame left visible, and the
+    // first few of those (their shape, sheet and mode, and how many pieces).
+    meshesOf(prefix, some = 12) {
+      const names = tryGet(() => claudeSectionNames(), []);
+      redraw();
+      const out = { batches: 0, visible: 0, some: [] };
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const part = (o.name || '').split(':'),
+          where = part[3] ? names[part[3]] : null;
+        if (!where || !where.startsWith(prefix)) return;
+        out.batches++;
+        if (!o.visible) return;
+        out.visible++;
+        if (out.some.length < some) out.some.push(`${where} ${part[0]}:${part[1]}:${part[2]} x${o.count ?? 1}`);
+      });
+      return out;
+    },
     // What one frame really sends to the card, by section: draw calls and
     // thousands of triangles, after every cull and at the detail in use,
     // for the main view and each mirror and shadow pass together.
-    drawn(most = 14) {
+    drawn(most = 14, loose = 0) {
       const names = tryGet(() => claudeSectionNames(), []),
         by = {},
+        // What belongs to no section, by its light mode and by its shape
+        // and sheet (asked for with `loose`: how many rows of each).
+        free = { mode: {}, kind: {} },
         passes = {},
         targets = new Map(),
         hooked = [];
@@ -718,6 +740,15 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           if (!section) {
             q[2]++;
             q[3] += thousands;
+            if (loose) {
+              const part = (o.name || '').split(':'),
+                tags = part.length > 2 ? [part[2], part[0] + ':' + part[1]] : ['(other)', o.name || o.type];
+              for (const [k, tag] of [['mode', tags[0]], ['kind', tags[1]]]) {
+                const f = (free[k][tag] ??= [0, 0]);
+                f[0]++;
+                f[1] += thousands;
+              }
+            }
           }
           return prior.apply(this, arguments);
         };
@@ -741,6 +772,18 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           .slice(0, most)
           .map(([k, [c, t]]) => `${k} ${c}/${Math.round(t)}k`)
           .join(', '),
+        ...(loose
+          ? Object.fromEntries(
+              ['mode', 'kind'].map((k) => [
+                k === 'mode' ? 'looseByMode' : 'looseByKind',
+                Object.entries(free[k])
+                  .sort((a, b) => b[1][1] - a[1][1])
+                  .slice(0, loose)
+                  .map(([tag, [c, t]]) => `${tag} ${c}/${Math.round(t)}k`)
+                  .join(', '),
+              ]),
+            )
+          : {}),
       };
     },
     gpu() {
