@@ -18,7 +18,7 @@ import { swing, worked } from '../works.js';
 import { write } from '../handwriting.js';
 
 const { sin, cos, PI } = Math;
-const tin = 0x9c9a92,
+const tin = 0x77756e,
   ivory = 0xefe6d2,
   oak = 0x8a6a4a,
   greens = [0x4f7a35, 0x2f5b33, 0x6a8a3a, 0x3e6b2c, 0x5d7d3a];
@@ -49,7 +49,7 @@ function bone(a, b, face = true) {
 function herbTin(x, y, z, kind, seed) {
   const g = variation(seed);
   pole(x, y + 0.09, z, 0.155, 0.18, tin, 'white', 'metal');
-  pole(x, y + 0.085, z, 0.157, 0.1, [0xc9a48a, 0xd6c3a0, 0xb98a74][seed % 3], 'white');
+  pole(x, y + 0.085, z, 0.157, 0.1, [0xa8382a, 0xc8953a, 0x46663a][seed % 3], 'white');
   pole(x, y + 0.176, z, 0.145, 0.006, 0x3a2c20, 'stone');
   const top = y + 0.178;
   const n = kind === 'rosemary' ? 30 : 16;
@@ -290,8 +290,7 @@ function hose() {
     blade(0.1, -0.009, -0.35, 0.04, 0.03, 0.8, -1.45, 0x6a7a2a);
     // Water from the nozzle when the tap is on, a drip when it is shut.
     const run = animateParts(0, 0, -0.16, (m, t) => {
-      if (on) m.makeScale(1, 1, 1);
-      else m.makeScale(0.0001, 0.0001, 0.0001);
+      m.makeTranslation(0, on ? 0 : -1.5, 0);
       return true;
     }, () => {
       line(0, 0, 0, 0.0, -0.009, -0.12, 0.012, 0xb9cdd2, 'pole', 'white', 'dew');
@@ -299,9 +298,9 @@ function hose() {
     });
     const drip = animateParts(0, -0.004, -0.162, (m, t) => {
       const p = (t % 1.7) / 1.7,
-        swell = Math.min(1, p * 1.3);
-      if (on) m.makeScale(0.0001, 0.0001, 0.0001);
-      else m.makeScale(swell, swell, swell);
+        swell = 0.2 + 0.8 * Math.min(1, p * 1.3);
+      m.makeScale(swell, swell, swell);
+      if (on) m.setPosition(0, -1.5, 0);
       return false;
     }, () => ball(0, -0.002, 0, 0.007, 0.008, 0.007, 0xc9dade, 'white', 'dew'), 6);
     const at = point(0, 0.05, -0.2);

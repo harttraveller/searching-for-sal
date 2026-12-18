@@ -445,8 +445,10 @@ function tapAndWheel() {
     box(0, 0.017, 0, 0.07, 0.01, 0.014, 0xb62a22, 'white');
   });
   // The run of water, hidden away while the tap is shut.
+  // The run of water, put away under the flags while the tap is shut (a
+  // part squashed flat instead stalls the renderer).
   const stream = animateParts(X, 0.545, Z - 0.15, (m) => {
-    m.makeScale(1, on ? 1 : 0.0001, 1);
+    m.makeTranslation(0, on ? 0 : -1.5, 0);
     return true;
   }, () => line(0, 0, 0, 0, -0.42, -0.012, 0.007, 0xb9cdd2, 'pole', 'white', 'dew'));
   // A brick gully, the wheel on its pencil-stub frame, the band, the button.
@@ -651,8 +653,8 @@ export function yard45() {
   grandstand();
   staging();
   maple();
-  tapAndWheel();
   sandbox();
+  tapAndWheel();
   chimes();
   // The string of bulbs Lou Byrne put up for the twins' birthday, and the
   // switch on its cord where it plugs in by the door.
