@@ -537,9 +537,9 @@ export function yard51() {
   // from the door past the dial to the shelter, moss in the joints.
   bed(4.45, -13.45, 0.8, 1.9);
   const g0 = variation(5187);
-  // Old brick laid round the dial, and from the door to the bench.
+  // Old brick laid round the dial, and round the fountain.
   bricks(0.7, -14.1, 2.4, 2.4, 0.2);
-  plane(-2.6, 0.006, -12.85, 2.2, 1.5, 0xc4806a, 'brick', 0.05, -pi / 2);
+  plane(-2.5, 0.006, -14.0, 3.4, 3.0, 0xc4806a, 'brick', 0.05, -pi / 2);
   // Thyme and sedum in low pans round the fountain's door side.
   for (let k = 0; k < 5; k++) {
     const a = 0.35 + k * 0.42;
