@@ -25,6 +25,8 @@ export function soundscape() {
   let gale = null;
   // The bar sink's tap at Village Coffee while it runs.
   let coffeeTap = null;
+  // How much of Luca's fire is heard: less with the oven door shut.
+  let lucaHeat = 1;
   const samples = {},
     voices = new Set(),
     beds = [],
@@ -317,7 +319,7 @@ export function soundscape() {
       start('cup', 'cafe', 0.222, [-7.3, 1, -7.1], 4.82, rand(0.91, 1.14)),
     );
     occasional('oven', 9.2, 14.1, 5.99, () =>
-      start('oven', 'pizza', 0.2, [21.31, 1.7, -1.38], 2.5, rand(0.66, 1.02)),
+      start('oven', 'pizza', 0.2 * lucaHeat, [21.31, 1.7, -1.38], 2.5, rand(0.66, 1.02)),
     );
     occasional('dove', 9, 26, 3.66, () => {
       const point = p.y > 12 ? [-6.635, 14.1, 5.06] : p.x < 6 ? [-1.02, 0.29, 1.33] : [11.79, 0.33, -3.11];
@@ -1393,6 +1395,93 @@ export function soundscape() {
         knock('latch', 0.1, 1.4);
         if (on) creak(0.6, 55, 130, 0.004, 0.06);
         else knock('wood', 0.05, 2, 0.1);
+      }
+    },
+    // ---- Luca's Pizza, 47 Hudson (src/luca) ------------------------------
+    // Things that run while 'on', one voice where each stands ('at'):
+    //   fizz     soda from a fountain tap
+    //   mixer    the dough mixer's motor and its hook in the bowl
+    //   cold     the fridge's compressor, heard while its door is open
+    //   tone     the dial tone in the wall phone's receiver
+    // and one short sound each: ovenDoor (the iron door on its pins, and
+    // the fire heard through it or not), log (a split laid on the coals:
+    // a soft settling, the flare's breath, two quiet ticks), dough (a
+    // round pressed out on floured marble), shake (a shaker), seat (the
+    // booth's lid), frame (a frame turned on its nail), bellows (a glove
+    // finger squeezed: two short breaths), phone (the receiver lifted
+    // or hung up), radio (the knob's click), crossed (somebody else's
+    // call on the line).
+    luca(kind, on = true, at = null) {
+      if (!ac) return;
+      const loops = {
+        fizz: ['lcFizz', 0.16, 1.4, 1],
+        mixer: ['hum', 0.07, 2.2, 0.62],
+        cold: ['hum', 0.05, 1.6, 1.9],
+        tone: ['lcTone', 0.05, 0.9, 1],
+      };
+      if (loops[kind]) {
+        const [key, volume, range, pitch] = loops[kind];
+        if (key === 'lcFizz' && !samples.lcFizz) {
+          // Carbonated water into a cup: fine bright noise with bubbles.
+          const n = 2 * 22050,
+            s = (samples.lcFizz = ac.createBuffer(1, n, 22050)),
+            d = s.getChannelData(0);
+          let low = 0;
+          for (let j = 0; j < n; j++) {
+            const w = rand(-1, 1);
+            low += 0.6 * (w - low);
+            d[j] = 0.25 * (w - low) + (Math.random() < 0.004 ? rand(-0.6, 0.6) : 0) + 0.15 * low;
+          }
+        } else if (key === 'lcTone' && !samples.lcTone) {
+          // 350 and 440 together, the North American dial tone.
+          const n = 22050,
+            s = (samples.lcTone = ac.createBuffer(1, n, 22050)),
+            d = s.getChannelData(0);
+          for (let j = 0; j < n; j++) d[j] = 0.3 * Math.sin((6.283185 * 350 * j) / 22050) + 0.3 * Math.sin((6.283185 * 440 * j) / 22050);
+        } else make(key);
+        beds3['lc' + kind] ??= [key, 'pizza', volume, range, pitch];
+        return keep('lc' + kind + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'lc' + kind, on, at, 1);
+      }
+      if (!playing) return;
+      if (kind === 'ovenDoor') {
+        lucaHeat = on ? 1 : 0.3;
+        for (const v of voices)
+          if (v.key === 'oven') {
+            v.base ??= v.volume;
+            v.volume = v.base * lucaHeat;
+          }
+        knock('latch', 0.12, 0.7);
+        knock('landing', on ? 0.06 : 0.12, 0.75, on ? 0.05 : 0.6);
+        creak(0.7, 90, 120, 0.004, 0.05);
+      } else if (kind === 'log') {
+        knock('wood', 0.1, 0.62);
+        knock('landing', 0.06, 0.55, 0.08);
+        knock('leaf', 0.08, 0.35, 0.2);
+        knock('runners', 0.06, 0.4, 0.5);
+        knock('tick', 0.025, 0.9, 1.1);
+        knock('tick', 0.02, 1.1, 1.9);
+      } else if (kind === 'dough') {
+        knock('landing', 0.06, 1.7);
+        knock('leaf', 0.05, 0.6, 0.04);
+      } else if (kind === 'shake') {
+        for (let j = 0; j < 4; j++) knock('tick', 0.03, rand(2.4, 3), j * 0.09);
+      } else if (kind === 'seat') {
+        knock('wood', 0.1, on ? 1.1 : 0.9, on ? 0 : 0.35);
+        knock('runners', 0.06, 0.5);
+      } else if (kind === 'frame') {
+        knock('tick', 0.06, 1.4);
+        knock('leaf', 0.06, 1.2, 0.1);
+        knock('wood', 0.04, 1.8, 0.3);
+      } else if (kind === 'bellows') {
+        knock('runners', 0.09, 2.4);
+        knock('runners', 0.07, 2.6, 0.32);
+      } else if (kind === 'phone') {
+        knock('latch', 0.1, on ? 1.3 : 1.1);
+        if (!on) chime(1180, 0.02, 0.05, 0.004, 'triangle');
+      } else if (kind === 'radio') knock('snap', 0.08, 1.5);
+      else if (kind === 'crossed') {
+        make('mumble');
+        start('mumble', 'pizza', 0.05, at, 0.9, 1.15);
       }
     },
     // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
