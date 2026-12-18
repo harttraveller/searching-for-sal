@@ -780,26 +780,36 @@ window.probe = {
       const start = index(-0.474, 9.43),
         status = new Uint8Array(layer * floors.length),
         q = new Int32Array(layer * floors.length);
-      const ys = new Float32Array(q.length);
+      // One place can hold two surfaces within a storey: the floor under the
+      // capping of a stair's wall string, and the capping itself. The flood
+      // reaches the lower one first, so let a later arrival well above it
+      // count as a new place. Heights travel with the queue for that.
+      const ys = new Float32Array(q.length),
+        qy = new Float32Array(q.length);
       q[0] = start;
       status[start] = 2;
       let end = 1;
       for (let head = 0; head < end; head++) {
         const i = q[head] % layer;
-        const base = ys[q[head]];
+        const base = qy[head];
         for (const j of [i + 1, i - 1, i - w, i + w]) {
           const x = (j % w) * step - 24,
             z = Math.floor(j / w) * step - 24;
           const y = elevation(x, z, base, h),
             k = j + floorIndex(y) * layer;
-          if (status[k] || !(Math.abs(y - base) <= 0.161)) continue;
-          status[k] = fits(x, z, h, base) ? 2 : 1;
-          if (status[k] === 2) {
-            if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
-              throw Error('Escaped block at ' + [x, y, z]);
-            ys[k] = y;
-            q[end++] = k;
+          if (!(Math.abs(y - base) <= 0.161)) continue;
+          const seen = status[k];
+          if (seen && !(y > ys[k] + 0.1)) continue;
+          if (!fits(x, z, h, base)) {
+            if (!seen) (status[k] = 1), (ys[k] = y);
+            continue;
           }
+          if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
+            throw Error('Escaped block at ' + [x, y, z]);
+          status[k] = 2;
+          ys[k] = y;
+          qy[end] = y;
+          q[end++] = k;
         }
       }
       for (const s of spots) {
@@ -821,13 +831,20 @@ window.probe = {
           updateStreet(clock, characterTime, streetMotion);
           ok = tag() && won;
         }
-        const p = route(fits, -0.474, 9.43, 0, heights[0], s);
-        let a = [-0.474, 9.43, 0],
-          valid = !!p;
-        for (const b of [...(p || []), [x, z, elevation(x, z, level)]]) {
-          valid = valid && clear(fits, a, b, h);
-          a = b;
-        }
+        // Up a flight each size keeps to its own line: the treads for the
+        // tall, the wall string for the small. So where the tall visitor's
+        // route will not carry a small one, the small visitor's own must.
+        const walkable = (p) => {
+          let a = [-0.474, 9.43, 0],
+            valid = !!p;
+          for (const b of [...(p || []), [x, z, elevation(x, z, level, h)]]) {
+            valid = valid && clear(fits, a, b, h);
+            a = b;
+          }
+          return valid;
+        };
+        const tall = route(fits, -0.474, 9.43, 0, heights[0], s);
+        const valid = !!tall && (walkable(tall) || (h < heights[0] && walkable(route(fits, -0.474, 9.43, 0, h, s))));
         report.push({ name: s[0], reachable: ok, free: fits(x, z, h, level), route: valid });
       }
     }
