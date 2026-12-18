@@ -511,7 +511,9 @@ export const interiorLight = `
   // The lamps' light returned by the room: brighter where there is more
   // lamp power, gone when the lamps are off. Ceilings and walls take a
   // little more of it than the floor.
-  float fill=mix(room.y,.035*room.x,hall);
+  // (In a stair hall the share was a third of this: a face turned from both
+  // globes, the stair's own flank, stood as a black slab beside lit brick.)
+  float fill=mix(room.y,.1*room.x,hall);
   roomFill=fill;
   // Upstairs the even share is cut and the pools' own return put in its
   // place, so the same light now has a near and a far.
