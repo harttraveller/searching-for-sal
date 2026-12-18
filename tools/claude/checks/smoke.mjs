@@ -62,6 +62,25 @@ try {
     canvas: [document.querySelector('#view')?.width, document.querySelector('#view')?.height],
   }));
   console.log(`release page built in ${built} s`, JSON.stringify(state));
+  // The menu and its achievements page, as a visitor opens them: Esc, then
+  // the row. The count is for this visit; nothing may be stored.
+  await page.keyboard.press('Escape');
+  await new Promise((r) => setTimeout(r, 800));
+  const feats = await page.evaluate(() => {
+    const rows = [...document.querySelectorAll('#content button.row')];
+    const row = rows.find((b) => b.dataset.do === 'feats');
+    if (!row) return { menu: rows.map((b) => b.textContent.trim()), row: null };
+    const label = row.textContent.trim();
+    row.click();
+    return {
+      row: label,
+      count: document.querySelector('.feats-count')?.textContent ?? null,
+      listed: document.querySelectorAll('.feats .feat').length,
+      won: [...document.querySelectorAll('.feats .feat.won b')].map((b) => b.textContent),
+      storage: [localStorage.length, sessionStorage.length],
+    };
+  });
+  console.log('achievements in the menu:', JSON.stringify(feats));
   console.log(errors.length ? 'ERRORS:\n  ' + errors.slice(0, 12).join('\n  ') : 'no page errors, no console errors');
 } catch (e) {
   console.log('smoke did not finish:', e.message, '\n', errors.slice(0, 12).join('\n  '));

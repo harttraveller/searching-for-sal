@@ -5,11 +5,14 @@
 import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
 import { rearOpenings as claudeRearOpenings } from './geography.js';
-import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules } from './render.js';
+import { sectionNames as claudeSectionNames, boundsOf as claudeBoundsOf, rules as claudeRules, eyeAdapted as claudeEyeAdapted } from './render.js';
+import { listed as claudeFeatsListed, doorways as claudeDoorways } from './feats.js';
 import { everyMover as claudeEveryMover } from './works.js';
 import { antNests as claudeAntNests, antCrews as claudeAntCrews } from './ants.js';
 import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './moment.js';
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
+import { eyeJump as claudeEyeJump } from './illumination.js';
+import { underleafPools as claudeUnderleafPools } from './underleaf.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -26,6 +29,12 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
+  const claudeKnocks = [];
+  tryGet(() =>
+    worked.hear((kind, d) => {
+      if (kind === 'knock') claudeKnocks.push({ matter: d.matter, d: +d.distance.toFixed(3), name: d.name.split(':').slice(0, 3).join(':') });
+    }),
+  );
   const frameOnce = () => new Promise((r) => requestAnimationFrame(r));
   const redraw = () => {
     try {
@@ -122,7 +131,14 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     // Walk-mode placement: real footing and collision (uses Codex's probe).
     walk(x, z, a, b, n = 0, level = 0) {
       window.probe.at(x, z, a, b, n, level);
+      // The eye has been there all along: no half-adapted first frames.
+      tryGet(() => claudeEyeJump());
       return this.state();
+    },
+    // What the eye has settled on: exposure gain, white point (three), how far
+    // it has opened to the dark at a small size, the picture's measured mean.
+    eyeNow() {
+      return tryGet(() => claudeEyeAdapted().map((v) => +v.toFixed(3)));
     },
     // Fly-mode placement: any eye position. n picks the near-plane scale.
     // Goes through probe.at (aerial) so near plane, focus and details match
@@ -407,6 +423,13 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
     // through everything).
     part(what, on) {
       if (what === 'lens') lens.enabled = !!on;
+      else if (what === 'soft') {
+        // The defocus at 7 cm and 8 mm: [7.4, 12.54] is what it was before 18 Dec.
+        this._soft ??= [...lens.soft];
+        lens.soft = Array.isArray(on) ? on : this._soft;
+        lens.cut = true;
+        return lens.soft.join(' ');
+      }
       else if (what === 'lampShadows') {
         let view = null;
         scene.traverse((o) => (view ??= o.material?.uniforms?.lampView?.value ?? null));
@@ -428,6 +451,9 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
         // The street and the far row not drawn from indoors while the eye
         // cannot see past its own front wall.
         claudeRules.street = !!on;
+      } else if (rule === 'empty') {
+        // Batches with nothing to draw taken out of the frame.
+        claudeRules.empty = !!on;
       } else if (rule === 'rear') {
         for (let id = 0; id < 8; id++) {
           const list = claudeRearOpenings(id);
@@ -757,6 +783,26 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
       for (const c of scene.children) if (c.name) named[c.name] = (named[c.name] || 0) + 1;
       return { meshes: rows.length, instances, triangles: Math.round(tris), named, rows };
     },
+    // The knock: what a knuckle would find in front of the eye (src/knock.js),
+    // and what the game's own F has rapped since the page loaded.
+    knock(reach) {
+      return tryGet(() => {
+        const hit = knuckle(eye, reach ?? heights[size] * 0.62);
+        return hit && { matter: hit.matter, d: +hit.distance.toFixed(3), name: hit.name.split(':').slice(0, 3).join(':') };
+      });
+    },
+    knocks() {
+      return claudeKnocks;
+    },
+    // The thing the dot has opened on: one that would answer from nearer.
+    far() {
+      return tryGet(() => {
+        const o = beyondReach(eye);
+        if (!o) return null;
+        const d = o.bounds ? o.bounds.distanceToPoint(eye.position) : o.at.distanceTo(eye.position);
+        return { title: o.title, d: +d.toFixed(2), named: nearly(eye, o), dot: document.querySelector('#aim').classList.contains('far') };
+      });
+    },
     // Everything in this view that would answer a use, found by trying a
     // grid of points on the screen as a click there would. For each thing:
     // what it offers, where it is, how far, how many grid points found it
@@ -958,6 +1004,11 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
             .map((l) => ({ ...l, d: +l.d.toFixed(3) })),
         [],
       );
+    },
+    // The water under the one or two leaves nearest the eye at 8 mm, where
+    // the tardigrades walk: [x, ground, z, radius, leaf].
+    underleaf() {
+      return tryGet(() => claudeUnderleafPools.map((p) => p.map((v) => +v.toFixed(5))), []);
     },
     aim(x, y, z) {
       const dx = x - eye.position.x,
@@ -1253,8 +1304,12 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
       const b = document.querySelector('#climb'),
         g = document.querySelector('#guide'),
         n = document.querySelector('#note');
+      // `climb` is what F would do now. A thing a pace out of reach is named
+      // on the same line, dimmed: that is `nearly`, never `climb`.
+      const faint = b.classList.contains('far');
       return {
-        climb: b.hidden ? null : b.lastElementChild.textContent,
+        climb: b.hidden || faint ? null : b.lastElementChild.textContent,
+        nearly: !b.hidden && faint ? b.lastElementChild.textContent : null,
         guide: g.hidden ? null : g.textContent,
         note: n.hidden ? null : n.textContent,
         place: document.querySelector('h1').textContent,
@@ -1325,6 +1380,82 @@ import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
         seconds: +((performance.now() - t0) / 1000).toFixed(2),
         errors: (window.__claudeErrors || []).slice(before),
       };
+    },
+    // The achievements: what the menu lists, and what has been earned.
+    feats() {
+      return {
+        tally: tally(),
+        list: claudeFeatsListed().map((f) => ({ id: f.id, family: f.family, name: f.name, line: f.line, hint: f.hint, secret: f.secret, needs: f.needs ?? null, at: f.at || 0 })),
+        toast: tryGet(() => {
+          const b = document.querySelector('#feat');
+          return b.hidden ? null : b.textContent;
+        }),
+        storage: [localStorage.length, sessionStorage.length],
+      };
+    },
+    doorways: () => claudeDoorways,
+    // walk() without the picture: stand at (x, z) on the floor nearest
+    // `level`, at size n, facing (a, b). Returns false where nobody can stand.
+    place(x, z, a, b, n = 0, level = 0) {
+      climb.cancel();
+      strideMotion.cancel();
+      size = n;
+      stature = heights[n];
+      yaw = a;
+      pitch = b;
+      eye.near = Math.min(0.078, stature * 0.113);
+      eye.updateProjectionMatrix();
+      const floor = footing(x, z, level, stature);
+      if (!Number.isFinite(floor)) return false;
+      feet = floor;
+      eye.position.set(x, feet + stature * 0.923, z);
+      eye.rotation.set(b, a, 0, 'YXZ');
+      syncSize();
+      move(0.01);
+      return true;
+    },
+    // One tick of the achievements from where the visitor stands now.
+    tick() {
+      featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: document.querySelector('h1').textContent, yaw, pitch, clock });
+    },
+    // The game's own frame without drawing: movement, the achievements,
+    // the city clock and the hour, `hz` steps a second of simulated time.
+    // keysDown are held throughout; `until()` stops it early.
+    async run(seconds = 1, { hz = 60, keysDown = [], until = null, each = null } = {}) {
+      const before = (window.__claudeErrors || []).length;
+      const n = Math.round(seconds * hz),
+        dt = 1 / hz;
+      playing = true;
+      for (const k of keysDown) keys.add(k);
+      let i = 0;
+      try {
+        for (; i < n; i++) {
+          if (each) each({ keys, clock, i, feet, x: eye.position.x, z: eye.position.z });
+          move(dt);
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: document.querySelector('h1').textContent, yaw, pitch, clock });
+          const rate = cityRate(stature);
+          if (streetMotion) clock += dt * rate;
+          characterTime += dt * rate;
+          if (i % 6 === 0) {
+            tryGet(() => photocells(dt * 6, reduced));
+            tryGet(() => hourTick(clock, false));
+            tryGet(() => updateStreet(clock, characterTime, streetMotion));
+          }
+          if (until && until()) break;
+          if (i % 240 === 0) await new Promise((r) => setTimeout(r));
+        }
+      } finally {
+        for (const k of keysDown) keys.delete(k);
+        paused = true;
+      }
+      return { steps: i, sim: +(i / hz).toFixed(2), at: [+eye.position.x.toFixed(3), +eye.position.z.toFixed(3), +feet.toFixed(3)], size, ...this.prompt(), errors: (window.__claudeErrors || []).slice(before) };
+    },
+    // Face a direction and walk: held W for `seconds` of simulated time.
+    face(y, p = pitch) {
+      yaw = y;
+      pitch = p;
+      eye.rotation.set(p, y, 0, 'YXZ');
+      eye.updateMatrixWorld();
     },
     // Time a few frames at the current view (ms per draw, CPU side + GPU sync).
     async perf(n = 30) {
