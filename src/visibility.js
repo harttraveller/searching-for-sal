@@ -84,8 +84,9 @@ export const slim = { on: true };
 // How near a piece keeps a batch at full detail, per metre of the piece and
 // pixel of the view (0.081: about 20 px wide). The far tyre loses only the
 // tread's grooves, 8 mm deep, the picture still drawing them: under a pixel
-// from 4.6 m at 800 by 450, so it may be used from there.
-const fineFrom = { tyre: 0.024 };
+// from 4.6 m at 800 by 450, so it may be used from there; the rim, two
+// millimetres off round, as well.
+const fineFrom = { tyre: 0.024, rimBead: 0.024 };
 const added = new Set(),
   farther = new Map();
 function farShape(kind, source) {
