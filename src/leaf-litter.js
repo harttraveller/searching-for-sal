@@ -108,6 +108,39 @@ function rise(p, kind, k, r) {
   return max(0, h);
 }
 const profiles = {};
+// The same leaf for a view with no leaf near (visibility.js, alternate):
+// every second spoke and three rings, eighty triangles for 544. Each spoke
+// reaches far enough that the fan still holds the whole outline, which the
+// leaf's picture cuts as before.
+function coarseLeaf(p, kind) {
+  const n = spokes / 2,
+    rn = 3,
+    pos = [p.base[0], 1, p.base[1]],
+    uv = [p.base[0] + 0.5, 0.5 - p.base[1]],
+    ix = [];
+  for (let j = 1; j <= rn; j++)
+    for (let k = 0; k < n; k++) {
+      const f = 2 * k,
+        reach = max(p.ends[f], p.ends[(f + 1) % spokes] / cos(PI / n), p.ends[(f + spokes - 1) % spokes] / cos(PI / n)),
+        a = (f / spokes) * 2 * PI,
+        r = reach * (j / rn) ** 0.9,
+        x = p.base[0] + r * sin(a),
+        z = p.base[1] - r * cos(a);
+      pos.push(x, rise(p, kind, f, min(r, p.ends[f])), z);
+      uv.push(x + 0.5, 0.5 - z);
+    }
+  const at = (j, k) => (j ? 1 + (j - 1) * n + (k % n) : 0);
+  for (let k = 0; k < n; k++) {
+    ix.push(0, at(1, k + 1), at(1, k));
+    for (let j = 1; j < rn; j++) ix.push(at(j, k), at(j, k + 1), at(j + 1, k), at(j, k + 1), at(j + 1, k + 1), at(j + 1, k));
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  g.setIndex(ix);
+  g.computeVertexNormals();
+  return g;
+}
 export function leafShapes() {
   for (const name of ['maple', 'fan']) {
     const p = (profiles[name] = profile(name));
@@ -135,6 +168,7 @@ export function leafShapes() {
       g.setIndex(ix);
       g.computeVertexNormals();
       shapes[name + (kind === 'dome' ? 'Dome' : 'Tent')] = g;
+      g.userData.coarse = coarseLeaf(p, kind);
     }
   }
 }

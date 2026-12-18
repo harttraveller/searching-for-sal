@@ -13,6 +13,7 @@ import { lampPower as claudeLampPower, lampHour as claudeLampHour } from './mome
 import { fallenLeaves as claudeFallenLeaves } from './leaf-litter.js';
 import { eyeJump as claudeEyeJump } from './illumination.js';
 import { underleafPools as claudeUnderleafPools, underleafBears as claudeUnderleafBears } from './underleaf.js';
+import { slim as claudeSlim } from './visibility.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -467,6 +468,9 @@ import { underleafPools as claudeUnderleafPools, underleafBears as claudeUnderle
         // The street and the far row not drawn from indoors while the eye
         // cannot see past its own front wall.
         claudeRules.street = !!on;
+      } else if (rule === 'lean') {
+        // The coarse shapes added for the cost of a frame (visibility.js).
+        claudeSlim.on = !!on;
       } else if (rule === 'empty') {
         // Batches with nothing to draw taken out of the frame.
         claudeRules.empty = !!on;

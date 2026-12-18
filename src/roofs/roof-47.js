@@ -18,7 +18,7 @@ import { slide, worked } from '../works.js';
 import { scope } from '../peephole.js';
 import { pool, steam } from '../yards/yard-ground.js';
 import { generator } from '../eggs/kit.js';
-import { evening, shownWhile } from './kit.js';
+import { evening, shownWhile } from './kit-east.js';
 
 const { sin, cos } = Math;
 const brass = 0xb8904a,

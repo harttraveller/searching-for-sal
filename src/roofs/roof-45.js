@@ -13,7 +13,7 @@ import { blade } from '../vines.js';
 import { touch } from '../touch.js';
 import { mover, swing, worked } from '../works.js';
 import { generator, every, egg, at } from '../eggs/kit.js';
-import { chalk, scrawl, evening, shownWhile } from './kit.js';
+import { chalk, scrawl, evening, shownWhile } from './kit-east.js';
 
 const { sin, cos } = Math;
 const deal = 0x9a7650,
