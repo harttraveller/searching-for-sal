@@ -909,6 +909,39 @@ export function soundscape() {
       else if (kind === 'key') knock('tick', 0.09, 0.8);
       else knock('tock', 0.08, 1);
     },
+    // A knuckle on a thing that has no working of its own (knock.js): two
+    // raps, in the voice of what it is made of. A smaller visitor raps
+    // higher and lighter.
+    tap(what = 'plain', size = 0) {
+      if (!playing) return;
+      const high = [1, 1.2, 1.5, 1.9][size] ?? 1,
+        soft = [1, 0.8, 0.62, 0.48][size] ?? 1;
+      const twice = (key, volume, rate) => {
+        knock(key, volume * soft, rate * high);
+        knock(key, volume * soft * 0.8, rate * high * 1.05, 0.14);
+      };
+      if (what === 'wood') twice('wood', 0.11, 1.6);
+      else if (what === 'stone') twice('landing', 0.11, 1.8);
+      else if (what === 'metal') {
+        twice('latch', 0.08, 1.5);
+        chime(880 * high, 0, 0.32, 0.005 * soft, 'triangle');
+        chime(1320 * high, 0.14, 0.27, 0.004 * soft, 'triangle');
+      } else if (what === 'glass')
+        for (const t of [0, 0.14]) {
+          chime(2093 * high, t, 0.42, 0.009 * soft);
+          chime(3144 * high, t + 0.004, 0.24, 0.005 * soft);
+        }
+      else if (what === 'china') {
+        chime(1568 * high, 0, 0.5, 0.008 * soft);
+        chime(2637 * high, 0.003, 0.3, 0.004 * soft);
+      } else if (what === 'soft') knock('runners', 0.08 * soft, 0.6);
+      else if (what === 'leaf') knock('leaf', 0.1 * soft, 1.2);
+      else if (what === 'paper') knock('leaf', 0.12 * soft, 1.6);
+      else {
+        twice('wood', 0.06, 2);
+        twice('tock', 0.03, 0.7);
+      }
+    },
     travel(up) {
       // A brushed resonance follows the change of scale.
       if (!playing) return;
