@@ -55,14 +55,14 @@ export const plan = {
   '15:bed1': { piece: 'stars', frame: 'black', mat: 0.05, light: true, why: 'Asha: tonight’s sky, drawn for the roof of 51' },
 
   // The painted, drawn and photographed pieces (painter.js, painted-*.js).
-  // 44/3: Theo's own study, from the field notebook.
-  '0:bed1': { piece: 'theo-crab', frame: 'black', mat: 0.05, why: 'Theo: the underside of a green crab, ink and wash; Clara framed it' },
+  // 44/3: Theo's study wall is his own photograph.
+  '0:bed1': { bare: true, why: 'Theo’s own silver print of a striper already hangs here (homes/river.js); the screenprint went' },
   // 44/4: Ken printed Evelyn Glass's name, set for her cards, the week she died.
   '1:studio1': { piece: 'ken-stick', frame: 'black', mat: 0.08, egg: { at: [0.55, 0.47], r: 0.03, title: 'Read the type', id: 'ken-stick', name: 'Set by hand', line: 'You read Evelyn Glass’s name backward in the type in Ken’s composing stick.' }, why: 'Ken: printed on Monday for Saturday’s funeral; it was meant for the cover of his book' },
   // 45/3: the Parks. Sun's old street, and the twins' school pictures.
   '2:room-1': { piece: 'sun-street', frame: 'metal', mat: 0.06, why: 'Sun and Joe: Forty-sixth Street, from the drawer of the old block, enlarged' },
-  '2:room1': { piece: 'robin-house', frame: 'pinned', why: 'the twins’ room: Robin in first grade, the house with two red roofs, taped up since' },
-  '2:bed-1': { piece: 'lou-ftrain', frame: 'pinned', tilt: -0.03, why: 'Sun and Joe: Lou’s F train, this term, stuck over their bed' },
+  '2:room1': { piece: 'robin-house', frame: 'pinned', scale: 0.55, why: 'the twins’ room: Robin in first grade, the house with two red roofs, taped up since' },
+  '2:bed-1': { piece: 'lou-ftrain', frame: 'pinned', scale: 0.8, tilt: -0.03, why: 'Sun and Joe: Lou’s F train, this term, stuck over their bed' },
   // 45/4: Mrs Park's village and market, by her husband's elder brother.
   '3:bedroom': { piece: 'park-village', frame: 'walnut', mat: 0.07, why: 'Mrs Park: the village outside Daegu, gouache by her brother-in-law, given the year she left' },
   '3:east1': { piece: 'park-market', frame: 'walnut', mat: 0.06, why: 'Mrs Park: the silk stalls at Seomun Market where lot 53 came from' },
@@ -75,7 +75,7 @@ export const plan = {
   // 47/3: Otis and Bea. The seascape from a church sale, an older picture under it.
   '6:room-1': { piece: 'otis-seascape', frame: 'gilt', mat: 0, egg: { at: [0.905, 0.93], r: 0.03, title: 'Look under the flake', id: 'otis-flake', name: 'Painted over', line: 'You found an older signature under a flake of paint in the seascape at 47.' }, why: 'Otis: a church-sale seascape in the junk-shop gilt frame; R. Tully painted it over somebody else’s harbour' },
   '6:bed-1': { piece: 'otis-boat', frame: 'oak', mat: 0, why: 'Otis: his father’s boat, painted from his sister’s snapshot before Dolly found it' },
-  '6:room1': { piece: 'bea-fish', frame: 'pinned', why: 'Bea: the tank she sent over by flag, drawn again for art class' },
+  '6:room1': { piece: 'bea-fish', frame: 'pinned', scale: 0.5, why: 'Bea: the tank she sent over by flag, drawn again for art class' },
   // 48/3: the aunts' wedding present, in the hall where it has to hang.
   '8:hall0': { piece: 'aunts-portrait', frame: 'gilt', mat: 0, why: 'Ari and Luis: the aunts had them painted from the City Hall photograph; neither likes it' },
   // 49/4: Hal moved in with a mattress and two stools; the walls are the racecourse's rails.
@@ -92,8 +92,8 @@ export const plan = {
   '14:room-1': { piece: 'nina-peas', frame: 'metal', mat: 0.07, why: 'Nina: eleven seconds of her mother carrying peas, one frame enlarged from the copy' },
   '14:room1': { piece: 'dario-stage', frame: 'oak', mat: 0, why: 'Dario: oil on board from the back of the house the night he lit his first show' },
   // Second floor, on the long wall (upstairs.js): key is the tenant's name.
-  'lou:wall0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, why: 'Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
-  'artie:wall0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Artie: Iris Mora’s cover for a mystery Vic liked; she gave him the board' },
+  'lou:wall0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
+  'june:wall0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'June: a window lit at one in the morning, when her father’s half hour went out; Iris Mora sold her the board from the stairs' },
 };
 
 // Called from inside a room's picture group. True when the plan hung it.
