@@ -882,7 +882,7 @@ void main(){
  if (well>.01){
    float pavement=a.y*exp(-abs(P.y)*7.);
    float moisture=texture2D(grain,P.xz*.18).r;
-   amb+=vec3(.153,.148,.159)*well*(.266+.64*up)*(.486+.525*moisture)*fillScale;
+   amb+=vec3(.153,.148,.159)*well*(.266+.64*up)*(.486+.525*moisture)*max(fillScale,.24);
    float weather=well*(1.-smoothstep(.0,.314+g.g*.193,P.y));
    albedo*=1.-.27*weather*(.31+moisture);
    // Warm spill from a basement hopper facing the old shaft.
