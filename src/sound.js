@@ -1850,6 +1850,33 @@ export function soundscape() {
         creak(0.1, 2200, 1600, 0.014, 0.14);
       }
     },
+    // ---- The first two shops (src/sideb/first-*, src/market/first-*) -----
+    // tear: butcher paper torn across the cutter's teeth; sleeve (on: out,
+    // off: back): a record's sleeve drawn up out of a bin or slipped back
+    // among the others; turn: a sleeve turned over in the hand; jar: a
+    // glass lid lifted off a jar or set back on it; slip: a paper tag
+    // turned; trap: a mousetrap's bar coming down on its board.
+    firstShops(kind, on = true) {
+      if (!playing) return;
+      if (kind === 'tear') {
+        for (let j = 0; j < 14; j++) knock(j % 3 ? 'leaf' : 'tick', 0.05 + 0.01 * (j % 4), 1.6 + 0.08 * (j % 5), j * 0.018);
+        knock('snap', 0.05, 2.2, 0.27);
+      } else if (kind === 'sleeve') {
+        knock('leaf', 0.09, on ? 0.9 : 1.15);
+        knock('leaf', 0.06, on ? 1.3 : 0.8, 0.12);
+        if (!on) knock('wood', 0.05, 1.4, 0.3);
+      } else if (kind === 'turn') {
+        knock('leaf', 0.06, 1.2);
+      } else if (kind === 'jar') {
+        knock('latch', 0.06, on ? 1.9 : 1.6);
+        if (!on) knock('tick', 0.05, 2.6, 0.05);
+      } else if (kind === 'slip') {
+        knock('leaf', 0.05, 1.7);
+      } else if (kind === 'trap') {
+        knock('snap', 0.16, 1.3);
+        knock('wood', 0.1, 1.6, 0.01);
+      }
+    },
     // ---- The Night Owl, 49 Hudson (src/owl) ------------------------------
     // One short sound each, by kind: kick, snare, tom (k: 0 rack, 1 floor),
     // ride, crash (the cracked one), hat (k: 1 closed by the pedal), pluck

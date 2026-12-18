@@ -436,13 +436,7 @@ export function delicatessen() {
       -0.735,
     );
   });
-  group(-0.889, 1.481, -0.535, 0, () => {
-    for (let s of [-1, 1]) box(s * 0.303, 0.122, 0, 0.024, 0.239, 0.043, iron);
-    add('pole', 0, 0.179, 0, 0.188, 0.577, 0.188, cream, 'white', 0, 0, pi / 2);
-    box(0, 0.031, -0.104, 0.617, 0.009, 0.173, 0xffebbf);
-    line(-0.305, 0.053, -0.129, 0.305, 0.053, -0.129, 0.008, brass);
-    add('pole', 0, 0.178, 0, 0.033, 0.64, 0.033, 0x714422, 'white', 0, 0, pi / 2);
-  });
+  // The paper roll is built with the counter's front: market/first-counter.js.
   // Condiments and stacks of prepared paper. A length of red and
   // white butcher's twine is still looped over the brass handle.
   for (let j = 0; j < 42; j++) {

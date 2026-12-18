@@ -9,7 +9,7 @@
 import { add, box, group, line, pi, pole, ring, solid, wall } from '../render.js';
 import { slide } from '../works.js';
 import { swivel } from './answers.js';
-import { till } from '../printshop.js';
+import { bankersLamp, register44 } from './first-counter.js';
 import { brass } from '../block.js';
 import { slip } from './sheet.js';
 import { holds } from './words.js';
@@ -21,7 +21,7 @@ const top = 0.983,
 function register() {
   // The till turned to face Theo, its drawer running out on his side.
   group(0.4, top + 0.003, -0.011, pi, () => {
-    till(0, 0, 0, 1, 0x343432, '22.00');
+    register44();
     slide(
       0,
       0.04,
@@ -138,14 +138,7 @@ function desktop() {
     box(0.82 + r * Math.cos(a), top + 0.004 + k * 0.0034, 0.21 + r * Math.sin(a), 0.032, 0.003, 0.032, 0xf0bd1c, 'white', a, 0.3 * Math.sin(k), 0.2 * Math.cos(k * 1.3));
   }
   // The green lamp, which lights the desk and the till.
-  group(0.82, top, -0.18, -0.5, () => {
-    pole(0, 0.01, 0, 0.06, 0.02, brass, 'white', 'metal');
-    line(0, 0.02, 0, 0, 0.3, 0, 0.007, brass, 'pole', 'white', 'metal');
-    group(0, 0.32, 0.04, 0, () => {
-      box(0, 0.02, 0, 0.26, 0.05, 0.12, 0x1d5a3a, 'white', 0, 0.35, 0, 'bottleglass');
-      box(0, -0.008, 0.004, 0.2, 0.028, 0.06, 0xffd79a, 'white', 0, 0.35, 0, 'glow');
-    });
-  });
+  bankersLamp(0.82, top, -0.18, -0.5);
 }
 
 export function cashDesk() {
