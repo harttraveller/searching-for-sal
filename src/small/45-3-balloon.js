@@ -13,7 +13,8 @@ export function balloon45(x, z, yaw, color = 0xc02a2a) {
   group(x, 0, z, yaw, () => {
     const R = 0.105;
     // Slack: a little flattened where it sits, wrinkled at the neck.
-    ball(0, R * 0.92, 0, R * 2, R * 1.84, R * 2.04, color);
+    // Four turns of one sphere, so the outline is round, not twelve-sided.
+    for (let k = 0; k < 4; k++) add('ball', 0, R * 0.92, 0, R * 2, R * 1.84, R * 2.04, color, 'white', (k % 2) * 0.2, k * 0.13, 0);
     ball(-0.03, R * 1.45, 0.05, 0.05, 0.035, 0.03, 0xe86060);
     add('cap', 0.0, 0.012, -0.098, 0.016, 0.022, 0.016, color, 'white', 2.2, 0, 0);
     ball(0.0, 0.004, -0.11, 0.012, 0.008, 0.01, 0xa02020);

@@ -1,12 +1,12 @@
-// 45, the stair hall on the fourth floor, at 8 mm: Asian lady beetles
-// (Harmonia axyridis) come in at the first cold nights and gather to sit
-// out the winter in a crack, and this lot have found the angle of the
-// hall's dead end, by the lift, where the boards have shrunk from the
-// wall. They are as big as cars to a visitor of 8 mm. Most are the orange
-// form with their spots; two are black with two red spots each; one has
-// died on its back with its legs folded. A few have strayed up the wall.
-// Built in the hall's frame, the corner at (x, z), turned by yaw so that
-// one wall is behind local -x and the other behind local -z.
+// 45, the stair hall on the fourth floor, at 7 cm and 8 mm: Asian lady
+// beetles (Harmonia axyridis) come in at the first cold nights and gather
+// to sit out the winter in a crack, and fifty-odd have found the gap where
+// the boards have shrunk from the flats' wall, under the hall's lamp. To a
+// visitor of 7 cm they are a flock of tortoises; at 8 mm, cars. Most are
+// the orange form with their spots, some pale, a few black with two red
+// spots; one has died on its back. Some have climbed the wall.
+// Built in the hall's frame at (x, z), turned by yaw so that the wall is
+// behind local -x; the cluster runs along local +z.
 import { ball, box, group, line } from '../render.js';
 import { found, pi, region } from './kit-45-47.js';
 
@@ -67,34 +67,25 @@ function dead(x, z, yaw) {
 
 export function ladybirds45(x, z, yaw) {
   group(x, 0, z, yaw, () => {
-    // The crack where the boards stop short of the end wall: dark, with
-    // the dust that collects in it.
-    box(0.004, 0.0003, 0.07, 0.006, 0.0006, 0.14, 0x0e0b08);
-    box(0.06, 0.0003, 0.004, 0.12, 0.0006, 0.006, 0x0e0b08);
-    // The cluster, packed into the angle, heads mostly into the corner.
-    const sat = [
-      [0.009, 0.01, 2.4, 'orange'],
-      [0.016, 0.006, 2.0, 'orange'],
-      [0.007, 0.018, 2.9, 'pale'],
-      [0.015, 0.015, 2.5, 'black'],
-      [0.024, 0.008, 1.7, 'orange'],
-      [0.022, 0.017, 2.2, 'orange'],
-      [0.008, 0.027, 3.1, 'orange'],
-      [0.016, 0.025, 2.7, 'pale'],
-      [0.031, 0.012, 1.9, 'orange'],
-      [0.026, 0.026, 2.4, 'black'],
-      [0.009, 0.037, 3.0, 'orange'],
-      [0.035, 0.022, 2.0, 'orange'],
-    ];
-    for (const [bx, bz, yaw, form] of sat) beetle(bx, 0, bz, yaw + pi, form);
-    // Two have climbed: one on the end wall, one on the flats' wall.
-    beetle(-0.011, 0.05, 0.07, 0, 'orange', 0, -pi / 2);
-    beetle(0.08, 0.09, -0.011, 0, 'pale', pi / 2, 0);
-    // The dead one, out in the open where it fell.
-    dead(0.052, 0.046, 0.7);
+    // The gap where the boards have shrunk from the skirting, under the
+    // hall's lamp: dark, with the dust that collects in it.
+    box(0.004, 0.0003, 0.11, 0.006, 0.0006, 0.26, 0x0e0b08);
+    // The cluster, packed along the gap and spilling out on the boards:
+    // fifty-odd, heads mostly into the crack, a few turned about.
+    for (let k = 0; k < 56; k++) {
+      const v = 0.012 + ((k * 0.61803) % 1) * 0.2,
+        deep = Math.abs(v - 0.11) / 0.1,
+        u = 0.004 + ((k * 0.3819 + 0.2) % 1) * (0.085 - 0.06 * deep);
+      const form = k % 9 === 4 ? 'black' : k % 5 === 2 ? 'pale' : 'orange';
+      beetle(u, 0, v, pi / 2 + Math.sin(k * 2.3) * (u > 0.03 ? 2.5 : 0.7), form);
+    }
+    // Some have climbed the skirting and sit on its face in the light.
+    for (let k = 0; k < 7; k++) beetle(0.002, 0.02 + ((k * 0.37) % 1) * 0.11, 0.03 + k * 0.026, Math.sin(k) * 0.8, k % 3 ? 'orange' : 'pale', 0, -pi / 2);
+    // The dead one, on its back out in the open where it fell.
+    dead(0.075, 0.09, 0.7);
     // A shed wing case, and the dark spots of what they leave.
-    ball(0.04, 0.0006, 0.034, 0.0028, 0.0009, 0.0045, 0xd06a20, 'white', 'petal');
-    for (let k = 0; k < 9; k++) ball(0.006 + (k % 3) * 0.011, 0.0002, 0.004 + Math.floor(k / 3) * 0.013, 0.0008, 0.0003, 0.0009, 0x2a1a0e);
-    found(region([0, 0], [0.06, 0.06], [0.008], 0.03), '45-hall-ladybirds', 'Overwintering', 'Found the lady beetles packed into the corner of the fourth-floor hall to sleep through the winter.');
+    ball(0.062, 0.0006, 0.15, 0.0028, 0.0009, 0.0045, 0xd06a20, 'white', 'petal');
+    for (let k = 0; k < 12; k++) ball(0.01 + (k % 3) * 0.013, 0.0002, 0.02 + Math.floor(k / 3) * 0.05, 0.0008, 0.0003, 0.0009, 0x2a1a0e);
+    found(region([0, 0], [0.09, 0.24], [0.07, 0.008], 0.05), '45-hall-ladybirds', 'Overwintering', 'Found the lady beetles packed along the skirting of the fourth-floor hall to sleep through the winter.');
   });
 }

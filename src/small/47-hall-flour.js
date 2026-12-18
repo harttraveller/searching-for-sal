@@ -7,7 +7,7 @@
 // foot of the drift, its clubbed feelers out, leaving its tracks. Among the
 // flour, a few grains of the coarse semolina Luca throws on his peel.
 // Built in the hall's frame at (x, z), the wall behind local -z.
-import { animateParts, ball, box, group, line } from '../render.js';
+import { animateParts, ball, box, group, line, plane } from '../render.js';
 import { found, pi, region } from './kit-45-47.js';
 
 const flour = 0xf2ece0,
@@ -32,14 +32,16 @@ function tribolium(x, z, yaw) {
 export function flour47(x, z, yaw) {
   group(x, 0, z, yaw, () => {
     // The drift: deepest in the angle, thinning out across the boards.
-    for (let k = 0; k < 9; k++) {
-      const u = -0.09 + k * 0.024,
-        deep = 0.0022 - Math.abs(k - 4) * 0.00022;
-      ball(u, 0, 0.012, 0.034, deep * 2, 0.022, k % 2 ? flour : 0xeee6d6);
-      ball(u + 0.01, 0, 0.03, 0.03, deep, 0.028, shade, 'white', 'petal');
+    // Overlapping mounds, so it reads as one bank and not a row of spots.
+    for (let k = 0; k < 27; k++) {
+      const u = -0.11 + k * 0.0085,
+        deep = 0.0024 * (1 - Math.abs(k - 13) / 16) * (0.8 + 0.2 * Math.sin(k * 1.7));
+      ball(u, 0, 0.009 + 0.003 * Math.sin(k * 0.9), 0.022, deep * 2, 0.026, k % 3 ? flour : 0xeee6d6);
+      ball(u + 0.004, 0, 0.026, 0.02, deep * 0.9, 0.024, shade);
     }
-    // A dusting further out, in drifts too thin to stand on.
-    for (let k = 0; k < 14; k++) ball(-0.1 + k * 0.016, 0.00005, 0.05 + (k % 4) * 0.009, 0.012, 0.0001, 0.008, flour, 'white', 'petal');
+    // A dusting further out, too thin to stand on, its edge ragged.
+    plane(0, 0.00008, 0.045, 0.22, 0.03, 0xe4dccc, 'white', 0, -pi / 2, 0, 'petal');
+    for (let k = 0; k < 10; k++) plane(-0.1 + k * 0.022, 0.00012, 0.062 + (k % 3) * 0.004, 0.02, 0.012, 0xe4dccc, 'white', k * 0.7, -pi / 2, 0, 'petal');
     // The boot's edge: chevrons pressed into the drift, the flour pushed
     // up between them in ridges.
     for (let k = 0; k < 6; k++) {
