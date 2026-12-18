@@ -24,7 +24,7 @@ import {
   lettering,
   ring,
 } from './render.js';
-import { swing, lightSwitch } from './works.js';
+import { swing } from './works.js';
 import { viewer, scope } from './peephole.js';
 import { freightLift, bayOf } from './lifts.js';
 import { iron, brass, cream, label, glow } from './block.js';
@@ -49,6 +49,8 @@ import { landingThings, doormat } from './halls/landing-things.js';
 import { hallDecor } from './halls/decor.js';
 import { skirting } from './halls/small.js';
 import { smallHall4446 } from './small/44-46.js';
+import { letterBoxes } from './halls/mail.js';
+import { hallWorks, hallPlate } from './halls/works.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -92,17 +94,9 @@ function light(x, z, height, trim, variant) {
   glow(x, y, z, 0.82);
 }
 
-function mail(id) {
-  box(0, 1.43, 0, 1.079, 0.959, 0.142, paint[id]);
-  for (let k = 0; k < 3; k++) {
-    const y = 1.134 + k * 0.294;
-    box(0, y, -0.071, 1.026, 0.271, 0.035, wood[id % 4], 'wood');
-    box(0, y + 0.059, -0.099, 0.681, 0.045, 0.022, iron);
-    sign('mail' + id + k, k + 2 + '   ' + directory[id][k], 0.537, 0.087, 0, y - 0.052, -0.112, -1);
-    ball(0.399, y, -0.112, 0.044, 0.042, 0.04, brass);
-    if ((k + id) % 3 === 2)
-      box(-0.11, y + 0.078, -0.115, 0.247, 0.083, 0.004, cream, 'white', 0, -0.42, 0.024);
-  }
+// The letter boxes, and what is in them (halls/mail.js).
+function mail(id, floor = 0) {
+  letterBoxes(id, floor);
 }
 
 // The lobby and shop have independent jambs, glazing and street access.
@@ -126,7 +120,7 @@ export function lobby(id) {
     ball(s * 0.364, 0.973, -0.078, 0.083, 0.081, 0.095, brass);
   });
   box(s * 4.17, 0.002, -4.021, 1.286, 0.004, 7.83, 0xe7ccac, id % 2 ? 'stone' : 'wood');
-  group(s * 4.727, 0, -1.917, (-s * pi) / 2 + pi, () => mail(id));
+  group(s * 4.727, 0, -1.917, (-s * pi) / 2 + pi, () => mail(id, 0.004));
   for (const y of [0.136, 1.13, 2.847]) box(s * 3.567, y, -4, 0.064, 0.078, 7.84, trim);
   for (const z of [-2.19, -5.85]) light(x, z, 3.88, trim, id % 3);
   for (const z of [-3.06, -4.882, -6.704]) {
@@ -179,10 +173,7 @@ export function shopBack(id, accent, h = 3.96) {
   box(entry, 2.393, -backWall, 1.266, 0.091, 0.244, paint[id]);
   // Remains of a now-removed "Side B Rentals" sign. Its cleaner
   // paint and pair of anchors read at arm's length.
-  lightSwitch(id === 0 ? -0.697 : entry > 1 ? entry - 0.779 : entry + 0.779, 1.405, -7.875, 0, {
-    plate: paint[id],
-    hall: true,
-  });
+  hallPlate(id === 0 ? -0.697 : entry > 1 ? entry - 0.779 : entry + 0.779, 1.405, -7.88, 0, id);
   if (id === 0) {
     canvas(
       'oldScrews',
@@ -872,6 +863,7 @@ function landingOf(id, j, p, st) {
   landingThings(id, j);
   skirting(id, j);
   smallHall4446(id, j);
+  hallWorks(id, j);
   if (j === 0) {
     // The notice, framed, on the back wall of the hall near the stair foot.
     const v = id === 3 ? 1.6 : starts[0] + 0.6;
