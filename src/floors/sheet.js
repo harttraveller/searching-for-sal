@@ -49,7 +49,21 @@ function soft(c, x, y, rx, ry, alpha, r, n = 40, tone = '18,14,10') {
 }
 function paint(c) {
   const r = generator(80529);
-  const at = (n) => [(n % 10) * S, Math.floor(n / 10) * S];
+  const at0 = (n) => [(n % 10) * S, Math.floor(n / 10) * S];
+  // Every soft shape stays inside its own cell, with a margin for the mipmaps.
+  let clipped = false;
+  const at = (n) => {
+    const [x, y] = at0(n);
+    if (n < 40) {
+      if (clipped) c.restore();
+      c.save();
+      c.beginPath();
+      c.rect(x + 3, y + 3, S - 6, S - 6);
+      c.clip();
+      clipped = true;
+    }
+    return [x, y];
+  };
   c.clearRect(0, 0, 1024, 1024);
   const m = S / 2;
   // A punched nail head: a dark dot, its rim filled and darker, with the
@@ -108,14 +122,14 @@ function paint(c) {
   // Grime of feet: mottled, darker in the grain, soft all round.
   for (const n of [cells.grime, cells.grime2]) {
     const [x, y] = at(n);
-    soft(c, x + m, y + m, m * 0.8, m * 0.66, 0.5, r, 60, '30,24,18');
+    soft(c, x + m, y + m, m * 0.56, m * 0.46, 0.5, r, 60, '30,24,18');
     for (let i = 0; i < 70; i++) {
-      const yy = y + m + r(-0.6, 0.6) * m,
-        xx = x + m + r(-0.7, 0.7) * m,
-        fall = 1 - Math.hypot((xx - x - m) / (0.8 * m), (yy - y - m) / (0.66 * m));
+      const yy = y + m + r(-0.45, 0.45) * m,
+        xx = x + m + r(-0.55, 0.55) * m,
+        fall = 1 - Math.hypot((xx - x - m) / (0.6 * m), (yy - y - m) / (0.5 * m));
       if (fall <= 0) continue;
       c.fillStyle = `rgba(20,16,12,${0.12 * fall})`;
-      c.fillRect(xx, yy, r(4, 22), r(0.6, 1.6));
+      c.fillRect(xx - 6, yy, r(4, 12), r(0.6, 1.6));
     }
   }
   // Where a pot stood: a ring of lime and soil, broken where it drained.
@@ -134,7 +148,7 @@ function paint(c) {
       c.arc(x + m, y + m, m * 0.74 + r(-1, 1), ang, ang + 0.04);
       c.stroke();
     }
-    soft(c, x + m, y + m, m * 0.7, m * 0.7, n === cells.ring ? 0.18 : 0.05, r, 20, '30,24,16');
+    soft(c, x + m, y + m, m * 0.5, m * 0.5, n === cells.ring ? 0.18 : 0.05, r, 20, '30,24,16');
   }
   // A mop's tide line: the dried edge of grey water, sharp on its far
   // side, washed out toward the skirting (the bottom of the cell).
@@ -171,16 +185,16 @@ function paint(c) {
   // A soft blot (what sits under a drift of dust), and a dried spill.
   {
     const [x, y] = at(cells.blot);
-    soft(c, x + m, y + m, m * 0.85, m * 0.85, 0.55, r, 50, '16,13,10');
+    soft(c, x + m, y + m, m * 0.58, m * 0.58, 0.55, r, 50, '16,13,10');
   }
   {
     const [x, y] = at(cells.spill);
-    soft(c, x + m - 6, y + m, m * 0.6, m * 0.45, 0.3, r, 30, '50,28,10');
+    soft(c, x + m - 4, y + m, m * 0.42, m * 0.32, 0.3, r, 30, '50,28,10');
     c.strokeStyle = 'rgba(40,20,6,0.45)';
     c.lineWidth = 1.5;
     c.beginPath();
     for (let a = 0; a <= 6.3; a += 0.1) {
-      const rr = m * (0.58 + 0.08 * Math.sin(a * 5) + 0.05 * Math.sin(a * 9 + 2));
+      const rr = m * (0.5 + 0.07 * Math.sin(a * 5) + 0.05 * Math.sin(a * 9 + 2));
       c.lineTo(x + m - 6 + Math.cos(a) * rr, y + m + Math.sin(a) * rr * 0.75);
     }
     c.stroke();
@@ -205,7 +219,8 @@ function paint(c) {
     c.arc(x + m, y + m + 10, 26, 3.6, 5.8);
     c.stroke();
   }
-  print(c, at);
+  if (clipped) c.restore();
+  print(c, at0);
 }
 // Print, on opaque paper: a ticket stub, a receipt, a list, a page.
 function print(c, at) {
@@ -223,28 +238,28 @@ function print(c, at) {
     c.fillStyle = '#f08a24';
     c.fillRect(x, y + 22, S, 4);
     c.fillStyle = '#ffffff';
-    c.font = 'bold 15px Arial';
-    c.fillText('NEW YORK METS', x + 5, y + 16);
-    c.fillStyle = '#1d1b1a';
     c.font = 'bold 11px Arial';
-    c.fillText('vs MIAMI MARLINS', x + 5, y + 40);
-    c.font = '10px Arial';
-    c.fillText('SUN SEP 27 2026', x + 5, y + 54);
-    c.fillText('1:40 PM  CITI FIELD', x + 5, y + 66);
-    c.font = 'bold 10px Arial';
-    c.fillText('SEC 128  ROW 14  SEAT 3', x + 5, y + 80);
+    c.fillText('NEW YORK METS', x + 4, y + 15);
+    c.fillStyle = '#1d1b1a';
+    c.font = 'bold 9px Arial';
+    c.fillText('vs MIAMI MARLINS', x + 4, y + 38);
+    c.font = '9px Arial';
+    c.fillText('SUN SEP 27 2026', x + 4, y + 52);
+    c.fillText('1:40 PM  CITI FIELD', x + 4, y + 64);
+    c.font = 'bold 8px Arial';
+    c.fillText('SEC 128 ROW 14 SEAT 3', x + 4, y + 78);
     c.font = '8px Courier';
-    c.fillText('$38.00  GAME 81', x + 5, y + 94);
+    c.fillText('$38.00 GAME 81', x + 4, y + 92);
   }
   {
     // A till roll from the hardware store on Greenwich Street.
     const [x, y] = sheetOf(cells.receipt, 1, 1, '#f4f1ea');
     c.fillStyle = '#3a3634';
-    c.font = 'bold 9px Courier';
-    c.fillText('GREENWICH HARDWARE', x + 6, y + 12);
-    c.font = '8px Courier';
+    c.font = 'bold 7px Courier';
+    c.fillText('GREENWICH HARDWARE', x + 4, y + 12);
+    c.font = '6.5px Courier';
     const rows = ['10/29/26  16:12', 'FLOOR WAX 16OZ   8.49', 'STEEL WOOL #0000 3.29', 'PICTURE WIRE     2.99', 'SUBTOTAL        14.77', 'TAX              1.31', 'TOTAL           16.08', 'CASH            20.00', 'CHANGE           3.92'];
-    rows.forEach((t, i) => c.fillText(t, x + 4, y + 24 + i * 9));
+    rows.forEach((t, i) => c.fillText(t, x + 4, y + 24 + i * 8.5));
   }
   {
     // Zoe's list for the morning, on the back of an envelope.
@@ -266,8 +281,8 @@ function print(c, at) {
     c.fillText('THURSDAY, OCTOBER 29, 2026', x + w - 170, y + 12);
     c.fillRect(x + 6, y + 16, w - 12, 1.2);
     c.font = 'bold 22px Georgia';
-    c.fillText('Perry St. main to stay', x + 8, y + 42);
-    c.fillText('open through Sunday', x + 8, y + 66);
+    c.fillText('Perry St. main', x + 8, y + 42);
+    c.fillText('to stay open', x + 8, y + 66);
     c.font = '7px Georgia';
     const story = [
       'The Department of Environmental Protection said',
@@ -293,7 +308,8 @@ function print(c, at) {
     const r = generator(1029);
     for (let i = 0; i < 15; i++)
       for (let j = 0; j < 15; j++) {
-        const black = (i * 7 + j * 3) % 11 === 0 || ((i + j) % 9 === 0 && r() < 0.6);
+        const answer = (j === 1 && i >= 1 && i <= 6) || (i === 3 && j >= 3 && j <= 12);
+        const black = !answer && ((i * 7 + j * 3) % 11 === 0 || ((i + j) % 9 === 0 && r() < 0.6));
         if (black) {
           c.fillStyle = '#1e1c1b';
           c.fillRect(gx + i * q, gy + j * q, q, q);
