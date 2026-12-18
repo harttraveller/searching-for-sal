@@ -1,0 +1,32 @@
+## Your job: the stock of Tiny Town, the toy shop at 45 Hudson, and everything in it a hand goes to
+
+Read as well: sections 0, 1.4, 2 and 9.3 of `agents/claude/lore/engine-notes.md`, the Tiny Town part of `agents/claude/lore/inventory-shops-street.md` (from line 108), and the source (`src/toyroom.js`, `src/number45.js`, the `toys()` parts of `src/interiors.js` and `src/shop-life.js`). Look at Hart's pictures with the Read tool: `notes/image/toy-shop.jpeg` (the game) and `notes/image/real-toy-shop.jpeg` (what Hart means).
+
+Hart's words, because they are the brief:
+
+"As illustrative examples, here is a screenshot of the toy shop. And here is a picture of a real brooklyn toy shop. The actual toy store has an actual wooden robot, chess sets, board games, puzzle books, spinning tops, lamps, gadgets and gizmos galore. [...] Be creative, and once you are, apply that creativity everywhere. Every environment should have this level of creative detail."
+
+"Every frame should be a painting, beautiful."
+
+"The vast majority of the time that I have tried to do something, it has not worked."
+
+"there need to be way more easter eggs. not encountering them enough"
+
+"what worlds could be hidden here on a smaller scale, what things could I add that evokes a sense of the magic of childhood, and what would make me personally want to explore it"
+
+Another agent is building the shop's railway at the same time (a track round the whole shop on a high shelf, across the window, down to the floor, through a tunnel, over a trestle; a train a small visitor can ride), in `src/railway.js`. Before you put anything on the floor, on a high shelf or across the window, read its route: `git show worktree-agent-ab9391527226f41f3:agents/claude/lore/toy-railway.md` (if the file is not there yet, do your pictures and your list first and look again; if it is still missing after that, keep clear of the wall shelf above 2.2 m, the head of the window and a 20 cm strip of floor along the walls, and say so). Keep its loading gauge clear. Do not touch the railway, the table oval, `train()` or `electrics()`.
+
+1. **Pictures first**, of the shop as it is, from the door, the counter and the stairs, at 1.75 m and at 7 cm. Say harshly what is wrong against the photograph of the real shop.
+2. **Stock.** A real toy shop is dense: hundreds of things, each one something. A wooden robot as tall as a child by the door; chess sets (one mid-game from a real famous game, position exact, and say which in your report); board games in stacks (there are forty invented titles with box art already: `play()`); puzzle books; spinning tops; a marble run; a zoetrope; kaleidoscopes; kites on the ceiling; a wall of wooden animals; tin wind-ups; puppets; a globe; a telescope aimed at something; magic tricks; jars of marbles; a counter with a brass till and a bell. Write a list of eighty, cut the generic and the twee, build the best thirty to forty in quantity, in new modules of your own (`src/toys/…`), each called with one line. Invented brands only; no real trademarks, characters or products.
+3. **Everything a hand goes to, answers** (helpers in `src/works.js`; sounds are new methods in one small section of your own in `src/sound.js`): the tops spin when used; the marble run runs; the zoetrope turns and its strip animates; a music box plays a tune; a jack-in-the-box; a wind-up walks a metre and stops; the kaleidoscope can be looked into; the robot's chest opens on something; the till rings and its drawer slides; the telescope shows what it is aimed at; the light switch by the door works. Eight that work well beat fifteen that half work. Each one that is an easter egg (the robot's chest, the kaleidoscope, the telescope) tells the achievements: `worked.listen?.('egg', { id: 'short-id', name: 'A short title', line: 'One plain sentence in the past tense saying what the visitor did.' })` (import `worked` from `src/works.js`; the achievements list it once it has been found), and list the ids in your report.
+4. **Smaller.** At 34 cm: under the display tables, where children have been. At 7 cm: the doll's house and the model of the building (`src/number45.js`): is it worth the visit? Make it so. At 8 mm: inside one mechanism, moving: the music box's comb and pinned cylinder turning as it plays, or the wind-up's spring and gears. One wonder at each size, done well.
+5. **The upstairs of the shop** (Tiny Town has its own stairs), if time allows, to the same standard.
+6. **Light**: a toy shop glows: lit cases, a lamp on the counter, the low sun through the window on brass and paint. Another agent is redoing light and shadow; give it things worth lighting. Lamps are `glow` pieces and switch when used.
+
+No captions (CANON.md): price tags and box art, yes; a sign saying TOPS over the tops, no. Words on boxes, tags and the shopkeeper's papers follow CANON.md (handwriting through `hand()`/`write()` in `src/handwriting.js`). A writer is rewriting the existing texts in `src/toyroom.js`, `src/number45.js` and the Tiny Town parts of `src/interiors.js` at this moment: do not edit existing text strings; add your new texts as new code.
+
+You own: `src/toyroom.js` (not `train()` or `electrics()`), `src/number45.js`, the Tiny Town parts of `src/shops.js` and `src/shop-life.js`, one small section of your own in `src/sound.js`, and new files under `src/toys/`.
+
+Rules that will bite (ENGINE.md): never `rand()`; reuse shapes, maps and modes; one instance per small thing; many small labels on one shared sheet; memory is nearly spent, so report what you add; the game's own check walks a full-size route from the street door to the stairs through the shop ("main aisle": leave 0.70 m), tests Tiny Town's stairs, entrance and lintel, and needs every hiding place in the shop reachable (engine notes 9.3).
+
+Before you finish: `claude.errors()` empty; every answering thing used once with the game's own controls and its prompt read back; pictures from the door, the counter and the stairs at 1.75 m and one at each smaller size, looked at and criticised harshly against the photograph; `git merge main-3s1yg3`. Do not run the long suite (the lead runs it after merging); instead walk from the street door to the stairs at 1.75 m with the game's own controls and say that you did.

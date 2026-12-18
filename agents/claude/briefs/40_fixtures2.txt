@@ -1,0 +1,21 @@
+## Your job: the rest of what a hand goes to in the 24 flats
+
+Read as well: sections 0, 1.4, 2 and 9.3 of `agents/claude/lore/engine-notes.md`, `agents/claude/lore/inventory-flats-below.md` (what is in each flat and what does not answer), `agents/claude/lore/facts-flats.md`, and the source (`src/flats.js`, `src/suites.js`, `src/homes/fixtures.js`, `src/homes/handy.js`, `src/homes/larder.js`, `src/homes/plumbing.js`).
+
+Hart's words: "The vast majority of the time that I have tried to do something, it has not worked. [...] If they try something under the expectation it would work (like pressing a light switch, or going behind a shelf to see if something is there) and they find nothing, that's an issue."
+
+An agent before you made the kitchens, bathrooms, bedside chests and sideboards answer in every flat (fridges, ovens, rings, taps, cisterns, drawers, cupboards, medicine cabinets, shower curtains, bathroom doors and their light switches). Its own list of what it did not reach is your job, most tempting first:
+1. A light switch inside every flat door and every bedroom door that works the lamps of that room (`lightSwitch` in `src/works.js`), and the bedroom doors in the suites.
+2. Wardrobes and closets that open on that person's clothes (who they are is in `docs/people/`); desk drawers with that person's papers and things.
+3. Radios and record players that play (a radio gives a station: a voice reading the traffic, a ball game, the tune the trio plays: sounds are new methods in one small section of your own in `src/sound.js`; a record player turns its platter and drops its arm), televisions that switch on to a glow and a murmur, clocks that can be stopped and wound, piano lids, music boxes.
+4. Sash windows that slide up (the street gets louder) and blinds or curtains that draw.
+5. Then walk five flats you have not touched, at random, at 1.75 m, trying everything a visitor would, and write down everything that did nothing. Fix the ten most tempting.
+Also: an open medicine cabinet's mirror shows a flat grey panel (the reflection is fixed): give the back of the door something right; and the prompt covers most of an open drawer: see whether the drawer can be drawn so its contents sit clear of the centre of the view.
+
+Behind everything that opens there is something worth the look, particular to the household: no two wardrobes alike. Papers follow CANON.md (handwriting through `hand()`/`write()`); a writer rewrote the flats' papers yesterday: leave existing words alone.
+
+You own: `src/homes/fixtures.js`, `src/homes/handy.js`, `src/homes/larder.js`, `src/homes/plumbing.js`, the fixture parts of `src/flats.js` and `src/suites.js`, one small section of your own in `src/sound.js`, and new files under `src/homes/`.
+
+Rules that will bite (ENGINE.md): never `rand()`; reuse shapes, maps and modes; one instance per small thing; labels on the shared handy sheet; memory is nearly spent, so report what you add; a door that shuts must not cut a route the game's check walks (start doors open, with a solid only while shut, as the bathroom doors do); every hiding place must stay reachable.
+
+Before you finish: `claude.errors()` empty; each kind of thing used once with the game's own controls and its prompt read back, in at least three different flats; `git merge main-3s1yg3`. Do not run the long suite (the lead runs it after merging). Your report lists what still does nothing.

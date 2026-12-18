@@ -1,0 +1,37 @@
+## Your job: the railway of Tiny Town, the toy shop at 45 Hudson
+
+Read as well: sections 0, 1.4, 2, 5 and 9.3 of `agents/claude/lore/engine-notes.md`, the Tiny Town part of `agents/claude/lore/inventory-shops-street.md` (from line 108), and the source (`src/toyroom.js`, the `toys()` part of `src/interiors.js`, `src/number45.js`). Look at Hart's pictures with the Read tool: `notes/image/toy-shop.jpeg` (the game) and `notes/image/real-toy-shop.jpeg` (what Hart means).
+
+Hart's words, because they are the brief:
+
+"The train at the front just goes on a circular track around some houses. Boring. What if the train track went all the way around the toy store, and was actively moving around the store and stopping for a few moments on the ground. There's an absolutely great easter egg. If you can board it on the ground while you're small, you get carried around the shop! Be creative, and once you are, apply that creativity everywhere. Every environment should have this level of creative detail."
+
+"Every frame should be a painting, beautiful."
+
+"The vast majority of the time that I have tried to do something, it has not worked."
+
+A second agent is rebuilding the shop's stock (shelves, toys that answer, the counter, the upstairs) at the same time, in `src/toyroom.js` and `src/number45.js`. You build the railway, in a new module `src/railway.js` (and more new files if it helps), called from `tinyTown()` with one line.
+
+### First, within your first quarter of an hour: the route, written down
+Take pictures of the shop from the door, the counter and the stairs. Decide the route and write `agents/claude/lore/toy-railway.md`, and commit it at once: the stock agent reads it from your branch to keep its shelves clear of your track. It gives, in the shop's own frame and in world metres: the line of the track (a list of points with heights), the loading gauge to keep clear (width and height about the rail), where the stations, the tunnel, the trestle and the grade are, and which existing things you remove (the old oval on the table and its train) or keep (the control panel under the table should become the real controls).
+
+### The line
+A track that runs the whole shop: along a high shelf, across the head of the window so it is seen from the street, down a long grade or a spiral to the floor, along the floor through a tunnel under a display, past a floor-level halt, over a trestle across the aisle (high enough to walk under at 1.75 m, or low enough to step over: say which, and keep the 0.70 m main aisle the game's check walks from the street door to the stairs), and back up. Built like a real model railway that a shopkeeper laid over thirty years: sleepers, two rails, ballast where it is on boards, brackets under the shelf run, a girder bridge, a water tower, signals with lamps, a level crossing with a bell, a station with a platform and a lit waiting room, a town it runs through with lit windows (the four houses and trees of the old oval can be the start of it).
+
+### The train
+A proper train: a locomotive with coupling rods that turn with the wheels, a tender, three or four cars of different kinds (at least one flat car or open wagon a small visitor can stand in), a guard's van, a headlamp and lit coach windows. It runs all the time, slows into a station, stands for some seconds at the floor halt and at a shelf station, whistles and goes; the sound comes from where the train is. Moving parts use `animateParts` (engine notes 5).
+
+### The ride (Hart's easter egg: this is the point of the job)
+A visitor at 7 cm or 8 mm can board at a halt while the train stands (step onto the flat car or into the open wagon; show a prompt as well) and is carried round the whole circuit, free to look about, and can get off at any stop. Their feet must follow the car while aboard: read how the floor is found (`floorAt` and `elevation` in `src/main.js` and `src/geography.js`, the climbs in `src/climb.js`) and solve it cleanly with a few hook lines in `src/main.js`; say how in your report. It must be safe: a small visitor standing on the track when the train comes is carried or brushed aside, never trapped or dropped through the floor, and getting off never leaves them inside a solid. Route the ride past the shop's best things, through the dark of the tunnel with something in it worth the dark, across the trestle. Tell the achievements: `worked.listen?.('train-ride')` when a ride begins and `worked.listen?.('train-circuit')` when one visitor has ridden a whole circuit (import `worked` from `src/works.js`).
+
+### At full size
+The control panel works: a lever that changes the points to a branch (a siding with a second, shorter train or a goods wagon waiting), a switch for the town's lights, a regulator that stops and starts the train (`mover` and `lightSwitch` in `src/works.js`). A signal that drops when the train passes.
+
+### Smaller
+At 7 cm the town on the layout is a place: the station's waiting room can be walked into, and the short lease (CANON.md) may keep something here: the line's real working timetable in a clerk's hand in the signal cabin would be theirs (facts in `agents/claude/lore/facts-lease-and-interface.md`; handwriting through `write()` in `src/handwriting.js`). At 8 mm, one thing in the tunnel or under the trestle that only that size finds. One wonder each, done well, rather than several thin ones.
+
+You own: `src/railway.js` and other new files, the railway parts of `src/toyroom.js` (`train()`, `electrics()`) and of `toys()` in `src/interiors.js` (the table oval), a few hook lines in `src/main.js`, one small section of your own in `src/sound.js` (a whistle, the wheels). A writer is rewriting the existing texts in the shop at this moment: do not edit existing text strings.
+
+Rules that will bite (ENGINE.md): never `rand()`; reuse shapes, maps and modes; one instance per small thing; memory is nearly spent, so report what you add; the game's own check walks a full-size route from the street door to the stairs through the shop ("main aisle": leave 0.70 m), tests Tiny Town's stairs, entrance and lintel, and needs every hiding place in the shop reachable (engine notes 9.3): do not put track on a hiding place.
+
+Before you finish: `claude.errors()` empty; the train watched for a whole circuit; the ride taken for a full circuit at 7 cm and at 8 mm with the game's own controls (walk to the halt, wait for the train, board, ride, get off), with pictures from the car in the tunnel, on the trestle and on the shelf looked at and criticised harshly; the points, the lights and the regulator each used once and their prompts read back; then `git merge main-3s1yg3` and run `node build.mjs --test && node tools/claude/checks/suite.mjs` (ten minutes or much more on this machine, and it holds a browser: start it once, when you believe you are done, and wait) and report its verdict. If time is short: the line, the train and the ride done well are worth more than everything half done.
