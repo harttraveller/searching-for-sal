@@ -50,7 +50,7 @@ Most things a hand would work answer it. Doors open and shut. A few are locked, 
 
 Each house has a freight lift at the back of its stair hall, put in between 1897 and 1926. Call the car from a landing with the bell cord or the button, raise the gate, step in and work the rope, the car switch or the buttons. A small visitor uses the toe plate by the gate.
 
-The search starts at 5:05 pm on a clock that runs. The sun is down within six minutes and it is dark by ten. The street lanterns come on one by one, the households light their lamps, and the shops keep their hours: the Night Owl is open until three, the market until eleven, the toy shop shuts at seven. A whole day takes about forty minutes. A shut shop keeps one lamp on at the back.
+The search starts at 5:05 pm on a clock that runs. The sun is down within seven minutes of play and it is dark by ten. The street lanterns come on one by one, the households light their lamps, and the shops keep their hours: the Night Owl is open until three, the market until eleven, the toy shop shuts at seven. The evening lasts: it is half past ten after twenty-five minutes. The small hours pass in seven minutes, sunrise takes nine, and a whole day about fifty-three. A shut shop keeps one lamp on at the back.
 
 At the top of the stairs, step out onto the roof. You can cross to the other buildings on your side of the street. Look for the view from the tanks at 44, 47 and 51. Each building also has a yard beyond the back stairs. Some service doors are shut and leave a small gap.
 
