@@ -460,6 +460,7 @@ function move(dt) {
     strideMotion.cancel();
     feet = fall(p, dt);
     p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
     return;
   }
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
@@ -468,6 +469,7 @@ function move(dt) {
   if (climb.active) {
     feet = climb.travel(p, dt, stature, !reduced);
     p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
     directions = null;
     if (shrunk && !climb.active) {
       shrunk = false;
@@ -477,7 +479,7 @@ function move(dt) {
   }
   shrunk = false;
   // A visitor standing in a freight lift goes where the car goes.
-  feet = carry(p, feet, strideMotion.busy);
+  feet = carry(p, feet, strideMotion.busy, dt, audio);
   // The railway at 45 carries a rider and moves anyone small off the line.
   const carried = trainStep(p, feet, cm, dt, fits, footing, audio);
   if (carried) {
