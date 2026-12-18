@@ -152,7 +152,7 @@ function nearest(list, c) {
 function plan(name, spec, w, h) {
   const ref = reference(name, spec, w, h),
     r = rng('plan:' + name),
-    short = min(w, h);
+    short = Math.sqrt(w * h) * 0.92;
   const radii = (spec.brushes ?? [0.045, 0.022, 0.011, 0.0055]).map((f) => f * short);
   const limits = spec.limits ?? [0, 0.05, 0.07, 0.09];
   const length = spec.length ?? [8, 9, 9, 7];
@@ -177,7 +177,8 @@ function plan(name, spec, w, h) {
       before = canvasNow ? sampler(ref, canvasNow) : null,
       lum = (x, y) => luma3(at(x, y, c2));
     const step = R * (li ? 1.05 : 0.95);
-    const list = [];
+    const list = [],
+      seeds = [];
     for (let y = step / 2; y < h; y += step)
       for (let x = step / 2; x < w; x += step) {
         // Look in four places in the cell; start where the picture so far is most wrong.
@@ -196,8 +197,12 @@ function plan(name, spec, w, h) {
         const away = clamp(hypot(sx - fx, sy - fy) / fr - 1, 0, 2);
         if (limits[li] && sum / 4 < limits[li] * (1 + away * (spec.loss ?? 1.4) * li * 0.5)) continue;
         if (spec.skip && spec.skip(sx, sy, at(sx, sy, c0), li)) continue;
-        list.push(stroke(sx, sy, R, li));
+        seeds.push([sum / (1 + away * li), sx, sy]);
       }
+    // A painter has only so long: the worst places first, up to a count.
+    const cap = (spec.cap ?? [Infinity, 650, 750, 850])[li];
+    if (seeds.length > cap) seeds.sort((a, b) => b[0] - a[0]).length = cap;
+    for (const [, sx, sy] of seeds) list.push(stroke(sx, sy, R, li));
     // Strokes of one size go on in no particular order.
     for (let i = list.length - 1; i > 0; i--) {
       const j = floor(r() * (i + 1));
@@ -441,7 +446,28 @@ function tile(kind, px) {
     r = rng(key),
     d = t.createImageData(S, S),
     q = d.data;
-  const nz = noise(kind.length * 31 + 7);
+  // Value noise on a lattice that wraps, so the tile has no seams.
+  const lat = [5, 11].map((L) => {
+    const a = new Float32Array(L * L);
+    for (let i = 0; i < a.length; i++) a[i] = r();
+    return [L, a];
+  });
+  const wrapped = (u, v) => {
+    let sum = 0;
+    for (const [L, a] of lat) {
+      const x = u * L,
+        y = v * L,
+        i = floor(x),
+        j = floor(y),
+        fx = x - i,
+        fy = y - j,
+        sx = fx * fx * (3 - 2 * fx),
+        sy = fy * fy * (3 - 2 * fy),
+        at = (p, q) => a[((q % L) + L) % L * L + (((p % L) + L) % L)];
+      sum += lerp(lerp(at(i, j), at(i + 1, j), sx), lerp(at(i, j + 1), at(i + 1, j + 1), sx), sy) * (L === 5 ? 0.6 : 0.4);
+    }
+    return sum;
+  };
   for (let y = 0; y < S; y++)
     for (let x = 0; x < S; x++) {
       let v;
@@ -454,7 +480,7 @@ function tile(kind, px) {
         v = 0.55 + 0.45 * v + (r() - 0.5) * 0.12;
       } else {
         // Paper: a soft field of hills and pits, finer for hot-pressed.
-        v = 0.5 + (nz.fbm((x / S) * 8, (y / S) * 8, 3) - 0.5) * 1.6 + (r() - 0.5) * 0.25;
+        v = 0.5 + (wrapped(x / S, y / S) - 0.5) * 0.7 + (r() - 0.5) * 0.5;
       }
       const k = (y * S + x) * 4,
         g = clamp(v, 0, 1) * 255;
@@ -595,39 +621,28 @@ const manners = {
   },
   gouache(g, w, h, plan, spec, texel) {
     paper(g, w, h, spec.ground ?? '#efe6d2', rng('paper'), 0.6);
-    const marks = bucket();
-    let layer = 0;
-    const flush = () =>
-      marks.fill(g, () => {
-        g.globalAlpha = 0.1;
-        g.fillStyle = '#fffaf0';
-      });
     for (const s of plan.strokes) {
-      if (s.l !== layer) {
-        flush();
-        layer = s.l;
-      }
       const R = s.r * 1.05;
-      g.globalAlpha = 0.94;
+      g.globalAlpha = 0.95;
       g.fillStyle = css(s.c);
       ribbon(g, s.p, R, s.j, 0.35);
       g.fill();
       // A dry end: the brush ran out and broke up over the paper.
-      if (R / texel > 2 && s.j[3] > 0.6) {
+      if (s.l < 2 && R / texel > 4 && s.j[3] > 0.7) {
         const p = s.p,
           x = p.at(-2),
           y = p.at(-1),
           dx = x - p.at(-4),
           dy = y - p.at(-3),
           l = hypot(dx, dy) || 1;
-        g.globalAlpha = 0.55;
+        g.globalAlpha = 0.5;
         g.beginPath();
         for (let b = 0; b < 3; b++) {
           const o = (b - 1) * R * 0.55,
             len = R * (0.6 + s.j[b] * 1.2),
             x0 = x - (dy / l) * o,
             y0 = y + (dx / l) * o,
-            hw = R * 0.08;
+            hw = R * 0.09;
           g.moveTo(x0 - (dy / l) * hw, y0 + (dx / l) * hw);
           g.lineTo(x0 + (dx / l) * len, y0 + (dy / l) * len);
           g.lineTo(x0 + (dy / l) * hw, y0 - (dx / l) * hw);
@@ -635,12 +650,9 @@ const manners = {
         }
         g.fill();
       }
-      // Gouache dries lighter where it was thin: one edge of each stroke.
-      if (R / texel > 3) streakTo(marks.path('edge'), s.p, R, 0.85 * (s.j[0] > 0.5 ? 1 : -1), R * 0.08);
     }
-    flush();
     g.globalAlpha = 1;
-    texture(g, w, h, 'paper', 'multiply', 0.12, w / 260);
+    texture(g, w, h, 'paper', 'multiply', 0.1, w / 260);
   },
   water(g, w, h, plan, spec, texel) {
     paper(g, w, h, spec.ground ?? '#f6f1e4', rng('paper'), 0.5);
@@ -657,120 +669,121 @@ const manners = {
       P.quadraticCurveTo((x0 + x1) / 2 + (j - 0.5) * 2, (y0 + y1) / 2, x1, y1);
     }
     for (const [k, P] of lines) {
-      g.globalAlpha = clamp(k / 4, 0.08, 0.32) * (spec.pencil ?? 1);
+      g.globalAlpha = clamp(k / 4, 0.08, 0.3) * (spec.pencil ?? 1);
       g.stroke(P);
     }
-    g.globalCompositeOperation = 'multiply';
+    // Washes: each a transparent glaze toward the colour wanted, so that
+    // where they overlap the colour deepens but never goes to mud.
     const edges = new Map();
     for (const s of plan.strokes) {
-      const R = s.r * (s.l ? 1.1 : 1.5);
-      // A wash colour that reaches the scene's colour after two passes.
-      const c = s.c.map((v) => 255 - (255 - v) * (s.l ? 0.62 : 0.5));
-      g.globalAlpha = s.l ? 0.62 : 0.75;
-      g.fillStyle = css(c);
+      const R = s.r * (s.l ? 1.05 : 1.4);
+      g.globalAlpha = s.l ? 0.42 : 0.5;
+      g.fillStyle = css(s.c);
       ribbon(g, s.p, R, s.j, 0.45);
       g.fill();
       // Where a wash dries, the pigment gathers at its edge.
-      if (R / texel > 1.5) {
-        if (!edges.has(s.l)) edges.set(s.l, new Path2D());
-        streakTo(edges.get(s.l), s.p, R, s.j[1] > 0.5 ? 0.95 : -0.95, max(texel * 0.6, R * 0.05));
+      if (R / texel > 2 && s.l < 3) {
+        g.globalAlpha = 0.16;
+        g.fillStyle = css(shade(s.c, 0.7));
+        streak(g, s.p, R, s.j[1] > 0.5 ? 0.97 : -0.97, max(texel * 0.6, R * 0.05));
+        g.fill();
       }
-    }
-    g.fillStyle = '#5a4a40';
-    for (const [, P] of edges) {
-      g.globalAlpha = 0.14;
-      g.fill(P);
     }
     // Blooms: water run back into a drying wash.
     const r = rng('bloom:' + (spec.name ?? ''));
-    g.lineWidth = max(texel, min(w, h) * 0.003);
+    g.lineWidth = max(texel, min(w, h) * 0.0025);
     for (let i = 0; i < (spec.blooms ?? 5); i++) {
-      const x = r() * w,
-        y = r() * h * 0.8,
-        R = min(w, h) * r.range(0.04, 0.09);
-      g.globalAlpha = 0.22;
-      g.strokeStyle = css(shade(plan.strokes[floor(r() * plan.strokes.length)]?.c ?? [120, 120, 120], 0.75));
+      const q = plan.strokes[floor(r() * plan.strokes.length)];
+      if (!q) break;
+      const x = q.p[0],
+        y = q.p[1],
+        R = min(w, h) * r.range(0.025, 0.06);
+      g.globalAlpha = 0.25;
+      g.strokeStyle = css(shade(q.c, 0.72));
+      g.fillStyle = css(lift(q.c, 0.3));
       g.beginPath();
       for (let a = 0; a <= 26; a++) {
         const t = (a / 26) * tau,
-          q = R * (1 + 0.18 * sin(t * 5 + i) + 0.1 * sin(t * 11 + 2 * i));
-        if (a) g.lineTo(x + cos(t) * q, y + sin(t) * q);
-        else g.moveTo(x + cos(t) * q, y + sin(t) * q);
+          d = R * (1 + 0.18 * sin(t * 5 + i) + 0.1 * sin(t * 11 + 2 * i));
+        if (a) g.lineTo(x + cos(t) * d, y + sin(t) * d);
+        else g.moveTo(x + cos(t) * d, y + sin(t) * d);
       }
+      g.globalAlpha = 0.18;
+      g.fill();
+      g.globalAlpha = 0.3;
       g.stroke();
     }
-    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
-    texture(g, w, h, 'paper', 'multiply', 0.2, w / 200);
-  },
-  charcoal(g, w, h, plan, spec, texel) {
-    const ground = rgb(spec.ground ?? '#e8e2d3'),
-      stick = rgb(spec.stick ?? '#23201e');
-    paper(g, w, h, ground, rng('paper'), 0.7);
-    for (const s of plan.strokes) {
-      const dark = clamp((1 - luma3(s.c.map((v) => v / 255)) - (spec.lift ?? 0.08)) * (spec.contrast ?? 1.15));
-      // Charcoal laid toward the tone wanted: the side of the stick for the
-      // big shapes, the point for the rest; the paper left where it is light.
-      if (dark < 0.05 && s.l) continue;
-      g.globalAlpha = s.l ? 0.55 : 0.5;
-      g.fillStyle = css(mix(ground, stick, dark));
-      ribbon(g, s.p, s.l ? max(texel * 0.7, s.r * 0.55) : s.r * 1.25, s.j, s.l ? 0.5 : 0.3);
-      g.fill();
-    }
-    const edge = new Path2D();
-    for (const [x0, y0, x1, y1, m] of plan.marks) {
-      if (m < (spec.edge ?? 0.06) * 1.3) continue;
-      edge.moveTo(x0, y0);
-      edge.lineTo(x1, y1);
-    }
-    g.strokeStyle = css(stick);
-    g.lineCap = 'round';
-    g.lineWidth = max(texel, min(w, h) * 0.0022);
-    g.globalAlpha = 0.5;
-    g.stroke(edge);
-    g.globalAlpha = 1;
-    // The tooth of the paper stays white where the stick skipped it.
-    texture(g, w, h, 'paper', 'screen', 0.28, w / 320);
+    texture(g, w, h, 'paper', 'multiply', 0.14, w / 220);
   },
   ink(g, w, h, plan, spec, texel) {
     paper(g, w, h, spec.ground ?? '#f3ecdc', rng('paper'), 0.6);
-    const wash = new Map();
-    const add = (map, k) => (map.has(k) ? map.get(k) : (map.set(k, new Path2D()), map.get(k)));
-    for (const s of plan.strokes) {
-      if (s.l > 1) continue;
-      const dark = 1 - luma3(s.c.map((v) => v / 255));
-      if (dark < 0.12) continue;
-      ribbonTo(add(wash, level(dark, 5)), s.p, s.r * 1.2, s.j, 0.4);
-    }
-    g.globalCompositeOperation = 'multiply';
+    // A grey wash laid in first where the darks are.
     g.fillStyle = spec.wash ?? '#6f6a63';
-    for (const [k, P] of wash) {
-      g.globalAlpha = (k / 5) * 0.5;
-      g.fill(P);
-    }
-    // The pen: hatching along the forms in the darks, and the outlines.
-    const pen = new Path2D();
     for (const s of plan.strokes) {
-      if (s.l < 2) continue;
+      if (s.l !== 1) continue;
       const dark = 1 - luma3(s.c.map((v) => v / 255));
-      if (dark < 0.3) continue;
-      streakTo(pen, s.p, s.r, (s.j[0] - 0.5) * 0.6, max(texel * 0.4, min(w, h) * 0.0008 * (0.6 + dark)));
+      if (dark < 0.15) continue;
+      g.globalAlpha = dark * 0.4;
+      ribbon(g, s.p, s.r * 1.15, s.j, 0.4);
+      g.fill();
     }
-    g.globalAlpha = 0.85;
-    g.fillStyle = spec.inkColour ?? '#1f1a17';
-    g.fill(pen);
-    const edge = new Path2D();
-    for (const [x0, y0, x1, y1, m] of plan.marks) {
-      if (m < 0.09) continue;
-      edge.moveTo(x0, y0);
-      edge.lineTo(x1, y1);
+    // The pen: hatching that follows the form, more lines where it is
+    // darker, and a second direction across the darkest.
+    const hatch = new Path2D(),
+      cross = new Path2D();
+    for (const s of plan.strokes) {
+      if (s.l < 1) continue;
+      const dark = 1 - luma3(s.c.map((v) => v / 255));
+      if (dark < (spec.hatch ?? 0.3)) continue;
+      const n = 1 + floor((dark - 0.2) * 3.5),
+        p = s.p,
+        m = p.length / 2;
+      for (let b = 0; b < n; b++) {
+        const o = (b / max(1, n - 1) - 0.5) * 1.5 * s.r;
+        for (let i = 0; i < m; i++) {
+          const q = max(0, i - 1) * 2,
+            u = min(m - 1, i + 1) * 2;
+          let tx = p[u] - p[q],
+            ty = p[u + 1] - p[q + 1];
+          const tl = hypot(tx, ty) || 1;
+          const x = p[2 * i] - (ty / tl) * o,
+            y = p[2 * i + 1] + (tx / tl) * o;
+          if (i) hatch.lineTo(x, y);
+          else hatch.moveTo(x, y);
+        }
+      }
+      if (dark > 0.6) {
+        // Short strokes across the form.
+        const cx = p[m - (m % 2)],
+          cy = p[m - (m % 2) + 1],
+          tx = p.at(-2) - p[0],
+          ty = p.at(-1) - p[1],
+          tl = hypot(tx, ty) || 1;
+        for (let b = -1; b <= 1; b++) {
+          const ox = (tx / tl) * b * s.r * 0.6,
+            oy = (ty / tl) * b * s.r * 0.6;
+          cross.moveTo(cx + ox - (ty / tl) * s.r, cy + oy + (tx / tl) * s.r);
+          cross.lineTo(cx + ox + (ty / tl) * s.r, cy + oy - (tx / tl) * s.r);
+        }
+      }
     }
     g.strokeStyle = spec.inkColour ?? '#1f1a17';
     g.lineCap = 'round';
-    g.lineWidth = max(texel * 0.8, min(w, h) * 0.0019);
+    g.lineJoin = 'round';
+    g.lineWidth = max(texel * 0.6, min(w, h) * 0.0011);
+    g.globalAlpha = 0.75;
+    g.stroke(hatch);
+    g.stroke(cross);
+    const edge = new Path2D();
+    for (const [x0, y0, x1, y1, m] of plan.marks) {
+      if (m < (spec.edge ?? 0.06) * 1.2) continue;
+      edge.moveTo(x0, y0);
+      edge.lineTo(x1, y1);
+    }
+    g.lineWidth = max(texel * 0.8, min(w, h) * 0.0018);
     g.globalAlpha = 0.9;
     g.stroke(edge);
-    g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
   },
 };
@@ -878,4 +891,6 @@ export function ridge(s, y0, y1, w, colour, r, { rough = 0.04, waves = 3, seed =
   s.fillStyle = css(colour);
   s.fill();
 }
+// The weave of a canvas or the tooth of a paper over a whole sheet.
+export const tooth = (g, w, h, alpha = 0.25, cell = w / 260, kind = 'paper', mode = 'screen') => texture(g, w, h, kind, mode, alpha, cell);
 export { rgb, css, mix };
