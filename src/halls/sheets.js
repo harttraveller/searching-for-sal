@@ -109,9 +109,16 @@ export function draw(piece) {
 // A name card in the tenant's own hand, with the box's number in front.
 export function nameCard(key, number, name, who) {
   tags.cell(key, 3.4, (c, w, h) => {
-    c.font = typed(40);
-    c.fillText(number, 8, h * 0.7);
-    write(c, name, 62, h * 0.7, { who, px: 40, width: w - 70 });
+    // The flat small in the corner; the name as large as the card allows,
+    // so it reads from the hall at arm's length.
+    c.font = typed(30);
+    c.fillText(number, 6, 28);
+    let px = 84;
+    for (; px > 40; px -= 4) {
+      c.font = hand(who, px);
+      if (Math.max(c.measureText(name).width, c.measureText(name.toUpperCase()).width) <= w - 76) break;
+    }
+    c.fillText(name, 58, h * 0.5 + px * 0.33);
   });
 }
 export { hand, typed, write };
