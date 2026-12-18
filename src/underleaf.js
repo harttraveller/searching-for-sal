@@ -15,6 +15,7 @@ import { day } from './hours.js';
 import { beds } from './garden-height.js';
 import { smallPool, blob, rod } from './ants.js';
 import { fallenLeaves, leafRise } from './leaf-litter.js';
+import { flagHeight } from './ripples.js';
 
 const { sin, cos, abs, min, max, hypot, sqrt, floor, PI } = Math;
 const tau = 2 * PI,
@@ -41,6 +42,8 @@ function leafGrid() {
   fallenLeaves.forEach((l, i) => {
     const [x, y, z, k, lift, , , , damp] = l;
     if (damp || lift < 0.009 || k < 0.09) return;
+    // The grooved bluestone flag is no level floor for a film of water.
+    if (flagHeight(x, z) !== null) return;
     if (beds.some(([bx, bz, s]) => abs(x - bx) < 0.62 && abs(z - bz) < 0.86 * s)) return;
     const c = cell(x, z);
     if (!grid.has(c)) grid.set(c, []);
@@ -208,6 +211,8 @@ function rotifer(b, x, y, z, a, t) {
 
 // Where the water stands under the leaves drawn last, for the review tools.
 export const underleafPools = [];
+// And where its tardigrades walk: [x, y, z, heading].
+export const underleafBears = [];
 // ---- The roof. Seen from under it, a dry leaf is a lamp: the low sun
 // comes through the blade amber and the veins stand dark against it. A
 // copy of the leaf a hair under its own underside, self-lit by the hour.
@@ -309,6 +314,7 @@ function underOne(b, i, eye, clock) {
       const x = X + orbit * sin(a),
         z = Z + orbit * cos(a);
       tardigrade(b, x, ground + 0.00008, z, a + (k % 2 ? PI / 2 : -PI / 2), clock, j ? 0xdcc08e : 0xcfa872);
+      underleafBears.push([x, ground + 0.00008, z, a]);
     }
     if (j === 1) nematode(b, X + R * 0.3, ground + 0.00008, Z - R * 0.2, r(0, tau), clock);
     if (j === 2 || (j === 0 && pools.length < 3)) rotifer(b, X - R * 0.35, ground + 0.00008, Z + R * 0.25, r(0, tau), clock);
@@ -383,6 +389,7 @@ export function underLeaves(eye, feet) {
   const b = smallPool(),
     clock = solarTime.value;
   underleafPools.length = 0;
+  underleafBears.length = 0;
   if (!roofs) roofMeshes();
   for (const mesh of Object.values(roofs)) mesh.count = 0;
   for (const [, n] of near.slice(0, 2)) {
