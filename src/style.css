@@ -606,6 +606,17 @@ dialog strong {
   box-shadow: 0 0 5px #0009;
   border-radius: 50%;
   pointer-events: none;
+  transition:
+    width 0.12s,
+    height 0.12s,
+    background 0.12s;
+}
+/* On a thing that would answer from nearer, the dot opens a little. */
+#aim.far:not(.zoomed) {
+  width: 12px;
+  height: 12px;
+  background: none;
+  border: 1.5px solid #fff9e4e6;
 }
 /* The narrowed view: the dot opens into a ring, with its power beside it. */
 #aim.zoomed {
@@ -714,6 +725,15 @@ kbd {
   #climb kbd {
     display: none;
   }
+}
+/* A thing a pace out of reach: named, dimmed, no key beside it. */
+#climb.far {
+  color: #fff9e4b0;
+  background: #201e1b8c;
+  font-weight: 500;
+}
+#climb.far kbd {
+  display: none;
 }
 body.unframed :is(header, footer, #aim, #guide, #note, #climb) {
   display: none;

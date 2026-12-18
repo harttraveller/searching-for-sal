@@ -19,7 +19,7 @@
     - [x] additionally, when the signs were readable before, the text was way too big. signs like menus displaying text should be realistic
 - [ ] lighting is still bad. probably a raycasting engine is out of scope, but illumination feels flat and unnatural inside
 - [x] music is proximity based but doesn't respect walls. getting close to the wall in clock shop should at best allow distance muffled jazz music through
-- [ ] peepholes in doors should be eye level and should be possible to look through them into distorted view of hallway
+- [x] peepholes in doors should be eye level and should be possible to look through them into distorted view of hallway
 - [ ] when entering apartment, there are two hallways to go down, and one of them almost always has a dead end, or (sometimes) something shoved in (like a coat check or a heat) to justify the hallways existence. I have never encountered an apartment hallway designed this way. Why not add the cargo elevator there? would require some architectural reshuffling.
 - [x] this sink would just pour water out onto the floor: [](./image/flat-sink.jpeg)
 - [x] text should never be lines: Any time there's text (eg: on a newspaper), it should never be some lines meant as a placeholder for text, it should be readable on closer inspection and actually tell something interesting or relevant. Not necessarily to Sal, which is where most of the text seems to gravitate towards, but possibly stuff completely unrelated to him that helps with world building.
@@ -68,8 +68,8 @@ Again, every environment should have this level of world building, detail, and b
 
 ## ideas/requests
 
-- [ ] now that building the scene takes longer, there should be a loading bar on the build screen when first opening the document
-- [ ] there should be a usable cargo elevator to get to each floor in each building - [ ] cargo elevator aesthetics is much cooler than normal elevator aesthetics
+- [x] now that building the scene takes longer, there should be a loading bar on the build screen when first opening the document
+- [x] there should be a usable cargo elevator to get to each floor in each building - [x] cargo elevator aesthetics is much cooler than normal elevator aesthetics
 - [ ] there need to be way more easter eggs. not encountering them enough
 - [ ] an achievement system might be a good thing to do to. probably would have to be session based to avoid storing stuff in local storage, unless we can request local browser storage permissions. examples could include but not limited to:
 	- [ ] getting into an apartment by going under the door
