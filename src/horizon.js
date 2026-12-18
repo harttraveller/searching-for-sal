@@ -1,16 +1,24 @@
 import * as T from 'three';
 import { box, add, pi, shapes, group } from './render.js';
+import { farVertex, farFragment, farGround } from './far/glsl.js';
+import { farCity } from './far/city.js';
+import { river, glassTowers } from './far/river.js';
+import { bulkhead, jersey } from './far/plan.js';
 
 // Beyond the Village the same real metre would otherwise need to resolve
 // both a 1953 token and a tower several kilometres away. Let each vertex
 // keep its world direction and angular size, but fit the outer districts
 // into the back of the perspective depth range. Also works in reflections.
+// Nearer than 300 m nothing is moved, so that the far city never draws over
+// a nearer thing of another mode; past it the city runs out to 410 m. The
+// ground and the river (mode farland, far/glsl.js) lie behind all of it.
 export const farPosition = `
+${farVertex}
 #if defined(TENEMENT)||defined(CURTAINWALL)||defined(CROWN)
  vec3 along=P-cameraPosition;
  float d=length(along);
- float q=max(d-110.,0.);
- float reach=min(d,110.+300.*q/(q+381.));
+ float q=max(d-300.,0.);
+ float reach=min(d,300.+110.*q/(q+600.));
  gl_Position=projectionMatrix*viewMatrix*vec4(cameraPosition+along*(reach/d),1.);
 #endif
 `;
@@ -48,9 +56,10 @@ vec3 litWindow(float b,vec2 uv,float t){
  bar=max(bar,(1.-smoothstep(.0,w.x*2.,min(uv.x,1.-uv.x)))+(1.-smoothstep(.0,w.y*2.,min(uv.y,1.-uv.y))));
  return room*(1.-.85*clamp(bar,0.,1.));
 }
+${farFragment}
 `;
 export const cityLight = `
-#if defined(TENEMENT)||defined(CURTAINWALL)||defined(CROWN)||defined(CITY)||defined(LEDGE)
+#if defined(TENEMENT)||defined(CURTAINWALL)||defined(CROWN)||defined(CITY)||defined(LEDGE)||defined(FARLAND)
  if(baking)discard;
  vec3 v=P-cameraPosition;
  float D=length(v);
@@ -72,6 +81,9 @@ export const cityLight = `
  vec3 own=vec3(0.);
  vec3 hue=C*(shade+gold*facing*(.15+.755*hour));
  hue*=.86+.14*smoothstep(0.,6.,P.y);
+ // What the far city lights itself, added after the haze (far/glsl.js).
+ vec3 shine=vec3(0.);
+ ${farGround}
  #ifdef LEDGE
   // The switched windows of src/city/near.js: colour (1, 0, b), lit once lampPower passes b.
   if(C.r>.99&&C.g<.004){
@@ -168,6 +180,7 @@ export const cityLight = `
  haze=mix(haze,vec3(.477,.542,.68),.73*smoothstep(.017,.229,ray.y));
  haze*=mix(vec3(1.),vec3(.2,.13,.1),cityNight)*mix(vec3(1.),skyHue,.5);
  hue=mix(hue,haze,veil*(1.-.16*smoothstep(79.,170.,P.y))*(1.-.45*cityNight));
+ hue+=shine*(1.-.55*veil);
  hue+=vec3(1.,.636,.321)*(.068*pow(max(0.,west),14.)+.265*pow(max(0.,west),145.))*(.36+.64*veil)*(sunGain/1.75);
  gl_FragColor=vec4(hue*mix(1.,exposure,.26),1.);
  return;
@@ -318,50 +331,11 @@ export function horizon() {
   let seed = 76325;
   const r = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const pick = (xs) => xs[Math.floor(r() * xs.length)];
-  // Neighbouring blocks, garden gaps and roof canyons. Preserve the
-  // sightlines to the new construction by the river and downtown.
-  for (let side of [-1, 1]) {
-    for (let j = 0; j < 12; j++)
-      for (let k = -16; k <= 16; k++) {
-        const x = 5.65 + side * (37 + j * 17.167 + 2.4 * r()),
-          z = -2 + 13 * k + r() * 1.329;
-        if ((j < 2 && Math.abs(k) <= 4 && (j === 0 || k !== 0)) || j % 4 === 3 || k % 5 === 3 || k % 5 === -3)
-          continue;
-        const h = 8.1 + 3.07 * Math.floor(r() * (j < 2 ? 3 : 5)),
-          w = 13.44 + r() * 2.01,
-          d = 11 + r();
-        const color = pick(brick),
-          style = j < 4 ? 'city' : 'tenement';
-        paint(x, z, w, d, h + 0.26, color, style, -0.26);
-        cap(x, z, w + 0.34, d + 0.24, 0.429, slate, h);
-        if (r() < 0.79) cap(x + w * 0.2, z + d * 0.215, 4.22, 4.66, 2.248, 0x9e7966, h);
-        if (r() < 0.137) {
-          distantTank(x - w * 0.23, z - d * 0.19, h, j < 3);
-        } else if (r() < 0.45) {
-          for (let m = 0; m < 3; m++)
-            cap(x - w * 0.4, z + d * 0.231 - 0.43 * m, 0.371, 0.371, 1.232 + r(), 0x754839, h + 0.39, 'pole');
-        }
-      }
-  }
-  // Layer the districts by distance, then group commercial towers instead
-  // of scattering spires uniformly in every direction. Leave river space west.
-  for (let j = 0; j < 8; j++) {
-    const qty = j < 3 ? 102 : 141;
-    for (let k = 0; k < qty; k++) {
-      const a = ((k + r() * 0.92) * pi * 2) / qty,
-        distance = [244, 319, 404, 553, 748, 895, 1131, 1428][j] * (0.885 + 0.217 * r());
-      const x = Math.sin(a) * distance,
-        z = -Math.cos(a) * distance;
-      const river = x < -0.46 * distance && j > 2;
-      if (river || (j < 4 && Math.abs(x - 5.6) < 34)) continue;
-      const height = (18 + r() ** 2 * (j < 2 ? 12 : 22) + j * 4) * (0.924 + 0.23 * r());
-      const w = (13 + 0.048 * distance) * (0.61 + r() * 0.473),
-        d = w * 0.778;
-      const col = pick(brick);
-      paint(x, z, w, d, height, col);
-      if (r() < 0.55) paint(x, z, 0.761 * w, d * 0.692, 0.164 * height, col, 'tenement', height);
-    }
-  }
+  // The blocks round the block out to about 1.9 km, the river, its shores,
+  // the bridges and what moves on the water and in the air: src/far/.
+  farCity();
+  glassTowers();
+  river();
   const clusters = [
     // x, z, radius, buildings, max height
     [1240, -2324, 694, 97, 265],
@@ -380,6 +354,10 @@ export function horizon() {
         z = Z + radius * (r() - 0.5) * 2;
       const w = 31 + 55 * r(),
         h = 49 + (tall - 44) * r() ** 2;
+      // Nothing stands in the river.
+      if (x < bulkhead - w / 2 && x > jersey(z) + w / 2) {
+        continue;
+      }
       const glass = r() > 0.63,
         color = pick(glass ? blue : brick),
         style = glass ? 'curtainwall' : 'tenement';
@@ -394,8 +372,8 @@ export function horizon() {
   // Ground beneath the neighbouring blocks and beyond the back yards.
   const ground = (x, z, w, d, h, c, y) => paint(x, z, w, d, h, c, 'ledge', y);
   for (let s of [-1, 1]) {
-    ground(5.625 + s * 212, 0, 282, 599, 1, 0x5e5450, -1.251);
     // Leave the actual basement and yard footprints clear down to grade.
+    // (Past them the ground is far/river.js's disc.)
     ground(5.625 + s * 49.59, 0, 43.82, 38, 1, 0x5d5549, -1.213);
   }
   ground(5.625, 0, 754, 754, 2, 0x423f40, -10);

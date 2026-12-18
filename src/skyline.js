@@ -59,7 +59,9 @@ export function skyline() {
     // Receding cross streets, gaps at intersections, staggered roof lines.
     // The pavement beyond each crossing ends at the next corner.
     const start = dir < 0 ? 31.19 : 25.29;
-    tower(5, dir * (start + 100), 145, 200, -0.43, 0.19, 0x5a504a, 'ledge');
+    // The roadway past the crossing; the ground either side of it is the
+    // far city's (far/river.js).
+    tower(5.6, dir * (start + 100), 21, 200, -0.43, 0.19, 0x5a504a, 'ledge');
     for (let s of [-1, 1])
       for (let j = 0; j < 13; j++) {
         const x = 5.5 + s * (17.65 + rand(-0.5, 2.8)),
@@ -77,6 +79,7 @@ export function skyline() {
           tower(x, z, 15, 10.8, 0, h, pick(palette));
           tower(x, z, 15.45, 11, h, 0.78, 0x574943, 'ledge');
         }
+        if (j) dress(x, z, dir, s, j, h);
         if (j < 5) {
           for (let dy = 3.42; j && dy < h - 0.4; dy += 3.17) {
             tower(x, z, 15.21, 11, dy, 0.127, 0x755b48, 'ledge');
@@ -146,6 +149,47 @@ export function skyline() {
       box(2.27 + j * 0.968, -0.115, dir * (dir < 0 ? 23.9 : 18.03), 0.54, 0.007, 1.63, 0xe7dbc7);
   }
   horizon();
+}
+
+// What the houses past the crossings wear on the street front, from their
+// own numbers (never the global rand(), which places the cars and towers
+// after them): a cornice, a shop band and its window, a front fire escape
+// on some, an awning on others.
+let dressSeed = 1;
+const hr = () => (dressSeed = (Math.imul(dressSeed, 1664525) + 1013904223) >>> 0) / 4294967296;
+const cornices = [0xd8c5a6, 0x4a3e38, 0x2f2a28, 0xcbb593, 0x6e5a48, 0xe4d6bc];
+const fronts = [0x2c2626, 0x3b2f28, 0x22282e, 0x4a2b25, 0x2c3a33, 0x5d2f28];
+function dress(x, z, dir, s, j, h) {
+  dressSeed = 7919 + j * 31 + (dir + 1) * 17 + (s + 1) * 5;
+  hr();
+  const fx = x - s * 7.5;
+  const c = cornices[Math.floor(hr() * cornices.length)];
+  // The cornice over the front, and its frieze.
+  trim(fx - s * 0.25, h - 0.42, z, 0.55, 0.62, 11.3, c);
+  trim(fx - s * 0.12, h - 0.95, z, 0.26, 0.42, 11.0, c);
+  for (let k = -3; k <= 3; k++) trim(fx - s * 0.3, h - 0.85, z + k * 1.6, 0.42, 0.3, 0.22, c);
+  if (j >= 5) {
+    // The shop at the foot: a painted band, its window, lit after dusk.
+    const f = fronts[Math.floor(hr() * fronts.length)];
+    trim(fx - s * 0.12, 1.75, z, 0.24, 3.6, 10.6, f);
+    trim(fx - s * 0.2, 3.3, z, 0.12, 0.5, 9.8, 0xd9c79f);
+    trim(fx - s * 0.26, 1.55, z + 0.8, 0.04, 2.1, 6.4, 0xff0000 | (40 + Math.floor(hr() * 180)));
+    if (hr() < 0.5) {
+      const a = [0x7a2a24, 0x2a4a3a, 0x2c3550, 0x8a6a2a][Math.floor(hr() * 4)];
+      box(fx - s * 0.75, 2.95, z + 0.8, 1.4, 0.06, 6.8, a, 'white', 0, 0, s * 0.42, 'ledge');
+      trim(fx - s * 1.38, 2.6, z + 0.8, 0.05, 0.45, 6.8, a);
+    }
+  }
+  if (j >= 3 && hr() < 0.45) {
+    // A fire escape down the front: a platform and a rail at each storey.
+    for (let y = 3.3 + 3.17; y < h - 1.2; y += 3.17) {
+      trim(fx - s * 0.55, y, z - 1.6, 1.1, 0.07, 4.6, dark);
+      trim(fx - s * 1.08, y + 0.5, z - 1.6, 0.04, 0.04, 4.6, dark);
+      trim(fx - s * 1.08, y + 0.95, z - 1.6, 0.05, 0.05, 4.6, dark);
+      for (const t of [-1, 1]) trim(fx - s * 1.08, y + 0.48, z - 1.6 + t * 2.28, 0.04, 0.95, 0.04, dark);
+      box(fx - s * 0.6, y - 1.55, z - 1.6, 0.6, 0.05, 3.9, dark, 'white', 0, 0.68, 0, 'ledge');
+    }
+  }
 }
 
 // The far block shares its silhouettes with the vehicles on Hudson Street.
