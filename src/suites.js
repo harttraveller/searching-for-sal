@@ -1,4 +1,5 @@
 import { nightMail } from './homes/afterwork.js';
+import { upper as smallUpper } from './small/45-47.js';
 import { mirror } from './homes/fortyeight.js';
 import { proofMail } from './homes/prints.js';
 import { photograph } from './printshop.js';
@@ -31,7 +32,9 @@ import { add, box, wall, solid, plane, group, line, ring, shapes, canvas, textur
 import { hand } from './handwriting.js';
 import { sheet } from './homes/post.js';
 import { smallFlat4446 } from './small/44-46.js';
+import { wallsInFlat } from './walls-in/flats.js';
 import { stave } from './homes/staves.js';
+import { small4951 } from './small/49-51.js';
 import { small4850 } from './small/48-50.js';
 
 const walnut = 0x885432,
@@ -1372,12 +1375,15 @@ function gallery(n, c, title) {
 }
 export function suites(id, level) {
   smallFlat4446(id, level + 1);
+  wallsInFlat(id, level + 1);
   const n = id * 2 + level - 1,
     [plan, , c, , title] = homes[n];
+  small4951(id, level + 1);
   small4850(id, level + 1);
   residence = n;
   seed = 89597 + n * 992;
   assets();
+  smallUpper(id, level);
   if (plan === studios) {
     // Hal and Mel enter through facing doors in an inset lobby. The other
     // two studio pairs each have a private door off the main gallery.

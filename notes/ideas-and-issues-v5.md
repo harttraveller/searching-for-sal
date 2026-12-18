@@ -13,7 +13,7 @@
 ## issues
 
 - [x] if you end up in the subway you're stuck, or at least it's not evident to me how you get out. I kept trying to climb the ladder to no avail. either make the ladders operable or put a tiny elevator, maybe like a bucket that you can get into beside it. if the ladder is not made operable due to jankiness it should definitely be removed.
-- [ ] fire sound is harshly crackly. should be softer
+- [x] fire sound is harshly crackly. should be softer
 - [ ] especially at a small scale when moving slightly textures often glitch
 - [x] text associated with various signs is so low resolution as to be unreadable, see: [](./image/low-res-text.jpeg)
     - [x] additionally, when the signs were readable before, the text was way too big. signs like menus displaying text should be realistic
@@ -24,7 +24,7 @@
 - [x] this sink would just pour water out onto the floor: [](./image/flat-sink.jpeg)
 - [x] text should never be lines: Any time there's text (eg: on a newspaper), it should never be some lines meant as a placeholder for text, it should be readable on closer inspection and actually tell something interesting or relevant. Not necessarily to Sal, which is where most of the text seems to gravitate towards, but possibly stuff completely unrelated to him that helps with world building.
 - [ ] getting close to the leaves on the ground reveals they are just flat textures. They should be raised, and maybe even tiny tartigrades could be seen moving around underneat the leaves: [](./image/flat-leaves.jpeg)
-- [ ] the dust on the ground persists, floating over open letter boxes to underground tunnel system in the stores
+- [x] the dust on the ground persists, floating over open letter boxes to underground tunnel system in the stores
 - [ ] there is a general lack of implied narrative
 - [ ] the lighting is the most important thing for realism I feel, and right now its still just so flat. there needs to be far more contrast, shadows cast. this is one of the most important things for 
 - [x] things don't need to be explicitly named all the time. For instance. Is it necessary to specify this coat check is one with a sign saying coat check? Sometimes this happens in the real world, but the vast majority of the time, function is implied by form and cultural consensus. You don't need to write "coat check" for it to be recognized as a coat check, you just make something recognizable as a coat check. You *might* have a *sign* pointing to a coat check around a corner, but then it would be telling you *where* it is, not declaring it's purpose. A hyperbolic example of this would be like if you entered someones house and they had a sign saying "couch" above their couch. That would be funny, but I'd be suspicious if they were actually human.  "BACK YARD" is a particularly funny example of this. labeling pears makes sense, because the price is specified, but labeling pumpkins doesn't. It's obvious they're pumpkins. In the former case the label servers the purpose of connecting the self evident information to a price. In the latter case with pumpkins, no new information is revealed by the label, so a human wouldn't do it. Anyways, hopefully the point is conveyed.
@@ -70,12 +70,12 @@ Again, every environment should have this level of world building, detail, and b
 
 - [x] now that building the scene takes longer, there should be a loading bar on the build screen when first opening the document
 - [x] there should be a usable cargo elevator to get to each floor in each building - [x] cargo elevator aesthetics is much cooler than normal elevator aesthetics
-- [ ] there need to be way more easter eggs. not encountering them enough
-- [ ] an achievement system might be a good thing to do to. probably would have to be session based to avoid storing stuff in local storage, unless we can request local browser storage permissions. examples could include but not limited to:
-	- [ ] getting into an apartment by going under the door
-	- [ ] finding a secret location
-	- [ ] going on the toy train
-	- [ ] walking over the street on a tight rope laid between the two sides (achievement could be named after tightrope walker who walked between the twin towers)
+- [x] there need to be way more easter eggs. not encountering them enough
+- [x] an achievement system might be a good thing to do to. probably would have to be session based to avoid storing stuff in local storage, unless we can request local browser storage permissions. examples could include but not limited to:
+	- [x] getting into an apartment by going under the door
+	- [x] finding a secret location
+	- [x] going on the toy train
+	- [x] walking over the street on a tight rope laid between the two sides (achievement could be named after tightrope walker who walked between the twin towers)
 - [x] a day/night cycle with appropriate environmental differences (eg: city lights at night) would be nice too
 - [ ] all the art everywhere is insanely generic. why not keep some of them (eg: green coat, with a picture of a green coat with the title green coat I liked because it was so stupid, like shitpost tier cynical mockery of art), but mix this with art that is programmatically generated using neat algorithms and math, and art that is programmatically generated by fitting a program to images that are the outputs of AI art queries from image generation services (to avoid actually storing full iamge data as assets and keep bundle size small), mixed with pixel art, mixed with classic wall posters (like view of famoaus cities, or planets, or movies, even if made up for copyright purposes). almost none of the art speaks to the personality of the person whose wall it is on. NOTE: this is an older point but mostly still stands. now I notice that some of the art is replaced with pictures on the walls. nice, but these look like stock photos now
 - [x] stairs should be proper stairs instead of inclines
