@@ -34,6 +34,7 @@ import { sheet } from './homes/post.js';
 import { smallFlat4446 } from './small/44-46.js';
 import { wallsInFlat } from './walls-in/flats.js';
 import { stave } from './homes/staves.js';
+import { small4951 } from './small/49-51.js';
 import { small4850 } from './small/48-50.js';
 
 const walnut = 0x885432,
@@ -1377,6 +1378,7 @@ export function suites(id, level) {
   wallsInFlat(id, level + 1);
   const n = id * 2 + level - 1,
     [plan, , c, , title] = homes[n];
+  small4951(id, level + 1);
   small4850(id, level + 1);
   residence = n;
   seed = 89597 + n * 992;
