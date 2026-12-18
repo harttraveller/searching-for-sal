@@ -126,7 +126,7 @@ export function adapt(p) {
 }
 // Shadow of a ceiling lamp from its baked tile. Every tile is the view
 // straight down from its lamp through a 120 degree lens, so one matrix
-// serves them all. Four bilinear comparisons in a fixed pattern give a
+// serves them all. Two bilinear comparisons in a fixed pattern give a
 // soft edge that stays put on the surface when the eye moves.
 export const lampShadowing = `
 uniform highp sampler2DShadow lampShade;
@@ -147,9 +147,8 @@ float lampShadow(vec3 p,vec3 n,vec3 L,float tile){
  vec2 at=(vec2(mod(tile,grid.x),floor(tile/grid.x))+uv)/grid;
  vec2 texel=1./(grid*size);
  float ref=s.z*.5+.5;
- float lit=texture(lampShade,vec3(at+vec2(-.7,-.25)*texel,ref))+texture(lampShade,vec3(at+vec2(.25,-.7)*texel,ref))
-  +texture(lampShade,vec3(at+vec2(.7,.25)*texel,ref))+texture(lampShade,vec3(at+vec2(-.25,.7)*texel,ref));
- return mix(lit*.25,1.,smoothstep(.9,.99,rim));
+ float lit=texture(lampShade,vec3(at+vec2(-.55,-.3)*texel,ref))+texture(lampShade,vec3(at+vec2(.55,.3)*texel,ref));
+ return mix(lit*.5,1.,smoothstep(.9,.99,rim));
 }
 `;
 // Light inside the houses. Four separate terms, each with its own
@@ -189,8 +188,10 @@ export const interiorLight = `
     float cone=smoothstep(.4,.97,L.y);
     float beam=light.w>1.?.05+.95*cone*cone+.14*smoothstep(.3,.98,-L.y):.22+.78*smoothstep(-.4,.6,L.y);
     float tile=texelFetch(lamps,ivec2(9+j,row),0).x;
-    float shadow=tile>-.5?lampShadow(P,n,light.xyz,tile):1.;
-    roomLamp+=light.w*lambert*beam*shadow/(.2+l2);
+    float e=light.w*lambert*beam/(.2+l2);
+    // A shadow is only looked up where it would show.
+    if(tile>-.5&&e>.004)e*=lampShadow(P,n,light.xyz,tile);
+    roomLamp+=e;
    }
   }
   if(hall>0.){
@@ -242,6 +243,11 @@ export const interiorLight = `
   // light its own wall, which is why the glass reads as bright against it.
   float seen=mix(.1+.9*smoothstep(-.9,.9,-face.x),mix(.16,1.,step(0.,n.y)),abs(n.y));
   amb+=day*vec3(.673,.726,.894)*lit*seen*windowGain;
+  // Daylight returned round the whole flat, off walls, ceilings and open
+  // doors: cool, and falling slowly with depth, so a room with its lamps
+  // off still shows the shapes of its furniture at five in the afternoon.
+  // Only contact shadow (amb is darkened by it) takes it to black.
+  amb+=day*vec3(.29,.32,.4)*dayFill*exp(-.17*max(0.,depth))*(.72+.28*up);
   // The sunlit patch on the floor lights the ceiling over it and the walls
   // beside it. Its strength is the sun at the glass of this storey.
   float sunlitFloor=.2;
