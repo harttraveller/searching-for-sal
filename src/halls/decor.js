@@ -87,9 +87,14 @@ function run(d, len, base = 0) {
   } else if (d.kind === 'marble') {
     const n = Math.max(1, Math.round(len / 0.9)),
       w = len / n;
-    for (let k = 0; k < n; k++) box(-len / 2 + (k + 0.5) * w, cy + 0.07, 0.008, w - 0.004, h - 0.14, 0.014, k % 2 ? d.col : 0xd6d1c4, 'stone');
-    box(0, y0 + 0.07, 0.012, len, 0.14, 0.022, d.base, 'stone');
-    box(0, y1 + 0.01, 0.016, len, 0.03, 0.03, d.col, 'stone');
+    for (let k = 0; k < n; k++) {
+      const x = -len / 2 + (k + 0.5) * w;
+      box(x, cy + 0.07, 0.008, w - 0.004, h - 0.14, 0.014, k % 2 ? d.col : 0xe2ddd2);
+      // A grey vein or two, wandering across each slab.
+      for (let v = 0; v < 2; v++) line(x - w * 0.4, y0 + 0.3 + 0.35 * v + 0.05 * k, 0.0153, x + w * 0.38, y0 + 0.45 + 0.3 * v - 0.04 * (k % 3), 0.0153, 0.0016, 0xa8a49a, 'box');
+    }
+    box(0, y0 + 0.07, 0.012, len, 0.14, 0.022, d.base);
+    box(0, y1 + 0.01, 0.016, len, 0.03, 0.03, d.col);
   }
 }
 
