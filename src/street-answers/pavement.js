@@ -2,9 +2,9 @@
 // The four corner signal poles (skyline.js) each carry a pedestrian push
 // button, the city's kind: a yellow box, a steel disc, the printed plate
 // above it. It clicks in and out. The walk signal does not change for it.
-import { add, box, group, plane } from '../render.js';
+import { add, ball, box, group, line, plane, ring } from '../render.js';
 import { label } from '../block.js';
-import { posed } from './kit.js';
+import { flicked, posed } from './kit.js';
 
 const steel = 0x8d8f8a,
   yellow = 0xd59129;
@@ -38,7 +38,41 @@ function button(x, z, face) {
     );
   });
 }
+// A shop's door bell on its coil spring, screwed inside the door head on
+// the latch side of the propped leaf: flicked, it swings and rings until
+// the spring stills it. In the shop's own frame (block.js: local +z to the
+// street), for the five shops whose leaf stands open.
+const doors = [
+  // [id, door x, set back, head height, hinge side]
+  [0, 0, 0.23, 2.361, 1],
+  [4, 0.22, 0.246, 2.341, 1],
+  [5, 0.08, 0.134, 2.572, -1],
+  [6, 0, 0.37, 2.627, -1],
+  [7, -0.25, 0.328, 2.464, -1],
+];
+const brassBell = 0xc79a45;
+function doorBell(x, y, z) {
+  // The bracket out from the head, the spring, the bell under it.
+  line(x, y, z, x, y - 0.012, z - 0.07, 0.006, 0x3b3328, 'pole', 'white', 'metal');
+  flicked(
+    x,
+    y - 0.012,
+    z - 0.07,
+    { title: ['Flick the shop bell', 'Flick the bell again'], axis: 'x', amp: 0.55, swings: 5, time: 1.8, reach: 1.9, sound: 'bell', kind: 'street-flick', hit: [0, y - 0.1, z - 0.07, 0.12, 0.18, 0.12].map((v, k) => (k === 0 ? x : v)) },
+    () => {
+      for (let k = 0; k < 6; k++) ring(x, y - 0.02 - k * 0.011, z - 0.07, 0.011, 0.0022, 0x6d6252, Math.PI / 2, 0, 'metal');
+      ball(x, y - 0.11, z - 0.07, 0.07, 0.06, 0.07, brassBell, 'white', 'metal');
+      add('pole', x, y - 0.14, z - 0.07, 0.072, 0.008, 0.072, brassBell, 'white', 0, 0, 0, 'metal');
+      ball(x, y - 0.155, z - 0.07, 0.016, 0.016, 0.016, 0x4a3d28, 'white', 'metal');
+    },
+  );
+}
 export function pavementAnswers() {
+  for (const [id, door, back, head, s] of doors) {
+    const left = id % 2 === 0,
+      zc = 2 - (Math.floor(id / 2) - 1) * 10;
+    group(left ? -4 : 15.35, 0, zc, left ? Math.PI / 2 : -Math.PI / 2, () => doorBell(door - 0.48 * s, head - 0.04, -back + 0.02));
+  }
   // Poles at x 0.3 and 10.9; z -23.71 at Perry, 17.78 at Charles.
   for (const x of [0.3, 10.9]) {
     button(x, -23.71, 0);
