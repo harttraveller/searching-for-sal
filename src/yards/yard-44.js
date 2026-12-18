@@ -5,7 +5,8 @@
 //
 // Ken has carried his work down to the deck at the back to write Evelyn
 // Glass's eulogy by the last of the light. He has got up and gone in.
-import { box, add, solid, plane, group, pole, ball, ring, line, pi, canvas, point, capture, tintPart } from '../render.js';
+import { box, add, solid, plane, group, pole, ball, ring, line, pi, canvas, point, capture, tintPart, animateParts } from '../render.js';
+import { pool } from './yard-ground.js';
 import { label } from '../block.js';
 import { blade, creeper } from '../vines.js';
 import { variation } from '../street-trees.js';
@@ -362,8 +363,20 @@ function bulbs() {
   run([1.9, 3.15, -11.1], [4.7, 2.2, -17.85], 0.32, 12);
   run([4.15, 2.55, -12.25], [1.42, 2.95, -17.75], 0.42, 10);
   let on = true;
+  // What the bulbs throw on the flags, the deck and the wall at the back,
+  // put away under the ground while they are unplugged.
+  const throw44 = animateParts(0, 0, 0, (m) => {
+    m.makeTranslation(0, on ? 0 : -3, 0);
+    return true;
+  }, () => {
+    for (const t of [0.2, 0.45]) pool(1.9 + 2.8 * t, 0.006 + t * 0.001, -11.1 - 6.75 * t, 2.1);
+    pool(3.3, deck.top + 0.004, -15.3, 2.8);
+    pool(2.75, 0.008, -12.4, 1.7);
+    pool(3.0, 1.3, -17.78, 2.6, 0);
+  }, 30);
   const use = (audio) => {
     on = !on;
+    throw44.asleep = false;
     for (const p of all) tintPart(p, on ? 1 : 0.11);
     audio.hand('switch', on);
     worked.listen?.('lamp', { yard: 44, on });

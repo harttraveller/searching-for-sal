@@ -1,6 +1,7 @@
 // One shader for a whole articulated figure. The two packed bytes select
 // the finish and carry a portrait weight, an iris id or a lock of hair.
 import { material, textures } from './render.js';
+import { figureNight } from './night.js';
 
 export const smile = { value: 0 };
 export const glance = { value: 0 };
@@ -44,6 +45,7 @@ export function cloth(isSal) {
   uniform highp sampler2D lamps;
   uniform vec3 sun;
   uniform mat4 sunMatrix;
+  ${figureNight}
 
   float disc(float radius,float r,float w){
     return 1.-smoothstep(radius-w,radius+w,r);
@@ -238,6 +240,10 @@ export function cloth(isSal) {
     float sheen=pow(1.-clamp(dot(n,v),0.,1.),3.);
     vec3 warm=vec3(1.,.739,.491);
     amb+=warm*(key*.169+sky*max(lit,0.)*.857);
+    // After dark the street's own light (night.js), not the day's.
+    float dark=night*(1.-inside);
+    amb=amb*(1.-.9*dark)+streetNightLight(world,n,streetGlow,night)+vec3(.066,.056,.05)*dark;
+    sky*=1.-.9*dark;
     if(inside>.01){
       vec3 room=vec3(.389,.342,.312)+vec3(.051,.075,.107)*n.y+roomLight(n,depth);
       amb=mix(amb,room,inside);

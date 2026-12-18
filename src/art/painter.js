@@ -36,7 +36,7 @@ function keep(key, make) {
   while (kept.size > KEEP) kept.delete(kept.keys().next().value);
   return v;
 }
-export const planTiming = (globalThis.planTiming = {});
+export const planTiming = {};
 
 // ---------------------------------------------------------------- reading
 

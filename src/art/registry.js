@@ -18,8 +18,9 @@ import { canvas, textures } from '../render.js';
 import { rng } from './kit.js';
 
 export const pieces = {};
-// Milliseconds each paint took, for anyone measuring (globalThis.artTiming).
-const timing = (globalThis.artTiming = {});
+// Milliseconds each paint took, for a review tool that imports it.
+const timing = {};
+export const artTiming = timing;
 export function piece(name, spec) {
   pieces[name] = { family: 'other', w: 400, h: 500, px: 120000, ...spec, name };
   return name;
