@@ -329,7 +329,17 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
           const g = o.geometry;
           const n = (g.index ? g.index.count : g.attributes.position.count) / 3;
           const count = o.isInstancedMesh ? o.count : 1;
-          rows.push([Math.round(n * count), count, o.material.name || o.material.type, o.name || '']);
+          const m = o.material,
+            b = o.boundingSphere || g.boundingSphere;
+          rows.push([
+            Math.round(n * count),
+            count,
+            Object.keys(m.defines || {}).join('+'),
+            m.uniforms?.map?.value?.name || '',
+            b ? b.center.toArray().map((v) => Math.round(v)).join(',') + ' r' + Math.round(b.radius) : '',
+            o.frustumCulled ? '' : 'never culled',
+            o.name || '',
+          ]);
         });
         rows.sort((a, b) => b[0] - a[0]);
         out.drawn = rows.length;
