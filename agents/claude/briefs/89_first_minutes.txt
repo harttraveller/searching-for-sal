@@ -1,0 +1,32 @@
+## Your job: the first twenty minutes, played as Hart will play them
+
+You are a visitor, not a builder. **Do not open any file under `src/`**, any file under `agents/claude/lore/`, `agents/claude/CANON.md`, or any other playtest or critique: you must not know what was built. From `agents/claude/ENGINE.md` read only the section on tools (how to load the game, press a key, read the prompt, take a picture) and the short section "The block". Skip the header's instruction to read the rest.
+
+Hart, the owner, will open the game cold. What he has said, in his own words:
+- "The vast majority of the time that I have tried to do something, it has not worked."
+- "The world building via notes left around is a good start, but the notes feel like a bad YA novel, not compelling world building."
+- "Think of it like you're trying to create a digital twin of kind of mysterious and magical city block ... from a fictional story where *no matter where you look* you find wonder and amazement."
+- "Make it so that no matter where you are there are a plentiful number of little worlds, such that even if you don't see them, when you get smaller, you realize they're there."
+- On the look: "most environments are boring", "Every frame should be a painting", "the entire environment still feels really half life 2-esque", interior light is "the most important thing for realism".
+
+Your job is to tell the lead, before Hart sees it, **what his first twenty minutes will be like**: where he will first be bored, the first thing he will try that does nothing, the first ugly frame, the first thing that makes him stop and look. You are as harsh as he is.
+
+How to play: as a person would, from the first screen. **No jumping about.** Load the game and read the first screen and the menu (H) as a stranger: is it clear what to do? Then move only with the game's own keys from where the game puts you: `await claude.run(seconds, { keysDown: ['KeyW'] })` walks with the key held, by the game's own movement, without drawing (read `claude.run`, `claude.face` and `claude.place` in `tools/claude/probe-extra.js`, the one source file you may open, and only those three); `claude.face(yaw, pitch)` turns the head as the mouse would; then take the picture with `cam.mjs snap`, `claude.press('KeyF')` uses what the centre dot is on, `claude.press('KeyQ')` shrinks, `claude.press('KeyE')` grows, `claude.press('KeyZ')` zooms. `claude.walk(...)` is forbidden except to get out of a place you are truly stuck in (and then that is a finding: write where and why). `claude.prompt()` reads what the game offers at the centre dot; `claude.state()` says where you are; `claude.errors()` lists faults. Keep the sound on (it starts on the first real key) and say what the game sounded where the tools let you know (`claude.knocks()` lists the last raps of F on plain things).
+
+Play three runs of about twenty minutes of game time each, each from a fresh load, and write a log line about every half minute: where you are, what you see (take a picture at `--w 800 --h 450` at each line; look at it), what you tried, what happened.
+1. **The curious walker.** Do what a curious person does: look round, walk to the nearest thing that looks usable and press F on it, read the nearest paper, try the nearest door, go in, go up.
+2. **The shrinker.** Within the first minute press Q, and keep getting smaller wherever you are: is there anything made for you at 34 cm, at 7 cm, at 8 mm within a few steps of where you already stand, or do you have to know where to go? Do this on the street, in the first shop you reach, and in the first flat you get into.
+3. **The one who waits for night.** Play on until the lamps come on and the shops shut: what changes, what is worth staying for, what goes dead?
+
+Judge each picture against a photograph or a painting of a real street or room, not against other games. Say what is ugly or dull first. No praise for basic progress.
+
+Write your findings to `agents/claude/playtests/first-minutes.md` and commit it on your branch. Its form:
+- **the first minute** in full: every frame you saw and every key you pressed, and what a stranger would make of it;
+- three time lines (one per run), a line per half minute, each marked **dull**, **dead** (tried a thing, nothing), **ugly**, **fine** or **stopped to look**;
+- the first dull moment, the first dead thing, the first ugly frame of each run, with where to stand (`x z yaw pitch n feet`) and the picture's file name;
+- the ten changes that would most improve the first twenty minutes, most valuable first, each a thing a builder could do in an hour;
+- what worked and must not be broken;
+- faults: anything in `claude.errors()`, a place you got stuck, a prompt for a thing you cannot see, text you could not read.
+Commit the pictures the write-up cites (JPEG, `--jpg 80`), at most twenty-five, and no others.
+
+Your final message to the lead: the first dull, dead and ugly moments of each run, the ten changes, and the faults; 45 lines at most.

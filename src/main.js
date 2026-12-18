@@ -15,7 +15,8 @@ import {
   beyondWitnesses,
   pairWithWitnesses,
 } from './witness.js';
-import { withinReach, activate } from './touch.js';
+import { withinReach, beyondReach, nearly, activate } from './touch.js';
+import { knuckle } from './knock.js';
 import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
 import { stepMotion } from './footstep.js';
@@ -53,7 +54,7 @@ import { apartmentName, storeys, upstairsHides } from './upstairs.js';
 import { storeInfo, shopHides } from './interiors.js';
 import { atmosphere } from './skyline.js';
 import { animateStreet, person, litter, setGlint } from './life.js';
-import { wire } from './works.js';
+import { wire, worked } from './works.js';
 import { liftFloor, carry, liftPlace } from './lifts.js';
 import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
@@ -551,7 +552,14 @@ function move(dt) {
   eye.near = Math.min(0.078, stature * 0.113);
   easeZoom(dt);
   eye.updateProjectionMatrix();
-  climb.approach(p, feet, yaw, cm, fits, withinReach(eye)?.title ?? railPrompt(p, feet, cm));
+  const near = withinReach(eye);
+  // The dot opens on a thing that would answer from nearer. Looked for on
+  // every third frame: nobody sees the difference, and it is two frames
+  // in three cheaper. One that is nearly in the hand is named, dimmed.
+  if (near) farther = null;
+  else if (++glance % 3 === 0) farther = beyondReach(eye) || null;
+  if (!!farther !== opened) $('#aim').classList.toggle('far', (opened = !!farther));
+  climb.approach(p, feet, yaw, cm, fits, near?.title ?? railPrompt(p, feet, cm), farther && nearly(eye, farther) ? farther.title + ' · step closer' : '');
   const { depth, i, left, u } = address(p.x, p.z);
   // The heading is for finding your way and nothing else. It gives what
   // the view cannot: which house, which floor, whose door, the way you would
@@ -711,6 +719,24 @@ function use(u = 0, v = 0) {
     return true;
   }
   return tag(u, v) || activate(eye, u, v, audio, touched(withinReach(eye, u, v), notify));
+}
+let glance = 0,
+  farther = null,
+  opened = false;
+// F on a thing with no working of its own: a knuckle on it. A visitor of
+// any size reaches about three fifths of their height, a little more
+// downward, and, looking down by 45 degrees or more, the floor they stand
+// on (the eye is 0.923 of the height above it).
+let airy = 0;
+function rap() {
+  if (won || paused || !ready) return false;
+  const h = heights[size],
+    down = Math.max(0, Math.sin(-pitch));
+  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 0.62 + 0.3 * down));
+  if (!hit) return false;
+  audio.tap(hit.matter, size);
+  worked.listen('knock', hit);
+  return true;
 }
 $('#climb').onclick = () => {
   use();
@@ -920,7 +946,7 @@ function show(which) {
       '</p><p><strong>Walk</strong> with WASD, run with Shift. Click to take the mouse for looking, Esc to let it go or to pause. You can also drag, or turn with the arrow keys.</p>' +
       '<p><strong>Q</strong> makes you smaller and <strong>E</strong> larger: 1.75 m, 34 cm, 7 cm, 8 mm. The street’s clock runs slower the smaller you are. At 7 cm you pass under a door. At 8 mm you fit the gap behind a baseboard.</p>' +
       '<p><strong>Z</strong>, a double click or a right click narrows the view for reading something across a room. The wheel changes its power. Do the same again to open it out.</p>' +
-      '<p><strong>F</strong> or a click uses whatever the dot is on: a door, a light switch, a lamp, a ladder, a bell, the payphone. Tag Sal the same way. You have to be his size or smaller.</p>' +
+      '<p><strong>F</strong> or a click uses whatever the dot is on: a door, a drawer, a tap, a light switch, a lamp, a ladder, a bell, the payphone. The dot opens into a ring on a thing that will answer once you are nearer. On anything else F raps it with a knuckle. Tag Sal the same way. You have to be his size or smaller.</p>' +
       '<p><strong>H</strong> asks a neighbor. A second press names the place, a third draws the way and a fourth hides it. V hides this frame, R takes you back to where you started and M is the sound.</p>' +
       '<p>On a touchscreen, walk with the left pad, swipe to look and tap to use or to tag.</p>' +
       primary('play', 'Resume');
@@ -1013,7 +1039,10 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyZ') zoom(zoomStep < 0 ? 0 : -1);
   if (e.code === 'KeyQ') resizeBody(1);
   if (e.code === 'KeyE') resizeBody(-1);
-  if (e.code === 'KeyF' && !use()) notify('Aim the dot at a door, a switch or Sal, then press F.', 1900);
+  if (e.code === 'KeyF' && !use() && !rap()) {
+    // Out of arm's length of everything. Say what F is for, twice at most.
+    if (airy++ < 2) notify('The dot opens on things that answer. Walk up to one and press F.', 2600);
+  }
   if (e.code === 'KeyH') hint();
   if (e.code === 'KeyR') {
     reset();

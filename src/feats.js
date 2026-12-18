@@ -24,6 +24,8 @@ import { address, building, floorIndex, world, roof as roofLine } from './geogra
 import { tanks as tankSites } from './eaves.js';
 import { grates } from './survey.js';
 import { hatchX, crossing } from './conduit.js';
+import { antNests } from './ants.js';
+import { liftPlace } from './lifts.js';
 
 const all = new Map(),
   hooks = new Map(),
@@ -270,7 +272,7 @@ function places() {
   on('place', (name) => {
     if (typeof name !== 'string') return;
     const roof = /^(\d\d) Hudson, roof$/.exec(name),
-      yard = /^(\d\d) Hudson, yard$/.exec(name),
+      yard = /^Behind (\d\d) Hudson$/.exec(name),
       stop = /^The Pneumatic, under (\d\d)$/.exec(name);
     if (roof) {
       feat('roof');
@@ -292,11 +294,18 @@ function places() {
     if (name === 'Hudson – Perry, closed platform') feat('station');
     if (name === 'Lost Property, the Slate') feat('slate');
     if (name === 'Hudson – Perry, signal shelf') feat('shelf');
-    if (name === '45 Hudson, bakery vault') feat('vault-light');
+  });
+  // The bakery vault under 45 has no door: the missing prism is the way in.
+  // The heading also reads 'Under 45 Hudson' for a moment on the way down a
+  // grate or the hatch, so only the vault itself counts.
+  on('tick', (s) => {
+    if (s.place === 'Under 45 Hudson' && s.feet < -2 && s.x > 10.5 && s.x < 15.35 && s.z > 7.2 && s.z < 16.8) feat('vault-light');
   });
   on('arrive', ({ place, from, feet }) => {
     if (feet > -3.55 || from[2] < -0.45) return;
-    if (!/Perry|Slate|storm drain/.test(place)) return;
+    // The hatch and two of the three grates come down west of the platform
+    // proper, where the heading reads 'Under Hudson Street'.
+    if (!/Perry|Slate|storm drain|^Under Hudson Street$/.test(place)) return;
     const [x, z] = from;
     if (grates.some(([gx, gz]) => Math.hypot(gx - x, gz - z) < 0.6)) feat('grate');
     else if (Math.hypot(hatchX - x, crossing - z) < 0.4) feat('hatch');
@@ -403,7 +412,7 @@ function hands() {
     if ((kind === 'fridge' || sound === 'fridge') && item?.state?.goal === 1) feat('fridge');
     if (kind === 'tap' && item?.state?.goal === 1) feat('tap');
     if (kind === 'radio' && item?.state?.goal === 1) feat('radio');
-    if (kind === 'lamp' || kind === 'switch' || kind === 'cord') lightsOut();
+    if (kind === 'lamp' || kind === 'switch' || kind === 'cord') lightsOut(item);
   });
   // Easter eggs, reported by whoever built them: worked.listen('egg',
   // { id, name, line }). Each is listed only once it is found.
@@ -430,7 +439,7 @@ function hands() {
   on('audio:fixture', ([kind, on]) => {
     if ((kind === 'tap' || kind === 'bath') && on) feat('tap');
     if ((kind === 'radio' || kind === 'record') && on) feat('radio');
-    if (kind === 'cord') setTimeout?.(lightsOut, 0);
+    if (kind === 'cord') setTimeout?.(() => lightsOut(), 0);
   });
   on('audio:counter', ([twice]) => twice && feat('ring-twice'));
   on('audio:piano', ([midi]) => {
@@ -457,7 +466,14 @@ function hands() {
     if (bells.get(key).size === 3) feat('intercom');
   });
   const lifts = new Set();
+  // Only the freight lifts say which building they are in; a letter picked
+  // up or the toy lift in a yard also tells 'lift'. A car reports every
+  // arrival, called or sent empty, so the visitor must be in its shaft.
+  let here = null;
+  on('tick', (s) => (here = s));
   on('lift', (d) => {
+    if (d?.building == null || !here) return;
+    if (!liftPlace(here.x, here.z, here.feet)?.startsWith(d.building + ' Hudson')) return;
     feat('lift');
     if (d && Math.abs((d.to ?? 0) - (d.from ?? 0)) >= 3) feat('lift-up');
     if (d?.building != null) lifts.add(d.building);
@@ -469,6 +485,19 @@ function hands() {
   on('night', () => feat('night'));
   on('dawn', () => feat('dawn'));
   on('ant', () => feat('ants'));
+  // At 8 mm, from the hole of a nest in the flags along its trail to the
+  // crumb the workers are carrying from. The nests are made with the world,
+  // so they are only read once it is built and someone is that small.
+  const trailed = new Set();
+  on('tick', (s) => {
+    if (s.h > 0.012 || s.feet > 0.3 || s.feet < -0.1 || earned('ants')) return;
+    for (const nest of antNests()) {
+      if (!nest.food) continue;
+      const [hx, , hz] = nest.hole;
+      if (Math.hypot(s.x - hx, s.z - hz) < 0.025) trailed.add(nest);
+      else if (trailed.has(nest) && Math.hypot(s.x - nest.food.x, s.z - nest.food.z) < nest.food.r + 0.015) mark('ant', nest);
+    }
+  });
   for (const kind of ['train-ride', 'train-circuit']) on(kind, () => offer('train'));
 }
 // The tops of the roof tanks, worked out as their ladders are in climb.js.
@@ -480,11 +509,15 @@ function tankTops() {
     return { id, x, z, top: roofLine + h + t - 0.16 };
   }));
 }
-// Every lamp of one home off: a building storey above the shops.
-function lightsOut() {
+// Every lamp of one home off: a building storey above the shops. Only the
+// homes where the visitor has worked a lamp count: a household that went
+// out, or to bed, is not the visitor's doing.
+const switchedRows = new Set();
+function lightsOut(item) {
+  for (const lamp of item?.lamps ?? (item?.row != null ? [item] : [])) if (lamp.row != null) switchedRows.add(lamp.row);
   const rows = new Map();
   for (const lamp of lamps()) {
-    if (lamp.hall != null || lamp.row == null || lamp.row < 8) continue;
+    if (lamp.hall != null || lamp.row == null || lamp.row < 8 || !switchedRows.has(lamp.row)) continue;
     if (!rows.has(lamp.row)) rows.set(lamp.row, []);
     rows.get(lamp.row).push(lamp);
   }
@@ -515,6 +548,9 @@ reading();
 hands();
 finding();
 hearWorks();
+// Systems every build of the block now has: their feats are listed from
+// the start rather than once one of them has been used.
+for (const kind of ['lift', 'train', 'yard-door', 'night', 'dawn', 'scope', 'ant']) offer(kind);
 
 // ---- On screen -------------------------------------------------------------------
 // A line of type at the right edge for each one earned, and a soft sound.
