@@ -15,6 +15,7 @@ import { hourUniforms as U, hourSky, hourExposure, hourFilm } from './weather.js
 import { hourAt, setHour as setClockHour, startHour, startsAsBefore } from './time.js';
 import { lampHour, morning } from './moment.js';
 import { roomLamps } from './illumination.js';
+import { neighbors } from './characters.js';
 import { light, worked } from './works.js';
 import { bakeSun, bakeStreetscape, sun as keyDirection, bakes } from './render.js';
 
@@ -154,6 +155,22 @@ const homes = [
   { row: 23, evening: [[17.4, 18.5, 'all'], [23.65, 24.7, 'back']], morning: [9.1, 9.9, 'back'] },
   { row: 31, evening: [[17.65, 21.0, 'one'], [23.0, 23.5, 'back']], morning: [6.8, 7.5, 'one'] },
 ];
+// ---- The shops' hours -----------------------------------------------------
+// Row b of the lamp table, b as above. Open from `open` to `close` (hours,
+// past midnight as hours over 24); shut, a shop keeps one night light at
+// the back and its window goes dark, with the street in the glass. The
+// doors and the switch plates stay as they are: only the light changes.
+const shops = [
+  { row: 0, open: 11, close: 21 }, // Side B Records
+  { row: 1, open: 10, close: 19 }, // Tiny Town
+  { row: 2, open: 7, close: 23 }, // Hudson Market
+  { row: 3, open: 11, close: 25 }, // Luca's Pizza
+  { row: 4, open: 6.5, close: 21 }, // Village Coffee
+  { row: 5, open: 16.5, close: 27 }, // the Night Owl: staff from half past four, last set out at three
+  { row: 6, open: 10, close: 20 }, // Lenox Books
+  { row: 7, open: 9.5, close: 18.5 }, // Brass & Bell
+].map((s) => ({ row: s.row, evening: [[s.open, s.close, 'all']], morning: [s.close, s.open + 24, 'back'], open: s.open, close: s.close }));
+const isOpen = (shop, h) => ahead(shop.open, h) < shop.close - shop.open;
 const depthOf = (lamp) => Math.max(-4 - lamp.at[0], lamp.at[0] - 15.35);
 // Which lamps of a household burn at hour h: a list, or null for none.
 function wanted(home, h) {
@@ -185,6 +202,20 @@ function apply(home, h) {
   );
 }
 
+// ---- The street's people -------------------------------------------------
+// The three who walk the block: the shopper goes home at ten, the runner
+// at half past, the commuter keeps coming off late trains until one and
+// is back for the first at half past five. Hours: [gone, back].
+const away = { 3: [22, 7], 5: [22.5, 6], 4: [1, 5.5] };
+function streetPeople(h) {
+  for (const r of neighbors) {
+    const span = away[r.id];
+    if (!span) continue;
+    const gone = ahead(span[0], h) < ahead(span[0], span[1]);
+    if (r.target.visible === gone) r.target.visible = !gone;
+  }
+}
+
 // ---- The tick -------------------------------------------------------------
 export const day = { hour: startHour, clock: 0, bakes };
 let previous = NaN,
@@ -213,7 +244,7 @@ export function hourTick(clock, busy) {
   toward(s, sunDir);
   toward(m, moonDir);
   // The key: the sun while it is up, then the moon, a fiftieth as strong.
-  const moonLight = 0.14 * smooth(1 * deg, 12 * deg, m.el) * smooth(0.3, 0.9, L.night);
+  const moonLight = 0.4 * smooth(1 * deg, 12 * deg, m.el) * smooth(0.3, 0.9, L.night);
   const sunUp = s.el > 0.3 * deg;
   for (const k of ['sunGain', 'skyGain', 'shadeCool', 'hazeNear', 'hazeSun', 'roomBase', 'windowGain', 'lampGain', 'beamGain', 'bounceGain', 'dayFill', 'night', 'poolGain', 'sunSpec'])
     U[k].value = L[k];
@@ -233,6 +264,10 @@ export function hourTick(clock, busy) {
   U.streetGlow.value = lamps * (0.35 + 0.65 * L.night);
   // The far city's windows come on with the dusk and go out with the day.
   U.cityNight.value = h > 12 ? smooth(17.95, 18.7, h) : 1 - smooth(6.3, 7.6, h);
+  {
+    const H = h < 12 ? h + 24 : h;
+    U.windowShare.value = (smooth(17.9, 18.8, H) * (1 - 0.72 * smooth(22.5, 26.5, H)) + 0.25 * smooth(29.8, 30.6, H)) * (1 - smooth(30.9, 31.6, H));
+  }
   hourExposure.value = L.exposure;
   hourFilm.shafts.value = L.shafts;
   hourFilm.edges.value[0] = 0.34 * L.edges;
@@ -269,8 +304,16 @@ export function hourTick(clock, busy) {
     // The opening moment keeps every flat lit as it was; from any other
     // hour each household starts as its evening or morning has it.
     if (!(startsAsBefore && Math.abs(h - first) < 0.01)) for (const home of homes) apply(home, h);
-  } else if (!Number.isNaN(previous))
+    if (!(startsAsBefore && Math.abs(h - first) < 0.01)) for (const shop of shops) apply(shop, h);
+  } else if (!Number.isNaN(previous)) {
     for (const home of homes) if (keyOf(home, previous) !== keyOf(home, h)) apply(home, h);
+    for (const shop of shops) if (keyOf(shop, previous) !== keyOf(shop, h)) apply(shop, h);
+  }
+  // The shops' signs and window light follow their hours; the street's
+  // people thin out late and are gone in the small hours.
+  for (const shop of shops) U.shopOpen.value[shop.row] = isOpen(shop, h) ? 1 : 0;
+  streetPeople(h);
+  U.taxiLit.value = h >= 0.75 && h < 6 ? 0 : 1;
 
   // Night and dawn, for the achievements.
   if (!Number.isNaN(previous)) {

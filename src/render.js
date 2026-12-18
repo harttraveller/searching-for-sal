@@ -6,6 +6,7 @@ import { rememberSurface, atAnkle } from './ground-life.js';
 import { looseSoil } from './dig.js';
 import { distanceGroups, reflectedDetail, eyeDetail, allDetail } from './visibility.js';
 import { lampPower, switchLight } from './moment.js';
+import { nightCommon, streetNight } from './night.js';
 import { outsideCar, autoGlass, enamel, slick } from './clearcoat.js';
 import { paintFunctions, roadPaint } from './asphalt.js';
 import { lens } from './lens.js';
@@ -13,7 +14,7 @@ import { closeSurface, stock, surfaces, leavesOfPaper } from './relief.js';
 import { registerContact } from './contact.js';
 import { roofing } from './bitumen.js';
 import { sunBearing, hourLight, hourUniforms, hourExposure } from './weather.js';
-import { cityLight, farPosition } from './horizon.js';
+import { cityLight, farPosition, litWindowLight } from './horizon.js';
 import { bondScale } from './masonry.js';
 import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './daylight.js';
 import { reflectedViews } from './mirrors.js';
@@ -580,6 +581,8 @@ uniform vec2 resolution;
 // keep their grain fixed to the world when it would be seen large.
 float footprint=1.;
 ${hourLight}
+${nightCommon}
+${litWindowLight}
 ${sunlightThroughGlass}
 ${lampShadowing}
 // One plain look into the sun's map, for light that only needs to know
@@ -903,22 +906,9 @@ void main(){
    }
  }
  amb*=1.-.19*nearFloor*(1.-up);
- // The street lamps: eight lanterns 4.2 m up on the kerbs. Each throws a
- // pool on the pavement and the road and a wash up the lower fronts. Only
- // after dusk (streetGlow is 0 by day, so the loop costs nothing then).
- vec3 lampsOut=vec3(0.);
- if(streetGlow>0.&&inside<1.){
-  float sum=0.;
-  for(int i=0;i<8;i++){
-   float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
-   vec3 v=vec3(i<4?1.11:10.26,4.05,lz)-P;
-   float l2=dot(v,v);
-   vec3 L=v*inversesqrt(l2);
-   float down=.12+.88*smoothstep(-.35,.55,L.y);
-   sum+=lanternPower(lz)*down*(.05+.95*max(0.,dot(L,n)))/(.6+.26*l2);
-  }
-  lampsOut=vec3(1.,.69,.4)*sum*streetGlow*2.2*(1.-inside);
- }
+ // The street after dark: lanterns, shop windows, the city's sky glow
+ // (night.js). Nothing here at 5:05, when night and streetGlow are 0.
+${streetNight}
  amb=mix(amb,(vec3(.146,.119,.112)+vec3(.137,.154,.185)*up)*roomBase,inside);
  // Light from a source in the room: lamps and the sun through the glass.
  // Contact shadow darkens it less than the returned light in amb.
@@ -1028,6 +1018,10 @@ void main(){
  #endif
  #ifdef GLOW
   irradiance=vec3(1.32,1.15,.94);
+  // The shops' awning bulbs and sconces go out when the shop shuts, the
+  // cab's roof light when its driver goes home (night.js, hours.js).
+  if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3)irradiance*=mix(.06,1.,shopIsOpen(P));
+  else if(P.x>2.&&P.x<9.6&&P.y>1.35&&P.y<1.75)irradiance*=mix(.06,1.,taxiLit);
   roomDirect=vec3(0.);
   ao=1.;
  #endif
@@ -1041,7 +1035,9 @@ void main(){
     float breakT=mod(time,9.17);
     daylightTube=breakT<.423?.19+.65*step(.23,sin(time*64.)):1.;
    #endif
-   gl_FragColor=vec4(albedo*daylightTube*vec3(1.71,1.33,1.17),1.);
+   // A shut shop's tubes are dark glass with a little of the street in them.
+   float lit=shopIsOpen(P);
+   gl_FragColor=vec4(albedo*daylightTube*vec3(1.71,1.33,1.17)*lit+(1.-lit)*albedo*(.06+irradiance*.25+lampsOut*.3),1.);
    return;
  #endif
  #ifdef PROJECTED
