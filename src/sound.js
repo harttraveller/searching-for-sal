@@ -712,7 +712,7 @@ export function soundscape() {
     const m = motor;
     m.whine.frequency.setTargetAtTime(90 + 330 * level, t, 0.08);
     m.low.frequency.setTargetAtTime(260 + 900 * level, t, 0.1);
-    m.gain.gain.setTargetAtTime(level > 0 ? 0.018 + 0.026 * level : 0, t, level > 0 ? 0.12 : 0.25);
+    m.gain.gain.setTargetAtTime(level > 0 ? 0.014 + 0.02 * level : 0, t, level > 0 ? 0.12 : 0.25);
     m.hissGain.gain.setTargetAtTime(0.05 * level, t, 0.15);
     clearTimeout(m.stop);
     if (level === 0)
