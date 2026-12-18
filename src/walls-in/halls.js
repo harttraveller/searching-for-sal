@@ -42,8 +42,6 @@ export const ownHall = {
     ['F', 'scuff', -1.8, 0.55, 0.5],
     ['F', 'grime', -2.2, 1.15, 0.45, 0.6],
   ],
-  // 48, third-floor landing: hands under the painted number at the turn.
-  '4:2': [[[0, -10.917, 0], 'grime', 0.72, 1.22, 0.5, 0.45]],
 };
 
 export function wallsInHall(id, j) {
@@ -156,7 +154,7 @@ function byRule(id, j) {
     if (s) face[k](() => K.rub(along[k](8.08), 1.25, 0.22, 1.3));
   }
   // The rear brick round the yard window: the bell wire of 1888 down its
-  // jamb to nothing, the brick rubbed by hands that lean to look out, and
+  // jamb to nothing, and
   // the stain where the gutter overflowed.
   const rs = (spans.rear ?? []).slice().sort((p, q) => p[0] - q[0]);
   for (let k = 1; k < rs.length; k++) {
@@ -166,7 +164,6 @@ function byRule(id, j) {
     const side = (id + j) % 2 ? g1 + 0.16 : g0 - 0.16;
     face.rear(() => {
       K.wire([[side, 3.1, 0.008], [side, 1.98, 0.008], [side + ((id + j) % 2 ? 0.05 : -0.05), 1.96, 0.008]], 0x3a3029);
-      K.rub(side + ((id + j) % 2 ? 0.2 : -0.2), 1.3, 0.24, 0.7);
     });
     break;
   }
@@ -180,6 +177,6 @@ function byRule(id, j) {
   const c = take(0.9);
   if (c) face[c.k](() => K.seam((c.lo + c.hi) / 2, 2.3 + 0.2 * r(), Math.min(1.3, c.hi - c.lo), (r() - 0.5) * 0.3));
   // Hands along the wall where people steady themselves at the turn.
-  const h = take(0.6, ['sideN', 'sideP', 'flatsW', 'rear']);
+  const h = take(0.6, ['sideN', 'sideP', 'flatsW']);
   if (h) face[h.k](() => K.grime((h.lo + h.hi) / 2, 1.2, Math.min(0.9, h.hi - h.lo), 0.5));
 }
