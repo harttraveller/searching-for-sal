@@ -171,7 +171,10 @@ export const interiorLight = `
   int row=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.)+8*storey;
   int shop=row%8;
   vec4 room=texelFetch(lamps,ivec2(8,row),0);
-  float hall=smoothstep(7.76,8.19,depth);
+  // A wall belongs to the space it faces: the hall side of the partition
+  // takes the hall's globes, the room side the room's lamps.
+  vec3 faced=P+n*.12;
+  float hall=smoothstep(7.76,8.19,max(-faced.x-4.,faced.x-15.35));
   float roomLamp=0.,hallLamp=0.;
   if(hall<1.){
    for(int j=0;j<8;j++){
