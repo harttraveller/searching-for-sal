@@ -801,8 +801,29 @@ body.unframed #feat {
   font-size: 13px;
   color: #b9b3a7;
 }
+/* The achievements page takes the whole height the dialog has. */
+dialog[open]:has(.feats) {
+  display: flex;
+  flex-direction: column;
+}
+dialog[open]:has(.feats) #content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+@media (max-height: 560px) {
+  dialog[open]:has(.feats) {
+    padding: 18px 24px;
+    max-height: 96dvh;
+  }
+  dialog[open]:has(.feats) h2 {
+    margin-bottom: 14px;
+  }
+}
 .feats {
-  max-height: min(56dvh, 520px);
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   margin: 0 -10px;
   padding: 0 10px;
