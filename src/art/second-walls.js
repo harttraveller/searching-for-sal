@@ -5,6 +5,7 @@
 import './second-ed.js';
 import './second-ruth.js';
 import './second-sol.js';
+import { trios } from './second-trios.js';
 import { art } from './registry.js';
 export { veraFlags } from './second-flags.js';
 export { records78 } from './second-records.js';
@@ -22,3 +23,8 @@ export function headArt(key, j) {
 }
 // Ruth's own poster over her workbench (homes/ruth.js).
 export const ruthPoster = () => art('second-ruth-canary');
+// The three frames on a shared flat's kitchen wall (homes/supper.js, pantry()).
+export function trioArt(n, j) {
+  const name = trios[n]?.[j];
+  return name ? art(name) : null;
+}
