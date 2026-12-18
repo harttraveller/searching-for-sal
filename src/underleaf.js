@@ -267,6 +267,17 @@ function underOne(b, i, eye, clock) {
     const [X, Z] = W(s),
       R = l[3] * r(0.03, 0.06) * (j ? 0.7 : 1);
     b.wet.put(R, 0, 0, 0, 0.00008, 0, 0, 0, R, X, ground + 0.00004, Z, 0x3a3631);
+    // The film follows the pits of the stone: tongues of it run out from
+    // the sheet, so its edge is nowhere a compass line.
+    const tongues = 4 + floor(r(0, 3)),
+      a0 = r(0, tau);
+    for (let k = 0; k < tongues; k++) {
+      const a = a0 + (k / tongues) * tau + r(-0.45, 0.45),
+        long = R * r(0.34, 0.7),
+        wide = long * r(0.5, 0.9),
+        out = R / 2 - long / 2 + long * r(0.3, 0.62);
+      b.wet.put(sin(a) * long, 0, cos(a) * long, 0, 0.00008, 0, -cos(a) * wide, 0, sin(a) * wide, X + sin(a) * out, ground + 0.00004, Z + cos(a) * out, 0x3a3631);
+    }
     return [X, Z, R];
   });
   underleafPools.push(...pools.map(([X, Z, R]) => [X, ground, Z, R, i]));

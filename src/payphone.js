@@ -155,7 +155,7 @@ function armored() {
       sound: 'metal',
       kind: 'fixture',
       time: 0.35,
-      reach: 1.2,
+      reach: 2.2,
       then(up, audio, notify) {
         hook.up = up;
         if (up && !handsetLifted(up, audio, notify)) audio.street?.('dial');

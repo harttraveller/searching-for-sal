@@ -103,7 +103,15 @@ const photo = [
     for (let k = 0; k < 30; k++) c.clearRect(90 + ((k * 37) % 60), 118 + ((k * 53) % 90), 10 + (k % 4) * 4, 2);
   },
 ];
-photo.forEach((paint, k) => cell('w50p' + k, 1, paint));
+// A print is grey from edge to edge, with grain: on white paper a dark shape
+// alone read as a pictogram, not a photograph.
+photo.forEach((paint, k) =>
+  cell('w50p' + k, 1, (c) => {
+    tone(c, 0.3, 0, 0, 240, 240);
+    for (let g = 0; g < 520; g++) tone(c, 0.05 + 0.04 * (g % 3), (g * 53 + k * 17) % 238, (g * 97 + k * 31) % 238, 2, 2);
+    paint(c);
+  }),
+);
 function prints() {
   // The line, bulkhead corner to a pole on the Perry side.
   const a = [2.3, 1.85, -7.9],
