@@ -161,7 +161,7 @@ function upright() {
     pot(g, -0.45, -0.02, 0.1, 'succulent', 1.3, false);
     // Inside the top: the pin plank and its marks, the tops of the dampers.
     plane(0.27, 1.252, -0.12, 0.9, 0.3, 0xffffff, 'y49tune', 0, -pi / 2, 0, 'sign');
-    for (let k = 0; k < 40; k++) ball(-0.15 + (k % 20) * 0.042, 1.256, -0.02 + floorDiv(k) * 0.03, 0.008, 0.012, 0.008, 0x8a8a84, 'white', 'alloy');
+    for (let k = 0; k < 40; k++) box(-0.15 + (k % 20) * 0.042, 1.256, -0.02 + floorDiv(k) * 0.03, 0.008, 0.012, 0.008, 0x8a8a84, 'white', 0, 0, 0, 'alloy');
     // The case stands in short pieces, so that its turned box does not
     // swell over the keys and hide them from the hand.
     for (const u of [-0.6, -0.3, 0, 0.3, 0.6]) {
@@ -378,7 +378,7 @@ function pots() {
   // The ice bucket of mint by the bar, for the drinks.
   group(3.75, 0, -16.55, 0, () => {
     add('cap', 0, 0.12, 0, 0.26, 0.24, 0.26, 0xb9bcbc, 'white', pi, 0, 0, 'metal');
-    for (let j = 0; j < 26; j++) {
+    for (let j = 0; j < 14; j++) {
       const a = j * 2.4,
         h = g(0.12, 0.3);
       line(cos(a) * 0.05, 0.23, sin(a) * 0.05, cos(a) * 0.08, 0.23 + h, sin(a) * 0.08, 0.003, 0x4a5a2a, 'twig');
@@ -414,7 +414,7 @@ function lemon() {
       limbs.push(end);
     }
     for (const [x, y, z] of limbs) {
-      for (let k = 0; k < 30; k++)
+      for (let k = 0; k < 18; k++)
         blade(x * g(0.3, 1.1), y + g(-0.4, 0.15), z * g(0.3, 1.1), 0.08, 0.04, g(0, 6.28), g(-0.7, 0.3), [0x2f5b2a, 0x3e6b2c, 0x24482a][k % 3], 'lanceolate');
       for (let k = 0; k < 2; k++) ball(x * g(0.5, 0.9), y - g(0.15, 0.4), z * g(0.5, 0.9), 0.06, 0.07, 0.06, k ? 0xe8c63a : 0x9aa83a);
     }
@@ -570,14 +570,13 @@ function small() {
   group(0.35, 0, -14.35, 0.6, () => {
     box(0.1, 0.012, -0.05, 0.42, 0.018, 0.3, 0xe8e2d0, 'linen', 0.2);
     for (let k = 0; k < 5; k++) box(0.1, 0.0215, -0.17 + k * 0.06, 0.42, 0.001, 0.012, 0xb03a2a, 'white', 0.2);
-    for (let k = 0; k < 12; k++) ball(0.05 + g(-0.12, 0.12), 0.023, -0.05 + g(-0.08, 0.08), 0.012, 0.004, 0.008, 0x8a8478, 'white', 'petal');
+    for (let k = 0; k < 6; k++) ball(0.05 + g(-0.12, 0.12), 0.023, -0.05 + g(-0.08, 0.08), 0.012, 0.004, 0.008, 0x8a8478, 'white', 'petal');
   });
   for (let k = 0; k < 7; k++) line(-4.96, 0.152, -15.2 + k * 0.006, -4.94 + g(-0.01, 0.01), 0.13 + g(0, 0.02), -15.2 + k * 0.007, 0.0006, 0x8a8478, 'twig', 'white', 'fur');
   // 8 mm: moss in the north corner behind the stand, a fern or two, a
   // saucer of rain with a lemon leaf, the underside of a pot on feet.
-  fern(-4.72, 0, -12.15, 0.4, 4972);
   fern(-4.8, 0, -17.6, 0.34, 4973, true);
-  for (let k = 0; k < 110; k++) {
+  for (let k = 0; k < 50; k++) {
     const x = -4.97 + g(0, 1) ** 2 * 0.45,
       z = -17.86 + g(0, 1) ** 1.5 * 2.2,
       s = g(0.015, 0.05);
@@ -612,8 +611,8 @@ export function yard49() {
   small();
   // Climbers on wires up the back wall, the brick between.
   for (const y of [0.8, 1.4, 2.0]) line(-1.6, y, -17.85, 1.1, y, -17.85, 0.0012, 0x8a8a84, 'twig');
-  for (let k = 0; k < 4; k++) group(-1.5 + k * 0.8, 0, -17.84, 0, () => creeper(0, 0, 0, 2.0, 4980 + k, k % 2 === 1));
-  for (let k = 0; k < 3; k++) group(-4.94, 0, -12.4 - k * 0.8, -pi / 2, () => creeper(0, 0, 0, 1.7, 4985 + k, true));
+  for (let k = 0; k < 2; k++) group(-1.1 + k * 1.6, 0, -17.84, 0, () => creeper(0, 0, 0, 2.0, 4980 + k, k % 2 === 1));
+  group(-4.94, 0, -12.8, -pi / 2, () => creeper(0, 0, 0, 1.7, 4985, true));
   // The door lamp on the wall and the flags, the bar's own bulb under its roof.
   pool(3.31, 1.75, -11.085, 2.3, pi);
   pool(3.31, 0.005, -11.85, 2.4);
