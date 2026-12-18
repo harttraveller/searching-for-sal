@@ -200,7 +200,7 @@ export function onBicycle() {
       },
       3,
     );
-    touch(0, 0.017, 0, 0.064, 1.455, 'Ring bike bell', (audio) => {
+    touch(0, 0.017, 0, 0.08, 2.2, 'Ring bike bell', (audio) => {
       if (performance.now() - at < 400) return;
       at = performance.now();
       audio.bicycle();
