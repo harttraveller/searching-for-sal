@@ -153,6 +153,26 @@ export const plan = {
   '14:room1': { piece: 'dario-stage', frame: 'oak', mat: 0, why: 'Dario: oil on board from the back of the house the night he lit his first show' },
   // Second floor, on the side wall (upstairs.js, hangOn ':side').
   'lou:side0': { piece: 'lou-margaret', frame: 'walnut', mat: 0, scale: 0.62, drop: 0.3, why: 'hung high, over the window head; Lou Byrne: the schooner he rigs for at Pier 46, a pierhead portrait from Hoboken' },
+  // ---- The last pass (second-*.js): what each household would own.
+  // 51/2: in the frame where the stock Grand Central photograph hung.
+  'ed:wall0': { piece: 'second-ed-window', frame: 'oak', mat: 0, egg: { at: [0.69, 0.985], r: 0.035, title: 'Read under the signature', id: 'ed-window', name: 'Who leaves the zero up', line: 'You read the dedication scratched into the paint under the signature on Pop’s window at 51.' }, why: 'Ed: the painter who rode up Broadway with Sal painted Pop’s window, the calendars at 2 and 3, and brought it down in the spring' },
+  // Generic screenprints taken down; in their place an impression from Iris
+  // Mora's Plain things, bought at the café show this autumn.
+  'sol:desk0': { piece: 'plain-key', frame: 'black', mat: 0.03, why: 'Sol: Door key, from the café show; he cuts the shop’s keys himself and liked the bit' },
+  'sol:desk1': { bare: true, why: 'Sol: the second print came down; the gear train needs the light' },
+  'ed:desk1': { bare: true, why: 'Ed: the scorecard went over the bed; nothing here but the Catskills bill' },
+  '3:bed-1': { piece: 'plain-teaspoon', frame: 'oak', mat: 0.06, why: 'Mrs Park: Teaspoon, bought at the café for the sixth cup that went missing' },
+  '8:bed-1': { piece: 'plain-bag', frame: 'black', mat: 0.07, why: 'Ari and Luis: Paper bag, the aunts’ Wednesday hero comes in one' },
+  '6:bed1': { piece: 'plain-chair', frame: 'black', mat: 0.07, why: 'Bea: Folding chair, from the café show; the aunts at 48 bring their own' },
+  // 50/2: the second print of the stock Grand Central photograph.
+  'artie:wall0': { piece: 'second-artie-list', frame: 'black', mat: 0.04, egg: { at: [0.8, 0.85], r: 0.035, title: 'Read the last line', id: 'artie-list', name: 'Sixteenth time', line: 'You read Artie’s pencil beside the last house on the list of refusals at 50.' }, why: 'Artie: every house that turned the book down, typed on the Royal; Vic started it after the same editor got it twice' },
+  'artie:desk0': { bare: true, why: 'Artie: the screenprint came down; Vic’s card went over the bed' },
+  'artie:desk1': { bare: true, why: 'Artie: as above' },
+  '11:bed1': { piece: 'plain-shoe', frame: 'black', mat: 0.07, why: 'Mel: One brown shoe, from the café show; the paper ran the review' },
+  // 50/3: the chess players' own paper in place of two screenprints.
+  '12:bed-1': { piece: 'second-chess-problem', frame: 'black', mat: 0.05, why: 'Gia and Gita: the puzzle they spent three evenings on, the pawn that must not be a queen' },
+  '12:hall2': { piece: 'second-chess-score', frame: 'oak', mat: 0.06, why: 'Gia: the scoresheet of the game Manny Ortiz won on West Street, rain on it' },
+  'lou:desk0': { bare: true, why: 'Lou Byrne: the screenprint came down; his mother’s lines went over the bed' },
   'mina:side0': { piece: 'iris-window', frame: 'black', mat: 0, why: 'Mina collects Iris: the oil she painted for a paperback cover in 1998, beside Milk and the Green coat' },
 };
 

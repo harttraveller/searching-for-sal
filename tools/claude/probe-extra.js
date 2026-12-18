@@ -29,10 +29,19 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
     'body.claude-clean .shade{display:none!important}';
   document.head.append(style);
 
+  // A batch is named kind:sheet:mode:section:motion, and a kind may itself
+  // hold colons (the rounded boxes of edges.js are 'round:a:b:c:edge'), so
+  // the last four parts are read from the end.
+  const nameOf = (o) => {
+    const p = (o.name || '').split(':');
+    if (p.length < 5) return { kind: o.name || '', sheet: undefined, mode: undefined, section: undefined, motion: undefined, short: o.name || '' };
+    const kind = p.slice(0, -4).join(':');
+    return { kind, sheet: p.at(-4), mode: p.at(-3), section: p.at(-2), motion: p.at(-1), short: `${kind}:${p.at(-4)}:${p.at(-3)}` };
+  };
   const claudeKnocks = [];
   tryGet(() =>
     worked.hear((kind, d) => {
-      if (kind === 'knock') claudeKnocks.push({ matter: d.matter, d: +d.distance.toFixed(3), name: d.name.split(':').slice(0, 3).join(':') });
+      if (kind === 'knock') claudeKnocks.push({ matter: d.matter, d: +d.distance.toFixed(3), name: nameOf(d).short });
     }),
   );
   const frameOnce = () => new Promise((r) => requestAnimationFrame(r));
@@ -542,7 +551,7 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           names = tryGet(() => claudeSectionNames(), []);
         scene.traverseVisible((o) => {
           if (!o.isMesh || !(o.isInstancedMesh ? o.count : 1)) return;
-          const section = (o.name || '').split(':')[3];
+          const { section } = nameOf(o);
           set.add(section ? (names[section] ?? section) : '(none)');
         });
         return set;
@@ -635,8 +644,8 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           v.project(eye);
           at = [+((v.x + 1) / 2).toFixed(3), +((1 - v.y) / 2).toFixed(3), v.z < 1 ? 'ahead' : 'behind'];
         }
-        const [kind, sheet, mode, section] = (o.name || '').split(':');
-        rows.push({ name: `${kind}:${sheet}:${mode}`, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
+        const { short, section } = nameOf(o);
+        rows.push({ name: short, section: section ? (names[section] ?? section) : '(none)', count, d, radius, at });
       }
       rows.sort((a, b) => (a.d ?? 0) - (b.d ?? 0));
       return { kept: withRule.size, more: without.size - withRule.size, rows: rows.slice(0, most) };
@@ -663,7 +672,7 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
         if (!count) return void empty++;
         all++;
         if (count === 1) single++;
-        const [kind, sheet, mode, section, motion] = (o.name || '').split(':');
+        const { kind, sheet, mode, section, motion } = nameOf(o);
         if (!o.name) unnamed++;
         if (motion === '1') moving++;
         const add = (g, k) => (by[g][k] = (by[g][k] || 0) + 1);
@@ -683,12 +692,36 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           .join(', ');
       return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section), trisBySection: head(Object.fromEntries(Object.entries(tris).map(([k, v]) => [k, Math.round(v)]))) };
     },
+    // The batches of the sections whose name starts with `prefix`, after a
+    // frame: how many there are, how many the frame left visible, and the
+    // first few of those (their shape, sheet and mode, and how many pieces).
+    meshesOf(prefix, some = 12) {
+      const names = tryGet(() => claudeSectionNames(), []);
+      redraw();
+      const out = { batches: 0, visible: 0, some: [] };
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const { section, short } = nameOf(o),
+          where = section ? names[section] : null;
+        if (!where || !where.startsWith(prefix)) return;
+        out.batches++;
+        if (!o.visible) return;
+        out.visible++;
+        if (out.some.length < some) out.some.push(`${where} ${short} x${o.count ?? 1}`);
+      });
+      return out;
+    },
     // What one frame really sends to the card, by section: draw calls and
     // thousands of triangles, after every cull and at the detail in use,
     // for the main view and each mirror and shadow pass together.
-    drawn(most = 14) {
+    drawn(most = 14, loose = 0) {
       const names = tryGet(() => claudeSectionNames(), []),
         by = {},
+        // What belongs to no section, by its light mode and by its shape
+        // and sheet (asked for with `loose`: how many rows of each).
+        free = { mode: {}, kind: {} },
+        // and what each looking glass draws, by batch
+        mirrored = {},
         passes = {},
         targets = new Map(),
         hooked = [];
@@ -698,7 +731,8 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           prior = o.onBeforeRender;
         hooked.push([o, own, prior]);
         o.onBeforeRender = function (r, sc, cam, geometry) {
-          const section = (o.name || '').split(':')[3],
+          const named = nameOf(o),
+            section = named.section,
             where = section ? (names[section] ?? section) : '(none)',
             e = (by[where] ??= [0, 0]),
             thousands = (((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1)) / 1000;
@@ -709,15 +743,33 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           let pass = 'main';
           if (cam !== eye) {
             const t = r.getRenderTarget();
-            if (!targets.has(t)) targets.set(t, 'mirror' + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
+            // Which looking glass: the reflected eye stands behind the
+            // west row's glass, behind the east row's, or under the road.
+            const c = cam.position,
+              which = c.y < eye.position.y - 0.02 ? 'wet' : c.x < -4 && eye.position.x > -4 ? 'westGlass' : c.x > 15.35 && eye.position.x < 15.35 ? 'eastGlass' : 'glass';
+            if (!targets.has(t)) targets.set(t, which + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
             pass = targets.get(t);
           }
           const q = (passes[pass] ??= [0, 0, 0, 0]);
           q[0]++;
           q[1] += thousands;
+          if (loose && pass !== 'main') {
+            const tag = named.mode ? named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet + ':' + named.mode + (section ? '@' + (names[section] ?? section) : '') : '(other)',
+              f = ((mirrored[pass] ??= {})[tag] ??= [0, 0]);
+            f[0]++;
+            f[1] += thousands;
+          }
           if (!section) {
             q[2]++;
             q[3] += thousands;
+            if (loose) {
+              const tags = named.mode ? [named.mode, named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet] : ['(other)', o.name || o.type];
+              for (const [k, tag] of [['mode', tags[0]], ['kind', tags[1]]]) {
+                const f = (free[k][tag] ??= [0, 0]);
+                f[0]++;
+                f[1] += thousands;
+              }
+            }
           }
           return prior.apply(this, arguments);
         };
@@ -741,6 +793,32 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
           .slice(0, most)
           .map(([k, [c, t]]) => `${k} ${c}/${Math.round(t)}k`)
           .join(', '),
+        ...(loose
+          ? {
+              mirrors: Object.fromEntries(
+                Object.entries(mirrored).map(([pass, rows]) => [
+                  pass,
+                  Object.entries(rows)
+                    .sort((a, b) => b[1][1] - a[1][1])
+                    .slice(0, loose)
+                    .map(([tag, [c, t]]) => `${tag} ${c}/${Math.round(t)}k`)
+                    .join(', '),
+                ]),
+              ),
+            }
+          : {}),
+        ...(loose
+          ? Object.fromEntries(
+              ['mode', 'kind'].map((k) => [
+                k === 'mode' ? 'looseByMode' : 'looseByKind',
+                Object.entries(free[k])
+                  .sort((a, b) => b[1][1] - a[1][1])
+                  .slice(0, loose)
+                  .map(([tag, [c, t]]) => `${tag} ${c}/${Math.round(t)}k`)
+                  .join(', '),
+              ]),
+            )
+          : {}),
       };
     },
     gpu() {
@@ -783,12 +861,40 @@ import { underleafPools as claudeUnderleafPools } from './underleaf.js';
       for (const c of scene.children) if (c.name) named[c.name] = (named[c.name] || 0) + 1;
       return { meshes: rows.length, instances, triangles: Math.round(tris), named, rows };
     },
+    // Every batch in the world by what its name says it is made of: sheet
+    // and mode, with how many batches and pieces carry the pair and the
+    // three shapes that carry it most. For checking the knock's table
+    // (src/knock.js) against what is really built.
+    names() {
+      const by = {};
+      scene.traverse((o) => {
+        if (!o.isMesh || !o.name) return;
+        const { kind, sheet, mode } = nameOf(o);
+        if (mode == null) return;
+        const e = (by[sheet + ':' + mode] ??= { batches: 0, pieces: 0, kinds: {} }),
+          k = kind.replace(/^round:.*/, 'round');
+        e.batches++;
+        e.pieces += o.isInstancedMesh ? o.instanceMatrix.count : 1;
+        e.kinds[k] = (e.kinds[k] || 0) + 1;
+      });
+      return Object.entries(by)
+        .sort((a, b) => b[1].pieces - a[1].pieces)
+        .map(
+          ([k, e]) =>
+            `${k} ${e.batches}/${e.pieces} ` +
+            Object.entries(e.kinds)
+              .sort((a, b) => b[1] - a[1])
+              .slice(0, 3)
+              .map(([n]) => n)
+              .join(','),
+        );
+    },
     // The knock: what a knuckle would find in front of the eye (src/knock.js),
     // and what the game's own F has rapped since the page loaded.
     knock(reach) {
       return tryGet(() => {
         const hit = knuckle(eye, reach ?? heights[size] * 0.62);
-        return hit && { matter: hit.matter, d: +hit.distance.toFixed(3), name: hit.name.split(':').slice(0, 3).join(':') };
+        return hit && { matter: hit.matter, d: +hit.distance.toFixed(3), name: nameOf(hit).short };
       });
     },
     knocks() {
