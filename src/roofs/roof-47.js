@@ -84,7 +84,7 @@ function flagstaff() {
       kind: 'flag',
       time: 2.2,
       reach: 1.6,
-      hit: [x + 0.25, 1.35, z, 0.55, 0.95, 0.2],
+      hit: [x + 0.25, 1.1, z, 0.7, 1.5, 0.25],
     },
     () =>
       group(x + 0.06, 0, z, 0.35, () => {
