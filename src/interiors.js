@@ -1,4 +1,6 @@
 import { jackets, topLights, shelfRow, newYork } from './lenox.js';
+import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
+import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
 import { upright } from './ivories.js';
 import { machine, pastry, bentwood, drinks, seam, board } from './espresso.js';
@@ -9,6 +11,7 @@ import { sideB } from './side-b.js';
 import { cuckoo } from './timepieces.js';
 import { clockRoom } from './horology.js';
 import { jeweller } from './workbench.js';
+import { brassAndBell } from './brass/answers.js';
 import { shopPlaster } from './plaster.js';
 import { shopBack } from './landings.js';
 import { hands } from './time.js';
@@ -348,7 +351,7 @@ function makePrints() {
   leafGeometry();
   cloth();
   // Offset-printed gig posters, LP artwork and vintage book jackets.
-  ['BLUE HOUR', 'SEPTEMBER', 'THE SIXTH', 'MIDNIGHT', 'TANGERINE', 'FAR WEST', 'NORTH RIVER DUB', 'AUTUMN'].forEach(
+  ['BLUE HOUR', 'GANSEVOORT', 'SIXTH AVE LOCAL', 'LATE SET', 'TANGERINE', 'WEST STREET', 'NORTH RIVER DUB', 'BANK STREET'].forEach(
     (title, i) => {
       canvas('press' + i, 320, 416, (c, w, h) => {
         const col = ['#204258', '#852625', '#253630', '#22202a', '#bc562c', '#d59a52', '#306567', '#502633'][
@@ -630,14 +633,26 @@ function books() {
     group(x, 0, z, r, () => {
       const w = n * 1.091;
       topLights(n, w);
-      wall(0, 1.505, -0.155, w, 3.01, 0.173, ebony);
-      solid(0, 1.4, 0, w, 2.8, 0.455);
-      for (let i = 0; i <= n; i++) box(i * 1.091 - w / 2, 1.545, 0, 0.066, 3.09, 0.52, oak, 'wood');
+      // The left bay of the small-press case swings open (lenox/press.js):
+      // the case's own back, solid, uprights and rails stop at its hinge.
+      const half = n === 2,
+        a0 = half ? 0 : -w / 2,
+        span = half ? w / 2 : w,
+        mid = a0 + span / 2;
+      wall(mid, 1.505, -0.155, span, 3.01, 0.173, ebony);
+      if (n === 6) {
+        // The first bay is open below the second shelf: the lending shelf
+        // behind its books is reached from the floor at 7 cm.
+        solid(0.5455, 1.4, 0, w - 1.091, 2.8, 0.455);
+        solid(0.5455 - w / 2, 1.71, 0, 1.091, 2.18, 0.455);
+        solid(0.5455 - w / 2, 0.1, 0, 1.091, 0.2, 0.455);
+      } else solid(mid, 1.4, 0, span, 2.8, 0.455);
+      for (let i = half ? 1 : 0; i <= n; i++) box(i * 1.091 - w / 2, 1.545, 0, 0.066, 3.09, 0.52, oak, 'wood');
       for (let k = 0; k <= 7; k++) {
         const h = 0.212 + k * 0.392;
-        rail(0, h, 0, w, 0.508);
+        rail(mid, h, 0, span, 0.508);
         if (k === 7) break;
-        for (let j = 0; j < n; j++) {
+        for (let j = half ? 1 : 0; j < n; j++) {
           const end = (j + 1) * 1.091 - w / 2 - 0.043;
           if ((k === 2 || k === 3) && j === 0 && n === 6) {
             for (let t = 0; t < 11; t++)
@@ -652,7 +667,7 @@ function books() {
               );
             continue;
           }
-          if (shelfRow(n, j, k, end, h)) continue;
+          if (lenoxShelf(n, j, k, end, h) || shelfRow(n, j, k, end, h)) continue;
           let a = end - 1.005;
           while (a < end - 0.066) {
             const b = rand(0.041, 0.13),
@@ -675,15 +690,12 @@ function books() {
           }
         }
       }
-      rail(0, 3.11, 0, w + 0.139, 0.604);
+      rail(mid + (half ? 0.035 : 0), 3.11, 0, span + (half ? 0.07 : 0.139), 0.604);
+      if (half) hiddenCase(w);
     });
   table(2.54, -2.119, 2.262, 1.153, 0.85);
   newYork();
-  for (const s of [-1, 1])
-    box(-2.482, 1.42, -3.792 + s * 0.335, 0.079, 2.99, 0.065, oak, 'wood', 0, 0, 0.269);
-  for (let k = 0; k < 9; k++)
-    box(-2.117 - k * 0.089, 0.131 + k * 0.321, -3.792, 0.139, 0.048, 0.66, oak, 'wood');
-  solid(-2.451, 1.39, -3.792, 0.776, 2.81, 0.743);
+  ladder();
   for (let i = 0; i < 3; i++) stacks(-2.387, 0.001, -1.1 - i * 0.328, i + 3);
   solid(2.872, 0.281, -6.027, 1.4, 0.562, 1.11);
   solid(2.872, 0.817, -6.495, 1.4, 0.928, 0.231);
@@ -702,6 +714,7 @@ function books() {
   box(2.689, 0.618, -5.844, 0.432, 0.04, 0.301, navy, 'white', 0.31);
   table(1.501, -6.01, 0.537, 0.54, 0.678);
   lamp(1.496, 0.681, -6.062);
+  lenoxHands();
 }
 
 function roof(x, y, z, w, c) {
@@ -927,7 +940,15 @@ function jazz() {
 }
 
 // Eli sets every working movement to the same broadcast time.
-function clock(x, y, z, r, kind = 0) {
+// Each clock keeps its own time: 'err' is how many seconds it is fast (or,
+// below nought, slow). Left out, it comes from where the clock hangs, so no
+// two in the shop agree, and the one in three that was set this week is
+// within a few seconds.
+function clock(x, y, z, r, kind = 0, err) {
+  if (err === undefined) {
+    const k = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + r * 4.581) * 43758.5453) % 1;
+    err = k < 0.33 ? (k - 0.165) * 30 : (k - 0.66) * 520;
+  }
   const face = ['romanDial', 'tram', 'starburst', 'kitchen', 'diver', 'deco', 'blackforest'][kind];
   if (kind === 1) {
     box(x, y, z - 0.02, r * 2.14, r * 2.14, 0.112, greenDial);
@@ -994,7 +1015,7 @@ function clock(x, y, z, r, kind = 0) {
       x,
       y,
       z,
-      (m, t) => hands(m, t, d > 0.6 ? 3600 : 43200),
+      (m, t) => hands(m, t + err, d > 0.6 ? 3600 : 43200),
       () =>
         box(
           x,
@@ -1011,7 +1032,7 @@ function clock(x, y, z, r, kind = 0) {
     x,
     y,
     z,
-    (m, t) => hands(m, t, 60),
+    (m, t) => hands(m, t + err, 60),
     () => {
       box(x, y + r * 0.318, z + 0.089, 0.016 * r, 0.852 * r, 0.004, tomato);
     },
@@ -1086,14 +1107,7 @@ function clocks() {
     0.963,
     type('We do not fit batteries or repair quartz|Estimates $25, credited to the work', '#282422', '#efc56e', 3.04),
   );
-  for (let row = 0; row < 3; row++) {
-    const x = -3.721 + row * 0.727;
-    wall(x, 1.19, -7.202, 0.706, 2.38, 0.888, walnut, 'wood');
-    for (let j = 0; j < 12; j++) {
-      box(x, 0.134 + 0.19 * j, -6.753, 0.662, 0.167, 0.063, oak, 'wood');
-      metal(x, 0.131 + 0.19 * j, -6.708, 0.192, 0.07, 0.039);
-    }
-  }
+  brassAndBell();
 }
 
 // Screen prints in the restaurants are drawn with a reduced ink palette.
