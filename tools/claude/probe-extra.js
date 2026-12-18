@@ -5,6 +5,7 @@
 import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
 import { rearOpenings as claudeRearOpenings } from './geography.js';
+import { sectionNames as claudeSectionNames } from './render.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -438,6 +439,57 @@ import { rearOpenings as claudeRearOpenings } from './geography.js';
         [noise, noiseWorst] = count(A.data, A2.data);
       return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise };
     },
+    // Where on the screen a culling rule changes the picture: the box of
+    // the differing pixels as fractions of the view (0,0 top left), a few
+    // of them with both colours, and the sections drawn only without it.
+    whereDiffers(rule, tolerance = 6, frames = 2) {
+      const drawnNow = () => {
+        const set = new Set(),
+          names = tryGet(() => claudeSectionNames(), []);
+        scene.traverseVisible((o) => {
+          if (!o.isMesh || !(o.isInstancedMesh ? o.count : 1)) return;
+          const section = (o.name || '').split(':')[3];
+          set.add(section ? (names[section] ?? section) : '(none)');
+        });
+        return set;
+      };
+      const A = this.pixels(frames),
+        withRule = drawnNow();
+      this.cull(rule, false);
+      let B, without;
+      try {
+        B = this.pixels(frames);
+        without = drawnNow();
+      } finally {
+        this.cull(rule, true);
+      }
+      const { w, h } = A,
+        some = [];
+      let n = 0,
+        x0 = w,
+        x1 = -1,
+        y0 = h,
+        y1 = -1;
+      for (let k = 0; k < A.data.length; k += 4) {
+        const d = Math.max(Math.abs(A.data[k] - B.data[k]), Math.abs(A.data[k + 1] - B.data[k + 1]), Math.abs(A.data[k + 2] - B.data[k + 2]));
+        if (d <= tolerance) continue;
+        const px = (k / 4) % w,
+          py = h - 1 - Math.floor(k / 4 / w);
+        n++;
+        x0 = Math.min(x0, px);
+        x1 = Math.max(x1, px);
+        y0 = Math.min(y0, py);
+        y1 = Math.max(y1, py);
+        if (some.length < 8) some.push({ at: [+(px / w).toFixed(3), +(py / h).toFixed(3)], with: [...A.data.slice(k, k + 3)], without: [...B.data.slice(k, k + 3)] });
+      }
+      return {
+        differ: n,
+        box: n ? [+(x0 / w).toFixed(3), +(y0 / h).toFixed(3), +(x1 / w).toFixed(3), +(y1 / h).toFixed(3)] : null,
+        some,
+        onlyWithout: [...without].filter((k) => !withRule.has(k)),
+        calls: [A.calls, B.calls],
+      };
+    },
     // Where the draw calls of the view come from: the batches in the eye's
     // frustum counted by sheet, by kind, by mode and by section, with how
     // many hold a single instance (one call for one thing).
@@ -446,6 +498,8 @@ import { rearOpenings as claudeRearOpenings } from './geography.js';
       eye.updateMatrixWorld();
       const f = new ClaudeT.Frustum().setFromProjectionMatrix(new ClaudeT.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       const by = { sheet: {}, kind: {}, mode: {}, section: {} };
+      const tris = {},
+        names = tryGet(() => claudeSectionNames(), []);
       let all = 0,
         single = 0,
         empty = 0,
@@ -465,7 +519,10 @@ import { rearOpenings as claudeRearOpenings } from './geography.js';
         add('sheet', sheet ?? '(none)');
         add('kind', kind || '(none)');
         add('mode', mode ?? '(none)');
-        add('section', section ?? '(none)');
+        const where = section ? (names[section] ?? section) : '(none)';
+        add('section', where);
+        const g = o.geometry;
+        tris[where] = (tris[where] || 0) + (((g.index ? g.index.count : g.attributes.position.count) / 3) * count) / 1000;
       });
       const head = (o) =>
         Object.entries(o)
@@ -473,7 +530,67 @@ import { rearOpenings as claudeRearOpenings } from './geography.js';
           .slice(0, most)
           .map(([k, n]) => k + ' ' + n)
           .join(', ');
-      return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section) };
+      return { all, single, empty, unnamed, moving, sheets: Object.keys(by.sheet).length, bySheet: head(by.sheet), byKind: head(by.kind), byMode: head(by.mode), bySection: head(by.section), trisBySection: head(Object.fromEntries(Object.entries(tris).map(([k, v]) => [k, Math.round(v)]))) };
+    },
+    // What one frame really sends to the card, by section: draw calls and
+    // thousands of triangles, after every cull and at the detail in use,
+    // for the main view and each mirror and shadow pass together.
+    drawn(most = 14) {
+      const names = tryGet(() => claudeSectionNames(), []),
+        by = {},
+        passes = {},
+        targets = new Map(),
+        hooked = [];
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender'),
+          prior = o.onBeforeRender;
+        hooked.push([o, own, prior]);
+        o.onBeforeRender = function (r, sc, cam, geometry) {
+          const section = (o.name || '').split(':')[3],
+            where = section ? (names[section] ?? section) : '(none)',
+            e = (by[where] ??= [0, 0]),
+            thousands = (((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1)) / 1000;
+          e[0]++;
+          e[1] += thousands;
+          // Which pass: the eye's own view, or a mirror's (told apart by
+          // the buffer it draws into, in the order they were drawn).
+          let pass = 'main';
+          if (cam !== eye) {
+            const t = r.getRenderTarget();
+            if (!targets.has(t)) targets.set(t, 'mirror' + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
+            pass = targets.get(t);
+          }
+          const q = (passes[pass] ??= [0, 0, 0, 0]);
+          q[0]++;
+          q[1] += thousands;
+          if (!section) {
+            q[2]++;
+            q[3] += thousands;
+          }
+          return prior.apply(this, arguments);
+        };
+      });
+      try {
+        redraw();
+      } finally {
+        for (const [o, own, prior] of hooked) {
+          if (own) o.onBeforeRender = prior;
+          else delete o.onBeforeRender;
+        }
+      }
+      const rows = Object.entries(by).sort((a, b) => b[1][1] - a[1][1]);
+      return {
+        calls: rows.reduce((n, r) => n + r[1][0], 0),
+        thousands: Math.round(rows.reduce((n, r) => n + r[1][1], 0)),
+        byPass: Object.entries(passes)
+          .map(([k, [c, t, uc, ut]]) => `${k} ${c}/${Math.round(t)}k (unsectioned ${uc}/${Math.round(ut)}k)`)
+          .join(', '),
+        bySection: rows
+          .slice(0, most)
+          .map(([k, [c, t]]) => `${k} ${c}/${Math.round(t)}k`)
+          .join(', '),
+      };
     },
     gpu() {
       const gl = renderer.getContext();
@@ -514,6 +631,44 @@ import { rearOpenings as claudeRearOpenings } from './geography.js';
       const named = {};
       for (const c of scene.children) if (c.name) named[c.name] = (named[c.name] || 0) + 1;
       return { meshes: rows.length, instances, triangles: Math.round(tris), named, rows };
+    },
+    // Everything in this view that would answer a use, found by trying a
+    // grid of points on the screen as a click there would. For each thing:
+    // what it offers, where it is, how far, how many grid points found it
+    // (its size as a target) and the point nearest the middle. A playtester
+    // sets this beside the picture: a tempting thing that is not listed
+    // does nothing.
+    offers(cols = 48, rows = 27) {
+      eye.updateMatrixWorld();
+      const seen = new Map(),
+        r2 = (n) => +n.toFixed(2);
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          const u = ((i + 0.5) / cols) * 2 - 1,
+            v = 1 - ((j + 0.5) / rows) * 2;
+          const o = tryGet(() => withinReach(eye, u, v));
+          if (!o) continue;
+          let e = seen.get(o);
+          if (!e) seen.set(o, (e = { title: tryGet(() => o.title, '?'), at: o.at.toArray().map(r2), d: r2(eye.position.distanceTo(o.at)), n: 0, u, v }));
+          e.n++;
+          if (u * u + v * v < e.u * e.u + e.v * e.v) (e.u = u), (e.v = v);
+        }
+      const centre = tryGet(() => withinReach(eye, 0, 0));
+      return {
+        centre: centre ? tryGet(() => centre.title, '?') : null,
+        things: [...seen.values()].map((e) => ({ ...e, u: r2(e.u), v: r2(e.v) })).sort((a, b) => a.d - b.d),
+      };
+    },
+    // Look straight at a point in the world from where the eye stands.
+    aim(x, y, z) {
+      const dx = x - eye.position.x,
+        dy = y - eye.position.y,
+        dz = z - eye.position.z;
+      yaw = Math.atan2(-dx, -dz);
+      pitch = Math.atan2(dy, Math.hypot(dx, dz));
+      eye.rotation.set(pitch, yaw, 0, 'YXZ');
+      redraw();
+      return { ...this.state(), ...this.prompt() };
     },
     // Ray from the camera through normalized device coords (u,v) in [-1,1].
     pick(u = 0, v = 0) {
