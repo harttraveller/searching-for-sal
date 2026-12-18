@@ -1632,13 +1632,13 @@ export function soundscape() {
       if (kind === 'kick') {
         // The head's pitch falls as it settles; felt beater, no click.
         make('owlKick', 0.45, (t, n) => Math.exp(-9 * t) * (0.7 * Math.sin(6.283 * (52 * t + 9 * (1 - Math.exp(-30 * t)))) + 0.05 * n * Math.exp(-60 * t)));
-        knock('owlKick', 0.2, 1);
+        knock('owlKick', 0.16, 1);
       } else if (kind === 'snare') {
         make('owlSnare', 0.32, (t, n) => Math.exp(-16 * t) * (0.25 * Math.sin(6.283 * 196 * t) + 0.45 * n * Math.exp(-4 * t)));
         knock('owlSnare', 0.28, 1);
       } else if (kind === 'tom') {
         make('owlTom', 0.6, (t, n) => Math.exp(-7 * t) * (0.6 * Math.sin(6.283 * (130 * t + 4 * (1 - Math.exp(-20 * t)))) + 0.04 * n * Math.exp(-40 * t)));
-        knock('owlTom', 0.16, k ? 0.72 : 1.12);
+        knock('owlTom', 0.14, k ? 0.72 : 1.12);
       } else if (kind === 'ride' || kind === 'crash' || kind === 'hat') {
         // A bright inharmonic wash; the cracked crash buzzes and dies early.
         make('owlPlate', 2.4, (t, n, low) => Math.exp(-1.7 * t) * (0.5 * (n - low) + 0.1 * Math.sin(6.283 * 3170 * t) * Math.exp(-3 * t)));
@@ -1647,7 +1647,7 @@ export function soundscape() {
           for (const [f, v] of [[612, 0.006], [1471, 0.004], [2240, 0.003]]) chime(f, 0, 2.2, v, 'sine', -0.2);
           knock('tick', 0.06, 1.6);
         } else if (kind === 'crash') {
-          knock('owlPlate', 0.09, 0.82);
+          knock('owlPlate', 0.08, 0.82);
           chime(431, 0, 0.6, 0.006, 'sawtooth', -0.2);
         } else {
           make('owlHat', 0.16, (t, n, low) => Math.exp(-30 * t) * 0.6 * (n - low));
