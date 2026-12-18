@@ -1,8 +1,8 @@
 import { walkHead } from './street-furniture.js';
 import { whiteHorse } from './neighbors.js';
-import { skyPaint } from './weather.js';
+import { skyPaint, hourSky } from './weather.js';
 import { farZ } from './photography.js';
-import { solarTime, sun } from './render.js';
+import { solarTime } from './render.js';
 import { horizon, distantTank } from './horizon.js';
 import * as T from 'three';
 import { box, add, plane, canvas, line, group, rand, pick, scene, pi, textures, shapes } from './render.js';
@@ -517,7 +517,7 @@ export function atmosphere() {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { noiseTex: { value: textures.grain }, sun: { value: sun }, time: solarTime, farZ },
+      uniforms: { noiseTex: { value: textures.grain }, sun: hourSky.sun, moon: hourSky.moon, skyMix: hourSky.mix, time: solarTime, farZ },
       // The sky lies on the far plane, wherever the pass in hand keeps it.
       vertexShader: `varying vec3 D;uniform float farZ;
    void main(){D=position;vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);gl_Position=vec4(p.xy,p.w*farZ,p.w);}`,

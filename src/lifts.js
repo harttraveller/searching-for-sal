@@ -16,6 +16,7 @@ import { iron, brass } from './block.js';
 import * as geo from './geography.js';
 import { touch, touchBox } from './touch.js';
 import { worked } from './works.js';
+import { ridingLamp } from './illumination.js';
 import { lens } from './lens.js';
 import { hand, write } from './handwriting.js';
 
@@ -44,6 +45,27 @@ const machines = [
   { year: 1926, control: 'buttons', maker: 'OTIS ELEVATOR COMPANY', city: 'NEW YORK', lbs: 3000, car: 'steel', speed: 1.69, paint: 0x47504a, firm: 'ORIEL HOLDING CORP.' },
   { year: 1906, control: 'buttons', maker: 'WARNER ELEVATOR MFG. CO.', city: 'CINCINNATI', lbs: 2000, car: 'cage', speed: 1.62, paint: 0x2c3c4c, firm: 'AUERBACH', converted: 1958 },
 ];
+// How each looks from the hall, so that nobody takes one house's for
+// another's. gate: 'slat' rising oak slats, 'scissor' a folding lattice,
+// 'mesh' wire in an angle frame, 'panel' a solid lower panel with a light
+// of wired glass, 'bipart' two wooden halves, one up and one down, with a
+// canvas strap. Half gates ('slat', 'mesh', 'panel') stand in a mesh
+// enclosure above the header. paint: the iron's colour. clad: how the
+// hall side of the shaft is finished. notice: where the capacity is
+// shown ('lintel' painted over the opening, 'sill' cast in the sill plate,
+// 'card' in a brass frame on the jamb). car: 'wood' boarded with a steel
+// kick band, 'tin' boarded with a pressed-tin back, 'cage', 'steel'.
+const looks = [
+  { gate: 'slat', paint: 0x2f4a36, clad: 'brick', notice: 'lintel', car: 'wood', boards: 0xa07c52, bulb: 3.24 },
+  { gate: 'scissor', paint: 0x171513, clad: 'glazed', notice: 'card', car: 'cage', boards: 0x7e6248, bulb: 2.88 },
+  { gate: 'mesh', paint: 0x6c2c1e, clad: 'panels', notice: 'sill', car: 'tin', boards: 0x8a6a48, bulb: 3.00 },
+  { gate: 'bipart', paint: 0xc4b27a, clad: 'plaster', notice: 'lintel', car: 'wood', boards: 0xb08e62, bulb: 3.12 },
+  { gate: 'panel', paint: 0x45261b, clad: 'brick', notice: 'card', car: 'wood', boards: 0x6e4e34, bulb: 2.76 },
+  { gate: 'scissor', paint: 0x5a6062, clad: 'panels', notice: 'sill', car: 'cage', boards: 0x806650, bulb: 3.00 },
+  { gate: 'panel', paint: 0x223650, clad: 'glazed', notice: 'lintel', car: 'steel', boards: 0x6d6a62, bulb: 3.24 },
+  { gate: 'mesh', paint: 0x9c9c94, clad: 'plaster', notice: 'card', car: 'cage', boards: 0x7a6048, bulb: 3.12 },
+];
+const halfGate = (g) => g === 'slat' || g === 'mesh' || g === 'panel';
 // The shaft in each hall, [v0, v1, depth0, depth1] with v = u * dir along
 // the stair. A return stair leaves the bay beyond its half landing; a
 // straight one leaves the bay the stair survey names.
@@ -217,6 +239,7 @@ export function freightLift(id) {
   const L = {
     id,
     k: machines[id],
+    look: looks[id],
     dir: p.dir,
     W: v1 - v0,
     D: d1 - d0,
@@ -308,9 +331,10 @@ function build(L) {
   for (const [j, level] of stops.entries()) {
     const next = j < 3 ? stops[j + 1] : floors[4];
     const above = next - (level + header);
-    box(0, level + header + above / 2, D / 2 - front / 2, W, above, front, j % 2 ? 0x8a8070 : 0x847a6a, 'wood');
+    frontWall(L, j, level, above);
     landing(L, j, level, opening);
   }
+  sideSkin(L, top);
   box(0, pitFloor / 2 - 0.05, D / 2 - front / 2, W, -pitFloor - 0.1, front, 0x6c6a64, 'stone');
   box(s * (half - 0.006), pitFloor / 2, 0, 0.012, -pitFloor, D, 0x6c6a64, 'stone');
   // The pit: a concrete floor a metre below the ground landing.
@@ -323,81 +347,237 @@ function build(L) {
   shaftRope(L);
 }
 
+// ---- The hall side of the shaft -----------------------------------------
+// Each house finished the shaft as it finished its hall: common brick with a
+// soldier course over each opening, white glazed brick to the shoulder,
+// pressed-steel sheets on rivets, or plaster with a steel angle at the arris.
+const mortar = 0xa39a8c;
+function cladBox(L, x, y, z, w, h, d, from) {
+  // from: height of the box's foot above its landing, for the glazed dado.
+  const c = L.look.clad;
+  if (c === 'brick') return box(x, y, z, w, h, d, 0x8e5642, 'fieldRed');
+  if (c === 'plaster') return box(x, y, z, w, h, d, 0xcfc4ae, 'limewash');
+  if (c === 'panels') return box(x, y, z, w, h, d, 0x4b4f49, 'white', 0, 0, 0, 'metal');
+  // Glazed white brick to 1.5 m, common brick above.
+  const dado = 1.5 - from;
+  if (dado <= 0) return box(x, y, z, w, h, d, 0x8e5642, 'fieldRed');
+  if (dado >= h) return box(x, y, z, w, h, d, 0xe9e4d6, 'lime');
+  const y0 = y - h / 2;
+  box(x, y0 + dado / 2, z, w, dado, d, 0xe9e4d6, 'lime');
+  box(x, y0 + dado + (h - dado) / 2, z, w, h - dado, d, 0x8e5642, 'fieldRed');
+}
+function frontWall(L, j, level, above) {
+  const { W, D, look } = L,
+    z = D / 2 - front / 2,
+    y0 = level + header;
+  if (halfGate(look.gate) && j > 0) {
+    // A half gate stands in a wire enclosure: mesh in an angle frame from
+    // the header to the floor above, so the shaft reads as a cage.
+    plane(0, y0 + above / 2, D / 2 - 0.03, W - 0.04, above - 0.04, 0x262624, wireMesh(), 0, 0, 0, 'metal');
+    for (const y of [y0 + 0.02, y0 + above - 0.02]) box(0, y, D / 2 - 0.03, W, 0.04, 0.04, look.paint, 'white', 0, 0, 0, 'metal');
+    for (const x of [-W / 2 + 0.02, 0, W / 2 - 0.02]) box(x, y0 + above / 2, D / 2 - 0.03, 0.04, above, 0.04, look.paint, 'white', 0, 0, 0, 'metal');
+    return;
+  }
+  cladBox(L, 0, y0 + above / 2, z, W, above, front, header);
+  if (look.clad === 'brick') {
+    // The soldier course: bricks on end over the opening.
+    const n = Math.round(L.opening / 0.095);
+    box(0, y0 + 0.11, D / 2 + 0.004, L.opening + 0.2, 0.22, 0.008, 0x8a4c3a, 'white');
+    for (let i = 0; i <= n; i++) box(-L.opening / 2 - 0.1 + ((L.opening + 0.2) * i) / n, y0 + 0.11, D / 2 + 0.009, 0.008, 0.22, 0.004, mortar, 'white');
+    box(0, y0 + 0.223, D / 2 + 0.009, L.opening + 0.2, 0.008, 0.004, mortar, 'white');
+  } else if (look.clad === 'panels') panelSeams(L, 0, y0, above, W, D / 2 + 0.002, 0);
+}
+// Seams and rivets on pressed-steel sheets, on a face at z (or at x when
+// ry is set), from y0 up through h.
+function panelSeams(L, c, y0, h, w, at, side) {
+  const put = (u, y, sw, sh) => (side ? box(at, y, c + u, 0.006, sh, sw, 0x3c3f3a, 'white', 0, 0, 0, 'metal') : box(c + u, y, at, sw, sh, 0.006, 0x3c3f3a, 'white', 0, 0, 0, 'metal'));
+  const rivet = (u, y) => (side ? ball(at, y, c + u, 0.007, 0.012, 0.012, 0x2f322e, 'white', 'metal') : ball(c + u, y, at, 0.012, 0.012, 0.007, 0x2f322e, 'white', 'metal'));
+  const cols = Math.max(1, Math.round(w / 0.62));
+  for (let i = 0; i <= cols; i++) {
+    const u = -w / 2 + (w * i) / cols;
+    put(u, y0 + h / 2, 0.03, h);
+    for (let y = y0 + 0.51; y < y0 + h - 0.03; y += 0.15) rivet(u, y);
+  }
+  for (let y = y0 + 0.9; y < y0 + h - 0.1; y += 0.9) put(0, y, w, 0.03);
+}
+// The face of the shaft toward the stair, where the bay is open to it.
+function sideSkin(L, top) {
+  const { D, look } = L,
+    s = L.dir,
+    x = -s * (L.half + 0.007);
+  for (const [j, level] of stops.entries()) {
+    const next = j < 3 ? stops[j + 1] : top;
+    cladBox(L, x, (level + next) / 2, 0, 0.012, next - level, D, 0);
+    if (look.clad === 'panels') panelSeams(L, 0, level, next - level, D, x - s * 0.008, 1);
+  }
+  if (look.clad === 'plaster' || look.clad === 'panels')
+    // A steel angle on the arris, pit to machine floor.
+    for (const z of [D / 2]) {
+      box(x - s * 0.012, (pitFloor + top) / 2, z - 0.02, 0.012, top - pitFloor, 0.06, look.paint, 'white', 0, 0, 0, 'metal');
+      box(x + s * 0.01, (pitFloor + top) / 2, z + 0.006, 0.05, top - pitFloor, 0.012, look.paint, 'white', 0, 0, 0, 'metal');
+    }
+}
+
 // ---- A landing ---------------------------------------------------------
 function landing(L, j, level, opening) {
   const { D, half, k, id } = L,
     s = L.dir;
   const zg = D / 2 + 0.035,
-    wood = k.year < 1915;
+    wood = k.year < 1915,
+    look = L.look,
+    g = look.gate,
+    full = !halfGate(g),
+    gh = full ? 1.86 : gateHigh,
+    caged = !full && j > 0;
   const jamb = half - opening / 2;
   // Jambs, header and the steel sill, worn bright where the trucks cross.
   const guide = Math.min(3.02, (j < 3 ? stops[j + 1] : floors[4]) - level - 0.17);
   for (const side of [-1, 1]) {
-    wall(side * (half - jamb / 2), level + header / 2, D / 2 - front / 2, jamb, header, front, 0x5b5145, 'wood');
-    box(side * (opening / 2 + 0.03), level + guide / 2, zg, 0.035, guide, 0.05, iron, 'white', 0, 0, 0, 'metal');
+    const x = side * (half - jamb / 2);
+    solid(x, level + header / 2, D / 2 - front / 2, jamb, header, front);
+    if (caged) {
+      // In a wire enclosure the jambs are steel angles with mesh between.
+      box(x, level + header / 2, D / 2 - 0.03, jamb, header, 0.04, look.paint, 'white', 0, 0, 0, 'metal');
+    } else cladBox(L, x, level + header / 2, D / 2 - front / 2, jamb, header, front, 0);
+    if (g !== 'scissor') box(side * (opening / 2 + 0.03), level + guide / 2, zg, 0.035, guide, 0.05, look.paint, 'white', 0, 0, 0, 'metal');
   }
-  box(0, level + header + 0.03, D / 2 + 0.004, opening + 0.02, 0.06, 0.012, 0x4b4239, 'wood');
+  box(0, level + header + 0.03, D / 2 + 0.004, opening + 0.02, 0.06, 0.012, caged ? look.paint : 0x4b4239, caged ? 'white' : 'wood', 0, 0, 0, caged ? 'metal' : 'lit');
   box(0, level - 0.004, D / 2 - front / 2, opening, 0.012, front, 0x5d5a55, 'white', 0, 0, 0, 'metal');
   box(0, level + 0.0025, D / 2 - front / 2, opening * 0.55, 0.002, front * 0.8, 0x8c8a84, 'white', 0, 0, 0, 'metal');
+  notice(L, j, level, opening, zg);
   // Chalk on the inside of the gate wall, for the car going past.
   plane(-s * (opening / 2 - 0.35), level + header + 0.55, D / 2 - front - 0.002, 0.52, 0.4, 0xffffff, chalk(id, j), Math.PI, 0, 0, 'lit');
-  // The gate: slatted oak on the old ones, mesh in a steel frame on the
-  // later. It rises to the header on sash weights.
-  const rise = header - 0.04 - gateGap;
-  const shutSolid = solid(0, level + gateGap + gateHigh / 2, zg, opening, gateHigh, 0.05);
+  const shutSolid = solid(0, level + gateGap + gh / 2, zg, opening, gh, 0.05);
   L.follow.push({ kind: 'landing', j, b: shutSolid, min: shutSolid.min.y });
-  const m = moving(
-    L,
-    0,
-    level,
-    zg,
-    (m) => {
-      const open = L.at === j && L.phase === 'idle' ? ease(L.gate) : 0;
-      m.makeTranslation(0, open * rise, 0);
-      return settled(L);
-    },
-    () => {
-      const y0 = level + gateGap,
-        g = gateHigh;
-      for (const y of [y0 + 0.035, y0 + g - 0.035]) box(0, y, zg, opening - 0.04, 0.07, 0.04, wood ? oak : steel(), wood ? 'wood' : 'white', 0, 0, 0, wood ? 'lit' : 'metal');
-      if (wood) {
-        const n = Math.round(opening / 0.11);
-        for (let i = 0; i < n; i++) {
-          const x = -opening / 2 + 0.05 + ((opening - 0.1) * i) / (n - 1);
-          box(x, y0 + g / 2, zg, 0.055, g - 0.06, 0.022, i % 4 === 1 ? 0x8d6b48 : oak, 'wood');
+  const opened = () => (L.at === j && L.phase === 'idle' ? ease(L.gate) : 0);
+  const y0 = level + gateGap;
+  const plate = (z) => plane(-s * (opening / 2 - 0.2), y0 + Math.min(gh, 0.9) / 2 + 0.12, z + 0.024, 0.2, 0.053, 0xffffff, gatePlate(), 0, 0, 0, 'sign');
+  if (g === 'scissor') {
+    // A folding lattice that closes up toward the jamb like a hand of cards.
+    const fold = -s * (opening / 2 - 0.02);
+    box(0, y0 + gh + 0.03, zg, opening + 0.06, 0.05, 0.06, look.paint, 'white', 0, 0, 0, 'metal');
+    moving(
+      L,
+      fold,
+      level,
+      zg,
+      (m) => {
+        m.makeScale(1 - 0.85 * opened(), 1, 1);
+        return settled(L);
+      },
+      () => {
+        const n = Math.max(7, Math.round(opening / 0.15) + 1),
+          bay = (opening - 0.04) / (n - 1),
+          x0 = -opening / 2 + 0.02;
+        for (let i = 0; i < n; i++) box(x0 + bay * i, y0 + gh / 2, zg, i === n - 1 ? 0.035 : 0.02, gh, 0.014, look.paint, 'white', 0, 0, 0, 'metal');
+        for (let i = 0; i < n - 1; i++) {
+          const x = x0 + bay * i;
+          for (const [a, b] of [[y0 + 0.08, y0 + gh / 2], [y0 + gh / 2, y0 + gh - 0.08]]) {
+            line(x, a, zg + 0.012, x + bay, b, zg + 0.012, 0.006, look.paint, 'box', 'white', 'metal');
+            line(x + bay, a, zg - 0.012, x, b, zg - 0.012, 0.006, look.paint, 'box', 'white', 'metal');
+          }
         }
-        line(-opening / 2 + 0.06, y0 + 0.07, zg + 0.02, opening / 2 - 0.06, y0 + g - 0.07, zg + 0.02, 0.016, 0x7e5f40, 'box', 'wood');
-      } else {
-        plane(0, y0 + g / 2, zg, opening - 0.06, g - 0.12, 0x2a2a28, wireMesh(), 0, 0, 0, 'metal');
-        for (const side of [-1, 1]) box(side * (opening / 2 - 0.02), y0 + g / 2, zg, 0.04, g, 0.04, steel(), 'white', 0, 0, 0, 'metal');
-      }
-      // The plate the law wants, on the gate itself.
-      plane(-s * (opening / 2 - 0.2), y0 + g / 2 + 0.12, zg + 0.024, 0.2, 0.053, 0xffffff, gatePlate(), 0, 0, 0, 'sign');
-      // A worn handle in the middle of the top rail.
-      line(-0.12, y0 + g - 0.12, zg + 0.05, 0.12, y0 + g - 0.12, zg + 0.05, 0.012, wood ? 0x6a5a48 : 0x8a8a82, 'pole', 'white', 'metal');
-      for (const x of [-0.12, 0.12]) line(x, y0 + g - 0.12, zg + 0.05, x, y0 + g - 0.12, zg + 0.02, 0.009, iron, 'pole', 'white', 'metal');
-    },
-  );
-  // Sash weights in the jamb guides, falling as the gate rises.
-  moving(
-    L,
-    0,
-    level,
-    zg,
-    (m) => {
-      const open = L.at === j && L.phase === 'idle' ? ease(L.gate) : 0;
-      m.makeTranslation(0, -open * rise * 0.9, 0);
-      return settled(L);
-    },
-    () => {
-      for (const side of [-1, 1]) {
-        pole(side * (opening / 2 + 0.03), level + header - 0.25, zg, 0.016, 0.38, 0x2b2a27, 'white', 'metal');
-      }
-    },
-  );
-  for (const side of [-1, 1]) line(side * (opening / 2 + 0.03), level + header, zg, side * (opening / 2 + 0.03), level + header - 0.05, zg, 0.004, 0x5a5650);
-  // The gate is worked from either side; it only lifts when the car is here.
-  const bounds = new T.Box3().setFromPoints([point(-opening / 2, level + gateGap, zg - 0.05), point(opening / 2, level + gateGap + gateHigh, zg + 0.06)]);
+        for (const y of [y0 + 0.01, y0 + gh]) box(0, y, zg, opening - 0.04, 0.02, 0.03, look.paint, 'white', 0, 0, 0, 'metal');
+        const lead = s * (opening / 2 - 0.06);
+        line(lead, y0 + 0.98, zg + 0.04, lead, y0 + 1.16, zg + 0.04, 0.011, 0x8a877e, 'pole', 'white', 'metal');
+        plate(zg);
+      },
+    );
+  } else if (g === 'bipart') {
+    // Two halves in the thickness of the wall: the upper rises into the
+    // wall over the opening, the lower drops into the wall below the sill.
+    // A canvas strap hangs from the upper half to pull it down by.
+    const gz = D / 2 - front / 2,
+      hh = gh / 2;
+    for (const [n, travel] of [[0, -1.02], [1, 1.07]]) {
+      moving(
+        L,
+        0,
+        level,
+        gz,
+        (m) => {
+          m.makeTranslation(0, opened() * travel, 0);
+          return settled(L);
+        },
+        () => {
+          const b = y0 + n * hh;
+          const slats = Math.round(opening / 0.1);
+          for (let i = 0; i < slats; i++) {
+            const x = -opening / 2 + ((i + 0.5) * opening) / slats;
+            box(x, b + hh / 2, gz, opening / slats - 0.006, hh - 0.02, 0.03, i % 3 === 1 ? 0xb8a674 : look.paint, 'wood');
+          }
+          for (const y of [b + 0.04, b + hh - 0.04]) box(0, y, gz + 0.022, opening - 0.02, 0.06, 0.014, 0x7a6a4a, 'wood');
+          if (n === 1) {
+            line(0.08 * s, b + 0.02, gz + 0.032, 0.08 * s, b - 0.42, gz + 0.032, 0.018, 0xb4a27e, 'box', 'white');
+            box(0.08 * s, b - 0.43, gz + 0.032, 0.05, 0.03, 0.01, 0x5a4a32, 'white', 0, 0, 0, 'metal');
+          } else plate(gz + 0.0);
+        },
+      );
+    }
+  } else {
+    // A half gate that rises to the header on sash weights.
+    const rise = header - 0.04 - gateGap;
+    moving(
+      L,
+      0,
+      level,
+      zg,
+      (m) => {
+        m.makeTranslation(0, opened() * rise, 0);
+        return settled(L);
+      },
+      () => {
+        const g8 = gh,
+          oaken = g === 'slat' || (g === 'panel' && wood);
+        const frame = oaken ? (g === 'slat' ? oak : look.paint) : look.paint;
+        for (const y of [y0 + 0.035, y0 + g8 - 0.035]) box(0, y, zg, opening - 0.04, 0.07, 0.04, frame, oaken ? 'wood' : 'white', 0, 0, 0, oaken ? 'lit' : 'metal');
+        if (g === 'slat') {
+          const n = Math.round(opening / 0.11);
+          for (let i = 0; i < n; i++) {
+            const x = -opening / 2 + 0.05 + ((opening - 0.1) * i) / (n - 1);
+            box(x, y0 + g8 / 2, zg, 0.055, g8 - 0.06, 0.022, i % 4 === 1 ? 0x8d6b48 : oak, 'wood');
+          }
+          line(-opening / 2 + 0.06, y0 + 0.07, zg + 0.02, opening / 2 - 0.06, y0 + g8 - 0.07, zg + 0.02, 0.016, 0x7e5f40, 'box', 'wood');
+        } else if (g === 'mesh') {
+          // Wire in an angle frame: an L of steel round the panel.
+          plane(0, y0 + g8 / 2, zg, opening - 0.06, g8 - 0.12, 0x2a2a28, wireMesh(), 0, 0, 0, 'metal');
+          for (const side of [-1, 1]) {
+            box(side * (opening / 2 - 0.02), y0 + g8 / 2, zg, 0.04, g8, 0.008, look.paint, 'white', 0, 0, 0, 'metal');
+            box(side * (opening / 2 - 0.004), y0 + g8 / 2, zg - 0.016, 0.008, g8, 0.04, look.paint, 'white', 0, 0, 0, 'metal');
+          }
+          box(0, y0 + g8 / 2, zg - 0.01, opening - 0.06, 0.035, 0.008, look.paint, 'white', 0, 0, 0, 'metal');
+        } else {
+          // A solid lower panel and a light of wired glass above it.
+          const p = 0.52;
+          box(0, y0 + 0.07 + p / 2, zg, opening - 0.06, p, 0.024, oaken ? 0x5a3626 : look.paint, oaken ? 'wood' : 'white', 0, 0, 0, oaken ? 'lit' : 'metal');
+          box(0, y0 + 0.07 + p + 0.02, zg, opening - 0.04, 0.04, 0.04, frame, oaken ? 'wood' : 'white', 0, 0, 0, oaken ? 'lit' : 'metal');
+          plane(0, y0 + (0.11 + p + g8 - 0.07) / 2, zg, opening - 0.08, g8 - 0.18 - p, 0xb8c4c0, 'white', 0, 0, 0, 'wired');
+          for (const side of [-1, 1]) box(side * (opening / 2 - 0.02), y0 + g8 / 2, zg, 0.04, g8, 0.04, frame, oaken ? 'wood' : 'white', 0, 0, 0, oaken ? 'lit' : 'metal');
+        }
+        plate(zg);
+        // A worn handle in the middle of the top rail.
+        line(-0.12, y0 + g8 - 0.12, zg + 0.05, 0.12, y0 + g8 - 0.12, zg + 0.05, 0.012, oaken ? 0x6a5a48 : 0x8a8a82, 'pole', 'white', 'metal');
+        for (const x of [-0.12, 0.12]) line(x, y0 + g8 - 0.12, zg + 0.05, x, y0 + g8 - 0.12, zg + 0.02, 0.009, iron, 'pole', 'white', 'metal');
+      },
+    );
+    // Sash weights in the jamb guides, falling as the gate rises.
+    moving(
+      L,
+      0,
+      level,
+      zg,
+      (m) => {
+        m.makeTranslation(0, -opened() * rise * 0.9, 0);
+        return settled(L);
+      },
+      () => {
+        for (const side of [-1, 1]) pole(side * (opening / 2 + 0.03), level + header - 0.25, zg, 0.016, 0.38, 0x2b2a27, 'white', 'metal');
+      },
+    );
+    for (const side of [-1, 1]) line(side * (opening / 2 + 0.03), level + header, zg, side * (opening / 2 + 0.03), level + header - 0.05, zg, 0.004, 0x5a5650);
+  }
+  // The gate is worked from either side; it only opens when the car is here.
+  const bounds = new T.Box3().setFromPoints([point(-opening / 2, level + gateGap, zg - 0.08), point(opening / 2, level + gateGap + Math.min(gh, 1.2), zg + 0.06)]);
   touchBox(
     bounds,
     1.7,
@@ -427,6 +607,57 @@ function landing(L, j, level, opening) {
       },
     );
   }
+}
+// The capacity, shown the way each house's lift company showed it.
+function noticeSheet(L, how) {
+  const { id, k, look } = L,
+    lbs = k.lbs.toLocaleString('en-US');
+  if (how === 'lintel') {
+    const ink = look.clad === 'brick' ? '#e4d8b8' : '#24211d';
+    return sheet('lift-lintel' + id, 360, 60, null, ink, (c, w, h) => {
+      centred(c, 'CAPACITY ' + lbs + ' LBS.', w / 2, 24, 26, 'Georgia');
+      centred(c, 'FREIGHT  ·  NO PASSENGERS', w / 2, 49, 13, 'Georgia');
+    }, 9000);
+  }
+  if (how === 'sill')
+    return sheet('lift-sill' + id, 400, 44, null, '#b7b2a6', (c, w, h) => {
+      centred(c, k.maker.replace(' ELEVATOR', '').replace(' CO.', '') + '  ' + k.year + '  ·  ' + lbs + ' LBS.', w / 2, h / 2 + 1, 22, 'Georgia');
+    }, 7000);
+  return sheet('lift-card' + id, 150, 200, '#e9e0c6', '#22201d', (c, w, h) => {
+    centred(c, 'NOTICE', w / 2, 20, 17);
+    c.fillRect(18, 32, w - 36, 1);
+    centred(c, 'THIS IS A FREIGHT', w / 2, 52, 11, 'Georgia', '');
+    centred(c, 'ELEVATOR. LOAD NOT', w / 2, 68, 11, 'Georgia', '');
+    centred(c, 'TO EXCEED', w / 2, 84, 11, 'Georgia', '');
+    centred(c, lbs + ' LBS.', w / 2, 110, 22);
+    centred(c, 'Operator and one', w / 2, 138, 10, 'Georgia', '');
+    centred(c, 'attendant only.', w / 2, 152, 10, 'Georgia', '');
+    centred(c, 'CARMODY ESTATES', w / 2, 180, 9);
+  }, 12000);
+}
+function notice(L, j, level, opening, zg) {
+  const { D, half, look } = L,
+    s = L.dir;
+  let how = look.notice;
+  const caged = halfGate(look.gate) && j > 0;
+  if (how === 'lintel' && !caged) {
+    plane(0, level + header + 0.36, D / 2 + 0.003, 0.84, 0.14, 0xffffff, noticeSheet(L, how), 0, 0, 0, 'lit');
+    return;
+  }
+  if (how === 'sill') {
+    plane(0, level + 0.0045, D / 2 - front / 2 + 0.012, Math.min(0.9, opening * 0.7), 0.1, 0xffffff, noticeSheet(L, how), 0, -Math.PI / 2, 0, 'lit');
+    return;
+  }
+  // A card in a brass frame on the jamb (or, on a caged landing, an
+  // enamel plate wired to the mesh over the header).
+  if (how === 'lintel') {
+    box(0, level + header + 0.3, D / 2 - 0.004, 0.6, 0.11, 0.008, look.clad === 'brick' ? 0x1e2638 : 0xe9e2cc, 'white', 0, 0, 0, 'metal');
+    plane(0, level + header + 0.3, D / 2 + 0.001, 0.56, 0.093, 0xffffff, noticeSheet(L, 'lintel'), 0, 0, 0, 'lit');
+    return;
+  }
+  const x = -s * (half - (half - opening / 2) / 2);
+  box(x, level + 1.45, D / 2 + 0.006, 0.12, 0.155, 0.01, brass, 'white', 0, 0, 0, 'metal');
+  plane(x, level + 1.45, D / 2 + 0.012, 0.1, 0.133, 0xffffff, noticeSheet(L, 'card'), 0, 0, 0, 'lit');
 }
 // Where the car is, in floors from the bottom, for a dial.
 function dialAt(y) {
@@ -461,8 +692,11 @@ function callStation(L, j, level, zg, opening) {
   box(x, level + 0.012, zg + 0.07, 0.13, 0.024, 0.09, 0x6f6a5f, 'white', 0, 0, 0, 'metal');
   touch(x, level + 0.03, zg + 0.07, 0.07, 0.34, 'Press the toe plate: call the car', (audio, notify) => request(L, j, audio, notify), () => lens.height < 0.5);
 }
-function gateTitle(L, j) {
+function gateTitle(L, j, car) {
   if (L.at !== j || L.phase !== 'idle') return 'Try the gate';
+  const g = car ? 'scissor' : L.look.gate;
+  if (g === 'scissor') return L.gateGoal ? 'Close the gate' : 'Open the gate';
+  if (g === 'bipart') return L.gateGoal ? 'Close the gate' : 'Part the gate';
   return L.gateGoal ? 'Lower the gate' : 'Raise the gate';
 }
 function gateUse(L, j, audio, notify) {
@@ -533,7 +767,7 @@ function car(L) {
   const { k, id, cx, zf, zr, zc, dc, half } = L,
     s = L.dir;
   const steel = 0x3a3936,
-    plank = k.car === 'steel' ? 0x6d6a62 : 0x8d6c4a;
+    plank = L.look.boards;
   const gx = cx - 0.035; // the car gate's half width
   const zg = zf - 0.05;
   L.gateway = rect(-cx, cx, zg - 0.06, L.D / 2 + 0.1);
@@ -548,6 +782,9 @@ function car(L) {
   rides(0, -0.13, zc, 2 * cx, 0.25, dc);
   const gateSolid = rides(0, gateGap + 0.93, zg, 2 * gx, 1.86, 0.05, 'gate');
   const touchesCar = [];
+  const bulb = point(0, carHigh - 0.3, zc),
+    pitLamp = point(0, -0.25, L.zi - 0.3);
+  L.lit = null;
   moving(
     L,
     0,
@@ -556,6 +793,12 @@ function car(L) {
     (m) => {
       tick(L);
       m.makeTranslation(0, L.y, 0);
+      if (L.y !== L.lit) {
+        L.lit = L.y;
+        ridingLamp(id, 0, bulb.x, L.y + bulb.y, bulb.z, L.look.bulb, 2.6);
+        // The pit lamp is seen only with the car away from the bottom.
+        ridingLamp(id, 1, pitLamp.x, pitLamp.y, pitLamp.z, L.y > 1.2 ? 0.22 : 0, 0.4);
+      }
       for (const f of L.follow) {
         if (f.kind === 'car') {
           f.b.min.y = f.min + L.y;
@@ -592,18 +835,18 @@ function car(L) {
       // Sling: stiles at the rails, crosshead overhead, safety plank below.
       for (const side of [-1, 1]) {
         const x = side * (cx + 0.035);
-        box(x, carHigh / 2 - 0.12, zc, 0.05, carHigh + 0.24, 0.1, k.paint, 'white', 0, 0, 0, 'metal');
+        box(x, carHigh / 2 - 0.12, zc, 0.05, carHigh + 0.24, 0.1, L.look.paint, 'white', 0, 0, 0, 'metal');
         for (const y of [-0.2, carHigh - 0.04]) box(side * (half - 0.06), y, zc, 0.06, 0.12, 0.07, 0x2d2c29, 'white', 0, 0, 0, 'metal');
         box(side * (half - 0.07), -0.25, zc, 0.07, 0.07, 0.11, 0x5e2a1e, 'white', 0, 0, 0, 'metal');
       }
-      box(0, carHigh - 0.05, zc, 2 * cx + 0.17, 0.16, 0.1, k.paint, 'white', 0, 0, 0, 'metal');
-      box(0, -0.2, zc, 2 * cx + 0.17, 0.1, 0.12, k.paint, 'white', 0, 0, 0, 'metal');
+      box(0, carHigh - 0.05, zc, 2 * cx + 0.17, 0.16, 0.1, L.look.paint, 'white', 0, 0, 0, 'metal');
+      box(0, -0.2, zc, 2 * cx + 0.17, 0.1, 0.12, L.look.paint, 'white', 0, 0, 0, 'metal');
       box(0, carHigh + 0.05, zc, 0.22, 0.04, 0.14, 0x2a2926, 'white', 0, 0, 0, 'metal');
       for (const dx of [-0.05, 0, 0.05]) pole(dx, carHigh + 0.12, zc, 0.011, 0.1, 0x6b6862, 'white', 'metal');
       // The enclosure.
       cage(L, k, cx, zr, zf, zc, dc);
       // A caged bulb under the crosshead.
-      ball(0, carHigh - 0.24, zc, 0.05, 0.065, 0.05, 0xffd9a0, 'white', 'glow');
+      ball(0, carHigh - 0.24, zc, 0.05, 0.065, 0.05, 0xfff0d0, 'white', 'glow');
       for (let a = 0; a < 4; a++) {
         const r = 0.045;
         line(Math.cos(a * 1.57) * r, carHigh - 0.3, zc + Math.sin(a * 1.57) * r, Math.cos(a * 1.57) * r * 0.6, carHigh - 0.16, zc + Math.sin(a * 1.57) * r * 0.6, 0.0025, 0x232220);
@@ -625,23 +868,34 @@ function car(L) {
   carGate(L, gx, zg, gateSolid, touchesCar);
 }
 function cage(L, k, cx, zr, zf, zc, dc) {
+  k = { ...k, car: L.look.car };
   const wood = k.car === 'wood',
     high = 2.13;
   const steel = 0x3a3936;
   const panel = (x, z, w, ry) => {
     const rot = ry;
-    if (wood) {
-      // Boarded to the rail at 1.22, open above but for two rails.
-      const n = Math.round(w / 0.1);
+    if (k.car === 'tin' && !ry) {
+      // A back of pressed tin, painted, to the top rail.
+      box(x, high / 2, z, w, high, 0.012, 0xb8ae96, 'oldTin');
+      for (const y of [0.04, high]) box(x, y, z + 0.012, w, 0.05, 0.03, L.look.paint, 'white', 0, 0, 0, 'metal');
+      return;
+    }
+    if (wood || k.car === 'tin') {
+      // Boarded to the rail at 1.22, open above but for two rails, with a
+      // kick band of sheet steel where the trucks strike.
+      const n = Math.round(w / 0.13);
+      const inner = ry ? -Math.sign(x) * 0.014 : 0.014;
+      if (ry) box(x + inner, 0.17, z, 0.004, 0.3, w, 0x4a4a46, 'white', 0, 0, 0, 'metal');
+      else box(x, 0.17, z + inner, w, 0.3, 0.004, 0x4a4a46, 'white', 0, 0, 0, 'metal');
       for (let i = 0; i < n; i++) {
         const t = -w / 2 + ((i + 0.5) * w) / n;
-        const tone = new T.Color(0x9c7a52).multiplyScalar(0.86 + 0.14 * Math.sin(i * 3.1 + L.id)).getHex();
+        const tone = new T.Color(L.look.boards).multiplyScalar(0.86 + 0.14 * Math.sin(i * 3.1 + L.id)).getHex();
         if (ry) box(x, 0.61, z + t, 0.022, 1.2, w / n - 0.004, tone, 'wood');
         else box(x + t, 0.61, z, w / n - 0.004, 1.2, 0.022, tone, 'wood');
       }
       for (const y of [1.25, 1.7, high]) {
-        if (ry) box(x, y, z, 0.05, 0.06, w, 0x7a5a3a, 'wood');
-        else box(x, y, z, w, 0.06, 0.05, 0x7a5a3a, 'wood');
+        if (ry) box(x, y, z, 0.05, 0.06, w, L.look.paint, 'white', 0, 0, 0, 'metal');
+        else box(x, y, z, w, 0.06, 0.05, L.look.paint, 'white', 0, 0, 0, 'metal');
       }
     } else {
       const lower = k.car === 'steel' ? 1.25 : 0;
@@ -655,8 +909,8 @@ function cage(L, k, cx, zr, zf, zc, dc) {
         if (ry) box(x, y, z, 0.035, 0.035, w, steel, 'white', 0, 0, 0, 'metal');
         else box(x, y, z, w, 0.035, 0.035, steel, 'white', 0, 0, 0, 'metal');
       }
-      // A wooden bumper rail at truck height.
-      for (const y of [0.32, 0.82]) {
+      // A wooden bumper rail at truck height (none on the open cages).
+      if (k.car !== 'cage' || L.look.gate !== 'scissor') for (const y of [0.32, 0.82]) {
         if (ry) box(x * 0.985, y, z, 0.03, 0.1, w - 0.06, 0x7a5a3a, 'wood');
         else box(x, y, z + 0.02, w - 0.06, 0.1, 0.03, 0x7a5a3a, 'wood');
       }
@@ -665,7 +919,7 @@ function cage(L, k, cx, zr, zf, zc, dc) {
   for (const side of [-1, 1]) panel(side * cx, zc, dc, true);
   panel(0, zr, 2 * cx, false);
   for (const side of [-1, 1])
-    for (const z of [zr, zf]) box(side * cx, high / 2, z, 0.04, high, 0.04, wood ? 0x6e5034 : steel, wood ? 'wood' : 'white', 0, 0, 0, wood ? 'lit' : 'metal');
+    for (const z of [zr, zf]) box(side * cx, high / 2, z, 0.04, high, 0.04, L.look.paint, 'white', 0, 0, 0, 'metal');
 }
 // The folding gate on the car. Its pickets bunch toward the core side;
 // the lattice between them closes up like a hand of cards.
@@ -676,7 +930,7 @@ function carGate(L, gx, zg, gateSolid, touchesCar) {
     lo = gateGap,
     hi = gateGap + 1.86;
   const shutBy = (s) => 1 - 0.86 * ease(s);
-  const steel = 0x3b3a37;
+  const steel = new T.Color(L.look.paint).lerp(new T.Color(0x3b3a37), 0.45).getHex();
   for (let i = 0; i < n; i++) {
     const x = -gx + (2 * gx * i) / (n - 1);
     moving(
@@ -725,7 +979,7 @@ function carGate(L, gx, zg, gateSolid, touchesCar) {
   const o = touchBox(
     local.clone(),
     1.7,
-    () => gateTitle(L, L.at),
+    () => gateTitle(L, L.at, true),
     (audio, notify) => gateUse(L, L.at, audio, notify),
     L.skip,
   );
@@ -794,21 +1048,23 @@ function controls(L, touchesCar) {
   }
   // Buttons, in a black station with an emergency stop; toe buttons below
   // for a porter with a loaded truck.
-  box(wx, 1.2, wz, 0.03, 0.42, 0.13, 0x161412, 'white', 0, 0, 0, 'metal');
+  // On the front post by the gate, where a visitor stepping in faces it.
+  const bz = zf - 0.13;
+  box(wx, 1.2, bz, 0.03, 0.42, 0.13, 0x161412, 'white', 0, 0, 0, 'metal');
   for (let j = 0; j < 4; j++) {
     const y = 1.02 + j * 0.085;
-    pole(wx - s * 0.018, y, wz, 0.017, 0.012, 0xe8e0cc, 'white', 'metal');
-    const o = touch(wx - s * 0.025, y, wz, 0.04, 1.05, () => (L.at === j ? 'Press ' + (j + 1) + ': this floor' : 'Press ' + (j + 1) + ': to the ' + storey[j]), (audio, notify) => {
+    add('pole', wx - s * 0.018, y, bz, 0.034, 0.012, 0.034, 0xe8e0cc, 'white', 0, 0, Math.PI / 2, 'metal');
+    const o = touch(wx - s * 0.025, y, bz, 0.045, 1.6, () => (L.at === j ? 'Press ' + (j + 1) + ': this floor' : 'Press ' + (j + 1) + ': to the ' + storey[j]), (audio, notify) => {
       audio.lift?.('button');
       request(L, j, audio, notify);
     });
     o.arm = true;
     near(o, y);
   }
-  ball(wx - s * 0.02, 1.37, wz, 0.03, 0.03, 0.03, 0xa3251c, 'white', 'metal');
+  ball(wx - s * 0.02, 1.37, bz, 0.03, 0.03, 0.03, 0xa3251c, 'white', 'metal');
   for (const [d, up] of [[-0.08, true], [0.08, false]]) {
     const x = wx - s * 0.12,
-      z = wz + d;
+      z = bz - 0.1 + d;
     box(x, 0.016, z, 0.09, 0.032, 0.07, 0x2a2826, 'white', 0, 0, 0, 'metal');
     pole(x, 0.036, z, 0.025, 0.012, up ? 0x8e8a7d : 0x6d6a60, 'white', 'metal');
     near(

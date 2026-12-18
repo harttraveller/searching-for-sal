@@ -4,6 +4,7 @@
 // variable, the hook reports the problem instead of breaking the page.
 import * as ClaudeT from 'three';
 import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from './route.js';
+import { rearOpenings as claudeRearOpenings } from './geography.js';
 
 {
   const tryGet = (fn, fallback = null) => {
@@ -27,6 +28,11 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     } catch (e) {}
     try {
       updateStreet(clock, characterTime, streetMotion);
+    } catch (e) {}
+    // The hour's light, as the game's own frame sets it: without this a
+    // held picture keeps the light of the moment it was held.
+    try {
+      hourTick(clock, false);
     } catch (e) {}
     draw(clock);
   };
@@ -61,6 +67,8 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     fn,
     // Anything in main.js scope, by name: claude.peek('buildTimes').
     peek: (expression) => eval(expression),
+    // The hour of the day: claude.hours.setHour(21), claude.hours.day.hour.
+    hours: { setHour: (h) => setHour(h), day },
     errors: () => window.__claudeErrors || [],
     ready: () => tryGet(() => ready, false),
     // Freeze the game loop so only our draws reach the canvas.
@@ -346,6 +354,89 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         out.top = rows.slice(0, top);
       }
       return out;
+    },
+    // Switch one of the renderer's culling rules off (and on again), for
+    // comparing frames: 'rear' (yards seen from indoors only through the
+    // rear wall's openings) or 'moving' (moving batches culled by sphere
+    // and by distance). Review only: the game has no such switch.
+    cull(rule, on) {
+      const kept = (this._culls ??= {});
+      if (rule === 'rear') {
+        for (let id = 0; id < 8; id++) {
+          const list = claudeRearOpenings(id);
+          if (!on && list.length) {
+            (kept.rear ??= [])[id] = list.splice(0);
+          } else if (on && kept.rear?.[id]) {
+            list.splice(0, list.length, ...kept.rear[id]);
+            kept.rear[id] = null;
+          }
+        }
+      } else if (rule === 'moving') {
+        scene.traverse((o) => {
+          const u = o.userData;
+          if (!u || !u.heart) return;
+          if (!on) {
+            u.claudeSwell ??= u.swell;
+            u.swell = 1e9;
+            o.frustumCulled = false;
+          } else if (u.claudeSwell !== undefined) {
+            u.swell = u.claudeSwell;
+            u.claudeSwell = undefined;
+            o.frustumCulled = true;
+          }
+        });
+      }
+      return on;
+    },
+    // The frame as drawn, read back: for comparing two states of the same
+    // view. `frames` draws let exposure and the resolve settle first.
+    pixels(frames = 2) {
+      const gl = renderer.getContext(),
+        i = renderer.info,
+        was = i.autoReset;
+      i.autoReset = false;
+      for (let k = 0; k < frames; k++) {
+        i.reset();
+        redraw();
+      }
+      gl.finish();
+      const w = gl.drawingBufferWidth,
+        h = gl.drawingBufferHeight,
+        data = new Uint8Array(w * h * 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      i.autoReset = was;
+      return { data, calls: i.render.calls, triangles: i.render.triangles, w, h };
+    },
+    // Does a culling rule change the picture from here? Draws the view
+    // with the rule, without it, and with it again; reports the pixels
+    // that differ by more than `tolerance` between with and without, and
+    // between the two draws with it (the noise any two draws have).
+    sameWithout(rule, tolerance = 6, frames = 2) {
+      const count = (a, b) => {
+        let n = 0,
+          worst = 0;
+        for (let k = 0; k < a.length; k += 4) {
+          const d = Math.max(Math.abs(a[k] - b[k]), Math.abs(a[k + 1] - b[k + 1]), Math.abs(a[k + 2] - b[k + 2]));
+          if (d > tolerance) n++;
+          if (d > worst) worst = d;
+        }
+        return [n, worst];
+      };
+      const A = this.pixels(frames);
+      this.cull(rule, false);
+      let B;
+      try {
+        B = this.pixels(frames);
+      } finally {
+        this.cull(rule, true);
+      }
+      const out = { calls: [A.calls, B.calls], triangles: [A.triangles, B.triangles] };
+      if (A.calls === B.calls && A.triangles === B.triangles) return { ...out, same: true, skipped: true };
+      const A2 = this.pixels(frames);
+      const [differ, worst] = count(A.data, B.data),
+        [noise, noiseWorst] = count(A.data, A2.data);
+      return { ...out, differ, worst, noise, noiseWorst, same: differ <= noise };
     },
     // Where the draw calls of the view come from: the batches in the eye's
     // frustum counted by sheet, by kind, by mode and by section, with how
