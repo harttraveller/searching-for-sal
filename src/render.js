@@ -580,6 +580,14 @@ void main(){
    gl_FragColor=texture2D(diffuseTex,U);
    return;
  #endif
+ #ifdef WARMPOOL
+   // A painted pool of lamplight: a soft disc added over what is under it.
+   if(baking||pass!=0)discard;
+   float pd=length(U-.5)*2.;
+   float pf=1.-smoothstep(0.,1.,pd);
+   gl_FragColor=vec4(C,pf*pf);
+   return;
+ #endif
  #ifdef LIGHTGAP
    if(baking||pass!=0)discard;
    float lengthwise=abs(U.x-.5);
@@ -1371,7 +1379,7 @@ void main(){
 }`;
 export function material(map, mode = 'lit', service = null) {
   const ink = textures[map]?.userData.ink;
-  const gap = mode === 'haze' || mode === 'lightgap' || mode === 'projected';
+  const gap = mode === 'haze' || mode === 'lightgap' || mode === 'projected' || mode === 'warmpool';
   const glass =
     mode === 'glass' ||
     mode === 'powder' ||
