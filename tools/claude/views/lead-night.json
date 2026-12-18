@@ -1,0 +1,18 @@
+[
+ {"name":"01-start-n","x":-0.474,"z":9.43,"yaw":0,"pitch":-0.05,"n":0,"level":0},
+ {"name":"02-start-e","x":-0.474,"z":9.43,"yaw":-1.571,"pitch":0.05,"n":0,"level":0},
+ {"name":"03-mid-s","x":5.6,"z":-6,"yaw":3.142,"pitch":0.05,"n":0,"level":0},
+ {"name":"04-up","x":5.6,"z":-6,"yaw":0.6,"pitch":0.75,"n":0,"level":0},
+ {"name":"05-coffee","x":-5.3,"z":-8,"yaw":1.571,"pitch":-0.08,"n":0,"level":0},
+ {"name":"06-sideb","x":-5.3,"z":12,"yaw":1.571,"pitch":-0.08,"n":0,"level":0},
+ {"name":"07-hall44","x":-12.45,"z":14.6,"yaw":0.35,"pitch":-0.05,"n":0,"level":0},
+ {"name":"08-hall46-f2","x":-12.45,"z":4.4,"yaw":0.35,"pitch":-0.05,"n":0,"level":4.1},
+ {"name":"09-flat44-2","x":-10.6,"z":12,"yaw":-1.571,"pitch":-0.05,"n":0,"level":4.1},
+ {"name":"10-flat47-2","x":21.9,"z":2,"yaw":1.571,"pitch":-0.05,"n":0,"level":4.1},
+ {"name":"11-roof44-across","x":-14.6,"z":15.4,"yaw":1.571,"pitch":-0.28,"n":0,"level":13.55},
+ {"name":"12-roof47-west","x":16.2,"z":2,"yaw":1.571,"pitch":-0.2,"n":0,"level":13.55},
+ {"name":"13-yard45","x":27.05,"z":15.7,"yaw":-0.7,"pitch":-0.12,"n":0,"level":0},
+ {"name":"14-yard44","x":-16.5,"z":12,"yaw":1.571,"pitch":-0.1,"n":0,"level":0},
+ {"name":"15-roof50-north","x":-9,"z":-22.4,"yaw":0,"pitch":-0.3,"n":0,"level":13.55},
+ {"name":"16-street-7cm","x":1.2,"z":6.0,"yaw":0.4,"pitch":0.1,"n":2,"level":0}
+]
