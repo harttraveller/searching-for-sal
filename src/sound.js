@@ -220,6 +220,65 @@ export function soundscape() {
         knock('tick', 0.09, 1.25);
         knock('tick', 0.04, 1.3, 0.24);
       }
+    } else eggsPath(kind, k);
+  }
+  // ---- Eggs on the way in, third set (src/eggs: skully, buzzed, bellback,
+  // knocks) ----
+  function eggsPath(kind, k) {
+    if (kind === 'skully') {
+      // A waxed crown cap: the flick of a fingernail, the skid over
+      // bluestone, the click as it stops. 0 is picking it up.
+      if (k === 0) return knock('tick', 0.05, 1.5);
+      knock('snap', 0.1, 1.25);
+      knock('runners', 0.045, 2.1, 0.02);
+      knock('tick', 0.06, 1.12, 0.46);
+      if (k === 13) knock('tick', 0.035, 0.9, 0.54);
+    } else if (kind === 'release') {
+      // A street door's electric strike: a coarse 120 Hz hum, then the
+      // latch letting go.
+      for (let j = 0; j < 4; j++) {
+        chime(120, j * 0.28, 0.36, 0.016, 'sawtooth', -0.1);
+        chime(240, j * 0.28, 0.3, 0.005, 'square', -0.1);
+      }
+      knock('latch', 0.09, 0.9, 1.12);
+    } else if (kind === 'bellback') {
+      // Another rider's bell, a thumb bell pitched higher, a block off,
+      // twice and then twice again a little nearer.
+      for (const [t, v, pan] of [[0, 0.004, -0.7], [0.15, 0.004, -0.7], [0.95, 0.006, -0.5], [1.1, 0.006, -0.5]]) {
+        chime(2093, t, 0.9, v, 'sine', pan);
+        chime(2101, t, 0.7, v * 0.7, 'sine', pan);
+        chime(4304, t, 0.3, v * 0.4, 'sine', pan);
+      }
+    } else if (kind === 'kite') {
+      // Out of the leaves, the paper slapping as it sideslips; then down.
+      if (k === 0) {
+        for (let j = 0; j < 4; j++) knock('leaf', 0.12, 0.8 + 0.1 * j, j * 0.09);
+        for (let j = 0; j < 6; j++) knock('runners', 0.05, 1.6 + 0.2 * (j % 2), 0.5 + j * 0.31);
+      } else knock('leaf', 0.1, 0.7);
+    } else if (kind === 'lap') {
+      // A tongue in a steel bowl: quick small wet clicks, twice over.
+      for (let j = 0; j < 7; j++) {
+        knock('snap', 0.03, 0.5 + 0.06 * (j % 3), 0.28 * j + (j > 3 ? 0.3 : 0));
+        chime(900 + 140 * (j % 3), 0.28 * j + 0.01 + (j > 3 ? 0.3 : 0), 0.08, 0.003);
+      }
+    } else if (kind === 'owlknock') {
+      // An upright behind a shut door: the B-flat below middle C, once a
+      // knock, then a soft run down from the F above.
+      const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+      for (let j = 0; j < k; j++) {
+        chime(hz(58), j * 0.26, 1.2, 0.012, 'triangle', 0.25);
+        chime(hz(46), j * 0.26, 1.4, 0.008, 'sine', 0.25);
+      }
+      [65, 63, 62, 60, 58].forEach((m, j) => chime(hz(m), k * 0.26 + 0.35 + j * 0.13, 0.9, 0.008, 'triangle', 0.25));
+    } else if (kind === 'rap') {
+      // A knock answered: k is how many raps, a little apart, through a
+      // wall or down a pipe (k >= 10: on iron, ringing).
+      const n = k % 10,
+        iron = k >= 10;
+      for (let j = 0; j < n; j++) {
+        knock(iron ? 'tock' : 'wood', iron ? 0.05 : 0.09, iron ? 0.7 : 0.8, j * 0.24);
+        if (iron) chime(310, j * 0.24, 0.6, 0.004, 'sine', 0.1);
+      }
     }
   }
   // A voice is a source in metres or an ambient bed with no position.
