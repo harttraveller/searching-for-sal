@@ -109,6 +109,29 @@ export function foundry() {
           : 0.672 - (0.273 * profile[k][1]) / 0.077;
     u.setXY(j, 1 - u.getX(j), v);
   }
+  // The far tyre (visibility.js, alternate): every second column, and of
+  // the profile the rows that carry the outline and the rim's edge, the
+  // tread's grooves left to the picture. Points, normals and UVs are the
+  // full tyre's own, so the tread and the lettering stay where they were.
+  const rows = [0, 1, 3, 5, 6, 8, 10, 11, 12, 31, 32, 33, 35, 37, 38, 40, 42, 43],
+    n = profile.length,
+    pick = (a, size) => {
+      const out = [];
+      for (let i = 0; i <= 52; i += 2) for (const j of rows) for (let c = 0; c < size; c++) out.push(a.array[(i * n + j) * size + c]);
+      return new T.Float32BufferAttribute(out, size);
+    };
+  const far = new T.BufferGeometry(),
+    index = [],
+    m = rows.length;
+  for (let i = 0; i < 26; i++)
+    for (let j = 0; j < m - 1; j++) {
+      const a = i * m + j,
+        b = a + m;
+      index.push(a, b, a + 1, b + 1, a + 1, b);
+    }
+  far.setIndex(index);
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) far.setAttribute(name, pick(g.attributes[name], size));
+  g.userData.coarse = far;
   // Named apart from the homes' 'bead', a small sphere. Sharing the name
   // turned every fruit and lamp bulb upstairs into a wheel rim.
   spun('rimBead', [

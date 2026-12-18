@@ -43,10 +43,19 @@ function fewerRows(source, rows) {
   g.computeVertexNormals();
   return g;
 }
+// Shapes added for the cost of a frame that the review tools can switch
+// off to compare (slim.on): the coarse tyre, which its builder hangs on
+// its shape.
+export const slim = { on: true };
+const added = new Set();
 function alternate(kind, source) {
   if (coarse.has(kind)) return coarse.get(kind);
   let g;
-  if (kind === 'ball') g = new T.SphereGeometry(0.5, 6, 4);
+  if (source?.userData?.coarse) {
+    g = source.userData.coarse;
+    added.add(kind);
+  }
+  else if (kind === 'ball') g = new T.SphereGeometry(0.5, 6, 4);
   else if (kind === 'hub' || kind === 'pole') g = new T.CylinderGeometry(0.5, 0.5, 1, 8);
   else if (kind === 'seed') g = new T.IcosahedronGeometry(0.5, 0);
   else if (kind === 'twig') g = new T.CylinderGeometry(0.32, 0.5, 1, 4);
@@ -94,7 +103,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     west = min(west, center.x - half);
     east = max(east, center.x + half);
   }
-  groups.push({ mesh, limits, count, source, simple, detail: source, room, near: count, mirror: count, reach, west, east, out: false });
+  groups.push({ mesh, limits, count, source, simple, mine: added.has(kind), coarseEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
 }
 // From inside a house whose own front is out of view, nothing east of the
 // west row's front wall (or west of the east row's) can be seen: no line of
@@ -187,7 +196,7 @@ function sort(g, p, pixels) {
     else i++;
   }
   if (changed) a.needsUpdate = b.needsUpdate = true;
-  g.detail = g.simple && coarseEnough ? g.simple : g.source;
+  g.coarseEnough = coarseEnough;
   g.near = end;
   g.mirror = front;
 }
@@ -219,14 +228,16 @@ export function reflectedDetail(camera, height, lean = true) {
   for (const lod of crowns) lod.update(camera);
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.mirror;
-    if (g.simple) g.mesh.geometry = g.simple;
+    const simple = slim.on || !g.mine ? g.simple : null;
+    g.mesh.geometry = simple || g.source;
     if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
 export function eyeDetail(lean = true) {
   for (const g of groups) {
     g.mesh.count = g.out ? 0 : g.near;
-    if (g.simple) g.mesh.geometry = g.detail;
+    const simple = slim.on || !g.mine ? g.simple : null;
+    g.mesh.geometry = simple && g.coarseEnough ? simple : g.source;
     if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
   }
 }
