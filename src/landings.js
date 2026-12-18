@@ -1040,7 +1040,7 @@ export function callPanel(id) {
       buttons.push(point(0.077, y, 0.046));
     }
     // Who answers, and how often: src/street-answers/bells.js.
-    bellPanel(id, point(0.02, -0.02, 0.04), buttons, intercom[id]);
+    bellPanel(id, [0.02, -0.02, 0.04], buttons, intercom[id]);
     for (let j of [-1, 1])
       for (let k of [-1, 1]) {
         const x = 0.102 * j,

@@ -62,7 +62,9 @@ function state(row) {
 }
 export function bellPanel(id, at, buttons, first) {
   let last = -Infinity;
-  touch(at.x, at.y, at.z, 0.22, 2.6, () => 'Buzz ' + (2 + aimed(buttons)) + 'F', (audio, notify) => {
+  // 'at' is in the panel's own frame (touch() places it); the buttons are
+  // world points, for the aim.
+  touch(...at, 0.22, 2.6, () => 'Buzz ' + (2 + aimed(buttons)) + 'F', (audio, notify) => {
     const now = performance.now();
     if (now - last < 900) return;
     last = now;
