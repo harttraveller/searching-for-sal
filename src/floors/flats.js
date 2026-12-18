@@ -14,7 +14,7 @@ import { point, solids, pi } from '../render.js';
 import { fineFits } from '../contact.js';
 import { entryPaths } from '../route.js';
 import { places } from '../homes/places.js';
-import { decal, laid, drift, felt, tuft, fallen, lost, left as things } from './kit.js';
+import { decal, laid, drift, felt, tuft, grain, fallen, lost, left as things } from './kit.js';
 import { commons } from './commons.js';
 
 const { sin, cos, hypot, floor, abs, min, max } = Math;
@@ -319,6 +319,25 @@ export function floorsFlat(id, j) {
     if (!clearOf(x, z, 0.01) || !hiddenOk(x, z)) continue;
     tuft(x, z, r, home.hair);
     made++;
+  }
+  // Crumbs and grit that no broom gets all of, thicker in a few places (where
+  // the household eats, where it comes in), so that no stretch of open
+  // floor is bare to an eye 7 cm above it. Its own run of numbers: nothing
+  // laid after this moves.
+  {
+    const g = generator(104729 + n * 7919);
+    const heaps = [];
+    for (let k = 0; k < 5; k++) heaps.push([g(-3.8, 3.8), g(-7.0, -0.8)]);
+    for (const [dx, dz] of doors.slice(0, 1)) heaps.push([dx * 0.85, dz * 0.85 - 0.4]);
+    for (let k = 0, made = 0; k < 1200 && made < 260; k++) {
+      const heap = k % 2 ? heaps[(k >> 1) % heaps.length] : null;
+      const x = heap ? heap[0] + g(-0.3, 0.3) + g(-0.3, 0.3) : g(-4.6, 4.6),
+        z = heap ? heap[1] + g(-0.3, 0.3) + g(-0.3, 0.3) : g(-7.6, -0.3);
+      if (!inRoom(x, z, 0.02) || !clearOf(x, z, 0.008)) continue;
+      if (hide && hypot(x - hide[0], z - hide[1]) < 0.3) continue;
+      grain(x, z, g);
+      made++;
+    }
   }
   // A mop's tide line along one skirting, where it is clear.
   {
