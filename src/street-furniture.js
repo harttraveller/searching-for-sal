@@ -16,6 +16,8 @@ import {
 } from './render.js';
 import { label, cream, iron, brass } from './block.js';
 import { eased } from './edges.js';
+import { postDoor, lodged } from './streetworks/post.js';
+import { meterWorks } from './streetworks/meter.js';
 import * as T from 'three';
 const { cos, sin } = Math;
 const steel = 0xb5b5ac,
@@ -55,11 +57,11 @@ function mailbox() {
         c.fillText('COLLECTION', 171, 52);
         c.fillRect(23, 72, 296, 2);
         for (const [k, l] of [
-          'HUDSON & CHARLES',
+          'HUDSON & CHARLES  0287',
           'MON – FRI',
           '5:30 PM',
           'SAT     1:00 PM',
-          'LAST PICKUP',
+          'SUN & HOLIDAYS  NONE',
         ].entries()) {
           c.font = k === 2 ? 'bold 74px Arial' : 'bold 29px Arial';
           c.fillText(l, 171, [113, 155, 229, 281, 326][k], 286);
@@ -82,12 +84,18 @@ function mailbox() {
         'label',
       );
     }
+    // The chute behind the door: a dark throat with a lip and a baffle.
     box(0, 0.935, 0.278, 0.524, 0.099, 0.054, dark);
-    box(0, 0.962, 0.319, 0.546, 0.052, 0.096, blue, 'white', 0, -0.227);
+    box(0, 0.886, 0.262, 0.5, 0.012, 0.05, 0x3a3d44, 'white', 0, 0.35);
     box(0, 0.829, 0.258, 0.359, 0.028, 0.01, steel);
-    box(0, 0.948, 0.317, 0.277, 0.011, 0.049, 0xf0dfbd, 'white', -0.17, -0.134);
-    for (let x of [-0.276, 0.276]) line(x, 0.941, 0.282, x, 0.851, 0.329, 0.013, steel);
-    line(-0.28, 0.85, 0.33, 0.28, 0.85, 0.33, 0.016, steel);
+    // The pull-down door turns on its lower edge, handle and hood with it.
+    postDoor([0, 0.874, 0.312], () => {
+      box(0, 0.934, 0.312, 0.53, 0.118, 0.012, blue);
+      box(0, 0.962, 0.319, 0.546, 0.052, 0.096, blue, 'white', 0, -0.227);
+      for (let x of [-0.276, 0.276]) line(x, 0.941, 0.282, x, 0.851, 0.329, 0.013, steel);
+      line(-0.28, 0.85, 0.33, 0.28, 0.85, 0.33, 0.016, steel);
+    });
+    lodged([0, 0.93, 0.29], [0.04, 0.0015, 0.64]);
     plane(
       0,
       1.062,
@@ -183,6 +191,7 @@ function munimeter() {
       0xffffff,
       label('311Service', 'REPORT PROBLEMS|DIAL 311', '#e5dcbd', '#242231', 'Arial', 1.53),
     );
+    meterWorks();
   });
 }
 function stripped() {

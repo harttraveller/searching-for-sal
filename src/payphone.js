@@ -23,6 +23,7 @@ import { eased } from './edges.js';
 import { label, iron, cream, glow } from './block.js';
 import { touch } from './touch.js';
 import { handhold } from './perches.js';
+import { mover, worked } from './works.js';
 const pewter = 0x9ba2a6,
   bright = 0xd2d1c5,
   black = 0x1c1e22,
@@ -141,17 +142,39 @@ function armored() {
     line(p.x, p.y, p.z, p.x + 0.0039 * v.x, p.y + 0.0039 * v.y, p.z + 0.0039 * v.z, 0.005, 0xbab7ab, 'rod');
   }
   sleeve(-0.085, 1.473, 0.094, 0.04, 0.046, black);
-  sleeve(-0.085, 1.477, 0.126, 0.032, 0.051, orange);
-  sleeve(-0.085, 1.293, 0.125, 0.035, 0.054, orange);
-  for (let s of [1, -1]) {
-    const y = 1.385 + s * 0.093;
-    add('cap', -0.085, y, 0.124, 0.074, 0.041, 0.074, orange, 'white', pi / 2);
-    ball(-0.085, y, 0.148, 0.071, 0.069, 0.057, orange);
-    for (let k = 0; k < 2; k++) ring(-0.085, y, 0.1 + 0.004 * k, 0.035, 0.0013, 0x754622);
-  }
-  eased(-0.085, 1.388, 0.147, 0.043, 0.192, 0.043, orange, 0, 0, 0, 'lit', 'white', 0.38);
-  pole(-0.085, 1.254, 0.165, 0.009, 0.032, black);
+  // The handset lifts off its cradle and the line opens: a dial tone
+  // until it goes back. The armoured cord stays where it hangs.
+  mover(
+    -0.085,
+    1.29,
+    0.125,
+    (m, s) => m.makeRotationX(-0.42 * s).setPosition(0.012 * s, 0.03 * s, 0.11 * s),
+    {
+      title: ['Lift the handset', 'Hang up'],
+      sound: 'metal',
+      kind: 'fixture',
+      time: 0.35,
+      reach: 1.2,
+      then(up, audio) {
+        hook.up = up;
+        if (up) audio.street?.('dial');
+      },
+    },
+    () => {
+      sleeve(-0.085, 1.477, 0.126, 0.032, 0.051, orange);
+      sleeve(-0.085, 1.293, 0.125, 0.035, 0.054, orange);
+      for (let s of [1, -1]) {
+        const y = 1.385 + s * 0.093;
+        add('cap', -0.085, y, 0.124, 0.074, 0.041, 0.074, orange, 'white', pi / 2);
+        ball(-0.085, y, 0.148, 0.071, 0.069, 0.057, orange);
+        for (let k = 0; k < 2; k++) ring(-0.085, y, 0.1 + 0.004 * k, 0.035, 0.0013, 0x754622);
+      }
+      eased(-0.085, 1.388, 0.147, 0.043, 0.192, 0.043, orange, 0, 0, 0, 'lit', 'white', 0.38);
+      pole(-0.085, 1.254, 0.165, 0.009, 0.032, black);
+    },
+  );
 }
+const hook = { up: false };
 function keys() {
   let digits = '',
     timer = -Infinity;
@@ -169,6 +192,8 @@ function keys() {
     '0186': '“Pimentel Express, ¿diga?” A forklift backs up behind her.',
     '0193': 'A recording: “You have reached P.S. 3. The office is closed. Parade volunteers, call after eight tomorrow.”',
     1953: '“Hudson line. Test complete.” A train passes in the background.',
+    // The city's line, posted on the pay station across the street.
+    311: 'A recording: “New York City, 311. If you are calling about a parking meter, have the six-digit number on the meter ready.” Then a hold tune, and “Your wait time is more than twenty minutes.”',
   };
   canvas('dialPad', 272, 347, (c, w, h) => {
     c.fillStyle = '#3f4446';
@@ -214,13 +239,19 @@ function keys() {
       if (now - timer > 14500 || key === '*') digits = '';
       stamped = timer = now;
       if (!'*#'.includes(key)) digits = (digits + key).slice(-10);
-      const answer = directory[digits.slice(-4)];
+      const answer = directory[digits.slice(-4)] ?? (digits === '311' ? directory[311] : undefined);
       const hang = key === '#' || digits.length === 10;
       audio.keypad(row, col, !!answer || hang);
       tell(
-        answer ?? (hang ? 'A hollow ring. The line clicks off.' : digits || 'Dial tone.'),
+        answer ?? (hang ? 'A hollow ring. The line clicks off.' : digits || (hook.up ? 'Dial tone.' : 'Dial tone, faint, from the handset on its hook.')),
         answer ? 5470 : 3550,
       );
+      if (answer === directory[311])
+        worked.listen?.('egg', {
+          id: 'city-311',
+          name: 'Your call is important',
+          line: 'Rang 311 from the film company’s payphone and was put on hold by the city.',
+        });
       if (answer || hang) digits = '';
     });
   }
