@@ -1,7 +1,9 @@
 import { hand, typed } from '../handwriting.js';
 // Artie's office machine. The carriage moves along X, the typist faces
 // -Z. The scale of a key, the paper and the two ribbons all agree.
-import { group, canvas, pole, line, plane, add, box, solid, ring, pi, ball } from '../render.js';
+import { group, canvas, pole, line, plane, add, box, solid, ring, pi, ball, animateParts } from '../render.js';
+import { touch } from '../touch.js';
+import { worked } from '../works.js';
 import { eased } from '../edges.js';
 import { plate, editions, stains, flat, paperOnWall } from '../printshop.js';
 import { variation } from '../street-trees.js';
@@ -177,7 +179,42 @@ export function royal() {
   eased(0, 0.184, 0.057, 0.077, 0.026, 0.007, rubber);
   paperOnWall('royal', 'R O Y A L', 0, 0.184, 0.0607, 0.067, 0.02, '#18191d', '#f1cc84', 'Georgia');
   keys();
-  carriage();
+  // A key struck sends the carriage a letter's width to the left; at the
+  // end of a line the bell rings and the lever throws it back.
+  let at = 0,
+    goal = 0,
+    last = 0;
+  const motion = animateParts(
+    0,
+    0,
+    0,
+    (m) => {
+      const t = performance.now() / 1000,
+        dt = Math.min(0.05, Math.max(0, t - last));
+      last = t;
+      const step = (goal > at ? 1.4 : 0.12) * dt;
+      at = Math.abs(goal - at) <= step ? goal : at + Math.sign(goal - at) * step;
+      m.makeTranslation(at, 0, 0);
+      return at === goal;
+    },
+    carriage,
+    2,
+  );
+  const end = -0.152;
+  touch(0, 0.13, 0.07, 0.13, 1.4, () => (goal <= end ? 'Throw the carriage back' : 'Type'), (audio) => {
+    if (goal <= end) {
+      goal = 0;
+      audio.books('return', true);
+    } else {
+      goal -= 0.0127 * 4;
+      audio.books('key');
+      setTimeout(() => audio.books('key'), 90);
+      setTimeout(() => audio.books('key'), 170);
+      setTimeout(() => audio.books('key'), 260);
+    }
+    motion.asleep = false;
+    worked.listen('type', { at: goal });
+  });
 }
 export function artiesDesk() {
   group(-0.174, 0.815, 0.043, -0.04, royal, 1.12);
