@@ -439,7 +439,9 @@ export function yard47() {
   // from the door to the table, a puddle, fig leaves, bark from the block.
   bricks(-1.45, -14.55, 2.7, 2.5, 0.2);
   gravel(-4.62, -13.25, -4.62, -17.1, 0.66);
-  steppers([[-3.05, -11.95], [-2.6, -13.1]], 4791);
+  // Clear of the door: the smallest visitors come out under it in a
+  // straight line, and a stone 12 mm proud is a wall to them.
+  steppers([[-3.0, -12.4], [-2.5, -13.45]], 4791);
   puddle(0.3, -12.95, 0.65, 4792);
   mossJoints(18, 13, -5, -2.6, 4793);
   const fig = [0xc9a032, 0xa8832a, 0x8a6a2a, 0xd8b84a, 0x6e5a2a];

@@ -24,6 +24,7 @@ import { cream, brass, iron, glow, label } from './block.js';
 import { eased } from './edges.js';
 import { handhold } from './perches.js';
 import { sheet } from './paper.js';
+import { standWorks } from './streetworks/stand.js';
 const { sin, cos } = Math;
 const teal = 0x264b48,
   shadow = 0x192327,
@@ -468,6 +469,13 @@ export function newsstand() {
     wall(0, 0.893, 0.105, 1.136, 0.048, 0.928, edge);
     box(0, 0.896, 0.561, 1.141, 0.027, 0.027, 0xac9670);
     papers();
+    // The top paper of three stacks comes off (streetworks/stand.js).
+    standWorks(
+      [0, 1, 2].map((i) => {
+        const k = [8, 11, 7, 6][i] - 1;
+        return [-0.401 + i * 0.265, 0.565 + 0.008 * k + 0.0008, 0.381, 0.124 * sin(k * 1.093 + i), 'edition' + [2, 0, 1, 0][i]];
+      }),
+    );
     handhold('newsstand', point(0, 0, 0), point(1, 0, 0), 1.136, 1.137, 0.917);
     // Twelve titles, plus the late extra at the clips above the change.
     const rows = [

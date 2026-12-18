@@ -653,6 +653,11 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
             dz = tz - eye.position.z;
           if (Math.hypot(dx, dz) < reach && (ty === undefined || Math.abs(feet - ty) < 0.4)) {
             k++;
+            // A waypoint reached is progress. Without this a walker that
+            // doubles back here stays within 4 cm of where it last
+            // counted as moving for longer than `stuck` allows at 8 mm.
+            from = [eye.position.x, eye.position.z, feet];
+            moved = now;
             continue;
           }
           yaw = Math.atan2(-dx, -dz);
