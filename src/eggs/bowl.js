@@ -1,4 +1,4 @@
-// Against the front of Village Coffee, past its planter: the steel bowl
+// Against the front of Village Coffee, north of its door: the steel bowl
 // the café fills for dogs every morning, two plane leaves floating in it.
 // At cat height it is a drink, and the water rings out from the tongue.
 // World frame, from street().
@@ -6,10 +6,10 @@ import { animateParts, add, pole, ring, pi } from '../render.js';
 import { touch } from '../touch.js';
 import { egg, play, visitor } from './kit.js';
 
-// interiors.js: the café's door 0.22 along its front, the front of the
-// west row at x = -4, the lot of 48 centred on z = -8.
-const X = -3.2,
-  Z = -7.7;
+// The café's door, seen from the pavement, is at about z = -7.7 with its
+// planter to the south; the bowl stands under the window on the north.
+const X = -3.08,
+  Z = -8.62;
 export function bowl() {
   const steel = 0xa9aeb0,
     rim = 0.062;
