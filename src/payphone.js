@@ -24,6 +24,7 @@ import { label, iron, cream, glow } from './block.js';
 import { touch } from './touch.js';
 import { handhold } from './perches.js';
 import { mover, worked } from './works.js';
+import { handsetLifted } from './eggs/soundcheck.js';
 const pewter = 0x9ba2a6,
   bright = 0xd2d1c5,
   black = 0x1c1e22,
@@ -155,9 +156,9 @@ function armored() {
       kind: 'fixture',
       time: 0.35,
       reach: 1.2,
-      then(up, audio) {
+      then(up, audio, notify) {
         hook.up = up;
-        if (up) audio.street?.('dial');
+        if (up && !handsetLifted(up, audio, notify)) audio.street?.('dial');
       },
     },
     () => {

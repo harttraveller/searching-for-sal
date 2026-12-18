@@ -176,6 +176,50 @@ export function soundscape() {
     ])
       chime(root * partial * scale, delay / scale, decay / scale, loud * vol, 'sine', pan);
   }
+  // ---- Eggs a visitor meets on the way (src/eggs, second set) ----
+  function eggsMet(kind, k) {
+    const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+    if (kind === 'chalk') {
+      // A row of the chalk court: one step of a major scale from C5.
+      const f = hz(72 + [0, 2, 4, 5, 7, 9, 12][k % 7]);
+      chime(f, 0, 0.9, 0.022, 'triangle');
+      chime(2 * f, 0, 0.35, 0.006);
+      knock('tick', 0.05, 0.6);
+    } else if (kind === 'phone') {
+      // A bell telephone across the street: two bursts of the 20 Hz ringer.
+      for (const at of [0, 0.55])
+        for (let j = 0; j < 9; j++) chime(1090 + (j % 2) * 140, at + j * 0.05, 0.07, 0.011 * k, 'triangle', 0.4);
+    } else if (kind === 'soundcheck') {
+      // Down a phone line: thin, no bass below 300 Hz but the bass player's
+      // overtones, the piano's B-flat twice, a brush, a count.
+      const line = (m, t, v, len = 1.3) => {
+        const f = hz(m);
+        for (const r of [1, 2, 3]) if (f * r > 280 && f * r < 3400) chime(f * r, t, len / r, v / r, 'sine', -0.2);
+      };
+      line(58, 0.3, 0.02);
+      line(58, 1.5, 0.034);
+      line(70, 1.5, 0.012);
+      for (const [m, t] of [[34, 2.3], [41, 2.8], [46, 3.3], [41, 3.8]]) line(m + 12, t, 0.016, 0.5);
+      for (let j = 0; j < 8; j++) knock('leaf', 0.03, 1.5, 2.3 + j * 0.25);
+      for (const [m, t] of [[58, 5.6], [62, 5.6], [65, 5.6], [68, 5.6]]) line(m, t, 0.012, 2.4);
+    } else if (kind === 'express') {
+      // The express in the cut: a long low roll, iron chattering in a seat.
+      chime(46, 0, 4.2, 0.03 * k, 'triangle');
+      chime(61, 0.4, 3.4, 0.02 * k, 'triangle');
+      for (let j = 0; j < 22; j++) knock('latch', (0.05 + 0.05 * Math.sin(j * 0.6)) * k, 0.62 + 0.04 * (j % 3), 0.5 + j * 0.13);
+    } else if (kind === 'shopbell') {
+      // A shop bell on a spring: three strikes as it swings, up, or down.
+      const notes = k ? [2637, 2349, 1976, 1760] : [1760, 1976, 2349, 2637];
+      notes.forEach((f, j) => ring(f / 2, j * 0.11, 0.012 - 0.002 * j, 0.1));
+    } else if (kind === 'boat') {
+      // Tin on wet asphalt, then on cast iron.
+      if (k === 0) for (let j = 0; j < 3; j++) chime(380 + 70 * j, j * 0.11, 0.18, 0.005);
+      else {
+        knock('tick', 0.09, 1.25);
+        knock('tick', 0.04, 1.3, 0.24);
+      }
+    }
+  }
   // A voice is a source in metres or an ambient bed with no position.
   // One-shots keep moving through the field after the listener turns.
   function start(key, space, volume, point = null, range = 1, pitch = 1, loop = false, offset = 0) {
@@ -1185,7 +1229,7 @@ export function soundscape() {
         const v = 0.004 + 0.012 * k;
         creak(0.16, 820, 1240, v);
         creak(0.12, 900, 1320, v * 0.7, 0.19);
-      }
+      } else eggsMet(kind, k);
     },
     // ---- Side B Records, 44 Hudson (src/sideb) ---------------------------
     // Things that run while 'on', each one voice where it stands ('at', in
@@ -1349,6 +1393,94 @@ export function soundscape() {
         knock('latch', 0.1, 1.4);
         if (on) creak(0.6, 55, 130, 0.004, 0.06);
         else knock('wood', 0.05, 2, 0.1);
+      }
+    },
+    // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
+    // 'slicer' runs while 'on', where it stands ('at'). One short sound
+    // each: switch, bell, tab (a number torn off), serve (the display
+    // moving on), scale (the ham on or off the pan, the ticket printed),
+    // till, cooler (a glass door unsealed or shut), lid (the freezer
+    // chest), barrel (the pickle barrel's lid), grind (the coffee mill),
+    // squeak (a cat's toy).
+    market(kind, on = true, at = null) {
+      if (!ac) return;
+      if (kind === 'slicer') {
+        if (!samples.mkSlicer) {
+          // A small induction motor and the blade's hiss, two seconds.
+          const n = 2 * 22050,
+            sample = ac.createBuffer(1, n, 22050),
+            d = sample.getChannelData(0);
+          let low = 0;
+          for (let j = 0; j < n; j++) {
+            const t = j / 22050,
+              a = 6.283185 * 120 * t;
+            low += 0.3 * (rand(-1, 1) - low);
+            d[j] = 0.22 * Math.sin(a) + 0.12 * Math.sin(2 * a + 1) + 0.05 * Math.sin(5 * a) + 0.16 * low * (1 + 0.3 * Math.sin(6.283185 * 3 * t));
+          }
+          samples.mkSlicer = sample;
+        }
+        beds3.mkSlicer ??= ['mkSlicer', 'market', 0.3, 1.8, 1];
+        return keep('mkSlicer' + (at ? at.map((v) => v.toFixed(2)).join() : ''), 'mkSlicer', on, at);
+      }
+      if (!playing) return;
+      if (kind === 'switch') {
+        knock('snap', 0.12, on ? 0.8 : 0.9);
+        knock('latch', 0.06, 1.3, 0.02);
+      } else if (kind === 'bell') {
+        // A desk bell: struck steel dome, bright and long.
+        ring(1568, 0, 0.05, 0, 1);
+        knock('tick', 0.05, 1.8);
+      } else if (kind === 'tab') {
+        knock('leaf', 0.14, 2.6);
+        knock('snap', 0.03, 1.6, 0.06);
+      } else if (kind === 'serve') {
+        knock('latch', 0.1, 1.5);
+        chime(1318.5, 0.05, 0.5, 0.03);
+      } else if (kind === 'scale') {
+        knock('leaf', 0.1, on ? 1.5 : 1.7);
+        if (on) {
+          // The pan takes the weight on its spring, and the ticket prints.
+          creak(0.3, 300, 180, 0.006, 0.5);
+          knock('landing', 0.08, 1.4, 0.5);
+          for (let j = 0; j < 9; j++) knock('tick', 0.025, 2.4 + 0.1 * (j % 3), 0.8 + j * 0.045);
+        }
+      } else if (kind === 'till') {
+        if (on) {
+          ring(1760, 0, 0.03);
+          knock('runners', 0.24, 0.8, 0.05);
+          knock('latch', 0.18, 0.7, 0.24);
+        } else {
+          knock('runners', 0.16, 1.0);
+          knock('wood', 0.12, 1.3, 0.16);
+        }
+      } else if (kind === 'cooler') {
+        // The gasket lets go with a suck; shut, the door thumps on it.
+        if (on) {
+          knock('leaf', 0.12, 0.5);
+          knock('latch', 0.05, 0.6, 0.03);
+        } else {
+          knock('landing', 0.14, 1.1, 0.25);
+          knock('tick', 0.04, 0.8, 0.27);
+        }
+      } else if (kind === 'lid') {
+        if (on) {
+          knock('leaf', 0.14, 0.45);
+          creak(0.4, 210, 260, 0.004);
+        } else {
+          knock('landing', 0.2, 0.75, 0.3);
+          knock('wood', 0.08, 0.9, 0.32);
+        }
+      } else if (kind === 'grind') {
+        // Beans cracked between burrs, two and a half turns of the wheels.
+        for (let j = 0; j < 46; j++) knock(j % 4 ? 'tick' : 'snap', 0.03 + 0.02 * Math.random(), 0.7 + 0.5 * Math.random(), j * 0.055);
+        creak(2.6, 70, 90, 0.003);
+      } else if (kind === 'barrel') {
+        // Wet oak lifted off brine, or set back on the rim.
+        knock('wood', on ? 0.1 : 0.16, on ? 1.1 : 0.9, on ? 0 : 0.3);
+        knock('leaf', 0.08, 0.35, on ? 0.05 : 0.33);
+      } else if (kind === 'squeak') {
+        creak(0.12, 1500, 2300, 0.02);
+        creak(0.1, 2200, 1600, 0.014, 0.14);
       }
     },
     // ---- Achievements and the line across the street ----
