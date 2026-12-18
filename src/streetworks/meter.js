@@ -32,9 +32,8 @@ export function meterWorks() {
       return st.s === st.goal;
     },
     () => paper('slip', sx, sy - 0.05, sz, 0.05, 0.1, 0, -0.12, 0),
-    8,
+    60,
   );
-  slip.asleep = true;
   let typed = 0;
   touch(0.075, 1.272, 0.21, 0.09, 1.2, 'Press the keys', (audio, notify) => {
     audio.street?.('keys');
