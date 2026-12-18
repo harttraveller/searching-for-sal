@@ -630,6 +630,9 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       } finally {
         keys.delete('KeyW');
         for (const key of keysDown) keys.delete(key);
+        // Stop drawing once the walk is over: an idle page left running
+        // costs every other browser on the machine its frames.
+        paused = true;
       }
       return {
         reached: k,
@@ -663,8 +666,12 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
     },
     // A real key press through the game's own handlers.
     press(code, hold = 0) {
+      // The game ignores keys while it is held: let this one through.
+      const held = paused;
+      paused = false;
       dispatchEvent(new KeyboardEvent('keydown', { code, bubbles: true }));
       if (!hold) dispatchEvent(new KeyboardEvent('keyup', { code, bubbles: true }));
+      paused = held;
       return this.prompt();
     },
     release(code) {
@@ -691,6 +698,9 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
         }
         if (until && until()) break;
       }
+      // Leave the page held, as every other probe does: a game left running
+      // between commands draws flat out and starves the other browsers.
+      paused = true;
       return {
         ...this.state(),
         ...this.prompt(),
