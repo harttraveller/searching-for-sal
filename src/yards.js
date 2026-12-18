@@ -279,63 +279,9 @@ function pavers(id) {
   for (let j = 0; j < 20; j++) box(-4.75 + j * 0.5, 2.126, -border, 0.009, 0.092, 0.289, 0x68564a);
 }
 
-// A second row appears across the patch of gardens when looking down from
-// the roof. The backs of the houses on the cross streets form its two ends.
-function facing(id) {
-  // The rows across the yards are built whole in src/city/near.js.
-  if (id >= 0) return;
-  const x = (id < 4 ? 1 : -1) * (id % 2 ? -1 : 1) * 2.002;
-  group(x, 0, -18.761, 0, () => {
-    const h = id === 2 || id === 5 ? 12.174 : 15.337;
-    box(0, h * 0.5, -4.845, 5.974, h, 9.695, id % 2 ? 0x935341 : 0xc6896a, 'fieldRed');
-    box(0, h + 0.071, -4.852, 6.209, 0.27, 10.128, slate);
-    for (let k = 0; k < (h > 13 ? 5 : 4); k++) {
-      const y = 1.569 + k * 3.014;
-      for (let j of [-1, 0, 1]) {
-        const X = 1.897 * j;
-        box(X, y, 0.057, 1.214, 1.927, 0.174, 0x382e2b);
-        const lights = (j + 2 * k + id) % 5 === 0;
-        box(
-          X,
-          y,
-          0.141,
-          1.066,
-          1.794,
-          0.057,
-          lights ? 0xf9c26b : glass,
-          'white',
-          0,
-          0,
-          0,
-          lights ? 'glow' : 'ledge',
-        );
-        box(X, y, 0.177, 0.041, 1.841, 0.052, metal);
-        box(X, y + 0.154, 0.177, 1.089, 0.074, 0.052, metal);
-        for (let sign of [-1, 1]) box(X, y + sign * 0.991, 0.145, 1.344, 0.166, 0.322, row[id].stone);
-        if (lights) {
-          box(X, y + 0.517, 0.188, 1.098, 0.658, 0.037, 0x937357);
-          box(X, y - 0.653, 0.259, 0.241, 0.518, 0.139, 0x66503b);
-        }
-      }
-      if (k === 0) continue;
-      const u = id % 2 ? -0.884 : 0.92;
-      box(u, y - 0.932, 0.673, 3.693, 0.137, 1.282, metal);
-      for (let dy of [-0.648, 0.044]) box(u, y + dy, 1.295, 3.7, 0.056, 0.044, metal);
-      for (let j = -10; j <= 10; j++) box(u + j * 0.181, y - 0.412, 1.31, 0.029, 0.994, 0.031, metal);
-      for (let s of [-1, 1]) {
-        box(u + s * 1.815, y + 0.024, 0.71, 0.04, 0.046, 1.215, metal);
-        line(u + s * 1.708, y - 1.606, 0.121, u + s * 1.708, y - 0.906, 1.141, 0.058, metal);
-        box(u + 1.392 + s * 0.223, y + 0.606, 1.445, 0.059, 3.044, 0.047, metal);
-      }
-      for (let j = -3; j < 8; j++) box(u + 1.392, y + j * 0.255, 1.45, 0.493, 0.045, 0.034, metal);
-      if (k === 1 || k === 4)
-        for (let j = 0; j < 3; j++) {
-          add('cap', u - 1.397 + j * 0.379, y - 0.689, 1.023, 0.29, 0.344, 0.288, 0xbf7249, 'white', pi);
-          ball(u - 1.396 + j * 0.379, y - 0.443, 1.006, 0.351, 0.344, 0.298, 0x748036);
-        }
-    }
-  });
-}
+// The rows seen across the gardens (the backs of the houses on Perry,
+// Charles and the next street over) are built whole in src/city/near.js.
+function facing() {}
 export function backyard(id) {
   const i = Math.floor(id / 2) - 1,
     left = id % 2 === 0;
