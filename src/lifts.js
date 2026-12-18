@@ -18,6 +18,7 @@ import { touch, touchBox } from './touch.js';
 import { worked } from './works.js';
 import { lens } from './lens.js';
 import { hand, write } from './handwriting.js';
+import { liftFace } from './halls/decor.js';
 
 const { floors, plans } = geo;
 const stops = floors.slice(0, 4),
@@ -308,7 +309,8 @@ function build(L) {
   for (const [j, level] of stops.entries()) {
     const next = j < 3 ? stops[j + 1] : floors[4];
     const above = next - (level + header);
-    box(0, level + header + above / 2, D / 2 - front / 2, W, above, front, j % 2 ? 0x8a8070 : 0x847a6a, 'wood');
+    const face = liftFace(id, j);
+    box(0, level + header + above / 2, D / 2 - front / 2, W, above, front, face.wall, face.map);
     landing(L, j, level, opening);
   }
   box(0, pitFloor / 2 - 0.05, D / 2 - front / 2, W, -pitFloor - 0.1, front, 0x6c6a64, 'stone');
@@ -333,10 +335,10 @@ function landing(L, j, level, opening) {
   // Jambs, header and the steel sill, worn bright where the trucks cross.
   const guide = Math.min(3.02, (j < 3 ? stops[j + 1] : floors[4]) - level - 0.17);
   for (const side of [-1, 1]) {
-    wall(side * (half - jamb / 2), level + header / 2, D / 2 - front / 2, jamb, header, front, 0x5b5145, 'wood');
+    wall(side * (half - jamb / 2), level + header / 2, D / 2 - front / 2, jamb, header, front, liftFace(id, j).jamb, liftFace(id, j).jambMap);
     box(side * (opening / 2 + 0.03), level + guide / 2, zg, 0.035, guide, 0.05, iron, 'white', 0, 0, 0, 'metal');
   }
-  box(0, level + header + 0.03, D / 2 + 0.004, opening + 0.02, 0.06, 0.012, 0x4b4239, 'wood');
+  box(0, level + header + 0.03, D / 2 + 0.004, opening + 0.02, 0.06, 0.012, liftFace(id, j).jamb, 'wood');
   box(0, level - 0.004, D / 2 - front / 2, opening, 0.012, front, 0x5d5a55, 'white', 0, 0, 0, 'metal');
   box(0, level + 0.0025, D / 2 - front / 2, opening * 0.55, 0.002, front * 0.8, 0x8c8a84, 'white', 0, 0, 0, 'metal');
   // Chalk on the inside of the gate wall, for the car going past.
