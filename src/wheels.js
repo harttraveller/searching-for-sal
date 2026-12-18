@@ -5,6 +5,27 @@ const { sin, cos } = Math;
 const tau = 2 * pi;
 const black = 0x171614,
   nickel = 0xada99e;
+// A lathe's far shape: every second column, and the rows given, with the
+// full shape's own points, normals and UVs (visibility.js, alternate).
+function thinned(g, n, segments, rows) {
+  const pick = (a, size) => {
+    const out = [];
+    for (let i = 0; i <= segments; i += 2) for (const j of rows) for (let c = 0; c < size; c++) out.push(a.array[(i * n + j) * size + c]);
+    return new T.Float32BufferAttribute(out, size);
+  };
+  const far = new T.BufferGeometry(),
+    index = [],
+    m = rows.length;
+  for (let i = 0; i < segments / 2; i++)
+    for (let j = 0; j < m - 1; j++) {
+      const a = i * m + j,
+        b = a + m;
+      index.push(a, b, a + 1, b + 1, a + 1, b);
+    }
+  far.setIndex(index);
+  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) far.setAttribute(name, pick(g.attributes[name], size));
+  return far;
+}
 const spun = (key, points, n = 48) => {
   const g = (shapes[key] = new T.LatheGeometry(
     points.map((p) => new T.Vector2(...p)),
@@ -113,28 +134,10 @@ export function foundry() {
   // the profile the rows that carry the outline and the rim's edge, the
   // tread's grooves left to the picture. Points, normals and UVs are the
   // full tyre's own, so the tread and the lettering stay where they were.
-  const rows = [0, 1, 3, 5, 6, 8, 10, 11, 12, 31, 32, 33, 35, 37, 38, 40, 42, 43],
-    n = profile.length,
-    pick = (a, size) => {
-      const out = [];
-      for (let i = 0; i <= 52; i += 2) for (const j of rows) for (let c = 0; c < size; c++) out.push(a.array[(i * n + j) * size + c]);
-      return new T.Float32BufferAttribute(out, size);
-    };
-  const far = new T.BufferGeometry(),
-    index = [],
-    m = rows.length;
-  for (let i = 0; i < 26; i++)
-    for (let j = 0; j < m - 1; j++) {
-      const a = i * m + j,
-        b = a + m;
-      index.push(a, b, a + 1, b + 1, a + 1, b);
-    }
-  far.setIndex(index);
-  for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) far.setAttribute(name, pick(g.attributes[name], size));
-  g.userData.coarse = far;
+  g.userData.coarse = thinned(g, profile.length, 52, [0, 1, 3, 5, 6, 8, 10, 11, 12, 31, 32, 33, 35, 37, 38, 40, 42, 43]);
   // Named apart from the homes' 'bead', a small sphere. Sharing the name
   // turned every fruit and lamp bulb upstairs into a wheel rim.
-  spun('rimBead', [
+  const bead = spun('rimBead', [
     [0.213, -0.103],
     [0.221, -0.098],
     [0.22, 0.089],
@@ -151,6 +154,8 @@ export function foundry() {
     [0.207, -0.096],
     [0.213, -0.103],
   ]);
+  // The rim's far shape: every row, every second column (2 mm off round).
+  bead.userData.coarse = thinned(bead, 15, 48, [...Array(15).keys()]);
   spun(
     'boss',
     [
