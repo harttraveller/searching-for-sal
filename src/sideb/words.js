@@ -48,7 +48,7 @@ cell('sbLabelB', 1, (c, w, h) => {
   theo(c, 'Morton St.', 80, 82, 20, 130, { who: 'eddie marsh' });
   write(c, 'Marsh 4tet', 80, 106, { who: 'eddie marsh', px: 20, width: 130 });
   write(c, 'A     9/10', 80, 129, { who: 'eddie marsh', px: 18, width: 130 });
-  write(c, 'Theo: ref 2. is the|bass too far back?|E.', 54, 166, { who: 'eddie marsh', px: 17, width: 140, leading: 18, tool: 'pencil' });
+  write(c, 'Theo: ref 2. bass|too far back?  E.', 52, 164, { who: 'eddie marsh', px: 15, width: 150, leading: 17, tool: 'pencil' });
 });
 // ---- Held behind the counter ---------------------------------------------
 export const holds = [
@@ -66,7 +66,7 @@ holds.forEach((words, i) =>
 );
 // The counter, where Theo was a minute ago.
 cell('sbNote', 1.5, (c, w, h) =>
-  theo(c, 'Back 5:40. Upstairs|for the splicing block.|Ring 3 if it can’t wait.|Theo', 14, 46, 27, w - 20, { leading: 32 }),
+  theo(c, 'Back 5:40. Upstairs|for the splicing block.|Ring 3 if it can’t wait.|Theo', 12, 40, 24, w - 16, { leading: 29 }),
 );
 cell('sbClean', 1.3, (c, w, h) => {
   set(c, ['SIDE B  ·  CLEANING', 'No. 0412'], 12, 30, 'bold #px Arial', 15, 1.25);
@@ -84,7 +84,7 @@ cell('sbCount', 0.8, (c, w, h) => {
 cell('sbReelBox', 0.95, (c, w, h) => {
   set(c, ['ORCHARD MAGNETIC', '7″  ·  1800 ft  ·  ¼ in'], 12, 30, 'bold #px Arial', 13, 1.35);
   c.fillRect(10, 52, w - 20, 1.5);
-  theo(c, 'PELHAM BAY HR. No. 31|The Battery, Sun. 25th|5:50 a.m., before light|wind SW, tide coming in|7½ ips  side 1|bell buoy at 0:05, ferry|keep for Nell', 14, 82, 21, w - 20, { leading: 25 });
+  theo(c, 'PELHAM BAY HR. No. 31|The Battery, Sun. 25th|5:50 a.m., before light|wind SW, tide coming in|7½ ips  side 1|bell buoy at 0:05, ferry|keep for Nell', 12, 78, 17, w - 16, { leading: 22 });
 });
 cell('sbFlange', 3, (c, w, h) => theo(c, 'PBH 31 · Battery', 10, h * 0.7, 30, w - 14));
 // ---- The short lease, on the warm amplifier ---------------------------------
@@ -110,7 +110,7 @@ cell('sbFishSlip', 2.4, (c, w, h) =>
   write(c, 'Sunday. Meet me upstairs.|I know which exit.', 12, 40, { who: 'nell aged 9', px: 30, width: w - 16, leading: 36 }),
 );
 // The tear-off tabs of June's notice: her number, turned to read upward.
-cell('sbTab', 2.6, (c, w, h) => set(c, ['June  555 0124'], 12, h * 0.68, 'bold #px Arial', h * 0.48));
+cell('sbTab', 2.6, (c, w, h) => set(c, ['June  555 0124'], 10, h * 0.64, 'bold #px Arial', h * 0.3));
 // ---- The front windows -------------------------------------------------------
 cell('sbWindow', 1.4, (c, w, h) =>
   theo(c, 'Just in from an estate|on Bank St.: 140 jazz LPs,|mostly 1955 to 1966,|most never played. $8 up.|Ask at the desk.', 12, 42, 24, w - 18, { leading: 29 }),
@@ -132,6 +132,6 @@ export const cards = [
   ['kenji aged 11', 'LOST  black capo|by the bins Sat. 10/24|it was my dads|please leave it with|Theo.  Kenji'],
 ];
 cards.forEach(([who, words], i) =>
-  cell('sbCard' + i, 0.78, (c, w, h) => write(c, words, 12, 40, { who, px: 22, width: w - 16, leading: 27 })),
+  cell('sbCard' + i, 0.78, (c, w, h) => write(c, words, 10, 36, { who, px: 19, width: w - 14, leading: 24 })),
 );
 export { typed, hand };
