@@ -276,6 +276,28 @@ export function soundscape() {
         chime(hz(46), j * 0.26, 1.4, 0.008, 'sine', 0.25);
       }
       [65, 63, 62, 60, 58].forEach((m, j) => chime(hz(m), k * 0.26 + 0.35 + j * 0.13, 0.9, 0.008, 'triangle', 0.25));
+    } else if (kind === 'taps') {
+      // Tap shoes through a ceiling: shuffle, ball, change, three times,
+      // and a stamp. Through plaster the highs are gone.
+      let t = 0;
+      for (let r = 0; r < 3; r++) {
+        for (const [d, v] of [[0, 0.06], [0.11, 0.05], [0.22, 0.07], [0.36, 0.08]]) knock('wood', v, 1.5, t + d);
+        t += 0.62;
+      }
+      knock('landing', 0.12, 0.9, t + 0.1);
+    } else if (kind === 'tape') {
+      // A tape stopped, spooled back, and the knocks played out of a small
+      // speaker in the room above: thin, a little slow, with hiss.
+      creak(0.5, 900, 2600, 0.006);
+      for (let j = 0; j < k; j++) {
+        knock('tock', 0.035, 0.85, 1.1 + j * 0.27);
+        chime(1650, 1.1 + j * 0.27, 0.1, 0.003);
+      }
+      knock('runners', 0.03, 2.4, 1.0);
+    } else if (kind === 'broom') {
+      // A broom handle on the floor above, twice, hard.
+      knock('landing', 0.22, 0.75, 0);
+      knock('landing', 0.2, 0.78, 0.38);
     } else if (kind === 'rap') {
       // A knock answered: k is how many raps, a little apart, through a
       // wall or down a pipe (k >= 10: on iron, ringing).
