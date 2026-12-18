@@ -11,6 +11,7 @@ import { skylightCut } from './towers.js';
 import { baysFor, gaps, roofRun, rake } from './addresses.js';
 import { apartmentWindows } from './sashes.js';
 import { second, artFor } from './homes/editions.js';
+import { hangOn } from './art/hanging.js';
 import { ruth } from './homes/ruth.js';
 import { printArt, keepsakes } from './keepsakes.js';
 import { workroom, studios, flat } from './flats.js';
@@ -32,10 +33,10 @@ const homes = [
   ['Ellison', 0x78292e, 0xbcaa87, 'THE BIJOU', 'MIDNIGHTS FRI · SAT'],
   ['Byrne', 0x23485a, 0xcdc6b2, 'PIER 46', 'REGATTA SEPT. 12'],
   ['Mora', 0x30675d, 0xb9aa8b, 'PRINT FAIR', 'SPRING ST. · OCT 3–4'],
-  ['Bell', 0x304048, 0xc1a785, 'CLOCK FAIR', 'HOTEL PENN · APRIL'],
+  ['Bell', 0x304048, 0xc1a785, 'CLOCK FAIR', 'HOTEL PENN · APRIL 1994'],
   ['Adler', 0x8f4351, 0xeac9aa, 'ILGWU', 'LOCAL 89 · MAY DAY'],
   ['Lee', 0x503e58, 0xba926c, 'NIGHT OWL', 'JUNE LEE TRIO'],
-  ['North', 0x9c613b, 0xd9cbaf, 'THE GAZETTE', '30 CHRISTOPHER ST.'],
+  ['North', 0x9c613b, 0xd9cbaf, 'BOOK FESTIVAL', 'BOROUGH HALL · SEPT. 20'],
   ['Vega', 0x395040, 0xc9b694, 'HUDSON LINE', 'METRO-NORTH'],
 ];
 // What the heading and the hints call each level, counted the way the
@@ -326,6 +327,7 @@ export function apartment(i, left) {
     if ([1, 4, 5].includes(id))
       for (let j = 0; j < 2; j++) {
         let v = -3.01 + j;
+        if (hangOn(second[id] + ':side' + j, 4.844 - 0.017 + 0.002, 1.78, v, -pi / 2, 0.754, 0.974)) continue;
         plane(4.844, 1.78, v, 0.754, 0.974, cream, artFor(second[id], j ? 2 : 0), -pi / 2);
         for (let a of [-1, 1]) box(4.816, 1.78 + a * 0.5, v, 0.05, 0.037, 0.823, brass);
       }

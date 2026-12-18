@@ -641,8 +641,9 @@ function marketBeds() {
     pole(0, 0.611, 0, 0.323, 1.216, 0x497278, 'white', 'metal');
     for (let i = 0; i < 4; i++) pole(0, 0.064 + i * 0.368, 0, 0.341, 0.037, 0x224343);
     ring(0, 1.211, 0, 0.334, 0.019, iron, pi / 2);
-    pole(0, 1.218, 0, 0.301, 0.005, 0x283e40, 'white', 'metal');
-    solid(0, 0.617, 0, 0.631, 1.233, 0.635);
+    // Open to the sky: rainwater a hand below the rim.
+    pole(0, 1.12, 0, 0.301, 0.004, 0x2a3a3a, 'white', 'dew');
+    solid(0, 0.617, 0, 0.5, 1.233, 0.5);
     bent(
       [
         [0, 0.329, 0.247],
@@ -784,7 +785,6 @@ export function courtyard(id) {
       [-0.832, 0.996, 0.741, 'shirt', 0xd6d3b7],
       [0.974, 1.976, 1.241, 'check'],
     ]);
-    foldingChair(-0.041, -14.925, 1.994, iron);
     ironBed(2.986, -17.377, 2.809, id);
   } else if (id === 1) {
     littleBike();
@@ -796,7 +796,6 @@ export function courtyard(id) {
     ironBed(2.323, -17.429, 3.748, id);
   } else if (id === 2) {
     marketBeds();
-    potPlant(-2.396, 0, -16.652, 0.33, 0.931, 68);
   } else if (id === 3) {
     wrappedFig();
     shaft();
@@ -809,9 +808,7 @@ export function courtyard(id) {
   } else if (id === 5) {
     cookout();
   } else if (id === 6) {
-    foldingChair(1.421, -14.183, 2.929, cream);
-    ironBed(-0.096, -17.358, 3.455, id);
-    potPlant(2.89, 0, -16.82, 0.358, 0.795, 61);
+    // 50's yard is built in yards/yard-50.js (path, screen, bamboo).
   } else {
     shelter();
     ironBed(-2.508, -17.404, 3.111, id);

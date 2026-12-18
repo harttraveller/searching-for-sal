@@ -18,6 +18,7 @@ import {
   pi,
 } from './render.js';
 import { handhold } from './perches.js';
+import { hangOn } from './art/hanging.js';
 import { variation } from './street-trees.js';
 import { cream, brass, iron } from './block.js';
 import { eased } from './edges.js';
@@ -500,9 +501,11 @@ function tickets() {
       y = 2.282 + (Math.floor(j / 7) - 1) * 0.461 + r(-0.038, 0.097);
     plate(record, j * 31, x, y, -7.701 + j * 0.001, 0.397, 0.543, 0, 0, r(-0.12, 0.135));
   }
+  hangOn('sideb:board0', 1.97, 2.36, -7.717 + 0.017 + 0.034, 0, 0.42, 0.6);
+  hangOn('sideb:board1', 3.86, 2.58, -7.717 + 0.017 + 0.034, 0, 0.38, 0.56);
   sign(
     'jazzToLP',
-    'JUNE LEE   /   TRIO|Night Owl    •    SAT  31',
+    'JUNE LEE   /   TRIO|Night Owl  •  THURSDAYS  9 & 11',
     2.74,
     2.268,
     -7.655,
