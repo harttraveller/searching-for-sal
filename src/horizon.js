@@ -33,6 +33,10 @@ export const cityLight = `
  vec3 gold=vec3(1.167,.781,.451);
  vec3 hue=C*(shade+gold*facing*(.15+.755*hour));
  hue*=.86+.14*smoothstep(0.,6.,P.y);
+ #ifdef LEDGE
+  // The switched windows of src/city/near.js: colour (1, 0, b), lit once lampPower passes b.
+  if(C.r>.99&&C.g<.004)hue=mix(vec3(.12,.13,.155)+vec3(.2,.17,.13)*facing*hour,vec3(1.05,.71,.4),step(C.b,lampPower));
+ #endif
  #if defined(CITY)||defined(TENEMENT)||defined(CURTAINWALL)
    vec2 cell=vec2(xy.x*(tone<.35?.476:tone<.73?.557:.43),xy.y*.315);
    #ifdef CURTAINWALL
@@ -49,7 +53,7 @@ export const cityLight = `
    float y=mix(.3,1.,smoothstep(-.07,.3,mirror.y));
    vec3 glass=mix(vec3(.227,.263,.319),vec3(.718,.677,.62),y);
    glass+=vec3(.55,.373,.21)*pow(hot,21.);
-   float human=(1.-faint)*step(.885+.092*tone,state);
+   float human=(1.-faint)*step(.885+.092*tone-.42*lampPower,state);
    vec3 placed=vec3(1.,.716,.391);
    #ifdef CURTAINWALL
     // One broad reflection runs up the tower, disturbed by the seams
