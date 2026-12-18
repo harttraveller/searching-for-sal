@@ -6,6 +6,7 @@ import { register } from './till.js';
 import { mill } from './mill.js';
 import { small } from './small.js';
 import { pantryFloor } from './barrel.js';
+import { firstSmall } from './first-small.js';
 
 export function marketWorks() {
   cold();
@@ -13,4 +14,5 @@ export function marketWorks() {
   mill();
   small();
   pantryFloor();
+  firstSmall();
 }

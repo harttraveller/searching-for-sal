@@ -78,7 +78,7 @@ export function smallPool() {
     limb: batch(shapes.box, 4400, 'forager'),
     glass: batch(sphere, 700, 'petal'),
     thread: batch(shapes.box, 1500, 'petal'),
-    wet: batch(new T.CylinderGeometry(0.5, 0.5, 1, 20), 90, 'dew'),
+    wet: batch(new T.CylinderGeometry(0.5, 0.5, 1, 28), 90, 'film'),
     drop: batch(sphere, 260, 'dew'),
     begin() {
       for (const k of ['body', 'limb', 'glass', 'thread', 'wet', 'drop']) pool[k].mesh.count = 0;

@@ -72,8 +72,8 @@ function daily(x, y, z, yaw, map) {
     x,
     0.8,
     0.6,
-    0.13,
-    1.7,
+    0.16,
+    2.2,
     () => (st.goal ? 'Put the paper back' : held ? 'Put the other paper back first' : 'Take a paper'),
     (audio, notify) => {
       if (held && held !== st) return;
@@ -113,7 +113,7 @@ export function standWorks(stacks) {
   const at = point(rx, ry + 0.06, rz);
   const radio = { on: true };
   heard.push(['bed', 'standRadio', 'radio', true, [at.x, at.y, at.z]]);
-  touch(rx, ry + 0.06, rz, 0.1, 1.5, () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
+  touch(rx, ry + 0.06, rz, 0.12, 2.2, () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
     radio.on = !radio.on;
     audio.hand('switch', radio.on);
     heard.push(['bed', 'standRadio', 'radio', radio.on, [at.x, at.y, at.z]]);
