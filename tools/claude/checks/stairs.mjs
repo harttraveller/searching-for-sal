@@ -21,7 +21,7 @@ try {
       async (i, left, n, shift, sound) => {
         const c = window.claude;
         const points = [];
-        for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level));
+        for (let level = 0; level < 4; level++) points.push(...c.stairsPath(i, left, level, [1.75, 0.34, 0.07, 0.008][n]));
         const door = c.entryPaths(i, left, 4)[0];
         points.push(door.inside, door.outside);
         const [x, z] = points[0];

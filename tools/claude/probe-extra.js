@@ -419,7 +419,7 @@ import { stairsPath as claudeStairsPath, entryPaths as claudeEntryPaths } from '
       }
     },
     // The game's own stair route from one level to the next, and its doors.
-    stairsPath: (i, left, level) => claudeStairsPath({ i, left }, level),
+    stairsPath: (i, left, level, h) => claudeStairsPath({ i, left }, level, h),
     entryPaths: (i, left, level) => claudeEntryPaths({ i, left }, level),
     // Real play. The game's own frame loop runs unpaused, exactly as for a
     // player; this only holds W and steers toward waypoints [x, z, feet].
