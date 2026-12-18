@@ -59,7 +59,7 @@ cell('cfClose', 1.15, (c, w, h) =>
   'GUJI natural|lot 14  rec. 10/9|roast 10/27 #3|blueberry, cocoa,|hay at the end|no for espresso|yes for drip',
   'OAXACA  Finca Sol|washed|roast 10/26 #2|brown sugar,|orange peel. clean|cupping Nov 3|this is the one',
   'HUILA decaf EA|roast 10/22|walnut. flat.|ask Esteban for|the cane lot',
-  'SUMATRA wet-hulled|roast 10/20|cedar, earth|Vic likes it|nobody else does',
+  'SUMATRA wet-hulled|roast 10/20|cedar, earth|for the Owl only|order 2 kg not 5',
 ].forEach((words, i) =>
   cell('cfBag' + i, 0.78, (c, w, h) => rui(c, words, 12, 32, 21, w - 18, { leading: 27 })),
 );

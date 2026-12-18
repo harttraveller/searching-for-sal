@@ -5,8 +5,8 @@
 import { add, group, lettering, plane, textures } from '../render.js';
 
 const cells = new Map(),
-  S = 128,
-  N = 8;
+  S = 112,
+  N = 10; // the 'edition' shader reads a 10 by 10 atlas
 // 'aspect' is the label's width over its height; 'paint' draws it in white
 // on a sheet 'w' by 'h' whose area is that of a 240 square.
 export function cell(key, aspect, paint) {
