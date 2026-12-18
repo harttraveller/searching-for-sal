@@ -1739,7 +1739,10 @@ let lampTarget = null;
 function lampShadows() {
   const casters = shadowCasters();
   if (!casters.length) return;
-  const rows = Math.ceil(casters.length / lampColumns);
+  // The lamps' tiles fill the first rows; the last eight rows hold what
+  // stands over each floor (underMaps, below).
+  const lampRows = Math.ceil(casters.length / lampColumns),
+    rows = lampRows + 8;
   if (!lampTarget) {
     lampTarget = new T.WebGLRenderTarget(lampColumns * lampTile, rows * lampTile, { format: T.RedFormat });
     const depth = (lampTarget.depthTexture = new T.DepthTexture(lampColumns * lampTile, rows * lampTile, T.UnsignedShortType));
@@ -1776,11 +1779,47 @@ function lampShadows() {
     renderer.render(scene, lampLens);
     for (const s of mine) for (const m of s.meshes) m.visible = false;
   }
+  underMaps(lampRows * lampTile, layerOf);
   lampTarget.viewport.set(0, 0, lampColumns * lampTile, rows * lampTile);
   scene.children.forEach((o, i) => (o.visible = shown[i]));
   renderer.autoClear = clear;
   scene.background = sky;
   common.lampShade.value = lampTarget.depthTexture;
+}
+// What stands over each point of a room. Every storey of every house is
+// drawn once from above, from under its lamps (1.8 m over the floor) down
+// to the boards, into a tile of the lamps' atlas: eight houses across, four
+// storeys up, each tile two lamp tiles square (3.5 cm to a texel). The
+// room light asks it whether a point has something over it (illumination.js,
+// underThings): the floor under a bed, the legs under a table, the counter
+// under a wall cupboard, and the last hand's width of floor round anything
+// that stands or lies on it. Without it a room's returned light and the
+// sky's fell on every floor alike and the furniture stood on the boards
+// as if pasted there. A thing taller than the eye of the map is cut by it
+// and casts nothing (its foot is in the floor maps already).
+const underTop = 1.8,
+  underLens = new T.OrthographicCamera(-5.65, 5.65, 5.05, -5.05, 0.01, underTop + 0.2);
+underLens.up.set(0, 0, -1);
+function underMaps(base, layerOf) {
+  const tile = 2 * lampTile;
+  for (let row = 0; row < 32; row++) {
+    const b = row % 8,
+      storey = row >> 3,
+      east = b & 1,
+      centre = 12 - 10 * (b >> 1),
+      side = east ? 15.35 : -4,
+      x = east ? 20.9 : -9.55,
+      y = floors[storey] + underTop;
+    const mine = sections.filter((s) => s.x === side && s.z === centre && layerOf(s) === storey);
+    for (const s of mine) for (const m of s.meshes) m.visible = true;
+    underLens.position.set(x, y, centre);
+    underLens.lookAt(x, y - 1, centre);
+    underLens.updateMatrixWorld();
+    lampTarget.viewport.set(b * tile, base + storey * tile, tile, tile);
+    renderer.setRenderTarget(lampTarget);
+    renderer.render(scene, underLens);
+    for (const s of mine) for (const m of s.meshes) m.visible = false;
+  }
 }
 // The key light moves with the hour (hours.js). Its map is drawn again
 // from the new direction, with everything that was there at the first bake
