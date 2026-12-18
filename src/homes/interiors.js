@@ -215,6 +215,11 @@ export function wallBooks(x, h, z, width, sequence, col = oak) {
 }
 export function standardLamp(x, z, h = 1.63, shade = 0xffd99c) {
   const diam = 0.442;
+  // The shade hangs at the height of a grown visitor's eyes, and nothing
+  // kept a head out of it: from inside it is a few flat panes of glare.
+  // The smaller sizes still walk under it, round the stem.
+  solid(x, h + 0.01, z, diam + 0.02, 0.38, diam + 0.02);
+  solid(x, (h - 0.18) / 2 + 0.03, z, 0.04, h - 0.24, 0.04);
   pole(x, 0.03, z, 0.181, 0.05, black);
   pole(x, 0.049, z, 0.155, 0.038, brass);
   pole(x, h / 2, z, 0.016, h, brass, 'white', 'metal');

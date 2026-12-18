@@ -591,7 +591,13 @@ export const interiorLight = `
   // under a table a third of it. The sun comes in low enough to get under
   // a table, not under a sofa.
   roomDirect*=1.-max(.75*lowMid.x,.3*lowMid.y);
-  roomDirect+=day*aperture*strength*vec3(1.883,1.22,.551)*incidence*(1.-.75*lowMid.x);
+  // A face square to the low sun takes three times what the floor takes,
+  // and to an eye set for the room it stood as a light box: the end of a
+  // sofa's arm, the foot of a table leg, a drawer pull. Of what a face
+  // takes over the floor's own share it keeps a third.
+  float floorShare=max(0.,incoming.y);
+  float sunShare=min(incidence,floorShare)+.35*max(0.,incidence-floorShare);
+  roomDirect+=day*aperture*strength*vec3(1.883,1.22,.551)*sunShare*(1.-.75*lowMid.x);
   float edge=min(wall,min(abs(7.91-depth),max(depth,0.)));
   // Walls darken where they meet a floor or a ceiling. Most of a stair
   // hall's walls pass the floor lines with neither, so the contact map
