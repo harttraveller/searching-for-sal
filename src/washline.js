@@ -18,7 +18,10 @@ import { define, feat, mark } from './feats.js';
 
 // The two pulley wheels (centre of the wheel, metres) and the cord.
 const wheel = 0.045,
-  cord = 0.0032;
+  cord = 0.0032,
+  // The cord as drawn: twice its true 6 mm, pale, so it reads against the
+  // sky from the roadway. The walking surface keeps 'cord'.
+  drawn = 0.0065;
 const west = new T.Vector3(-2.47, 11.665, 10.8),
   east = new T.Vector3(14.93, 11.06, 10.8);
 // The upper strand leaves the top of each wheel, the lower its foot.
@@ -75,6 +78,24 @@ const washing = [
   // Mrs Park: three lengths of quilting cotton washed before cutting, in
   // the green of the delivery door, the red of cheese wax and an orange,
   // and the twins' school shirts, one size, two names in the collars.
+  // The middle of the run, both households: sheets, long johns, the red
+  // dress, a row of socks, towels and pillowcases.
+  [0.235, 1.3, 1.25, 0xeeeae0, 'sheet'],
+  [0.295, 0.42, 1.02, 0xd9cdb4, 'johns'],
+  [0.33, 0.56, 0.72, 0x9fb6cf, 'shirt'],
+  [0.37, 0.56, 0.72, 0xe9e6dc, 'shirt'],
+  [0.425, 1.3, 1.2, 0xe6e9ee, 'sheet'],
+  [0.468, 0.11, 0.3, 0x2b2c33, 'sock'],
+  [0.476, 0.11, 0.3, 0x2b2c33, 'sock'],
+  [0.484, 0.11, 0.3, 0xa8462f, 'sock'],
+  [0.492, 0.11, 0.3, 0xa8462f, 'sock'],
+  [0.5, 0.11, 0.3, 0x7d7c78, 'sock'],
+  [0.508, 0.11, 0.3, 0x7d7c78, 'sock'],
+  [0.54, 0.5, 1.02, 0xb3202a, 'dress'],
+  [0.585, 0.6, 0.52, 0x3d6f8e, 'cloth'],
+  [0.645, 1.3, 1.22, 0xf1eee6, 'sheet'],
+  [0.7, 0.5, 0.62, 0xe8e2d0, 'cloth'],
+  [0.74, 0.56, 0.72, 0x7d8fa6, 'shirt'],
   [0.79, 0.34, 0.4, 0x8c2c1f, 'stripe'],
   [0.815, 0.34, 0.4, 0x8c2c1f, 'stripe'],
   [0.86, 0.5, 0.46, 0x2f4a36, 'cloth'],
@@ -133,6 +154,20 @@ function garment(t, w, drop, c, kind) {
     for (const s of [-1, 1])
       box(x + s * w * 0.48, y - body + 0.04, z, w * 0.2, w * 0.34, 0.005, kind === 'shirt' ? c : 0x2c3557, 'white', 0, 0, s * 0.35);
     box(x, y - body - 0.012, z, w * 0.3, 0.04, 0.007, kind === 'shirt' ? 0xdedbd0 : 0xe8e3d6);
+  } else if (kind === 'sheet') {
+    // Folded once over the cord: two layers, the near one a little shorter,
+    // and the hem darker where it is still wet.
+    box(x, y - drop / 2, z - 0.006, w, drop, 0.004, c);
+    box(x, y - drop * 0.46, z + 0.006, w * 0.99, drop * 0.92, 0.004, c);
+    box(x, y - drop + 0.05, z - 0.006, w, 0.1, 0.005, 0xc9c4b8);
+  } else if (kind === 'johns') {
+    // Pegged at the waist, the legs hanging apart, ribbed cuffs.
+    box(x, y - 0.17, z, w, 0.34, 0.006, c);
+    for (const s of [-1, 1]) {
+      box(x + s * w * 0.24, y - 0.34 - (drop - 0.34) / 2, z, w * 0.4, drop - 0.34, 0.006, c, 'white', 0, 0, s * 0.04);
+      box(x + s * w * 0.26, y - drop + 0.03, z, w * 0.38, 0.06, 0.007, 0xc4b79b);
+    }
+    for (let k = 0; k < 4; k++) box(x, y - 0.06 - 0.05 * k, z + 0.004, 0.012, 0.012, 0.002, 0xf0ece2);
   } else box(x, y - drop / 2, z, w, drop, 0.004, c);
 }
 
@@ -190,7 +225,7 @@ export function washLine() {
         let last = strand(0, 0, new T.Vector3(), drop);
         for (let k = 1; k <= n; k++) {
           const next = strand(k / n, 0, new T.Vector3(), drop);
-          line(last.x, last.y, last.z, next.x, next.y, next.z, cord, 0xe4dccb);
+          line(last.x, last.y, last.z, next.x, next.y, next.z, drawn, 0xf4efe2);
           last = next;
         }
       }
@@ -307,7 +342,7 @@ let api = null;
 export function lineSetup(hooks) {
   api = hooks;
 }
-const state = { on: false, from: 0, fall: null, wind: -1, lastZ: null, lastPz: null, lastT: 0, sill: false, u: 0, v: 0 };
+const state = { on: false, from: 0, fall: null, wind: -1, lastZ: null, lastPz: null, lastT: 0, sill: false, u: 0, v: 0, lastAngle: 0, lastTurn: 0 };
 export const falling = () => !!state.fall;
 // Back to the start, or a new search: nobody is left in the air.
 export function lineReset() {
@@ -328,6 +363,15 @@ export function lineTick(p, feet, h, dt, time) {
     state.wind = level;
     api?.audio?.wind?.(level);
   }
+  // The pulleys squeak now and then, at the turn of a swing: every third
+  // swing or so, and every one in a gust. Heard within 25 m.
+  const turning = angle - state.lastAngle;
+  if (turning * state.lastTurn < 0 && (Math.floor(time * 0.29) % 3 === 0 || g > 0.3)) {
+    const d = Math.min(...[west, east].map((w) => Math.hypot(p.x - w.x, feet + 1.6 * h - w.y, p.z - w.z)));
+    if (d < 25) api?.audio?.egg?.('squeak', 1 - d / 25);
+  }
+  if (turning) state.lastTurn = turning;
+  state.lastAngle = angle;
   if (state.fall) return;
   if (h <= 0.071 && Math.abs(feet - deck.y) < 0.01 && within(p.x, deck.x0, deck.x1)) feat('fire-escape');
   const at = h <= 0.071 ? onCord(p.x) : null;
