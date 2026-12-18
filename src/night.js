@@ -12,9 +12,90 @@
 
 import { switchLight } from './moment.js';
 
+// The roofs after dark (night-things.js builds nothing for this: it is all
+// light). Each stair door has a caged bulkhead lamp beside it, on the
+// photocell with the lanterns: a hard warm fan out across the tar, barred
+// where the cage's wires cross the bulb, with the hall's own light falling
+// out of the open door beside it. The glass roof light over the top flat of
+// 51 glows when the household under it has a lamp on, and puts a faint
+// warm patch up on whatever stands over it. Positions are the bulkheads of
+// headhouse.js (exteriorDoor) in world terms: x and z of the bulb (15.53 m
+// up) and z of the door's middle; the door's plane is at x -11.94 (west) or 23.29.
+const roofLamps = [
+  [-11.733, 10.179, 11.153],
+  [23.083, 10.697, 11.671],
+  [-11.733, 4.07, 3.096],
+  [23.083, 4.355, 3.381],
+  [-11.733, -8.54, -7.566],
+  [23.083, -9.761, -8.787],
+  [-11.733, -20.084, -19.11],
+  [23.083, -20.203, -19.229],
+];
+const f = (v) => v.toFixed(3);
+export const roofNight = `
+vec3 roofNightLight(vec3 P,vec3 n,float dusk){
+ vec3 sum=vec3(0.);
+ bool west=P.x<5.675;
+ int b=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(!west);
+ vec3 L;float doorZ;
+ ${roofLamps.map((r, i) => `${i ? 'else ' : ''}if(b==${i}){L=vec3(${f(r[0])},15.527,${f(r[1])});doorZ=${f(r[2])};}`).join('\n ')}
+ float face=west?1.:-1.;
+ float wallX=west?-11.94:23.29;
+ // Only the deck side of the headhouse's front wall sees either.
+ float ahead=(P.x-wallX)*face;
+ float on=smoothstep(.2,.55,lampPower);
+ if(ahead>-.03&&on>0.){
+  vec3 v=L-P;
+  float l2=dot(v,v);
+  if(l2<110.){
+   float inv=inversesqrt(l2);
+   vec3 d=v*inv;
+   // The hood sends the light forward and down; little climbs the wall.
+   float fan=smoothstep(-.25,.35,-d.x*face)*(.2+.8*smoothstep(-.15,.35,d.y));
+   // Five wires across the cage, 7 cm in front of a bulb as wide as
+   // themselves: soft bars on the tar at about one and two metres out.
+   float reach=max(.02,length(v.xz));
+   float r=.068*v.y/reach;
+   float bars=1.;
+   for(int j=-2;j<=2;j++){float t=(r-.063*float(j))/.024;bars-=.28*exp(-t*t);}
+   float lambert=max(0.,dot(n,d));
+   sum+=vec3(1.,.72,.42)*on*4.2*fan*max(bars,.3)*(.05+.95*lambert)/(.18+l2);
+  }
+ }
+ // The open door: the top landing's light falls out across the deck.
+ if(ahead>0.&&P.y<15.9){
+  float hall=texelFetch(lamps,ivec2(8,b+24),0).x;
+  float u=abs(P.z-doorZ);
+  float across=1.-smoothstep(.45+.5*ahead,.75+.9*ahead,u);
+  vec3 q=vec3(wallX,14.5,clamp(P.z,doorZ-.5,doorZ+.5))-P;
+  float lambert=.1+.9*max(0.,dot(n,normalize(q)));
+  float high=1.-smoothstep(2.+.4*ahead,2.6+.9*ahead,P.y-13.55);
+  sum+=vec3(1.,.74,.48)*.5*hall*dusk*across*high*lambert/(1.+.55*ahead*ahead);
+ }
+ // The roof light over the top flat of 51: lit from below by its lamps.
+ vec3 g=vec3(18.49,14.1,-20.115);
+ vec3 w=g-P;
+ if(dot(w,w)<40.){
+  float room=min(1.,texelFetch(lamps,ivec2(8,31),0).y*14.);
+  float l2=dot(w,w);
+  float above=smoothstep(-.1,.4,-w.y);
+  sum+=vec3(1.,.7,.4)*.45*room*dusk*above*(.1+.9*max(0.,dot(n,w*inversesqrt(l2))))/(.4+l2);
+ }
+ return sum;
+}
+// The skylight's own glass, lit from under.
+vec3 roofGlassGlow(vec3 P){
+ vec2 k=abs(P.xz-vec2(18.49,-20.115));
+ if(P.y<13.6||P.y>14.4||k.x>1.25||k.y>1.12)return vec3(0.);
+ float room=min(1.,texelFetch(lamps,ivec2(8,31),0).y*14.);
+ return vec3(1.,.72,.42)*.55*room*(1.-smoothstep(.7,1.15,max(k.x,k.y)));
+}
+`;
+
 // Shared by the main shader and the figures' shader.
 export const nightCommon = `
 uniform float shopOpen[8];
+${roofNight}
 // Shop i: the lot's centre along the street and the façade it stands in.
 vec2 shopFront(int i){
  return vec2((i&1)==0?-4.:15.35,12.-10.*float(i/2));
@@ -118,6 +199,39 @@ vec3 lanternsThroughGlass(vec3 P,vec3 n,float depth,float deck,int row){
  }
  return vec3(1.,.76,.5)*s;
 }
+// The strings of bulbs over the yards of 44, 45, 47 and 49 (the yard files'
+// own runs, in world terms: ends, sag, bulbs). Each lights the leaves and
+// the wall nearest it and lays a soft pool under every bulb. yardLit[b] is
+// 0 while a yard's string is unplugged at its socket.
+uniform float yardLit[8];
+vec3 yardStrings(vec3 P,vec3 n,int b){
+ vec3 sum=vec3(0.);
+ for(int k=0;k<8;k++){
+  int y;vec3 A,B;float sag,m;
+  if(k==0){y=0;A=vec3(-15.1,3.15,10.1);B=vec3(-21.85,2.2,7.3);sag=0.32;m=12.;}
+  else if(k==1){y=0;A=vec3(-16.25,2.55,7.85);B=vec3(-21.75,2.95,10.58);sag=0.42;m=10.;}
+  else if(k==2){y=1;A=vec3(26.55,2.55,14.1);B=vec3(33.19,2.2,9.4);sag=0.35;m=16.;}
+  else if(k==3){y=1;A=vec3(29.05,2.3,16.86);B=vec3(32.15,1.95,7.05);sag=0.42;m=18.;}
+  else if(k==4){y=3;A=vec3(26.55,2.6,-0.2);B=vec3(30.3,2.4,5.);sag=0.3;m=13.;}
+  else if(k==5){y=3;A=vec3(30.3,2.4,5.);B=vec3(32.35,1.95,-2.95);sag=0.4;m=16.;}
+  else if(k==6){y=5;A=vec3(26.55,2.6,-5.2);B=vec3(33.19,2.25,-11.);sag=0.38;m=17.;}
+  else if(k==7){y=5;A=vec3(31.95,2.1,-3.1);B=vec3(28.75,2.15,-12.95);sag=0.45;m=18.;}
+  if(y!=b)continue;
+  vec2 ab=B.xz-A.xz;
+  float t=clamp(dot(P.xz-A.xz,ab)/dot(ab,ab),0.,1.);
+  vec3 c=mix(A,B,t)-vec3(0.,sag*4.*t*(1.-t)+.07,0.);
+  vec3 v=c-P;
+  float l2=dot(v,v);
+  // Close under the string the bulbs are separate lamps.
+  float each=.5+.5*cos(6.2832*t*m);
+  float bump=mix(1.,.3+1.4*each*each,exp(-l2*.35));
+  float lambert=.08+.92*max(0.,dot(n,v*inversesqrt(l2+1e-4)));
+  sum+=vec3(1.,.7,.4)*.24*m/length(ab)*bump*lambert/(.3+l2);
+ }
+ float lit=1.;
+ for(int i=0;i<8;i++)if(i==b)lit=yardLit[i];
+ return sum*lit;
+}
 // Light reaching P (normal n) out of doors after dark.
 vec3 streetNightLight(vec3 P,vec3 n,float glow,float dusk){
  vec3 sum=vec3(0.);
@@ -200,9 +314,15 @@ vec3 streetNightLight(vec3 P,vec3 n,float glow,float dusk){
   float lambert=.15+.85*max(0.,dot(n,normalize(q)));
   sum+=vec3(1.,.66,.36)*.55*power*across*lambert*dusk/(1.+.12*back*back);
  }
+ if(dusk>0.&&back>-.05&&back<8.&&P.y<5.){
+  int b=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.);
+  if(b==0||b==1||b==3||b==5)sum+=yardStrings(P,n,b)*dusk;
+ }
+ if(P.y>13.25)sum+=roofNightLight(P,n,dusk);
  return sum;
 }
 `;
+
 
 // What the main shader adds out of doors: the lanterns, the windows, the
 // sky glow of a city that never quite goes dark. Defines lampsOut (as
@@ -214,6 +334,11 @@ export const streetNight = `
   lampsOut=streetNightLight(P,n,streetGlow,night)*(1.-inside);
   // The sky over Manhattan is never black: a brown glow from below.
   amb+=vec3(.066,.056,.05)*night*(1.-inside)*(.4+.6*up);
+  // On a roof the whole dome of that glow is overhead, where the street
+  // sees a strip of it: the tar is a dull warm grey, never black, and a
+  // wall facing the open city takes some of it too.
+  float open=smoothstep(12.8,13.6,P.y);
+  amb+=vec3(.1,.083,.07)*night*(1.-inside)*open*(.25+.75*up*up);
  }
 `;
 
