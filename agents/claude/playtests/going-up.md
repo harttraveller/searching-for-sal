@@ -45,6 +45,8 @@ How it was played, honestly: each sitting is a script that walks, looks round in
 - **First dead thing**: the start itself: nothing within reach in eight directions. `-0.47 9.43 0.24 0.02 0 0`. Inside: the flat's lamp, tap, books and windows do not answer: `-9.76 -18.43 * -0.15 0 4.1`.
 - **First ugly frame**: the foot of 50's stair, a wall of black with a brick jamb. `-14.43 -14.73 * 0 0 0`, `r1-13-stairfoot-black.jpg`. Also: walking 3 s west from the pavement at z -3.5 put the face into 48's red pilaster and a green column, a frame of two flat colours (`r1-in-wall.jpg`).
 
+After the restart (world at ac74ca6, then 3bb1327): two more climbs of 50's stair reached the first floor again (sim 0:15 to 4:08 with the feel-walk; a person sees the flight at once). From the first-floor landing window, `-14.63 -13.96 * 0 0 4.1` at 6:02 pm (`r1g-04-stairhall.jpg`): **the best frame indoors so far** — a brick wall with a cast-iron "2", the flight on up with its turned balusters and handrail, a hanging enamel shade lit warm, a flat door with its small sign, the yards and a water tower through the glass. **stopped to look.** From that spot, though, nothing answers (`offers` empty in twelve directions) and the dot rings on nothing, not even the flat door at the top of the next flight.
+
 Not yet reached at the restart: a locked door, going under a door small, the upper floors, the roof.
 
 ## The changes that would most improve it (so far)
