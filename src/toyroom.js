@@ -24,6 +24,7 @@ import { eased } from './edges.js';
 import { toyShop } from './toys/index.js';
 import { counterTop } from './toys/counter.js';
 import { railway, railControl } from './railway.js';
+import { nestingDoll, balloonSway, balloonHandle, rocker, puppetPose, puppetHandle, abcBlocks, pullBox } from './toys/answers-45.js';
 const { sin, cos, atan2 } = Math;
 const red = 0xb63826,
   blue = 0x287887,
@@ -285,7 +286,7 @@ function puppet(x, y, z, c, i) {
       0,
       0,
       0,
-      (m, t) => m.makeRotationZ(0.022 * sin(t * 1.31 + i)),
+      (m, t) => puppetPose(i, m, 0.022 * sin(t * 1.31 + i)),
       () => {
         line(0, 0, 0, 0, -0.146, 0, 0.0012, 0xd4c29d);
         ball(0, -0.181, 0, 0.113, 0.128, 0.123, beech);
@@ -307,6 +308,7 @@ function puppet(x, y, z, c, i) {
       },
       8,
     );
+    puppetHandle(i);
   });
 }
 function stock() {
@@ -341,13 +343,20 @@ function stock() {
           continue;
         }
         if (!n && j === 2) {
-          for (let k = 0; k < 3; k++) marbles(-1.313 + k * 0.467, y, 0.321, 0.392);
-          for (let k = 0; k < 9; k++) nestEgg(0.053 + k * 0.16, y, 0.351, 0.314 - 0.026 * k, toys[k % 8]);
+          for (let k = 0; k < 3; k++) {
+            const x = -1.313 + k * 0.467;
+            rocker(x, y, 0.321, () => marbles(x, y, 0.321, 0.392), { title: 'Shake the jar of marbles', again: 'Shake the jar again', sound: 'beads', k: 9, hy: 0.2, radius: 0.16, amp: 0.07, freq: 13, roll: 'x' });
+          }
+          for (let k = 0; k < 9; k++) nestingDoll(nestEgg, 0.053 + k * 0.16, y, 0.351, 0.314 - 0.026 * k, toys[k % 8], toys[(k + 3) % 8]);
           continue;
         }
         if (n === 2 && j === 2) {
           for (let k = 0; k < 11; k++)
-            sailor(-1.837 + 0.366 * k, y, 0.341, r(0.19, 0.354), toys[(k + 1) % 8]);
+          {
+            const x = -1.837 + 0.366 * k,
+              d = r(0.19, 0.354);
+            rocker(x, y, 0.341, () => sailor(x, y, 0.341, d, toys[(k + 1) % 8]), { title: 'Rock the boat', again: 'Rock the boat again', sound: 'block', hy: 0.3 * d, radius: 0.2 * d + 0.03, amp: 0.2, freq: 6 });
+          }
           continue;
         }
         const top = levels[j + 1] - 0.062;
@@ -361,8 +370,13 @@ function stock() {
           const skin = toys[Math.floor(r(0, 8))];
           const z = 0.447 + r(-0.056, 0.026);
           let num = id++ % 100;
-          box(X, y + size / 2, z - 0.117, b - 0.003, size, 0.232, skin);
-          plate('games', num, X, y + size / 2, z, b - 0.004, size);
+          const boxed = () => {
+            box(X, y + size / 2, z - 0.117, b - 0.003, size, 0.232, skin);
+            plate('games', num, X, y + size / 2, z, b - 0.004, size);
+          };
+          // Within a hand's reach, a box pulls out to be looked at (answers-45.js).
+          if (y > 0.4 && y < 1.7) pullBox(boxed);
+          else boxed();
           u += b + r(0.004, 0.029);
         }
         for (let k = 0; k < 5; k++)
@@ -391,6 +405,7 @@ function letters(full) {
     wall(0, 0.381, 0, 1.186, 0.762, 0.721, 0xc4a16f, 'wood');
     box(0, 0.793, 0, 1.252, 0.063, 0.764, 0xe1b572, 'wood');
     if (full) counterTop();
+    if (full) abcBlocks(toys);
     else till(0.324, 0.821, -0.053, 0.888, 0x394e49);
     for (let i = 0; i < 6; i++) {
       const x = -0.482 + i * 0.188;
@@ -410,7 +425,8 @@ function letters(full) {
         0,
         0.067 * sin(i),
       );
-      if (i < 3) nestEgg(x, 0.824, 0, 0.343 - i * 0.071, toys[4 - i]);
+      if (i < 3 && full) nestingDoll(nestEgg, x, 0.824, 0, 0.343 - i * 0.071, toys[4 - i], toys[(7 - i) % 8]);
+      else if (i < 3) nestEgg(x, 0.824, 0, 0.343 - i * 0.071, toys[4 - i]);
     }
     sign('parcelToys', 'FREE GIFT WRAP', 0, 0.691, 0.362, 0.657, 0.09, '#bc3428', '#fbefbf', 'Arial');
     for (let i = 0; i < 4; i++) {
@@ -432,7 +448,7 @@ function balloon(x, z, y, scale, i) {
         0,
         0,
         0,
-        (m, t) => m.makeRotationZ(0.038 * sin(0.961 * t + i)),
+        (m, t) => m.makeRotationZ(0.038 * sin(0.961 * t + i) + balloonSway(i)),
         () => {
           line(0, 0, 0, 0, -drop + 0.389, 0, 0.0021, iron);
           ball(0, -drop, 0, 0.752, 0.839, 0.75, cream);
@@ -466,6 +482,7 @@ function balloon(x, z, y, scale, i) {
           ring(0, -drop - 0.589, 0, 0.126, 0.013, gold, pi / 2);
         },
       );
+      balloonHandle(i, drop, scale);
     },
     scale,
   );

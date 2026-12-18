@@ -4,7 +4,8 @@
 // the door stand with tonight's book under a gooseneck lamp; three old
 // bills on the back wall; the cigarette machine whose knobs still pull;
 // the coat check in the back corner, its hatch shut on tonight's coats.
-import { animateParts, ball, box, group, line, pi, point, pole, ring, solid, wall } from '../render.js';
+import { animateParts, ball, box, capture, group, line, pi, point, pole, ring, solid, wall } from '../render.js';
+import { candle } from './answers-49.js';
 import { swing } from '../works.js';
 import { touch } from '../touch.js';
 import { handhold } from '../perches.js';
@@ -61,9 +62,13 @@ function table(i, x, z) {
     // The candle: a stub in a netted red glass, a pale wax pool.
     pole(-0.06, top + 0.004, -0.04, 0.045, 0.008, 0xe9dcc6);
     ball(-0.06, top + 0.05, -0.04, 0.085, 0.1, 0.085, 0xe0402c, 'white', 'bottleglass');
-    // Under 6 cm, so it lights nothing and takes no lamp's place.
-    ball(-0.06, top + 0.05, -0.04, 0.045, 0.055, 0.045, 0xff7a3a, 'white', 'glow');
-    ball(-0.06, top + 0.056, -0.04, 0.018, 0.034, 0.018, 0xffe0a0, 'white', 'glow');
+    // Under 6 cm, so it lights nothing and takes no lamp's place. Pinched
+    // out and lit again by hand (answers-49.js).
+    const flame = capture(() => {
+      ball(-0.06, top + 0.05, -0.04, 0.045, 0.055, 0.045, 0xff7a3a, 'white', 'glow');
+      ball(-0.06, top + 0.056, -0.04, 0.018, 0.034, 0.018, 0xffe0a0, 'white', 'glow');
+    });
+    candle(-0.06, top, -0.04, flame, 0.12, -0.12);
     matches(0.12, top, -0.12, 0.4 + i);
     if (i === 1) {
       // Two rye, one finished.
