@@ -186,7 +186,7 @@ export const cityLight = `
     vec2 win=vec2(2.3,3.25);
     vec2 f0=xy/win;
     float px0=max(fwidth(f0.x),fwidth(f0.y));
-    float lod=exp2(ceil(log2(max(1.,px0*1.7))));
+    float lod=exp2(ceil(log2(max(1.,px0*2.6))));
     vec2 fc=f0/lod;
     vec2 fi=floor(fc),ff=fract(fc);
     float pane=step(.18,ff.x)*step(ff.x,.82)*step(.22,ff.y)*step(ff.y,.86);
@@ -198,7 +198,7 @@ export const cityLight = `
     shine+=col*on*pane*(.7+.5*h2)*cityNight*1.6;
     // The street's light on the lowest storeys, warm, where the blocks meet
     // the avenues: from a roof a glowing band between the dark masses.
-    shine+=vec3(1.,.6,.3)*.16*exp(-max(P.y,0.)/5.)*(1.-top)*cityNight*smoothstep(150.,300.,D);
+    shine+=vec3(1.,.6,.3)*.32*exp(-max(P.y,0.)/4.)*(1.-top)*cityNight*smoothstep(150.,300.,D);
     if(P.y>110.&&top>.5)shine+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;
    }
   #endif
