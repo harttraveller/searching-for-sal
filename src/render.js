@@ -539,7 +539,7 @@ const common = {
   skinFirst,
   lampShade: { value: null },
   lampView: { value: new T.Matrix4() },
-  lampAtlas: { value: new T.Vector3(1, 1, 1) },
+  lampAtlas: { value: new T.Vector4(1, 1, 1, 0) },
 };
 const air = closeAir(scene, daylight.sampler, common);
 const vert = `
@@ -1739,10 +1739,13 @@ let lampTarget = null;
 function lampShadows() {
   const casters = shadowCasters();
   if (!casters.length) return;
-  // The lamps' tiles fill the first rows; the last eight rows hold what
-  // stands over each floor (underMaps, below).
+  // The lamps' tiles fill the first rows; the last sixteen rows hold what
+  // stands over each floor, seen from below and from above (underMaps,
+  // below). A card that cannot hold an atlas that tall gets the view from
+  // above only, as before.
   const lampRows = Math.ceil(casters.length / lampColumns),
-    rows = lampRows + 8;
+    both = (lampRows + 16) * lampTile <= renderer.capabilities.maxTextureSize,
+    rows = lampRows + (both ? 16 : 8);
   if (!lampTarget) {
     lampTarget = new T.WebGLRenderTarget(lampColumns * lampTile, rows * lampTile, { format: T.RedFormat });
     const depth = (lampTarget.depthTexture = new T.DepthTexture(lampColumns * lampTile, rows * lampTile, T.UnsignedShortType));
@@ -1753,7 +1756,7 @@ function lampShadows() {
   lampLens.lookAt(0, -1, 0);
   lampLens.updateMatrixWorld();
   common.lampView.value.multiplyMatrices(lampLens.projectionMatrix, lampLens.matrixWorldInverse);
-  common.lampAtlas.value.set(lampColumns, rows, lampTile);
+  common.lampAtlas.value.set(lampColumns, rows, lampTile, both ? 1 : 0);
   // Show only the rooms, and remember what was shown.
   const shown = scene.children.map((o) => o.visible);
   for (const o of scene.children) o.visible = false;
@@ -1779,7 +1782,7 @@ function lampShadows() {
     renderer.render(scene, lampLens);
     for (const s of mine) for (const m of s.meshes) m.visible = false;
   }
-  underMaps(lampRows * lampTile, layerOf);
+  underMaps(lampRows * lampTile, layerOf, both);
   lampTarget.viewport.set(0, 0, lampColumns * lampTile, rows * lampTile);
   scene.children.forEach((o, i) => (o.visible = shown[i]));
   renderer.autoClear = clear;
@@ -1797,11 +1800,22 @@ function lampShadows() {
 // sky's fell on every floor alike and the furniture stood on the boards
 // as if pasted there. A thing taller than the eye of the map is cut by it
 // and casts nothing (its foot is in the floor maps already).
+// The view from above knows only the top of a thing: the boards under an
+// armchair and under a shelf at the ceiling looked alike to it, so the
+// floor under a sofa stayed nearly as light as the open floor. Each storey
+// is therefore drawn a second time from 3 cm over its boards looking up,
+// into four more rows of tiles under the first four: the lowest thing over
+// each point of the floor, and inside a thing that stands on the floor the
+// inner side of its own top (every face is drawn from both sides). Only
+// the floor itself asks this second map (illumination.js, underFloor).
 const underTop = 1.8,
-  underLens = new T.OrthographicCamera(-5.65, 5.65, 5.05, -5.05, 0.01, underTop + 0.2);
+  underLens = new T.OrthographicCamera(-5.65, 5.65, 5.05, -5.05, 0.01, underTop + 0.2),
+  overLens = new T.OrthographicCamera(-5.65, 5.65, 5.05, -5.05, 0.001, underTop);
 underLens.up.set(0, 0, -1);
-function underMaps(base, layerOf) {
-  const tile = 2 * lampTile;
+overLens.up.set(0, 0, -1);
+function underMaps(base, layerOf, both) {
+  const tile = 2 * lampTile,
+    down = base + (both ? 4 * tile : 0);
   for (let row = 0; row < 32; row++) {
     const b = row % 8,
       storey = row >> 3,
@@ -1815,9 +1829,17 @@ function underMaps(base, layerOf) {
     underLens.position.set(x, y, centre);
     underLens.lookAt(x, y - 1, centre);
     underLens.updateMatrixWorld();
-    lampTarget.viewport.set(b * tile, base + storey * tile, tile, tile);
+    lampTarget.viewport.set(b * tile, down + storey * tile, tile, tile);
     renderer.setRenderTarget(lampTarget);
     renderer.render(scene, underLens);
+    if (both) {
+      overLens.position.set(x, floors[storey] + 0.03, centre);
+      overLens.lookAt(x, floors[storey] + 1.03, centre);
+      overLens.updateMatrixWorld();
+      lampTarget.viewport.set(b * tile, base + storey * tile, tile, tile);
+      renderer.setRenderTarget(lampTarget);
+      renderer.render(scene, overLens);
+    }
     for (const s of mine) for (const m of s.meshes) m.visible = false;
   }
 }
