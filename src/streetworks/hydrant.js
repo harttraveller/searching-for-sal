@@ -47,8 +47,8 @@ export function hydrantCap(build) {
     0,
     0.564,
     0.29,
-    0.11,
-    1.5,
+    0.13,
+    2.3,
     () => (st.off ? 'Screw the cap back on' : 'Unscrew the cap'),
     (audio, notify) => {
       st.audio = audio;

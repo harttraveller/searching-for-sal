@@ -26,6 +26,7 @@ import { reelDeck } from './sideb/reel.js';
 import { windows, tearOffs } from './sideb/window.js';
 import { slip } from './sideb/sheet.js';
 import { brolly, sideBDoor } from './sideb/answers.js';
+import { drawOut } from './sideb/first-bins.js';
 import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
 import { swing } from './works.js';
@@ -80,8 +81,7 @@ function bin(x, z, num, width, price, deep = 0.663) {
     }
     // The front sleeve tips forward on its bottom edge to show the next.
     const zf = z + deep / 2 - 0.114;
-    jacket((num + j + 41) % 100, X, 1.044, zf - 0.017, -0.182);
-    swing(
+    const flip = swing(
       X,
       0.888,
       zf + 0.029,
@@ -97,6 +97,8 @@ function bin(x, z, num, width, price, deep = 0.663) {
       },
       () => jacket(num + j, X, 1.044, zf, -0.182),
     );
+    // Seven rows hold records that can be drawn out (sideb/first-bins.js).
+    if (!drawOut(num + j, X, zf - 0.017, flip)) jacket((num + j + 41) % 100, X, 1.044, zf - 0.017, -0.182);
     const h = 1.242 + r(0, 0.029);
     box(X, h - 0.176, z - 0.067, 0.307, 0.35, 0.008, cream);
     box(X - 0.058, h + 0.015, z - 0.067, 0.201, 0.066, 0.008, cream);
@@ -179,7 +181,7 @@ function racks() {
                 pi / 2 - 0.114,
               );
               ball(x, y, 0.084, 0.009, 0.008, 0.012, 0x191716);
-            } else if (i % 8 !== 0) jacket((i * 29 + 37) % 100, x, h + 0.19, 0.026, -0.172, 0.329);
+            } else if (i % 8 !== 0 && i < 100) jacket((i * 29 + 37) % 100, x, h + 0.19, 0.026, -0.172, 0.329);
             else {
               for (let k = 0; k < 32; k++)
                 box(

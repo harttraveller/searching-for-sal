@@ -7,7 +7,7 @@ const ebony = 0x201f20,
   matte = 0x302f31,
   ash = 0xc5bfb1,
   black = 0x100f10;
-const interiors = [
+export const interiors = [
   // seat, padded insert, dash, door trim
   [0x493e35, 0x594a3b, 0x393537, 0x9c7950],
   [0x776758, 0x908370, 0x343639, 0x67352a],
@@ -63,10 +63,13 @@ function seats(i, type, taxi) {
       for (const e of [-1, 1]) trim(x + 0.072 * e, 1.074, -1.266, 0.014, 0.125, 0.014, ash);
       padded(x, 1.138, -1.265, 0.252, 0.158, 0.134, cover, 0.04);
     }
-    // Two door cards with a long, slightly curved faux-walnut insert.
-    box(0.838 * s, 0.644, -0.391, 0.095, 0.466, 2.739, dash);
+    // Two door cards with a long, slightly curved faux-walnut insert. The
+    // cab's kerb-side doors carry their own (cars/sal-cab.js).
+    const opens = (taxi || i === 1 || i === 4) && s === 1;
+    if (opens) box(0.838 * s, 0.644, -1.385, 0.095, 0.466, 0.751, dash);
+    else box(0.838 * s, 0.644, -0.391, 0.095, 0.466, 2.739, dash);
     if (type === 1) box(0.799 * s, 0.655, -1.855, 0.103, 0.483, 0.693, cover);
-    for (const j of [-1, 1]) {
+    for (const j of opens ? [] : [-1, 1]) {
       const d = j > 0 ? 0.316 : -0.752;
       leather(0.764 * s, 0.732, d, 0.084, 0.265, 0.988, cover);
       trim(0.721 * s, 0.801, d, 0.016, 0.044, 0.928, walnut);
@@ -113,8 +116,11 @@ function dash(i, type) {
     z = 0.425;
   // The cowl follows the windscreen all the way around the corners.
   leather(0, 0.785, 0.923, 1.66, 0.218, 0.535, base);
-  leather(-0.449, 0.697, 0.762, 0.646, 0.144, 0.227, base);
-  trim(-0.45, 0.725, 0.645, 0.103, 0.019, 0.017, ash);
+  // Sal's glovebox opens (cars/sal-cab.js).
+  if (i) {
+    leather(-0.449, 0.697, 0.762, 0.646, 0.144, 0.227, base);
+    trim(-0.45, 0.725, 0.645, 0.103, 0.019, 0.017, ash);
+  }
   box(0, 0.819, 0.65, 1.413, 0.047, 0.023, trimColor);
   trim(0, 0.797, 0.637, 1.421, 0.007, 0.011, ash);
   for (const u of [-0.681, -0.087, 0.087, 0.681]) {
@@ -143,7 +149,7 @@ function dash(i, type) {
   // Visors swing independently. One on the occasional sedan is down.
   const high = type === 2 ? 1.327 : type === 1 ? 1.493 : 1.45;
   const front = type === 2 ? 0.133 : 0.323;
-  for (const s of [-1, 1]) {
+  for (const s of i ? [-1, 1] : [-1]) {
     const down = s === 1 && i === 5;
     const vis = down ? -0.234 : -1.409;
     eased(

@@ -96,6 +96,14 @@ export function drift(x, z, size, r, hair = 0x3a2d24, along = 0) {
     }
   }
 }
+// A crumb or a grain of grit on the open boards, one to four millimetres:
+// what a broom leaves. One static instance, so the size cull drops it from
+// across the room.
+const grains = [0xc9a66b, 0xe0c48e, 0x8a8378, 0x5a5048, 0xb8b0a2, 0x3a3028, 0xd8c7a0];
+export function grain(x, z, r) {
+  const w = r(0.0012, 0.004);
+  add('pebble', x, w * 0.28, z, w, w * r(0.45, 0.9), w * r(0.7, 1.4), grains[Math.floor(r(0, 7))], 'white', r(0, 3), r(0, 6.28), 0);
+}
 // A tuft: what rolls about the open floor between sweepings.
 export function tuft(x, z, r, hair = 0x3a2d24) {
   for (let i = 0; i < 7; i++) {

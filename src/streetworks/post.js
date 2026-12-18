@@ -97,8 +97,8 @@ export function postDoor(hinge, parts) {
     hx,
     hy + 0.08,
     hz + 0.04,
-    0.17,
-    1.45,
+    0.2,
+    2.2,
     () =>
       bag.length
         ? bag.length > 1

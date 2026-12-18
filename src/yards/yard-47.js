@@ -8,6 +8,8 @@
 // evening. Somebody went in when the oven wanted feeding and left a hand
 // standing.
 import * as T from 'three';
+import { hourUniforms } from '../weather.js';
+const { yardLit } = hourUniforms;
 import { add, box, ball, pole, plane, line, ring, group, solid, pi, point, animateParts, capture, tintPart, canvas } from '../render.js';
 import { blade, fern } from '../vines.js';
 import { laundry } from '../drying.js';
@@ -415,6 +417,7 @@ export function yard47() {
     on = !on;
     throw47.asleep = false;
     for (const p of lit) tintPart(p, on ? 1 : 0.11);
+    yardLit.value[3] = on ? 1 : 0;
     audio.hand('switch', on);
     worked.listen?.('switch', { id: 'yard-47' });
   });
