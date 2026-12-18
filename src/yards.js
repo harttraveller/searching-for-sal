@@ -282,7 +282,8 @@ function pavers(id) {
 // A second row appears across the patch of gardens when looking down from
 // the roof. The backs of the houses on the cross streets form its two ends.
 function facing(id) {
-  if (id <= 1 || id >= 6) return;
+  // The rows across the yards are built whole in src/city/near.js.
+  if (id >= 0) return;
   const x = (id < 4 ? 1 : -1) * (id % 2 ? -1 : 1) * 2.002;
   group(x, 0, -18.761, 0, () => {
     const h = id === 2 || id === 5 ? 12.174 : 15.337;
