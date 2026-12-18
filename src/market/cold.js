@@ -22,32 +22,40 @@ function row(n, x0, w, y, z, each) {
   for (let k = 0; k < n; k++) each(x0 + ((k + 0.5) * w) / n, y, z, k);
 }
 // A quart of milk in a returnable glass bottle, a blue cap.
+// What stands in the cold light is lit by it, whatever the shop's lamps
+// do: 'label' light, one batch for each shape.
+const L = 'label',
+  // The cabinet's light falls off toward the floor.
+  dim = (c, y) => {
+    const f = 0.62 + 0.24 * Math.min(1, y / 1.8);
+    return (((c >> 16) & 255) * f) << 16 | (((c >> 8) & 255) * f) << 8 | ((c & 255) * f);
+  };
 const quart = (x, y, z, k) => {
-  pole(x, y + 0.1, z, 0.045, 0.2, 0xf4f1e6);
-  pole(x, y + 0.215, z, 0.03, 0.03, 0xf4f1e6);
-  pole(x, y + 0.233, z, 0.032, 0.008, k % 4 === 3 ? 0xb8462d : 0x2f5a8e);
+  pole(x, y + 0.1, z, 0.045, 0.2, dim(0xf4f1e6, y), 'white', L);
+  pole(x, y + 0.215, z, 0.03, 0.03, dim(0xf4f1e6, y), 'white', L);
+  pole(x, y + 0.233, z, 0.032, 0.008, dim(k % 4 === 3 ? 0xb8462d : 0x2f5a8e, y), 'white', L);
 };
 const carton = (x, y, z, k) => {
-  box(x, y + 0.1, z, 0.095, 0.2, 0.095, k % 2 ? 0xe9e3d2 : 0xf0ead8);
-  box(x, y + 0.205, z, 0.07, 0.025, 0.095, k % 3 ? 0xc33a2c : 0x3c6a3a, 'white', 0, 0.6);
+  box(x, y + 0.1, z, 0.095, 0.2, 0.095, dim(k % 2 ? 0xe9e3d2 : 0xf0ead8, y), 'white', 0, 0, 0, L);
+  box(x, y + 0.205, z, 0.07, 0.025, 0.095, dim(k % 3 ? 0xc33a2c : 0x3c6a3a, y), 'white', 0, 0.6, 0, L);
 };
 const eggs = (x, y, z, k) => {
-  box(x, y + 0.035 + 0.07 * (k % 2), z, 0.3, 0.068, 0.12, 0xa9a08e);
+  box(x, y + 0.035 + 0.07 * (k % 2), z, 0.3, 0.068, 0.12, dim(0xa9a08e, y), 'white', 0, 0, 0, L);
 };
-const butter = (x, y, z, k) => box(x, y + 0.03, z, 0.13, 0.06, 0.07, k % 2 ? 0xe9d36c : 0xd9c25a);
+const butter = (x, y, z, k) => box(x, y + 0.03, z, 0.13, 0.06, 0.07, dim(k % 2 ? 0xe9d36c : 0xd9c25a, y), 'white', 0, 0, 0, L);
 const cup = (x, y, z, k) => {
-  pole(x, y + 0.045, z, 0.04, 0.09, 0xf2efe6);
-  pole(x, y + 0.091, z, 0.041, 0.004, [0xc75b8a, 0x5e8f4e, 0xd8a33a][k % 3]);
+  pole(x, y + 0.045, z, 0.04, 0.09, dim(0xf2efe6, y), 'white', L);
+  pole(x, y + 0.091, z, 0.041, 0.004, dim([0xc75b8a, 0x5e8f4e, 0xd8a33a][k % 3], y), 'white', L);
 };
 const seltzer = (x, y, z, k) => {
-  pole(x, y + 0.12, z, 0.045, 0.24, k % 3 ? 0x2f6c74 : 0x3f7f88);
-  add('cap', x, y + 0.28, z, 0.09, 0.08, 0.09, 0x2f6c74);
-  pole(x, y + 0.33, z, 0.016, 0.02, 0xb0b2b1);
+  pole(x, y + 0.12, z, 0.045, 0.24, dim(k % 3 ? 0x2f6c74 : 0x3f7f88, y), 'white', L);
+  add('cap', x, y + 0.28, z, 0.09, 0.08, 0.09, dim(0x2f6c74, y), 'white', 0, 0, 0, L);
+  pole(x, y + 0.33, z, 0.016, 0.02, dim(0xb0b2b1, y), 'white', L);
 };
 const beer = (x, y, z, k) => {
-  pole(x, y + 0.1, z, 0.033, 0.2, 0x4b2a12);
-  pole(x, y + 0.225, z, 0.012, 0.05, 0x4b2a12);
-  box(x, y + 0.09, z + 0.032, 0.05, 0.06, 0.002, k % 2 ? 0xe2c78a : 0xd6dbe0);
+  pole(x, y + 0.1, z, 0.033, 0.2, dim(0x4b2a12, y), 'white', L);
+  pole(x, y + 0.225, z, 0.012, 0.05, dim(0x4b2a12, y), 'white', L);
+  box(x, y + 0.09, z + 0.032, 0.05, 0.06, 0.002, dim(k % 2 ? 0xe2c78a : 0xd6dbe0, y), 'white', 0, 0, 0, L);
 };
 
 function cooler() {
@@ -58,8 +66,8 @@ function cooler() {
     box(0, 0.11, 0.41, 1.72, 0.22, 0.74, carcass);
     for (let k = 0; k < 9; k++) box(0, 0.05 + k * 0.016, 0.782, 1.4, 0.006, 0.004, 0x111211);
     for (const s of [-1, 1]) box(s * 0.845, 1.1, 0.41, 0.03, 2.2, 0.74, carcass);
-    box(0, 1.15, 0.06, 1.66, 1.86, 0.02, 0x9fb1b8);
-    box(0, 1.15, 0.41, 0.04, 1.86, 0.7, 0x9fb1b8);
+    box(0, 1.15, 0.06, 1.66, 1.86, 0.02, 0x8fa3ab, 'white', 0, 0, 0, L);
+    box(0, 1.15, 0.41, 0.04, 1.86, 0.7, 0x8fa3ab, 'white', 0, 0, 0, L);
     // The cold light: a tube down each side of each bay, behind the
     // mullions, in short lengths so it reads as glass and not as a lamp
     // to switch.
@@ -67,7 +75,7 @@ function cooler() {
       for (let k = 0; k < 34; k++) box(x, 0.27 + k * 0.053, 0.69, 0.014, 0.05, 0.014, icy, 'white', 0, 0, 0, 'glow');
     for (const y of [0.24, 0.62, 1.0, 1.38, 1.76]) {
       box(0, y, 0.38, 1.64, 0.012, 0.6, wire, 'white', 0, 0, 0, 'metal');
-      box(0, y + 0.035, 0.68, 1.64, 0.05, 0.006, 0xeef0ea);
+      box(0, y + 0.035, 0.68, 1.64, 0.05, 0.006, 0xc9ccc6, 'white', 0, 0, 0, L);
     }
     // Left bay: milk and cream on the top three, eggs and butter below.
     const L = -0.8,
@@ -132,15 +140,15 @@ function freezer() {
     for (let k = 0; k < 18; k++) {
       const x = -0.46 + (k % 9) * 0.115,
         z = -0.2 + Math.floor(k / 9) * 0.12;
-      pole(x, 0.84, z, 0.045, 0.1, [0xf0e6cf, 0x6b3f2a, 0xd88aa0, 0xece3b8][Math.floor(r() * 4)]);
-      pole(x, 0.892, z, 0.046, 0.006, [0x8c2a24, 0x284a76, 0x3d6a3a][k % 3]);
+      pole(x, 0.83, z, 0.045, 0.08, [0xf0e6cf, 0x6b3f2a, 0xd88aa0, 0xece3b8][Math.floor(r() * 4)]);
+      pole(x, 0.871, z, 0.046, 0.006, [0x8c2a24, 0x284a76, 0x3d6a3a][k % 3]);
     }
     for (let k = 0; k < 6; k++)
       add('ball', -0.4 + k * 0.14, 0.82, 0.18, 0.12, 0.04, 0.17, k % 2 ? 0x4f8a3c : 0x5d9a48, 'white', 0, 0.2 * k, 0);
-    add('cap', 0.32, 0.9, 0.0, 0.24, 0.18, 0.3, 0xdfe9ee, 'white', 0, 0.4, 0, 'petal');
+    add('cap', 0.32, 0.83, 0.0, 0.24, 0.07, 0.3, 0xdfe9ee, 'white', 0, 0.4, 0, 'petal');
     // A foil tray with the tape on it, for after Saturday's Mass.
-    box(-0.3, 0.885, 0.02, 0.3, 0.05, 0.2, 0xb7bbbd, 'white', 0, 0.1, 0, 'metal');
-    group(-0.3, 0.911, 0.02, 0.1, () => slip('mkTray', 0, 0, 0, 0.16, 0xe9dcb4, 0, -pi / 2, 0, 1.02));
+    box(-0.3, 0.84, 0.02, 0.3, 0.03, 0.2, 0xb7bbbd, 'white', 0, 0.1, 0, 'metal');
+    group(-0.3, 0.8565, 0.02, 0.1, () => slip('mkTray', 0, 0, 0, 0.16, 0xe9dcb4, 0, -pi / 2, 0, 1.02));
     // The power lamp, green, on the front.
     box(0.5, 0.74, 0.342, 0.012, 0.012, 0.004, 0x7cf06a, 'white', 0, 0, 0, 'glow');
     // The lid lifts on its hinges at the back.
@@ -172,7 +180,7 @@ function freezer() {
 // Behind the freezer, between its warm grille and the wall: the cat's.
 function hoard() {
   const st = { k: 0 };
-  group(-11.15, 0, -2.72, 0, () => {
+  group(-10.75, 0, -2.72, 0, () => {
     const r = generator(1958);
     // Bottle caps from the seltzer, a hair elastic, a twist tie, a cork,
     // a ping-pong ball from somewhere upstairs, and her felt mouse.
