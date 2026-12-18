@@ -107,7 +107,7 @@ export function ridingLamp(b, slot, x, y, z, power, reach = 1.4) {
   l.reach = reach;
   if (data) for (let k = 0; k < 4; k++) writeRow(b + 8 * k);
 }
-export function lampTable() {
+export function lampTable(most = Infinity) {
   for (const { x, y, z, row, glows } of strays) rows[row].find((lamp) => close(lamp, x, y, z))?.glows.push(...glows);
   strays.length = 0;
   data = new Float32Array(32 * wide * 4);
@@ -115,7 +115,16 @@ export function lampTable() {
   // The strongest ceiling lamps of each room cast shadows from a baked
   // tile of their own (render.js, lampShadows).
   let tile = 0;
-  for (const row of rows) for (const lamp of row.slice(0, shadowed)) if (lamp.power > 1) lamp.tile = tile++;
+  for (const row of rows)
+    for (const lamp of row.slice(0, shadowed))
+      if (lamp.power > 1) {
+        lamp.tile = tile++;
+        lamp.strong = true;
+      }
+  // The standing and table lamps cast too, down and round them: a chair
+  // beside one lays its shadow across the boards. As many as the card's
+  // atlas has room for (`most` tiles, render.js), the stair halls' kept.
+  for (const row of rows) for (const lamp of row.slice(0, 8)) if (lamp.tile == null && tile < most - 32) lamp.tile = tile++;
   // The first globe of each stair-hall storey casts too: the balusters
   // and rails of the open well throw their bars on the walls and steps.
   for (const hall of halls) hall.tiles = hall.fixtures.map((list) => (list.length ? tile++ : -1));
@@ -124,7 +133,7 @@ export function lampTable() {
   // shadow and would shine through partitions, less: pools and gloom.
   rows.forEach((row, i) => {
     if (i >= 8 || row.length < 6) return;
-    for (const lamp of row) lamp.power *= lamp.tile != null ? 1.3 : 0.45;
+    for (const lamp of row) lamp.power *= lamp.strong ? 1.3 : 0.45;
   });
   table = new T.DataTexture(data, wide, 32, T.RGBAFormat, T.FloatType);
   rows.forEach((_, i) => writeRow(i));
@@ -182,14 +191,16 @@ export function adapt(p) {
 // little of the room's light reaches, and its eye opens to the dark as any
 // eye does. When the picture last measured (photography.js, `seen`) is
 // dim the gain rises, slowly, until it is not; in the light it falls back
-// at once. After dark it opens less, so that the night stays one. The
+// at once. By day it opens up to 3.6 times (2.6 until 18 December left the
+// back rooms' skirtings, where half the small places are, nearly black).
+// After dark it opens less, 1.5 times, so that the night stays one. The
 // picture's brightness goes with the gain, so what the picture would be
 // with the eye shut down to 1 is known whatever it was drawn under.
 let opened = 1,
   lastOpened = 0,
   lastReading = -1,
   wanted = 1;
-export function darkEye(height, seen, night) {
+export function darkEye(height, seen, night, indoors = 0) {
   const t = performance.now(),
     dt = Math.min(250, t - lastOpened);
   lastOpened = t;
@@ -197,7 +208,10 @@ export function darkEye(height, seen, night) {
     lastReading = seen.stamp;
     wanted = 0.2 / Math.max(0.01, seen.mean / seen.under);
   }
-  const target = Math.min(height < 0.1 ? 2.6 - 1.1 * night : 1, Math.max(1, wanted));
+  // The grown eye opens too, by half as much again at most, in a dim room
+  // by day: at noon the east rooms have only the sky at their glass, and a
+  // ground-floor corridor never has more than its globes.
+  const target = Math.min(height < 0.1 ? 3.6 - 2.1 * night : 1 + 0.5 * indoors * (1 - night), Math.max(1, wanted));
   opened += (target - opened) * (jump ? 1 : 1 - Math.exp(-dt / (opened < target ? 900 : 300)));
   return opened;
 }
@@ -289,6 +303,37 @@ float underThings(vec3 p,vec3 n,float floorY,int row){
  covered*=.2;
  aloft*=1./3.;
  return clamp(max(0.,covered-aloft)+.5*min(covered,aloft),0.,1.);
+}
+// What stands between a point and the front glass. Skylight comes in at
+// the windows heading down and inwards, so a sofa or a bed shades the
+// boards behind it and a lamp's foot the table it stands on. Five readings
+// of the view from above, stepping toward the glass and rising 60 cm in
+// the metre. Only things up to 1.3 m tall are asked: a pendant or a wall
+// cupboard hides what is under it from that view, and would shade a floor
+// it never stood on. 0 in the open, 1 close behind something.
+float skyHidden(vec3 p,vec3 n,float floorY,int row){
+ float drop0=floorY+1.8-p.y;
+ if(drop0<.52||drop0>1.83)return 0.;
+ float b=float(row%8),storey=float(row/8);
+ float east=mod(b,2.),lot=floor(b*.5);
+ float toGlass=east>.5?-1.:1.;
+ float size=2.*lampAtlas.z;
+ vec2 grid=lampAtlas.xy*.5;
+ vec2 corner=vec2(b,grid.y-4.+storey);
+ vec3 q=p+n*.06;
+ float hidden=0.;
+ for(int k=0;k<5;k++){
+  float f=float(k);
+  float d=.1+.1*f+.0531*f*f;
+  vec3 r=q+vec3(toGlass*d,.6*d,(mod(f,2.)-.5)*(.05+.05*f));
+  float drop=floorY+1.8-r.y;
+  if(drop<.52)break;
+  vec2 uv=vec2((r.x-(east>.5?15.25:-15.2))/11.3,(17.05-10.*lot-r.z)/10.1);
+  if(min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.)break;
+  vec3 st=vec3((corner+clamp(uv,1.5/size,1.-1.5/size))/grid,(drop-.03)/1.99);
+  hidden+=(1.-texture(lampShade,st))*texture(lampShade,vec3(st.xy,.2462))*(.3-.043*f);
+ }
+ return min(hidden,1.);
 }
 // What stands low over a point of the floor itself. Each storey is drawn a
 // second time from 3 cm over its boards looking up (render.js, underMaps):
@@ -438,8 +483,22 @@ export const interiorLight = `
   vec3 tungsten=upstairs>.5?vec3(1.,.708,.452):
     shop==7||shop==1?vec3(.971,.869,.685):shop==5?vec3(.976,.485,.259):
     shop==3?vec3(1.,.573,.321):vec3(1.,.705,.425);
+  // From outside after dark a lit flat is the brightest thing in view but
+  // the street's own lamps: the eye out there is opened for the dark. And
+  // what it sees through the glass from below is the ceiling and the tops
+  // of the walls, which the lamps' pools leave dim. So to an eye that is
+  // not in this row of houses (in the street, in a yard, in a flat across
+  // the way) an upstairs room's lamp light is shown two and a half times
+  // as strong, and the ceiling and walls take a share of the lamps' return
+  // that a room seen from inside does not need, more of it the more lamp
+  // power is on. Without this every flat on the block was a dark pane at
+  // nine in the evening with all its lamps lit.
+  float eyeDepth=P.x<5.?-4.-cameraPosition.x:cameraPosition.x-15.35;
+  float outsideEye=max(1.-smoothstep(-.4,.3,eyeDepth),smoothstep(11.6,12.4,eyeDepth));
+  float fromStreet=upstairs*night*(1.-hall)*outsideEye*inside;
   // A stair hall's globes burn the same all day: only rooms turn up after dark.
-  roomDirect+=lamp*tungsten*mix(lampGain,1.3,hall);
+  roomDirect+=lamp*tungsten*mix(lampGain,1.3,hall)*(1.+1.5*fromStreet);
+  amb+=fromStreet*step(.0005,room.y)*clamp(room.y*19.,.3,1.15)*tungsten*(.14+.34*max(0.,-n.y));
   // After dark the street's lanterns find the upper rooms through their
   // own glass (night.js): a window's shape on a ceiling, on a back wall.
   if(streetGlow>0.&&upstairs>.5&&hall<.5&&depth<8.1){
@@ -487,7 +546,10 @@ export const interiorLight = `
   // minute: the sky's glow comes in at the glass and the eye opens to it,
   // enough to show the shapes of things from the floor up.
   float adapted=night*(1.-smoothstep(0.,.02,room.y))*(1.-hall);
-  amb+=day*vec3(.673,.726,.894)*lit*seen*windowGain*(1.+3.*adapted);
+  // What stands between this point and the glass keeps some of it off
+  // (skyHidden); under a table or a bed the boards are already in shade.
+  float skyShade=hall<.99&&P.y<13.4&&day*lit*windowGain>.02?skyHidden(P,n,deck*upstairs,row)*(1.-hall)*(1.-.6*max(lowMid.x,lowMid.y)):0.;
+  amb+=day*vec3(.673,.726,.894)*lit*seen*windowGain*(1.+3.*adapted)*(1.-.7*skyShade);
   amb+=day*vec3(.035,.042,.06)*adapted*exp(-.1*max(0.,depth))*(.6+.4*up);
   // After dark the lit street is a dim lamp under every window. Its light
   // comes in heading up: the ceiling by the glass takes most of it, the

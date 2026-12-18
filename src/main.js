@@ -63,7 +63,7 @@ import { cityRate } from './time.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
 import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
-import { featsTick, featsUI, hidingPlaces, featsPage, tally, touched, listenTo, mark } from './feats.js';
+import { featsTick, featsUI, hidingPlaces, featsPage, tally, listed, touched, listenTo, mark } from './feats.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s),
@@ -190,6 +190,32 @@ function indexBlock() {
   hides.forEach((a, d) => pairWithWitnesses(a.slice(offset[d]), beyondWitnesses[d]));
   for (const [d, choices] of hides.entries()) for (const spot of choices) spot.clearance = heights[d];
   hidingPlaces(hides[2]);
+}
+// The opening card says who is being looked for and names the keys nobody
+// guesses. It takes no key and no click, and goes a moment after the first
+// step, at the first Q, E, F, H or Z, or by itself.
+let opening = 0;
+function openCard(touch) {
+  const card = $('#opening');
+  card.querySelector('img').src = art.sal;
+  $('#brief').textContent =
+    'He drives the yellow cab at the curb: yellow checked shirt, flat cap. He is hiding somewhere on this block. ' + rules[difficulty];
+  card.querySelector('.keys').innerHTML = touch
+    ? '<span>Left pad to walk</span><span>Swipe to look</span><span>Tap to use or to tag</span><span>− and + change your size</span>'
+    : '<span><kbd>WASD</kbd> walk</span><span><kbd>Q</kbd><kbd>E</kbd> smaller, larger</span><span><kbd>F</kbd> use what the dot is on</span><span><kbd>Z</kbd> zoom</span><span><kbd>H</kbd> ask a neighbor</span><span><kbd>Esc</kbd> menu</span>';
+  card.hidden = false;
+  opening = performance.now();
+  setTimeout(closeCard, touch ? 14000 : 30000);
+  if (touch) addEventListener('pointerdown', () => closeCard(2600), { once: true });
+}
+function closeCard(after = 0) {
+  if (!opening) return;
+  const wait = Math.max(after, 3600 - (performance.now() - opening));
+  if (wait > 0 && after >= 0) return void setTimeout(() => closeCard(-1), wait);
+  opening = 0;
+  const card = $('#opening');
+  card.classList.add('gone');
+  setTimeout(() => (card.hidden = true), 950);
 }
 let notePlace;
 function notify(text, ms = 4000) {
@@ -732,7 +758,10 @@ function rap() {
   if (won || paused || !ready) return false;
   const h = heights[size],
     down = Math.max(0, Math.sin(-pitch));
-  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 0.62 + 0.3 * down));
+  // An arm and a lean: 1.1 of the visitor's height on the level (at 0.9 a
+  // crate two paces from the start was out of reach by two centimetres),
+  // rising to 1.36 looking down, where the floor comes into reach.
+  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 1.1 + 0.37 * down));
   if (!hit) return false;
   audio.tap(hit.matter, size);
   worked.listen('knock', hit);
@@ -898,6 +927,7 @@ function resume() {
   audio.pause(false);
   last = performance.now();
 }
+let asked = 0;
 function show(which) {
   if (!ready || (won && which !== 'win')) return;
   paused = true;
@@ -910,16 +940,21 @@ function show(which) {
   const primary = (act, label) => '<button class="wide gold" data-do="' + act + '">' + label + '</button>';
   $('#close').hidden = won;
   if (which === 'menu') {
+    // One thing not yet found, in the list's own words, a different one
+    // each time the menu opens: a stranger learns here that there are
+    // ways in, small places and a station under the street.
+    const open = listed().filter((f) => !f.at && !f.secret && f.family !== 'find');
+    const riddle = open.length ? '<small>' + open[asked++ % open.length].hint + '</small>' : '';
     content.innerHTML =
       '<h2>Paused</h2>' +
       row('play', 'Resume', 'play') +
+      row('help', 'How to play', 'question') +
+      row('feats', '<span>Achievements · ' + tally().join(' of ') + riddle + '</span>', 'scroll') +
       row('new', 'New hiding place', 'shuffle') +
       row('level', 'Difficulty · ' + modes[difficulty], 'levels') +
       row('home', 'Back to where you started', 'back') +
-      row('feats', 'Achievements · ' + tally().join(' of '), 'scroll') +
       row('motion', 'Street motion · ' + (streetMotion ? 'On' : 'Off'), 'clock') +
-      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus') +
-      row('help', 'How to play', 'question');
+      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus');
   } else if (which === 'level') {
     content.innerHTML =
       '<h2>Difficulty</h2><p>Each one starts a new search.</p>' +
@@ -1033,6 +1068,7 @@ addEventListener('keydown', (e) => {
   if (/^(Key[WASDQEFH]|Arrow)/.test(e.code)) unlock();
   keys.add(e.code);
   if (e.repeat) return;
+  if (opening) closeCard(/^(Key[WASD]|Arrow)/.test(e.code) ? 2400 : 0);
   // Walking off, changing size or reaching for the zoom leaves a door viewer.
   if (peep.on && /^(Key[WASDQEZR]|Arrow)/.test(e.code)) peep.on = null;
   if (e.code === 'KeyV') document.body.classList.toggle('unframed');
@@ -1239,8 +1275,7 @@ async function init() {
   await breathe();
   buildTimes.push(['In all', Math.round(performance.now())]);
   $('#loading').remove();
-  if (matchMedia('(pointer:coarse)').matches) notify('Left pad to walk · Swipe to look · Tap to use or to tag');
-  else if (innerWidth < 980) notify('WASD to walk · Q/E to change size · F to use or tag · Z to zoom');
+  openCard(matchMedia('(pointer:coarse)').matches);
   last = performance.now();
   requestAnimationFrame(frame);
 }

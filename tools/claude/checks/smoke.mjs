@@ -48,6 +48,15 @@ try {
   }, 3 * patience);
   const built = ((Date.now() - t0) / 1000).toFixed(0);
   if (shooting) await shooting;
+  // With --shots, three more pictures: the first frame a visitor sees (the
+  // opening card on it), the same view after the first keys (the card
+  // gone), and the pause menu.
+  const picture = async (name) => {
+    if (!shotsDir) return;
+    await page.screenshot({ path: path.join(shotsDir, name + '.jpg'), type: 'jpeg', quality: 85 }).catch((e) => console.log(name, 'shot failed:', e.message));
+  };
+  if (shotsDir) await new Promise((r) => setTimeout(r, 1500));
+  await picture('first-frame');
   // A few real key presses: walk, shrink, grow, use, zoom.
   for (const key of ['KeyW', 'KeyA', 'KeyQ', 'KeyE', 'KeyF', 'KeyZ', 'KeyZ']) {
     await page.keyboard.down(key);
@@ -62,10 +71,12 @@ try {
     canvas: [document.querySelector('#view')?.width, document.querySelector('#view')?.height],
   }));
   console.log(`release page built in ${built} s`, JSON.stringify(state));
+  await picture('after-keys');
   // The menu and its achievements page, as a visitor opens them: Esc, then
   // the row. The count is for this visit; nothing may be stored.
   await page.keyboard.press('Escape');
   await new Promise((r) => setTimeout(r, 800));
+  await picture('menu');
   const feats = await page.evaluate(() => {
     const rows = [...document.querySelectorAll('#content button.row')];
     const row = rows.find((b) => b.dataset.do === 'feats');
