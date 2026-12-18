@@ -5,7 +5,11 @@ import * as T from 'three';
 // as well as the far skyline without a blocking readPixels or a float FBO.
 // 'zoom' is the magnification of a narrowed view (1 is the plain view) and
 // 'reading' the point that view is looking at, or null.
-export const lens = { height: 1.75, enabled: true, quality: 1, cut: true, zoom: 1, reading: null };
+// 'soft' is how strongly the view defocuses at 7 cm and at 8 mm (at 34 cm
+// it is 1.93). They were 7.4 and 12.5: off the one thing looked at, the
+// whole frame melted, and what stands on a floor or a pavement for a small
+// visitor to find could not be made out.
+export const lens = { height: 1.75, enabled: true, quality: 1, cut: true, zoom: 1, reading: null, soft: [3.4, 4.8] };
 const reading = `
  uniform sampler2D previous;
  uniform float ease;
@@ -169,12 +173,13 @@ export function opticsPass(renderer, pass, common, camera, sampling) {
           subject.set(centre.x * 0.5 + 0.5, centre.y * 0.5 + 0.5, z, height);
       }
     }
+    const [at7, at8] = lens.soft;
     const strength =
       height > 0.34
         ? (1.93 * (0.69 - height)) / 0.35
         : height > 0.07
-          ? 1.93 + (5.47 * (0.34 - height)) / 0.27
-          : 7.4 + (5.14 * (0.07 - height)) / 0.062;
+          ? 1.93 + ((at7 - 1.93) * (0.34 - height)) / 0.27
+          : at7 + ((at8 - at7) * (0.07 - height)) / 0.062;
     const scale = Math.min(h / 760, 1.6);
     common.aperture.value.set(strength * scale, height, scale);
     common.ease.value = last && !lens.cut ? 1 - Math.exp(-Math.min(2, now - last) / 0.203) : 1;

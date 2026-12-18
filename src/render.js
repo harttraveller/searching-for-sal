@@ -4,7 +4,7 @@ import { roadOpenings, passageFragment } from './transit-light.js';
 import { express, grates } from './survey.js';
 import { rememberSurface, atAnkle } from './ground-life.js';
 import { looseSoil } from './dig.js';
-import { distanceGroups, reflectedDetail, eyeDetail, allDetail } from './visibility.js';
+import { distanceGroups, reflectedDetail, eyeDetail, allDetail, streetSeen } from './visibility.js';
 import { lampPower, switchLight } from './moment.js';
 import { nightCommon, streetNight } from './night.js';
 import { outsideCar, autoGlass, enamel, slick } from './clearcoat.js';
@@ -20,9 +20,9 @@ import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './dayl
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
-import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt } from './illumination.js';
+import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye } from './illumination.js';
 import { floors, roof, address, headhouses, headroom, rearOpenings, hallOpenings, backWall, building } from './geography.js';
-import { cameraPass, skinFirst } from './photography.js';
+import { cameraPass, skinFirst, seen as metered } from './photography.js';
 import * as T from 'three';
 export const V = (...a) => new T.Vector3(...a),
   pi = Math.PI;
@@ -255,6 +255,8 @@ export function section(i, left, level, build) {
     index: sections.length,
     sill: service || !layer ? null : floors[layer],
     meshes: [],
+    // Whether this frame draws the room at all (draw, below).
+    shown: true,
     x,
     z,
     level,
@@ -513,6 +515,8 @@ const common = {
   ...mirrors.uniforms,
   lamps: { value: null },
   exposure: { value: 1 },
+  // The eye's settling on the colour of lamp light indoors (illumination.js).
+  eyeWhite: { value: new T.Vector3(1, 1, 1) },
   streetscape: { value: null },
   captured: { value: false },
   resolution: { value: new T.Vector2() },
@@ -592,6 +596,7 @@ uniform sampler2D diffuseTex,shadowMapTex,grain,aoTex,upperAO,thirdAO,fourthAO,r
 uniform vec4 ink[2];
 uniform vec3 headhouse[8];
 uniform float tiling,time,exposure,stock;
+uniform vec3 eyeWhite;
 ${switchLight}
 uniform sampler2D reliefMap;
 uniform highp sampler2D lamps;
@@ -611,6 +616,21 @@ ${nightCommon}
 ${litWindowLight}
 ${sunlightThroughGlass}
 ${lampShadowing}
+// A texture read through a cubic: four plain readings stand for sixteen
+// texels. Plain filtering draws a straight line from one texel to the
+// next, so a height read that way and seen large is a field of flat
+// facets with a crease along every texel edge; this has no creases.
+vec4 cubic(sampler2D map,vec2 uv,vec2 size){
+ vec2 st=uv*size-.5;
+ vec2 i=floor(st),f=st-i;
+ vec2 f2=f*f,f3=f2*f;
+ vec2 w0=(1.-3.*f+3.*f2-f3)/6.,w1=(4.-6.*f2+3.*f3)/6.,w3=f3/6.;
+ vec2 w2=1.-w0-w1-w3;
+ vec2 g0=w0+w1,g1=w2+w3;
+ vec2 h0=(i-.5+w1/g0)/size,h1=(i+1.5+w3/g1)/size;
+ return g0.y*(g0.x*textureLod(map,h0,0.)+g1.x*textureLod(map,vec2(h1.x,h0.y),0.))
+       +g1.y*(g0.x*textureLod(map,vec2(h0.x,h1.y),0.)+g1.x*textureLod(map,h1,0.));
+}
 // One plain look into the sun's map, for light that only needs to know
 // whether the sun reaches a place at all.
 float sunTap(vec3 p){
@@ -712,6 +732,13 @@ void main(){
   vec4 tex=texture2D(diffuseTex,(sheet+.013+.974*U)*.1);
  #else
   vec4 tex=texture2D(diffuseTex,tiling>0.?xy*tiling:U);
+  // Boards, brick and stone seen from a thumb's length away: their texels
+  // are many pixels wide by then, and are read through the cubic.
+  if(tiling>0.){
+   vec2 texels=vec2(textureSize(diffuseTex,0));
+   float fineness=length(fwidth(P))*tiling*max(texels.x,texels.y);
+   if(fineness<.8)tex=mix(cubic(diffuseTex,xy*tiling,texels),tex,smoothstep(.5,.8,fineness));
+  }
  #endif
  #ifdef INK
   float coverage=tex.r;
@@ -752,6 +779,7 @@ void main(){
  #endif
  vec3 col=albedo;
  vec3 g=texture2D(grain,xy*.33).rgb;
+ float cup=0.;
  float detail=texture2D(grain,xy*4.7).g-.5;
  vec3 pore=texture2D(grain,xy*17.).rgb;
  float fine=pore.g-.5;
@@ -799,6 +827,7 @@ void main(){
      st.x+=.319*floor(st.y);
      float joint=max(abs(fract(st.y)-.5),abs(fract(st.x)-.5)*.968);
      float fade=1.-smoothstep(.5,7.,dist);
+     cup=(fract(st.y)-.5)*(fract(st.y)-.5)*fade;
      albedo*=(1.+.083*sin(floor(st.x)*25.+floor(st.y)*36.123))*(1.-.304*smoothstep(.474,.50,joint)*fade);
    }
  }else{
@@ -815,7 +844,18 @@ void main(){
  if(tiling>0. && dist<9.){
    // Position derivatives keep the relief at the same physical scale on
    // both vertical and horizontal surfaces as the observer shrinks.
-   float relief=dot(tex.rgb,vec3(.357,.561,.082))*.004+g.b*.00072+detail*.00021;
+   // Seen large, the slow swell is read through the cubic as well, and
+   // the finest field is let go: the close surface (relief.js) carries on
+   // from there with fields fine enough for an eye 8 mm off the boards.
+   // On boards the swell runs with the grain, long and narrow, and each
+   // board of a floor is cupped a little: a low lamp or window then lies
+   // on the floor in streaks broken at the joints, as on a real one. Round
+   // swells read as dappled sunlight, at night as well.
+   float swell=g.b;
+   vec2 slow=xy*.33;
+   if(tiling>.6&&tiling<.7){slow=xy*vec2(.045,.3);swell=texture2D(grain,slow).b;}
+   if(footprint*169.<.8)swell=mix(cubic(grain,slow,vec2(512.)).b,swell,smoothstep(.5,.8,footprint*169.));
+   float relief=dot(tex.rgb,vec3(.357,.561,.082))*.004+swell*.00072+cup*.0032+detail*.00021*smoothstep(.2,.6,footprint*2406.);
    vec3 sx=dFdx(P),sy=dFdy(P),r1=cross(sy,n),r2=cross(n,sx);
    float area=dot(sx,r1);
    vec3 gradient=r1*dFdx(relief)+r2*dFdy(relief);
@@ -941,7 +981,7 @@ ${streetNight}
  vec3 roomDirect=lampsOut;
  if(groundY<-.1 && P.y<.24){amb=max(amb,vec3(.51,.466,.449));ao=max(ao,.57);}
  vec3 warm=vec3(1.,.656,.338);
- float lamp=0.,roomFill=0.;
+ float lamp=0.,roomFill=0.,quiet=0.;
  ${interiorLight}
  float micro=0.;
  vec3 m=P-vec3(-11.31,.155,4.46);
@@ -1043,11 +1083,17 @@ ${streetNight}
   return;
  #endif
  #ifdef GLOW
-  irradiance=vec3(1.32,1.15,.94);
+  // A lit shade is brightest where the eye looks straight through its
+  // cloth to the bulb and falls off, warmer, towards its edge. One even
+  // white from rim to rim read as a paper cut-out.
+  irradiance=vec3(1.32,1.15,.94)*mix(vec3(.6,.47,.33),vec3(1.),pow(max(0.,dot(n,-dir)),.55));
   // The shops' awning bulbs and sconces go out when the shop shuts, the
   // cab's roof light when its driver goes home (night.js, hours.js).
   if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3)irradiance*=mix(.06,1.,shopIsOpen(P));
   else if(P.x>2.&&P.x<9.6&&P.y>1.35&&P.y<1.75)irradiance*=mix(.06,1.,taxiLit);
+  // Upstairs, a household that has gone to bed or gone out has put out the
+  // rest with its lamps: bulbs in their shades, the fairy lights (hours.js).
+  else if(inside>.5&&upstairs>.5&&P.y<13.4)irradiance*=1.-.95*quiet;
   roomDirect=vec3(0.);
   ao=1.;
  #endif
@@ -1085,7 +1131,8 @@ ${streetNight}
    weight+=fall*step(0.,f)*step(f,1.)/(.12+max(f,0.));
   }
   float dust=texture2D(grain,P.zy*.24+time*.017).g;
-  gl_FragColor=vec4(vec3(.98,.84,.55),min(.35,weight*travel*.004)*(.74+.085*cos(113.*time)+.39*dust));return;
+  // The projector is switched off when the household goes to bed.
+  gl_FragColor=vec4(vec3(.98,.84,.55),min(.35,weight*travel*.004)*(.74+.085*cos(113.*time)+.39*dust)*(1.-quiet));return;
  #endif
  #ifdef CINEMA
   // Twenty-four frames per second. A little gate weave and loss of
@@ -1122,7 +1169,9 @@ ${streetNight}
   picture*=(1.17-.69*dot(location,location))*(.961+.039*cos(time*70.));
   picture+=.133*(coarseness.r-.5)+.24*scratch;
   if(run<.014)picture+=.134;
-  gl_FragColor=vec4(picture,1.);return;
+  // No film after the household has gone to bed: the bare wall, as dark
+  // as the room.
+  gl_FragColor=vec4(mix(picture,albedo*(amb+roomDirect)*.6,quiet),1.);return;
  #endif
  #ifdef FIRE
   vec2 flow=U*vec2(1.18,.46)-vec2(.03,.75)*time;
@@ -1471,7 +1520,7 @@ ${streetNight}
  col=mix(col,mix(vec3(.74,.66,.7),vec3(1.22,.86,.52)*mix(vec3(1.),sunHue,.6),toward)*fogHue,fog);
  col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist)*(sunGain/1.75);
 
- col*=exposure;
+ col*=exposure*eyeWhite;
  #if !defined(CITY) && !defined(LEDGE) && !defined(GLOW)
   // A film curve on luminance, so hue survives: darks sink a little and
   // sunlit highlights roll off to warm white in place of clipping.
@@ -1482,6 +1531,16 @@ ${streetNight}
     y1*=1.-toe*(1.-smoothstep(0.,.45,y));
     vec3 film=v*(y1/max(.0001,y));
     col=mix(film,vec3(y1),smoothstep(.7,1.,y1)*.5);
+    // Indoors a strongly coloured thing in the sun, or a wall hard under
+    // a lamp, ran one channel off the scale while the curve above, which
+    // goes by luminance, saw nothing bright: a flat patch of pure orange.
+    // The strongest channel now has a shoulder of its own, and what it
+    // gives up goes to the others, the way a blown patch on film pales.
+    float top=max(col.r,max(col.g,col.b));
+    if(inside>0.&&top>.82){
+      float eased=.82+.2*tanh((top-.82)/.45);
+      col=mix(col,mix(col*(eased/top),vec3(eased),.75*smoothstep(.82,1.6,top)),inside);
+    }
   }
  #endif
  #ifdef POWDER
@@ -1880,13 +1939,48 @@ function yardSeen(rear, z) {
   const u = rear.west ? rear.centre - z : z - rear.centre;
   return rear.hi > u - 7 && rear.lo < u + 7;
 }
+// Whether the street is lost to an eye indoors: -1 in the west row, 1 in
+// the east row, 0 where it may be seen. A house is shut in by its party
+// walls up to the roof, so a line of sight from inside it reaches the far
+// side of its front wall only through that wall's own bay, or over the
+// roofs (a stair head, a skylight), or, in the houses at the two ends of
+// the row, past the corner. With none of the three in view nothing beyond
+// the front wall can show. A mirror in view can look where the eye does
+// not, so then the rule stands down.
+const ownFront = new T.Box3(),
+  overRoofs = new T.Box3();
+// The review build's culling check switches this rule off to compare frames.
+// `empty`: batches with nothing to draw leave the frame (visibility.js).
+export const rules = { street: true, empty: true };
+function streetLost(camera) {
+  if (!rules.street) return 0;
+  const west = camera.x < 5.6,
+    depth = west ? -4 - camera.x : camera.x - 15.35;
+  if (depth < 0.2 || depth > rearIn - 0.08 || camera.y > roof - 0.1 || camera.y < -0.05) return 0;
+  const i = Math.round((2 - camera.z) / 10);
+  if (i < -1 || i > 2) return 0;
+  const centre = 2 - 10 * i,
+    x0 = west ? -4.16 : 15.33,
+    x1 = west ? -3.98 : 15.51;
+  ownFront.min.set(x0, -0.3, i === 2 ? -70 : centre - 5.05);
+  ownFront.max.set(x1, roof + 0.2, i === -1 ? 70 : centre + 5.05);
+  if (frustum.intersectsBox(ownFront)) return 0;
+  overRoofs.min.set(x0, roof + 0.2, -70);
+  overRoofs.max.set(x1, 90, 70);
+  if (frustum.intersectsBox(overRoofs) || mirrors.glass(frustum)) return 0;
+  return west ? -1 : 1;
+}
+// For the review tools: what the eye has settled on, gain and white point.
+export const eyeAdapted = () => [common.exposure.value, ...common.eyeWhite.value.toArray(), metered.gain, metered.mean];
 export function draw(t) {
   const beforeRead=seed;
   readNearby(eye.position, lens.reading);
   seed=beforeRead;
   air(lens.height);
   common.time.value = t;
-  common.exposure.value = adapt(eye.position) * hourExposure.value;
+  metered.gain = darkEye(lens.height, metered, hourUniforms.night.value);
+  common.exposure.value = adapt(eye.position) * hourExposure.value * metered.gain;
+  adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
   renderer.getDrawingBufferSize(common.resolution.value);
   eye.updateMatrixWorld();
@@ -1896,11 +1990,14 @@ export function draw(t) {
     camera.y < -0.222 ||
     (camera.y < 1.96 && grates.some(([x, z]) => Math.hypot(x - camera.x, z - camera.z) < 2.16));
   const nose = express(t);
-  const rear = throughRear(camera);
+  const rear = throughRear(camera),
+    lost = streetLost(camera);
+  streetSeen(lost);
   for (const s of sections) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
       const visible = underground && (!moving || (nose > -49 && nose < 128));
+      s.shown = visible;
       for (const m of s.meshes) {
         m.visible = visible;
         if (moving && visible) m.position.z = nose;
@@ -1917,7 +2014,7 @@ export function draw(t) {
         : s.level === 'post'
           ? camera.y < 0.13 && (roomX > 5 || camera.y < -0.131)
           : s.level === 'aback'
-            ? (roomX > 0.12 && sameSide) || camera.y > 5.9
+            ? (roomX > 0.12 && sameSide) || (camera.y > 5.9 && (sameSide || !lost))
           : s.level === 'deck'
             ? camera.y > 11.12 && Math.abs(camera.z - s.z) < 35.1
             : s.level === 'yard'
@@ -1935,13 +2032,14 @@ export function draw(t) {
                 (inside &&
                   (s.level === 'stairs' ||
                     (camera.y >= s.front.min.y - 0.1 && camera.y <= s.front.max.y + 0.1))) ||
-                ((!sameSide || roomX < 0.2) && frustum.intersectsBox(s.front));
+                ((!sameSide || roomX < 0.2) && !lost && frustum.intersectsBox(s.front));
+    s.shown = visible;
     for (const m of s.meshes) m.visible = visible;
   }
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
-  reflectedDetail(eye, common.resolution.value.y);
-  mirrors.refresh(frustum);
-  eyeDetail();
+  reflectedDetail(eye, common.resolution.value.y, rules.empty);
+  mirrors.refresh(frustum, !!lost);
+  eyeDetail(rules.empty);
   photograph(scene, common.resolution.value);
   allDetail();
 }
