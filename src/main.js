@@ -53,6 +53,7 @@ import { storeInfo, shopHides } from './interiors.js';
 import { atmosphere } from './skyline.js';
 import { animateStreet, person, litter, setGlint } from './life.js';
 import { wire } from './works.js';
+import { liftFloor, carry, liftPlace } from './lifts.js';
 import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
 import { inkwell } from './handwriting.js';
@@ -294,6 +295,7 @@ function newRound(d, forced) {
 // footprint and a height interval. Resolve the two axes separately to slide.
 function floorAt(x, z, from, h) {
   const base =
+    liftFloor(x, z, from, h) ??
     lineFloor(x, z, from, h) ??
     railFloor(x, z, from, h) ??
     excavation(x, z, from, h) ??
@@ -473,6 +475,8 @@ function move(dt) {
     return;
   }
   shrunk = false;
+  // A visitor standing in a freight lift goes where the car goes.
+  feet = carry(p, feet, strideMotion.busy);
   // The railway at 45 carries a rider and moves anyone small off the line.
   const carried = trainStep(p, feet, cm, dt, fits, footing, audio);
   if (carried) {
@@ -553,7 +557,7 @@ function move(dt) {
   // it uses the names of the people who work there.
   const number = 46 + 2 * i + Number(!left),
     house = number + ' Hudson, ';
-  const name = inLocal(feet)
+  const name = liftPlace(p.x, p.z, feet) ?? (inLocal(feet)
     ? platformName(p.x, p.z, feet)
     : inCellar(feet)
       ? 'Under 45 Hudson'
@@ -577,7 +581,7 @@ function move(dt) {
                   ? 'Hudson at Perry Street'
                   : depth > -5.3
                     ? 'Outside ' + number + ' Hudson'
-                    : 'Hudson Street';
+                    : 'Hudson Street');
   if ($('h1').textContent !== name) $('h1').textContent = name;
   if (notePlace && notePlace !== name + floorIndex(feet)) {
     $('#note').hidden = true;

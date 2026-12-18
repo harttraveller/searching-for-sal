@@ -1546,6 +1546,7 @@ export function finish() {
       shelve(textures[map],m,redraw.get(map));
     if (service !== 'train') distanceGroups(m, kind, mode, !!drivers, room);
     m.userData.source = shapes[kind];
+    m.name = id;
     built.set(id, m);
     scene.add(m);
   }
