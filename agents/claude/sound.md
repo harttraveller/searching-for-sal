@@ -49,8 +49,8 @@ game's own code, and what they cannot tell is said at the end.
 
 ## What the numbers found
 
-294 rows (some sounds at two places or sizes; every voice and kind in
-`src/sound.js` with a caller, as merged at 18:00). Against the reference
+326 rows (some sounds at two places or sizes; every voice and kind in
+`src/sound.js` with a caller, as merged at 18:06). Against the reference
 (−37.0 LUFS-M: the step down, a door, a drawer), 75 rows were flagged
 before this round (the knock and the newest eggs as first committed) and
 11 are now: 7 loud and 1 inaudible that are Hart's own older sounds, left
@@ -200,7 +200,8 @@ What the numbers cannot judge, in order:
   fixed above). The heirloom clock at
   full size (by design).
 - Measured and ordinary, no change: the east row's answers
-  (`answers()`, 17 kinds, −37.6 to −57.2 LUFS-M, at most 26% above 5 kHz)
+  (`answers()`, 17 kinds, −37.6 to −57.2 LUFS-M, at most 26% above 5 kHz),
+  the west row's (`westAnswers()`, 16 kinds both ways, −38.4 to −57.4)
   and the third set of eggs (skully, release, bellback, kite, coin, lap,
   tape, broom, rap).
 - No caller found (by grep of `src/`): `audio.dial()` (the safe's dial),
@@ -214,7 +215,7 @@ Figures are now; `(was)` is before this round, shown where it moved.
 <!-- table -->
 Reference (median LUFS-M of the visitor's step, doors and drawers): -37.0
 
-294 sounds measured. Flagged before: 75 (loud 24, bright 49, near clip 1, pops 1, silent 2, hard start 27, inaudible 1). Flagged now: 11 (loud 7, bright 3, inaudible 1).
+326 sounds measured. Flagged before: 75 (loud 24, bright 49, near clip 1, pops 1, silent 2, hard start 27, inaudible 1). Flagged now: 11 (loud 7, bright 3, inaudible 1).
 
 | sound | peak dBFS | LUFS-M (was) | RMS 400 ms | length s | centroid Hz | >5 kHz (was) | <80 Hz | crest dB | onset dB | max step dBFS | limiter dB | flags now (was) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -493,6 +494,38 @@ Reference (median LUFS-M of the visitor's step, doors and drawers): -37.0
 | answers clink | -36.6 | -48.6 | -51.7 | 0.35 | 2907 | 0% | 0% | 15.1 | 0.0 | -42.9 | 0.1 |  |
 | answers spring | -29.6 | -48.2 | -50.3 | 0.39 | 3274 | 26% | 0% | 20.7 | -56.9 | -32.8 | 0.1 |  |
 | answers tick 2 | -34.2 | -55.3 | -57.5 | 0.60 | 3154 | 24% | 0% | 23.4 | -5.5 | -40.8 | 0.1 |  |
+| westAnswers fruit 1 | -38.4 | -53.3 | -54.1 | 0.30 | 1625 | 7% | 9% | 15.6 | -45.7 | -46.8 | 0.1 |  |
+| westAnswers fruit 0 | -35.0 | -55.6 | -57.9 | 0.10 | 3187 | 22% | 0% | 22.9 | -3.1 | -40.6 | 0.1 |  |
+| westAnswers pumpkin 1 | -35.5 | -49.4 | -49.8 | 0.38 | 1319 | 5% | 7% | 14.3 | -53.7 | -45.8 | 0.1 |  |
+| westAnswers pumpkin 0 | -23.4 | -38.4 | -39.9 | 0.34 | 2261 | 12% | 4% | 16.5 | -18.3 | -30.6 | 0.1 |  |
+| westAnswers salami 1 | -33.4 | -46.3 | -46.0 | 1.59 | 993 | 3% | 14% | 12.6 | -53.7 | -46.9 | 0.1 |  |
+| westAnswers salami 0 | -33.4 | -46.3 | -46.0 | 1.59 | 993 | 3% | 14% | 12.6 | -53.7 | -46.9 | 0.1 |  |
+| westAnswers steady 1 | -35.5 | -49.2 | -49.4 | 0.36 | 1248 | 4% | 7% | 13.9 | -53.7 | -46.5 | 0.1 |  |
+| westAnswers steady 0 | -35.5 | -49.2 | -49.4 | 0.36 | 1248 | 4% | 7% | 13.9 | -53.7 | -46.5 | 0.1 |  |
+| westAnswers page 1 | -32.2 | -45.7 | -46.2 | 0.37 | 1414 | 6% | 7% | 14.0 | -53.4 | -42.3 | 0.1 |  |
+| westAnswers page 0 | -31.8 | -44.2 | -44.7 | 0.39 | 1471 | 7% | 6% | 12.9 | -53.8 | -38.3 | 0.1 |  |
+| westAnswers slide 1 | -35.7 | -49.7 | -50.8 | 0.34 | 1822 | 8% | 4% | 15.1 | -52.9 | -45.3 | 0.1 |  |
+| westAnswers slide 0 | -35.7 | -49.7 | -50.8 | 0.34 | 1822 | 8% | 4% | 15.1 | -52.9 | -45.3 | 0.1 |  |
+| westAnswers stack 1 | -31.7 | -46.4 | -46.9 | 0.33 | 1609 | 10% | 9% | 15.2 | -57.3 | -37.3 | 0.1 |  |
+| westAnswers stack 0 | -31.3 | -46.0 | -46.7 | 0.41 | 1795 | 11% | 8% | 15.4 | -57.8 | -36.8 | 0.1 |  |
+| westAnswers board 1 | -26.3 | -42.9 | -44.9 | 0.21 | 3207 | 25% | 0% | 18.5 | -4.5 | -30.6 | 0.1 |  |
+| westAnswers board 0 | -25.7 | -42.0 | -44.0 | 0.41 | 3078 | 29% | 1% | 18.2 | -13.5 | -30.5 | 0.1 |  |
+| westAnswers tape 1 | -33.4 | -54.8 | -57.7 | 0.11 | 3109 | 15% | 0% | 24.2 | -8.6 | -38.3 | 0.1 |  |
+| westAnswers tape 0 | -33.4 | -54.8 | -57.7 | 0.11 | 3109 | 15% | 0% | 24.2 | -8.6 | -38.3 | 0.1 |  |
+| westAnswers grille 1 | -27.9 | -45.4 | -47.6 | 0.20 | 3024 | 24% | 1% | 19.7 | -15.0 | -33.8 | 0.1 |  |
+| westAnswers grille 0 | -27.9 | -45.4 | -47.6 | 0.20 | 3024 | 24% | 1% | 19.7 | -15.0 | -33.8 | 0.1 |  |
+| westAnswers stool 1 | -39.2 | -57.4 | -58.9 | 0.62 | 2142 | 12% | 0% | 19.6 | -44.3 | -47.4 | 0.1 |  |
+| westAnswers stool 0 | -39.2 | -57.4 | -58.9 | 0.62 | 2152 | 12% | 0% | 19.7 | -44.3 | -47.4 | 0.1 |  |
+| westAnswers mat 1 | -30.4 | -39.6 | -38.5 | 0.87 | 524 | 0% | 17% | 8.2 | -64.8 | -49.7 | 0.1 |  |
+| westAnswers mat 0 | -30.4 | -39.6 | -38.5 | 0.87 | 524 | 0% | 17% | 8.2 | -64.8 | -49.7 | 0.1 |  |
+| westAnswers umbrella 1 | -29.5 | -42.8 | -43.7 | 0.47 | 1674 | 9% | 5% | 14.1 | -68.2 | -36.1 | 0.1 |  |
+| westAnswers umbrella 0 | -29.9 | -43.0 | -44.0 | 0.44 | 1864 | 10% | 5% | 14.1 | -67.9 | -35.6 | 0.1 |  |
+| westAnswers vu 1 | -24.6 | -45.2 | -47.9 | 0.21 | 3532 | 21% | 0% | 23.3 | -14.5 | -30.8 | 0.1 |  |
+| westAnswers vu 0 | -24.6 | -45.4 | -48.0 | 0.10 | 3277 | 19% | 0% | 23.4 | -14.5 | -30.8 | 0.1 |  |
+| westAnswers box 1 | -33.4 | -44.8 | -44.5 | 0.48 | 906 | 2% | 15% | 11.1 | -53.9 | -47.8 | 0.1 |  |
+| westAnswers box 0 | -33.4 | -45.1 | -44.9 | 0.49 | 985 | 3% | 13% | 11.5 | -53.7 | -46.9 | 0.1 |  |
+| westAnswers cup 1 | -34.1 | -54.8 | -57.5 | 0.12 | 3490 | 17% | 0% | 23.4 | -3.4 | -37.8 | 0.1 |  |
+| westAnswers cup 0 | -33.1 | -54.3 | -57.0 | 0.06 | 3384 | 18% | 0% | 23.9 | -3.4 | -37.6 | 0.1 |  |
 | **street** |
 | street post | -32.2 | -44.1 (-43.7) | -44.5 | 0.64 | 1367 | 6% | 7% | 12.4 | -53.4 | -41.3 | 0.1 |  |
 | street keys | -26.6 | -48.3 | -51.2 | 0.06 | 3330 | 13% (20%) | 0% | 24.6 | -5.3 | -33.4 | 0.1 |  |
