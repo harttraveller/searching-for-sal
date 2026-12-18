@@ -305,6 +305,20 @@ export function groundLife(scene, shapes, material, textures, onTrail = () => fa
             0.046,
           );
         }
+      } else if (t < 0.64) {
+        // Bottle glass ground to grit: green, brown, clear.
+        for (let j = 0; j < 9; j++) {
+          const d = 0.0008 + 0.0026 * r();
+          pearl(x + 0.008 * (r() - 0.5), y + d * 0.25, z + 0.008 * (r() - 0.5), d, d * 0.45, d * 0.8, [0x3f7a3a, 0x7a4a1c, 0xc9d4ce][j % 3], r() * tau);
+        }
+      } else if (t < 0.72) {
+        // Fibres pulled from a cigarette filter, white and kinked.
+        for (let j = 0; j < 16; j++)
+          bent(x + 0.003 * (r() - 0.5), y + 0.0002, z + 0.003 * (r() - 0.5), 0.004 + 0.008 * r(), r() * tau, (r() - 0.5) * 5, 8, 0.00009, j % 5 ? 0xece6d8 : 0xd8b88a, r() * 0.0012);
+      } else if (t < 0.8) {
+        // A disc of chewing gum trodden flat and grey, grit pressed in.
+        disc(x, y + 0.0003, z, 0.012 + 0.01 * r(), 0.0006, 0.011 + 0.009 * r(), [0x8f8a82, 0x55504a, 0xb5ada0][floor(r() * 3)], a);
+        for (let j = 0; j < 6; j++) flint(x + 0.008 * (r() - 0.5), y + 0.0007, z + 0.008 * (r() - 0.5), 0.0012, 0.0005, 0.001, 0x3e3833, r() * tau);
       } else {
         // A black seed with two fibres of its tawny husk.
         pearl(x, y + 0.00091, z, 0.0051, 0.00197, 0.00226, 0x452811, a);
