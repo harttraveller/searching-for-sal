@@ -40,6 +40,9 @@ export const worked = {
   },
 };
 const tell = (kind, detail) => worked.listen(kind, detail);
+// Every worked part, for the review build's check that the place to aim
+// at stands where the part does (tools/claude/probe-extra.js, movers).
+export const everyMover = () => movers;
 
 const hidden = 1e9;
 // Is the visitor standing where this box is about to be?
