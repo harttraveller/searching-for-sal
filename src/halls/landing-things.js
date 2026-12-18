@@ -8,12 +8,14 @@
 // flats' wall either side of each door. Nothing here stands on a tread, a
 // walking line, a doorway or a string; the hall is a 'stairs' section, so
 // none of it is a fine contact for the small visitors either.
-import { box, pole, ball, plane, line, ring, group, pi, animateParts } from '../render.js';
+import { box, pole, ball, plane, line, ring as torus, group, pi, animateParts } from '../render.js';
 import { mover, swing, worked } from '../works.js';
 import { touch } from '../touch.js';
 import { plans } from '../geography.js';
 import { note, cell, slip } from './sheet.js';
 import { write } from '../handwriting.js';
+// One thickness for every ring, so they share one shape and one batch.
+const ring = (x, y, z, r, t, c, rx = 0, ry = 0) => torus(x, y, z, r, r * 0.15, c, rx, ry);
 
 const iron = 0x2c2a27,
   brass = 0xb08a46,
@@ -95,7 +97,7 @@ function stand(col, inner) {
 }
 function drips(n, r = 0.16) {
   plane(0.02, 0.0009, 0.05, r * 2.2, r * 1.6, 0x3a3530, 'white', 0.4, -pi / 2);
-  for (let k = 0; k < n; k++) ball(Math.cos(k * 2.4) * r * 0.8, 0.002, 0.05 + Math.sin(k * 2.4) * r * 0.5, 0.012, 0.004, 0.012, 0xd8dde0, 'white', 'porcelain');
+  for (let k = 0; k < n; k++) ball(Math.cos(k * 2.4) * r * 0.8, 0.002, 0.05 + Math.sin(k * 2.4) * r * 0.5, 0.012, 0.004, 0.012, 0xd8dde0);
 }
 // A wheel turning about local x ('z': it rolls along z) or about z ('x').
 function wheel(x, y, z, r, col = 0x1c1b1a, along = 'z') {
@@ -168,9 +170,9 @@ function umbrellaStand(standCol, col, wet = true) {
 }
 function filmCans() {
   crate(0x8a2f24, (w, h, d) => {
-    for (let k = 0; k < 4; k++) pole(0, 0.035 + k * 0.032, d / 2, 0.145, 0.03, k % 2 ? 0x8d9096 : 0x6f7377, 'white', 'alloy');
+    for (let k = 0; k < 4; k++) pole(0, 0.035 + k * 0.032, d / 2, 0.145, 0.03, k % 2 ? 0x8d9096 : 0x6f7377);
     swing(0, 0.17, d / 2 - 0.145, -0.9, { axis: 'x', title: ['Lift the lid', 'Put the lid back'], sound: 'metal', kind: 'lid', reach: 1.6 }, () =>
-      pole(0, 0.17, d / 2, 0.148, 0.012, 0x9a9da3, 'white', 'alloy'),
+      pole(0, 0.17, d / 2, 0.148, 0.012, 0x9a9da3),
     );
     for (const s of [-1, 1]) box(s * 0.04, h + 0.002, d / 2, 0.004, 0.004, 0.34, 0xcab48a);
   });
@@ -191,13 +193,13 @@ function tripod(col = 0x5a3d26, head = 0x2f3d33) {
 }
 function dogLead() {
   // The bowl by the door is dry and the lead still hangs on its nail.
-  pole(0, 0.025, 0.12, 0.09, 0.05, 0x8a8f94, 'white', 'alloy');
+  pole(0, 0.025, 0.12, 0.09, 0.05, 0x8a8f94);
   pole(0, 0.048, 0.12, 0.07, 0.006, 0x2e2b27);
   box(0, 1.42, 0.005, 0.008, 0.008, 0.03, iron);
   wobble(0, 1.42, 0.02, 'z', 0.22, 4, 'Lift the lead', 'metal', () => {
     line(0, 1.42, 0.02, -0.05, 0.92, 0.03, 0.009, 0x6b2a1f, 'box');
     line(0, 1.42, 0.02, 0.06, 0.95, 0.03, 0.009, 0x6b2a1f, 'box');
-    ring(0.005, 0.9, 0.03, 0.025, 0.004, 0x9a9da3, 0, pi / 2, 'alloy');
+    ring(0.005, 0.9, 0.03, 0.025, 0.004, 0x9a9da3, 0, pi / 2);
   });
 }
 function oranges() {
@@ -212,7 +214,7 @@ function oranges() {
 function basket() {
   const w = 0.56,
     d = 0.4;
-  box(0, 0.12, d / 2, w, 0.24, d, 0xb8925c, 'woven2');
+  box(0, 0.12, d / 2, w, 0.24, d, 0xb8925c, 'white');
   box(0, 0.245, d / 2, w + 0.02, 0.025, d + 0.02, 0x9a7444);
   swing(0, 0.26, 0.04, -1.1, { axis: 'x', title: ['Lift the sheet', 'Fold it back'], sound: 'cloth', kind: 'thing', reach: 1.6 }, () => {
     box(0, 0.27, d / 2, w - 0.06, 0.04, d - 0.06, 0xeeeae0);
@@ -224,7 +226,7 @@ function basket() {
 }
 function scooter(col, spin = false) {
   box(0, 0.07, 0.4, 0.1, 0.02, 0.5, col);
-  line(0, 0.07, 0.15, 0, 0.78, 0.06, 0.012, 0x9a9da3, 'pole', 'white', 'alloy');
+  line(0, 0.07, 0.15, 0, 0.78, 0.06, 0.012, 0x9a9da3, 'pole');
   box(0, 0.78, 0.06, 0.34, 0.025, 0.025, 0x232323);
   wheel(0, 0.05, 0.66, 0.05);
   if (spin)
@@ -281,11 +283,11 @@ function cart() {
   // persimmons. It tips back on its wheels.
   mover(0, 0.1, 0.2, (m, s) => m.makeRotationX(-0.28 * Math.sin(s * pi)), { title: ['Tip the cart', 'Tip the cart'], sound: 'metal', time: 1.0, kind: 'thing', reach: 1.6 }, () => {
     for (const s of [-1, 1]) {
-      line(s * 0.17, 0.1, 0.12, s * 0.17, 0.98, 0.05, 0.008, 0x9a9da3, 'pole', 'white', 'alloy');
+      line(s * 0.17, 0.1, 0.12, s * 0.17, 0.98, 0.05, 0.008, 0x9a9da3, 'pole');
       wheel(s * 0.2, 0.1, 0.16, 0.1);
     }
     line(-0.17, 0.98, 0.05, 0.17, 0.98, 0.05, 0.012, 0x1e1e1e);
-    box(0, 0.45, 0.25, 0.34, 0.62, 0.28, 0x3b4a5c, 'woven5');
+    box(0, 0.45, 0.25, 0.34, 0.62, 0.28, 0x3b4a5c, 'white');
     pole(0, 0.87, 0.25, 0.05, 0.5, 0xe9e2cf);
     box(0.06, 0.8, 0.29, 0.14, 0.12, 0.1, 0xb59a6a);
     for (let k = 0; k < 3; k++) ball(0.04 + k * 0.03, 0.87, 0.29, 0.05, 0.04, 0.05, 0xe07a26);
@@ -296,7 +298,7 @@ function mums() {
   for (let k = 0; k < 18; k++) {
     const a = k * 2.39,
       r = 0.04 + (k % 5) * 0.025;
-    ball(Math.cos(a) * r, 0.26 + (k % 3) * 0.03, Math.sin(a) * r, 0.05, 0.035, 0.05, k % 4 ? 0xd9a02a : 0x3e5a2a, 'white', 'petal');
+    ball(Math.cos(a) * r, 0.26 + (k % 3) * 0.03, Math.sin(a) * r, 0.05, 0.035, 0.05, k % 4 ? 0xd9a02a : 0x3e5a2a);
   }
 }
 function canvases() {
@@ -320,7 +322,7 @@ function canvases() {
       for (let r = 0; r < 3; r++)
         for (let c = 0; c < 3; c++) {
           const lit = r === 1 && c === 2;
-          box(-0.15 + c * 0.15, 0.16 + r * 0.17, -0.0145, 0.07, 0.1, 0.002, lit ? 0xf1c25a : 0x18161a, 'white', 0, 0, 0, lit ? 'sign' : 'lit');
+          box(-0.15 + c * 0.15, 0.16 + r * 0.17, -0.0145, 0.07, 0.1, 0.002, lit ? 0xf1c25a : 0x18161a, 'white', 0, 0, 0, 'lit');
         }
       box(-0.05, 0.33, -0.0148, 0.022, 0.05, 0.001, 0x3a2a20);
     }, 1, -0.15),
@@ -328,7 +330,7 @@ function canvases() {
 }
 function brushJar() {
   newspaper(0.36, 0.3, 0xd6cdb6, 0.2);
-  pole(0, 0.07, 0.13, 0.045, 0.14, 0xb6c8c2, 'white', 'glass');
+  pole(0, 0.07, 0.13, 0.045, 0.14, 0xb6c8c2);
   for (let k = 0; k < 6; k++) line(Math.cos(k) * 0.02, 0.05, 0.13 + Math.sin(k) * 0.02, Math.cos(k) * 0.06, 0.32 + (k % 3) * 0.03, 0.13 + Math.sin(k) * 0.05, 0.004, k % 2 ? 0x8a2f24 : 0x2a2a2a);
 }
 function cakeBoxes() {
@@ -360,15 +362,15 @@ function bicycle(p) {
   f(-0.55, y, -0.22, 0.86);
   f(0.5, y, 0.42, 0.8);
   line(0.42, 0.8, 0.12, 0.36, 1.0, 0.12, 0.012, 0x1a1a1a);
-  line(0.36, 1.0, -0.1, 0.36, 1.0, 0.34, 0.01, 0x9a9da3, 'pole', 'white', 'alloy');
+  line(0.36, 1.0, -0.1, 0.36, 1.0, 0.34, 0.01, 0x9a9da3, 'pole');
   box(-0.22, 0.91, 0.12, 0.22, 0.05, 0.1, 0x3a2418);
-  ring(-0.1, y, 0.12, 0.08, 0.008, 0x9a9da3, 0, 0, 'alloy');
+  ring(-0.1, y, 0.12, 0.08, 0.008, 0x9a9da3, 0, 0);
   // The chain round the riser and the down tube; a padlock hangs off it.
   pole(-0.85, 1.4, 0.06, 0.025, 2.8, 0x8a7a6a);
-  for (let k = 0; k < 9; k++) ring(-0.85 + k * 0.08, 0.5 - k * 0.01, 0.09, 0.012, 0.003, 0x7a7a78, pi / 2, 0, 'alloy');
+  for (let k = 0; k < 9; k++) ring(-0.85 + k * 0.08, 0.5 - k * 0.01, 0.09, 0.012, 0.003, 0x7a7a78, pi / 2, 0);
   box(-0.17, 0.45, 0.12, 0.04, 0.05, 0.02, 0x8f7a3a);
   // The bell on the bar.
-  ball(0.36, 1.03, 0.25, 0.05, 0.03, 0.05, 0xc0c2c4, 'white', 'alloy');
+  ball(0.36, 1.03, 0.25, 0.05, 0.03, 0.05, 0xc0c2c4);
   touch(0.36, 1.03, 0.25, 0.07, 1.4, 'Ring the bell', (audio) => {
     audio.bicycle?.();
     worked.listen('thing', { what: 'bell' });
@@ -395,15 +397,15 @@ function coat() {
     line(-0.17, 1.5, 0.04, 0, 1.58, 0.04, 0.008, 0x7a5a3a, 'box');
     line(0.17, 1.5, 0.04, 0, 1.58, 0.04, 0.008, 0x7a5a3a, 'box');
     // A child's coat, green wool, the name tape showing inside the front.
-    box(0, 1.24, 0.05, 0.36, 0.56, 0.06, 0x2f5a3a, 'woven4');
-    for (const s of [-1, 1]) box(s * 0.19, 1.3, 0.05, 0.08, 0.44, 0.06, 0x2a5234, 'woven4', 0, 0, s * 0.12);
+    box(0, 1.24, 0.05, 0.36, 0.56, 0.06, 0x2f5a3a, 'white');
+    for (const s of [-1, 1]) box(s * 0.19, 1.3, 0.05, 0.08, 0.44, 0.06, 0x2a5234, 'white', 0, 0, s * 0.12);
     for (let k = 0; k < 3; k++) ball(0.03, 1.38 - k * 0.11, 0.084, 0.022, 0.022, 0.01, 0x1e1a14);
     box(-0.05, 1.42, 0.081, 0.05, 0.012, 0.002, 0xf2efe6);
   });
 }
 function rags() {
-  ball(0, 0.18, 0.2, 0.42, 0.36, 0.36, 0xc4b8a0, 'woven6');
-  for (let k = 0; k < 5; k++) ball(Math.cos(k * 1.3) * 0.12, 0.3 + (k % 2) * 0.05, 0.2 + Math.sin(k * 1.3) * 0.1, 0.12, 0.06, 0.1, [0x8a3a3a, 0x3a5a8a, 0xd0b070, 0x2f5a3a, 0x6a4a6a][k], 'woven' + k);
+  ball(0, 0.18, 0.2, 0.42, 0.36, 0.36, 0xc4b8a0, 'white');
+  for (let k = 0; k < 5; k++) ball(Math.cos(k * 1.3) * 0.12, 0.3 + (k % 2) * 0.05, 0.2 + Math.sin(k * 1.3) * 0.1, 0.12, 0.06, 0.1, [0x8a3a3a, 0x3a5a8a, 0xd0b070, 0x2f5a3a, 0x6a4a6a][k], 'white');
 }
 function celloCase() {
   wobble(0, 0, 0.18, 'x', 0.025, 2, 'Knock on the case', 'thud', () => {
@@ -424,10 +426,10 @@ function dressForm() {
     const a = k * 2.094 + 0.3;
     line(0, 0.25, 0.3, Math.cos(a) * 0.25, 0.01, 0.3 + Math.sin(a) * 0.25, 0.012, 0x3a2a1e);
   }
-  pole(0, 0.55, 0.3, 0.015, 0.6, 0x9a9da3, 'white', 'alloy');
+  pole(0, 0.55, 0.3, 0.015, 0.6, 0x9a9da3);
   mover(0, 0, 0.3, (m, s) => m.makeRotationY(s * pi * 0.75), { title: ['Turn the form', 'Turn it back'], sound: 'cloth', time: 0.9, kind: 'thing', reach: 1.6 }, () => {
-    ball(0, 1.12, 0.3, 0.34, 0.5, 0.24, 0x2a2622, 'woven1');
-    ball(0, 0.88, 0.3, 0.28, 0.2, 0.2, 0x2a2622, 'woven1');
+    ball(0, 1.12, 0.3, 0.34, 0.5, 0.24, 0x2a2622, 'white');
+    ball(0, 0.88, 0.3, 0.28, 0.2, 0.2, 0x2a2622, 'white');
     pole(0, 1.42, 0.3, 0.035, 0.08, 0x2a2622);
     ball(0, 1.47, 0.3, 0.05, 0.03, 0.05, 0x9a7a3a);
     // A striped sash pinned on, half off.
@@ -480,13 +482,13 @@ function typewriterCase() {
   });
   // Inside, spools and a tin of ribbon.
   for (const s of [-1, 1]) pole(s * 0.1, 0.125, 0.2, 0.03, 0.012, 0x1e1e1e);
-  pole(0, 0.125, 0.12, 0.035, 0.015, 0xa8322a, 'white', 'alloy');
+  pole(0, 0.125, 0.12, 0.035, 0.015, 0xa8322a);
 }
 function chessStools() {
   for (const s of [-1, 1]) {
     group(s * 0.25, 0, 0.25, s * 0.3, () => {
       for (const t of [-1, 1]) line(t * 0.15, 0.01, 0, -t * 0.15, 0.42, 0, 0.01, 0x8a8a86);
-      box(0, 0.43, 0, 0.32, 0.01, 0.18, 0x3b5a3a, 'woven3');
+      box(0, 0.43, 0, 0.32, 0.01, 0.18, 0x3b5a3a, 'white');
     });
   }
   box(0, 0.47, 0.25, 0.28, 0.05, 0.16, 0x6a3a22, 'wood');
@@ -498,10 +500,10 @@ function chessStools() {
 function jugs() {
   crate(0x3a3a3a, (w, h, d) => {
     for (let k = 0; k < 4; k++)
-      pole(-0.075 + (k % 2) * 0.15, 0.14, 0.09 + Math.floor(k / 2) * 0.15, 0.06, 0.26, 0x5a3418, 'white', 'glass');
+      pole(-0.075 + (k % 2) * 0.15, 0.14, 0.09 + Math.floor(k / 2) * 0.15, 0.06, 0.26, 0x5a3418);
   });
   wobble(0.075, 0.02, 0.24, 'x', 0.06, 2, 'Lift a jug', 'glass', () => {
-    pole(0.075, 0.33, 0.24, 0.06, 0.26, 0x6a4020, 'white', 'glass');
+    pole(0.075, 0.33, 0.24, 0.06, 0.26, 0x6a4020);
     pole(0.075, 0.47, 0.24, 0.02, 0.03, 0x1e1e1e);
   });
 }
@@ -510,7 +512,7 @@ function lantern() {
   boots(-0.07, 0.15, 0x2a221c, 0.24, 0.9, -0.1);
   wobble(0.18, 0, 0.15, 'z', 0.12, 3, 'Lift the lantern', 'metal', () => {
     pole(0.18, 0.12, 0.15, 0.07, 0.2, 0x2a2a28);
-    pole(0.18, 0.1, 0.15, 0.06, 0.1, 0xa8221a, 'white', 'glass');
+    pole(0.18, 0.1, 0.15, 0.06, 0.1, 0xa8221a);
     ring(0.18, 0.28, 0.15, 0.06, 0.006, 0x2a2a28, 0, pi / 2);
   });
 }
@@ -522,7 +524,7 @@ function lightStand() {
   pole(0, 0.95, 0.25, 0.012, 1.1, 0x1e1e1e);
   swing(0, 1.5, 0.25, -0.6, { axis: 'x', title: ['Tilt the lamp', 'Tilt it back'], sound: 'metal', kind: 'thing', reach: 1.8 }, () => {
     pole(0, 1.55, 0.25, 0.1, 0.18, 0x2a2a2a);
-    box(0, 1.55, 0.36, 0.16, 0.16, 0.004, 0x3a5ac8, 'white', 0, pi / 2, 0, 'glass');
+    box(0, 1.55, 0.36, 0.16, 0.16, 0.004, 0x3a5ac8, 'white', 0, pi / 2);
   });
 }
 function danceShoes() {
@@ -533,20 +535,20 @@ function danceShoes() {
       box(0, 0.035, -0.08, 0.05, 0.05, 0.04, 0x1a1a1a);
     });
   }
-  pole(0.12, 0.015, 0.2, 0.025, 0.03, 0xc8a24a, 'white', 'alloy');
+  pole(0.12, 0.015, 0.2, 0.025, 0.03, 0xc8a24a);
 }
 function lawnChairs() {
   for (let k = 0; k < 2; k++)
     group(k * 0.05, 0, 0.04 + k * 0.05, 0, () => {
-      for (const s of [-1, 1]) box(s * 0.24, 0.45, 0, 0.022, 0.9, 0.022, 0xb6b9bc, 'white', 0, 0, 0, 'alloy');
+      for (const s of [-1, 1]) box(s * 0.24, 0.45, 0, 0.022, 0.9, 0.022, 0xb6b9bc);
       for (let r = 0; r < 6; r++) box(0, 0.2 + r * 0.11, 0.012, 0.46, 0.06, 0.004, r % 2 ? 0x2a6a4a : 0xe8dcb4);
     }, 1, -0.14);
   wobble(0.05, 0, 0.12, 'x', 0.1, 2, 'Lift a chair', 'metal', () => box(0.05, 0.9, 0.0, 0.48, 0.02, 0.02, 0xb6b9bc));
 }
 function carSeat() {
   wobble(0, 0, 0.2, 'x', 0.06, 2, 'Rock the seat', 'cloth', () => {
-    box(0, 0.12, 0.22, 0.42, 0.24, 0.38, 0x3a3a46, 'woven7');
-    box(0, 0.42, 0.06, 0.42, 0.5, 0.1, 0x3a3a46, 'woven7', 0, -0.12);
+    box(0, 0.12, 0.22, 0.42, 0.24, 0.38, 0x3a3a46, 'white');
+    box(0, 0.42, 0.06, 0.42, 0.5, 0.1, 0x3a3a46, 'white', 0, -0.12);
   });
 }
 function lunchPail() {
@@ -696,9 +698,9 @@ export function doormat(id, j, number, record) {
     key.motion.asleep = false;
   };
   key.motion = mover0(0.12, 0, -0.36, key, () => {
-    ring(0.12, 0.0016, -0.36, 0.013, 0.003, brass, pi / 2, 0, 'alloy');
-    box(0.12, 0.0016, -0.405, 0.006, 0.003, 0.064, brass, 'white', 0, 0, 0, 'alloy');
-    box(0.127, 0.0016, -0.43, 0.012, 0.003, 0.012, brass, 'white', 0, 0, 0, 'alloy');
+    ring(0.12, 0.0016, -0.36, 0.013, 0.003, brass, pi / 2, 0);
+    box(0.12, 0.0016, -0.405, 0.006, 0.003, 0.064, brass);
+    box(0.127, 0.0016, -0.43, 0.012, 0.003, 0.012, brass);
     ring(0.12, 0.001, -0.33, 0.03, 0.0015, 0xd8cdb4, pi / 2, 0);
   });
   // The mat lifts by its outer edge and folds back against the door.

@@ -5,8 +5,10 @@
 //
 // Called from landingOf in landings.js, in the landing's group (x = u,
 // z = -depth, y above this floor).
-import { box, pole, ball, line, ring, group, pi, solid } from '../render.js';
+import { box, pole, ball, line, ring as torus, group, pi, solid } from '../render.js';
 import { plans, entrances, studioLobby, floors } from '../geography.js';
+// One thickness for every ring, so they share one shape and one batch.
+const ring = (x, y, z, r, t, c, rx = 0, ry = 0) => torus(x, y, z, r, r * 0.15, c, rx, ry);
 
 const top = 1.08;
 // What the dado is, house by house (44 … 51).
@@ -54,7 +56,7 @@ function run(d, len, base = 0) {
     for (const y of [y1 - 0.09, y1 - 0.12]) box(0, y, 0.0055, len, 0.007, 0.001, d.band);
     box(0, y1 + 0.012, 0.012, len, 0.03, 0.024, d.cap, 'wood');
   } else if (d.kind === 'tile') {
-    box(0, cy, 0.004, len, h, 0.006, d.col, 'white', 0, 0, 0, 'porcelain');
+    box(0, cy, 0.004, len, h, 0.006, d.col);
     const rows = Math.floor((h - 0.1) / d.h);
     for (let r = 1; r <= rows; r++) box(0, y0 + 0.1 + r * d.h, 0.0072, len, 0.003, 0.001, d.grout);
     const cols = Math.floor(len / d.w);
@@ -65,8 +67,8 @@ function run(d, len, base = 0) {
         const hh = d.bond ? d.h : rows * d.h;
         box(x, y0 + 0.1 + r * d.h + hh / 2, 0.0072, 0.003, hh, 0.001, d.grout);
       }
-    box(0, y0 + 0.05, 0.006, len, 0.1, 0.01, d.band, 'white', 0, 0, 0, 'porcelain');
-    box(0, y1 - 0.03, 0.009, len, 0.06, 0.016, d.band, 'white', 0, 0, 0, 'porcelain');
+    box(0, y0 + 0.05, 0.006, len, 0.1, 0.01, d.band);
+    box(0, y1 - 0.03, 0.009, len, 0.06, 0.016, d.band);
   } else if (d.kind === 'panel') {
     box(0, cy, 0.003, len, h, 0.004, d.col);
     const n = Math.max(1, Math.round(len / 0.8)),
@@ -135,8 +137,8 @@ export function hallDecor(id, j) {
 function patch(c, k) {
   const w = 0.46 + 0.14 * k,
     h = 0.32 + 0.09 * ((k + 1) % 3);
-  box(0, 2.05 + 0.07 * k, 0.0012, w, h, 0.0016, c, 'limewash');
-  box(0.06 * (k - 1.5), 2.05 + 0.07 * k - h * 0.1, 0.0024, w * 0.55, h * 0.5, 0.0012, c, 'limewash', 0, 0, 0.04);
+  box(0, 2.05 + 0.07 * k, 0.0012, w, h, 0.0016, c);
+  box(0.06 * (k - 1.5), 2.05 + 0.07 * k - h * 0.1, 0.0024, w * 0.55, h * 0.5, 0.0012, c, 'white', 0, 0, 0.04);
 }
 
 // By the stair on the ground floor of the four straight-stair houses, on
@@ -164,7 +166,7 @@ function hallChair(id) {
       box(0, 0.44, 0.2, 0.92, 0.04, 0.38, 0xc9a678, 'wood');
       box(0, 0.75, 0.02, 0.92, 0.6, 0.03, 0xbf9b6c, 'wood');
       for (const s of [-1, 1]) box(s * 0.44, 0.38, 0.2, 0.04, 0.76, 0.38, 0xb38f62, 'wood');
-      box(0.15, 0.5, 0.2, 0.42, 0.07, 0.32, 0x7a2f28, 'woven3');
+      box(0.15, 0.5, 0.2, 0.42, 0.07, 0.32, 0x7a2f28, 'white');
       solid(0, 0.45, 0.2, 0.94, 0.9, 0.4);
     } else if (id === 5) {
       // A walnut console on a single carved leg, a marble top, a brass
@@ -173,7 +175,7 @@ function hallChair(id) {
       box(0, 0.8, 0.15, 0.86, 0.08, 0.3, 0x3a2216, 'wood');
       pole(0, 0.4, 0.22, 0.05, 0.76, 0x3a2216, 'wood');
       box(0, 0.03, 0.15, 0.5, 0.06, 0.24, 0x3a2216, 'wood');
-      pole(-0.22, 0.885, 0.17, 0.09, 0.015, 0xb08a46, 'white', 'alloy');
+      pole(-0.22, 0.885, 0.17, 0.09, 0.015, 0xb08a46);
       for (let k = 0; k < 3; k++) box(0.18, 0.882 + k * 0.004, 0.16 + k * 0.01, 0.24, 0.003, 0.11, 0xe9e2d0, 'white', 0.1 * k);
       solid(0, 0.45, 0.17, 0.92, 0.9, 0.36);
     } else if (id === 7) {
@@ -181,7 +183,7 @@ function hallChair(id) {
       box(0, 0.23, 0.2, 0.8, 0.46, 0.38, 0x6b4a2e, 'wood');
       box(0, 0.47, 0.2, 0.84, 0.03, 0.4, 0x7a5636, 'wood');
       box(0, 0.85, 0.02, 0.84, 0.76, 0.03, 0x6b4a2e, 'wood');
-      for (let k = 0; k < 3; k++) ball(-0.25 + k * 0.25, 1.1, 0.04, 0.03, 0.03, 0.03, 0xb08a46, 'white', 'alloy');
+      for (let k = 0; k < 3; k++) ball(-0.25 + k * 0.25, 1.1, 0.04, 0.03, 0.03, 0.03, 0xb08a46);
       solid(0, 0.45, 0.2, 0.86, 0.9, 0.42);
     }
   });
