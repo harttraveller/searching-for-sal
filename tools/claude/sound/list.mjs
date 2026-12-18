@@ -128,6 +128,10 @@ export const sounds = [
     ['beads', 4, 2], ['doll', 0, 2], ['propeller', 0, 3], ['shopbell', 86, 3], ['note', 72, 2], ['note', 96, 2],
     ['drum', 1, 2], ['paper', 0, 2], ['clink', 0, 2], ['spring', 0, 2], ['tick', 2, 2],
   ].map(([k, n, len]) => one('shop', `answers ${k}${n ? ' ' + n : ''}`, `a.answers('${k}', ${n})`, len)),
+  // the west row's answers (src/*/answers*.js): k 1 out or up, 0 back
+  ...['fruit', 'pumpkin', 'salami', 'steady', 'page', 'slide', 'stack', 'board', 'tape', 'grille', 'stool', 'mat', 'umbrella', 'vu', 'box', 'cup'].flatMap((k) =>
+    [1, 0].map((n) => one('shop', `westAnswers ${k} ${n}`, `a.westAnswers('${k}', ${n})`, 2.5)),
+  ),
   // ---- the street, the yards, the lifts ----
   ...['post', 'keys', 'slip', 'coin', 'shutter'].map((k) => one('street', `street ${k}`, `a.street('${k}', 2)`, 2)),
   one('street', 'street dial (payphone)', "a.street('dial')", 3),
