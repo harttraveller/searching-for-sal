@@ -32,6 +32,8 @@ import {
   shapes,
 } from './render.js';
 import { brass, iron, cream, red, glow, steam, label } from './block.js';
+import { carRail } from './eggs/car-rail.js';
+import { springtail } from './eggs/springtail.js';
 export const streetHides = [
   ['By the basil pot in the tree bed north of Village Coffee', 1.168, -10.518],
   ['Among the daffodil bulbs in the tree bed outside Side B', 1.081, 13.122],
@@ -571,6 +573,8 @@ function manhole() {
   }
 }
 export function street() {
+  carRail();
+  springtail();
   chassis();
   patina();
   press();

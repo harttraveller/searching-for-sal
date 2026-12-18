@@ -1,4 +1,4 @@
-import { shipping, till } from './printshop.js';
+import { shipping } from './printshop.js';
 import * as T from 'three';
 import {
   add,
@@ -14,10 +14,20 @@ import {
   shapes,
   canvas,
   animateParts,
+  capture,
   point,
   pi,
 } from './render.js';
+import { warmth, dryingRoom } from './sideb/amp.js';
+import { listeningDesk } from './sideb/deck.js';
+import { cashDesk } from './sideb/counter.js';
+import { paperFish } from './sideb/fish.js';
+import { reelDeck } from './sideb/reel.js';
+import { windows, tearOffs } from './sideb/window.js';
+import { slip } from './sideb/sheet.js';
+import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
+import { swing } from './works.js';
 import { hangOn } from './art/hanging.js';
 import { variation } from './street-trees.js';
 import { cream, brass, iron } from './block.js';
@@ -67,7 +77,25 @@ function bin(x, z, num, width, price, deep = 0.663) {
         r(-0.029, 0.031),
       );
     }
-    jacket(num + j, X, 1.044, z + deep / 2 - 0.114, -0.182);
+    // The front sleeve tips forward on its bottom edge to show the next.
+    const zf = z + deep / 2 - 0.114;
+    jacket((num + j + 41) % 100, X, 1.044, zf - 0.017, -0.182);
+    swing(
+      X,
+      0.888,
+      zf + 0.029,
+      0.78,
+      {
+        axis: 'x',
+        title: ['Flip through', 'Let it fall back'],
+        sound: 'none',
+        kind: 'sleeve',
+        time: 0.32,
+        reach: 1.4,
+        then: (open, audio) => audio.sideB?.('flip', open),
+      },
+      () => jacket(num + j, X, 1.044, zf, -0.182),
+    );
     const h = 1.242 + r(0, 0.029);
     box(X, h - 0.176, z - 0.067, 0.307, 0.35, 0.008, cream);
     box(X - 0.058, h + 0.015, z - 0.067, 0.201, 0.066, 0.008, cream);
@@ -449,19 +477,26 @@ function amplifier() {
       'Arial',
     );
     box(0, 0.365, -0.015, 0.696, 0.006, 0.413, 0x777771, 'white', 0, 0, 0, 'metal');
+    const heaters = [],
+      envelopes = [];
     for (let j = 0; j < 4; j++) {
       const X = j * 0.103 - 0.16,
         z = -0.096;
       pole(X, 0.384, z, 0.039, 0.031, 0x292627);
-      add('pole', X, 0.467, z, 0.069, 0.152, 0.069, 0xba7b41, 'white', 0, 0, 0, 'bottleglass');
-      ball(X, 0.547, z, 0.065, 0.035, 0.064, 0xdca75e, 'white', 'bottleglass');
+      envelopes.push(
+        ...capture(() => {
+          add('pole', X, 0.467, z, 0.069, 0.152, 0.069, 0xba7b41, 'white', 0, 0, 0, 'bottleglass');
+          ball(X, 0.547, z, 0.065, 0.035, 0.064, 0xdca75e, 'white', 'bottleglass');
+        }),
+      );
       for (let x of [-0.012, 0.012]) {
         line(X + x, 0.393, z, X + x, 0.516, z, 0.0032, brass);
-        line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow');
+        heaters.push(...capture(() => line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow')));
       }
       for (let y of [0.437, 0.502]) ring(X, y, z, 0.023, 0.0016, brass, pi / 2);
       solid(X, 0.466, z, 0.057, 0.174, 0.055);
     }
+    dryingRoom(warmth(heaters, envelopes));
     for (let x of [-0.266, 0.256]) {
       box(x, 0.438, -0.109, 0.122, 0.134, 0.118, dark);
       for (let i = 0; i < 23; i++)
@@ -531,8 +566,8 @@ function tickets() {
     0,
     -0.043,
   );
-  for (let j = -2; j < 3; j++)
-    if (j !== 1) box(3.543 + j * 0.062, 1.652, -7.657, 0.057, 0.112, 0.002, 0xe6d6b3);
+  tearOffs();
+  musiciansCards();
 }
 function rainCheck() {
   // Celeste's striped umbrella. The brass tag and the ginkgo at
@@ -607,7 +642,7 @@ export function sideB() {
       '#f9f5da',
       'Arial',
     );
-    till(0.4, 0.986, -0.011, 1, 0x343432, '22.00');
+    cashDesk();
     for (let j = 0; j < 16; j++)
       box(-0.238, 0.99 + j * 0.007, 0.035, 0.311, 0.007, 0.312, archive[j % 9], 'white', j * 0.016);
     plate(record, 0, -0.238, 1.102, 0.035, 0.311, 0.311, 0.24, -pi / 2);
@@ -671,6 +706,12 @@ export function sideB() {
     line(...p(i), ...p(i + 1), 0.0022, dark, 'rod');
   }
   hiFi();
+  listeningDesk();
+  group(1.72, 0.99, -1.98, 0.25, () => slip('sbNowPlaying', 0, 0.06, 0, 0.17, 0xfbf3de), 1, -0.25);
+  paperFish();
+  reelDeck();
+  windows();
+  cellarDoor();
   dollarCrate();
   amplifier();
   tickets();

@@ -3,7 +3,7 @@
 // scripts can connect, shoot and disconnect without rebuilding the world.
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync, rmdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, rmdirSync, rmSync, statSync, readdirSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -81,6 +81,28 @@ function running(pid) {
     return false;
   }
 }
+// The browser listening on this checkout's port, whoever started it. A slot
+// changes hands with its browser, and the new holder's record then has no
+// process id for it: found by its port, it can still be stopped. (Without
+// this a reload could not stop the old browser, opened a second world in a
+// new tab beside the first, and four such browsers ran the machine out of
+// memory.)
+function portPid() {
+  if (mac) return 0;
+  try {
+    for (const p of readdirSync('/proc')) {
+      if (!/^\d+$/.test(p)) continue;
+      let cmd = '';
+      try {
+        cmd = readFileSync(`/proc/${p}/cmdline`, 'utf8');
+      } catch {
+        continue;
+      }
+      if (cmd.includes(`--remote-debugging-port=${PORT}\0`) && !cmd.includes('--type=')) return Number(p);
+    }
+  } catch {}
+  return 0;
+}
 // One checkout at a time reads and writes the slots. A lock left by a tool
 // that died is taken after twenty seconds.
 async function locked(work) {
@@ -138,19 +160,22 @@ async function claimSlot() {
       if (k < 0) return null;
       const evicted = readSlot(k)?.pid;
       writeFileSync(slotFile(k), JSON.stringify({ owner: root, pid: 0, used: Date.now() }));
-      return { k, evicted };
+      return { k, evicted, taken: true };
     });
     if (got) {
       slot = got.k;
       PORT = 9333 + slot;
-      if (running(got.evicted)) {
+      // A slot newly taken comes with the last holder's browser: stop it,
+      // by its recorded process or, failing that, by its port.
+      const old = got.taken ? (running(got.evicted) ? got.evicted : portPid()) : 0;
+      if (running(old)) {
         try {
-          process.kill(got.evicted);
+          process.kill(old);
         } catch {}
         for (let k = 0; k < 80 && (await alive()); k++) {
           if (k === 40)
             try {
-              process.kill(got.evicted, 'SIGKILL');
+              process.kill(old, 'SIGKILL');
             } catch {}
           await pause(150);
         }
@@ -168,7 +193,11 @@ async function claimSlot() {
 
 export async function startChrome({ width = 1600, height = 900 } = {}) {
   await claimSlot();
-  if (await alive()) return;
+  if (await alive()) {
+    // A browser found already on the port: note whose process it is.
+    if (slotted && slot >= 0 && !running(readSlot(slot)?.pid)) touchSlot({ pid: portPid() });
+    return;
+  }
   const args = [
     '--headless=new',
     `--remote-debugging-port=${PORT}`,
@@ -218,8 +247,13 @@ export async function connect() {
 // half second. Puppeteer's own waitForFunction polls from inside the page,
 // and under a software renderer, where the page is busy drawing, it was
 // seen to answer seven minutes late.
+// A browser can be stopped under a tool (to free memory, or to give its
+// slot to another checkout). Say so at once instead of waiting on it.
+const gone = (page) => page.__crashed || page.isClosed() || !(page.browser().connected ?? page.browser().isConnected?.() ?? true);
+const left = 'The browser went away under this tool (it may have been stopped to free memory). Run it again.';
 export async function until(page, test, timeout = patience) {
   for (const end = Date.now() + timeout; ; ) {
+    if (gone(page)) throw Error(left);
     if (await page.evaluate(test).catch(() => false)) return;
     if (Date.now() > end) throw Error('Waited ' + Math.round(timeout / 1000) + ' s for the page');
     await new Promise((r) => setTimeout(r, 500));
@@ -230,14 +264,23 @@ export async function until(page, test, timeout = patience) {
 // hold a browser for a quarter of an hour.
 async function loaded(page) {
   let last = '',
-    moved = Date.now();
+    moved = Date.now(),
+    heard = Date.now();
   for (const end = Date.now() + patience; ; ) {
-    const s = await page
-      .evaluate(() => {
-        const l = document.querySelector('#loading');
-        return { ready: !!(window.claude && window.claude.ready() && !l), text: l ? l.textContent : '' };
-      })
-      .catch(() => null);
+    if (gone(page)) throw Error(left);
+    // A page whose renderer or GPU process was killed never answers.
+    const s = await Promise.race([
+      page
+        .evaluate(() => {
+          const l = document.querySelector('#loading');
+          return { ready: !!(window.claude && window.claude.ready() && !l), text: l ? l.textContent : '' };
+        })
+        .catch(() => null),
+      new Promise((r) => setTimeout(r, 30000)),
+    ]);
+    if (s) heard = Date.now();
+    else if (Date.now() - heard > 240000)
+      throw Error('The page has not answered for four minutes while loading (was part of its browser killed for memory?). Run this again.');
     if (s?.ready) return;
     if (s && /Could not build/.test(s.text)) throw Error('The page could not build the world. ' + s.text.slice(0, 500));
     if (s && s.text !== last) (last = s.text), (moved = Date.now());
@@ -258,7 +301,7 @@ export async function stopChrome({ keep = false } = {}) {
   }
   const held = slotted ? readSlot(slot).pid : 0;
   const pidFile = path.join(outDir, 'chrome.pid');
-  const pid = held || (existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0);
+  const pid = (running(held) && held) || portPid() || (existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0);
   const release = () => {
     if (!slotted || keep) return;
     if (readSlot(slot)?.keep) touchSlot({ pid: 0 });
@@ -308,6 +351,7 @@ export async function gamePage(browser, { reload = false, width = 1600, height =
     page.on('console', (m) => {
       if (['error', 'warn'].includes(m.type())) console.error('[page ' + m.type() + ']', m.text().slice(0, 400));
     });
+    page.on('error', () => (page.__crashed = true));
     page.on('pageerror', (e) => {
       page.__fault ??= { at: Date.now(), text: String(e).slice(0, 600) };
       console.error('[pageerror]', String(e).slice(0, 600));
