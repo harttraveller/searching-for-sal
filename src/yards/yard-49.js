@@ -162,7 +162,12 @@ function upright() {
     // Inside the top: the pin plank and its marks, the tops of the dampers.
     plane(0.27, 1.252, -0.12, 0.9, 0.3, 0xffffff, 'y49tune', 0, -pi / 2, 0, 'sign');
     for (let k = 0; k < 40; k++) ball(-0.15 + (k % 20) * 0.042, 1.256, -0.02 + floorDiv(k) * 0.03, 0.008, 0.012, 0.008, 0x8a8a84, 'white', 'alloy');
-    solid(0, 0.66, 0.06, 1.5, 1.32, 0.76);
+    // The case stands in short pieces, so that its turned box does not
+    // swell over the keys and hide them from the hand.
+    for (const u of [-0.6, -0.3, 0, 0.3, 0.6]) {
+      solid(u, 0.66, -0.06, 0.3, 1.32, 0.52);
+      solid(u, 0.36, 0.32, 0.3, 0.72, 0.24);
+    }
   });
   // The lid of the open half lifts at its back edge.
   group(0.35, 0, -14.35, 0.6, () => {
@@ -463,7 +468,7 @@ function candles() {
     pool(-3.25, 0.152, -16.7, 1.6);
     pool(-2.0, 0.153, -15.9, 0.5);
   }, 30);
-  touch(-3.25, 0.8, -16.7, 0.15, 1.6, () => (lit ? 'Blow out the candles' : 'Light the candles'), (audio) => {
+  touch(-3.25, 0.8, -16.7, 0.15, 1.9, () => (lit ? 'Blow out the candles' : 'Light the candles'), (audio) => {
     lit = !lit;
     glow.asleep = false;
     for (const p of flames) tintPart(p, lit ? 1 : 0);
