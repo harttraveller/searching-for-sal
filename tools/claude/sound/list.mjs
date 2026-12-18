@@ -35,6 +35,19 @@ export const sounds = [
   one('ref', 'hand door shut', "a.hand('door', false)"),
   one('ref', 'hand drawer open', "a.hand('drawer', true)"),
   one('ref', 'hand drawer shut', "a.hand('drawer', false)"),
+  // The same hands at 8 mm: the room's reverb rises with the size (depth 3).
+  ...[
+    ['hand door shut at 8 mm', "a.hand('door', false)"],
+    ['hand drawer open at 8 mm', "a.hand('drawer', true)"],
+    ['hand cupboard shut at 8 mm', "a.hand('cupboard', false)"],
+  ].map(([id, call]) => ({
+    group: 'ref',
+    id,
+    len: 3,
+    spans: [[1, 3]],
+    run: `const p = { x: ${W[0]}, y: 0.007, z: ${W[2]} }; h.beds.length = 0; a.depth(3); h.listen(p, 0, 0.3, 0, 0, false);
+      for (let t = 0.04; t < 3; t += 0.1) at(t, () => h.listen(p, 0, 0.3, 0, t, false)); at(1, () => ${call.replace(/"/g, "'")});`,
+  })),
   // ---- hands on things (works.js sound: and direct callers) ----
   ...['switch', 'cupboard', 'fridge', 'lid'].flatMap((k) => [
     one('hand', `hand ${k} open`, `a.hand('${k}', true)`),

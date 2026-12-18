@@ -1,10 +1,14 @@
 // The measured rows as a markdown table, before against now.
 //   node tools/claude/sound/table.mjs [before-tag] [now-tag]  > table.md
 // Reads tools/claude/sound/out/<tag>-<group>.json as run.mjs writes them.
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+// With --write, the table replaces what stands between the markers
+// <!-- table --> and <!-- /table --> in agents/claude/sound.md.
+const lines = [];
+const print = (x) => lines.push(x);
 
 const out = new URL('./out/', import.meta.url).pathname;
-const [beforeTag = 'before', nowTag = 'now'] = process.argv.slice(2);
+const [beforeTag = 'before', nowTag = 'now'] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const load = (tag) => {
   const rows = new Map();
   for (const f of readdirSync(out).filter((f) => f.startsWith(tag + '-') && f.endsWith('.json')))
@@ -17,7 +21,7 @@ const before = load(beforeTag),
 const pick = (r, side = 'post') => (r?.[side] ? (r[side].spans?.[0] && r.group === 'bed' ? r[side].spans[0] : r[side].all) : null);
 const n = (x, d = 1) => (x == null || !Number.isFinite(x) ? '–' : x.toFixed(d));
 // The reference: the median LUFS-M of the visitor's step, doors, drawers.
-const refs = [...now.values()].filter((r) => r.group === 'ref').map((r) => pick(r).lufs).sort((a, b) => a - b);
+const refs = [...now.values()].filter((r) => r.group === 'ref' && !/8 mm/.test(r.id)).map((r) => pick(r).lufs).sort((a, b) => a - b);
 const REF = refs[refs.length >> 1];
 function flags(r) {
   const m = pick(r), q = pick(r, 'pre'), f = [];
@@ -35,23 +39,31 @@ function flags(r) {
 }
 const head =
   '| sound | peak dBFS | LUFS-M (was) | RMS 400 ms | length s | centroid Hz | >5 kHz (was) | <80 Hz | crest dB | onset dB | max step dBFS | limiter dB | flags now (was) |';
-console.log(`Reference (median LUFS-M of the visitor's step, doors and drawers): ${REF.toFixed(1)}\n`);
-console.log(head);
-console.log(head.replace(/[^|]+/g, '---'));
+print(`Reference (median LUFS-M of the visitor's step, doors and drawers): ${REF.toFixed(1)}\n`);
+print(head);
+print(head.replace(/[^|]+/g, '---'));
 let group = '';
 for (const [id, r] of now) {
   if (r.error) {
-    console.log(`| ${id} | error: ${r.error} |`);
+    print(`| ${id} | error: ${r.error} |`);
     continue;
   }
   if (r.group !== group) {
     group = r.group;
-    console.log(`| **${group}** |`);
+    print(`| **${group}** |`);
   }
   const m = pick(r), q = pick(r, 'pre'), b = before.get(id), w = b && !b.error ? pick(b) : null;
   const was = w ? flags(b).join(', ') : '';
   const lim = q && m ? q.peak - m.peak : NaN;
-  console.log(
+  print(
     `| ${id} | ${n(m.peak)} | ${n(m.lufs)}${w && Math.abs(w.lufs - m.lufs) > 0.4 ? ` (${n(w.lufs)})` : ''} | ${n(m.rms)} | ${n(m.len, 2)} | ${n(m.centroid, 0)} | ${n(100 * m.above5k, 0)}%${w && Math.abs(w.above5k - m.above5k) > 0.02 ? ` (${n(100 * w.above5k, 0)}%)` : ''} | ${n(100 * m.below80, 0)}% | ${n(m.crest)} | ${n(m.onset)} | ${n(m.jump)} | ${n(lim)} | ${flags(r).join(', ')}${was && was !== flags(r).join(', ') ? ` (${was})` : ''} |`,
   );
 }
+
+if (process.argv.includes('--write')) {
+  const md = new URL('../../../agents/claude/sound.md', import.meta.url).pathname;
+  const text = readFileSync(md, 'utf8');
+  const a = text.indexOf('<!-- table -->'), b = text.indexOf('<!-- /table -->');
+  if (a < 0 || b < a) throw Error('sound.md has no table markers');
+  writeFileSync(md, text.slice(0, a + 14) + '\n' + lines.join('\n') + '\n' + text.slice(b));
+} else console.log(lines.join('\n'));
