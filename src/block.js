@@ -34,6 +34,7 @@ import {
   textures,
   point,
 } from './render.js';
+import { lay as layWallMarks } from './walls-in/sheet.js';
 export const iron = 0x302e2a,
   brass = 0xe3b068,
   green = 0x17514a,
@@ -443,4 +444,5 @@ export async function block(between) {
       });
       await between?.(++done / 9);
     }
+  layWallMarks();
 }

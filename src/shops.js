@@ -4,6 +4,7 @@ import { outsideCoffee, tote } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
 import { deliWorks } from './market/deli.js';
 import { marketWorks } from './market/index.js';
+import { marketAnswers, pantryDrawer } from './market/answers.js';
 import { volume } from './reading.js';
 import { bouquet } from './flowers.js';
 import { section } from './render.js';
@@ -525,6 +526,7 @@ function market() {
 
     for (const x of [-1.44, 1.44])
       for (let k = 0; k < 6; k++) {
+        if (pantryDrawer(x, k)) continue;
         box(x, 0.48 + k * 0.385, 0.018, 0.24, 0.342, 0.055, 0xb58250, 'wood');
         ball(x, 0.48 + k * 0.385, 0.062, 0.045, 0.046, 0.058, brass);
       }
@@ -535,6 +537,7 @@ function market() {
     add('pebble', -11.01 + rand(0, 0.142), 0.002, 4.46 + rand(-0.159, 0.115), 0.008, 0.004, 0.006, 0xb79861);
   for (let i = 0; i < 3; i++) crate(-5.11, 0, 2.34 - i * 0.974, i);
   marketWorks();
+  marketAnswers();
 }
 function button(x, z, r, col) {
   contact(x, z, r * 1.7, r * 1.7);
