@@ -2,6 +2,7 @@
 // the same frame as the mesh, so moving a shop fixture moves its hit area.
 import { point, solids } from './render.js';
 import { lens } from './lens.js';
+import { floors, roof, backWall } from './geography.js';
 import { Box3, Raycaster, Vector2, Vector3 } from 'three';
 
 const objects = [];
@@ -45,7 +46,36 @@ export function withinReach(camera, u = 0, v = 0) {
     if (found) return found;
   }
 }
-function aimedAt(camera, u, v, slack) {
+// A thing on the aim that would answer from nearer. Up to eight reaches
+// away, and never more than seven metres past its reach, the dot opens on
+// it (main.js), so a visitor standing in a doorway can see what in the room
+// is worth walking up to. Up to three reaches away, or a pace and a half
+// past a short reach (never more than three and a half metres past it), it
+// is nearly in the hand: there the prompt names it, dimmed, and says to
+// step closer, so that an F pressed a pace too far away is answered with
+// the reason.
+export function beyondReach(camera, u = 0, v = 0) {
+  return aimedAt(camera, u, v, 0.02, 8, 7);
+}
+export function nearly(camera, o) {
+  const arm = Math.min(1, Math.max(0.16, lens.height / 1.1)),
+    own = o.arm ? o.reach * arm : o.reach,
+    d = o.bounds ? o.bounds.distanceToPoint(camera.position) : camera.position.distanceTo(o.at);
+  // Three reaches, and at least a pace and a half past the reach for a
+  // thing with a short one (a switch, a bell push).
+  return d <= Math.min(Math.max(own * 3, own + 1.6 * arm), own + 3.5 * arm);
+}
+// Which storey a height is on: a thing set a little into a floor belongs to
+// the room above it. From farther than arm's length nothing answers through
+// a floor, except up and down a stair hall, whose storeys are open to one
+// another.
+const storey = (y) => [...floors, roof].filter((f) => y + 0.3 >= f).length;
+function throughFloor(eye, thing) {
+  if (storey(eye.y) === storey(thing.y)) return false;
+  const depth = eye.x < 5.6 ? -4 - eye.x : eye.x - 15.35;
+  return depth < backWall || depth > 11.05;
+}
+function aimedAt(camera, u, v, slack, stretch = 1, past = 3.5) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1));
   let chosen;
   let best = Infinity;
@@ -56,8 +86,10 @@ function aimedAt(camera, u, v, slack) {
     const d2 = o.bounds ? o.bounds.distanceToPoint(camera.position) ** 2 : camera.position.distanceToSquared(o.at);
     // Things worked at arm's length are reached with the arm the visitor
     // has now. A visitor the size of a mouse cannot throw a wall switch.
-    const reach = o.arm ? o.reach * arm : o.reach;
+    const own = o.arm ? o.reach * arm : o.reach,
+      reach = stretch > 1 ? Math.min(own * stretch, own + past * arm) : own;
     if (d2 > reach * reach || (!o.bounds && d2 > best) || (o.available && !o.available())) continue;
+    if (stretch > 1 && throughFloor(camera.position, o.at)) continue;
     if (!cast) {
       camera.updateMatrixWorld();
       raycaster.setFromCamera(screen.set(u, v), camera);
