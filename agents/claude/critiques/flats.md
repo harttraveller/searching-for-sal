@@ -127,3 +127,59 @@ By size: 1.75 m 17 frames, mean 2.4; 34 cm 7, mean 2.4; 7 cm 9, mean 1.8;
 11 (`-9.714 -13.227 3.8 -0.33 3 7.25`), 17 (`26.066 -4.435 3.46 -0.22 3 10.4`),
 30 (`25.926 16.48 4.93 -0.14 1 4.1`): near-black, a wall and a floor edge
 and nothing else can be made out (halls of 50, 49, 45).
+
+## After dark (9 pm)
+
+The same 48 points with `claude.hours.setHour(21)`. Of the 43 that could be
+judged: **16 real, 27 flat**. Marks: 1: 21, 2: 10, 3: 12, 4 and 5: none.
+Night is worse than day in this zone, and it is where a visitor spends most
+of a visit. Best at night: 27 (the red darkroom in a dark flat), 41 (a dark
+room with the roofs and their string lights in the window), 04 (44's front
+room: pendant pool on the ceiling, lit windows across the street; better
+than by day).
+
+### The three systemic failings after dark
+
+1. **Lamps that shine and light nothing.** 51's first floor at 9 pm (02,
+   03, 22, 42) has a floor lamp, two pendants, a table lamp and string
+   lights all glowing, and the room is black around them; 50's pendant (27)
+   and 49's string lights (46) the same. A bright shade in a black room is
+   the least natural picture the game makes. Cure: in a flat whose household
+   is home, each lit lamp must put a pool on the floor and the wall near
+   it (as 04 and 14 do); in a flat whose household is out, put the lamps
+   out too.
+2. **The halls and some flats ignore the hour; several get brighter.** 06,
+   08, 09, 13, 20, 29, 34, 36: the stair halls are brighter at 9 pm than at
+   5 pm (13, 20, 29 blown to cream at the top of the wall), and brick beside
+   a night-black window is lit as evenly as by day. 19, 21, 37 (44's and
+   46's floors) keep a bright orange wash and the same dappled pattern they
+   had in the 5 pm sun. 05, 24, 47 are identical to the day frames. Cure:
+   at night a hall has only its bulbs: the fill that lights its walls
+   evenly should follow the hour down; whatever draws the dappled sun on
+   those floors must follow the sun.
+3. **Small sizes go black, and the dark shows the dither.** At 7 cm and
+   8 mm, 10, 11, 17, 33 are black and 03, 26, 31, 35, 42, 44, 45 near it;
+   in the dark rooms the lamp-pool stipple becomes the main texture of a
+   wall (22, 28, 46). Cure: the light a real flat has at night at floor
+   level (street glow through the window, a strip under the door, a
+   standby LED, the fridge), and a dither that does not show in the darks.
+
+### The twelve worst frames after dark
+
+| # | stand at | mark | what is wrong |
+|---|---|---|---|
+| 02 | 16.821 -21.38 3.97 -0.04 0 4.1 | 1 | 51, 1st floor: five lamps lit, the room black; the shades show a coarse stipple. |
+| 21 | -10.191 2.709 0.2 -0.42 2 10.4 | 1 | 46, 3rd floor, 7 cm: floor bright orange with the 5 pm sun dapple at 9 pm; scratch lines. |
+| 37 | -10.139 12.411 5.66 -0.39 3 7.25 | 1 | 44, 2nd floor, 8 mm: floor as bright as in sunshine, blocky texels. |
+| 28 | 21.661 11.808 4.99 0.25 2 10.4 | 1 | 45, 3rd floor, 7 cm: dark wall covered in green stipple; the note on the door glows. |
+| 06 | -13.525 -10.125 1.86 0.06 0 7.25 | 1 | 48 hall: buff brick lit as by day beside a night window. |
+| 08 | -12.662 -0.241 1.43 0.05 0 4.1 | 1 | 46 hall: red brick brighter than at 5 pm, evenly. |
+| 20 | -13.067 0.452 4.54 -0.34 0 4.1 | 1 | 46 hall: blank wall blown to orange-cream; nothing else. |
+| 46 | 21.983 -10.387 3.76 0.43 0 4.1 | 1 | 49, 1st floor: black, string lights glowing and lighting nothing, stipple on the door casing. |
+| 42 | 19.714 -16.809 3.38 0.16 3 4.1 | 1 | 51, 1st floor, 8 mm: black room with one grainy lit drawer pull floating in it. |
+| 03 | 17.031 -20.792 3.48 -0.28 2 4.1 | 1 | 51, 1st floor, 7 cm: black floor, a chair foot. |
+| 38 | -13.416 15.478 3.08 0.04 0 10.4 | 1 | 44 hall, top: blank plaster, as by day. |
+| 36 | -13.565 15.945 3.12 0.25 3 4.1 | 1 | 44 hall, 8 mm: beadboard brighter than by day, nothing on it. |
+
+Near-black at 9 pm, not marked: 10 (`20.247 10.018 2.12 -0.28 3 10.4`), 11,
+17, 30, 33 (`16.223 -14.26 1.13 0.1 3 4.1`).
