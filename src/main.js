@@ -55,7 +55,6 @@ import { storeInfo, shopHides } from './interiors.js';
 import { atmosphere } from './skyline.js';
 import { animateStreet, person, litter, setGlint } from './life.js';
 import { wire, worked } from './works.js';
-import { smallLamps } from './homes/answers.js';
 import { liftFloor, carry, liftPlace } from './lifts.js';
 import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
@@ -1247,7 +1246,6 @@ async function init() {
         reflections();
         updateStreet = animateStreet();
         wire(lights, setGlint);
-        smallLamps();
         markRoute = lastSteps();
         updateDetails = streetScale();
         updateDetails(0);

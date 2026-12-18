@@ -4,12 +4,8 @@
 // into the hand. One builder each, called from the shared builders that
 // make books in every flat (interiors.js, suites.js), so every shelf in
 // the block answers the same way.
-import * as T from 'three';
-import { mover, slide, worked } from '../works.js';
-import { point, scene, tintPart } from '../render.js';
-import { lamps } from '../illumination.js';
-import { address, floors } from '../geography.js';
-import { touch, everyTouch } from '../touch.js';
+import { mover, slide } from '../works.js';
+import { point } from '../render.js';
 import { registerContact } from '../contact.js';
 
 // A part that moves is no footing for a small visitor, so the book at rest
@@ -105,65 +101,4 @@ export function pileBook(title, x, y, z, build, body) {
     },
     build,
   );
-}
-
-// ---- Small lamps -------------------------------------------------------
-// A glowing piece that lights no room (a desk lamp's bulb under its shade,
-// a night light, a dial, a lamp by a bed set too low for the lamp table)
-// still has a switch on its flex. Once the block is built, each such piece
-// in a flat that no lamp owns, with those within a hand of it, is made its
-// own switch: off, its glass goes dark; on, it comes back.
-const m4 = new T.Matrix4(),
-  v3 = new T.Vector3();
-// Asked again, it answers with the places it made switches at.
-let made = null;
-export function smallLamps() {
-  if (made) return made;
-  const owned = new Set();
-  for (const lamp of lamps()) for (const part of lamp.glows) owned.add(part.mesh?.id + ':' + part.i);
-  const taken = everyTouch().map((o) => o.at);
-  const loose = [];
-  for (const mesh of scene.children) {
-    if (!mesh.isInstancedMesh || !mesh.instanceColor || mesh.name.split(':').at(-3) !== 'glow') continue;
-    if (mesh.name.split(':').at(-1) === '1') continue;
-    for (let i = 0; i < mesh.count; i++) {
-      if (owned.has(mesh.id + ':' + i)) continue;
-      mesh.getMatrixAt(i, m4);
-      v3.setFromMatrixPosition(m4);
-      const { depth } = address(v3.x, v3.z),
-        level = floors.findLastIndex((base) => base <= v3.y + 0.05);
-      if (level < 1 || level > 3 || depth < 0.3 || depth > 7.9) continue;
-      const h = v3.y - floors[level];
-      // Below knee height it is a pilot, a dial or an oven's bulb, which
-      // its own appliance works.
-      if (h > 2.4 || h < 0.45) continue;
-      const size = Math.max(Math.hypot(m4.elements[0], m4.elements[1], m4.elements[2]), Math.hypot(m4.elements[4], m4.elements[5], m4.elements[6]), Math.hypot(m4.elements[8], m4.elements[9], m4.elements[10]));
-      if (size < 0.02 || size > 0.7) continue;
-      loose.push({ at: v3.clone(), flame: mesh.name.startsWith('twig:'), part: { mesh, i, rgb: [mesh.instanceColor.getX(i), mesh.instanceColor.getY(i), mesh.instanceColor.getZ(i)] } });
-    }
-  }
-  const groups = [];
-  for (const g of loose) {
-    const near = groups.find((c) => c.parts.some((p) => p.at.distanceTo(g.at) < 0.3));
-    if (near) near.parts.push(g);
-    else groups.push({ parts: [g] });
-  }
-  made = [];
-  for (const c of groups) {
-    const mid = c.parts.reduce((s, p) => s.add(p.at), new T.Vector3()).multiplyScalar(1 / c.parts.length);
-    if (taken.some((at) => at.distanceTo(mid) < 0.25)) continue;
-        let on = true;
-    const flame = c.parts.every((p) => p.flame);
-    made.push(mid.toArray().map((v) => +v.toFixed(2)));
-    const title = flame ? ['Light the candle', 'Put the candle out'] : ['Switch on', 'Switch off'];
-    touch(mid.x, mid.y, mid.z, 0.14, 1.6, () => title[+on], (audio) => {
-      on = !on;
-      // A wick put out keeps no glow at all; a bulb's glass stays faintly lit.
-      for (const p of c.parts) tintPart(p.part, on ? 1 : flame ? 0.02 : 0.11);
-      if (flame) audio.fixture?.(on ? 'strike' : 'none');
-      else audio.hand('switch', on);
-      worked.listen('lamp', { small: true, at: mid });
-    }).arm = true;
-  }
-  return made;
 }
