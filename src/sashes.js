@@ -1,18 +1,6 @@
-import { baysFor, divisions, roofRun } from './addresses.js';
+import { baysFor, divisions, roofRun, units, dressing, hung } from './addresses.js';
 import { add, box, line, plane, solid, group, pi, ring, ball, pole } from './render.js';
 
-// Bits identify the windows with summer air conditioners still in place.
-// Never put one in the way of a fire escape landing.
-const units = [
-  [4, 0, 1],
-  [4, 1, 0],
-  [1, 0, 4],
-  [8, 1, 4],
-  [4, 2, 0],
-  [0, 8, 0],
-  [8, 0, 1],
-  [1, 0, 2],
-];
 const brass = 0xb38851,
   coal = 0x302e2c;
 function airConditioner(id) {
@@ -72,11 +60,6 @@ function airConditioner(id) {
   for (let j = 1; j < cable.length; j++) line(...cable[j - 1], ...cable[j], 0.006, 0x423c35);
   solid(0, 0.681, -0.17, 0.775, 0.411, 0.329);
 }
-const dressing = [
-  ['curtain', 'roman', 'roller', 'bare', 'blind', 'linen', 'curtain', 'roller'],
-  ['linen', 'blind', 'roman', 'bare', 'blind', 'roller', 'bare', 'linen'],
-  ['bare', 'roller', 'linen', 'blind', 'roman', 'bare', 'curtain', 'roman'],
-];
 function hangings(key, tint, k, id) {
   const light = key === 'linen';
   if (key === 'curtain' || light) {
@@ -101,7 +84,7 @@ function hangings(key, tint, k, id) {
   } else if (key !== 'bare') {
     const slats = key === 'blind',
       roll = key === 'roller';
-    const count = 4 + ((id * 6 + 9 * k) % 17),
+    const count = hung(id, k),
       height = count * 0.031;
     const col = slats ? (id % 2 ? 0xe4d9bf : 0x957258) : roll ? 0xf2ddac : tint;
     box(0, 2.566, -0.242, 1.406, 0.075, 0.092, col);

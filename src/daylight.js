@@ -95,10 +95,16 @@ float openPane(vec3 p,vec3 normal,float incidence,float depth){
   vec3 uvw=projectWindow(p+normal*(.012+.013*(1.-incidence)));
   vec2 edge=vec2(uvw.x,2.*uvw.y-step(0.,p.x));
   if(min(edge.x,edge.y)<.002||max(edge.x,edge.y)>.998)return 0.;
-  float r=(p.x<0.)==${sunward ? 'false' : 'true'}?1.21+.43*depth:6.+4.2*depth;
+  // The sun's own beam has an edge that widens with depth. The row with
+  // its back to the sun takes the sun off the glass of the fronts across
+  // the street: a second, weaker beam, its edge nearly as crisp. (It was
+  // once spread over a disk forty texels wide with nine taps, which left
+  // a stipple of dots all over every wall it reached.)
+  bool beam=(p.x<0.)==${sunward ? 'false' : 'true'};
+  float r=beam?1.21+.43*depth:1.6+.3*depth;
   vec2 size=vec2(${width}.,${2 * height}.);
   float ref=uvw.z-.0013;
-  if(footprint<.005&&r<6.){
+  if(!beam||(footprint<.005&&r<6.)){
     // Close by, grain in the beam's edge would be large on the screen and
     // would crawl as the eye moves. Four bilinear comparisons in a fixed
     // pattern give a smooth edge that stays on the floor.

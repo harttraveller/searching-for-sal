@@ -32,6 +32,7 @@ import { eased } from './edges.js';
 import { lookingGlass } from './mirrors.js';
 import { handhold } from './perches.js';
 import { hangOn } from './art/hanging.js';
+import { kit, strings, microphone } from './owl/stage.js';
 const { sin, cos } = Math;
 const rose = 0x983b35,
   amber = 0xd2882c,
@@ -96,8 +97,7 @@ function bass() {
     -3.928,
     0.801,
     () => {
-      solid(0, 0.812, 0, 0.575, 1.17, 0.251);
-      solid(0, 0.217, -0.052, 0.221, 0.077, 0.151);
+      const body = [solid(0, 0.812, 0, 0.575, 1.17, 0.251), solid(0, 0.217, -0.052, 0.221, 0.077, 0.151)];
       pole(0, 0.151, -0.083, 0.011, 0.29, silver);
       ball(0, 0.02, -0.083, 0.047, 0.038, 0.047, black);
       add('bassBody', 0, 0, -0.166, 1, 1, 1, 0xa55a23, 'wood');
@@ -137,6 +137,7 @@ function bass() {
         line(j * 0.019, 0.396, 0.082, j * 0.026, 0.641, 0.107, 0.002, brass, 'twig');
         line(j * 0.026, 0.641, 0.107, j * 0.013, 1.672, 0.049, 0.0017, silver, 'twig');
       }
+      strings(body);
     },
     1,
     -0.087,
@@ -176,6 +177,7 @@ function mic() {
       );
     }
     line(-0.086, 0.009, 0.093, -0.014, 1.421, -0.033, 0.005, black);
+    microphone();
   });
 }
 function cocktail(x, y, z, note = false) {
@@ -640,4 +642,5 @@ export function traps() {
   );
   for (let k of [-1, 1])
     box(-0.313 + 0.028 * k, 0.0014, -0.514 - 0.107 * k, 0.049, 0.00074, 0.022, 0x766a59, 'white', 0.157 * k);
+  kit();
 }
