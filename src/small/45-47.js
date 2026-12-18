@@ -20,7 +20,6 @@ import { muster47 } from './47-4-muster.js';
 import { cricket47 } from './47-4-cricket.js';
 import { marsh45 } from './45-hall-marsh.js';
 import { ladybirds45 } from './45-hall-ladybirds.js';
-import { flour47 } from './47-hall-flour.js';
 import { notice47 } from './47-hall-notice.js';
 import { chase, pi } from './kit-45-47.js';
 import { line } from '../render.js';
@@ -65,6 +64,5 @@ export function upper(id, level) {
 export function hall(id, j) {
   if (id === 1 && j === 1) marsh45(3.2, -8.003, pi);
   if (id === 1 && j === 3) ladybirds45(-1.7, -8.006, pi / 2);
-  if (id === 3 && j === 0) flour47(-1.65, -7.95, pi);
-  if (id === 3 && j === 2) notice47(-3.6, -8.03, pi);
+  if (id === 3 && j === 2) notice47(-3.6, -8.045, pi);
 }
