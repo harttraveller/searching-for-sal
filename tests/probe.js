@@ -821,13 +821,20 @@ window.probe = {
           updateStreet(clock, characterTime, streetMotion);
           ok = tag() && won;
         }
-        const p = route(fits, -0.474, 9.43, 0, heights[0], s);
-        let a = [-0.474, 9.43, 0],
-          valid = !!p;
-        for (const b of [...(p || []), [x, z, elevation(x, z, level)]]) {
-          valid = valid && clear(fits, a, b, h);
-          a = b;
-        }
+        // Up a flight each size keeps to its own line: the treads for the
+        // tall, the wall string for the small. So where the tall visitor's
+        // route will not carry a small one, the small visitor's own must.
+        const walkable = (p) => {
+          let a = [-0.474, 9.43, 0],
+            valid = !!p;
+          for (const b of [...(p || []), [x, z, elevation(x, z, level, h)]]) {
+            valid = valid && clear(fits, a, b, h);
+            a = b;
+          }
+          return valid;
+        };
+        const tall = route(fits, -0.474, 9.43, 0, heights[0], s);
+        const valid = !!tall && (walkable(tall) || (h < heights[0] && walkable(route(fits, -0.474, 9.43, 0, h, s))));
         report.push({ name: s[0], reachable: ok, free: fits(x, z, h, level), route: valid });
       }
     }
