@@ -1,7 +1,7 @@
 import { variation as plantSeed } from './street-trees.js';
 import { nightThings } from './night-things.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
-import { outsideCoffee, tote } from './pavement-cafe.js';
+import { outsideCoffee } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
 import { deliWorks } from './market/deli.js';
 import { marketWorks } from './market/index.js';
@@ -638,7 +638,7 @@ function table(x, z) {
     pole(0, 0.017, 0, 0.286, 0.034, iron);
     solid(0, 0.37, 0, 0.11, 0.74, 0.11);
     outsideCoffee(z);
-    if (z === -8.97) return tote(); // Laptop and occupied chair are part of the seated character’s setup.
+    if (z === -8.97) return; // Laptop, bag and occupied chair are part of the seated character’s setup (sidewalk.js).
     for (const s of [-1, 1]) {
       const askew = z === -11.47 && s < 0;
       group(
