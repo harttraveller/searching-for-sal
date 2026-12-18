@@ -24,6 +24,7 @@ import { flat, paperOnWall as sign } from './printshop.js';
 import { platformWorks } from './perry.js';
 import { vigil } from './vigil.js';
 import { localTrain } from './express.js';
+import { clapEcho } from './eggs/clap.js';
 const { sin, cos } = Math;
 const half = pi / 2;
 const rust = 0x915339,
@@ -411,6 +412,7 @@ export function stationWorks() {
         partition();
         vigil();
         platformWorks();
+        clapEcho();
       });
     }),
   );

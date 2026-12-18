@@ -23,6 +23,7 @@ import { stops, westJunction, eastJunction, feederY } from './conduit.js';
 import { textures } from './render.js';
 import { stairsPath, entryPaths } from './route.js';
 import { plans, stairPortal, building, headhouses, yardDoor, yardOpen } from './geography.js';
+import { bayOf } from './lifts.js';
 // Appended only by "node build.mjs --test". Tests use the real geometry,
 // collision checks, camera transform and tag ray rather than a mocked room.
 window.probe = {
@@ -483,8 +484,17 @@ window.probe = {
           for (const side of [-1, 1]) {
             const x = side < 0 ? start : end;
             const u = (x + side * 5) * 0.5;
-            if (5 - side * x > 1.1 && !clear(fits, level(u, 6.58), level(u, 10.34), h))
+            // On one side the freight lift's machine room stands at the rear.
+            // There the way ends at its front wall, and nobody too big to
+            // pass under its padlocked door may stand inside it.
+            const id = building(i, left),
+              bay = bayOf(id),
+              v = u * plans[id].dir;
+            const machines = bay && v > bay[0] - 0.3 && v < bay[1] + 0.3;
+            if (5 - side * x > 1.1 && !clear(fits, level(u, 6.58), level(u, machines ? bay[2] - 0.45 : 10.34), h))
               failures.push('roof to rear ' + [i, left, u, h]);
+            if (machines && h > 0.08 && fits(...level(u, (bay[2] + bay[3]) / 2).slice(0, 2), h, yRoof))
+              failures.push('machine room open ' + [i, left, u, h]);
             if (fits(...level(u, 10.941).slice(0, 2), h, yRoof))
               failures.push('rear railing ' + [i, left, u, h]);
           }
@@ -780,26 +790,36 @@ window.probe = {
       const start = index(-0.474, 9.43),
         status = new Uint8Array(layer * floors.length),
         q = new Int32Array(layer * floors.length);
-      const ys = new Float32Array(q.length);
+      // One place can hold two surfaces within a storey: the floor under the
+      // capping of a stair's wall string, and the capping itself. The flood
+      // reaches the lower one first, so let a later arrival well above it
+      // count as a new place. Heights travel with the queue for that.
+      const ys = new Float32Array(q.length),
+        qy = new Float32Array(q.length);
       q[0] = start;
       status[start] = 2;
       let end = 1;
       for (let head = 0; head < end; head++) {
         const i = q[head] % layer;
-        const base = ys[q[head]];
+        const base = qy[head];
         for (const j of [i + 1, i - 1, i - w, i + w]) {
           const x = (j % w) * step - 24,
             z = Math.floor(j / w) * step - 24;
           const y = elevation(x, z, base, h),
             k = j + floorIndex(y) * layer;
-          if (status[k] || !(Math.abs(y - base) <= 0.161)) continue;
-          status[k] = fits(x, z, h, base) ? 2 : 1;
-          if (status[k] === 2) {
-            if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
-              throw Error('Escaped block at ' + [x, y, z]);
-            ys[k] = y;
-            q[end++] = k;
+          if (!(Math.abs(y - base) <= 0.161)) continue;
+          const seen = status[k];
+          if (seen && !(y > ys[k] + 0.1)) continue;
+          if (!fits(x, z, h, base)) {
+            if (!seen) (status[k] = 1), (ys[k] = y);
+            continue;
           }
+          if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
+            throw Error('Escaped block at ' + [x, y, z]);
+          status[k] = 2;
+          ys[k] = y;
+          qy[end] = y;
+          q[end++] = k;
         }
       }
       for (const s of spots) {
