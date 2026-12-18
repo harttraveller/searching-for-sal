@@ -10,7 +10,7 @@ import { registerContact } from '../contact.js';
 
 // A part that moves is no footing for a small visitor, so the book at rest
 // stays a box to stand on and walk round, as it was before it could move.
-function footing(x, y, z, w, h, d) {
+export function footing(x, y, z, w, h, d) {
   const o = point(0, 0, 0),
     p = point(x, y, z),
     a = point(1, 0, 0).sub(o).multiplyScalar(w),

@@ -1,5 +1,7 @@
 import { baysFor, divisions, roofRun, units, dressing, hung } from './addresses.js';
-import { add, box, line, plane, solid, group, pi, ring, ball, pole } from './render.js';
+import { add, box, line, plane, solid, group, pi, ring, ball, pole, point } from './render.js';
+import { slide } from './works.js';
+import { footing } from './homes/answers.js';
 
 const brass = 0xb38851,
   coal = 0x302e2c;
@@ -159,35 +161,73 @@ export function apartmentWindows(id, level, accent) {
       box(0, 0.432, -0.13, 1.521, 0.058, 0.458, color);
       box(0, 0.458, -0.345, 1.534, 0.027, 0.039, color);
       solid(0, 0.424, -0.221, 1.531, 0.098, 0.286);
-      // Double-hung sash slides up behind the meeting rail to accept the unit.
-      for (const [y, h] of [
-        [top, 0.057],
-        [center, 0.063],
-        [bottom + 0.032, 0.062],
-      ]) {
-        box(0, y, 0.054, 1.266, h, 0.064, coal);
-        box(0, y, -0.045, 1.268, h, 0.106, color);
-      }
-      const dy = top - bottom;
-      plane(0, bottom + dy * 0.5, 0, 1.278, dy, 0xffffff, 'white', pi, 0, 0, 'frontage');
-      for (const [n, y, Y] of [
-        [lower, bottom, center],
-        [upper, center, top],
-      ]) {
+      // Double-hung. The upper sash is the outer one and keeps the outer
+      // half of the meeting rail; the lower one carries the inner half, the
+      // catch and the two lifts, and goes up inside it on its cords. Where
+      // a summer unit sits in the opening the lower sash stays put on it.
+      const rail = (y, h, outer = true, inner = true) => {
+        if (outer) box(0, y, 0.054, 1.266, h, 0.064, coal);
+        if (inner) box(0, y, -0.045, 1.268, h, 0.106, color);
+      };
+      const bars = (n, y, Y) => {
         for (const u of n === 6 ? [-0.205, 0.205] : n === 2 ? [0] : [])
           box(u, (y + Y) * 0.5, 0.018, 0.026, Y - y, 0.074, color);
         if (n === 6) box(0, (y + Y) * 0.5, 0.022, 1.264, 0.031, 0.076, color);
-      }
+      };
+      const glass = (y, Y) => plane(0, (y + Y) * 0.5, 0, 1.278, Y - y, 0xffffff, 'white', pi, 0, 0, 'frontage');
+      const lifts = () => {
+        for (const s of [-1, 1]) {
+          box(0.416 * s, bottom + 0.073, -0.108, 0.092, 0.018, 0.042, brass);
+          box(0.416 * s, bottom + 0.08, -0.13, 0.098, 0.018, 0.006, brass);
+        }
+      };
+      rail(top, 0.057);
+      bars(upper, center, top);
       if (ac) {
+        rail(center, 0.063);
+        rail(bottom + 0.032, 0.062);
+        glass(bottom, top);
+        bars(lower, bottom, center);
         box(0, 1.911, -0.065, 1.248, 0.054, 0.076, color);
         airConditioner(id);
+        lifts();
       } else {
-        box(0, 1.522, -0.066, 0.082, 0.022, 0.04, brass);
-        box(0.029, 1.541, -0.063, 0.086, 0.018, 0.023, brass, 'white', 0.259);
-      }
-      for (const s of [-1, 1]) {
-        box(0.416 * s, bottom + 0.073, -0.108, 0.092, 0.018, 0.042, brass);
-        box(0.416 * s, bottom + 0.08, -0.13, 0.098, 0.018, 0.006, brass);
+        rail(center, 0.063, true, false);
+        glass(center, top);
+        // Where the street comes in when it stands open (sound.js, 'air').
+        const mouth = point(0, 0.9, -0.2);
+        // A part that moves casts no soft shade where it rests, so the
+        // shut sash's rails are entered by hand: the sill keeps its dark line.
+        footing(0, center, -0.045, 1.268, 0.063, 0.106);
+        footing(0, bottom + 0.032, 0.054, 1.266, 0.062, 0.064);
+        footing(0, bottom + 0.032, -0.045, 1.268, 0.062, 0.106);
+        slide(
+          0,
+          bottom,
+          0,
+          [0, 0.62, -0.012],
+          {
+            title: ['Raise the sash', 'Lower the sash'],
+            sound: 'none',
+            kind: 'sash',
+            time: 0.9,
+            reach: 1.7,
+            range: 12,
+            then: (up, audio) => {
+              audio.fixture('sash', up);
+              audio.fixture('air', up, [mouth.x, mouth.y, mouth.z]);
+            },
+          },
+          () => {
+            rail(center, 0.063, false, true);
+            rail(bottom + 0.032, 0.062);
+            glass(bottom, center);
+            bars(lower, bottom, center);
+            box(0, 1.522, -0.066, 0.082, 0.022, 0.04, brass);
+            box(0.029, 1.541, -0.063, 0.086, 0.018, 0.023, brass, 'white', 0.259);
+            lifts();
+          },
+        );
       }
       if (!attic) hangings(style, accent, k, id);
     });
