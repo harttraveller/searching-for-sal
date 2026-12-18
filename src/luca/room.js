@@ -323,15 +323,15 @@ function barber() {
     const a = k * 2.4,
       d = 0.17 + 0.07 * Math.sqrt((k % 9) / 9);
     if (r(0, 1) < 0.15) continue;
-    add('round', X + d * Math.cos(a), 0.0008, Z + d * Math.sin(a), 0.03, 0.0016, 0.03, k % 11 ? 0xf2efe6 : 0x2a2a2a, 'white', 0, a, 0, 'porcelain');
+    add('round', X + d * Math.cos(a), 0.0016, Z + d * Math.sin(a), 0.03, 0.0032, 0.03, k % 11 ? 0xf2efe6 : 0x2a2a2a, 'white', 0, a, 0, 'porcelain');
   }
-  round(X, 0.002, Z, 0.15, 0.004, 0x2e2a26, 'metal');
-  ring(X, 0.004, Z, 0.145, 0.004, 0x3e3a34, pi / 2, 0, 'metal');
+  round(X, 0.003, Z, 0.15, 0.006, 0x2e2a26, 'metal');
+  ring(X, 0.006, Z, 0.145, 0.004, 0x3e3a34, pi / 2, 0, 'metal');
   for (let k = 0; k < 4; k++) {
     const a = pi / 4 + (k * pi) / 2;
-    round(X + 0.1 * Math.cos(a), 0.005, Z + 0.1 * Math.sin(a), 0.012, 0.006, 0x4a443c, 'metal');
+    round(X + 0.1 * Math.cos(a), 0.007, Z + 0.1 * Math.sin(a), 0.012, 0.006, 0x4a443c, 'metal');
   }
-  tag('lcParagon', X, 0.0045, Z, 0.16, 0.3, -pi / 2);
+  tag('lcParagon', X, 0.0062, Z, 0.16, 0.3, -pi / 2);
 }
 
 // ---- The sideboard on the back wall, in its own frame (luca.js) -----
