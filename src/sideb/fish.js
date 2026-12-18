@@ -34,9 +34,9 @@ export function paperFish() {
     tag('sbTrees', 0, 0.03, D / 2 + 0.0035, 0.22, 0, 0, 0);
     // Midnight-blue paper inside, a little loose at one corner.
     plane(0, H / 2, -D / 2 + 0.004, W - 0.014, H - 0.014, midnight);
-    for (const s of [-1, 1]) plane(s * (W / 2 - 0.004), H / 2, 0, D - 0.01, H - 0.014, midnight, (-s * pi) / 2);
-    plane(0, 0.009, 0, W - 0.014, D - 0.01, midnight, 0, -pi / 2);
-    plane(0, H - 0.009, 0, W - 0.014, D - 0.01, midnight, 0, pi / 2);
+    for (const s of [-1, 1]) plane(s * (W / 2 - 0.004), H / 2, 0, D - 0.01, H - 0.014, midnight, 'white', (-s * pi) / 2);
+    plane(0, 0.009, 0, W - 0.014, D - 0.01, midnight, 'white', 0, -pi / 2);
+    plane(0, H - 0.009, 0, W - 0.014, D - 0.01, midnight, 'white', 0, pi / 2);
     box(-0.2, 0.27, -0.12, 0.05, 0.04, 0.001, midnight, 'white', 0.4, 0.3);
     // A crescent of foil stars pasted on the back for the sky.
     for (let k = 0; k < 9; k++)
