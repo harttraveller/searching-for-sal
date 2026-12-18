@@ -5,7 +5,7 @@
 // is a fan of triangles about the base of the blade, one spoke along each
 // main vein, cut to its outline by the leaf's own picture.
 import * as T from 'three';
-import { shapes } from './render.js';
+import { shapes, canvas } from './render.js';
 
 const { sin, cos, abs, min, max, hypot, atan2, PI } = Math;
 const spokes = 32,
@@ -34,7 +34,19 @@ const fan = (() => {
   quad(p, [121, 49], [75, 68], [64, 89]);
   return p.map(([x, y]) => [x / 128 - 0.5, y / 128 - 0.5]);
 })();
+// An oak's blade: five rounded lobes a side, deep sinuses, tip up.
+const oak = (() => {
+  const side = [];
+  for (let i = 0; i <= 40; i++) {
+    const s = i / 40,
+      env = 0.1 + 0.25 * sin(PI * s ** 0.85) ** 0.9,
+      lobe = 0.58 + 0.42 * abs(sin(4.6 * PI * s + 0.4));
+    side.push([env * lobe * (s < 0.97 ? 1 : (1 - s) / 0.03), 0.3 - 0.76 * s]);
+  }
+  return [[0, 0.3], ...side.slice(1), ...side.slice(1, -1).reverse().map(([x, z]) => [-x, z])];
+})();
 const forms = {
+  oak: { outline: oak, base: [0, 0.28], stalk: [0.012, 0.44], veins: [0, 3, -3, 7, -7] },
   maple: { outline: maple, base: [0, 0.1406], stalk: [0.023, 0.42], veins: [0, 4, -4, 9.25, -9.25] },
   fan: { outline: fan, base: [0, 0.195], stalk: [-0.031, 0.484], veins: [0, 2, -2, 4, -4, 6, -6] },
 };
@@ -57,7 +69,7 @@ function reach(outline, [bx, bz], a) {
   }
   return best;
 }
-function profile(name) {
+function profile(name, spokes = 32) {
   const f = forms[name],
     blade = [],
     tips = [],
@@ -73,12 +85,13 @@ function profile(name) {
       off = abs(((a - stalkAngle + 3 * PI) % (2 * PI)) - PI);
     ends.push(off < 0.2 ? max(blade[k], stalkLength * (1 - off * 2)) : blade[k] + 0.015);
   }
-  return { ...f, blade, tips, ends };
+  return { ...f, blade, tips, ends, spokes };
 }
 // Height above the pavement, in units of the leaf's rise, at spoke k and
 // distance r from the base of the blade.
 function rise(p, kind, k, r) {
-  const a = (k / spokes) * 2 * PI,
+  const spokes = p.spokes,
+    a = (k / spokes) * 2 * PI,
     tip = p.tips[k],
     edge = p.blade[k];
   let h;
@@ -124,6 +137,82 @@ export function leafShapes() {
       shapes[name + (kind === 'dome' ? 'Dome' : 'Tent')] = g;
     }
   }
+}
+// Leaner leaves for the drifts, where hundreds lie in one view: half the
+// spokes, five rings. And the oak's own picture.
+export function leanLeaves() {
+  if (shapes.mapleLeanDome) return;
+  const n = 16,
+    rn = 5;
+  for (const [name, kinds] of [['maple', ['dome', 'tent']], ['fan', ['dome']], ['oak', ['dome']]]) {
+    const p = profile(name, n);
+    p.veins = p.veins.map((v) => Math.round(v / 2));
+    for (const kind of kinds) {
+      const pos = [p.base[0], 1, p.base[1]],
+        uv = [p.base[0] + 0.5, 0.5 - p.base[1]],
+        ix = [];
+      for (let j = 1; j <= rn; j++)
+        for (let k = 0; k < n; k++) {
+          const a = (k / n) * 2 * PI,
+            r = p.ends[k] * (j / rn) ** 0.9,
+            x = p.base[0] + r * sin(a),
+            z = p.base[1] - r * cos(a);
+          pos.push(x, rise(p, kind, k, r), z);
+          uv.push(x + 0.5, 0.5 - z);
+        }
+      const at = (j, k) => (j ? 1 + (j - 1) * n + (k % n) : 0);
+      for (let k = 0; k < n; k++) {
+        ix.push(0, at(1, k + 1), at(1, k));
+        for (let j = 1; j < rn; j++) ix.push(at(j, k), at(j, k + 1), at(j + 1, k), at(j, k + 1), at(j + 1, k + 1), at(j + 1, k));
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+      g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+      g.setIndex(ix);
+      g.computeVertexNormals();
+      shapes[name + 'Lean' + (kind === 'dome' ? 'Dome' : 'Tent')] = g;
+    }
+  }
+  canvas('oakLeaf', 256, 256, (c, w, h) => {
+    const path = new Path2D();
+    oak.forEach(([x, z], i) => (i ? path.lineTo : path.moveTo).call(path, (x + 0.5) * w, (z + 0.5) * h));
+    path.closePath();
+    const g = c.createLinearGradient(0, h * 0.05, 0, h * 0.85);
+    g.addColorStop(0, '#f3dcb8');
+    g.addColorStop(0.6, '#e6c79c');
+    g.addColorStop(1, '#a87a4c');
+    c.fillStyle = g;
+    c.fill(path);
+    c.clip(path);
+    c.strokeStyle = '#5e3416';
+    c.lineCap = 'round';
+    c.lineWidth = w * 0.012;
+    c.beginPath();
+    c.moveTo(w * 0.5, h * 0.95);
+    c.lineTo(w * 0.5, h * 0.06);
+    c.stroke();
+    c.lineWidth = w * 0.005;
+    for (let i = 0; i < 9; i++) {
+      const z = 0.75 - i * 0.075,
+        s = i % 2 ? 1 : -1;
+      for (const t of [-1, 1]) {
+        c.beginPath();
+        c.moveTo(w * 0.5, h * z);
+        c.quadraticCurveTo(w * (0.5 + t * 0.12), h * (z - 0.03), w * (0.5 + t * 0.3), h * (z - 0.08 - 0.01 * s));
+        c.stroke();
+      }
+    }
+    // Tar spot and the drier edge.
+    c.fillStyle = '#4a2a1466';
+    for (const [x, y, r] of [[0.42, 0.42, 0.03], [0.6, 0.55, 0.02], [0.38, 0.62, 0.015]]) {
+      c.beginPath();
+      c.arc(x * w, y * h, r * w, 0, 2 * PI);
+      c.fill();
+    }
+    c.strokeStyle = '#7a4a2488';
+    c.lineWidth = w * 0.03;
+    c.stroke(path);
+  });
 }
 // The underside's height in units of the rise, at a point of the leaf's
 // own square, or -1 where there is no leaf above.

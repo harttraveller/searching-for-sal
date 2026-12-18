@@ -9,7 +9,9 @@
 // oribatid mites like dark beads, with a pale predatory mite running
 // among them. Everything is at its real size, made fresh each frame for
 // the one or two leaves nearest the eye.
-import { solarTime } from './render.js';
+import * as T from 'three';
+import { solarTime, scene, material, shapes } from './render.js';
+import { day } from './hours.js';
 import { beds } from './garden-height.js';
 import { smallPool, blob, rod } from './ants.js';
 import { fallenLeaves, leafRise } from './leaf-litter.js';
@@ -87,7 +89,8 @@ function tardigrade(b, x, y, z, a, t, col) {
   // stepping in a slow wave from back to front.
   const f = [sin(a), 0, cos(a)],
     s = [cos(a), 0, -sin(a)],
-    L = 0.00042;
+    // A big one, a Milnesium near the top of its kind's size.
+    L = 0.0009;
   for (let j = 0; j < 5; j++) {
     const u = (j - 2) * L * 0.2,
       w = L * (j === 0 || j === 4 ? 0.22 : 0.3);
@@ -203,6 +206,43 @@ function rotifer(b, x, y, z, a, t) {
   }
 }
 
+// ---- The roof. Seen from under it, a dry leaf is a lamp: the low sun
+// comes through the blade amber and the veins stand dark against it. A
+// copy of the leaf a hair under its own underside, self-lit by the hour.
+let roofs = null;
+const roofMatrix = new T.Matrix4(),
+  roofTurn = new T.Quaternion(),
+  roofTint = new T.Color();
+function roofMeshes() {
+  roofs = {};
+  for (const name of ['maple', 'fan'])
+    for (const kind of ['Dome', 'Tent']) {
+      const mesh = new T.InstancedMesh(shapes[name + kind], material(name, 'glow'), 2);
+      mesh.count = 0;
+      mesh.frustumCulled = false;
+      mesh.visible = false;
+      mesh.setColorAt(0, new T.Color());
+      mesh.name = 'small life / leaf roof';
+      scene.add(mesh);
+      roofs[name + kind] = mesh;
+    }
+}
+function daylight() {
+  const h = day.hour % 24;
+  return Math.max(0, Math.min(1, (h - 6.6) / 1.2, (18.5 - h) / 0.9));
+}
+function roofOver(l) {
+  const mesh = roofs[l[6] + l[7]];
+  if (!mesh || mesh.count >= 2) return;
+  const [x, y, z, k, lift, a] = l;
+  roofTurn.setFromAxisAngle(T.Object3D.DEFAULT_UP, a);
+  roofMatrix.compose(new T.Vector3(x, y - 0.00035, z), roofTurn, new T.Vector3(k * 0.985, lift * 0.94, k * 0.985));
+  mesh.setMatrixAt(mesh.count, roofMatrix);
+  const lit = daylight();
+  mesh.setColorAt(mesh.count, roofTint.setRGB(0.95 * lit + 0.05, 0.55 * lit + 0.035, 0.16 * lit + 0.02));
+  mesh.count++;
+}
+
 // ---- One leaf's world, drawn.
 function underOne(b, i, eye, clock) {
   const l = fallenLeaves[i],
@@ -257,7 +297,7 @@ function underOne(b, i, eye, clock) {
   }
   // Tardigrades, a nematode and a rotifer in the film.
   pools.forEach(([X, Z, R], j) => {
-    const n = j === 0 ? 2 : 1;
+    const n = j === 0 ? 3 : 2;
     for (let k = 0; k < n; k++) {
       const orbit = R * r(0.25, 0.6),
         speed = 0.00012 / orbit,
@@ -323,7 +363,10 @@ function underOne(b, i, eye, clock) {
 }
 
 export function underLeaves(eye, feet) {
-  if (eye.y - feet > 0.03) return;
+  if (eye.y - feet > 0.03) {
+    if (roofs) for (const mesh of Object.values(roofs)) mesh.visible = false;
+    return;
+  }
   if (!grid) leafGrid();
   const near = [];
   for (let i = floor(eye.x * 2) - 1; i <= floor(eye.x * 2) + 1; i++)
@@ -336,5 +379,17 @@ export function underLeaves(eye, feet) {
   near.sort((p, q) => p[0] - q[0]);
   const b = smallPool(),
     clock = solarTime.value;
-  for (const [, n] of near.slice(0, 2)) underOne(b, n, eye, clock);
+  if (!roofs) roofMeshes();
+  for (const mesh of Object.values(roofs)) mesh.count = 0;
+  for (const [, n] of near.slice(0, 2)) {
+    underOne(b, n, eye, clock);
+    roofOver(fallenLeaves[n]);
+  }
+  for (const mesh of Object.values(roofs)) {
+    mesh.visible = mesh.count > 0;
+    if (mesh.count) {
+      mesh.instanceMatrix.needsUpdate = true;
+      mesh.instanceColor.needsUpdate = true;
+    }
+  }
 }
