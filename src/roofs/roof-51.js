@@ -191,7 +191,7 @@ function lantern() {
     },
   );
   const at = () => lens;
-  touch(x, head + 0.1, z, 0.16, 1.8, () => (on ? 'Switch off the lamp' : 'Switch on the lamp'), (audio) => {
+  touch(x, head + 0.1, z, 0.22, 1.8, () => (on ? 'Switch off the lamp' : 'Switch on the lamp'), (audio) => {
     on = !on;
     throwOn.asleep = false;
     for (const p of at()) tintPart(p, on ? 1 : 0.18);
