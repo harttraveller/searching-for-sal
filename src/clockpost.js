@@ -1,6 +1,7 @@
 import { add, box, line, pole, ring, solid, ball, plane, group, pi, animateParts, canvas } from './render.js';
 import { brass, cream, label } from './block.js';
 import { hands } from './time.js';
+import { clockDoor } from './streetworks/clockdoor.js';
 
 // A jeweller's two-dial sidewalk clock. Both trains use city time but each
 // face is viewed from its own pavement side, so the hands turn clockwise.
@@ -72,6 +73,7 @@ export function sidewalkClock() {
         0,
         'sign',
       );
+    clockDoor(paint, brass);
     add('cap', 0, 0.832, 0, 0.422, 0.242, 0.422, paint);
     pole(0, 1.731, 0, 0.083, 1.74, paint);
     for (let k = 0; k < 13; k++) {

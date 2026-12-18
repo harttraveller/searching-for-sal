@@ -15,12 +15,20 @@ export const departures = [[8.607, -5.619]];
 // The first successful search is the cue for the photocells to switch.
 // Successive walks keep the lights on, including the one across the road.
 export const lampPower = { value: lampsOn(false) ? 1 : 0 };
+// The photocells by the hour (hours.js): 0 by day, 1 by night. A find
+// before dusk switches them early, until the next morning.
+export const lampHour = { value: 0 };
 let dusk = false;
 export function firstEvening() {
   dusk = true;
 }
+export function morning() {
+  dusk = false;
+}
 export function photocells(dt, reduced) {
-  if (dusk && lampPower.value < 1) lampPower.value = reduced ? 1 : Math.min(1, lampPower.value + dt * 0.33);
+  const target = dusk ? 1 : lampHour.value;
+  if (lampPower.value < target) lampPower.value = reduced ? target : Math.min(target, lampPower.value + dt * 0.33);
+  else if (lampPower.value > target) lampPower.value = reduced ? target : Math.max(target, lampPower.value - dt * 0.33);
 }
 export const switchLight = `
 uniform float lampPower;
