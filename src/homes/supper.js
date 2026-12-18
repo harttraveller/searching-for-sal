@@ -1,5 +1,6 @@
 import { add, box, pole, plane, line, ring, ball, group, pi, canvas, textures } from '../render.js';
 import { artFor, upper } from './editions.js';
+import { headArt } from '../art/second-walls.js';
 const parchment = 0xffedce,
   metal = 0xabaca8,
   brass = 0xdc9741,
@@ -209,7 +210,7 @@ export function headboard(id, key, c) {
         w,
         w * 1.3,
         0xffffff,
-        id ? artFor(key, j ? j + 2 : 0) : 'print' + (j + 1),
+        headArt(key, j) ?? (id ? artFor(key, j ? j + 2 : 0) : 'print' + (j + 1)),
         0,
         0,
         0,

@@ -27,6 +27,7 @@ import { variation } from '../street-trees.js';
 import { eased } from '../edges.js';
 import { ink, photograph, framed, ellipse, flat, paperOnWall, stains } from '../printshop.js';
 import { second, artFor, keepsake } from './editions.js';
+import { hangOn } from '../art/hanging.js';
 import { envelope, cup, pencil, jot, tack } from './post.js';
 import { wallBooks, stack, books, armchair, carpet, standardLamp, plaid } from './interiors.js';
 import { hearth } from './fortyeight.js';
@@ -950,7 +951,7 @@ function ed() {
       ring(x, 0.0033, -0.412, 0.0031, 0.00047, 0xdacaaa, half);
     }
   });
-  framed(13, -4.792, 1.86, -1.233, 0.783, half);
+  if (!hangOn('ed:wall0', -4.79, 1.86, -1.233, half, 0.783, 0.783)) framed(13, -4.792, 1.86, -1.233, 0.783, half);
   framed(4, -4.792, 1.75, -2.071, 0.608, half);
   group(-4.647, 0, -3.667, half, () => {
     wallBooks(0, 1.769, 0, 1.204, [12, 4, 6, 61, 22, 24, 33, 41, 32, 91]);
