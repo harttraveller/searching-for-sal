@@ -5,7 +5,8 @@
 // alpha, no depth write), so all the marks of a flat or a hall are one
 // draw call. The sheet is 1024 square, colour, painted once.
 import * as T from 'three';
-import { add, canvas, point, shapes } from '../render.js';
+import { add, canvas, point, shapes, scene } from '../render.js';
+import { on } from '../feats.js';
 import { typed, write, hand } from '../handwriting.js';
 
 // A private generator: never the global rand().
@@ -121,13 +122,14 @@ function notice(c, w, h, r, paper, head, body, date) {
 
 const paint = {
   // The grey bloom of hands: dense where they land, fading out.
+  // Hands: a broad veil of palm-sized ovals overlapping, warm grey, no
+  // core, never much darker than the wall.
   grime(c, w, h, r) {
-    for (let k = 0; k < 90; k++) {
-      const a = r() * 6.283,
-        d = Math.pow(r(), 0.8) * w * 0.42;
-      blot(c, r, w / 2 + Math.cos(a) * d, h / 2 + Math.sin(a) * d * 0.8, 10 + r() * 26, '58,50,42', 0.05 + 0.08 * (1 - d / (w * 0.42)));
+    for (let k = 0; k < 34; k++) {
+      const x = w * (0.2 + 0.6 * r()),
+        y = h * (0.2 + 0.6 * r());
+      blot(c, r, x, y, 12 + r() * 10, '104,92,78', 0.03);
     }
-    for (let k = 0; k < 14; k++) blot(c, r, w * (0.3 + r() * 0.4), h * (0.3 + r() * 0.4), 6 + r() * 6, '40,34,28', 0.22);
   },
   // A hairline from a corner, branching once, with a lighter lip.
   crack(c, w, h, r) {
@@ -191,23 +193,17 @@ const paint = {
   },
   // Where a picture hung for twenty years: cleaner inside, a line of dust
   // where the frame's edge stood off the wall.
+  // Where a picture hung: paint a few per cent cleaner and paler, its edge
+  // soft over a couple of centimetres, no outline; a faint line of dust only
+  // where the top of the frame sat.
   ghost(c, w, h) {
-    c.fillStyle = 'rgba(255,253,246,0.26)';
-    c.fillRect(18, 18, w - 36, h - 36);
-    c.strokeStyle = 'rgba(70,58,44,0.2)';
-    c.lineWidth = 5;
-    c.strokeRect(15, 15, w - 30, h - 30);
-    c.strokeStyle = 'rgba(70,58,44,0.12)';
-    c.lineWidth = 12;
-    c.strokeRect(8, 8, w - 16, h - 16);
-    // The wire's rub at the top.
-    c.fillStyle = 'rgba(60,50,40,0.25)';
-    c.beginPath();
-    c.moveTo(w / 2 - 50, 24);
-    c.lineTo(w / 2, 14);
-    c.lineTo(w / 2 + 50, 24);
-    c.lineTo(w / 2, 18);
-    c.fill();
+    c.filter = 'blur(5px)';
+    c.fillStyle = 'rgba(255,252,244,0.09)';
+    c.fillRect(16, 16, w - 32, h - 32);
+    c.filter = 'blur(1.5px)';
+    c.fillStyle = 'rgba(96,84,68,0.1)';
+    c.fillRect(17, 13, w - 34, 3);
+    c.filter = 'none';
   },
   // A poster that came down: its four tape corners, a torn scrap of it, and
   // the square of wall the sun did not reach.
@@ -404,10 +400,8 @@ const paint = {
   rub(c, w, h, r) {
     for (let k = 0; k < 60; k++) {
       const x = w / 2 + (r() - 0.5) * w * 0.25 * Math.pow(r(), 0.5);
-      blot(c, r, x, h * (0.1 + 0.8 * r()), 8 + r() * 16, '46,38,32', 0.08);
+      blot(c, r, x, h * (0.1 + 0.8 * r()), 8 + r() * 16, '96,84,70', 0.04);
     }
-    c.fillStyle = 'rgba(40,32,26,0.25)';
-    c.fillRect(w / 2 - 3, 0, 6, h);
   },
   wash(c, w, h, r) {
     notice(c, w, h, r, '#efe7d2', 'STAIRS', [
@@ -556,12 +550,17 @@ export const words = [
 ];
 function story(c, w, h, r, key) {
   const [who, text, tool] = words[+key.slice(5)];
-  const ink = tool === 'crayon' ? '#b0302a' : tool === 'pen' ? '#1d2a4a' : '#3a3a40';
-  c.globalAlpha = tool === 'pencil' ? 0.82 : 0.92;
-  write(c, text, 5, 20, { who, px: tool === 'crayon' ? 19 : 15, width: w - 6, color: ink, tool, leading: tool === 'crayon' ? 24 : 19 });
-  // A child's writing half scrubbed off by a parent.
-  if (tool === 'crayon') for (let k = 0; k < 8; k++) blot(c, r, w * 0.7 + r() * w * 0.3, h * (0.1 + 0.8 * r()), 16, '250,246,236', 0.14);
-  c.globalAlpha = 1;
+  // A slip of paper, pinned or taped, paler than any plaster, and the
+  // household's words on it in dark ink, pencil or crayon.
+  c.fillStyle = 'rgba(50,42,34,0.3)';
+  c.fillRect(4, 5, w - 6, h - 7);
+  c.fillStyle = '#f4efe3';
+  c.fillRect(2, 2, w - 6, h - 7);
+  const ink = tool === 'crayon' ? '#8c1d18' : tool === 'pen' ? '#0f1a38' : '#202024';
+  // Twice over, as a hand goes back over its own figures: dark enough to
+  // read from a step away.
+  for (let k = 0; k < 2; k++)
+    write(c, text, 8, 24, { who, px: tool === 'crayon' ? 22 : 18, width: w - 16, color: ink, tool, leading: tool === 'crayon' ? 26 : 22 });
 }
 
 let sheetMade = false;
@@ -659,4 +658,12 @@ export function lay() {
   shapes.wallsInMarks = g;
   add('wallsInMarks', 0, 0, 0, 1, 1, 1, 0xffffff, 'wallsInSheet', 0, 0, 0, 'powder');
   laid.pos = laid.nor = laid.uv = laid.index = [];
+  // Kept out of the outside mirrors' pass (layer 1), where nothing indoors
+  // is seen: the mesh exists from the first frame on.
+  let done = false;
+  on('tick', () => {
+    if (done) return;
+    done = true;
+    scene.traverse((o) => o.name?.startsWith('wallsInMarks:') && o.layers.disable(1));
+  });
 }

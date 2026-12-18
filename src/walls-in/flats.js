@@ -112,7 +112,7 @@ export const own = {
 
 function item(wall, kind, a) {
   on(wall, () => {
-    if (kind === 'story') mark(stories[a[0]], a[1], a[2], 0.003, 0.16, 0.128);
+    if (kind === 'story') mark(stories[a[0]], a[1], a[2], 0.003, 0.22, 0.176);
     else if (kind === 'ghost') K.ghost(...a);
     else if (kind === 'holes') K.holes(...a);
     else if (kind === 'patch') K.patch(...a);
@@ -210,7 +210,7 @@ function byRule(b, j, n, doors) {
         const x = Math.max(q.lo + 0.1, Math.min(q.hi - 0.1, door.u));
         if (!near || Math.abs(x - door.u) < Math.abs(near[1] - door.u)) near = [q, x];
       }
-  const say = (q, x) => on(q.wall, () => mark(stories[n], x, 1.32, 0.003, 0.16, 0.128));
+  const say = (q, x) => on(q.wall, () => mark(stories[n], x, 1.32, 0.003, 0.22, 0.176));
   if (!noWords.has(b + ':' + j)) {
     if (near && Math.abs(near[1] - door.u) < 2.2) say(near[0], near[1]);
     else {
