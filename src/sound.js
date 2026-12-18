@@ -233,6 +233,83 @@ export function soundscape() {
         knock('tick', 0.09, 1.25);
         knock('tick', 0.04, 1.3, 0.24);
       }
+    } else eggsPath(kind, k);
+  }
+  // ---- Eggs on the way in, third set (src/eggs: skully, buzzed, bellback,
+  // knocks) ----
+  function eggsPath(kind, k) {
+    if (kind === 'skully') {
+      // A waxed crown cap: the flick of a fingernail, the skid over
+      // bluestone, the click as it stops. 0 is picking it up.
+      if (k === 0) return knock('tick', 0.05, 1.5);
+      knock('snap', 0.1, 1.25);
+      knock('runners', 0.045, 2.1, 0.02);
+      knock('tick', 0.06, 1.12, 0.46);
+      if (k === 13) knock('tick', 0.035, 0.9, 0.54);
+    } else if (kind === 'release') {
+      // A street door's electric strike: a coarse 120 Hz hum, then the
+      // latch letting go.
+      for (let j = 0; j < 4; j++) {
+        chime(120, j * 0.28, 0.36, 0.016, 'sawtooth', -0.1);
+        chime(240, j * 0.28, 0.3, 0.005, 'square', -0.1);
+      }
+      knock('latch', 0.09, 0.9, 1.12);
+    } else if (kind === 'bellback') {
+      // Another rider's bell, a thumb bell pitched higher, a block off,
+      // twice and then twice again a little nearer.
+      for (const [t, v, pan] of [[0, 0.004, -0.7], [0.15, 0.004, -0.7], [0.95, 0.006, -0.5], [1.1, 0.006, -0.5]]) {
+        chime(2093, t, 0.9, v, 'sine', pan);
+        chime(2101, t, 0.7, v * 0.7, 'sine', pan);
+        chime(4304, t, 0.3, v * 0.4, 'sine', pan);
+      }
+    } else if (kind === 'kite') {
+      // Out of the leaves, the paper slapping as it sideslips; then down.
+      if (k === 0) {
+        for (let j = 0; j < 4; j++) knock('leaf', 0.12, 0.8 + 0.1 * j, j * 0.09);
+        for (let j = 0; j < 6; j++) knock('runners', 0.05, 1.6 + 0.2 * (j % 2), 0.5 + j * 0.31);
+      } else knock('leaf', 0.1, 0.7);
+    } else if (kind === 'coin') {
+      // A quarter let go in a coin chute: down the steel, then into the
+      // return's cup, spinning out.
+      for (let j = 0; j < 5; j++) knock('tick', 0.05 - 0.006 * j, 1.5 + 0.1 * j, 0.07 * j);
+      knock('latch', 0.08, 1.4, 0.42);
+      for (let j = 0; j < 7; j++) chime(3900 + 120 * (j % 2), 0.48 + 0.045 * j * (1 - j * 0.06), 0.12, 0.004 * (1 - j / 8));
+    } else if (kind === 'lap') {
+      // A tongue in a steel bowl: quick small wet clicks, twice over.
+      for (let j = 0; j < 7; j++) {
+        knock('snap', 0.03, 0.5 + 0.06 * (j % 3), 0.28 * j + (j > 3 ? 0.3 : 0));
+        chime(900 + 140 * (j % 3), 0.28 * j + 0.01 + (j > 3 ? 0.3 : 0), 0.08, 0.003);
+      }
+    } else if (kind === 'tape') {
+      // A tape stopped, spooled back, and the knocks played out of a small
+      // speaker in the room above: thin, a little slow, with hiss.
+      creak(0.5, 900, 2600, 0.006);
+      for (let j = 0; j < k; j++) {
+        knock('tock', 0.035, 0.85, 1.1 + j * 0.27);
+        chime(1650, 1.1 + j * 0.27, 0.1, 0.003);
+      }
+      knock('runners', 0.03, 2.4, 1.0);
+    } else if (kind === 'broom') {
+      // A broom handle on the floor above, twice, hard.
+      knock('landing', 0.22, 0.75, 0);
+      knock('landing', 0.2, 0.78, 0.38);
+    } else if (kind === 'rap') {
+      // A knock answered: k is how many raps, a little apart, through a
+      // wall or down a pipe (k >= 10: on iron, ringing).
+      const n = k % 10,
+        iron = k >= 10;
+      for (let j = 0; j < n; j++) {
+        knock(iron ? 'tock' : 'wood', iron ? 0.05 : 0.09, iron ? 0.7 : 0.8, j * 0.24);
+        if (iron) chime(310, j * 0.24, 0.6, 0.004, 'sine', 0.1);
+      }
+    } else if (kind === 'taps') {
+      // Shuffle, ball, change on the boards above (pipes.js asks for it; it
+      // had no voice and was silent): a brush out and back, then three
+      // taps of the shoes, heard through the ceiling, low and soft.
+      knock('runners', 0.05, 1.4, 0);
+      knock('wood', 0.07, 0.75, 0.12);
+      knock('wood', 0.06, 0.85, 0.24);
+      knock('wood', 0.08, 0.7, 0.42);
     }
   }
   // A voice is a source in metres or an ambient bed with no position.
@@ -1215,6 +1292,74 @@ export function soundscape() {
         }
       }
     },
+    // ---- What the east row's shop things answer (src/toys/answers-45.js,
+    // src/luca/answers-47.js, src/owl/answers-49.js, src/brass/answers-51.js).
+    // 'k' is a count, an index or a midi note, by kind.
+    answers(kind, k = 0) {
+      if (!playing) return;
+      const hz = (m) => 440 * 2 ** ((m - 69) / 12);
+      if (kind === 'dominoes') {
+        // A run of k wooden tiles going over one on the next, quickening.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.05, 1.25 + 0.006 * j, t);
+          t += 0.085 - 0.0012 * Math.min(j, 25);
+        }
+        knock('wood', 0.06, 1.9, t + 0.05);
+      } else if (kind === 'stand') {
+        for (let j = 0; j < 6; j++) knock('tick', 0.025, 1.6, j * 0.16);
+      } else if (kind === 'ratchet') {
+        // A pawl over the teeth of a wheel, slowing as the wheel coasts.
+        let t = 0;
+        for (let j = 0; j < k; j++) {
+          knock('tick', 0.045, 1.9, t);
+          t += 0.09 + 0.012 * j;
+        }
+      } else if (kind === 'growl') {
+        // An old bear's growler: a reed and a bellows, tipped.
+        creak(0.75, 150, 98, 0.05);
+        creak(0.55, 300, 196, 0.012, 0.05);
+      } else if (kind === 'wagon') {
+        knock('runners', 0.12, 0.55);
+        knock('tock', 0.04, 0.7, 0.28);
+      } else if (kind === 'block') {
+        knock('wood', 0.14, 1.7);
+        knock('tock', 0.05, 1.35, 0.06);
+      } else if (kind === 'beads') {
+        for (let j = 0; j < Math.max(1, k); j++) knock('tick', 0.07, 1.15 + 0.03 * j, j * 0.045);
+      } else if (kind === 'doll') {
+        // The halves of a turned doll parting on their lip.
+        knock('tock', 0.08, 1.25);
+        knock('wood', 0.04, 2.1, 0.04);
+      } else if (kind === 'propeller') {
+        for (let j = 0; j < 16; j++) knock('tick', 0.035 * (1 - j / 18), 2.4 - 0.04 * j, j * (0.03 + 0.004 * j));
+      } else if (kind === 'shopbell') {
+        // A brass bell on a coiled spring over a shop door: struck, and
+        // struck again, smaller, as the spring bounces.
+        for (let j = 0; j < 5; j++) ring(hz(k || 86), j * 0.13, 0.024 * 0.55 ** j, 0.2, 1);
+      } else if (kind === 'note') {
+        // A struck bar: a xylophone key, a glass, a bell plate.
+        const f = hz(k);
+        chime(f, 0, 0.9, 0.032, 'triangle');
+        chime(f * 3.98, 0, 0.16, 0.007);
+        knock('tick', 0.03, 1.8);
+      } else if (kind === 'drum') {
+        knock('landing', 0.22, 0.8 + 0.05 * k);
+        knock('catch', 0.05, 1.5);
+      } else if (kind === 'paper') {
+        knock('leaf', 0.1, 1.1);
+        knock('leaf', 0.06, 1.4, 0.12);
+      } else if (kind === 'clink') {
+        chime(2637, 0, 0.35, 0.012);
+        chime(3951, 0.01, 0.25, 0.006);
+        knock('tick', 0.04, 2.4);
+      } else if (kind === 'spring') {
+        creak(0.35, 380, 520, 0.012);
+        knock('latch', 0.06, 1.6, 0.3);
+      } else if (kind === 'tick') {
+        for (let j = 0; j < Math.max(1, k); j++) knock(j % 2 ? 'tock' : 'tick', 0.05, 1.4, j * 0.5);
+      }
+    },
     // ---- The street's furniture (streetworks/) ----
     // post     a letter down the mailbox chute onto the others: 'n' is how
     //          many have gone, so the pile answers higher as it grows
@@ -1559,6 +1704,63 @@ export function soundscape() {
         make('mumble');
         start('mumble', 'pizza', 0.2, at, 0.9, 1.15);
       }
+    },
+    // ---- The west row's answers (src/*/answers*.js) -----------------------
+    // One short sound each. k is 1 on the way out or up, 0 on the way back.
+    // fruit, pumpkin (taken up, set down), salami (pushed), steady (a hand
+    // on them), page (a book opened or shut), slide (a book drawn out a
+    // hand's length), stack (a book off a pile), board (a hinged board or
+    // a flap), tape (a cassette out of its rack, or turned), grille (a
+    // speaker's cloth frame), stool (a turn on its pin), mat, umbrella,
+    // vu (needles thrown), box (a carton's flaps), cup (china set down).
+    westAnswers(kind, k = 1) {
+      if (!playing) return;
+      if (kind === 'fruit') {
+        if (k) knock('leaf', 0.06, 1.8);
+        else knock('tock', 0.05, 1.5, 0.02);
+      } else if (kind === 'pumpkin') {
+        if (k) knock('leaf', 0.08, 1.2);
+        else knock('wood', 0.09, 0.62, 0.05);
+      } else if (kind === 'salami') {
+        knock('leaf', 0.1, 0.8);
+        for (let j = 0; j < 5; j++) knock('tick', 0.012, 0.5 + 0.05 * j, 0.25 + 0.31 * j);
+      } else if (kind === 'steady') knock('leaf', 0.08, 1.1);
+      else if (kind === 'page') {
+        knock('leaf', 0.12, k ? 1.3 : 1.05);
+        knock('leaf', 0.05, 2.1, 0.08);
+        if (!k) knock('wood', 0.05, 2.4, 0.18);
+      } else if (kind === 'slide') {
+        knock('runners', 0.05, 2.2);
+        knock('leaf', 0.05, 1.6, 0.03);
+      } else if (kind === 'stack') {
+        knock('leaf', 0.08, 0.9);
+        knock('wood', 0.05, k ? 2.1 : 1.8, k ? 0.02 : 0.2);
+      } else if (kind === 'board') {
+        knock('wood', 0.08, k ? 1.4 : 1.2, k ? 0 : 0.25);
+        knock('latch', 0.04, 1.4, 0.02);
+      } else if (kind === 'tape') {
+        knock('snap', 0.05, 1.9);
+        knock('tick', 0.04, 1.4, 0.05);
+      } else if (kind === 'grille') {
+        knock('snap', 0.08, 0.7);
+        knock('wood', 0.05, 1.5, 0.06);
+      } else if (kind === 'stool') {
+        creak(0.5, 120, k ? 160 : 140, 0.008);
+        knock('tick', 0.03, 0.8, 0.45);
+      } else if (kind === 'mat') {
+        knock('runners', 0.12, 0.45);
+        knock('leaf', 0.06, 0.6, 0.05);
+      } else if (kind === 'umbrella') {
+        knock('runners', 0.09, k ? 1.1 : 1.25);
+        knock('latch', 0.05, 1.1, k ? 0.25 : 0.2);
+      } else if (kind === 'vu') {
+        knock('snap', 0.12, 0.75);
+        if (k) for (let j = 0; j < 3; j++) knock('tick', 0.02, 2.4, 0.08 + j * 0.05);
+      } else if (kind === 'box') {
+        knock('leaf', 0.1, k ? 0.7 : 0.8);
+        knock('leaf', 0.06, 0.9, 0.12);
+      } else if (kind === 'cup') knock('tock', 0.07, k ? 2.3 : 2.1);
+      else knock('tock', 0.06, 1.2);
     },
     // ---- Hudson Market, 46 Hudson (src/market) ----------------------------
     // 'slicer' runs while 'on', where it stands ('at'). One short sound
