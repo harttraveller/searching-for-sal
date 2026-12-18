@@ -14,6 +14,7 @@ import { studios } from './flats.js';
 // the old party wall.
 import { box, wall, pole, plane, group, add, line, canvas, solid, pi } from './render.js';
 import { brass, cream, iron, red, green } from './block.js';
+import { small4951 } from './small/49-51.js';
 
 const oak = 0xb57c46,
   mahogany = 0x683726,
@@ -393,6 +394,7 @@ function studio(id, accent, plaster) {
 }
 export function dress(id, accent, plaster) {
   if (id === 6) wastebasket();
+  small4951(id, 1);
   entry(id, accent);
   const [, , , x, z, yaw] = studios[id];
   if (id) group(x, 0, z, yaw, () => studio(id, accent, plaster));
