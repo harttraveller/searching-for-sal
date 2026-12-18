@@ -1242,10 +1242,11 @@ void main(){
    float streak=0.;
    for(int i=0;i<8;i++){
     float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
-    vec3 L=normalize(vec3(i<4?1.11:10.26,4.19,lz)-P);
-    streak+=lanternPower(lz)*pow(max(0.,dot(bounce,L)),mix(9.,46.,clear));
+    vec3 v=vec3(i<4?1.11:10.26,4.19,lz)-P;
+    float l2=dot(v,v);
+    streak+=lanternPower(lz)*pow(max(0.,dot(bounce,v*inversesqrt(l2))),mix(60.,260.,clear))*(1.+30./(10.+l2));
    }
-   col+=vec3(1.,.66,.34)*streak*streetGlow*(.04+.9*wet)*(.5+.8*g.g);
+   col+=vec3(1.,.66,.34)*streak*streetGlow*(.02+.5*wet)*(.5+.8*g.g);
   }
  #endif
  #ifdef CHALK
