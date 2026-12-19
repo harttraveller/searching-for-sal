@@ -39,7 +39,7 @@ import {
   hatchX,
 } from './conduit.js';
 import { underways } from './underways.js';
-import { setMannySpeaker } from './duet-manny.js';
+import { greetManny } from './sidewalk.js';
 import { furnishSidewalk } from './characters.js';
 import { pigeons } from './pigeons.js';
 import { claudecode } from './claudecode.js';
@@ -572,6 +572,8 @@ function move(dt) {
       if (steer && advance(p.x, p.z + steer)) break;
       if ((x && advance(p.x + x, p.z)) || (z && advance(p.x, p.z + z))) break;
     }
+    const greeting = greetManny(p.x, p.z);
+    if (greeting) notify(greeting, 4800);
     stride += (dist * 6.6) / stature;
     playing = true;
   }
@@ -1238,9 +1240,6 @@ async function init() {
         pigeons();
         furnishSidewalk();
         washLine();
-        setMannySpeaker((text, ms) => {
-          if ($('#note').hidden) notify(text, ms);
-        });
         duet();
       },
     ],
