@@ -15,8 +15,10 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - other big things to add like mail tunnel or subway
 - it would be really awesome if you could talk to an agent while in the world and ask it to modify stuff and see the change take place in the world around you without resetting the state of the environment, as though the changes were actually happening in the game
     - this actually already seems to be working? strangely enough. wasn't expecting it, but even in the index.html file, it seems to be refreshing automatically without losing state or resetting the game and stuff is just changing in the environment while the agent is working, which is really strange and insanely cool
+    - see if it's possible to set up the debugger so it can stream directly to the agent so the agent can see what you're seeing while you go through the world. if there were a way to press a key, enter a message, and such that on submission it's forwarded directly to the agent, codex, claude, gemini, etc, like some kind of observer that triggers the agent to start work when you make request stuff so you can see the world change around you live updating as you're in it
 - the doll house in the toy shop is amazing and super cool, but its a bit bare and it would be nice if there was more stuff
 - stuff clipping through other stuff is a major recurring issue. happens a lot when an object that is interactive enters a new state, which would've have been accounted for when just screenshotting an object without interacting with it
+- the orb in the back patio is now broken when you look through it, with the scene outside not rendering most objects, including not rendering the wall art, which is also now occluded
 
 ## issues
 
