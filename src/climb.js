@@ -40,7 +40,7 @@ export function ladderControl(button) {
     near = null;
   // `faint` names a thing a pace out of reach: shown only when nothing else
   // is offered, dimmed and without the key (style.css, #climb.far).
-  function prompt(other = '', faint = '') {
+  function prompt(other = '', faint = '', fromLadder = false) {
     const own = route?.upper
       ? 'Reverse'
       : near?.upper
@@ -52,7 +52,7 @@ export function ladderControl(button) {
           : near
             ? 'Climb ladder'
             : other;
-    const message = own || faint;
+    const message = fromLadder ? other : own || faint;
     // (the game's own check drives this with a bare object for a button)
     button.classList?.toggle('far', !own && !!faint);
     if (!message) {
@@ -62,7 +62,7 @@ export function ladderControl(button) {
     if (button.lastElementChild.textContent !== message) button.lastElementChild.textContent = message;
     button.hidden = false;
   }
-  function approach(p, feet, yaw, h, fits, other, faint) {
+  function approach(p, feet, yaw, h, fits, other, faint, fromLadder) {
     near = null;
     if (Math.abs(feet - roof) < 0.007)
       for (const site of ladders) {
@@ -71,7 +71,7 @@ export function ladderControl(button) {
         if (a <= 0 || a > 1.141 || Math.abs(p.z - z) > 0.543 || Math.sin(yaw) * side < 0.421) continue;
         const foot = x + 0.411 * side;
         if (!clear(fits, [p.x, p.z, feet], [foot, z, roof], h)) continue;
-        near = { ...site, foot, x0: p.x, z0: p.z };
+        near = { ...site, tank: true, foot, x0: p.x, z0: p.z };
         break;
       }
     if (h < 0.071 && feet < 0.002 && Math.hypot(p.x - serviceMast.x, p.z - serviceMast.z) < 0.062)
@@ -81,7 +81,7 @@ export function ladderControl(button) {
     if (!near) near = lineWays(p, feet, h, roof);
     if (near?.fit < h && !openWalk(fits, p, feet, near.lower, near.fit)) near = null;
     if (!near && !other) near = pullUp(p, feet, yaw, h, fits);
-    prompt(other, faint);
+    prompt(other, faint, fromLadder);
   }
   function engage() {
     if (route) route.dir = -route.dir;
@@ -120,17 +120,17 @@ export function ladderControl(button) {
     if (t === 1 || (!t && dir < 0)) cancel();
     return y;
   }
+  const approachLength = 0.567;
   function travel(p, dt, h, bob) {
     if (route.upper) return scramble(p, dt, bob);
     const a = route,
       base = a.base ?? roof,
-      length = a.top - base,
-      approach = 0.567;
-    const end = length + approach;
+      length = a.top - base;
+    const end = length + approachLength;
     a.t = Math.min(end, Math.max(0, a.t + dt * a.dir * (a.mast ? 0.92 : h < 0.3 ? 1.47 : 1.992)));
-    const u = Math.min(1, a.t / approach),
+    const u = Math.min(1, a.t / approachLength),
       q = u * u * (3 - 2 * u);
-    const rise = Math.max(0, a.t - approach);
+    const rise = Math.max(0, a.t - approachLength);
     const step = (rise * Math.PI) / 0.312,
       wave = Math.min(1, 3 * rise, 4 * (length - rise));
     p.x = a.x0 + (a.foot - a.x0) * q;
@@ -152,6 +152,9 @@ export function ladderControl(button) {
     // The height a route in progress needs, if it is a narrow one.
     get fit() {
       return route?.fit;
+    },
+    get atTank() {
+      return route?.tank && route.dir > 0 && route.t >= route.top - roof + approachLength;
     },
     get active() {
       return Boolean(route);

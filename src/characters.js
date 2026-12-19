@@ -14,8 +14,9 @@ import { groceries } from './parcels.js';
 import { hat } from './headwear.js';
 import { cigaretteSmoke } from './smoke.js';
 import { errand } from './errands.js';
-import { writer, manny, phone, reader, typePage, paperMesh, writingTime, bodies } from './sidewalk.js';
+import { writer, phone, reader, typePage, paperMesh, writingTime, bodies } from './sidewalk.js';
 export { furnishSidewalk } from './sidewalk.js';
+import { spawnManny, animateManny } from './duet-manny.js';
 export const actors = [],
   neighbors = [];
 const { sin, cos, PI, abs, max, min, sqrt } = Math;
@@ -63,7 +64,7 @@ class Channel {
     return new T.BufferAttribute(out, n, normalized);
   }
 }
-class Brush {
+export class Brush {
   p = new Channel(Float32Array);
   t = new Channel(Uint16Array);
   c = new Channel(Uint8Array);
@@ -246,13 +247,13 @@ const looks = [
   [0xbd8560, 0x817669, 0x394c3f, 0x394764, PI],
 ];
 const shared = [];
-function joint(parent, x, y, z) {
+export function joint(parent, x, y, z) {
   const g = new T.Group();
   parent.add(g);
   g.position.set(x, y, z);
   return g;
 }
-function shadow(parent, x, z, w, d) {
+export function shadow(parent, x, z, w, d) {
   const shade = new T.Mesh(
     new T.PlaneGeometry(w, d),
     new T.MeshBasicMaterial({
@@ -482,7 +483,7 @@ export function updatePeople(t, crowdTime = t) {
 // bends each limb toward its preferred elbow or knee while reaching them.
 const down = V(0, -1, 0),
   orientation = new T.Quaternion();
-function reach(first, second, tip, pole, a, b) {
+export function reach(first, second, tip, pole, a, b) {
   const direction = tip.clone().sub(first.position);
   const distance = clamp(direction.length(), Math.abs(a - b) + 0.01, a + b - 0.01);
   direction.normalize();
@@ -694,29 +695,6 @@ function breakTime(r, t) {
     }
   }
 }
-function puzzle(r, t) {
-  const delta = eye.position.clone().sub(r.target.position);
-  const near = 1 - T.MathUtils.smoothstep(delta.length(), 2, 3.1);
-  r.attention =
-    (r.attention || 0) + (near - (r.attention || 0)) * (1 - Math.exp(-5 * clamp(t - r.last, 0, 0.25)));
-  r.last = t;
-  const lift = r.attention,
-    hip = 532;
-  r.spine.position.set(0, hip, 0);
-  r.spine.rotation.set(0.219 - 0.165 * lift + 0.011 * sin(t * 1.88), 0.01 * sin(t), 0);
-  r.head.rotation.set(
-    0.39 * (1 - lift) -
-      lift * clamp(Math.atan2(delta.y - 1.26, Math.hypot(delta.x, delta.z)), -0.61, 0.49) +
-      0.04 * sin(1.61 * t),
-    -0.13 * cos(t * 1.2) * (1 - lift) + lift * clamp(Math.atan2(-delta.x, -delta.z), -1.05, 1.05),
-    0.048 * lift,
-  );
-  const h = 931 - 97 * lift + 6 * sin(t * 1.65);
-  r.paper.position.set(0, h, 498);
-  r.paper.rotation.set(0.68 + 0.19 * lift, 0, 0.025 * sin(t * 1.28));
-  holdPaper(r, t);
-  for (const side of r.leg) feet(r, side, hip, 86, side.s === 1 ? 355 : 518);
-}
 function holdPaper(r, t) {
   const { paper } = r;
   paper.userData.rustle(t);
@@ -857,7 +835,7 @@ function animateNeighbor(r, t) {
   if (r.id === 0) write(r, t);
   else if (r.id === 1) breakTime(r, t);
   else if (r.id === 2) read(r, t);
-  else if (r.id === 7) puzzle(r, t);
+  else if (r.id === 7) animateManny(r, t);
   else walk(r, t);
 }
 function neighbor(id, x, z, height, yaw, start) {
@@ -949,5 +927,10 @@ export function spawnNeighbors() {
   neighbor(3, 0, 0, 1.659, 0, 6.7);
   neighbor(4, 0, 0, 1.807, 0, 19.3);
   neighbor(5, 0, 0, 1.677, 0, 1.9);
-  neighbor(7, ...manny, 1.759, PI);
+  // MANNY (id 7) is built and animated in duet-manny.js. That file is the
+  // model of how he looks and acts: a ragged, filthy, frightening man who
+  // has lived rough for years, talks to himself and yells at anyone who
+  // comes close, sitting in the way at the north barrier. Do not change,
+  // clean up or soften his look or behaviour in later work.
+  spawnManny();
 }

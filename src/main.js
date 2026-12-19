@@ -39,7 +39,7 @@ import {
   hatchX,
 } from './conduit.js';
 import { underways } from './underways.js';
-import { greetManny } from './sidewalk.js';
+import { setMannySpeaker } from './duet-manny.js';
 import { furnishSidewalk } from './characters.js';
 import { pigeons } from './pigeons.js';
 import { claudecode } from './claudecode.js';
@@ -65,6 +65,7 @@ import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
 import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
 import { featsTick, featsUI, hidingPlaces, featsPage, tally, listed, touched, listenTo, mark } from './feats.js';
+import { duet } from './duet.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s),
@@ -570,8 +571,6 @@ function move(dt) {
       if (steer && advance(p.x, p.z + steer)) break;
       if ((x && advance(p.x + x, p.z)) || (z && advance(p.x, p.z + z))) break;
     }
-    const greeting = greetManny(p.x, p.z);
-    if (greeting) notify(greeting, 4800);
     stride += (dist * 6.6) / stature;
     playing = true;
   }
@@ -588,7 +587,12 @@ function move(dt) {
   if (near) farther = null;
   else if (++glance % 3 === 0) farther = beyondReach(eye) || null;
   if (!!farther !== opened) $('#aim').classList.toggle('far', (opened = !!farther));
-  climb.approach(p, feet, yaw, cm, fits, near?.title ?? railPrompt(p, feet, cm), farther && nearly(eye, farther) ? farther.title + ' · step closer' : '');
+  climb.approach(
+    p, feet, yaw, cm, fits,
+    near?.title ?? railPrompt(p, feet, cm),
+    farther && nearly(eye, farther) ? farther.title + ' · step closer' : '',
+    climb.atTank && near?.fromLadder,
+  );
   const { depth, i, left, u } = address(p.x, p.z);
   // The heading is for finding your way and nothing else. It gives what
   // the view cannot: which house, which floor, whose door, the way you would
@@ -731,6 +735,12 @@ let shrunk = false;
 function use(u = 0, v = 0) {
   if (won || paused || !ready) return false;
   playing = true;
+  // On the last rung, aiming at the hatch or bell operates it. Looking
+  // away leaves F free to descend as usual.
+  if (climb.atTank) {
+    const item = withinReach(eye, u, v);
+    if (item?.fromLadder) return activate(eye, u, v, audio, touched(item, notify));
+  }
   if (climb.engage()) {
     if (climb.fit < heights[size]) {
       while (climb.fit < heights[size]) size++;
@@ -1228,6 +1238,10 @@ async function init() {
         pigeons();
         furnishSidewalk();
         washLine();
+        setMannySpeaker((text, ms) => {
+          if ($('#note').hidden) notify(text, ms);
+        });
+        duet();
       },
     ],
     [

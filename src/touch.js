@@ -15,7 +15,10 @@ function file(o, title) {
   return o;
 }
 export function touch(x, y, z, radius, reach, title, use, available) {
-  return file({ at: point(x, y, z), radius, reach, use, available }, title);
+  return touchAt(point(x, y, z), radius, reach, title, use, available);
+}
+export function touchAt(at, radius, reach, title, use, available) {
+  return file({ at, radius, reach, use, available }, title);
 }
 // A whole face in world space, such as a door leaf. 'skip' lists the solids
 // that are the thing itself, which must not hide it from the hand.
