@@ -279,6 +279,7 @@ export const shapes = {
   ball: new T.SphereGeometry(0.5, 12, 8),
   pebble: new T.IcosahedronGeometry(0.5, 0),
   pole: new T.CylinderGeometry(0.5, 0.5, 1, 14),
+  round: new T.CylinderGeometry(0.5, 0.5, 1, 19),
   twig: new T.CylinderGeometry(0.32, 0.5, 1, 7),
   cap: new T.CylinderGeometry(0.32, 0.5, 1, 20),
 };
@@ -308,7 +309,7 @@ const change = new T.Matrix4(),
   transform = new T.Matrix4();
 // A mechanism worked by hand rests between uses. Its pose returns true once
 // it has settled, and whoever works it next clears 'asleep'.
-function windClocks(time) {
+export function windClocks(time) {
   for (const m of mechanisms) {
     if (m.asleep) continue;
     const { train, pivot, inverse, parts, pose, origin, radius } = m;
@@ -1787,6 +1788,13 @@ export function finish() {
   common.thirdAO.value = floorShadows(floors[2], 1024);
   common.fourthAO.value = floorShadows(floors[3], 1024);
   common.rooftopAO.value = floorShadows(roof, 1024);
+  assemble();
+  trimDistant();
+  scene.background = new T.Color(0x95b7ce);
+}
+
+// Batch the pieces independently of the street's lighting and shadow maps.
+export function assemble() {
   const mats = new Map(),
     built = new Map();
   for (const [id, { kind, map, mode, count, pages, drivers, room }] of batches) {
@@ -1837,8 +1845,6 @@ export function finish() {
   }
   handles.length = 0;
   batches.clear();
-  trimDistant();
-  scene.background = new T.Color(0x95b7ce);
 }
 // Compiling a hundred shader programs is the longest single wait of the
 // build. Ask for all of them at once, so the driver can compile them side by

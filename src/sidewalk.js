@@ -225,6 +225,47 @@ function puzzleCorner() {
     c.font = hand('manny', 27);
     c.fillText('Manny Ortiz', w / 2 - 4, 218);
   });
+  chessPage();
+  group(manny[0], 0, manny[1], pi, () => {
+    solid(0, 0.9, -0.305, 1.925, 1.82, 0.36);
+    solid(0, 0.725, 0.19, 0.55, 1.45, 0.79);
+    pierMatch();
+    const crate = 0x3a4c59;
+    box(0, 0.408, 0, 0.42, 0.042, 0.39, crate);
+    for (const a of [-1, 1]) {
+      for (const f of [-1, 1]) box(a * 0.187, 0.207, f * 0.164, 0.05, 0.414, 0.05, crate);
+      for (let j = 0; j < 6; j++) box(0, 0.045 + 0.063 * j, a * 0.175, 0.417, 0.019, 0.031, crate);
+      for (let j = 0; j < 5; j++) box(0.069 * j - 0.138, 0.207, a * 0.18, 0.021, 0.412, 0.028, crate);
+    }
+    // Sage canvas duffel, rolled quilt, leather compression straps.
+    const sage = 0x8d8c61;
+    box(-0.536, 0.151, 0.023, 0.49, 0.294, 0.351, sage);
+    solid(-0.536, 0.234, 0.023, 0.5, 0.48, 0.36);
+    for (let j = 0; j < 4; j++)
+      line(
+        -0.794 - j * 0.001,
+        0.389,
+        0.024,
+        -0.276 + j * 0.001,
+        0.389,
+        0.024,
+        0.123 - j * 0.017,
+        j % 2 ? 0x936342 : 0xa6774a,
+      );
+    for (const x of [-0.682, -0.391]) {
+      line(x, 0.389, 0.024, x + 0.031, 0.389, 0.024, 0.128, 0x563522);
+      box(x + 0.013, 0.161, 0.199, 0.031, 0.317, 0.014, 0x563522);
+      box(x + 0.013, 0.206, 0.211, 0.044, 0.05, 0.011, 0xd2ae6e);
+    }
+    group(0.59, 0.16, 0.179, -0.095, () => {
+      box(0, 0, 0, 0.528, 0.299, 0.015, 0x81583d, 'white', 0, -0.211);
+      plane(0, 0, 0.01, 0.522, 0.287, 0xfff7ee, 'mannyNote', 0, -0.211, 0, 'sign');
+      solid(0, 0, 0, 0.52, 0.312, 0.096);
+    });
+  });
+}
+
+export function chessPage() {
   canvas('chessPage', 512, 356, (c, w, h) => {
     c.fillStyle = '#efe5ca';
     c.fillRect(0, 0, w, h);
@@ -271,42 +312,5 @@ function puzzleCorner() {
       'after the railing work.',
       'Lessons, M. Ortiz, $15 an hour.',
     ].forEach((text, i) => c.fillText(text, 383, 65 + i * 16, 222));
-  });
-  group(manny[0], 0, manny[1], pi, () => {
-    solid(0, 0.9, -0.305, 1.925, 1.82, 0.36);
-    solid(0, 0.725, 0.19, 0.55, 1.45, 0.79);
-    pierMatch();
-    const crate = 0x3a4c59;
-    box(0, 0.408, 0, 0.42, 0.042, 0.39, crate);
-    for (const a of [-1, 1]) {
-      for (const f of [-1, 1]) box(a * 0.187, 0.207, f * 0.164, 0.05, 0.414, 0.05, crate);
-      for (let j = 0; j < 6; j++) box(0, 0.045 + 0.063 * j, a * 0.175, 0.417, 0.019, 0.031, crate);
-      for (let j = 0; j < 5; j++) box(0.069 * j - 0.138, 0.207, a * 0.18, 0.021, 0.412, 0.028, crate);
-    }
-    // Sage canvas duffel, rolled quilt, leather compression straps.
-    const sage = 0x8d8c61;
-    box(-0.536, 0.151, 0.023, 0.49, 0.294, 0.351, sage);
-    solid(-0.536, 0.234, 0.023, 0.5, 0.48, 0.36);
-    for (let j = 0; j < 4; j++)
-      line(
-        -0.794 - j * 0.001,
-        0.389,
-        0.024,
-        -0.276 + j * 0.001,
-        0.389,
-        0.024,
-        0.123 - j * 0.017,
-        j % 2 ? 0x936342 : 0xa6774a,
-      );
-    for (const x of [-0.682, -0.391]) {
-      line(x, 0.389, 0.024, x + 0.031, 0.389, 0.024, 0.128, 0x563522);
-      box(x + 0.013, 0.161, 0.199, 0.031, 0.317, 0.014, 0x563522);
-      box(x + 0.013, 0.206, 0.211, 0.044, 0.05, 0.011, 0xd2ae6e);
-    }
-    group(0.59, 0.16, 0.179, -0.095, () => {
-      box(0, 0, 0, 0.528, 0.299, 0.015, 0x81583d, 'white', 0, -0.211);
-      plane(0, 0, 0.01, 0.522, 0.287, 0xfff7ee, 'mannyNote', 0, -0.211, 0, 'sign');
-      solid(0, 0, 0, 0.52, 0.312, 0.096);
-    });
   });
 }

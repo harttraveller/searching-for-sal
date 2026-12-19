@@ -358,7 +358,6 @@ function makePrints() {
   travelPosters();
   shapes.ovenDome = new T.SphereGeometry(0.5, 32, 12, 0, 2 * pi, 0, pi / 2);
   shapes.jewel = new T.SphereGeometry(0.5, 7, 5);
-  shapes.round = new T.CylinderGeometry(0.5, 0.5, 1, 19);
   shapes.slim = new T.CylinderGeometry(0.5, 0.5, 1, 7);
   shapes.handle = new T.TorusGeometry(1, 0.184, 5, 16);
   shapes.upholstery = new RoundedBoxGeometry(1, 1, 1, 1, 0.14);

@@ -9,7 +9,7 @@
 // desk, +z toward the street, the top at 0.983.
 import { add, box, canvas, capture, group, line, pi, plane, pole, ring, ball, tintPart } from '../render.js';
 import { worked } from '../works.js';
-import { brass } from '../block.js';
+import { brass } from '../props.js';
 
 const enamel = 0x1f2a26,
   nickel = 0xc9c6bb;

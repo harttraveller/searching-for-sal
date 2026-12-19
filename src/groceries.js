@@ -27,8 +27,8 @@ import {
   paper,
   paperOnWall as sign,
   print,
-  till,
 } from './printshop.js';
+import { till } from './assets/cash-register.js';
 import { variation } from './street-trees.js';
 import { brass, cream, iron } from './block.js';
 const { cos, sin } = Math;

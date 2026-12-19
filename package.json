@@ -2,7 +2,7 @@
   "name":"searching-for-sal",
   "private":true,
   "type":"module",
-  "scripts":{"build":"node build.mjs","notes":"node tools/reports.mjs"},
+  "scripts":{"build":"node build.mjs","notes":"node tools/reports.mjs","assets":"node tools/asset-lab/serve.mjs"},
   "dependencies":{"three":"0.187.0"},
   "devDependencies":{"esbuild":"0.27.2"}
 }

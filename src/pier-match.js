@@ -21,7 +21,7 @@ import {
 import { eased } from './edges.js';
 import { ledge } from './perches.js';
 import { profiledSurface } from './contact.js';
-import { steam } from './block.js';
+import { steam } from './props.js';
 import { touch } from './touch.js';
 const cream = 0xffdfac,
   black = 0x312625,

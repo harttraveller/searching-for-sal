@@ -945,13 +945,22 @@ function neighbor(id, x, z, height, yaw, start) {
   animateNeighbor(r, 0);
   if (id < 3 || id === 7) for (const side of leg) side.shade.position.z = side.foot.position.z + 41;
   neighbors.push(r);
+  return r;
+}
+// Keep the pose, stature and starting phase in one place for single builds too.
+const cast = [
+  [...writer, 1.75, 0],
+  [...phone, 1.796, PI / 2],
+  [...reader, 1.751, -1.29],
+  [0, 0, 1.659, 0, 6.7],
+  [0, 0, 1.807, 0, 19.3],
+  [0, 0, 1.677, 0, 1.9],
+  null, // Sal is built by person().
+  [...manny, 1.759, PI],
+];
+export function spawnNeighbor(id) {
+  return neighbor(id, ...cast[id]);
 }
 export function spawnNeighbors() {
-  neighbor(0, ...writer, 1.75, 0);
-  neighbor(1, ...phone, 1.796, PI / 2);
-  neighbor(2, ...reader, 1.751, -1.29);
-  neighbor(3, 0, 0, 1.659, 0, 6.7);
-  neighbor(4, 0, 0, 1.807, 0, 19.3);
-  neighbor(5, 0, 0, 1.677, 0, 1.9);
-  neighbor(7, ...manny, 1.759, PI);
+  cast.forEach((entry, id) => { if (entry) spawnNeighbor(id); });
 }

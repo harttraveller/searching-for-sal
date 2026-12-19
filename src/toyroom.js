@@ -19,7 +19,8 @@ import {
 import { variation } from './street-trees.js';
 import { cream, brass, iron } from './block.js';
 import { miniature } from './number45.js';
-import { editions, plate, ellipse, stains, ink, paperOnWall as sign, till } from './printshop.js';
+import { editions, plate, ellipse, stains, ink, paperOnWall as sign } from './printshop.js';
+import { till } from './assets/cash-register.js';
 import { eased } from './edges.js';
 import { toyShop } from './toys/index.js';
 import { counterTop } from './toys/counter.js';

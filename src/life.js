@@ -1,3 +1,4 @@
+import { softTextures } from './smoke.js';
 import { riderFaces } from './riders.js';
 import { lampPower, switchLight } from './moment.js';
 import { crossings } from './crossings.js';
@@ -90,27 +91,7 @@ function leafArt() {
     c.fillStyle = '#672a1990';
     for (let i = 0; i < 120; i++) c.fillRect(rand(-9, 9), rand(-8, 5), 0.36, 0.36);
   });
-  canvas('pool', 128, 128, (c, w) => {
-    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-    for (const [r, a] of [
-      [0, 1],
-      [0.15, 0.77],
-      [0.47, 0.31],
-      [1, 0],
-    ])
-      g.addColorStop(r, 'rgba(255,255,255,' + a + ')');
-    c.fillStyle = g;
-    c.fillRect(0, 0, w, w);
-  });
-  canvas('mist', 128, 128, (c) => {
-    for (let i = 0; i < 96; i++) {
-      const t = rand(0, 2 * pi),
-        r = rand(0, 44),
-        d = rand(7, 51);
-      c.globalAlpha = 0.31 * (1 - r / 51);
-      c.drawImage(textures.pool.image, 64 + r * Math.cos(t) - d / 2, 64 + r * Math.sin(t) - d / 2, d, d);
-    }
-  });
+  softTextures();
 }
 export function litter() {
   leafArt();

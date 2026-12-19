@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Asset studio · Searching for Sal</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/viewer.css">
+  <link rel="stylesheet" href="/fonts.css">
+</head>
+<body>
+  <header>
+    <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+      <path d="M16 2 29 9.5V23L16 30 3 23V9.5Z M3 9.5 16 17 29 9.5 M16 17V30 M9.5 6 22.5 13"/>
+    </svg>Asset studio</h1>
+    <div class="switch">
+      <button id="prev" aria-label="Previous asset">‹</button>
+      <select id="asset" aria-label="Asset"></select>
+      <button id="next" aria-label="Next asset">›</button>
+    </div>
+    <div class="actions"><span id="live" role="status">Connecting</span><button id="copy">Copy view</button></div>
+  </header>
+  <main>
+    <canvas id="view" aria-label="3D asset. Drag to orbit, shift-drag to pan, scroll to zoom."></canvas>
+    <div class="toolbar">
+      <button id="fit" title="Fit asset (F)">Fit</button>
+      <button id="front">Front</button><button id="side">Side</button><button id="top">Top</button>
+      <i></i>
+      <button id="grid" aria-pressed="false">Grid</button>
+      <button id="wire" aria-pressed="false">Wireframe</button>
+      <button id="backdrop" aria-label="Change background" title="Change background"><b></b></button>
+    </div>
+    <div id="loading">Building asset…</div>
+    <div class="motion">
+      <button id="drawer" hidden>Open drawer</button>
+      <div id="pose" hidden>
+        <button id="play">Play</button>
+        <input type="range" id="time" min="0" max="60" step="0.01" aria-label="Pose time">
+        <output for="time"></output>
+      </div>
+    </div>
+    <pre id="error" role="alert" hidden></pre>
+  </main>
+  <footer>
+    <div><strong id="shop"></strong><small id="stats"></small></div>
+    <code id="source"></code>
+    <span>Drag to orbit · Shift + drag to pan · Scroll to zoom</span>
+  </footer>
+  <script>
+    // Keep the connection alive even when the asset fails to compile or run.
+    const live = document.getElementById('live'), fault = document.getElementById('error');
+    function fail(message) {
+      fault.textContent = message;
+      fault.hidden = false;
+      live.textContent = 'Check source';
+      live.className = '';
+    }
+    addEventListener('error', e => fail(e.error?.stack || e.message));
+    addEventListener('unhandledrejection', e => fail(e.reason?.stack || e.reason));
+    const events = new EventSource('/events');
+    events.onerror = () => { live.textContent = 'Reconnecting'; live.className = ''; };
+    events.onmessage = e => {
+      const {revision, error} = JSON.parse(e.data);
+      if (error) return fail(error);
+      if (revision !== BUILD_ID) {
+        events.close();
+        window.saveView?.();
+        location.reload();
+      } else if (fault.hidden) {
+        live.textContent = 'Live';
+        live.className = 'ready';
+      }
+    };
+  </script>
+  <script type="module" src="/viewer.js"></script>
+</body>
+</html>

@@ -9,9 +9,9 @@
 // the plumber wrote.
 // Built in the shop frame (x across the shop, +z toward the street).
 import { add, animateParts, ball, box, group, line, pi, pole, ring, solid } from '../render.js';
-import { slide, swing } from '../works.js';
+import { swing } from '../works.js';
 import { touch } from '../touch.js';
-import { till } from '../printshop.js';
+import { coffeeRegister } from './register.js';
 import { brass } from '../block.js';
 import { cup } from '../pavement-cafe.js';
 import { slip, flatSlip, tag } from './sheet.js';
@@ -312,39 +312,7 @@ function lostBox() {
 function counter() {
   const t = 1.099;
   // The till, keys to Dana. Its drawer runs out on no sale.
-  group(-2.64, t, -5.36, -pi / 2, () => {
-    till(0, 0, 0, 1, 0x3b3f3a, '6.75');
-    slide(
-      0,
-      0.04,
-      0.2,
-      [0, 0, 0.22],
-      {
-        title: ['Ring no sale', 'Shut the drawer'],
-        sound: 'none',
-        kind: 'till',
-        time: 0.28,
-        reach: 1.5,
-        hit: [0, 0.045, 0.214, 0.44, 0.07, 0.02],
-        then: (open, audio) => audio.books?.('till', open),
-      },
-      () => {
-        box(0, 0.04, 0.214, 0.44, 0.068, 0.012, 0x2b2b29);
-        box(0, 0.045, 0.218, 0.08, 0.012, 0.006, brass, 'white', 0, 0, 0, 'metal');
-        box(0, 0.012, 0.02, 0.42, 0.008, 0.38, 0x1c1c1b);
-        for (let k = 0; k < 5; k++) {
-          const x = -0.168 + k * 0.084,
-            n = [3, 5, 7, 1, 2][k];
-          for (let j = 0; j < n; j++) box(x, 0.018 + j * 0.0012, -0.07, 0.07, 0.001, 0.16, 0xb5c2a6, 'white', 0.02 * (j % 2), 0, 0, 'petal');
-        }
-        for (let k = 0; k < 6; k++) {
-          const x = -0.16 + k * 0.064;
-          for (let j = 0; j < 4 + ((k * 5) % 7); j++) add('round', x, 0.017 + j * 0.0018, 0.12, 0.022, 0.0017, 0.022, k === 2 ? 0xb27a4a : 0xc9c7bf, 'white', 0.4, 0, 0, 'metal');
-        }
-        flatSlip('cfFloat', 0.08, 0.0175, -0.17, 0.11, 0xf4ecd6);
-      },
-    );
-  });
+  group(-2.64, t, -5.36, -pi / 2, coffeeRegister);
   // A brass lamp with a green shade at the till end.
   group(-2.86, t, -5.72, 0, () => {
     pole(0, 0.012, 0, 0.06, 0.024, brass, 'white', 'metal');

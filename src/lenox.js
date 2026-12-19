@@ -13,8 +13,8 @@ import {
   photograph,
   editions,
   plate,
-  till,
 } from './printshop.js';
+import { till } from './assets/cash-register.js';
 import { variation } from './street-trees.js';
 import { library } from './reading.js';
 import { eased } from './edges.js';

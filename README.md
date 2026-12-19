@@ -100,6 +100,18 @@ At 8 mm, look behind the oven at Luca’s for a brass envelope under a bent vent
 
 The [art studies](docs/studies.md) describe the photographs used for reference and the two original generated textures. The [resident directory](docs/residents.md) links to 36 two-page stories. The [building plans](docs/plans.md) list the entrances and architectural references. Run `node docs/portraits.mjs` for a stand-alone, printable reading edition.
 
+## Reviewing one model
+
+Run `npm run assets` and open [Asset studio](http://127.0.0.1:4748/). It serves locally and builds just the selected model in an empty scene. Choose [the Village Coffee register](http://127.0.0.1:4748/?asset=register&open=1), [Sal](http://127.0.0.1:4748/?asset=sal) or another entry in the dropdown. The footer identifies the source file. Set `ASSET_PORT` to use a different port.
+
+- Drag to orbit, Shift-drag to pan and scroll to zoom. Press **F** to fit the model. Use the view buttons, grid, wireframe and background switch to inspect details.
+- Open the café drawer or play and scrub a character's motion. **Copy view** pauses playback and copies a local URL with the model, camera, pose, drawer and display settings. Paste it into chat with feedback. Anyone using the link needs the same local server and source revision.
+- Save a change to the model or its imports. The page reloads at the same angle and zoom. A compile error appears in the tab and clears on the next successful build. No game build or saved screenshots are necessary.
+
+The studio uses the game's geometry and materials with separate lighting. People stay in place. Check placement, shadows and interactions in the full game before signing off.
+
+To add a model, export its builder from a module under `src/` and call it from both the game and [the catalog](tools/asset-lab/catalog.js). Keep the shop or street transform in the game. A catalog entry needs a unique `id`, `name`, `group`, `source` and a zero-argument `build` function. Have it prepare any needed textures and construct the object around the origin. It can return `{ drawer }` from a slide or `{ pose(seconds) { ... } }` for animation. The viewer batches the pieces and fits the camera. With the Claude review tools installed, `node tools/claude/checks/assets.mjs` tests all entries and live reload in a disposable copy.
+
 ## Building and checking the game
 
 The playable HTML is already built. To edit it, run `npm ci`, change the source, and run `npm run build`. The build bundles Three.js, gzips the JavaScript and embeds the compressed textures and sound files. Only `index.html` is needed for distribution.

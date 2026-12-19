@@ -1,0 +1,68 @@
+:root {
+  color-scheme: dark;
+  font: 14px/1.4 system-ui, sans-serif;
+  color: #f5f4ef;
+  background: #17191d;
+  --edge: #383c42;
+  --gold: #ffce68;
+  --quiet: #aeb4bf;
+}
+* { box-sizing: border-box }
+body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr auto }
+header, footer, h1, .switch, .actions, .toolbar, #pose:not([hidden]) {
+  display: flex; align-items: center;
+}
+header, footer { justify-content: space-between; gap: 16px; padding: 14px 22px }
+header { border-bottom: 1px solid var(--edge) }
+h1 { font-size: 18px; gap: 10px; margin: 0; letter-spacing: -.5px }
+svg { width: 28px; color: var(--gold) }
+button, select {
+  cursor: pointer; background: transparent; border: 1px solid transparent;
+  border-radius: 7px; height: 34px; font: 550 13px system-ui; color: inherit; padding: 0 12px;
+}
+button:hover, select:hover { background: #ffffff13 }
+button:focus-visible, select:focus-visible { outline: 2px solid var(--gold) }
+button[aria-pressed=true] { background: #57472c; color: var(--gold) }
+.switch, .toolbar, .motion button, #pose { border: 1px solid #ffffff22; background: #1c2026f5; border-radius: 10px }
+.switch { padding: 2px }
+.switch button { font: 24px/1 system-ui; width: 36px; padding: 0 0 3px }
+select { border-radius: 0; border-inline-color: var(--edge); width: 234px; text-align: center; font-size: 14px }
+.actions { gap: 20px }
+#copy { background: var(--gold); color: #291f0d; font-weight: 650 }
+#copy:hover { background: #ffdd93 }
+#live { color: var(--quiet); font-size: 12px }
+#live::before { content: ''; display: inline-block; background: #ff976a; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px }
+#live.ready::before { background: #74d8ab; box-shadow: 0 0 0 4px #74d8ab15 }
+main { min-height: 0; position: relative; overflow: hidden }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none }
+canvas:active { cursor: grabbing }
+.toolbar, .motion, #loading {
+  position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap;
+}
+.toolbar { top: 16px; padding: 3px; gap: 1px; box-shadow: 0 4px 14px #0001 }
+.toolbar i { margin: 0 4px; height: 18px; border-right: 1px solid var(--edge) }
+#backdrop b { display: block; height: 16px; width: 16px; background: linear-gradient(120deg,#eef0ed 50%,#34373f 50%); border-radius: 50%; border: 1px solid #adb3ba }
+#loading { top: 48%; color: var(--quiet) }
+.motion { bottom: 18px }
+.motion button { height: 38px; padding-inline: 18px; color: var(--gold) }
+.motion button:hover { background: #32353c }
+#pose { padding-right: 14px; gap: 14px }
+#pose button { border: none; width: 74px; padding: 0 }
+input { accent-color: var(--gold); width: min(210px, 40vw); cursor: pointer }
+output { font: 12px ui-monospace, monospace; min-width: 48px }
+footer { border-top: 1px solid var(--edge); color: var(--quiet); font-size: 12px; flex-wrap: wrap; gap: 6px 14px }
+footer strong { color: #ebe9e4; font-weight: 600 }
+small { margin-left: 12px; font: inherit }
+code { font-size: 11px; overflow-wrap: anywhere }
+#error { position: absolute; inset: 12px; z-index: 1; background: #201c20f5; color: #ffac97; padding: 20px; white-space: pre-wrap; overflow: auto }
+@media (max-width: 1050px) { footer span { display: none } }
+@media (max-width: 740px) {
+  header { flex-wrap: wrap; gap: 10px; padding: 10px 14px }
+  .switch { order: 3; width: 100% }
+  select { flex: 1; width: auto }
+  h1 { font-size: 15px }
+  .actions { gap: 10px }
+  .toolbar { top: 8px; max-width: 96%; overflow-x: auto }
+  .toolbar button { font-size: 12px; padding: 0 6px }
+  footer { padding: 8px 14px }
+}

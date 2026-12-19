@@ -18,7 +18,7 @@ import {
   lettering,
 } from './render.js';
 import { eased } from './edges.js';
-import { steam } from './block.js';
+import { steam } from './props.js';
 import { sheet } from './paper.js';
 const wall = 0xf4ead2,
   silver = 0xb6aea1,
