@@ -1,14 +1,16 @@
-// 100 drawings per texture. Store the tile address in each instance's
+// Up to 100 drawings per texture. Store the tile address in each instance's
 // colour so the entire run fits in one draw, even across tilted piles.
 import { canvas, textures, plane, pi, box, wall, group, solid, line, ball } from './render.js';
 import { label } from './props.js';
 import { variation } from './street-trees.js';
 export function editions(key, draw, size = 128, n = 100) {
   if (textures[key]) return;
+  // Retain ten columns for the plate index. Small runs need only a few rows.
+  const rows = Math.ceil(n / 10);
   canvas(
     key,
     10 * size,
-    10 * size,
+    rows * size,
     (c, w, h) => {
       for (let i = 0; i < n; i++) {
         c.save();
@@ -22,8 +24,8 @@ export function editions(key, draw, size = 128, n = 100) {
       }
     },
     false,
-    100 * size * size,
-  );
+    10 * rows * size * size,
+  ).userData.editionRows = rows;
 }
 export function plate(key, i, x, y, z, w, h, yaw = 0, rx = 0, rz = 0) {
   plane(x, y, z, w, h, i % 100, key, yaw, rx, rz, 'edition');

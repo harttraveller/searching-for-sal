@@ -623,6 +623,9 @@ void main(){
 const frag = `
 varying vec3 P,N,C;
 varying vec2 U;
+ #ifdef EDITION
+ uniform float editionRows;
+ #endif
 #ifdef TIMBER
  varying vec4 timber;
 #endif
@@ -799,8 +802,8 @@ void main(){
  #elif defined(EDITION)
   if(!gl_FrontFacing)discard;
   float number=floor(C.b*255.+.5);
-  vec2 sheet=vec2(mod(number,10.),9.-floor(number*.1));
-  vec4 tex=texture2D(diffuseTex,(sheet+.013+.974*U)*.1);
+  vec2 sheet=vec2(mod(number,10.),editionRows-1.-floor(number*.1));
+  vec4 tex=texture2D(diffuseTex,(sheet+.013+.974*U)/vec2(10.,editionRows));
  #else
   vec4 tex=texture2D(diffuseTex,tiling>0.?xy*tiling:U);
   // Boards, brick and stone seen from a thumb's length away: their texels
@@ -818,7 +821,7 @@ void main(){
   // stays about a pixel wide. Flat tints have no edge and are left alone.
   vec2 texel=(tiling>0.?xy*tiling:U)*vec2(textureSize(diffuseTex,0));
   #ifdef EDITION
-   texel*=.0974;
+   texel*=.974/vec2(10.,editionRows);
   #endif
   float zoom=1./max(max(length(dFdx(texel)),length(dFdy(texel))),1e-4);
   float edge=smoothstep(.06,.24,fwidth(coverage)*zoom);
@@ -1774,6 +1777,7 @@ export function material(map, mode = 'lit', service = null, timber = '') {
     uniforms: {
       ...common,
       diffuseTex: { value: textures[map] },
+      editionRows: { value: textures[map]?.userData.editionRows ?? 10 },
       ink: { value: ink },
       stock: { value: stock(map) },
       tiling: {
@@ -1845,8 +1849,38 @@ export function finish() {
   scene.background = new T.Color(0x95b7ce);
 }
 
+function packProfiles() {
+  // Builders deform surfaces in floating point. Pack only after all editing,
+  // preserving full position precision for ray tests and contact geometry.
+  for (const mesh of Object.values(shapes)) {
+    if (!mesh?.userData?.profile) continue;
+    const { normal, uv } = mesh.attributes;
+    if (!normal.normalized) {
+      mesh.setAttribute(
+        'normal',
+        new T.BufferAttribute(
+          Int16Array.from(normal.array, (x) => Math.round(x * 32767)),
+          3,
+          true,
+        ),
+      );
+    }
+    if (uv && !uv.normalized && uv.array.every((x) => x >= 0 && x <= 1)) {
+      mesh.setAttribute(
+        'uv',
+        new T.BufferAttribute(
+          Uint16Array.from(uv.array, (x) => Math.round(x * 65535)),
+          2,
+          true,
+        ),
+      );
+    }
+  }
+}
+
 // Batch the pieces independently of the street's lighting and shadow maps.
 export function assemble() {
+  packProfiles();
   const mats = new Map(),
     built = new Map();
   for (const [id, { kind, map, mode, count, pages, drivers, room }] of batches) {

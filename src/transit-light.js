@@ -18,6 +18,9 @@ uniform float tiling, time,exposure;
 uniform bool baking;
 varying vec3 P,N,C;
 varying vec2 U;
+ #ifdef EDITION
+ uniform float editionRows;
+ #endif
 const float pi=3.14159265;
 float saturate(float v){return clamp(v,0.,1.);}
 float smoothPeak(float x, float width){return exp(-x*x/(width*width));}
@@ -54,8 +57,8 @@ void main(){
  vec3 base=tex.rgb*C;
  #ifdef EDITION
   float number=floor(C.b*255.+.5);
-  vec2 sheet=vec2(mod(number,10.),9.-floor(number*.1));
-  tex=texture2D(diffuseTex,(sheet+.013+.974*U)*.1);
+  vec2 sheet=vec2(mod(number,10.),editionRows-1.-floor(number*.1));
+  tex=texture2D(diffuseTex,(sheet+.013+.974*U)/vec2(10.,editionRows));
   base=tex.rgb;
  #endif
  if(tex.a<.46)discard;

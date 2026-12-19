@@ -2,7 +2,7 @@
 // local coordinates so the same landmarks drive its flight and rest poses.
 import * as T from 'three';
 import { add, group, shapes, canvas } from '../render.js';
-import { loft } from './profiles.js';
+import { loft, tubeMesh } from './profiles.js';
 
 const { sin, cos, PI } = Math;
 export const mm = (build, x = 0, y = 0, z = 0, a = 0, k = 1) => group(x, y, z, a, build, k / 1000);
@@ -58,7 +58,7 @@ export function sweep(name, points, c, map = 'white', sides = 10, steps = points
         else index.push(0, i, i + 1);
       }
     g.setIndex(index);
-    shapes[name] = g;
+    shapes[name] = tubeMesh(g);
   }
   add(name, 0, 0, 0, 1, 1, 1, c, map);
 }
@@ -106,7 +106,7 @@ export function coat(name, colors, marks = () => {}, fur = false) {
         }
       },
       false,
-      116000,
+      65536,
     );
   }
   return name;

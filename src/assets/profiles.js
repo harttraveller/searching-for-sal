@@ -25,17 +25,15 @@ export function loft(name, sections, sides = 24) {
   geo.setAttribute('position', new T.Float32BufferAttribute(points, 3));
   geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   geo.computeVertexNormals();
+  geo.userData.profile = true;
   shapes[name] = geo;
   return name;
 }
 
 export function pipe(name, points, radius, steps = 20, sides = 8) {
-  shapes[name] ??= new T.TubeGeometry(
-    new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))),
-    steps,
-    radius,
-    sides,
-  );
+  if (shapes[name]) return name;
+  const tube = new T.TubeGeometry(new T.CatmullRomCurve3(points.map((p) => new T.Vector3(...p))), steps, radius, sides);
+  shapes[name] = tubeMesh(tube);
   return name;
 }
 
@@ -49,4 +47,14 @@ export function spring(name, turns, radius, wire, height) {
     return [radius * Math.cos(angle), rise * height, radius * Math.sin(angle)];
   });
   return pipe(name, points, wire, 12 * turns, 6);
+}
+
+// TubeGeometry also retains its construction curve and three vectors per
+// section. Only keep the indexed surface once the tube has been shaped.
+export function tubeMesh(tube) {
+  const surface = new T.BufferGeometry();
+  surface.setIndex(tube.index);
+  for (const [name, attribute] of Object.entries(tube.attributes)) surface.setAttribute(name, attribute);
+  surface.userData.profile = true;
+  return surface;
 }
