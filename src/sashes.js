@@ -1,5 +1,6 @@
 import { baysFor, divisions, roofRun, units, dressing, hung } from './addresses.js';
 import { add, box, line, plane, solid, group, pi, ring, ball, pole, point } from './render.js';
+import { touch, touchAt } from './touch.js';
 import { slide } from './works.js';
 import { footing } from './homes/answers.js';
 
@@ -120,6 +121,22 @@ function hangings(key, tint, k, id) {
     add('cap', 0.595, y, -0.252, 0.026, 0.063, 0.026, brass);
   }
 }
+// The facade stays solid for walking. From the room, reach out through a
+// raised sash for objects on the outer sill or the fire escape beside it.
+const openingsByBay = new Map();
+export function windowReach(id, level, bay, ...args) {
+  const item = touch(...args);
+  const opening = openingsByBay.get([id, level, bay].join('/'));
+  if (!opening) return item;
+  const { at, state } = opening;
+  // Bias the prompt toward the side the object is on, inside the jamb.
+  const hand = at.clone();
+  hand.z += Math.max(-0.43, Math.min(0.43, item.at.z - at.z));
+  touchAt(hand, 0.19, 1.65, () => item.title, item.use,
+    () => state.s > 0.9 && (!item.available || item.available()));
+  return item;
+}
+
 export function apartmentWindows(id, level, accent) {
   const color = [0xf1e4ca, 0xc3b299, 0xf8ebd5, 0xf2e7d6, 0xf3dec0, 0x584436, 0xf5e8d7, 0xe1d6bd][
     (id + level - 1) % 8
@@ -201,7 +218,7 @@ export function apartmentWindows(id, level, accent) {
         footing(0, center, -0.045, 1.268, 0.063, 0.106);
         footing(0, bottom + 0.032, 0.054, 1.266, 0.062, 0.064);
         footing(0, bottom + 0.032, -0.045, 1.268, 0.062, 0.106);
-        slide(
+        const sash = slide(
           0,
           bottom,
           0,
@@ -228,6 +245,7 @@ export function apartmentWindows(id, level, accent) {
             lifts();
           },
         );
+        openingsByBay.set([id, level, k].join('/'), { at: point(0, 0.76, -0.15), state: sash.state });
       }
       if (!attic) hangings(style, accent, k, id);
     });

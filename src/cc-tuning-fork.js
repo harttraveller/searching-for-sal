@@ -35,7 +35,7 @@ function paint() {
 // Lying on its side: stem toward -x, tines toward +x.
 function fork() {
   line(-0.06, 0.004, 0, -0.012, 0.004, 0, 0.0028, steel, 'pole', 'white', 'metal');
-  add('ball', -0.062, 0.0042, 0, 0.0085, 0.0085, 0.0085, steel, 'white', 'metal');
+  add('ball', -0.062, 0.0042, 0, 0.0085, 0.0085, 0.0085, steel, 'white', 0, 0, 0, 'metal');
   // The yoke and two tines.
   add('box', -0.004, 0.0045, 0, 0.016, 0.006, 0.019, steel, 'white', 0, 0, 0, 'metal');
   for (const s of [-1, 1]) add('box', 0.05, 0.0045, s * 0.0065, 0.094, 0.0055, 0.0045, steel, 'white', 0, 0, 0, 'metal');

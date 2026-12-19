@@ -614,6 +614,14 @@ window.probe = {
           from = y;
         }
         if (Math.abs(from - top) > 0.001) failures.push('top ' + id);
+        if (id === 0 && h === heights[0]) {
+          const camera = eye.clone();
+          camera.position.set(p.x, top + h * 0.923, p.z);
+          camera.lookAt(-8.046, 19.243, 14.506);
+          const hatch = withinReach(camera);
+          if (!ride.atTank || !hatch?.fromLadder || hatch.title !== 'Lift the hatch')
+            failures.push('water tank hatch from the last rung');
+        }
         ride.engage();
         for (let k = 0; k < 360 && ride.active; k++) from = ride.travel(p, 1 / 60, h, false);
         if (Math.abs(from - yRoof) > 0.001 || ride.active || Math.abs(p.x - origin) > 0.001)
@@ -734,6 +742,19 @@ window.probe = {
     if (withinReach(eye)?.title !== 'Check meter') failures.add('Unreachable meter');
     this.at(5.641, -4.364, 1.64, -0.618);
     if (withinReach(eye)?.title === 'Check meter') failures.add('Meter through car');
+    // Aim from free standing points, with the current cars, trees and roof furniture.
+    for (const [x, z, floor, tx, ty, tz, title] of [
+      [4.339, -12.938, -0.12, 4.339, 1.12, -14.25, 'Write in the dust'],
+      [9.968, -0.035, 0, 8.867, 0.894, 0.6, 'Read the note'],
+      [11.551, -17.121, 0, 10.854, 1.27, -17.121, 'Lift the cicada shell off the bark'],
+      [21.992, 15.32, 13.55, 22.575, 13.85, 16.55, 'Lift the brick'],
+      [22.346, -11.395, 0, 21.243, 1.3725, -12.032, 'Strike the tuning fork'],
+    ]) {
+      const camera = eye.clone();
+      camera.position.set(x, footing(x, z, floor, 1.75) + 1.75 * 0.923, z);
+      camera.lookAt(tx, ty, tz);
+      if (!fits(x, z, 1.75, floor) || withinReach(camera)?.title !== title) failures.add('Unreachable ' + title);
+    }
     // Aim just inside the front lip of each key. Test all 88 note
     // names against the controls from the player's real bench height.
     let whiteKey = 0;

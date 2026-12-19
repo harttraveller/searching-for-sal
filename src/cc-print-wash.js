@@ -7,7 +7,7 @@
 // left in the sun. They have come up white on Prussian blue. A brown bottle
 // of peroxide stands by to deepen it; her rubber gloves hang on the bucket.
 // This is the second half of the print going on the roof upstairs.
-import { add, ball, line, plane, group, section, canvas, animateParts, pi } from './render.js';
+import { add, ball, line, plane, group, solid, section, canvas, animateParts, pi } from './render.js';
 import { touch } from './touch.js';
 import { worked } from './works.js';
 
@@ -102,6 +102,7 @@ function paint() {
 function tray() {
   const enamel = 0xeceae4,
     rim = 0x1f2f52;
+  solid(0, 0.03, 0, 0.44, 0.06, 0.54);
   // An old 16 by 20 developing tray, chipped at one corner.
   add('box', 0, 0.006, 0, 0.44, 0.012, 0.54, enamel, 'white', 0, 0, 0, 'lit');
   for (const s of [-1, 1]) {
@@ -128,6 +129,7 @@ function tray() {
 }
 
 function bucket() {
+  solid(0, 0.14, 0, 0.29, 0.28, 0.29);
   // A galvanised bucket of clean water, and the gloves over its rim.
   add('cap', 0, 0.14, 0, 0.32, 0.28, 0.32, 0x9a9e9f, 'white', pi, 0, 0, 'metal');
   add('pole', 0, 0.24, 0, 0.29, 0.002, 0.29, 0x5d7078, 'white', 0, 0, 0, 'lit');
@@ -145,20 +147,20 @@ export function printWash() {
   // toward Perry, z is minus the depth behind the shopfront. The north side
   // is 50's own brick wall at x 4.94; the door is at x -3.817 on the rear
   // wall (z -11) and swings over the south end. The tray is on the flags
-  // against the north wall, midway down the yard.
+  // against the north wall, clear of the vine screen at z -14.95.
   group(-4, 0, -18, pi / 2, () =>
     section(2, true, 'yard', () => {
-      group(4.36, 0, -14.75, 0.08, tray);
-      group(4.55, 0, -15.35, 0.3, bucket);
+      group(4.55, 0, -14.06, 0.3, bucket);
       // The peroxide, brown glass, by the wall.
-      group(4.7, 0, -14.25, 0, () => {
+      group(4.7, 0, -12.98, 0, () => {
         add('pole', 0, 0.09, 0, 0.07, 0.18, 0.07, 0x4a2a12, 'white', 0, 0, 0, 'lit');
         add('cap', 0, 0.2, 0, 0.07, 0.04, 0.07, 0x4a2a12, 'white', 0, 0, 0, 'lit');
         add('pole', 0, 0.23, 0, 0.032, 0.025, 0.032, 0xeeeeee, 'white', 0, 0, 0, 'lit');
         plane(0, 0.09, 0.0355, 0.05, 0.075, 0xffffff, 'ccPeroxide', 0, 0, 0, 'label');
       });
       let seen = 0;
-      group(4.36, 0, -14.75, 0.08, () =>
+      group(4.36, 0, -13.48, 0.08, () => {
+        tray();
         touch(0, 0.04, 0, 0.25, 1.6, 'The print in the tray', (audio, notify) => {
           audio?.fixture?.('paper');
           notify?.(
@@ -170,8 +172,8 @@ export function printWash() {
               name: 'Blue print',
               line: 'Found Dee’s sun print washing out in the yard behind 50.',
             });
-        }),
-      );
+        });
+      });
     }),
   );
 }

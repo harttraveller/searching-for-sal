@@ -16,8 +16,8 @@ const fur = 0x7d776e,
 
 // 48 is building 4, section 1 on the west side; floor 2 is level 1 at
 // y 4.1. Its first window from the south is at x -3.23 in the home frame,
-// with the inner stool at y 0.43 and z about -0.16.
-const at = { x: -3.23, y: 0.432, z: -0.2 };
+// with the inner stool at y 0.461, clear of the moving sash.
+const at = { x: -3.23, y: 0.461, z: -0.245 };
 const turn = pi / 2;
 
 function cloth() {

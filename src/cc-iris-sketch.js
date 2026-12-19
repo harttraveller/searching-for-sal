@@ -7,7 +7,7 @@
 // painted when he comes back to sit. She has gone up for clean water.
 // The block leans against the stool's legs, the paintbox is open on the
 // seat, the jar is on the flags.
-import { add, line, plane, group, canvas, pi } from './render.js';
+import { add, line, plane, group, solid, canvas, pi } from './render.js';
 import { write } from './handwriting.js';
 import { touch } from './touch.js';
 import { worked } from './works.js';
@@ -111,6 +111,7 @@ export function irisSketch() {
   // at (4.315, -4.14).
   group(0.6, 0, -2.3, 2.02, () => {
     stool();
+    solid(0, 0.21, 0, 0.32, 0.42, 0.28);
     // The block, leaning back against the front legs, facing the cab.
     group(0, 0, 0.2, 0, () => {
       add('box', 0, 0.11, -0.008, 0.27, 0.2, 0.012, 0x3a3532, 'white', 0, 0, 0, 'lit');
