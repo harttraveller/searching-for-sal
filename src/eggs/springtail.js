@@ -3,7 +3,7 @@
 // Come within a centimetre and the fork snaps down and it is gone, a
 // hundred times its length, and lands, and folds the fork again. World
 // frame, from street().
-import { animateParts, ball, box, pi } from '../render.js';
+import { animateParts, ball, line, pi } from '../render.js';
 import { egg, every, play } from './kit.js';
 
 const spots = [
@@ -34,8 +34,18 @@ export function springtail() {
       const grey = 0x56606e;
       ball(0, 0.0004, 0, 0.0005, 0.0005, 0.0015, grey);
       ball(0, 0.0005, 0.0008, 0.0004, 0.0004, 0.0004, 0x3e4654);
-      for (const s of [-1, 1]) box(s * 0.0002, 0.0007, 0.0013, 0.00005, 0.00005, 0.0007, grey, 'white', s * 0.4);
-      box(0, 0.0001, -0.0004, 0.00012, 0.00006, 0.0009, 0x8892a0);
+      for(const s of [-1,1]){
+        const pin=(a,b,r)=>line(...a.map((q,i)=>q*.0001*(i?1:s)),...b.map((q,i)=>q*.0001*(i?1:s)),r*.0001,grey,'twig');
+        ball(s*.000158,.00055,.00086,.000092,.000084,.00009,0x1b1922);
+        pin([.74,5.9,9.1],[1.64,7.2,11.4],.27);
+        pin([1.64,7.2,11.4],[2.9,7.7,14.9],.19);
+        pin([.2,1.7,-5.4],[.53,1.1,-1.6],.38);
+        pin([.53,1.1,-1.6],[1.3,.71,3.1],.22);
+        for(const i of [-1,0,1]) {
+          pin([1.2,3,i*2],[3.3,2.8,i*3],.28);
+          pin([3.3,2.8,i*3],[4,.2,i*4],.21);
+        }
+      }
     },
     3,
   );

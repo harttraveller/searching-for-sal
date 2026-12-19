@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // Ground and lamplight for the yards, shared by the yard modules.
 //
 // pool(): the yard lamps light nothing (illumination.js makes lamps only
@@ -10,7 +11,7 @@
 // The rest breaks up the flags: bluestone stepping stones, a gravel strip,
 // a bed of earth cut into the paving, brick laid flat, moss in the joints,
 // drifts of leaves, and a puddle that holds the sky.
-import { add, plane, pole, ball, pi, canvas, group, animateParts } from '../render.js';
+import { box, add, plane, pole, ball, pi, canvas, group, animateParts } from '../render.js';
 import { swing } from '../works.js';
 import { variation } from '../street-trees.js';
 
@@ -39,9 +40,9 @@ function sheets() {
     const r = variation(7733);
     c.clearRect(0, 0, w, h);
     for (let k = 0; k < 26; k++) {
-      const y = h * (1 - k / 26),
+      const y = h * (.91 - k / 36),
         x = w / 2 + Math.sin(k * 0.55) * w * 0.12 + r(-3, 3),
-        s = 8 + k * 0.9,
+        s = 7 + k * 0.49,
         a = 0.2 * (1 - k / 30);
       const g = c.createRadialGradient(x, y, 0, x, y, s);
       g.addColorStop(0, `rgba(240,238,232,${a})`);
@@ -79,7 +80,7 @@ export function pool(x, y, z, size, face = 'floor') {
 // foot at (x, y, z).
 export function steam(x, y, z, h = 1.1) {
   sheets();
-  for (const yaw of [0.3, 0.3 + pi / 2]) plane(x, y + h / 2, z, h / 2, h, 0xffffff, 'yardSteam', yaw, 0, 0, 'scar');
+  for (const yaw of [0.3, 1.35, 2.4]) plane(x, y + h / 2, z, h * (.38 + yaw * .05), h * (1 + .08 * Math.sin(yaw * 3)), 0xffffff, 'yardSteam', yaw, 0, 0, 'scar');
 }
 // A strip of gravel from (x0, z0) to (x1, z1), 'wide' across, in square
 // tiles so the pebbles keep their size.
@@ -120,8 +121,13 @@ export function steppers(points, seed) {
 export function bed(x, z, w, d) {
   plane(x, 0.003, z, w, d, 0x3a2b20, 'humus', 0, -pi / 2);
   for (const s of [-1, 1]) {
-    plane(x + (s * (w + 0.11)) / 2, 0.0035, z, 0.11, d + 0.22, 0x8a4a36, 'brick', 0, -pi / 2);
-    plane(x, 0.0035, z + (s * (d + 0.11)) / 2, w, 0.11, 0x8a4a36, 'brick', 0, -pi / 2);
+    for(const side of [0,1]){
+      const len=side?w:d+.22, n=Math.round(len/.216), pitch=len/n;
+      for(let i=0;i<n;i++){
+        const a=pitch*(i+.5)-len/2;
+        box(x+(side?a:s*(w+.11)/2),.003,z+(side?s*(d+.11)/2:a),side?pitch-.004:.107,.006,side?.107:pitch-.004,[0x874638,0x954936,0x985844][i%3],'stone');
+      }
+    }
   }
 }
 // Old brick laid flat on the flags, a terrace w by d, turned by yaw.
@@ -164,8 +170,10 @@ export function drift(x, z, rx, rz, n, seed, colours = [0xb8261b, 0xc65a27, 0x9a
 // A rain puddle that holds the sky: overlapping discs in mode rainpool.
 export function puddle(x, z, size, seed) {
   const r = variation(seed);
-  for (let k = 0; k < 5; k++) {
-    const w = size * r(0.45, 0.8);
-    pole(x + r(-0.35, 0.35) * size, 0.002 + k * 0.0002, z + r(-0.25, 0.25) * size, w, 0.002, 0x56636a, 'white', 'rainpool');
+  stain(x,.002,z,size*.93,size*.78,0x596a71,r(-.5,.5),'dew',.001);
+  for (let k=0;k<5;k++){
+    const a=k*1.6,s=size*r(.02,.09);
+    stain(x+size*Math.cos(a),.002,z+size*.79*Math.sin(a),s,s*.7,0x607076,a,'dew');
   }
+
 }

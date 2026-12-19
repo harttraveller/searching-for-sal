@@ -1,3 +1,7 @@
+import { gardenSnail } from '../assets/sapling.js';
+import { ribbon } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
+import { vessel } from '../assets/miniatures.js';
 // The back yard of 50 Hudson (Lenox Books; Artie North, Gia and Gita, Dee
 // Ruiz above). Yard frame: x across the lot, -5 the fence to 48 on the
 // south, +5 the brick wall on the north; z from the rear wall (-11) to the
@@ -73,8 +77,8 @@ function shutters() {
       const c = shutterGreen[k % 4];
       for (const s of [-1, 1]) box((s * (w - 0.05)) / 2, 0.98, 0, 0.05, 1.86, 0.035, c, 'wood');
       for (const y of [0.1, 0.95, 1.88]) box(0, y, 0, w, 0.06, 0.035, c, 'wood');
-      for (let j = 0; j < 22; j++) {
-        const y = 0.16 + j * 0.037 + (j > 10 ? 0.06 : 0);
+      for (let j = 0; j < 44; j++) {
+        const y=j<21?.15+j*.037:.996+(j-21)*.037;
         if (y > 1.84) break;
         box(0, y, 0, w - 0.08, 0.032, 0.008, j === 7 && k === 2 ? 0x9a9488 : c, 'wood', 0, 0.55);
       }
@@ -123,6 +127,11 @@ function wicket() {
       group(gate.x, 0, gate.z0, pi / 2, () => {
         // Pickets on two rails, the bottom ones stopping short for the cats.
         for (let j = 0; j < 9; j++) box(0.06 + j * 0.122, 0.66, 0, 0.075, 1.02 - (j % 2) * 0.05, 0.022, 0xc8c4b0, 'wood');
+        for(let j=0;j<9;j++){
+          const x=.06+j*.122;
+          box(x,1.171-(j%2)*.025,0,.074,.002,.021,0xb19f80,'white');
+          for(const y of [.34,.98]) add('pole',x,y,-.011,.01,.004,.01,0x5d5443,'white',pi/2,0,0,'metal');
+        }
         for (const y of [0.34, 0.98]) box(w / 2, y, 0.02, w - 0.02, 0.07, 0.022, 0xb8b4a0, 'wood');
         line(0.06, 0.34, 0.03, w - 0.06, 0.98, 0.03, 0.012, 0x7a8a76, 'pole', 'wood');
         // A thumb latch and a bit of string to lift it from the far side.
@@ -276,7 +285,9 @@ function stoneBench() {
     box(0.25, 0.48, 0.02, 0.36, 0.05, 0.3, 0x6a3a32, 'velvet');
     box(0.25, 0.51, 0.02, 0.34, 0.012, 0.28, 0x7a4a3a, 'velvet');
     // A tin mug, cold, and the window envelope used as a bookmark.
-    pole(-0.3, 0.505, 0.05, 0.035, 0.08, 0xe8e2d4, 'white', 'metal');
+    vessel(-.3,.465,.05,.035,.08,0xe8e2d4,'mug','metal');
+    ring(-.26,.506,.05,.018,.004,0xe8e2d4,0,0,'metal');
+    ring(-.3,.544,.05,.033,.002,0x354258,pi/2,0,'metal');
     pole(-0.3, 0.54, 0.05, 0.03, 0.002, 0x3a2418, 'white', 'dew');
   });
   solid(bench.x, 0.23, bench.z, 0.4, 0.46, 1.15);
@@ -289,7 +300,9 @@ function lantern() {
   line(x - 0.02, y + 0.26, z, x - 0.02, y + 0.2, z, 0.002, 0x2a2622, 'twig');
   pole(x - 0.02, y + 0.02, z, 0.05, 0.03, 0x8a2a22, 'white', 'metal');
   pole(x - 0.02, y + 0.18, z, 0.03, 0.02, 0x8a2a22, 'white', 'metal');
-  add('cap', x - 0.02, y + 0.1, z, 0.085, 0.13, 0.085, 0xe8eee8, 'white', 0, 0, 0, 'bottleglass');
+  vessel(x-.02,y+.033,z,.041,.14,0xe8eee8,'tin','bottleglass');
+  pole(x-.02,y+.044,z,.022,.018,0x865124,'white','metal');
+  pole(x-.02,y+.06,z,.004,.023,0xa99168);
   ring(x - 0.02, y + 0.2, z, 0.04, 0.003, 0x2a2622, 0, 0, 'metal');
   let lit = true;
   const flame = capture(() => {
@@ -311,7 +324,7 @@ function lantern() {
 // tips, and knocks on the stone. Touched, it tips once and comes back.
 function scarer() {
   const { x, z } = basin;
-  add('cap', x, 0.14, z, 0.56, 0.28, 0.5, 0x8a867e, 'stone', pi);
+  vessel(x,0,z,.28,.28,0x8a867e,'bowl','lit','stone');
   pole(x, 0.27, z, 0.22, 0.004, 0x5a6a64, 'white', 'dew');
   for (let k = 0; k < 6; k++) ball(x + 0.15 * cos(k * 1.1), 0.27, z + 0.12 * sin(k * 1.1), 0.05, 0.02, 0.04, 0x3a4a2a, 'white', 'sprig');
   solid(x, 0.14, z, 0.5, 0.28, 0.46);
@@ -341,7 +354,7 @@ function scarer() {
     },
     () => {
       // The cane, open at the spout end, its node closing the far end.
-      line(px - 0.3, 0.5, z, px + 0.16, 0.38, z, 0.022, 0xb8a65e, 'pole', 'white');
+      line(px - 0.3, 0.5, z, px + 0.16, 0.38, z, 0.022,0xb8a65e,loft('bambooSpout',[[-.5,.5],[.5,.5],[.5,.41],[-.5,.41],[-.5,.5]],18),'white');
       ring(px - 0.3, 0.5, z, 0.022, 0.003, 0x8a7a3a, 0, pi / 2);
       ring(px + 0.02, 0.42, z, 0.024, 0.003, 0x8a7a3a, 0, pi / 2);
     },
@@ -364,7 +377,17 @@ function readingBench() {
     // A cushion with the dent in it, and a cardigan over the arm.
     box(-0.2, 0.47, 0.01, 0.48, 0.035, 0.34, 0x6e7a5a, 'velvet');
     box(-0.2, 0.488, 0.02, 0.3, 0.006, 0.22, 0x5e6a4c, 'velvet');
-    box(0.62, 0.52, 0.02, 0.12, 0.2, 0.36, 0x9a8a6a, 'velvet', 0, 0.2);
+    box(.64,.67,0,.068,.038,.37,0x5e4938,'wood');
+    box(.64,.561,.15,.044,.215,.046,0x5e4938,'wood');
+    group(.64,.693,0,0,()=>{
+      for(let j=0;j<16;j++){
+        ribbon('cardiganFold'+j,18,(t,s)=>{
+          const v=(s+j)/16,a=pi*t;
+          return [.075*cos(a)+.007*sin(v*25),-.38*Math.abs(2*t-1)**3+.007*sin(v*25+3*t),v*.34-.17];
+        },j%4?0x9a8565:0x876e54);
+      }
+      add('ball',.082,-.233,.06,.066,.386,.078,0x998465,'white',-.28,0,0,'velvet');
+    });
     // A pencil and the stamp pad from the desk.
     line(0.25, 0.462, 0.1, 0.38, 0.462, 0.05, 0.0035, 0xd9a33a);
     box(0.4, 0.468, -0.08, 0.1, 0.016, 0.06, 0x2a2a3a, 'white', 0, 0, 0, 'metal');
@@ -410,6 +433,7 @@ function dryingRack() {
   const covers = [0x2a4a6a, 0x7a2a22, 0x2f4a32, 0x8a7a5a, 0x1d1d22, 0x6a5a8a, 0x9a6a3a];
   for (let k = 0; k < 4; k++) {
     const y = 0.12 + k * 0.42;
+    for(const side of [-1,1]) line(x+side*.6,y,z-.18,x+side*.6,y,z+.18,.006,0x63635c,'pole','white','metal');
     for (let j = 0; j < 8; j++) line(x - 0.6, y, z - 0.17 + j * 0.05, x + 0.6, y, z - 0.17 + j * 0.05, 0.003, 0x5a5a56, 'pole', 'white', 'metal');
     if (k === 0) continue;
     const n = 4 + (k % 2);
@@ -456,7 +480,11 @@ function looseBrick() {
     y = 0.68,
     z = -16.08;
   // The hole, dark, and the tin in it.
-  box(x + 0.06, y, z, 0.1, 0.065, 0.2, 0x1a1512);
+  box(x+.107,y,z,.006,.065,.2,0x231710);
+  for(const side of [-1,1]){
+    box(x+.059,y+.031*side,z,.099,.004,.2,0x362920);
+    box(x+.059,y,z+.095*side,.099,.06,.009,0x292017);
+  }
   group(x + 0.05, y - 0.01, z, 0, () => {
     box(0, 0, 0, 0.06, 0.03, 0.1, 0x8a6a3a, 'white', 0, 0, 0, 'metal');
     plane(0, 0.0155, 0, 0.055, 0.09, 0xffffff, 'y50bill', pi / 2, -pi / 2, 0, 'sign');
@@ -583,15 +611,14 @@ function smallWorlds() {
   // A saucer under the last fence pot, holding rain, a leaf afloat.
   pole(-4.4, 0.004, -17.6, 0.12, 0.006, 0x9a5a3e, 'stone', 'porcelain');
   pole(-4.4, 0.0075, -17.6, 0.105, 0.001, 0x6a7a7e, 'white', 'dew');
-  plane(-4.37, 0.0085, -17.58, 0.03, 0.03, 0xd0b03a, 'white', 0.7, -pi / 2, 0, 'petal');
+  plane(-4.37,.0085,-17.58,.056,.049,0xd0b03a,'maple',.7,-pi/2,0,'petal');
   // A snail on the screen's foot and its silver going up a slat.
   group(4.5, 0, -14.9, 0, () => {
     for (let k = 0; k < 24; k++) {
       const t = k / 24;
       plane(0.1 * sin(t * 4), 0.04 + t * 0.4, 0.004, 0.007, 0.02, 0xc8d2d4, 'white', 0, 0, 0.5 * cos(t * 4), 'dew');
     }
-    add('cap', 0.1 * sin(4), 0.455, 0.012, 0.02, 0.016, 0.018, 0x8a6a4a, 'white', pi / 2, 0, 0, 'porcelain');
-    for (let k = 0; k < 5; k++) ring(0.1 * sin(4), 0.455, 0.014, 0.004 + k * 0.0016, 0.0006, 0x5a3a2a, 0, 0, 'porcelain');
+    group(.1*sin(4),.44,.004,0,()=>gardenSnail(0,0,0,pi),1,pi/2);
   });
 }
 
@@ -617,7 +644,11 @@ function borders() {
 function ground() {
   const r = variation(5071);
   // The grove floor: earth, not flags.
-  plane((grove.x0 + grove.x1) / 2, 0.0012, (grove.z0 + grove.z1) / 2, grove.x1 - grove.x0, grove.z0 - grove.z1, 0x3a2c1e, 'white', 0, -pi / 2, 0, 'petal');
+  plane((grove.x0 + grove.x1) / 2, 0.0012, (grove.z0 + grove.z1) / 2, grove.x1 - grove.x0, grove.z0 - grove.z1, 0x594334,'humus',0,-pi/2);
+  for(let i=0;i<65;i++){
+    const t=i/64;
+    add('pebble',grove.x0+(grove.x1-grove.x0)*t,.002,grove.z0,.125,.013,.071+.041*sin(i*3.62),0x453325,'humus',0,i);
+  }
   // Two beds cut into the paving, right of the path from the door, and
   // between the path and the back wall.
   const beds = [

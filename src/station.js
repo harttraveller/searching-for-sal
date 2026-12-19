@@ -345,7 +345,10 @@ function channel() {
 }
 function bulkhead(x, y, z, s) {
   group(x, y, z, 0, () => {
-    line(0, 0, 0, s * 0.461, 0.084, 0, 0.031, iron);
+    line(0,.19,0,s*.39,.19,0,.024,iron);
+    line(s*.39,.19,0,s*.444,.112,0,.024,iron);
+    add('round',s*.393,.165,0,.191,.065,.191,iron,'white',0,0,half);
+    for(const t of [-1,1])ball(s*.358,.165,.069*t,.024,.024,.024,bronze);
     pole(0, 0.171, 0, 0.083, 0.106, iron);
     ball(0, 0, 0, 0.135, 0.256, 0.135, 0xffbf68, 'white', 'glow');
     for (let j = 0; j < 8; j++) {
@@ -383,7 +386,7 @@ function partition() {
       solid(4.902, 1.339, z, 0.052, 2.678, 2 * r);
       box(4.902, 1.339, z, 0.052, 2.678, 2 * r, 0xe4d8c2, 'white', 0, 0, 0, 'tile');
     }
-    add('vaultPortal', 4.418, base, z, 1, 1, 0.489, 0xb5754c, 'brick', 0, half);
+    add('vaultPortal', 4.418, base, z, 1, 1, 0.489, 0xd6a888, 'fieldRed', 0, half);
     for (const s of [-1, 1]) {
       if (!shrine) {
         bulkhead(4.038, 2.468, z + 1.488 * s, 1);

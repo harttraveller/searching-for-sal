@@ -1,3 +1,4 @@
+import {mm,oval,sectioned,coat,vane,sweep,digits,fan} from './assets/wildlife.js';
 // A red-tailed hawk on the cornice of 47. New York has kept its hawks for
 // decades now, and this one has the Ferrara's cornice for a lookout: high
 // over the street, back to the sun, turning its head in quick little jerks
@@ -50,118 +51,69 @@ const back = 0x5a3f2a,
   bar = 0x3a2a1e,
   tips = 0x2a1f18;
 
-const ball = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) =>
-  add("ball", x, y, z, w, h, d, c, "white", rx, ry, rz);
+const ball = (x,y,z,w,h,d,c,rx=0,ry=0,rz=0)=>oval(x,y,z,w,h,d,c,rx,ry,rz);
 
-// ---- The bird, built at its feet, body centred on C, nose along +x -------
-
-function body() {
-  const { x, y } = C;
-  ball(x, y, 0, 0.3, 0.17, 0.18, back);
-  // Cream breast underneath and forward, with the dark belly band across it.
-  ball(x + 0.025, y - 0.022, 0, 0.25, 0.135, 0.165, breast);
-  ball(x - 0.035, y - 0.04, 0, 0.12, 0.07, 0.168, band);
-  for (const s of [-1, 1])
-    ball(x - 0.01, y - 0.035, s * 0.05, 0.05, 0.03, 0.07, band);
-  // Shoulders, a shade darker, where the wings tuck in.
-  ball(x + 0.06, y + 0.04, 0, 0.12, 0.07, 0.17, 0x4e3624);
+// Body and folded wings rotate about the sternum on takeoff. The head
+// compensates for pitch at NECK, the talons stay planted at stone height.
+function body(){
+  mm(()=>{
+    const feather=coat('hawkMantle',['#523821','#5a402b','#785233','#e3c59b','#efe0c3'],(c,w,h)=>{
+      for(let j=0;j<37;j++){
+        const a=j/37*2*PI;
+        c.fillStyle=j%2?'#724929':'#67402b';
+        c.beginPath();c.ellipse(w*j/37,282+sin(7*a)*18,6,21+8*cos(8*a),.26*sin(a),0,2*PI);c.fill();
+      }
+    });
+    sectioned('redTailKeel',[[-88,0,0,27],[-84,34,71,26],[-70,57,112,16],[-43,78,137,7],[-11,88,153,0],[21,88,152,-3],[46,81,139,5],[69,64,111,20],[83,41,73,37],[87,0,0,40]],0xffffff,feather);
+  },C.x,C.y,0,PI/2);
 }
-
-function head() {
-  const { x, y } = NECK.clone().add(C);
-  ball(x + 0.03, y + 0.025, 0, 0.085, 0.075, 0.075, crown);
-  ball(x + 0.045, y + 0.0, 0, 0.06, 0.05, 0.06, throat);
-  // Brow, eye and the dark line back from it.
-  for (const s of [-1, 1]) {
-    ball(x + 0.052, y + 0.032, s * 0.027, 0.016, 0.014, 0.012, dark);
-    ball(x + 0.054, y + 0.041, s * 0.024, 0.024, 0.008, 0.014, crown);
-    ball(x + 0.03, y + 0.022, s * 0.032, 0.03, 0.012, 0.008, 0x3e2b1d);
-  }
-  // Yellow cere and the hooked bill.
-  ball(x + 0.073, y + 0.02, 0, 0.016, 0.018, 0.022, cere);
-  ball(x + 0.088, y + 0.012, 0, 0.03, 0.02, 0.016, bill);
-  ball(x + 0.1, y - 0.003, 0, 0.012, 0.022, 0.01, bill, 0, 0, -0.5);
+function head(){
+  const n=NECK.clone().add(C);
+  mm(()=>{
+    sectioned('hawkCrown',[[-41,0,0,8],[-32,28,34,12],[-16,38,46,17],[4,42,51,21],[23,43,49,26],[41,41,45,25],[54,33,35,24],[62,22,26,24],[65,0,0,24]],0xffffff,coat('hawkCrownMap',['#472f20','#70472a','#895635','#e5c99f','#ecdab6']));
+    for(const s of [-1,1]){
+      oval(s*32,29,54,17,19,19,0xd29846);
+      oval(s*35,29,57,14,15,15,0x21160d);
+      oval(s*39,32,61,3.5,3.5,3.5,0xffffff);
+      sweep('hawkBrow'+s,[[s*40,31,23,4],[s*38,40,42,7],[s*28,39,59,6],[s*15,35,70,1]],crown);
+    }
+    sweep('hawkCere',[[0,13,60,17],[0,17,71,15],[0,17,78,12]],cere);
+    sweep('hawkHook',[[0,17,74,11],[0,17,84,11],[0,10,95,8],[0,1,100,5],[0,-11,100,2],[0,-15,99,0]],bill,'white',16);
+    sweep('hawkLower',[[0,1,57,13],[0,-1,73,10],[0,-2,85,6],[0,-4,94,0]],0x473f33);
+    for(const s of [-1,1])oval(s*12,20,77,4,5,7,dark,0,-s*.41);
+  },n.x,n.y,0,PI/2);
 }
-
-// The wings as they sit on a perched bird: long brown blades down the
-// flanks, the dark tips crossing over the tail.
-function folded(s) {
-  const { x, y } = C;
-  ball(x - 0.07, y + 0.02, s * 0.078, 0.32, 0.12, 0.035, wingTop, 0, 0, 0.12);
-  ball(x - 0.22, y + 0.04, s * 0.06, 0.12, 0.05, 0.025, tips, 0, 0, 0.12);
+function folded(s){
+  mm(()=>{
+    oval(-s*73,16,-43,42,114,252,wingTop,.09,-s*.07);
+    for(let j=0;j<12;j++){
+      const a=j/11;
+      vane(-s*(67+24*sin(PI*a)),65-a*95,-111,31,9,299-a*55,j%3?wingTop:tips,.14,s*-.125,s*(.52+a*2.04));
+    }
+    for(let row=0;row<5;row++)for(let j=0;j<9;j++){
+      const a=.21+j*.34;
+      vane(-s*(65+31*sin(a)),19+57*cos(a),54-32*row,27,7,97,[0x65432b,0x826044,0x59402f,0x674831][(j+row)%4],-.07,s*-.12,s*a);
+    }
+  },C.x,C.y,0,PI/2);
 }
-
-// An open wing, flat, along +z for s = 1 and -z for s = -1: brown above,
-// pale below with the dark bar along the leading edge and the dark comma
-// at the wrist, and five slotted primaries fanned at the tip.
-function wing(s) {
-  const S = SHOULDER(s).add(C);
-  ball(S.x - 0.01, S.y + 0.004, S.z + s * 0.17, 0.2, 0.02, 0.34, wingTop);
-  ball(S.x - 0.01, S.y - 0.004, S.z + s * 0.17, 0.19, 0.016, 0.33, wingUnder);
-  ball(S.x + 0.065, S.y - 0.007, S.z + s * 0.16, 0.035, 0.01, 0.28, bar);
-  ball(S.x - 0.03, S.y + 0.003, S.z + s * 0.43, 0.16, 0.017, 0.26, wingTop);
-  ball(S.x - 0.03, S.y - 0.004, S.z + s * 0.43, 0.15, 0.013, 0.25, wingUnder);
-  ball(S.x + 0.01, S.y - 0.008, S.z + s * 0.33, 0.04, 0.008, 0.035, bar);
-  for (let k = 0; k < 5; k++) {
-    const a = (k - 2) * 0.16;
-    add(
-      "box",
-      S.x - 0.03 - 0.06 * sin(a),
-      S.y,
-      S.z + s * (0.6 + 0.02 * cos(k)),
-      0.022,
-      0.005,
-      0.11,
-      tips,
-      "white",
-      0,
-      -s * a,
-      0,
-    );
-  }
+function wing(s){
+  const S=SHOULDER(s).add(C);
+  mm(()=>fan(-s,wingTop,tips,0x966b43),S.x,S.y,S.z,PI/2,7);
 }
-
-function tail() {
-  const R = TAIL.clone().add(C);
-  ball(R.x - 0.1, R.y + 0.003, 0, 0.2, 0.014, 0.1, rust);
-  ball(R.x - 0.1, R.y - 0.003, 0, 0.19, 0.01, 0.095, rustUnder);
-  add("box", R.x - 0.175, R.y + 0.009, 0, 0.012, 0.003, 0.085, dark);
-  ball(R.x - 0.012, R.y + 0.002, 0, 0.05, 0.03, 0.08, back);
+function tail(){
+  const R=TAIL.clone().add(C);
+  mm(()=>{
+    for(let j=-5;j<=5;j++){
+      vane(j*8,-.88*Math.abs(j),-76,29,8,243-5*Math.abs(j),j%2?rust:0xbe592f,0,-j*.048);
+    }
+  },R.x,R.y,0,PI/2);
 }
-
-// Legs straight down from the body to the cap, feathered trousers, yellow
-// toes round the edge of the stone.
-function stance() {
-  for (const s of [-1, 1]) {
-    add("pole", 0.005, 0.07, s * 0.026, 0.017, 0.14, 0.017, legs);
-    ball(0.0, 0.15, s * 0.03, 0.06, 0.08, 0.055, breast);
-    for (const a of [-0.5, 0, 0.5])
-      add(
-        "box",
-        0.025 * cos(a) + 0.005,
-        0.006,
-        s * 0.026 + 0.025 * sin(a),
-        0.045,
-        0.011,
-        0.013,
-        legs,
-        "white",
-        0,
-        -a,
-        0,
-      );
-    add("box", -0.018, 0.006, s * 0.026, 0.03, 0.01, 0.012, legs);
-    for (const a of [-0.5, 0, 0.5])
-      ball(
-        0.05 * cos(a) + 0.005,
-        0.003,
-        s * 0.026 + 0.05 * sin(a),
-        0.012,
-        0.01,
-        0.008,
-        dark,
-      );
-  }
+function stance(){
+  for(const s of [-1,1])mm(()=>{
+    sweep('hawkBreeches',[[0,219,-7,32],[0,170,-1,31],[0,136,-6,29],[0,96,-12,19],[0,81,-12,9]],0xffffff,coat('hawkLegs',['#9e7144','#f1ddbf','#e5c488']));
+    sweep('hawkShin',[[0,108,-11,11],[0,75,-12,10],[0,36,0,8],[0,9,9,9]],legs);
+    group(0,6,9,0,()=>digits(0,0,0,legs),4.6);
+  },0,0,.033*s,PI/2);
 }
 
 // ---- Where it goes when it goes --------------------------------------------

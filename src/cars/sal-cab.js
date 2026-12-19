@@ -1,3 +1,6 @@
+import { group } from '../render.js';
+import { eased } from '../edges.js';
+import { pipe } from '../assets/profiles.js';
 // Sal's cab, 8G47, parked on the west side outside 48 with the meter
 // running. Its two kerb-side doors open, the boot opens, and the cab is a
 // place of work: the trip sheet on its board on the driver's seat, the hack
@@ -412,8 +415,15 @@ function handset() {
       },
     },
     () => {
-      box(-0.348, 0.983, 0.782, 0.07, 0.2, 0.03, 0x121213, 'white', 0.434, -0.185, 0, 'metal');
-      box(-0.348, 1.06, 0.79, 0.05, 0.03, 0.03, 0x2a2a2a, 'white', 0.434, -0.185, 0, 'metal');
+      group(-.348,.983,.782,.434,()=>{
+        eased(0,0,0,.048,.183,.028,ebony,0,0,0,'vinyl','white',.39);
+        for(const s of [-1,1]){
+          eased(0,s*.078,-.013,.07,.052,.046,0x161619,0,s*.21,0,'vinyl','white',.4);
+          for(let j=-2;j<=2;j++)
+            eased(0,.078*s+j*.006,-.036-j*.0012*s,.042-.005*Math.abs(j),.003,.003,0x060708);
+        }
+        for(let j=-4;j<=4;j++) box(0,j*.008,-.014,.044,.002,.002,0x353436);
+      },1,-.185);
     },
   );
 }
@@ -437,7 +447,15 @@ function tripSheet() {
     { title: ['Pick up the trip sheet', 'Put the trip sheet back'], sound: 'paper', kind: 'paper', time: 0.6, reach: 1.9 },
     () => {
       box(x, y, z, 0.235, 0.33, 0.006, 0x8a6a45, 'wood', 0, lean);
-      box(x, y + 0.15, z - 0.052, 0.1, 0.03, 0.016, 0xb9b6ae, 'white', 0, lean, 0, 'metal');
+      group(x,y+.145,z-.043,0,()=>{
+        eased(0,0,0,.098,.028,.005,ash,0,0,0,'metal');
+        line(-.046,.006,.005,.046,.006,.005,.004,chrome);
+        for(const side of [-1,1]){
+          line(.038*side,.005,.006,.038*side,-.019,.002,.002,chrome);
+          ball(.044*side,-.006,.003,.005,.005,.003,rubber);
+        }
+        line(-.038,-.019,.002,.038,-.019,.002,.002,chrome);
+      },1,lean);
       paper('trip', x + 0.004 * n[0], y + 0.004 * n[1], z + 0.004 * n[2], 0.215, 0.28, lean, 0, 0);
     },
   );
@@ -494,8 +512,13 @@ function glovebox() {
     { axis: 'x', title: ['Open the glovebox', 'Shut the glovebox'], sound: 'cupboard', kind: 'cupboard', time: 0.4, reach: 2.1 },
     () => {
       box(-0.449, 0.697, 0.654, 0.62, 0.126, 0.02, base, 'white', 0, 0, 0, 'vinyl');
-      box(-0.45, 0.725, 0.643, 0.103, 0.019, 0.006, ash, 'white', 0, 0, 0, 'metal');
-      ball(-0.45, 0.725, 0.639, 0.012, 0.012, 0.006, 0x8f8a80, 'white', 'metal');
+      eased(-.45,.723,.642,.143,.04,.008,rubber);
+      eased(-.45,.731,.637,.104,.014,.008,ash);
+      for(const t of [-1,1]){
+        box(-.449+t*.297,.697,.644,.004,.103,.003,insert);
+        box(-.449,.697+t*.051,.644,.596,.004,.003,insert);
+      }
+      ball(-0.45, 0.725, 0.633, 0.012, 0.012, 0.006, 0x8f8a80, 'white', 'metal');
     },
   );
 }
@@ -521,9 +544,19 @@ function twoWay() {
   st.led = capture(() => ball(0.215, 0.668, 0.63, 0.006, 0.006, 0.004, 0xff3020, 'white', 'glow'));
   later.push(() => dim(st.led, false, 0.15));
   // The handset on its hook, its coiled cord down to the set.
-  box(0.27, 0.71, 0.64, 0.05, 0.09, 0.03, 0x121213, 'white', 0, 0, 0, 'metal');
-  box(0.27, 0.77, 0.648, 0.03, 0.03, 0.012, 0x555555, 'white', 0, 0, 0, 'metal');
-  for (let j = 0; j < 10; j++) ring(0.25 - 0.006 * j, 0.66 - 0.004 * j, 0.66, 0.01, 0.0022, 0x0e0e0e, 0, pi / 2);
+  eased(.27,.71,.64,.058,.094,.032,0x171719,0,0,0,'vinyl','white',.44);
+  eased(.27,.764,.648,.038,.031,.018,ash);
+  eased(.239,.717,.637,.008,.031,.017,rubber);
+  for(let j=-3;j<=3;j++) box(.27,.724+.005*j,.623,.039-.0015*j*j,.002,.003,0x08080a);
+  plane(.27,.683,.623,.04,.012,white,label('carMic','T A L K','#26262b','#dddcc8','Arial',3.4),pi,0,0,'sign');
+  plane(.158,.642,.628,.064,.009,white,label('cabDispatch','DISPATCH  •  7','#302d29','#e2ba79','Arial',6),pi,0,0,'sign');
+  const points=[[.27,.67,.64]];
+  for(let j=0;j<=120;j++){
+    const t=j/120,a=t*20*pi;
+    points.push([.268-.074*t,.65-.051*Math.sin(pi*.8*t)+.008*Math.sin(a),.64+.008*Math.cos(a)]);
+  }
+  points.push([.183,.628,.639],[.18,.642,.645]);
+  add(pipe('cabFlex',points,.0021,156,6),0,0,0,1,1,1,rubber);
   animateParts(
     ...at,
     (m, t) => {
@@ -553,7 +586,9 @@ function twoWay() {
 function roofSwitch(roofParts) {
   const glows = roofParts.filter((p) => p.id.includes(':glow:')),
     st = { on: true };
-  box(0.62, 0.8, 0.632, 0.06, 0.04, 0.012, 0x1a1a1b, 'white', 0, 0, 0, 'metal');
+  eased(.62,.8,.632,.078,.048,.012,ash);
+  eased(.62,.8,.626,.07,.042,.006,rubber);
+  plane(.598,.8,.622,.024,.012,white,label('cabRoof','ROOF','#191a1b','#ede8c6','Arial',2),pi,0,0,'sign');
   swing(
     0.62,
     0.8,
@@ -591,7 +626,9 @@ function visor() {
     -1.175,
     { axis: 'x', title: ['Pull down the visor', 'Push up the visor'], sound: 'cloth', kind: 'flap', time: 0.35, reach: 1.8 },
     () => {
-      box(x, high - 0.04, front - 0.074, 0.421, 0.034, 0.157, cover, 'white', 0, 0, 0, 'vinyl');
+      eased(x,high-.04,front-.074,.421,.034,.157,cover,0,0,0,'vinyl','white',.42);
+      line(x-.188,high-.03,front,x+.186,high-.03,front,.009,ash);
+      for(const s of [-1,1])line(x+.153*s,high-.03,front,x+.187*s,high-.03,front,.014,ebony);
       box(x + 0.06, high - 0.022, front - 0.074, 0.03, 0.003, 0.15, 0x111111);
       paper('card', x - 0.07, high - 0.0215, front - 0.07, 0.089, 0.051, -pi / 2, pi, 0);
       line(x + 0.12, high - 0.019, front - 0.13, x + 0.12, high - 0.019, front - 0.01, 0.0045, 0x1d3c8f, 'pole');
@@ -656,6 +693,10 @@ function boot(c, index) {
   const [, hy, hz] = cabSkins.cabHinge;
   const floor = 0.46,
     mat = 0x232221;
+  for(const side of [-1,1]){
+    line(side*.69,.899,-2.37,side*.69,.899,-1.74,.013,rubber);
+    line(-.69,.899,-2.055+.315*side,.69,.899,-2.055+.315*side,.013,rubber);
+  }
   box(0, floor, -2.05, 1.36, 0.02, 0.62, mat, 'white', 0, 0, 0, 'vinyl');
   for (const s of [-1, 1]) box(0.69 * s, 0.68, -2.05, 0.02, 0.44, 0.62, mat, 'white', 0, 0, 0, 'vinyl');
   box(0, 0.68, -2.37, 1.36, 0.44, 0.02, mat, 'white', 0, 0, 0, 'vinyl');

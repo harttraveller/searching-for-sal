@@ -1,3 +1,6 @@
+import { tub, spray, gardenSnail } from '../assets/sapling.js';
+import { loft } from '../assets/profiles.js';
+import { vessel } from '../assets/miniatures.js';
 // The back yard of 45 Hudson, in the yard frame of yards.js (see
 // agents/claude/lore/yards-plan.md). Called once, inside the yard's section.
 //
@@ -30,10 +33,9 @@ const clay = [0xb4643f, 0xa65a3a, 0xc27a52, 0x9c5236, 0x8d6a55, 0xbb8466],
 function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
   const g = variation(seed),
     h = r * 1.5;
-  add('cap', x, y + h / 2, z, 2 * r, h, 2 * r, tint, 'stone', pi);
-  pole(x, y + h * 0.93, z, 2.08 * r, h * 0.14, tint, 'stone');
-  pole(x, y + h * 0.97, z, 1.8 * r, 0.006, 0x3b2c20, 'stone');
-  const top = y + h;
+  vessel(x,y,z,r,h,tint,'pot','lit','stone');
+  pole(x,y+.918*h,z,.875*r,h*.024,0x3b2c20,'humus');
+  const top=y+.93*h;
   if (kind === 'bare') return top;
   if (kind === 'succulent') {
     for (let k = 0; k < 14; k++) {
@@ -57,7 +59,7 @@ function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
       for (let j = 0; j < 6; j++) {
         const nx = x + cos(a) * r * (1.05 + j * 0.05),
           nz = z + sin(a) * r * (1.05 + j * 0.05),
-          ny = top - j * r * 0.45;
+          ny = top + .14*r - j * r * 0.45;
         line(px, py, pz, nx, ny, nz, 0.003, 0x4a3a26, 'twig');
         blade(nx, ny, nz, r * 0.55, r * 0.55, a + g(-0.5, 0.5), g(-0.6, 0.3), leafy[(k + j) % 5]);
         px = nx;
@@ -92,6 +94,7 @@ function bulbs(a, b, n, sag) {
   const lit = [];
   for (let j = 1; j < n; j++) {
     const [x, y, z] = at(j / n);
+    pole(x,y-.009,z,.008,.022,0x24231f);
     pole(x, y - 0.03, z, 0.02, 0.03, 0x2b2926, 'white');
     // One bulb has gone, as one always has.
     if (j === 5) ball(x, y - 0.07, z, 0.045, 0.06, 0.045, 0x8a8478, 'white', 'glass');
@@ -111,7 +114,7 @@ function gnome() {
     solid(0, 0.27, 0, 0.26, 0.54, 0.26);
     for (const s of [-1, 1]) ball(s * 0.05, 0.08, 0.04, 0.075, 0.05, 0.11, 0x6f5b4e, 'stone');
     add('cap', 0, 0.2, 0, 0.24, 0.24, 0.22, coat, 'stone');
-    pole(0, 0.155, 0, 0.215, 0.025, 0x5a4a3e, 'stone');
+    pole(0, 0.155, 0, 0.112, 0.025, 0x5a4a3e, 'stone');
     box(0, 0.155, 0.103, 0.035, 0.03, 0.01, 0xa29469, 'stone');
     // Arms folded over the belly round a clay pipe.
     for (const s of [-1, 1]) {
@@ -130,21 +133,9 @@ function gnome() {
       ball(s * 0.03, 0.405, 0.062, 0.03, 0.009, 0.012, 0x8b7b6e, 'stone');
     }
     // The hat, bent at the tip, with the moss on its north side.
-    const hat = [
-      [0, 0.435, 0, 0.15, 0.08],
-      [0, 0.5, -0.008, 0.115, 0.07],
-      [0.004, 0.56, -0.02, 0.08, 0.06],
-      [0.012, 0.61, -0.034, 0.05, 0.05],
-      [0.025, 0.645, -0.055, 0.03, 0.04],
-    ];
-    for (const [x, y, z, w, h] of hat) add('cap', x, y, z, w, h, w, 0x7d6a5d, 'stone', 0.25);
-    const g = variation(45017);
-    for (let k = 0; k < 26; k++) {
-      const a = g(0.6, 2.6),
-        t = g(0, 0.8),
-        [x, y, z, w] = hat[Math.floor(t * 4)];
-      ball(x + cos(a) * w * 0.45, y + g(-0.02, 0.02), z - sin(a) * w * 0.45, 0.018, 0.012, 0.018, k % 3 ? 0x5d7a2e : 0x7f9a3c, 'white', 'bryum');
-    }
+    const cap=loft('stoneHat',[[.407,0],[.409,.077],[.423,.081],[.439,.071],[.47,.062,.065,-.003],[.55,.044,.042,-.02,.005],[.62,.022,.021,-.04,.016],[.66,.012,.011,-.065,.035],[.664,0,0,-.08,.044]],24);
+    add(cap,0,0,0,1,1,1,0x906351,'stone');
+    const g=variation(45017);
     for (let k = 0; k < 9; k++) ball(g(-0.1, 0.1), 0.065, g(-0.11, -0.04), 0.03, 0.012, 0.03, 0x587a2c, 'white', 'bryum');
     // A maker's mark on the back of the plinth, nearly worn away.
     plane(0, 0.032, -0.118, 0.1, 0.02, 0xb7b0a4, 'y45mark', pi, 0, 0, 'sign');
@@ -214,8 +205,8 @@ function grandstand() {
       box(0, 0.105, z, 0.23, 0.21, 0.11, 0xa2503a, 'brick');
       box(0, 0.315, z, 0.23, 0.21, 0.11, 0x9a4936, 'brick');
     }
-    box(0, 0.44, 0, 0.26, 0.035, 3.05, 0x8a7a66, 'wood');
-    box(0.11, 0.26, 0, 0.03, 0.025, 3.0, 0x7b6c59, 'wood');
+    box(0, 0.44, 0, 3.05,0.035,.26,0x8a7a66,'wood',pi/2);
+    box(0.11, 0.26, 0, 3,.025,.03,0x7b6c59,'wood',pi/2);
     solid(0, 0.23, 0, 0.27, 0.46, 3.05);
     const clothes = [0xc8352a, 0x2f5c9e, 0xe0b23a, 0x3f8a4d, 0xe2e0d8, 0x7c3d8a, 0xe57b2e, 0x2b2b2b];
     for (let k = 0; k < 34; k++) {
@@ -360,24 +351,18 @@ function staging() {
 function maple() {
   const g = variation(45555);
   group(4.42, 0, -16.98, 0, () => {
-    pole(0, 0.22, 0, 0.6, 0.44, 0x6e5238, 'wood');
-    for (const y of [0.08, 0.36]) pole(0, y, 0, 0.615, 0.035, 0x3d3a36, 'white', 'metal');
-    pole(0, 0.43, 0, 0.56, 0.01, 0x3b2c20, 'stone');
+    tub(.31,.44);
     solid(0, 0.22, 0, 0.6, 0.44, 0.6);
     const limbs = [];
     for (let k = 0; k < 6; k++) {
       const a = k * 1.1 + 0.4,
         r = g(0.35, 0.7),
         top = [cos(a) * r, 1.1 + g(0, 0.6), sin(a) * r * 0.8];
-      line(0, 0.44, 0, top[0] * 0.3, 0.9, top[2] * 0.3, 0.03, 0x4b3a2e, 'twig');
+      line(0, 0.42, 0, top[0] * 0.3, 0.9, top[2] * 0.3, 0.03, 0x4b3a2e, 'twig');
       line(top[0] * 0.3, 0.9, top[2] * 0.3, ...top, 0.016, 0x4b3a2e, 'twig');
       limbs.push(top);
     }
-    for (const [x, y, z] of limbs)
-      for (let k = 0; k < 55; k++) {
-        const s = 0.25;
-        blade(x + g(-s, s), y + g(-0.25, 0.2), z + g(-s, s), 0.05, 0.05, g(0, 6.28), g(-0.9, 0.4), [0xb8261b, 0xd0441f, 0x9a1e1a, 0xe0752a][k % 4]);
-      }
+    for(const tip of limbs) spray([tip[0]*.3,.9,tip[2]*.3],tip,g,'maple',9);
     for (let k = 0; k < 30; k++) plane(g(-0.9, 0.5), 0.003 + k * 0.0001, g(-0.6, 0.6), 0.05, 0.05, [0xb8261b, 0x9a1e1a, 0xc65a27][k % 3], 'maple', g(0, 6.28), -pi / 2);
   });
 }
@@ -436,7 +421,8 @@ function tapAndWheel() {
     Z = -11.09;
   box(X, 0.62, Z - 0.02, 0.05, 0.05, 0.04, 0xb08a4a, 'white', 0, 0, 0, 'metal');
   line(X, 0.62, Z - 0.04, X, 0.6, Z - 0.13, 0.022, 0xb08a4a, 'pole', 'white', 'metal');
-  line(X, 0.6, Z - 0.13, X, 0.55, Z - 0.15, 0.018, 0xb08a4a, 'pole', 'white', 'metal');
+  vessel(X,.55,Z-.15,.018,.058,0xb08a4a,'sleeve','metal','white',.38);
+  ring(X,.554,Z-.1485,.019,.003,0x9b7839,pi/2+.38,0,'metal');
   let on = false,
     speed = 0,
     angle = 0,

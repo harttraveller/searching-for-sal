@@ -1,3 +1,6 @@
+import { eased } from './edges.js';
+import { loft } from './assets/profiles.js';
+import { add } from './render.js';
 import { canvas, group, box, plane, ring, line, pole, ball, pi } from './render.js';
 import { variation } from './street-trees.js';
 const ink = 0x232831,
@@ -21,30 +24,34 @@ function postIt(id, rows, x, v, a, w = 0.058) {
   plane(x, 0.914 + v, 0.609 + v * 0.213, w, 0.044, 0xfff5d9, id, pi, -0.229, a, 'paper');
 }
 function keyboard() {
-  canvas(
-    'keyMarks',
-    1008,
-    360,
-    (c, w, h) => {
-      const rows = ['~1234567890-+=', '↹QWERTYUIOP[]∖', ' ASDFGHJKL;’↵ ', '↑ ZXCVBNM,./ ↑', '⌘❖         ◁△▷'];
-      c.textAlign = 'center';
-      c.fillStyle = '#faf4e9';
-      c.font = 'bold 29px Arial';
-      for (let j = 0; j < 5; j++)
-        for (let k = 0; k < 14; k++) {
-          c.fillText(rows[j][k], 36 + 72 * k, 46 + 72 * j, 58);
-        }
-    },
-    false,
-    128000,
-  );
-  for (let i = 0; i < 14; i++)
-    for (let j = 0; j < 5; j++) {
-      if (j === 0 && i > 3 && i < 10) continue;
-      box(-0.146 + i * 0.0224, 0.805, 0.465 + j * 0.022, 0.019, 0.005, 0.018, ink);
+  // One layout drives both the physical key widths and the legend print.
+  const rows=[
+    [...'~1234567890-=', ['⌫',2]],
+    [['Tab',1.5], ...'QWERTYUIOP[]', ['\\',1.5]],
+    [['Caps',1.75], ...'ASDFGHJKL;’', ['Return',2.25]],
+    [['Shift',2.25], ...'ZXCVBNM,./', ['Shift',2.75]],
+    ['fn','ctrl','alt',['⌘',1.5],['',6],['⌘',1.5],'◁','△','▷']
+  ];
+  const layout=[];
+  for(const [row,keys] of rows.entries()){
+    let x=0;
+    for(const key of keys){
+      const [text,units]=Array.isArray(key)?key:[key,1];
+      layout.push({row,x:x+units/2,text,units});
+      x+=units;
     }
-  box(-0.0006, 0.805, 0.465, 0.131, 0.005, 0.018, ink);
-  plane(-0.0004, 0.80786, 0.509, 0.3136, 0.11, 0xffffff, 'keyMarks', pi, -pi / 2, 0, 'label');
+  }
+  canvas('keyMarks',1080,360,(c)=>{
+    c.textAlign='center';
+    c.fillStyle='#faf4e9';
+    for(const {row,x,text,units} of layout){
+      c.font=text.length>1?'bold 22px Arial':'bold 29px Arial';
+      c.fillText(text,x*72,46+row*72,units*72-15);
+    }
+  },false,180000);
+  for(const {row,x,units} of layout)
+    eased(-.0004+(.5-x/15)*.3136,.805,.553-row*.022,units*.3136/15-.0019,.005,.019,ink);
+  plane(-.0004,.80786,.509,.3136,.11,0xffffff,'keyMarks',pi,-pi/2,0,'label');
   box(0.002, 0.803, 0.41, 0.104, 0.002, 0.069, 0x828387);
   box(0.002, 0.804, 0.41, 0.102, 0.00062, 0.067, 0xb3b4b8);
   for (const s of [-1, 1]) {
@@ -114,10 +121,10 @@ function paperback() {
         0.215,
       );
     }
-    ring(0.044, 0.015, 0.053, 0.019, 0.00161, 0x9d8145, pi / 2, 0, 'metal');
+    ring(0.044, 0.015, -0.058, 0.019, 0.00161, 0x9d8145, pi / 2, 0, 'metal');
     for (const side of [-1, 1]) {
       const c = side > 0 ? gold : 0xa39c91;
-      group(0.038, 0.014 + side * 0.00081, 0.032, side * 0.612, () => {
+      group(0.038, 0.014 + side * 0.00081, -0.039, side * 0.612, () => {
         ring(0, 0.002, 0, 0.007124, 0.00268, c, pi / 2, 0, 'metal');
         metal(0, 0.00194, -0.022, 0.00674, 0.0033, 0.032, c);
         for (let k = 0; k < 4; k++)
@@ -126,7 +133,8 @@ function paperback() {
     }
   });
   group(-0.233, 0.791, 0.53, -0.761, () => {
-    line(0, 0, -0.027, 0, 0, 0.027, 0.0052, 0x254f96);
+    const cap=loft('inkCap',[[0,0],[0,.004],[.002,.005],[.053,.0053],[.054,.0053],[.054,.0044],[.004,.004],[.004,0]]);
+    add(cap,0,0,-.027,1,1,1,0x254f96,'white',pi/2);
     line(0, 0, -0.027, 0.007, 0.001, -0.023, 0.00149, 0x14274e);
     line(0.007, 0.001, -0.023, 0.008, 0, 0.007, 0.00121, 0x14274e);
     for (let j = 0; j < 5; j++) ball(0.002, 0.004, 0.0031 * j - 0.022, 0.00116, 0.00174, 0.0023, 0x7d99bd);

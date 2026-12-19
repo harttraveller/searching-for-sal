@@ -32,6 +32,8 @@ export function signal() {
     const s = front ? -1 : 1;
     plane(x + s * 0.022, 0.03, z, 0.032, 0.036, col, 'white', pi / 2, 0, 0, 'glass');
     for (const dz of [-0.016, 0.016]) pole(x + s * 0.022, 0.03, z + dz, 0.0004, 0.037, 0x2a2a2c, 'white', 'alloy');
+    for(const h of [.0115,.0483])box(x+s*.022,h,z,.001,.001,.033,0x37312b,'white',0,0,0,'alloy');
+    for(const t of [-1,1])box(x+s*.022,.006,z+t*.016,.001,.012,.001,0x37312b,'white',0,0,0,'alloy');
     box(x + s * 0.011, 0.0482, z, 0.022, 0.0008, 0.0008, 0x2a2a2c, 'white', 0, 0, 0, 'alloy');
     // Its colour thrown on the boards beyond it.
     plane(x + s * (0.022 + deep / 2), 0.0012, z, deep, 0.11, front ? 0x701410 : 0x102a78, 'white', 0, -pi / 2, 0, 'warmpool');

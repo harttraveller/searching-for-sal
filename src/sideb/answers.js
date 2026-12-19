@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 import { add, box, group, pi } from '../render.js';
 import { lightSwitch, mover } from '../works.js';
 
@@ -17,7 +18,10 @@ export function swivel(top, colour) {
       then: (on, audio) => audio.westAnswers?.('stool', on ? 1 : 0),
     },
     () => {
-      add('round', 0, top, 0, 0.34, 0.04, 0.34, colour, 'white', 0, 0, 0, 'velvet');
+      const cushion=loft('sideBSeat',[[-.024,0],[-.024,.149],[-.021,.163],[-.015,.169],
+        [-.004,.17],[.009,.168],[.017,.157],[.02,.133],[.02,0]],48);
+      add(cushion,0,top,0,1,1,1,colour,'white',0,0,0,'velvet');
+      add('round',0,top-.01,0,.343,.004,.343,0x371c18);
       // The split, and the black tape across it.
       box(0.06, top + 0.021, 0.02, 0.13, 0.002, 0.045, 0x1b1a1a, 'white', 0.5);
       box(0.075, top + 0.0205, 0.03, 0.09, 0.002, 0.004, 0x3a1410, 'white', 0.5);

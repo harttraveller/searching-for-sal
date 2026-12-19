@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import { hand } from './handwriting.js';
 // The player can sound the top line of June's chart. The parts on
 // either side of the action share the same key number and impulse.
@@ -99,8 +100,10 @@ export function upright() {
   }
   for (let k = -1; k <= 1; k++) {
     let x = k * 0.073;
-    wall(x, 0.069, 0.241, 0.042, 0.043, 0.178, brass);
-    ball(x, 0.066, 0.32, 0.056, 0.043, 0.076, brass);
+    const pedal = loft('pianoPedal',[[0,0],[0,.019,.021],[.08,.018,.019],[.115,.018,.017,.003],
+      [.144,.024,.016,.006],[.17,.029,.017,.004],[.191,.025,.015,.001],[.202,.015,.009],[.206,0]]);
+    add(pedal,x,.069,.152,1,1,1,brass,'white',pi/2,0,0,'metal');
+    solid(x,.069,.244,.042,.043,.184);
   }
   for (let y of [0.219, 0.64]) box(0, y, -0.234, 1.553, 0.074, 0.055, frame, 'white', 0, 0, 0, 'alloy');
   for (let i = 0; i < 5; i++)

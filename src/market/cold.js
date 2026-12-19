@@ -1,3 +1,5 @@
+import { bottle, carton, eggs, butter, cup, stamp } from './packages.js';
+import { eased } from '../edges.js';
 // The refrigeration bank at the back of Hudson Market, under the soup
 // board: a two-door dairy cooler on cold light and a chest freezer in the
 // corner beside it. The doors open on milk in deposit bottles, eggs,
@@ -30,33 +32,9 @@ const L = 'label',
     const f = 0.62 + 0.24 * Math.min(1, y / 1.8);
     return (((c >> 16) & 255) * f) << 16 | (((c >> 8) & 255) * f) << 8 | ((c & 255) * f);
   };
-const quart = (x, y, z, k) => {
-  pole(x, y + 0.1, z, 0.045, 0.2, dim(0xf4f1e6, y), 'white', L);
-  pole(x, y + 0.215, z, 0.03, 0.03, dim(0xf4f1e6, y), 'white', L);
-  pole(x, y + 0.233, z, 0.032, 0.008, dim(k % 4 === 3 ? 0xb8462d : 0x2f5a8e, y), 'white', L);
-};
-const carton = (x, y, z, k) => {
-  box(x, y + 0.1, z, 0.095, 0.2, 0.095, dim(k % 2 ? 0xe9e3d2 : 0xf0ead8, y), 'white', 0, 0, 0, L);
-  box(x, y + 0.205, z, 0.07, 0.025, 0.095, dim(k % 3 ? 0xc33a2c : 0x3c6a3a, y), 'white', 0, 0.6, 0, L);
-};
-const eggs = (x, y, z, k) => {
-  box(x, y + 0.035 + 0.07 * (k % 2), z, 0.3, 0.068, 0.12, dim(0xa9a08e, y), 'white', 0, 0, 0, L);
-};
-const butter = (x, y, z, k) => box(x, y + 0.03, z, 0.13, 0.06, 0.07, dim(k % 2 ? 0xe9d36c : 0xd9c25a, y), 'white', 0, 0, 0, L);
-const cup = (x, y, z, k) => {
-  pole(x, y + 0.045, z, 0.04, 0.09, dim(0xf2efe6, y), 'white', L);
-  pole(x, y + 0.091, z, 0.041, 0.004, dim([0xc75b8a, 0x5e8f4e, 0xd8a33a][k % 3], y), 'white', L);
-};
-const seltzer = (x, y, z, k) => {
-  pole(x, y + 0.12, z, 0.045, 0.24, dim(k % 3 ? 0x2f6c74 : 0x3f7f88, y), 'white', L);
-  add('cap', x, y + 0.28, z, 0.09, 0.08, 0.09, dim(0x2f6c74, y), 'white', 0, 0, 0, L);
-  pole(x, y + 0.33, z, 0.016, 0.02, dim(0xb0b2b1, y), 'white', L);
-};
-const beer = (x, y, z, k) => {
-  pole(x, y + 0.1, z, 0.033, 0.2, dim(0x4b2a12, y), 'white', L);
-  pole(x, y + 0.225, z, 0.012, 0.05, dim(0x4b2a12, y), 'white', L);
-  box(x, y + 0.09, z + 0.032, 0.05, 0.06, 0.002, dim(k % 2 ? 0xe2c78a : 0xd6dbe0, y), 'white', 0, 0, 0, L);
-};
+const quart = (x,y,z,k) => bottle('quart',x,y,z,0.045,0.237,dim(0xf4f1e6,y),k%4===3?0xb8462d:0x2f5a8e);
+const seltzer = (x,y,z,k) => bottle('seltzer',x,y,z,0.045,0.34,dim(k%3?0x2f6c74:0x3f7f88,y),chrome);
+const beer = (x,y,z) => bottle('beer',x,y,z,0.033,0.25,dim(0x542f16,y),0xb58839);
 
 function cooler() {
   // Back to the wall, its middle on the old preserves bay, front at x −11.14.
@@ -153,8 +131,12 @@ function freezer() {
       pole(x, 0.71, z, 0.045, 0.08, dim([0xf0e6cf, 0x6b3f2a, 0xd88aa0, 0xece3b8][Math.floor(r() * 4)], 0.71), 'white', L);
       pole(x, 0.753, z, 0.046, 0.006, dim([0x8c2a24, 0x284a76, 0x3d6a3a][k % 3], 0.75), 'white', L);
     }
-    for (let k = 0; k < 3; k++)
-      add('ball', -0.05 + k * 0.14, 0.34, 0.13, 0.12, 0.08, 0.17, k % 2 ? 0x4f8a3c : 0x5d9a48, 'white', 0, 0.1 * k, 0);
+    for (let k=0;k<3;k++) {
+      const x=-0.05+k*0.14;
+      eased(x,0.34,0.13,0.119,0.073,0.166,0x54933b,0,0,0,L,'white',0.4);
+      for(const s of [-1,1]) box(x,0.34,0.13+s*0.086,0.117,0.004,0.015,0x74a853);
+      plane(x,0.377,0.13,0.08,0.065,0xffffff,stamp('peas'),0,-pi/2,0,L);
+    }
     add('cap', 0.416, 0.35, 0.13, 0.19, 0.1, 0.2, 0xdfe9ee, 'white', 0, 0.4, 0, 'petal');
     // A foil tray with the tape on it, for after Saturday's Mass.
     // Its wire basket hooks over the front edge, clear of the lid gasket.
@@ -205,11 +187,14 @@ function hoard() {
     const r = generator(1958);
     // Bottle caps from the seltzer, a hair elastic, a twist tie, a cork,
     // a ping-pong ball from somewhere upstairs, and her felt mouse.
-    for (let k = 0; k < 6; k++)
-      add('round', -0.45 + k * 0.13 + 0.03 * r(), 0.003, 0.02 * r() - 0.01, 0.03, 0.006, 0.03, k % 2 ? 0xb0b2b1 : 0x2f5a8e, 'white', 0, r() * 3, 0, 'metal');
+    for (let k = 0; k < 6; k++) {
+      const x=-0.45+k*0.13+0.03*r(),z=0.02*r()-0.01,c=k%2?chrome:0x2f5a8e;
+      add('round',x,0.005,z,0.03,0.002,0.03,c,'white',0,r()*3,0,'metal');
+      for(let j=0;j<16;j++) box(x+0.015*Math.sin(j*pi/8),0.003,z+0.015*Math.cos(j*pi/8),0.005,0.006,0.002,c,'white',0.31+j*pi/8);
+    }
     ring(-0.18, 0.004, 0.03, 0.03, 0.004, 0xc23b6a, pi / 2);
     line(0.1, 0.002, -0.02, 0.2, 0.002, 0.03, 0.002, 0x3c7a3c);
-    pole(0.3, 0.012, -0.03, 0.011, 0.04, 0xb88a5a);
+    pole(0.3, 0.02, -0.03, 0.011, 0.04, 0xb88a5a);
     ball(-0.34, 0.02, 0.02, 0.04, 0.04, 0.04, 0xf4f1e8);
     for (let k = 0; k < 14; k++) ball(-0.5 + 0.08 * k + 0.03 * r(), 0.003, 0.04 * r() - 0.02, 0.012, 0.007, 0.01, 0x6a4a2c);
     for (let k = 0; k < 5; k++) ball(-0.55 + 0.25 * k, 0.01, 0.05 * r(), 0.05, 0.02, 0.04, 0x8d8a83, 'white', 'petal');

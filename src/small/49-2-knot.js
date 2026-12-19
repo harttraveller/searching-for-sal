@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // 49 Hudson, second floor, June Lee's: in the corner past the street end of
 // her piano, a knot has dropped out of a floorboard and left a hole
 // straight down into the joist bay over the Night Owl. Stop 6 of the
@@ -38,7 +39,7 @@ export function knotHole() {
   const x = -4.585,
     z = -1.72;
   // The hole: a dark oval in the board, the grain's ring round it.
-  plane(x, 0.0006, z, 0.026, 0.032, 0x080605, 'white', 0, -pi / 2, 0, 'petal');
+  stain(x,.0006,z,.016,.017,0x080605);
   hoop(x, 0.0007, z, 0.0175, 0x5a3a22, -pi / 2, 0, 'petal');
   hoop(x, 0.0007, z, 0.022, 0x7a5232, -pi / 2, 0, 'petal');
   // The trumpet: a tin toy's bell, enamel worn off the lip, laid over it.

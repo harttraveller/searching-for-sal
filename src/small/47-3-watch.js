@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // 47, third floor, on the window desk: the east lampmen's watch, at 7 cm.
 // The short lease trims the street's lanterns, and from this corner of the
 // desk, against the glass, the lantern on the curb outside 47 can be seen
@@ -37,9 +38,9 @@ export function watch47(x, top, z, lantern = [10.26, 4.18, 6]) {
     pole(-0.02, 0.009, 0.0, 0.007, 0.018, 0xe8dcc0, 'wood');
     pole(-0.02, 0.0185, 0.0, 0.0095, 0.0015, 0xc8b490, 'wood');
     pole(-0.02, 0.0005, 0.0, 0.0095, 0.0015, 0xc8b490, 'wood');
-    pole(0.0, 0.016, 0.006, 0.0022, 0.032, 0xd8a040, 'wood');
-    add('pole', 0.0, 0.034, 0.008, 0.024, 0.006, 0.024, 0xc8c4b0, 'white', 1.2, 0, 0, 'metal');
-    add('pole', 0.0, 0.034, 0.0083, 0.019, 0.0062, 0.019, 0xd8e8f0, 'white', 1.2, 0, 0, 'glass');
+    pole(0.0, 0.012, 0.0119, 0.0022, 0.024, 0xd8a040, 'wood');
+    vessel(0,.034,.008,.012,.006,0xc8c4b0,'sleeve','metal','white',1.2);
+    add('pole', 0.0, 0.035, 0.0108, 0.019, 0.0058, 0.019, 0xd8e8f0, 'white', 1.2, 0, 0, 'glass');
     // The book, open, and its pencil.
     paper('watch47', -0.05, 0.0006, 0.006, 0.05, 0xf0e6cc, 0, -pi / 2);
     line(-0.076, 0.001, -0.01, -0.066, 0.001, 0.02, 0.0008, 0x2a2a2a);

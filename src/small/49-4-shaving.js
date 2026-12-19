@@ -1,3 +1,4 @@
+import { ribbon } from '../assets/minuscule.js';
 // 49 Hudson, fourth floor, Mel's studio: under her small table, where
 // she sharpens the pencil for the crossword, a shaving has dropped and
 // lies curled: a fan of cedar, pale inside, the painted yellow and the
@@ -12,16 +13,11 @@ export const shavingAt = [2.76, -3.14];
 export function shaving() {
   const [x, z] = shavingAt;
   group(x, 0, z, 0.8, () => {
-    // The scroll: eleven strips of a cone, cedar inside, yellow lacquer on
-    // the rim, curling round.
-    for (let k = 0; k < 11; k++) {
-      const a = (k / 10) * pi * 1.4,
-        r = 0.0045 + k * 0.0006;
-      const px = Math.cos(a) * r,
-        py = 0.0006 + Math.sin(a) * r * 0.7 + r * 0.7;
-      plane(px, py, 0, 0.0028, 0.011, 0xe2b88a, 'white', 0, 0, a + pi / 2, 'petal');
-      plane(px * 1.08, py * 1.04, 0.0058, 0.003, 0.0012, 0xe8c020, 'white', 0, 0, a + pi / 2, 'petal');
-      ball(px * 0.5, py * 0.5, 0.0058, 0.0007, 0.0007, 0.0007, 0x2a2a2e, 'white', 'petal');
+    for (const [name,inset,width,tint] of [['lead',0,.04,0x463f36],['cedar',.04,.86,0xe0b68a],['lacquer',.9,.1,0xe5b322]]) {
+      ribbon(name+'Shaving',80,(t,side)=>{
+        const u=inset+width*side,a=t*pi*1.76,r=(.0032+.006*t)*(.53+.47*u);
+        return [Math.cos(a)*r,.00645+Math.sin(a)*r*.8,.011*(u-.5)+.00038*u*Math.sin(a*12)];
+      },tint);
     }
   });
   // Graphite dust.

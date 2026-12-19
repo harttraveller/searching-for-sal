@@ -9,7 +9,7 @@ export function hydrant(x, z) {
   group(x, 0, z, 0, () => {
     valveWear();
     solid(0, 0.5, 0, 0.412, 1.08, 0.412);
-    add('cast', 0, 0, 0, 1, 1, 1, 0xffffff, 'hydrant', 0, 0, 0, 'metal');
+    add('cast', 0, 0, 0, 1, 1, 1, 0xffffff, 'hydrant');
     for (let i = 0; i < 12; i++) {
       const a = (pi * i) / 6,
         X = Math.sin(a),
@@ -26,7 +26,7 @@ export function hydrant(x, z) {
       [0.842, 0.219, 0.023],
       [1.02, 0.079, 0.024],
     ]) {
-      pole(0, y, 0, r, h, 0xc98f7b, 'hydrant', 'metal');
+      pole(0, y, 0, r, h, 0xc98f7b, 'hydrant');
       if (y === 0.815 || y === 0.1) ring(0, y + 0.019, 0, r, 0.004, 0x523529, pi / 2);
     }
     shapes.hydrantDrive ??= new T.CylinderGeometry(0.46, 0.5, 1, 5);
@@ -46,7 +46,7 @@ export function hydrant(x, z) {
       });
     for (let a of [-1, 0, 1])
       group(0, 0, 0, (a * pi) / 2, () => {
-        add('pole', 0, 0.563, 0.181, 0.194, 0.203, 0.194, 0xffffff, 'hydrant', pi / 2, 0, 0, 'metal');
+        add('pole', 0, 0.563, 0.181, 0.194, 0.203, 0.194, 0xffffff, 'hydrant', pi / 2);
         // The road-side cap outside 46 comes off (streetworks/hydrant.js).
         (x < 5 && a === 1 ? hydrantCap : (build) => build())(() => {
         for (const [z, r, c] of [
@@ -55,7 +55,7 @@ export function hydrant(x, z) {
           [0.255, 0.105, 0xbc2d1b],
           [0.27, 0.103, red],
         ])
-          add('pole', 0, 0.564, z, r * 2, 0.019, r * 2, c, 'white', pi / 2, 0, 0, 'metal');
+          add('pole', 0, 0.564, z, r * 2, 0.019, r * 2, c, 'white', pi / 2);
         add('nut', 0, 0.564, 0.302, 0.088, 0.058, 0.088, 0x693a28, 'white', pi / 2, 0, 0, 'metal');
         ring(0, 0.564, 0.279, 0.091, 0.006, 0x5a2e20);
         for (let i = 0; i < 9; i++)
@@ -71,24 +71,19 @@ export function hydrant(x, z) {
         });
       });
     if (x < 5) hydrantWater(1.66 - x, [2.146 - x, 6.15 - z]);
-    for (let i = 0; i <= 23; i++) {
-      const t = i / 23,
-        theta = Math.atan2(-0.88 * Math.cos(t * pi), 0.287);
-      add(
-        'chain',
-        0.273 * t,
-        0.488 - 0.275 * Math.sin(pi * t),
-        0.283 - 0.153 * t,
-        0.032,
-        0.017,
-        0.019,
-        0x593e29,
-        'white',
-        i % 2 ? 1.27 : 0,
-        0.48,
-        theta,
-        'metal',
-      );
+    // Equal arc length links lie between two fixed lugs. The road-side
+    // cap remains free to unscrew and drop.
+    const path = new T.QuadraticBezierCurve3(new T.Vector3(0,0.48,0.279),
+      new T.Vector3(0.206,-0.029,0.228),new T.Vector3(0.217,0.473,0.119));
+    line(0,0.48,0.251,0,0.48,0.286,0.01,iron);
+    line(0.159,0.473,0.09,0.22,0.473,0.119,0.011,iron);
+    const links=Math.round(path.getLength()/0.038);
+    for(let i=0;i<=links;i++){
+      const p=path.getPointAt(i/links), t=path.getTangentAt(i/links);
+      const yaw=Math.atan2(-t.z,t.x), tilt=Math.asin(t.y);
+      group(p.x,p.y,p.z,yaw,()=>{
+        add('chain',0,0,0,0.024,0.014,0.015,0x694a31,'white',i%2?pi/2:0,0,0,'metal');
+      },1,0,tilt);
     }
     plane(
       0,

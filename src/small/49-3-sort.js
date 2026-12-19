@@ -1,3 +1,4 @@
+import { scales } from '../assets/minuscule.js';
 // 49 Hudson, third floor, Kay's room: under the window desk, where she
 // sorts type back into the case, one sort has fallen and lies on its side
 // on the boards: a twelve-point capital R of Caslon, an inch high less a
@@ -23,19 +24,8 @@ const lead = 0x6c6f72;
 export const sortAt = [-1.02, -1.42];
 
 function silverfish(x, z, yaw) {
-  group(x, 0, z, yaw, () => {
-    for (let k = 0; k < 7; k++) {
-      const t = k / 6,
-        w = 0.0024 * (1 - 0.75 * t) + 0.0006;
-      ball(0, 0.0007, -0.004 + t * 0.0085, w, 0.0011 * (1 - 0.5 * t) + 0.0003, 0.0019, k % 2 ? 0xb9bcc0 : 0xa6aaae, 'white', 'porcelain');
-    }
-    for (const a of [-0.32, 0, 0.32]) line(0, 0.0007, 0.0045, Math.sin(a) * 0.004, 0.0008, 0.0045 + Math.cos(a) * 0.0055, 0.00011, 0x8e9296, 'pole', 'white', 'porcelain');
-    for (const s of [-1, 1]) {
-      line(s * 0.0006, 0.0008, -0.0052, s * 0.003, 0.0016, -0.0115, 0.0001, 0x8e9296, 'pole', 'white', 'porcelain');
-      for (const t of [-0.003, -0.0015, 0])
-        line(s * 0.0011, 0.0006, t, s * 0.0027, 0.0001, t + 0.0004, 0.00012, 0xa0a4a8, 'pole', 'white', 'porcelain');
-    }
-  });
+  group(x,0,z,yaw+pi/2,scales);
+
 }
 
 export function sort() {

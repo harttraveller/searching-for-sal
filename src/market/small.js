@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // Two small places at Hudson Market.
 //
 // 7 cm, Bay D under the deli case: the bay the short lease offered the
@@ -27,7 +28,7 @@ function bay() {
     // Inside, the drain line from the coil runs across under the plinth,
     // and beads on it.
     line(0.6, 0.088, -0.22, 1.21, 0.088, -0.2, 0.004, copper, 'pole', 'white', 'metal');
-    for (let k = 0; k < 6; k++) add('pebble', 0.7 + k * 0.08, 0.082, -0.215, 0.004, 0.005, 0.004, 0xd6e4ea, 'white', 0, 0, 0, 'dew');
+    for (let k = 0; k < 6; k++) add('pebble', 0.67 + k*k*.019,.083,-.22+(.07+k*k*.019)*.02/.61,.004,.005+k%3*.0008,.004, 0xd6e4ea, 'white', 0, 0, 0, 'dew');
     // The puddle under it.
     add('pebble', 0.93, 0.0006, -0.2, 0.22, 0.0012, 0.12, 0x31302c, 'white', 0, 0.3, 0, 'dew');
     // Chalk: the corners of Bay D and a line across the mouth.
@@ -75,8 +76,14 @@ function fly(wings = 0.35, legs = true) {
   add('ball', 0.0008, 0.0001, 0, 0.0007, 0.0008, 0.0009, 0x9a7a4a, 'white', 0, 0, 0, 'petal');
   for (const s of [-1, 1]) {
     add('ball', 0.0009, 0.0002, s * 0.0004, 0.0005, 0.0006, 0.0004, 0xb3261b, 'white', 0, 0, 0, 'petal');
-    plane(-0.0008, 0.0006, s * 0.0007, 0.0024, 0.0009, 0xe6eef0, 'white', s * wings, -pi / 2 + 0.15 * s, 0, 'petal');
-    if (legs) for (const k of [-1, 0, 1]) line(0.0003 * k, -0.0002, s * 0.0003, 0.0004 * k + 0.0002, -0.0012, s * 0.0011, 0.00008, 0x5a3f22, 'pole', 'white', 'petal');
+    add('ball',-.00082,.00061,s*.00065,.00255,.00009,.00096,0xc8d4db,'white',0,s*wings,.05,'vitrine');
+    line(.00018,.00064,s*.00023,-.00183,.00069,s*(.00023+.002*wings),.000029,0x967258);
+    if(legs) for(const k of [-1,0,1]){
+      const knee=[k*.00066,-.00012,s*.00084];
+      line(.0003*k,-.0002,s*.00023,...knee,.000073,0x59351d);
+      line(...knee,k*.0011,-.0011,s*.00106,.000047,0x342817);
+      line(k*.0011,-.0011,s*.00106,k*.0011+.00021,-.0012,s*.00119,.000035,0x342817);
+    }
   }
 }
 
@@ -85,16 +92,19 @@ function banana() {
     const r = generator(818);
     // The fruit, along an arc, peel gone brown, split open at the end.
     const path = (u) => [-0.1 + 0.2 * u, 0.018 + 0.006 * Math.sin(pi * u), 0.03 * Math.sin(pi * u)];
-    for (let k = 0; k < 10; k++) {
-      const [x, y, z] = path(k / 9),
-        w = 0.034 * (0.75 + 0.25 * Math.sin((pi * (k + 0.5)) / 10));
-      add('ball', x, y, z, 0.028, w, w, k > 6 ? 0x6b4a1c : 0x9a7a2a, 'white', 0, -0.3 + 0.06 * k, 0);
-    }
+    const sections=Array.from({length:21},(_,i)=>{
+      const u=i/20, [x,y,z]=path(u);
+      const radius=.01275+.00425*Math.sin(pi*u);
+      return [x,radius,radius,z,-y];
+    });
+    const fruit=loft('bananaArc',[[-.112,0,0,-.009,-.019],[-.108,.006,.006,-.007,-.019],...sections,[.107,0,0,0,-.018]],18);
+    add(fruit,0,0,0,1,1,1,0xb5892c,'white',0,0,-pi/2);
+    line(-.106,.018,-.005,-.122,.021,-.019,.005,0x593411);
     for (let k = 0; k < 120; k++) {
       const u = r(),
-        a = r() * pi,
+        a = (r()-.5) * pi,
         [x, y, z] = path(u);
-      add('pebble', x + 0.01 * (r() - 0.5), y + 0.016 * Math.cos(a), z + 0.016 * Math.sin(a) * 0.5, 0.004 + 0.003 * r(), 0.002, 0.003, 0x3b2410, 'white', 0, r() * 3, 0, 'petal');
+      add('pebble', x + 0.01 * (r() - 0.5), y + (.0125+.0042*Math.sin(pi*u))*Math.cos(a), z + (.0125+.0042*Math.sin(pi*u))*Math.sin(a), 0.004 + 0.003 * r(), 0.002, 0.003, 0x3b2410, 'white', 0, r() * 3, 0, 'petal');
     }
     // The split: the flesh out of the peel, soft, beaded with juice.
     add('ball', 0.115, 0.012, 0.012, 0.05, 0.022, 0.028, 0xb89a58, 'white', 0, 0.4, 0);

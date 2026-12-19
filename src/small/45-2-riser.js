@@ -1,3 +1,5 @@
+import { thimbleCase } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
 // 45, second floor, Lou Byrne's front room: the radiator's feed pipe, at
 // 7 cm. Where the pipe goes down through the boards the hole was cut wide
 // in 1931 and never filled, and the light of Tiny Town's shop comes up
@@ -39,14 +41,8 @@ export function riser45() {
     Z = -0.316;
   // The hole round the pipe: dark at its edge, lit from the shop below.
   pole(X, 0.0003, Z, 0.034, 0.0006, 0x0e0b08);
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * 2 * pi;
-    crack(X + 0.026 * Math.cos(a), 0.0007, Z + 0.026 * Math.sin(a), 0.017, 0.004, a + pi / 2, 0xffc070);
-  }
-  for (let k = 0; k < 10; k++) {
-    const a = ((k + 0.5) / 10) * 2 * pi;
-    add('plane', X + 0.026 * Math.cos(a), 0.0009, Z + 0.026 * Math.sin(a), 0.016, 0.012, 1, 0xffb050, 'white', -pi / 2, -a, 0, 'glow');
-  }
+  const glow=loft('pipeGlimmer',[[0,1],[0,.66]],24);
+  add(glow,X,.0007,Z,.03,.001,.027,0xffb050,'white',0,.34,0,'glow');
   pool(X, 0, Z, 0.16, 0.16, 0x7a4c1c);
   // The gantry: two nails in the boards, a matchstick across them.
   const G = [X + 0.05, Z];
@@ -56,7 +52,7 @@ export function riser45() {
   // The drum: a cotton reel on a bent pin, a crank of hairpin wire.
   const D = [X + 0.085, 0.017, Z];
   add('pole', D[0], D[1], D[2], 0.016, 0.022, 0.016, 0xc8a06a, 'wood', pi / 2, 0, 0);
-  for (const s of [-1, 1]) pole(D[0], D[1], D[2] + s * 0.0115, 0.0105, 0.0014, 0xb48a52, 'wood');
+  for(const s of [-1,1]) add('pole',D[0],D[1],D[2]+s*.0115,.021,.0014,.021,0xb48a52,'wood',pi/2);
   add('pole', D[0], D[1], D[2], 0.0074, 0.0216, 0.0074, 0x3a2a1c, 'white', pi / 2, 0, 0);
   line(D[0], D[1], D[2] + 0.014, D[0], D[1] + 0.01, D[2] + 0.018, 0.0005, 0x8a8a84, 'pole', 'white', 'metal');
   line(D[0], D[1] + 0.01, D[2] + 0.018, D[0] + 0.004, D[1] + 0.01, D[2] + 0.024, 0.0007, 0x2a2420);
@@ -97,7 +93,7 @@ export function riser45() {
       },
     },
     () => {
-      add('cap', X + 0.03, -0.07, Z, 0.016, 0.019, 0.016, 0xc9a24a, 'white', pi, 0, 0, 'metal');
+      pole(X+.03,-.062,Z,.007,.001,0x795332);
       ring3(X + 0.03, -0.0605, Z);
       // The porter, in his cap, his trolley tipped against the rim.
       pole(X + 0.03, -0.054, Z, 0.0018, 0.009, 0x2a3a5a);
@@ -108,9 +104,6 @@ export function riser45() {
   );
 }
 function ring3(x, y, z) {
-  // The thimble's rim, its dimples catching the bulb.
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * 2 * pi;
-    ball(x + 0.0079 * Math.cos(a), y, z + 0.0079 * Math.sin(a), 0.0016, 0.0016, 0.0016, 0xd8b45a, 'white', 'metal');
-  }
+  thimbleCase(x,y-.018,z,0xd8b45a);
+
 }

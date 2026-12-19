@@ -5,7 +5,7 @@
 // grille by the market lifts, turns over and settles again. Stand on a
 // cover while it happens and it shakes under the feet. World frame, from
 // street().
-import { animateParts, box } from '../render.js';
+import { animateParts, add, line, group } from '../render.js';
 import { vents } from '../curb.js';
 import { surge } from '../survey.js';
 import { egg, every, play, visitor } from './kit.js';
@@ -35,10 +35,10 @@ export function express() {
     },
     () => {
       // Built where it lies; the pose lifts it about its middle.
-      const tan = 0x9a7a45;
-      box(lx, ly, lz, 0.15, 0.002, 0.12, tan, 'white', 0.4, 0, 0, 'lit');
-      for (const s of [-1, 1]) box(lx + s * 0.06, ly, lz - 0.03, 0.06, 0.0021, 0.07, 0x8c6c3c, 'white', 0.4 + s * 0.5, 0, 0, 'lit');
-      box(lx - 0.03, ly + 0.0012, lz + 0.07, 0.008, 0.002, 0.07, 0x6e5530, 'white', 0.4, 0, 0, 'lit');
+      group(lx,ly,lz,2.85,()=>{
+        add('planeLeaf',0,0,-.077,.163,.12,.163,0xd3a761,'veins',0,0,0,'leaf');
+        line(0,.003,-.064,0,.001,-.118,.0021,0x7d512d,'twig');
+      });
     },
     14,
   );

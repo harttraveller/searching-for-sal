@@ -1,3 +1,4 @@
+import {pigeonHead,pigeonBreast,vane} from './assets/wildlife.js';
 import * as T from 'three';
 import { add, animateParts, group, line, pi, shapes, eye } from './render.js';
 import { lens } from './lens.js';
@@ -163,7 +164,8 @@ function bird(x, z, yaw, seed, scale, home = null) {
     slate = [0x5e6677, 0x404055, 0x89858a][seed];
   const ell = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0, mode) =>
     add('ball', x, y, z, w, h, d, c, 'white', rx, ry, rz, mode);
-  const quill = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => add('plume', x, y, z, w, h, d, c, 'white', rx, ry, rz);
+  const quill = (x,y,z,w,h,d,c,rx=0,ry=0,rz=0) =>
+    vane(x,y,z,Math.max(w,h)*1.15, Math.min(w,h)*.78,d,c,rx,ry,rz+(w<h?Math.PI/2:0));
   const crumbs = () =>
     group(
       x,
@@ -264,9 +266,8 @@ function bird(x, z, yaw, seed, scale, home = null) {
             quill(j * 0.008, 0.117, -0.133, 0.023, 0.008, 0.15, ink, 0.18, -0.049 * j);
             quill(j * 0.008, 0.119, -0.125, 0.023, 0.008, 0.127, slate, 0.18, -0.049 * j);
           }
-          ell(0, 0.106, -0.008, 0.108, 0.115, 0.199, slate, -0.14);
-          ell(0, 0.114, 0.032, 0.097, 0.112, 0.123, slate, -0.25);
-          for (let s of [-1, 1])
+          pigeonBreast(slate);
+      for (let s of [-1, 1])
             wing(s, () => {
               ell(s * 0.034, 0.116, -0.034, 0.053, 0.092, 0.163, ash, 0.055);
               for (let j = 0; j < 7; j++) {
@@ -320,36 +321,7 @@ function bird(x, z, yaw, seed, scale, home = null) {
             },
             () => {
               // Feathered throat, with alternating cool and warm specular layers.
-              ell(0, 0.148, 0.052, 0.079, 0.123, 0.081, 0x4b475b, 0.61);
-              ell(0, 0.157, 0.058, 0.076, 0.082, 0.079, 0x396e68, 0.62, 0, 0, 'metal');
-              ell(0, 0.172, 0.068, 0.07, 0.064, 0.071, 0x305360, 0.64, 0, 0, 'metal');
-              for (let s of [-1, 1]) {
-                for (let j = 0; j < 8; j++) {
-                  const angle = (j - 3.5) * 0.277;
-                  quill(
-                    s * 0.038 * cos(angle),
-                    0.143 + 0.022 * sin(angle),
-                    0.061 + 0.028 * sin(angle),
-                    0.009,
-                    0.014,
-                    0.033,
-                    [0x356266, 0x763f69, 0x417e70, 0x3a6e80][j % 4],
-                    0.7,
-                    s * 0.135,
-                    s * 0.28,
-                  );
-                }
-              }
-              ell(0, 0.187, 0.076, 0.066, 0.067, 0.077, 0x414b59, -0.025);
-              ell(0, 0.198, 0.078, 0.061, 0.047, 0.068, 0x4e596b);
-              for (let s of [-1, 1]) {
-                ell(0.029 * s, 0.189, 0.089, 0.008, 0.015, 0.015, 0xb89889);
-                ell(0.032 * s, 0.189, 0.089, 0.006, 0.011, 0.011, 0xea9b46);
-                ell(0.034 * s, 0.189, 0.089, 0.005, 0.007, 0.007, 0x100f13);
-                ell(0.036 * s, 0.191, 0.091, 0.002, 0.002, 0.002, 0xffefff, 0, 0, 0, 'glow');
-              }
-              add('bill', 0, 0.179, 0.117, 0.018, 0.037, 0.02, ink, 'white', 1.81);
-              ell(0, 0.185, 0.111, 0.018, 0.014, 0.021, 0xdbd8d3, 0.32);
+              pigeonHead();
             },
             40,
           );

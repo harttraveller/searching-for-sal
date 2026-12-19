@@ -1,3 +1,4 @@
+import {mm,sectioned,coat as pelt,oval,sweep,dogHead,dogEar,paw} from './assets/wildlife.js';
 // Frank, waiting outside Brass & Bell. He was Evelyn Glass's, one of the
 // two wirehaired dachshunds Ken had her down as before he knew her name
 // (yards/yard-44.js: "Frank goes with Ann now, and Beans with me"). Ann has
@@ -62,48 +63,15 @@ const EARS = [-1, 1].map((s) => new T.Vector3(0.35, 0.32, 0.045 * s));
 const PAWREST = new T.Vector3(0.18, 0, 0);
 const LEAD = 0.95;
 
-function torso() {
-  ball(0, 0.16, 0, 0.5, 0.15, 0.15, coat, "white", "fur");
-  ball(0.15, 0.13, 0, 0.21, 0.17, 0.15, coat, "white", "fur");
-  ball(-0.19, 0.17, 0, 0.17, 0.14, 0.145, coat, "white", "fur");
-  // The darker saddle along the back, grizzled at the edges.
-  ball(-0.01, 0.214, 0, 0.44, 0.05, 0.105, saddle, "white", "fur");
-  ball(0.17, 0.085, 0, 0.12, 0.06, 0.1, grizzle, "white", "fur");
-  add(
-    "ball",
-    0.25,
-    0.215,
-    0,
-    0.12,
-    0.15,
-    0.1,
-    coat,
-    "white",
-    0,
-    0,
-    0.75,
-    "fur",
-  );
-  for (const s of [-1, 1]) {
-    // The haunches, short hind legs and their feet.
-    ball(-0.2, 0.12, 0.052 * s, 0.11, 0.1, 0.045, coat, "white", "fur");
-    add(
-      "pole",
-      -0.215,
-      0.05,
-      0.055 * s,
-      0.036,
-      0.09,
-      0.036,
-      saddle,
-      "white",
-      0,
-      0,
-      0.15,
-      "fur",
-    );
-    ball(-0.205, 0.012, 0.056 * s, 0.05, 0.025, 0.034, grizzle, "white", "fur");
-  }
+function torso(){
+  mm(()=>{
+    sectioned('dachshund',[[45,0,0,142],[51,27,74,135],[69,46,119,111],[88,55,187,42],[123,70,251,-8],[157,76,264,-8],[188,72,263,-8],[219,54,245,-3],[232,30,214,1],[241,0,0,0]],0xffffff,pelt('saddle',['#4a3829','#6d5744','#897059','#ae9473'],undefined,true),34);
+    sweep('doxieNeck',[[0,149,165,70],[0,199,225,61],[0,235,265,51],[0,267,315,45]],coat);
+    for(const s of [-1,1])group(52*s,0,0,0,()=>{
+      sweep('doxieHeel',[[0,167,-200,33],[0,110,-181,37],[0,58,-224,21],[0,23,-216,16],[0,12,-205,10]],coat);
+      group(0,13,-207,0,()=>paw(0,0,0,grizzle),1.21);
+    });
+  },0,0,0,PI/2);
   // Red collar, leather worn pale where the lead clips, and Evelyn's tag.
   ring(0.262, 0.232, 0, 0.055, 0.008, collar, -PI / 4, PI / 2);
   ball(0.236, 0.262, 0, 0.012, 0.012, 0.012, brass, "white", "metal");
@@ -123,68 +91,16 @@ function torso() {
     "metal",
   );
 }
-function head() {
-  ball(0.365, 0.29, 0, 0.12, 0.1, 0.1, coat, "white", "fur");
-  ball(0.45, 0.272, 0, 0.13, 0.064, 0.064, grizzle, "white", "fur");
-  // The beard and eyebrows that make a wirehair look like an old man.
-  ball(0.47, 0.247, 0, 0.09, 0.05, 0.058, beard, "white", "fur");
-  ball(0.515, 0.279, 0, 0.026, 0.021, 0.026, dark, "white", "alloy");
-  for (const s of [-1, 1]) {
-    ball(0.405, 0.307, 0.034 * s, 0.016, 0.016, 0.012, dark, "white", "alloy");
-    ball(0.41, 0.327, 0.03 * s, 0.032, 0.013, 0.022, beard, "white", "fur");
-  }
+function head() { mm(()=>dogHead(true),NECK.x,.29,0,0,1.09); }
+function earPart(s){ mm(()=>dogEar(s,ear),.35,.32,s*.045); }
+function foreleg(s){
+  mm(()=>sweep('doxieLeg',[[165,165,0,25],[162,115,0,27],[172,63,0,19],[168,27,0,17],[172,1,0,14],[178,-6,0,8]],coat),0,0,s*.047);
 }
-function earPart(s) {
-  add(
-    "ball",
-    0.355,
-    0.272,
-    0.056 * s,
-    0.062,
-    0.1,
-    0.018,
-    ear,
-    "white",
-    0.15 * s,
-    0,
-    0.1,
-    "fur",
-  );
-}
-function foreleg(s) {
-  add(
-    "pole",
-    SHOULDER.x,
-    0.07,
-    0.046 * s,
-    0.04,
-    0.14,
-    0.04,
-    coat,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-}
-function forepaw(s) {
-  ball(
-    PAWREST.x + 0.012,
-    0.012,
-    0.05 * s,
-    0.055,
-    0.025,
-    0.036,
-    grizzle,
-    "white",
-    "fur",
-  );
+function forepaw(s){
+  mm(()=>paw(0,0,0,grizzle),.187,.013,s*.05,PI/2,1.24);
 }
 function tail() {
-  // Wirehaired: thick at the root, coarse, carried up and back.
-  const { x, y } = TAILROOT;
-  line(x, y, 0, x - 0.14, y + 0.1, 0, 0.017, saddle, "twig", "white", "fur");
+  mm(()=>sweep('doxieBrush',[[-225,191,0,21],[-268,204,0,19],[-318,221,0,15],[-365,257,0,12],[-382,299,0,8],[-392,325,0,3],[-399,330,0,0]],saddle));
 }
 function leadPiece() {
   add("pole", 0, 0, 0, 0.011, 1, 0.011, lead, "white", 0, 0, 0);

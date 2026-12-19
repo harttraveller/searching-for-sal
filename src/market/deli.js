@@ -1,3 +1,5 @@
+import { eased } from '../edges.js';
+import { loft } from '../assets/profiles.js';
 // Benny's side of the deli counter at Hudson Market, with Benny stepped
 // away: the slicer with the ham still on its carriage, the roll for the
 // cab order opened and waiting on the Swiss that came short, the phone
@@ -10,7 +12,7 @@ import { add, animateParts, ball, box, group, line, pi, point, pole, ring } from
 import { touch } from '../touch.js';
 import { paper, print } from '../printshop.js';
 import { egg } from '../eggs/kit.js';
-import { brass, cream, iron } from '../block.js';
+import { brass, cream, iron, green } from '../block.js';
 import { slip } from './sheet.js';
 import './words.js';
 
@@ -95,7 +97,14 @@ function slicer() {
         add('pole', -0.01, 0.17, 0.016, 0.118, 0.002, 0.118, 0xf0b3ad, 'white', pi / 2);
         add('pole', -0.01, 0.17, -0.137, 0.11, 0.004, 0.11, 0xb0634d, 'white', pi / 2);
         // The pusher arm with its prongs, and its black handle.
-        line(-0.01, 0.17, -0.14, -0.01, 0.33, -0.2, 0.008, steel, 'pole', 'white', 'metal');
+        add('round',-.01,.17,-.148,.104,.012,.104,steel,'white',pi/2,0,0,'metal');
+        for(let j=0;j<7;j++){
+          const a=j*2*pi/7;
+          add('pole',-.01+.035*Math.sin(a),.17+.035*Math.cos(a),-.14,.006,.014,.006,steel,'white',pi/2);
+        }
+        line(-.092,.12,-.143,-.092,.17,-.159,.009,steel);
+        line(-.092,.17,-.159,-.01,.17,-.159,.009,steel);
+        line(-0.01, 0.17, -0.157, -0.01, 0.33, -0.2, 0.008, steel, 'pole', 'white', 'metal');
         add('ball', -0.01, 0.34, -0.205, 0.05, 0.035, 0.035, 0x1a1715);
       },
       9,
@@ -125,8 +134,16 @@ function waiting() {
   group(0.12, top, -0.72, 0.2, () => {
     box(0, 0.001, 0, 0.32, 0.002, 0.3, 0xf2ead8, 'white', 0, 0, 0, 'petal');
     for (const [x, open] of [[-0.065, 0], [0.075, 1]]) {
-      add('ball', x, 0.016, 0, 0.11, 0.032, 0.11, open ? 0xead2a4 : 0xc98a45, 'white', 0, 0, 0);
-      if (!open) for (let k = 0; k < 4; k++) add('ball', x + 0.006 * k - 0.009, 0.034 + 0.003 * k, 0.004 * (k % 2), 0.095, 0.006, 0.085, ham, 'white', 0, k * 0.7, 0.04);
+      const roll=loft('deliRoll',[[0,0],[.003,.033],[.011,.05],[.021,.056],[.03,.054],[.031,0]]);
+      add(roll,x,.002,0,1,1,.95,0xc98a45);
+      pole(x,.033,0,.049,.001,0xf3d6a3);
+      if (!open) for (let k=0;k<5;k++){
+        const a=k*2*pi/5;
+        group(x,.035+k*.002,0,a,()=>{
+          add('ball',.018,.002,0,.081,.005,.067,ham,'white',.12);
+          add('ball',.015,.008,.017,.08,.006,.031,k%2?0xe3a29b:ham,'white',-.26);
+        });
+      }
     }
     // Mustard on the open half, the knife left across the paper.
     add('ball', 0.075, 0.033, 0.005, 0.07, 0.003, 0.05, 0xcf9e1f, 'white', 0, 0.3, 0);
@@ -147,6 +164,33 @@ function scale() {
     zero = 0.923,
     full = zero + 8.1 * 0.098;
   group(1.219, top, -0.421, 0, () => {
+      eased(0,.043,0,.422,.084,.368,green);
+      eased(0,.104,0,.19,.052,.188,green);
+      box(.1,.052,.184,.091,.006,.005,0x171a17);
+      ring(0,.246,.142,.147,.008,brass);
+      add('round', 0, 0.246, 0, 0.316, 0.252, 0.316, green, 'white', pi / 2);
+      add('round', 0, 0.246, 0.131, 0.289, 0.027, 0.289, cream, 'white', pi / 2);
+      for (let n = 0; n < 46; n++) {
+        const a = 0.923 + n * 0.098;
+        box(
+          0.123 * Math.sin(a),
+          0.246 - 0.123 * Math.cos(a),
+          0.149,
+          0.003,
+          n % 5 ? 0.014 : 0.039,
+          0.005,
+          iron,
+          'white',
+          0,
+          0,
+          a,
+        );
+      }
+      ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
+      pole(0, 0.409, 0, 0.035, 0.093, brass);
+      const pan=loft('scalePan',[[0,0],[0,.053],[.011,.118],[.052,.211],[.071,.22],[.071,.213],[.055,.205],[.017,.115],[.009,.053],[.009,0]],48);
+      add(pan,0,.444,0,1,1,1,steel,'white',0,0,0,'metal');
+      ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
     const sound = where(0, 0.3, 0);
     const tick = () => {
       const t = now(),
@@ -161,7 +205,7 @@ function scale() {
     const still = () => (st.s === 0 || st.s === 1) && Math.abs(st.vel) < 2e-3 && Math.abs(st.angle - (st.s ? full : zero)) < 2e-3;
     // The parcel, from beside the scale up onto the pan.
     const from = [-0.37, 0.018, -0.33],
-      to = [0, 0.535, 0];
+      to = [0, 0.477, 0];
     const parcel = animateParts(
       from[0],
       from[1],
@@ -173,7 +217,12 @@ function scale() {
         if (still()) return true;
       },
       () => {
-        box(from[0], from[1], from[2], 0.15, 0.032, 0.11, 0xf4ecda, 'white', 0, 0, 0, 'petal');
+        eased(...from,.15,.032,.11,0xf4ecda,0,0,0,'lit','white',.22);
+        for(const s of [-1,1]){
+          box(from[0]+s*.075,from[1],from[2],.002,.032,.012,0xc73921);
+          box(from[0],from[1],from[2]+s*.055,.012,.032,.002,0xc73921);
+        }
+        box(from[0],from[1]+.0165,from[2],.012,.002,.11,0xc73921);
         box(from[0], from[1] + 0.017, from[2], 0.152, 0.003, 0.012, 0xc73921);
         box(from[0] - 0.02, from[1] + 0.0175, from[2], 0.05, 0.002, 0.03, 0xe7d9b9);
       },

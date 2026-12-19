@@ -95,53 +95,31 @@ function tumbler() {
     }
   };
   const flat = [0, 0, 0];
-  // Body: a plump diamond in section, fullest at the breast.
-  const nose = [0.1, 0.02, 0],
-    tail = [-0.1, 0.015, 0];
-  const ring = [
-    [0.02, 0.05, 0],
-    [0.02, 0.005, 0.045],
-    [0.02, -0.035, 0],
-    [0.02, 0.005, -0.045],
-  ];
-  for (let i = 0; i < 4; i++) {
-    const a = ring[i],
-      b = ring[(i + 1) % 4];
-    tri(nose, a, b, flat, 0);
-    tri(tail, b, a, flat, 0);
-  }
-  // Head: a small octahedron on the neck, and the beak.
-  const h = [0.125, 0.055, 0],
-    r = [0.03, 0.026, 0.022];
-  const tips = [
-    [h[0] + r[0], h[1], h[2]],
-    [h[0] - r[0], h[1] - 0.01, h[2]],
-    [h[0], h[1] + r[1], h[2]],
-    [h[0], h[1] - r[1], h[2]],
-    [h[0], h[1], h[2] + r[2]],
-    [h[0], h[1], h[2] - r[2]],
-  ];
-  for (const x of [0, 1])
-    for (const y of [2, 3])
-      for (const z of [4, 5]) {
-        const flip = (x + y + z) % 2;
-        if (flip) tri(tips[x], tips[y], tips[z], flat, 1);
-        else tri(tips[x], tips[z], tips[y], flat, 1);
+  // Closed transverse sections of a tumbler in flight. The shader
+  // receives zero beat weight on these vertices, including the neck.
+  const profile=rows=>{
+    let prev;
+    for(const [x,y,h,w,k] of rows){
+      const row=Array.from({length:14},(_,i)=>[x,y+h*sin(i*tau/14),w*cos(i*tau/14)]);
+      if(prev)for(let i=0;i<14;i++){
+        const j=(i+1)%14;
+        tri(prev[i],prev[j],row[i],flat,k);
+        tri(prev[j],row[j],row[i],flat,k);
       }
-  tri([0.08, 0.05, 0.02], [0.08, 0.05, -0.02], h, flat, 1);
-  tri([0.08, 0.05, 0.02], [0.06, 0.0, 0], [0.11, 0.035, 0], flat, 1);
-  tri([0.08, 0.05, -0.02], [0.11, 0.035, 0], [0.06, 0.0, 0], flat, 1);
-  tri([0.15, 0.055, 0.006], [0.15, 0.055, -0.006], [0.176, 0.049, 0], flat, 5);
-  tri([0.15, 0.06, 0], [0.15, 0.045, 0], [0.176, 0.049, 0], flat, 5);
-  // Tail fan with its dark band at the tip.
-  for (const s of [1, -1]) {
-    const a = [-0.09, 0.016, s * 0.025],
-      b = [-0.165, 0.005, s * 0.042],
-      c = [-0.19, 0.0, s * 0.047];
-    tri([-0.09, 0.016, 0], a, b, flat, 0);
-    tri([-0.09, 0.016, 0], b, [-0.165, 0.005, 0], flat, 0);
-    tri([-0.165, 0.005, 0], b, c, flat, 2);
-    tri([-0.165, 0.005, 0], c, [-0.19, 0.0, 0], flat, 2);
+      prev=row;
+    }
+  };
+  profile([[-.109,.012,0,0,0],[-.084,.014,.018,.02,0],[-.047,.01,.04,.038,0],[.018,.007,.048,.045,0],[.064,.011,.044,.04,0],[.086,.021,.038,.034,1],[.103,.039,.035,.028,1],[.124,.051,.029,.024,1],[.139,.053,.024,.02,1],[.15,.052,.015,.014,1],[.156,.051,0,0,1]]);
+  profile([[.146,.05,.01,.009,5],[.158,.05,.007,.006,5],[.176,.045,0,0,5]]);
+  for(const s of [-1,1]){
+    const eye=new T.SphereGeometry(.005,8,5).translate(.134,.058,s*.021).toNonIndexed().attributes.position;
+    const v=i=>[eye.getX(i),eye.getY(i),eye.getZ(i)];
+    for(let i=0;i<eye.count;i+=3)tri(v(i),v(i+1),v(i+2),flat,6);
+  }
+  for(let j=-4;j<=4;j++){
+    const base=[-.049,.016,j*.004],a=[-.168,.008,j*.009-.01],b=[-.168,.008,j*.009+.01];
+    tri(base,a,b,flat,0);
+    tri(a,b,[-.197,.006,j*.01],flat,2);
   }
   // Wings: the inner panel with two bars across it, then the pointed hand.
   for (const s of [-1, 1]) {
@@ -170,8 +148,15 @@ function tumbler() {
     quad(r2, r3, e2, e3, 0);
     quad(r3, r4, e3, e4, 4);
     quad(r4, rb, e4, eb, 0);
-    tri(ef, tip, eb, [0.5, 1, 0.5], 3);
-    tri(eb, tip, trail, [0.5, 1, 0.85], 3);
+    for(let j=0;j<13;j++){
+      const u=j/12,root=mid(ef,eb,u);
+      const point=[.02-.15*u,.023,s*(.329-.088*u*u)];
+      const edge=mid(root,point,.69);
+      const a=[edge[0]-.014,.024,edge[2]],b=[edge[0]+.014,.024,edge[2]];
+      tri(mid(ef,eb,max(0,u-.15)),a,b,[.5,.85,.85],3);
+      tri(mid(ef,eb,min(1,u+.15)),mid(ef,eb,max(0,u-.15)),a,[.5,.5,.85],3);
+      tri(a,point,b,[.85,1,.85],3);
+    }
   }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
@@ -194,14 +179,14 @@ void main(){
  vec3 p=position;
  float w=abs(wing),open=beat.z;
  // Folded, the wing lies along the back with the hand over the tail.
- p.z*=mix(.24,1.,open);
+ if(w>0.) p.z*=mix(.24,1.,open);
  p.x-=(1.-open)*.1*w;
  p.y+=(1.-open)*.018*w;
  float a=time*beat.x*6.2832+beat.y;
  float s=sin(a)+.2*sin(2.*a);
  p.y+=open*(beat.w*s*.17*w+.03*w*(1.-beat.w));
  p.x+=open*beat.w*-.03*cos(a)*w*w;
- C=tone<.5?coat:tone<1.5?mark:tone<2.5?mark:tone<3.5?mix(coat,mark,.6):tone<4.5?mark:vec3(.82,.66,.62);
+ C=tone>5.5?vec3(.014,.01,.009):tone<.5?coat:tone<1.5?mark:tone<2.5?mark:tone<3.5?mix(coat,mark,.6):tone<4.5?mark:vec3(.82,.66,.62);
  vec4 o=modelMatrix*instanceMatrix*vec4(p,1.);W=o.xyz;
  gl_Position=projectionMatrix*viewMatrix*o;}`,
   fragmentShader: `uniform vec3 sun;uniform float dusk;varying vec3 W;varying vec3 C;

@@ -1,3 +1,7 @@
+import { wrap } from '../assets/minuscule.js';
+import { cutout } from '../assets/miniatures.js';
+import { tub, spray, gardenSnail } from '../assets/sapling.js';
+import { vessel } from '../assets/miniatures.js';
 // The back yard of 51 Hudson, in the yard frame of yards.js (see
 // agents/claude/lore/yards-plan.md). Called once, inside the yard's section.
 // East side: local +x is south; the shop's own brick wall stands on the
@@ -126,8 +130,8 @@ function sundial() {
       box(-0.02, 0.03, 0, 0.11, 0.05, 0.004, brassy, 'white', 0.03, 0, 0, 'metal');
       ball(-0.05, 0.035, 0, 0.012, 0.01, 0.01, 0xb8b4a8, 'white', 'metal');
     });
-    plane(0.122, 0.62, 0.0, 0.1, 0.13, 0xffffff, 'y51dial', pi / 2, 0, 0, 'sign');
-    plane(0.1225, 0.62, 0.0, 0.11, 0.14, 0xd8e0e0, 'white', pi / 2, 0, 0, 'vitrine');
+    add(wrap('dialMemo',.82),0,.62,0,.123,.13,.123,0xffffff,'y51dial',0,pi/2,0,'sign');
+    add(wrap('dialCover',.9),0,.62,0,.124,.14,.124,0xd8e0e0,'white',0,pi/2,0,'vitrine');
     solid(0, 0.47, 0, 0.36, 0.94, 0.36);
   });
 }
@@ -137,10 +141,11 @@ function noonMark() {
   const X = -4.875,
     Z = -15.6;
   plane(X, 1.15, Z, 0.42, 1.05, 0xffffff, 'y51noon', pi / 2, 0, 0, 'scar');
-  line(-4.875, 2.25, Z, -4.55, 2.25, Z, 0.014, 0x2b2926, 'pole', 'white', 'metal');
+  line(-4.875,2.25,Z,-4.55,2.205,Z, 0.014, 0x2b2926, 'pole', 'white', 'metal');
   line(-4.875, 2.05, Z, -4.6, 2.25, Z, 0.01, 0x2b2926, 'pole', 'white', 'metal');
-  box(-4.55, 2.25, Z, 0.012, 0.12, 0.12, brassy, 'white', 0, 0, 0, 'metal');
-  add('pole', -4.545, 2.25, Z, 0.03, 0.014, 0.03, 0x111111, 'white', 0, 0, pi / 2);
+  const aperture=cutout('noonMarkPlate',[[-.06,-.06],[.06,-.06],[.06,.06],[-.06,.06]],.012,[[0,0,.015]]);
+
+  add(aperture,-4.556,2.25,Z,1,1,1,brassy,'white',0,0,-pi/2,'metal');
 }
 
 // ---- weather house and barometer by the door --------------------------------
@@ -168,7 +173,8 @@ function weather() {
     // The barometer beside it, its set hand left at yesterday's reading.
     const B = -0.34;
     add('pole', B, 0, 0.02, 0.2, 0.04, 0.2, 0x5a3420, 'wood', pi / 2, 0, 0);
-    plane(B, 0, 0.041, 0.17, 0.17, 0xece6d4, 'white');
+    add('pole',B,0,.0406,.17,.001,.17,0xece6d4,'white',pi/2);
+    ring(B,0,.041,.087,.004,brassy,0,0,'metal');
     for (let k = 0; k < 11; k++) {
       const a = -1.2 + k * 0.24;
       box(B + sin(a) * 0.07, cos(a) * 0.07, 0.042, 0.002, 0.012, 0.001, 0x2a2a22, 'white', 0, 0, -a);
@@ -202,8 +208,9 @@ function rainGauge() {
     Z = -12.7;
   group(X, 0, Z, 0, () => {
     box(0, 0.45, 0, 0.08, 0.9, 0.08, 0x6e5a44, 'wood');
-    pole(0, 1.05, 0, 0.065, 0.3, 0xb87333, 'white', 'metal');
-    add('cap', 0, 1.22, 0, 0.13, 0.04, 0.13, 0xb87333, 'white', pi, 0, 0, 'metal');
+    vessel(0,.9,0,.065,.3,0xb87333,'tin','metal');
+    vessel(0,1.192,0,.065,.048,0xb87333,'funnel','metal');
+    vessel(0,1.182,0,.065,.058,0xb87333,'sleeve','metal');
     ring(0, 1.24, 0, 0.065, 0.006, 0xc8844a, pi / 2, 0, 'metal');
     for (const y of [0.95, 1.12]) ring(0, y, 0, 0.066, 0.005, verd, pi / 2, 0, 'metal');
     // The tin for the book, on the side of the post.
@@ -229,6 +236,9 @@ function clockCase() {
     for (const s of [-1, 1]) box(s * 0.22, 1.65, 0, 0.02, 0.5, 0.3, oak, 'wood');
     for (const y of [1.41, 1.89]) box(0, y, 0, 0.46, 0.02, 0.3, oak, 'wood');
     for (const s of [-1, 1]) box(0, 1.65 + s * 0.2, 0.145, 0.44, 0.06, 0.02, 0x5a3c24, 'wood');
+    box(0,1.925,0,.46,.067,.3,oak,'wood');
+    const gable=cutout('clockGable',[[-.21,0],[.21,0],[0,.087]],.291);
+    add(gable,0,1.956,.146,1,1,1,oak,'wood',-pi/2);
     for (const s of [-1, 1]) box(s * 0.1, 2.0, 0, 0.26, 0.05, 0.32, 0x5a3c24, 'wood', 0, 0, s * -0.4);
     ball(0, 2.08, 0.0, 0.06, 0.08, 0.06, brassy, 'white', 'metal');
     // The hood's glass gone and the dial with it; ivy in a pot where the
@@ -310,9 +320,7 @@ function pots() {
 function crab() {
   const g = variation(5151);
   group(4.2, 0, -17.3, 0, () => {
-    add('cap', 0, 0.24, 0, 0.66, 0.48, 0.66, 0x6b4a32, 'wood', pi);
-    for (const y of [0.09, 0.39]) ring(0, y, 0, 0.31 + y * 0.05, 0.026, 0x3a3632, pi / 2, 0, 'metal');
-    pole(0, 0.46, 0, 0.3, 0.02, 0x2e2418, 'stone');
+    tub(.33,.48);
     line(0, 0.46, 0, -0.1, 1.2, 0.05, 0.05, 0x4a3a30, 'twig');
     const limbs = [];
     for (let k = 0; k < 6; k++) {
@@ -322,10 +330,7 @@ function crab() {
       line(-0.1, 1.2, 0.05, ...end, 0.02, 0x4a3a30, 'twig');
       limbs.push(end);
     }
-    for (const [x, y, z] of limbs) {
-      for (let k = 0; k < 12; k++) blade(x + g(-0.3, 0.3), y + g(-0.35, 0.2), z + g(-0.3, 0.3), 0.06, 0.05, g(0, 6.28), g(-0.7, 0.3), [0x8a7a2a, 0x6a7a2a, 0xa8822a, 0x5a6a2a][k % 4]);
-      for (let k = 0; k < 4; k++) ball(x + g(-0.3, 0.3), y + g(-0.4, 0.1), z + g(-0.3, 0.3), 0.025, 0.025, 0.025, k % 3 ? 0xa8241e : 0xc84a2a);
-    }
+    for(const tip of limbs) spray([-.1,1.2,.05],tip,g,'crab',6);
     for (let k = 0; k < 8; k++) ball(g(-0.6, 0.6), 0.012, g(-0.5, 0.5), 0.025, 0.022, 0.025, 0x8a2a1e);
     solid(0, 0.24, 0, 0.62, 0.48, 0.62);
   });
@@ -385,7 +390,7 @@ function workshopWindow() {
   for (let k = 0; k < 4; k++) {
     const x = X - 0.4 + k * 0.27,
       r = 0.05 + (k % 2) * 0.02;
-    add('cap', x, Y - 0.57 + r * 0.5, Z - 0.08, r * 2, r, r * 2, brassy, 'white', pi, 0, 0, 'metal');
+    vessel(x,Y-.57,Z-.08,r,r,brassy,'bowl','metal');
     pole(x, Y - 0.57 + r * 0.98, Z - 0.08, r * 0.8, 0.002, 0x7f9095, 'white', 'dew');
   }
   pool(X, 0.006, -11.9, 2.6);
@@ -408,7 +413,7 @@ function seat() {
     for (let k = 0; k < 4; k++) pole(0.3 + cos(k * 1.6) * 0.008, 0.479, 0.02 + sin(k * 1.6) * 0.008, 0.008 + k * 0.003, 0.002, k % 2 ? 0xb9b6ae : brassy, 'white', 'metal');
     add('cap', 0.3, 0.5, 0.02, 0.06, 0.05, 0.06, 0xdce6e4, 'white', pi, 0, 0, 'bottleglass');
     pole(0.42, 0.478, -0.05, 0.015, 0.025, 0x1a1a18, 'white');
-    add('cap', -0.3, 0.505, 0.0, 0.08, 0.09, 0.08, 0xefe9dc, 'white', pi, 0, 0, 'porcelain');
+    vessel(-.3,.464,0,.04,.087,0xefe9dc,'mug','porcelain');
     pole(-0.3, 0.538, 0.0, 0.035, 0.002, 0x8a6a3a, 'white');
     ring(-0.255, 0.505, 0.0, 0.022, 0.0055, 0xefe9dc, 0, 0, 'porcelain');
     solid(0, 0.24, 0, 1.4, 0.48, 0.44);
@@ -428,12 +433,11 @@ function small() {
       s = g(0.015, 0.05);
     ball(x, 0.001, z, s, s * 0.35, s, [0x4f6e26, 0x6c8a32, 0x3d5a22, 0x7e9440][k % 4], 'white', 'bryum');
   }
-  pole(0.3, 0.008, -14.55, 0.1, 0.016, 0xa65a3a, 'stone', 'porcelain');
-  plane(0.3, 0.0135, -14.55, 0.17, 0.17, 0x6c7a78, 'white', 0, -pi / 2, 0, 'dew');
+  vessel(.3,0,-14.55,.1,.016,0xa65a3a,'bowl','porcelain','stone');
+  pole(.3,.0135,-14.55,.086,.0006,0x6c7a78,'white','dew');
   plane(0.32, 0.0145, -14.53, 0.05, 0.05, 0xa8241e, 'maple', 0.7, -pi / 2);
   group(-4.4, 0.3, -13.62, 0, () => {
-    add('cap', 0, 0.012, 0.0, 0.022, 0.018, 0.02, 0x8a6a4a, 'white', pi / 2, 0, 0, 'porcelain');
-    ball(0.014, 0.002, 0.0, 0.024, 0.008, 0.009, 0x9a8a72, 'white', 'dew');
+    gardenSnail(0,0,0);
   });
   for (let k = 0; k < 3; k++) box(-1.6 + 0.12 * cos(k * 2.1), 0.012, -15.9 + 0.12 * sin(k * 2.1), 0.03, 0.024, 0.03, 0x9a5a3e, 'stone');
   for (let k = 0; k < 6; k++) ball(-1.6 + g(-0.07, 0.07), 0.003, -15.9 + g(-0.07, 0.07), 0.012, 0.005, 0.007, 0x6a6a68, 'white', 'porcelain');

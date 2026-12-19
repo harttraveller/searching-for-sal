@@ -1,3 +1,4 @@
+import {mm,coat,oval,sweep} from './assets/wildlife.js';
 // A grey squirrel in the tree pit outside the Night Owl. It is October, so
 // it is burying acorns: digging at one end of the pit, sitting up to look
 // round, scampering to the other end, then a turn up the trunk to hang head
@@ -244,60 +245,31 @@ function shaped() {
   }
   g.computeVertexNormals();
   shapes.duetSquirrel = g;
-  // The tail: a tube along a question mark, fattest in the middle.
-  const curve = new T.CatmullRomCurve3(
-    [
-      [-0.085, 0.055],
-      [-0.135, 0.07],
-      [-0.165, 0.12],
-      [-0.168, 0.185],
-      [-0.145, 0.24],
-      [-0.1, 0.262],
-      [-0.066, 0.24],
-    ].map(([x, y]) => new T.Vector3(x, y, 0)),
-  );
-  const rings = 28,
-    sides = 12,
-    tube = new T.TubeGeometry(curve, rings, 1, sides, false);
-  const t = tube.attributes.position;
-  for (let j = 0; j <= rings; j++) {
-    const u = j / rings,
-      c = curve.getPointAt(u),
-      r = 0.016 + 0.034 * Math.sin(PI * min(1, u * 1.15)) ** 0.7;
-    for (let k = 0; k <= sides; k++) {
-      const i = j * (sides + 1) + k;
-      const v = new T.Vector3(t.getX(i), t.getY(i), t.getZ(i)).sub(c);
-      const n = v.length() || 1;
-      // Pressed flat side to side, as a tail is held.
-      v.multiplyScalar(r / n);
-      v.z *= 0.72;
-      t.setXYZ(i, c.x + v.x, c.y + v.y, c.z + v.z);
-    }
-  }
-  tube.computeVertexNormals();
-  shapes.duetSquirrelTail = tube;
 }
 function body() {
-  add('duetSquirrel', 0, 0, 0, 1, 1, 1, grey, 'white', 0, 0, 0, 'fur');
-  // A pale belly and throat, the brown wash along the back.
-  ball(0.03, 0.045, 0, 0.13, 0.04, 0.062, cream, 'white', 'fur');
-  ball(0.0, 0.098, 0, 0.13, 0.022, 0.05, brown, 'white', 'fur');
-  ball(0.135, 0.088, 0, 0.06, 0.022, 0.034, cream, 'white', 'fur');
+  const pelt=coat('greySquirrel',['#8b7866','#847264','#695548','#8b7f6e'],(c,w,h)=>{
+    c.fillStyle='#cec2aa';c.fillRect(.62*w,0,.26*w,h);
+  },true);
+  add('duetSquirrel',0,0,0,1,1,1,0xffffff,pelt,0,0,0,'fur');
   ball(0.168, 0.099, 0, 0.008, 0.007, 0.011, dark, 'white', 'alloy');
   for (const s of [-1, 1]) {
     // Eyes ringed pale, small rounded ears.
     ball(0.137, 0.113, s * 0.02, 0.018, 0.015, 0.008, cream, 'white', 'fur');
     ball(0.139, 0.114, s * 0.0225, 0.011, 0.011, 0.007, dark, 'white', 'alloy');
-    ball(0.112, 0.135, s * 0.017, 0.011, 0.02, 0.008, brown, 'white', 'fur');
-    // Forelegs and paws, and the long hind feet under the haunch.
-    line(0.07, 0.05, s * 0.017, 0.08, 0.004, s * 0.019, 0.006, grey, 'pole', 'white', 'fur');
-    ball(0.083, 0.004, s * 0.019, 0.016, 0.008, 0.012, cream, 'white', 'fur');
-    ball(-0.035, 0.008, s * 0.028, 0.058, 0.014, 0.02, grey, 'white', 'fur');
-    ball(-0.045, 0.04, s * 0.03, 0.06, 0.055, 0.02, grey, 'white', 'fur');
+    mm(()=>{
+      oval(109,132,0,18,31,12,brown,0,0,.32);
+      oval(112,134,3*s,13,21,9,0x846454,0,0,.32);
+      sweep('squirrelFore',[[61,70,0,14],[54,41,0,11],[70,20,0,7],[77,7,0,5.5],[86,5,0,4]],grey);
+      sweep('squirrelHeel',[[-48,65,0,19],[-32,38,0,22],[-64,12,0,10],[-31,7,0,7],[-13,5,0,4]],grey);
+      for(const x of [-20,81])for(const j of [-1.5,-.5,.5,1.5])group(x,3,3*j,0,()=>{
+        sweep('squirrelToe',[[0,2,0,2],[5,1,0,1.9],[11,0,0,1.4],[14,-2,0,0]],cream);
+      },1,0,0);
+      for(let j=-1;j<=1;j++)sweep('treeWhisker'+s+j,[[151,96+j*2,0,.42],[160,98+3*j,12*s,.28],[164,95+7*j,29*s,0]],0xdcccb9,'white',5);
+    },0,0,.02*s);
   }
 }
-function tail() {
-  add('duetSquirrelTail', 0, 0, 0, 1, 1, 1, 0x56514b, 'white', 0, 0, 0, 'fur');
+function tail(){
+  mm(()=>sweep('squirrelPlume',[[-69,54,0,0],[-85,55,0,15],[-135,70,0,26],[-165,120,0,39],[-168,185,0,46],[-145,240,0,42],[-100,262,0,35],[-66,240,0,23],[-60,215,0,9],[-64,202,0,0]],0xffffff,coat('squirrelTail',['#cbbba0','#8b7e6b','#554b42','#786959','#625748'],undefined,true),18,44));
 }
 
 // ---- Putting it in the pit -----------------------------------------------

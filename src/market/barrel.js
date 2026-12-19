@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // The pickle barrel the soup board tells people to ask about, in the
 // pocket between the till and the cereal bay: oak staves, iron hoops,
 // brine, the half-sours riding in it, the tongs on a nail. Its loose lid
@@ -18,7 +19,7 @@ function barrel() {
     // Staves: a ring of narrow boards bellied at the middle.
     for (let k = 0; k < 18; k++) {
       const a = (k * 2 * pi) / 18;
-      for (const [y, h, rad] of [[0.18, 0.36, 0.225], [0.55, 0.38, 0.226]])
+      for (const [y, h, rad] of [[0.18, 0.36, 0.225], [0.575, 0.43, 0.226]])
         add('box', rad * Math.cos(a), y, rad * Math.sin(a), 0.08, h, 0.025, k % 3 ? oak : 0x6f4826, 'wood', 0, -a + pi / 2, 0);
     }
     for (const y of [0.06, 0.32, 0.5, 0.74]) ring(0, y, 0, y > 0.2 && y < 0.6 ? 0.245 : 0.235, 0.008, iron, pi / 2);
@@ -50,7 +51,7 @@ function barrel() {
       () => {
         pole(0, 0.8, 0, 0.25, 0.02, 0x8a5d36, 'wood');
         for (const x of [-0.08, 0.08]) box(x, 0.816, 0, 0.04, 0.014, 0.4, 0x6f4826, 'wood');
-        pole(0, 0.835, 0, 0.025, 0.03, 0x5a3a20, 'wood');
+        pole(0, 0.826, 0, 0.025, 0.036, 0x5a3a20, 'wood');
       },
     );
   });
@@ -58,10 +59,14 @@ function barrel() {
 
 function bowls() {
   group(-11.55, 0, 2.32, 0.4, () => {
-    pole(0, 0.022, 0, 0.065, 0.044, 0x8e2e2a);
+    vessel(0,0,0,.065,.044,0x8e2e2a,'bowl');
+    for(let i=0;i<61;i++){
+      const r=.0065*Math.sqrt(i);
+      add('pebble',r*Math.cos(i*2.4),.039+.003*Math.sin(3.1*i),r*Math.sin(i*2.4),.012,.008,.011,i%2?0x734527:0x4d3018);
+    }
     pole(0, 0.036, 0, 0.055, 0.004, 0x5b3a22);
     for (let k = 0; k < 9; k++) add('pebble', 0.07 * Math.cos(k * 2.3) * 0.4 + 0.12, 0.004, 0.06 * Math.sin(k * 1.7), 0.01, 0.006, 0.009, 0x5b3a22);
-    pole(0, 0.022, 0.16, 0.06, 0.044, 0xd9d6cc);
+    vessel(0,0,.16,.06,.044,0xd9d6cc,'bowl');
     pole(0, 0.038, 0.16, 0.052, 0.002, 0x4d5d63, 'white', 'dew');
   });
 }

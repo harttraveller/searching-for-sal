@@ -1,3 +1,5 @@
+import { loft } from '../assets/profiles.js';
+import { wateringCan, vessel } from '../assets/miniatures.js';
 // The roof of 45, Tiny Town (the Ruggiero): the Parks' roof. Mrs Park on
 // the fourth floor keeps her crocks here in the sun along the Charles
 // Street parapet, with her peppers and a tray of them drying; Joe brings
@@ -46,11 +48,11 @@ function deckChair(cx, cz, yaw) {
           // The long rails, front foot to the top of the back.
           line(u, 0.0, 0.36, u, 0.98, -0.44, 0.017, deal, 'pole', 'wood');
           // The rear legs, to the notch under the seat.
-          line(u * 0.92, 0.0, -0.36, u * 0.92, 0.52, 0.12, 0.016, deal, 'pole', 'wood');
+          line(u * 0.92, 0.0, -0.36, u * 0.92, 0.4, 0.27, 0.016, deal, 'pole', 'wood');
           // The ratchet bar that holds the back at its notch.
-          line(u * 0.96, 0.2, -0.33, u * 0.96, 0.32, 0.25, 0.012, teak, 'pole', 'wood');
+          line(u * 0.96, 0.12, -0.17, u * 0.96, 0.32, 0.144, 0.012, teak, 'pole', 'wood');
         }
-        for (const [y, z] of [[0.98, -0.44], [0.4, 0.27], [0.02, -0.36], [0.32, 0.25]]) line(-0.29, y, z, 0.29, y, z, 0.015, deal, 'pole', 'wood');
+        for (const [y, z] of [[0.98, -0.44], [0.4, 0.27], [0.02, -0.36], [0.32, 0.144]]) line(-0.29, y, z, 0.29, y, z, 0.015, deal, 'pole', 'wood');
         // The sling sags from the top bar to the front bar.
         const sag = [
           [0.97, -0.43],
@@ -66,7 +68,7 @@ function deckChair(cx, cz, yaw) {
           const len = Math.hypot(y1 - y0, z1 - z0),
             tilt = Math.atan2(z1 - z0, y1 - y0);
           for (let j = 0; j < 5; j++)
-            box(-0.22 + j * 0.11, (y0 + y1) / 2, (z0 + z1) / 2, 0.111, len + 0.004, 0.006, stripes[j], 'white', 0, tilt, 0, 'velvet');
+            box(-0.22 + j * 0.11, (y0 + y1) / 2, (z0 + z1) / 2, 0.11, len + 0.001, 0.006, stripes[j], 'white', 0, tilt, 0, 'velvet');
         }
       }),
   );
@@ -95,7 +97,7 @@ function crate(x, z, yaw) {
     // The flask and its cup.
     pole(0.1, 0.31 + 0.13, 0.09, 0.04, 0.26, 0x2e5f4a, 'white', 'metal');
     pole(0.1, 0.31 + 0.27, 0.09, 0.043, 0.03, 0x1d1c1a);
-    pole(-0.03, 0.31 + 0.04, 0.12, 0.038, 0.08, 0x2e5f4a, 'white', 'metal');
+    vessel(-.03,.31,.12,.038,.08,0x2e5f4a,'mug','metal');
     pole(-0.03, 0.31 + 0.076, 0.12, 0.034, 0.004, 0x3a2416);
   });
   // The radio: a small grey portable with a silver grille and a tuning
@@ -153,12 +155,10 @@ function crate(x, z, yaw) {
 
 // An onggi crock: belly, shoulder, a lid like an upturned bowl.
 function crock(x, z, r, h, lidded) {
-  const foot = r * 0.62;
-  pole(x, 0.03, z, foot, 0.06, crockGlaze, 'stone');
-  add('ball', x, 0.06 + h * 0.47, z, r * 2, h * 0.98, r * 2, crockGlaze, 'stone');
-  pole(x, 0.06 + h * 0.92, z, r * 0.74, h * 0.1, 0x43271a, 'stone');
-  // A drip line of paler glaze round the shoulder, where the kiln ran it.
-  ring(x, 0.06 + h * 0.74, z, r * 0.9, 0.006, 0x6d4a30, pi / 2, 0, 'lit');
+  pole(x,.03,z,r*.59,.06,crockGlaze,'stone');
+  const jar=loft('glazedCrock',[[0,0],[0,.61],[.11,.75],[.37,.96],[.55,1],[.74,.91],[.87,.69],[.92,.74],[.97,.74],[.97,.655],[.88,.63],[.71,.86],[.49,.94],[.28,.84],[.07,.61],[.07,0]],36);
+  add(jar,x,.06,z,r,h,r,crockGlaze,'stone');
+  ring(x,.06+h*.74,z,r*.906,.005,0x8f6241,pi/2);
   const top = 0.06 + h * 0.97;
   if (!lidded) return top;
   return top;
@@ -186,7 +186,7 @@ function crocks() {
   // smoothed flat with the back of a spoon, and a square of cloth.
   const r = 0.27,
     y = 0.12 + 0.06 + 0.62 * 0.97;
-  pole(4.3, y - 0.035, -2.85, r * 1.4, 0.006, 0x5a1a10, 'white', 'glaze');
+  pole(4.3, y - 0.035, -2.85, r * .67, 0.006, 0x5a1a10, 'white', 'glaze');
   add('ball', 4.3, y - 0.031, -2.85, r * 1.1, 0.012, r * 0.9, 0x6b2014, 'white', 0, 0, 0, 'glaze');
   box(4.36, y - 0.026, -2.9, 0.16, 0.002, 0.16, 0xe8e0cc, 'white', 0.3, 0, 0, 'velvet');
   mover(
@@ -232,7 +232,7 @@ function peppers() {
   solid(tx, 0.11, tz, 0.9, 0.22, 0.9);
   for (const [x, z, seed] of [[4.25, -5.2, 1], [4.25, -5.65, 2], [3.7, -5.75, 3]]) {
     const r = generator(4600 + seed);
-    pole(x, 0.18, z, 0.15, 0.36, white, 'white', 'lit');
+    vessel(x,0,z,.151,.36,white,'tin');
     ring(x, 0.355, z, 0.152, 0.008, 0xd8d3c6, pi / 2);
     pole(x, 0.33, z, 0.14, 0.006, 0x3a2a1c);
     for (let k = 0; k < 7; k++) {
@@ -436,14 +436,13 @@ function standpipe() {
   );
   // The can, galvanized, its rose off and hung on the handle.
   group(x - 0.14, 0, z, 0.6, () => {
-    pole(0, 0.12, 0, 0.1, 0.24, galv, 'white', 'metal');
-    pole(0, 0.235, 0, 0.09, 0.004, 0x4f5f63);
-    line(0.09, 0.05, 0, 0.3, 0.27, 0, 0.012, galv, 'pole', 'white', 'metal');
-    ring(-0.0, 0.29, 0, 0.09, 0.008, galv, 0, 0, 'metal');
+    wateringCan(0,0,galv);
     solid(0, 0.13, 0, 0.22, 0.26, 0.22);
   });
   // The hose, coiled on the tar.
   for (let k = 0; k < 5; k++) ring(x + 0.35, 0.012 + k * 0.016, z + 0.05, 0.2 - k * 0.012, 0.012, 0x2f6b3a, pi / 2 + (k % 2 ? 0.05 : -0.04), 0, 'lit');
+  line(x,.55,z,x+.024,.488,z+.007,.022,0xad8748,'pole','white','metal');
+  line(x+.02,.498,z+.005,x+.024,.486,z+.007,.026,0x92703a,'pole','white','metal');
   line(x + 0.18, 0.08, z + 0.05, x, 0.55, z, 0.012, 0x2f6b3a);
 }
 

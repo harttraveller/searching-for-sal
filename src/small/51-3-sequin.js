@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 51 Hudson, third floor, the dancers' common room: on the boards between
 // the barre and the bath, where Nina Evans sews on her ribbons, a cup
 // sequin has come off a costume and lies hollow side up, a silver dish
@@ -15,9 +16,8 @@ export function sequin() {
   const [x, z] = sequinAt;
   group(x, 0, z, 0, () => {
     // The dish: a shallow cone of foil, its rim, the hole.
-    add('cap', 0, 0.00045, 0, 0.0062, 0.0009, 0.0062, 0xd8dce4, 'white', pi, 0, 0, 'metal');
-    hoop(0, 0.0009, 0, 0.003, 0xe8ecf2, pi / 2, 0, 'metal');
-    ball(0, 0.0002, 0, 0.0008, 0.0003, 0.0008, 0x101012, 'white', 'porcelain');
+    const dish=loft('sequinDish',[[0,.39],[0,1.75],[.83,3.11],[.95,3.04],[.13,1.7],[.13,.39],[0,.39]],16);
+    add(dish,0,0,0,.001,.001,.001,0xd8dce4,'white',0,0,0,'metal');
     // Rosin, a scatter of grains up to a millimetre and a half.
     for (let k = 0; k < 14; k++) {
       const a = k * 2.399,

@@ -1,4 +1,6 @@
-import { ball, box, group, line, plane, pole, solid, pi } from '../../../render.js';
+import { capBody } from '../../../ground/finds.js';
+import { loft } from '../../profiles.js';
+import { add, ball, box, group, line, plane, pole, solid, pi } from '../../../render.js';
 import { slip } from '../../../roofs/kit.js';
 
 export function cardTable() {
@@ -7,6 +9,10 @@ export function cardTable() {
     z = -4.4;
   group(x, 0, z, 0.15, () => {
     for (const u of [-1, 1]) for (const v of [-1, 1]) line(u * 0.36, 0, v * 0.36, u * 0.34, 0.7, v * 0.34, 0.012, 0x2b2a28, 'pole', 'white', 'metal');
+    for(const u of [-1,1])for(const v of [-1,1]) {
+      line(u*.347,.455,v*.347,u*.154,.703,v*.34,.007,0x5a5a57,'pole','white','metal');
+      box(u*.36,.015,v*.36,.033,.03,.033,0x202024);
+    }
     box(0, 0.715, 0, 0.8, 0.025, 0.8, 0x3c5a48, 'wood');
     solid(0, 0.36, 0, 0.8, 0.72, 0.8);
     // The board and the men, set from the cards.
@@ -17,11 +23,11 @@ export function cardTable() {
     for (const [u, v, black] of men) {
       const cx = (u + 0.5) * 0.045 - 0.0,
         cz = (v - 0.5) * 0.045;
-      pole(cx, 0.745, cz, 0.012, 0.03, black ? 0x1f1c1a : 0xe6dcc4, 'wood');
-      ball(cx, 0.766, cz, 0.016, 0.016, 0.016, black ? 0x1f1c1a : 0xe6dcc4, 'wood');
+      const pawn=loft('pawnPostal',[[0,0],[0,13],[2,13],[4,11],[5,12],[7,9],[9,7],[17,4],[20,7],[22,7],[23,5],[26,7],[31,7],[35,3],[36,0]],16);
+      add(pawn,cx,.729,cz,.001,.001,.001,black?0x211b18:0xdad2bc,'wood');
     }
     // A ginger ale cap for the white knight.
-    pole(-0.25 * 0.18, 0.734, 0.3 * 0.18, 0.013, 0.006, 0x2e7d3c, 'white', 'metal');
+    capBody(-.25*.18,.729,.3*.18,0x2e7d3c);
     // Manny's card under a stone.
     slip('w50card', 0.26, 0.729, 0.2, 0.15, 0xf0e6cc, -0.4, -pi / 2);
     ball(0.28, 0.745, 0.22, 0.05, 0.035, 0.04, 0x8a837a, 'stone');

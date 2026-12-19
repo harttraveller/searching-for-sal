@@ -39,9 +39,14 @@ export function sandbox() {
     line(0.05, 0.21, 0.25, 0.1, 0.36, 0.33, 0.012, 0xd23c2a);
     box(0.04, 0.215, 0.23, 0.07, 0.008, 0.06, 0xd23c2a, 'white', 0.6);
     // The lid: two boards on a batten, hinged at the back.
+    for(const x of [-.45,.45]) box(x,.296,-.474,.068,.078,.009,0x504534,'white',0,0,0,'metal');
     hinge(0, 0.335, -0.47, -1.9, { axis: 'x', title: ['Lift the lid', 'Shut the lid'], sound: 'lid', time: 0.7 }, () => {
-      box(0, 0, 0.47, 1.26, 0.022, 0.96, 0x9b8160, 'wood');
-      box(0, 0, 0.23, 1.26, 0.003, 0.003, 0x5a4a3a, 'wood');
+      for(let k=0;k<5;k++)box(0,0,.086+k*.192,1.26,.022,.19,[0x967c5b,0x9b8160,0xa48b68][k%3],'wood');
+      for(const x of [-.45,.45]){
+        line(x-.045,0,0,x+.045,0,0,.014,0x554635,'pole','white','metal');
+        box(x,.012,.061,.05,.005,.123,0x504534,'white',0,0,0,'metal');
+        for(const z of [.031,.099])pole(x,.015,z,.004,.002,0x88745e,'white','metal');
+      }
       for (const x of [-0.45, 0.45]) box(x, -0.022, 0.47, 0.05, 0.022, 0.86, 0x8a7052, 'wood');
       box(0, 0.016, 0.92, 0.12, 0.012, 0.02, 0x2d2b28, 'white', 0, 0, 0, 'metal');
     });

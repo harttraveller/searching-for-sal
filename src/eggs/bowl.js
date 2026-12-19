@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // Against the front of Village Coffee, north of its door: the steel bowl
 // the café fills for dogs every morning, two plane leaves floating in it.
 // At cat height it is a drink, and the water rings out from the tongue.
@@ -13,12 +14,12 @@ const X = -3.08,
 export function bowl() {
   const steel = 0xa9aeb0,
     rim = 0.062;
-  add('cap', X, 0.032, Z, 0.21, 0.064, 0.21, steel, 'white', pi, 0, 0, 'alloy');
+  vessel(X,0,Z,.105,.063,steel,'bowl','alloy');
   ring(X, rim, Z, 0.105, 0.006, 0xc4c8c9, pi / 2, 0, 'alloy');
-  pole(X, rim - 0.012, Z, 0.096, 0.002, 0x2e3a3f, 'white', 'glass');
+  pole(X, rim - 0.012, Z, 0.089, 0.002, 0x496770, 'white', 'glass');
   // Two leaves come down off the street tree.
-  add('planeLeaf', X + 0.03, rim - 0.01, Z - 0.02, 0.05, 0.05, 0.05, 0xe0902e, 'veins', -pi / 2, 0.7, 0, 'leaf');
-  add('planeLeaf', X - 0.04, rim - 0.01, Z + 0.03, 0.04, 0.04, 0.04, 0xc8641c, 'veins', -pi / 2, 2.6, 0, 'leaf');
+  add('planeLeaf', X + 0.03, rim - 0.01, Z - 0.02, 0.05, 0.05, 0.05, 0xe0902e, 'veins', 0, 0.7, 0, 'leaf');
+  add('planeLeaf', X - 0.04, rim - 0.01, Z + 0.03, 0.04, 0.04, 0.04, 0xc8641c, 'veins', 0, 2.6, 0, 'leaf');
   let since = -99;
   const ripple = animateParts(
     X,

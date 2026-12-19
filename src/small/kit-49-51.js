@@ -1,3 +1,6 @@
+import { wickLight, dustTrack } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
+import { cutout } from '../assets/miniatures.js';
 // What the small places of 49 and 51 Hudson share: one sheet for their
 // papers, the east side's lamp (a brass lipstick case for a fount, the
 // glass of a burnt-out tree light for a chimney), the light it throws, a
@@ -34,7 +37,17 @@ export function cell(key, aspect, paint) {
 }
 // A paper in someone's hand, wrapped to the cell; '|' breaks a line.
 export function note(key, who, text, aspect = 0.75, px = 26, tool = '') {
-  cell(key, aspect, (c, w) => write(c, text, w * 0.07, px * 1.2, { who, px, width: w * 0.86, color: '#ffffff', tool }));
+  cell(key, aspect, (c,w,h)=>{
+    const paint = (size)=>write(c,text,w*.07,size*1.2,{who,px:size,width:w*.86,color:'#ffffff',tool});
+    c.save();
+    c.beginPath();
+    c.rect(0,0,0,0);
+    c.clip();
+    let size=px;
+    while(size>8 && paint(size).bottom+size*.42>h) size--;
+    c.restore();
+    paint(size);
+  });
 }
 // Printed matter: centred lines of type, '|' between lines; a line that
 // starts with '*' is set larger.
@@ -49,7 +62,7 @@ export function printed(key, text, aspect, px, face = 'Georgia', weight = 'bold'
       const s = size(t);
       y += s * 1.18;
       c.font = `${weight} ${Math.round(s)}px ${face}`;
-      c.fillText(t.replace(/^\*/, ''), w / 2, y - s * 0.22);
+      c.fillText(t.replace(/^\*/, ''), w / 2, y - s * 0.22,w*.92);
     }
   });
 }
@@ -119,10 +132,10 @@ export function lamp(x, y, z, s = 1) {
     hoop(0, 0.021, 0, 0.0074, 0x8e7032, pi / 2, 0, 'alloy');
     pole(0, 0.0278, 0, 0.0058, 0.0016, 0x9a2a22, 'white', 'porcelain');
     pole(0, 0.0295, 0, 0.0007, 0.003, 0xe8dcc0, 'white', 'porcelain');
-    add('jewel', 0, 0.0325, 0, 0.0026, 0.0058, 0.0026, 0xffc35a, 'white', 0, 0, 0, 'glow');
-    // The chimney, clear glass going smoky at the top.
-    ball(0, 0.0395, 0, 0.0138, 0.022, 0.0138, 0xe4ecef, 'white', 'glass');
-    pole(0, 0.0506, 0, 0.0024, 0.0024, 0x2a2622, 'white', 'porcelain');
+    wickLight(0,.0325,0,.0013,0xffc35a);
+    const chimney=loft('bulbChimney',[[0,5.2],[4,6.4],[10,6.5],[15,4.8],[20,3.6],[22,4.2],[22,3.7],[20,3.25],[15,4.4],[10,6.1],[4,6.1],[0,4.8]],18);
+    add(chimney,0,.0278,0,.001,.001,.001,0xcddbe0,'white',0,0,0,'glass');
+    torus(0,.0498,0,.004,.00032,0x99877a,pi/2,0,'glass');
   }, s);
 }
 // The soft disc a small lamp throws on the boards round it: strong after
@@ -149,11 +162,10 @@ export function thread(x0, y0, z0, x1, y1, z1, col = 0x9a2a24, r = 0.00025, mode
 // high, gnawed at the edges, with a lip of crumbs before it.
 export function mouth(x, z, w, h, yaw = 0) {
   group(x, 0, z, yaw, () => {
-    plane(0, h / 2, 0.0015, w, h, 0x0b0907, 'white', 0, 0, 0, 'petal');
-    for (let k = 0; k < 7; k++) {
-      const a = (k / 6) * pi;
-      plane(Math.cos(a) * w * 0.52, h * 0.5 + Math.sin(a) * h * 0.52, 0.0018, w * 0.22, h * 0.14, 0x8a7458, 'white', 0, 0, a, 'petal');
-    }
+    const border=[[-.5,0],[-.45,.21],[-.46,.56],[-.39,.67],[-.38,.78],[-.21,.91],[-.14,.88],[.04,1],[.14,.94],[.32,.88],[.37,.73],[.42,.69],[.43,.41],[.49,.35],[.5,0]];
+    const mouthShape=cutout('gnawedOpening',border,.0002);
+    add(mouthShape,0,0,.0012,w*1.09,1,h*1.07,0x976f49,'white',-pi/2,0,0,'petal');
+    add(mouthShape,0,0,.0016,w,1,h,0x150e09,'white',-pi/2,0,0,'petal');
     for (let k = 0; k < 5; k++) ball((k - 2) * w * 0.2, 0.0012, 0.01 + (k % 2) * 0.006, 0.0035, 0.002, 0.003, 0xcdbb98, 'white', 'petal');
   });
 }
@@ -163,12 +175,7 @@ export function worn(x0, z0, x1, z1, wide = 0.032, dust = 0x7a7064) {
   const len = Math.hypot(x1 - x0, z1 - z0),
     yaw = Math.atan2(x1 - x0, z1 - z0);
   group((x0 + x1) / 2, 0.0004, (z0 + z1) / 2, yaw, () => {
-    for (const s of [-1, 1]) plane((s * (wide + 0.016)) / 2, 0, 0, 0.016, len, dust, 'white', 0, -pi / 2, 0, 'petal');
-    for (let k = 0; k < Math.floor(len / 0.11); k++) {
-      const t = -len / 2 + 0.05 + k * 0.11,
-        s = k % 2 ? 1 : -1;
-      ball(s * (wide / 2 + 0.006 + 0.003 * (k % 3)), 0.0011, t, 0.006, 0.002, 0.008, 0x8a8074, 'white', 'petal');
-    }
+    dustTrack(len,wide,dust);
   });
 }
 

@@ -1,3 +1,4 @@
+import { eased } from '../../../edges.js';
 import { add, box, ball, pole, line, ring, group, pi } from '../../../render.js';
 import { slide } from '../../../works.js';
 import { paperOnWall as sign } from '../../../printshop.js';
@@ -38,7 +39,9 @@ export function till() {
   );
   // The body, with three rows of keys on its sloping front.
   group(0, 0.118, -0.02, 0, () => {
-    box(0, 0.11, 0, 0.36, 0.22, 0.26, brass, 'white', 0, 0, 0, 'metal');
+    eased(0,.108,-.013,.36,.22,.246,0x762819,0,0,0,'lit','white',.14);
+    eased(0,.217,-.01,.373,.023,.268,brass);
+    eased(0,.107,.12,.34,.186,.046,dark,0,.24);
     for (const s of [-1, 1]) {
       ball(s * 0.18, 0.225, 0.13, 0.03, 0.03, 0.03, 0xe0b45c, 'white', 'metal');
       ball(s * 0.18, 0.225, -0.13, 0.03, 0.03, 0.03, 0xe0b45c, 'white', 'metal');
@@ -49,19 +52,26 @@ export function till() {
       for (let k = 0; k < 7; k++) {
         const x = -0.135 + k * 0.045,
           y = 0.05 + row * 0.045,
-          z = 0.16 - row * 0.012;
-        line(x, y, z - 0.03, x, y + 0.012, z + 0.006, 0.0035, 0x5d4a2a);
-        pole(x, y + 0.016, z + 0.008, 0.013, 0.008, 0xf2ead8, 'white', 'velvet');
+          z = 0.177 - row * 0.012;
+        line(x, y, z - 0.055, x, y + 0.012, z + 0.006, 0.0035, 0x5d4a2a);
+        group(x,y+.014,z+.008,0,()=>{
+          add('round',0,0,0,.037,.01,.037,brass,'white',pi/2,0,0,'metal');
+          add('round',0,0,.005,.031,.003,.031,0xffedc1,'white',pi/2);
+          const value=String([1,5,10,15,20,25,50][k])+['¢','', '0'][row];
+          sign('toyButton'+row+'_'+k,value,0,0,.007,.024,.015,'#ffedc1','#361f11','Georgia');
+        },1,-.45);
       }
     // The window on top, with the sale flags behind its glass.
     box(0, 0.255, 0, 0.3, 0.07, 0.12, brass, 'white', 0, 0, 0, 'metal');
-    box(0, 0.255, 0.062, 0.24, 0.045, 0.004, 0x1c1a18);
+    for(const s of [-1,1]) box(0,.255,.062*s,.24,.045,.004,0x1c1a18);
+    sign('toyZeroBack','0  0  .  0  0',0,.255,-.0643,.18,.038,'#201917','#f8df96','Georgia',pi);
     add('cap', 0, 0.305, 0, 0.08, 0.04, 0.08, 0xe0b45c, 'white', 0, 0, 0, 'metal');
     // The crank on the right.
     line(0.19, 0.1, 0, 0.23, 0.1, 0, 0.008, brass, 'pole', 'white', 'metal');
     line(0.23, 0.1, 0, 0.23, 0.02, 0.04, 0.006, brass, 'pole', 'white', 'metal');
     ball(0.23, 0.02, 0.05, 0.022, 0.034, 0.022, 0x2a1810);
   });
+  sign('toyZero','0  0  .  0  0',0,.373,.0443,.18,.038,'#201917','#f8df96','Georgia');
   // The flag rises with the drawer.
   running(
     0,
@@ -72,8 +82,8 @@ export function till() {
       return false;
     },
     () => {
-      sign('toyTillFlag', '$ 12.95', 0, 0.33, 0.044, 0.15, 0.04, '#f4ead0', '#7a1c14', 'Georgia');
-      sign('toyTillFlagBack', '$ 12.95', 0, 0.33, -0.004, 0.15, 0.04, '#f4ead0', '#7a1c14', 'Georgia', pi);
+      sign('toyTillFlag', '$ 12.95', 0, 0.328, 0.045, 0.15, 0.04, '#f4ead0', '#7a1c14', 'Georgia');
+      sign('toyTillFlagBack', '$ 12.95', 0, 0.328, -0.081, 0.15, 0.04, '#f4ead0', '#7a1c14', 'Georgia', pi);
     },
     4,
   );

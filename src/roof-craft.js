@@ -1,3 +1,4 @@
+import { ribbon } from './assets/minuscule.js';
 import { silver as tuft } from './moss.js';
 import { box, pole, ring, ball, group, line, plane, add, pi, solid } from './render.js';
 import { variation } from './street-trees.js';
@@ -23,36 +24,23 @@ export function slates(x, w, a, b) {
 function birdie(x, d, tilt) {
   // A nylon shuttle with one of the vanes split and sticking out.
   group(x, roofProfile(4, x, d) + 0.016, -d, 0, () => {
-    ball(0, 0, 0, 0.026, 0.029, 0.026, 0xddcdaa);
-    for (let i = 0; i < 16; i++) {
-      const a = (i * pi) / 8,
-        r = i === 3 ? 0.046 : 0.032;
-      const pt = (t) => {
-        const v = 0.012 + (r - 0.012) * t;
-        return [
-          v * cos(a),
-          sin(a) * v * cos(tilt) + 0.061 * sin(tilt) * t,
-          sin(a) * v * sin(tilt) - 0.061 * cos(tilt) * t,
-        ];
-      };
-      line(...pt(0), ...pt(1), 0.0007, 0xe5efb8, 'twig');
-      const [X, Y, Z] = pt(0.671);
-      add('ball', X, Y, Z, 0.006, 0.001, 0.041, 0xe3e7bc, 'white', tilt, 0, a - pi / 2);
-    }
-    for (const [t, col] of [
-      [0.117, 0x1762a0],
-      [0.852, 0xd2dd93],
-      [0.984, 0xe4f4a6],
-    ])
-      ring(
-        0,
-        0.061 * sin(tilt) * t,
-        -0.061 * cos(tilt) * t,
-        0.012 + 0.02 * t,
-        t < 0.5 ? 0.0026 : 0.0011,
-        col,
-        tilt,
-      );
+    group(0,0,0,0,()=>{
+      ball(0,0,0,.026,.026,.029,0xddcdaa);
+      line(0,0,0,0,0,-.009,.013,0xddcdaa);
+      line(0,0,-.005,0,0,-.012,.0135,0x20579c);
+      for(let i=0;i<16;i++){
+        const split=i===3;
+        group(0,0,0,0,()=>{
+          const pt=(t)=>[.012+.02*t+(split?.014*t*t:0),0,-.011-.052*t];
+          line(...pt(0),...pt(.93),.00063,0xdbe4a2,'twig');
+          ribbon('birdieLeaf'+split,8,(t,s)=>{
+            const [x,,z]=pt(.31+.69*t);
+            return [x-.0006*Math.sin(t*pi),(2*s-1)*(.001+.005*Math.sin(1.95*t)),z];
+          },0xe5efb8);
+        },1,0,i*pi/8);
+      }
+      for (const t of [.25,.69,.965]) ring(0,0,-.011-.052*t,.012+.02*t,.00086,0xd8e498);
+    },1,tilt);
     solid(0, 0.009, -0.012, 0.044, 0.056, 0.059);
   });
 }

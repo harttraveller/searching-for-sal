@@ -1,3 +1,5 @@
+import { loft } from './assets/profiles.js';
+import { cutout,disc,vessel } from './assets/miniatures.js';
 import { variation as plantSeed } from './street-trees.js';
 import { nightThings } from './night-things.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
@@ -42,22 +44,25 @@ function fruit(x, y, z, k) {
   if (k === 2) {
     for (let j = 0; j < 9; j++)
       ball(x + 0.063 * Math.cos(j * 0.698), y, z + 0.063 * Math.sin(j * 0.698), 0.09, 0.163, 0.091, c);
-    line(x, y + 0.08, z, x - 0.023, y + 0.134, z, 0.018, 0x595227);
+    ball(x,y,z,.158,.149,.158,c);
+    line(x, y + 0.071, z, x - 0.023, y + 0.134, z, 0.018, 0x595227);
   } else {
     const theta = rand(-0.72, 0.81),
       dx = 0.053 * Math.sin(theta),
       dy = 0.053 * Math.cos(theta);
     const size = rand(0.077, 0.094);
-    ball(x, y, z, size, size * 0.933, size * 0.983, c);
-    if (k === 1) ball(x + dx * 0.57, y + dy * 0.57, z, 0.067, 0.082, 0.065, c);
+    const shape=k===1
+      ?loft('orchardPear',[[-.45,0],[-.43,.22],[-.33,.39],[-.19,.475],[.02,.48],[.23,.39],[.43,.27],[.62,.205],[.695,.135],[.71,0]],14)
+      :loft('orchardApple',[[-.35,0],[-.419,.18],[-.381,.285],[-.225,.4],[-.02,.472],[.19,.5],[.34,.451],[.445,.31],[.407,.16],[.307,0]],14);
+    add(shape,x,y,z,size,size,size,c,'white',0,0,-theta);
     const f = k === 1 ? 1.49 : 1;
     line(x + dx * 0.47, y + dy * 0.47, z, x + dx * f, y + dy * f, z + 0.012, 0.003, iron, 'twig');
     if (rand() < 0.19)
       add(
         'ball',
         x + dx * f + 0.009,
-        y + dy * f - 0.013,
-        z,
+        y + dy * f - .004,
+        z+.012,
         0.048,
         0.006,
         0.019,
@@ -87,8 +92,8 @@ function crate(x, y, z, k) {
     for (let a = 0; a < n; a++)
       for (let b = 0; b < m; b++) {
         fruit(
-          ((a + 0.5) / n - 0.5) * 0.576 + rand(-0.011, 0.011),
-          (k === 2 ? 0.297 : 0.261) + rand(0, 0.012),
+          ((a + 0.5) / n - 0.5) * 0.556 + rand(-0.016, 0.016)+.011*Math.sin(b*3),
+          (k === 2 ? 0.297 : 0.261) + rand(0, 0.021)+.009*Math.cos(a+b),
           ((b + 0.5) / m - 0.5) * 0.875 + rand(-0.01, 0.01),
           k,
         );
@@ -478,32 +483,6 @@ function market() {
       );
       box(x, 1.395, -0.921, 0.042, 0.044, 0.023, iron);
     }
-    // A vintage scale complete with a shallow pan, needle and counterweight.
-    group(1.219, 1.483, -0.421, 0, () => {
-      box(0, 0.043, 0, 0.422, 0.084, 0.368, green);
-      add('pole', 0, 0.246, 0, 0.316, 0.252, 0.316, green, 'white', pi / 2);
-      add('pole', 0, 0.246, 0.131, 0.289, 0.027, 0.289, cream, 'white', pi / 2);
-      for (let n = 0; n < 46; n++) {
-        const a = 0.923 + n * 0.098;
-        box(
-          0.123 * Math.sin(a),
-          0.246 - 0.123 * Math.cos(a),
-          0.149,
-          0.003,
-          n % 5 ? 0.014 : 0.039,
-          0.005,
-          iron,
-          'white',
-          0,
-          0,
-          a,
-        );
-      }
-      ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
-      pole(0, 0.409, 0, 0.035, 0.093, brass);
-      add('cap', 0, 0.48, 0, 0.441, 0.069, 0.441, silver, 'white', pi);
-      ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
-    });
     // The customer's end of the counter (market/first-counter.js). The
     // picks stay so that nothing built after this moves.
     for (let i = 0; i < 9; i++) pick([0xc18d33, 0x5e7c43, red]);
@@ -559,10 +538,9 @@ function market() {
 }
 function button(x, z, r, col) {
   contact(x, z, r * 1.7, r * 1.7);
-  pole(x, 0.004, z, r, 0.008, col);
-  ring(x, 0.008, z, r * 0.82, 0.0012, cream, pi / 2);
-  for (const dx of [-1, 1])
-    for (const dz of [-1, 1]) pole(x + dx * r * 0.19, 0.008, z + dz * r * 0.19, r * 0.09, 0.001, iron);
+  const blank=cutout('burrowButton',disc(1),.008,[[.19,.19,.095],[-.19,.19,.095],[.19,-.19,.095],[-.19,-.19,.095]]);
+  add(blank,x,0,z,r,1,r,col);
+  ring(x,.008,z,r*.82,.0012,cream,pi/2);
 }
 function burrow() {
   for (let i = 0; i < 12; i++) {
@@ -648,7 +626,13 @@ function burrow() {
 function cafe() {
   for (const z of [-4.67, -8.97, -11.47]) table(-1.94, z);
   group(-2.75, 0, -6.5, pi / 2, () => {
-    wall(0, 0.54, -0.29, 1.56, 0.57, 0.59, 0x165b51);
+    wall(0,.505,-.29,1.56,.5,.59,0x165b51);
+    box(0,.773,-.29,1.5,.04,.53,0x493124);
+    for(const side of [-1,1]){
+      box(0,.794,-.29+side*.28,1.56,.081,.032,0x165b51);
+      box(.765*side,.794,-.29,.03,.081,.53,0x165b51);
+    }
+    solid(0,.79,-.29,1.56,.07,.59);
     for (const x of [-0.652, 0.652]) wall(x, 0.13, -0.29, 0.243, 0.26, 0.58, iron);
     wall(0, 0.13, -0.57, 1.29, 0.26, 0.049, iron);
     plane(
@@ -768,20 +752,13 @@ function cozy() {
     const x = i === 1 ? 0.181 : -0.33,
       z = i === 1 ? -0.256 : -0.565;
     contact(x, z, 0.061, 0.064);
-    pole(x, 0.027, z, 0.026, 0.054, 0x7a6152);
-    ring(x, 0.053, z, 0.027, 0.002, 0xddb87b, pi / 2);
-    for (let j = 0; j < 25; j++)
-      line(
-        x,
-        0.036,
-        z,
-        x + 0.039 * Math.cos(j),
-        0.093 + 0.031 * Math.sin(j * 5.87),
-        z + 0.031 * Math.sin(j),
-        0.0031,
-        pick([0x354012, 0x4d6325, 0xb59a48]),
-        'twig',
-      );
+    vessel(x,0,z,.027,.054,0x7a6152);
+    pole(x,.045,z,.022,.004,0x412818);
+    const blade=loft('buttonPlant',[[0,.04,.05],[.32,.08,.21],[.63,.057,.18],[.86,.038,.1],[1,0,0]],7);
+    for(let j=0;j<25;j++){
+      const h=.06+.021*Math.sin(5.87*j);
+      add(blade,x,.043,z,.033,h,.033,pick([0x354012,0x4d6325,0xb59a48]),'white',0,j,.24+.63*(j%4)/3);
+    }
   }
   for (let i = 0; i < 7; i++) {
     const x = 0.246 + i * 0.061;
@@ -829,6 +806,7 @@ function moss() {
         -a + 1.57,
       );
     }
+    if(edge && i%6===0)line(x+.007,y,z,x+.006,y+.012,z,.00094,0x7e8821);
     if (edge && i % 6 === 0) ball(x + 0.006, y + 0.012, z, 0.009, 0.012, 0.009, 0xffc766, 'white', 'glow');
   }
   for (let i = 0; i < 11; i++) {

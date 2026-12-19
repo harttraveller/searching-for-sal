@@ -1,3 +1,4 @@
+import {mm,sweep,sectioned,oval} from './assets/wildlife.js';
 // Vera's ship's bell, on the stair bulkhead on the roof of 47, beside the
 // door. Vera worked the Staten Island boats for most of her life and
 // collects charts for the sake of one good look at the Kill Van Kull
@@ -74,10 +75,16 @@ export function shipsBell() {
     };
     animateParts(0, 0.08, 0.16, swing(0.12), () => {
       // Crown, shoulder, waist and lip.
-      ball(0, 0.06, 0.16, 0.03, 0.03, 0.03, brass, 'white', 'metal');
-      ball(0, 0.035, 0.16, 0.11, 0.07, 0.11, brass, 'white', 'metal');
-      add('cap', 0, -0.03, 0.16, 0.15, 0.13, 0.15, brass, 'white', 0, 0, 0, 'metal');
-      ring(0, -0.093, 0.16, 0.074, 0.006, brass, pi / 2, 0, 'metal');
+      mm(()=>{
+        sectioned('brassSkirt',[[-95,73],[-95,81],[-91,82],[-88,77],[-75,67],[-52,55],[-22,48],[23,45],[42,39],[53,26],[58,13],[64,10],[64,0],[55,0],[49,23],[37,35],[17,40],[-25,43],[-52,49],[-79,62],[-95,73]],brass,'white',52);
+        for(const [y,r] of [[-89,78],[-81,71],[24,45],[32,43]])ring(0,y,0,r,2,brass,pi/2);
+        for(const s of [-1,1]){
+          add('box',s*12,69,0,7,30,14,brass);
+          oval(s*18,80,0,7,12,12,0x665235);
+        }
+        line(-18,80,0,18,80,0,4,0x5f5340);
+        line(0,55,0,0,-3,0,4,0x6a4e30);
+      },0,0,.16);
     });
     animateParts(0, 0.0, 0.16, swing(0.5), () => {
       line(0, 0.0, 0.16, 0, -0.08, 0.16, 0.005, 0x5a4a2a, 'pole', 'white', 'metal');
@@ -88,6 +95,8 @@ export function shipsBell() {
       ball(0, -0.28, 0.165, 0.022, 0.026, 0.022, cord, 'white', 'lit');
       line(0, -0.29, 0.165, 0, -0.34, 0.168, 0.004, cord, 'pole', 'white', 'lit');
     });
+    for(const x of [-.023,.023])for(const y of [-.034,.094])oval(x,y,.012,.011,.011,.006,0x978268);
+    line(.055,.033,.018,0,.08,.047,.0006,cord);
     // Her tag tied to the bracket.
     plane(0.055, 0.02, 0.018, 0.05, 0.03, 0xffffff, 'ccVeraTag', 0, 0, -0.12, 'label');
     let rung = 0;

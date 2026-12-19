@@ -1,3 +1,4 @@
+import { pavementAnt } from '../assets/minuscule.js';
 // 46 Hudson, 3rd floor (Imani's studio): a drop of honey, 8 mm.
 // Buckwheat honey, for the honey cake for Saturday, fell off the spoon in
 // front of the range. It has domed and darkened, and round its rim it has
@@ -12,14 +13,8 @@ import { found, seeded } from './kit-44-46.js';
 
 // A pavement ant, 3 mm, head to +x.
 function ant() {
-  const c = 0x2a1e18;
-  ball(0.0011, 0.0005, 0, 0.0008, 0.0007, 0.0007, c, 'white', 'petal');
-  ball(0, 0.0005, 0, 0.001, 0.0006, 0.0005, 0x3a2a20, 'white', 'petal');
-  ball(-0.0012, 0.0006, 0, 0.0013, 0.0009, 0.001, c, 'white', 'petal');
-  for (const s of [-1, 1]) {
-    for (const k of [-1, 0, 1]) line(k * 0.0003, 0.0004, s * 0.0002, k * 0.0008, 0, s * 0.0012, 0.00004, c, 'pole', 'white', 'petal');
-    line(0.0014, 0.0007, s * 0.0002, 0.0021, 0.0009, s * 0.0007, 0.00003, c, 'pole', 'white', 'petal');
-  }
+  pavementAnt();
+
 }
 export function honey46() {
   const x = 1.32,

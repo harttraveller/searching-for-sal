@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 44 Hudson, 4th floor (Ken Sato's studio): under the table, 7 cm.
 // A sort of 36-point type lies on the rug under Ken's table, a chalk
 // ring round it and a tag on a thread: the Slate's keeper has found it
@@ -31,7 +32,7 @@ export function sort44() {
     z = -3.52,
     f = 0.0042; // the top of the rug under Ken's table
   // The ring, chalked on the rug round where it lay.
-  ring(x, f + 0.0005, z, 0.032, 0.0012, 0xe8e4d6, pi / 2, 0, 'petal');
+  add(loft('chalkRing',[[0,1],[0,.94]],64),x,f+.00017,z,.032,1,.032,0xe8e4d6,'white',0,0,0,'petal');
   // The sort, type-high 23.3 mm along x, body 12.7 by 5.6 mm, lying on its
   // side, the face toward +x. Worked, it stands up on its feet.
   const L = 0.0233,

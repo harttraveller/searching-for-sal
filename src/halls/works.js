@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 // What a hand goes to in the stair halls: the stair light's brass tumblers,
 // one on every landing where a hand coming out of a flat door finds it and
 // all of them wired two ways, so any one works the whole hall and every one
@@ -95,6 +96,7 @@ function radiator(id, n = 13) {
   const len = n * 0.064,
     h = 0.62,
     y0 = 0.1;
+  for(const y of [y0+.021,y0+h-.021])line(-len/2,y,.08,len/2,y,.08,.018,col);
   for (let k = 0; k < n; k++) {
     const x = -len / 2 + 0.032 + k * 0.064;
     for (const z of [0.05, 0.11]) pole(x, y0 + h / 2, z, 0.014, h - 0.06, col);
@@ -207,7 +209,9 @@ function extinguisher(id) {
   pole(0, y0 + h + 0.05, 0.09, 0.02, 0.05, iron, 'white', 'metal');
   box(0.02, y0 + h + 0.08, 0.09, 0.09, 0.012, 0.025, iron, 'white', 0, 0, -0.15, 'metal');
   box(-0.03, y0 + h + 0.065, 0.09, 0.07, 0.01, 0.022, iron, 'white', 0, 0, 0.1, 'metal');
-  line(-0.03, y0 + h + 0.04, 0.12, -0.085, y0 + 0.15, 0.13, 0.009, 0x1a1a1a);
+  line(-.04,y0+h+.05,.09,0,y0+h+.05,.09,.011,iron);
+  add(pipe('fireHose',[[-.03,.51,.09],[-.09,.504,.102],[-.105,.41,.12],[-.085,.15,.13]],.009),0,y0,0,1,1,1,0x171519);
+  line(-.085,y0+.243,.13,-.058,y0+.243,.12,.012,iron);
   pole(-0.085, y0 + 0.12, 0.13, 0.012, 0.06, iron, 'white', 'metal');
   // A paper band round the shell.
   pole(0, y0 + h * 0.45, 0.09, 0.0765, 0.12, 0xe6dcc4);

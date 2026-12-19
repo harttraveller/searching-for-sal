@@ -1,3 +1,6 @@
+import { wickLight, dustTrack, thimbleCase } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
+import { cutout } from '../assets/miniatures.js';
 // What the small places of 48 and 50 Hudson share: one sheet for their
 // papers, the short lease's thimble lamp and the light it leaks, a
 // playing card hung as a door, a thread, a path worn in the dust, and the
@@ -22,7 +25,7 @@ export const hoop = (x, y, z, r, c, rx = 0, ry = 0, mode) => torus(x, y, z, r, r
 // colour (as the halls' and the shops' sheets do).
 const cells = new Map(),
   S = 128,
-  N = 8;
+  N = 10; // Matched to the edition shader.
 export function cell(key, aspect, paint) {
   if (cells.has(key)) return;
   if (cells.size >= N * N) throw Error('The 48–50 sheet is full: ' + key);
@@ -31,7 +34,17 @@ export function cell(key, aspect, paint) {
 }
 // A paper in someone's hand, wrapped to the cell; '|' breaks a line.
 export function note(key, who, text, aspect = 0.75, px = 26, tool = '') {
-  cell(key, aspect, (c, w) => write(c, text, w * 0.07, px * 1.2, { who, px, width: w * 0.86, color: '#ffffff', tool }));
+  cell(key, aspect, (c,w,h)=>{
+    const paint = (size)=>write(c,text,w*.07,size*1.2,{who,px:size,width:w*.86,color:'#ffffff',tool});
+    c.save();
+    c.beginPath();
+    c.rect(0,0,0,0);
+    c.clip();
+    let size=px;
+    while(size>8 && paint(size).bottom+size*.42>h) size--;
+    c.restore();
+    paint(size);
+  });
 }
 // Printed matter (a tin's lid, a box's label): centred lines of type.
 export function printed(key, text, aspect, px, face = 'Georgia', weight = 'bold') {
@@ -39,7 +52,7 @@ export function printed(key, text, aspect, px, face = 'Georgia', weight = 'bold'
     const lines = text.split('|');
     c.font = `${weight} ${px}px ${face}`;
     c.textAlign = 'center';
-    lines.forEach((t, i) => c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.15 + px * 0.35));
+    lines.forEach((t, i) => c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.15 + px * 0.35,w*.92));
   });
 }
 function sheet() {
@@ -92,12 +105,10 @@ export function slip(key, x, y, z, w, paper = 0xf0e6cc, yaw = 0, rx = 0, rz = 0)
 // flat's, so it burns at three in the morning as at five in the afternoon.
 export function thimble(x, y, z, s = 1, brass = 0xc9c2b0) {
   group(x, y, z, 0, () => {
-    add('cap', 0, 0.009, 0, 0.017, 0.018, 0.017, brass, 'white', pi, 0, 0, 'alloy');
-    // The dimples, as a band of darker metal near the top.
-    hoop(0, 0.0165, 0, 0.0079, 0x8c8678, pi / 2, 0, 'alloy');
-    pole(0, 0.0186, 0, 0.0075, 0.0006, 0x3a2a12, 'white', 'porcelain');
-    pole(0, 0.0205, 0, 0.0007, 0.004, 0xe8dcc0, 'white', 'porcelain');
-    add('jewel', 0, 0.0245, 0, 0.0028, 0.0062, 0.0028, 0xffc35a, 'white', 0, 0, 0, 'glow');
+    thimbleCase(0,0,0,brass);
+    pole(0,.0166,0,.00731,.0006,0x46280e,'white','porcelain');
+    pole(0,.019,0,.00073,.005,0xe8dcc0,'white','porcelain');
+    wickLight(0,.0229,0,.0013,0xffc35a);
   }, s);
 }
 // The soft disc a small lamp throws on the boards round it: strong after
@@ -122,6 +133,8 @@ export function cardDoor(x, z, yaw, open = 1.1, face = 0xf2ede2, back = 0x7a2a26
       plane(0.032, 0.0448, -0.0004, 0.06, 0.085, back, 'white', pi, 0, 0, 'petal');
       plane(0.032, 0.0448, 0.0004, 0.054, 0.079, 0xe6e0d2, 'white', 0, 0, 0, 'petal');
       // A pull of knotted thread.
+      thread(.058,.044,-.0005,.058,.044,.003,0x791e1e,.0005);
+      torus(.058,.044,.003,.002,.00035,0x85181b,0,pi/2,'petal');
       ball(0.058, 0.044, 0.003, 0.003, 0.003, 0.003, 0x7a1e1a, 'white', 'petal');
     });
     // The pins it hangs on, driven into the jamb.
@@ -141,13 +154,7 @@ export function worn(x0, z0, x1, z1, wide = 0.035, dust = 0xb9b2a4) {
   const len = Math.hypot(x1 - x0, z1 - z0),
     yaw = Math.atan2(x1 - x0, z1 - z0);
   group((x0 + x1) / 2, 0.0004, (z0 + z1) / 2, yaw, () => {
-    for (const s of [-1, 1]) plane((s * (wide + 0.03)) / 2, 0, 0, 0.03, len, dust, 'white', 0, -pi / 2, 0, 'petal');
-    // Fluff caught at the edges.
-    for (let k = 0; k < Math.floor(len / 0.09); k++) {
-      const t = -len / 2 + 0.05 + k * 0.09,
-        s = k % 2 ? 1 : -1;
-      ball(s * (wide / 2 + 0.006 + 0.004 * (k % 3)), 0.0012, t, 0.007, 0.0022, 0.009, 0xc8c2b6, 'white', 'petal');
-    }
+    dustTrack(len,wide,dust);
   });
 }
 

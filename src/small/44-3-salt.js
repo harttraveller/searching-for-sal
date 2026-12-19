@@ -9,7 +9,7 @@
 // can be climbed at 7 cm and 8 mm.
 import { add, ball, box, group, line, pi, pole } from '../render.js';
 import { write } from '../handwriting.js';
-import { cell, slip, found, seeded } from './kit-44-46.js';
+import { cell, bottleTag, found, seeded } from './kit-44-46.js';
 
 cell('t44vial', 2.4, (c) => write(c, 'Battery, Thu 29|low 11:06', 10, 38, { who: 'theo', px: 30, leading: 38 }));
 
@@ -17,7 +17,7 @@ cell('t44vial', 2.4, (c) => write(c, 'Battery, Thu 29|low 11:06', 10, 38, { who:
 function hopper(s) {
   for (let k = 0; k < 4; k++) {
     const w = s * (0.45 + 0.18 * k),
-      t = s * 0.1,
+      t = s * 0.121,
       y = s * 0.12 * k + t / 2;
     for (const [x, z, a] of [[0, w / 2, 0], [0, -w / 2, 0], [w / 2, 0, pi / 2], [-w / 2, 0, pi / 2]])
       box(x, y, z, w + t, t, t, 0xf4f2ee, 'white', a, 0, 0, 'porcelain');
@@ -51,7 +51,7 @@ export function salt44() {
     pole(0, 0.035, 0, 0.0115, 0.07, 0xc4d4d0, 'white', 'glass');
     pole(0, 0.024, 0, 0.0108, 0.046, 0x8a9a8e, 'white', 'petal');
     pole(0, 0.077, 0, 0.0058, 0.014, 0xb08a5a);
-    slip('t44vial', 0, 0.04, 0.0118, 0.019, 0xece2c8);
+    bottleTag('t44vial',.04,.01182,.0088);
   });
   line(x + 0.03, top + 0.0003, z + 0.018, x + 0.04, top + 0.0003, z + 0.017, 0.0001, 0x2a2622, 'pole', 'white', 'petal');
   found('44-3-salt', 'Hoppers', 'Walked among the salt crystals left on Theo’s desk by a bottle of the river.', x, top, z, 0.03, 0.009);

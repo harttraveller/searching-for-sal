@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 import { hands } from '../time.js';
 import { animateParts, add, ball, box, canvas, group, line, pi, plane, pole } from '../render.js';
 import { ruthPoster } from '../art/second-walls.js';
@@ -57,7 +58,8 @@ function laundry() {
   for (const k of [-1, 0, 1]) {
     const z = -6.936 + k * 0.333;
     const y = 1.964 + (0.093 * Math.abs(z + 6.787)) / (z < -6.787 ? 1.093 : 1.03);
-    box(4.252, y, z, 0.028, 0.074, 0.015, 0xc28349, 'wood', 0, 0.1 * k);
+    for(const s of [-1,1])box(4.252+s*.006,y,z,.008,.074,.015,0xc28349,'wood',0,0,-s*.065);
+    line(4.252,y+.007,z-.009,4.252,y+.007,z+.009,.005,silver);
     // Pivot each cutout on the tail in the clothespin.
     const a = -2.52 + 0.18 * k;
     const y0 = y + 0.1 * Math.sin(a) + 0.097 * Math.cos(a);
@@ -73,9 +75,9 @@ function lunch() {
         add('cushion', 0, 0.045, 0, 0.212, 0.09, 0.136, cream);
         for (const a of [-1, 1]) {
           add('pebble', a * 0.108, 0.051, 0, 0.049, 0.084, 0.129, 0xe3c496);
-          box(a * 0.049, 0.045, 0, 0.005, 0.092, 0.138, 0x992526);
+          add(pipe('parcelCord',[[0,0,-.05],[0,.003,-.064],[0,.037,-.068],[0,.078,-.064],[0,.09,-.043],[0,.091,0],[0,.09,.043],[0,.078,.064],[0,.037,.068],[0,.003,.064],[0,0,.05]],.0017,28),a*.049,0,0,1,1,1,0x992526);
         }
-        box(0, 0.045, 0, 0.228, 0.094, 0.004, 0x992526);
+        line(-.102,.091,0,.102,.091,0,.0016,0x992526);
       });
     pole(0, 0.022, 0, 0.038, 0.044, blue);
     pole(0, 0.044, 0, 0.034, 0.004, 0xe2a52b);
@@ -90,8 +92,11 @@ function alarm() {
     for (const side of [-1, 1]) {
       line(0.063 * side, 0.003, 0, 0.026 * side, 0.075, 0, 0.007, silver);
       line(0.051 * side, 0.177, 0, 0.032 * side, 0.141, 0, 0.005, silver);
-      add('cap', 0.048 * side, 0.179, 0, 0.068, 0.029, 0.068, silver, 'white', 0, 0, -0.51 * side);
+      add(loft('alarmBell',[[0,.033],[.002,.035],[.006,.034],[.012,.03],[.02,.026],[.026,.019],[.029,.009],[.029,0],[.026,0],[.023,.017],[.013,.025],[0,.031]]),.044*side,.17,0,1,1,1,silver,'white',0,0,-.51*side,'metal');
+      ball(.06*side,.199,0,.011,.011,.011,silver);
     }
+    pole(0,.182,0,.002,.023,silver);
+    line(-.012,.192,0,.012,.192,0,.007,dark);
     line(0, y, -0.035, 0, y, 0.032, 0.08, blue);
     line(0, y, 0.032, 0, y, 0.036, 0.07, cream);
     for (let k = 0; k < 12; k++) {

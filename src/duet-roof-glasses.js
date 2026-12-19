@@ -1,3 +1,5 @@
+import {lid} from './assets/yard-details.js';
+import {sweep} from './assets/wildlife.js';
 // Glasses on the roof. Sun Park checks her negatives against the open sky,
 // the way she did in the house on Forty-sixth Street, and this morning she
 // did it on the roof of the cream coupe outside 45, coffee in the other
@@ -279,68 +281,10 @@ function glasses() {
     0,
     mode,
   );
-  // Two arms folded across, the second resting on the first.
-  add(
-    "box",
-    0.006,
-    0.0068,
-    -0.016,
-    0.112,
-    0.0028,
-    0.0035,
-    tortoise,
-    "duetTortoise",
-    0,
-    0.035,
-    0.03,
-    mode,
-  );
-  add(
-    "box",
-    -0.005,
-    0.0092,
-    -0.0125,
-    0.11,
-    0.0028,
-    0.0035,
-    tortoise,
-    "duetTortoise",
-    0,
-    -0.04,
-    -0.035,
-    mode,
-  );
-  // The ear tips curl down at the far ends.
-  add(
-    "box",
-    -0.058,
-    0.0062,
-    -0.017,
-    0.014,
-    0.0026,
-    0.0034,
-    tortoise,
-    "duetTortoise",
-    0,
-    0.035,
-    0.42,
-    mode,
-  );
-  add(
-    "box",
-    0.056,
-    0.0083,
-    -0.012,
-    0.014,
-    0.0026,
-    0.0034,
-    tortoise,
-    "duetTortoise",
-    0,
-    -0.04,
-    -0.42,
-    mode,
-  );
+  for(const s of [-1,1]){
+    const y=.008-.001*s,z=-.014-s*.002;
+    sweep('spectacleArm'+s,[[.048*s,.004,-.009,.002],[.054*s,.005,-.012,.0023],[.051*s,y,z,.0018],[-.034*s,y,z,.0015],[-.052*s,y-.0005,z,.0021],[-.061*s,y-.003,z+.002,.0019],[-.065*s,y-.004,z+.003,0]],tortoise,'duetTortoise');
+  }
   // Light from the sky catches the lenses.
   for (const s of [-1, 1])
     add(
@@ -363,24 +307,7 @@ function glasses() {
 function cup() {
   add("duetToGoCup", 0, 0, 0, 1, 1, 1, paper, "white");
   add("duetToGoSleeve", 0, 0, 0, 1, 1, 1, 0xffffff, "duetCupSleeve");
-  add("duetToGoLid", 0, 0.1155, 0, 1, 1, 1, lidWhite, "white");
-  add("duetToGoDome", 0, 0.1235, 0, 1, 1, 1, lidWhite, "white");
-  // Sip hole and a lipstick-free rim: a dark slot on the lid's raised edge.
-  add(
-    "box",
-    0.026,
-    0.1273,
-    0,
-    0.011,
-    0.0014,
-    0.0045,
-    0x2a1d16,
-    "white",
-    0,
-    0,
-    0,
-    "lit",
-  );
+  lid(.127,.924);
   // A bead of coffee on the lid beside the hole.
   add(
     "ball",

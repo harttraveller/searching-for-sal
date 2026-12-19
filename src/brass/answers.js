@@ -1,3 +1,4 @@
+import { emeraldLamp } from '../assets/bankers-lamp.js';
 // Brass & Bell, 51 Hudson: the things in the shop that answer a hand. The
 // bank of thirty-six parts drawers, the floor safe behind the counter and
 // its key, the music box on the sideboard, the repair book on the counter,
@@ -468,10 +469,7 @@ function shortwave() {
 
 function counterLamp() {
   group(0.98, 1.214, -2.0, 0.4, () => {
-    pole(0, 0.012, 0, 0.07, 0.024, 0x2a3a30, 'white', 'metal');
-    line(0, 0.02, 0, 0.0, 0.32, 0.03, 0.006, brass);
-    add('cap', 0, 0.33, 0.08, 0.16, 0.08, 0.16, 0x245a3c, 'white', 0.5, 0, 0, 'metal');
-    ball(0, 0.31, 0.09, 0.07, 0.05, 0.07, 0xfff3cc, 'white', 'glow');
+    group(0,0,0,0,emeraldLamp,.92);
     glow(0, 0.3, 0.09, 0.2);
   });
 }

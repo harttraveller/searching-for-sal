@@ -2,7 +2,8 @@
 // cups, the tape over the regulars' mugs, Dana's tab book and closing list,
 // the roaster's cupping notes, the dairy's cartons, the lost-property box.
 // One byte a texel, one ink; a label is the ink alone, laid over paper.
-import { add, group, lettering, plane, textures } from '../render.js';
+import * as T from 'three';
+import { shapes, add, group, lettering, plane, textures } from '../render.js';
 
 const cells = new Map(),
   S = 112,
@@ -47,6 +48,10 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0) {
   const entry = cells.get(key);
   if (!entry) throw Error('No Village Coffee label called ' + key);
   sheet();
+  if(key.startsWith('cfCup')){
+    shapes.regulars??=new T.CylinderGeometry(.0397,.0358,.045,16,1,true,-.647,1.294);
+    return add('regulars',x,y,0,1,1,1,entry[0],'coffeeSheet',0,0,0,'edition');
+  }
   add('plane', x, y, z, w, w / entry[1], 1, entry[0], 'coffeeSheet', rx, yaw, rz, 'edition');
 }
 // The same on a patch of paper.

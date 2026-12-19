@@ -1,8 +1,12 @@
+import { volume } from '../assets/household.js';
+import { eased } from '../edges.js';
+import { pipe } from '../assets/profiles.js';
 // What a hand goes to at Lenox Books, and what it finds. The ladder rolls
 // on its rail, the want catalogue's drawers run out on their cards, three
 // books come down off the shelf, the Hermes types, the globe spins, the
 // till opens on no sale and the desk bell rings. Built in the shop frame
 // (x across the front, z out to the street), from books() in interiors.js.
+import { portable, carriage, typeCard } from '../assets/typewriter.js';
 import * as T from 'three';
 import { add, animateParts, ball, box, canvas, group, line, pi, plane, point, pole, ring, shapes, solid, wall } from '../render.js';
 import { lightSwitch, mover, slide, worked } from '../works.js';
@@ -49,15 +53,27 @@ export function ladder() {
     // A build is drawn where it stands at rest, in the frame of the call.
     () => group(x, 0, z, 0, () => {
       for (const s of [-1, 1]) {
-        box(-0.031, 1.42, s * 0.335, 0.079, 2.99, 0.065, oak, 'wood', 0, 0, 0.269);
-        // The hook over the rail and the wheel at the foot.
-        box(-0.425, 2.875, s * 0.335, 0.06, 0.03, 0.05, brass, 'white', 0, 0, 0.3, 'metal');
-        add('round', 0.36, 0.035, s * 0.335, 0.07, 0.03, 0.07, 0x262422, 'white', pi / 2);
-        add('round', 0.36, 0.035, s * 0.335, 0.026, 0.034, 0.026, brass, 'white', pi / 2, 0, 0, 'metal');
+        eased(-0.031, 1.42, s * 0.335, 0.079, 2.99, 0.065, oak, 0, 0, 0.269, 'lit', 'wood');
+        // A curved brass hanger rides over the rail. Riveted forks retain the casters.
+        const hook = pipe('libraryHook', [[-0.405,2.77,0],[-0.375,2.836,0],[-0.35,2.872,0],
+          [-0.316,2.87,0],[-0.306,2.831,0]], 0.009);
+        add(hook, 0, 0, s*0.335, 1, 1, 1, brass, 'white', 0, 0, 0, 'metal');
+        for (const side of [-1, 1]) {
+          const z = s*0.335 + 0.036*side;
+          eased(0.354,0.078,z,0.047,0.106,0.007,brass,0,0,0.16,'metal');
+          add('round',0.36,0.04,z,0.02,0.014,0.02,iron,'white',pi/2);
+        }
+        add('round', 0.36, 0.04, s * 0.335, 0.08, 0.067, 0.08, 0x262422, 'white', pi / 2);
       }
-      for (let k = 0; k < 9; k++) box(0.334 - k * 0.089, 0.131 + k * 0.321, 0, 0.139, 0.048, 0.66, oak, 'wood');
-      // Worn pale where the shoes go.
-      for (let k = 0; k < 5; k++) box(0.334 - k * 0.089, 0.1555 + k * 0.321, 0, 0.1, 0.002, 0.2, 0xe2c69a);
+      for (let k = 0; k < 9; k++) {
+        const x = 0.325 - k * 0.089, y = 0.131 + k * 0.321;
+        eased(x, y, 0, 0.139, 0.048, 0.66, oak, 0, 0, 0, 'lit', 'wood');
+        for (const s of [-1,1]) {
+          add('round', x, y, s * 0.368, 0.021, 0.005, 0.021, brass, 'white', pi/2, 0, 0, 'metal');
+          box(x,y,s*0.371,0.013,0.002,0.001,iron,'white',0,0,k*1.3);
+        }
+        for (let j = -1; j <= 1; j++) box(x + j*0.036, y+0.024, 0, 0.005, 0.001, 0.556, dark, 'wood');
+      }
     }),
   );
 }
@@ -155,7 +171,7 @@ export function lenoxShelf(n, j, k, end, h) {
       a = at + 0.031;
       continue;
     }
-    box(a + b / 2, h + 0.032 + l / 2, -0.039 + dd / 2, b - 0.004, l, dd, cloth[Math.floor(r(0, 8))]);
+    volume(a + b / 2, h + 0.032 + l / 2, -0.039 + dd / 2, b - 0.004, l, dd, cloth[Math.floor(r(0, 8))]);
     a += b;
   }
   const t = 0.052,
@@ -196,16 +212,11 @@ function typewriter() {
   const state = { i: 74, x: 0, goal: 0, last: 0, motion: null };
   const step = 0.0026,
     width = 34;
-  group(0.18, 0.85, -0.28, pi, () => {
-    box(0, 0.035, 0, 0.3, 0.07, 0.25, 0x8db3a2);
-    box(0, 0.075, 0.05, 0.28, 0.03, 0.13, 0x9bc0ae, 'white', 0, -0.25);
-    for (let row = 0; row < 4; row++)
-      for (let k = 0; k < 11 - (row === 3 ? 4 : 0); k++)
-        pole((k - 5 + row * 0.3) * 0.022, 0.078 + row * 0.011, -0.085 + row * 0.022, 0.0075, 0.006, 0x1c1c1c);
-    box(0, 0.066, -0.115, 0.12, 0.008, 0.02, 0x1c1c1c);
-    // The type basket and the ribbon.
-    box(0, 0.088, 0.045, 0.11, 0.01, 0.03, 0x2a2a2a);
-    for (const s of [-1, 1]) pole(s * 0.075, 0.093, 0.06, 0.022, 0.008, 0x342a28);
+  const print = typeCard();
+  print(card.slice(0, state.i));
+  state.x = state.goal = (state.i % width) * step;
+  group(0.18, 0.851, -0.28, 0, () => {
+    portable();
     state.motion = animateParts(
       0,
       0,
@@ -216,18 +227,10 @@ function typewriter() {
         state.last = t;
         const gap = state.goal - state.x;
         state.x += Math.sign(gap) * Math.min(Math.abs(gap), dt * (gap > 0 ? 0.6 : 0.05));
-        m.makeTranslation(-state.x, 0, 0);
+        m.makeTranslation(16.5 * step - state.x, 0, 0);
         return state.x === state.goal;
       },
-      () => {
-        // Carriage: platen, knobs, the return lever and the card.
-        line(-0.18, 0.115, 0.09, 0.18, 0.115, 0.09, 0.018, 0x161616);
-        for (const s of [-1, 1]) {
-          add('round', s * 0.185, 0.115, 0.09, 0.03, 0.022, 0.03, 0x161616, 'white', 0, 0, pi / 2);
-        }
-        line(-0.19, 0.12, 0.08, -0.23, 0.15, 0.04, 0.003, 0xc8c8c8);
-        group(0.04, 0.17, 0.085, 0, () => slip('lxTyped', 0, 0, 0, 0.125, 0xfbf3df, pi), 1, -0.12);
-      },
+      carriage,
       9,
     );
     touch(
@@ -258,6 +261,7 @@ function typewriter() {
           if (state.i === card.length)
             tell('lenox-card', 'Typed to the price', 'Finished typing the catalogue card Gita had left in the typewriter.');
         }
+        print(card.slice(0, state.i));
         state.motion.asleep = false;
       },
     ).arm = true;
@@ -404,7 +408,7 @@ function globe() {
       line(0.24 * Math.sin(a), 0.0, 0.24 * Math.cos(a), 0.05 * Math.sin(a), 0.5, 0.05 * Math.cos(a), 0.016, 0x5b3720);
     }
     pole(0, 0.56, 0, 0.05, 0.12, 0x5b3720);
-    ring(0, 0.48, 0, 0.17, 0.008, 0x5b3720, pi / 2);
+    ring(0, 0.184, 0, 0.17, 0.008, 0x5b3720, pi / 2);
     // The horizon ring with its zodiac, and the brass meridian.
     ring(0, y, 0, r + 0.025, 0.012, 0x6e4a26, pi / 2);
     group(0, y, 0, 0, () => ring(0, 0, 0, r + 0.012, 0.005, brass, 0, 0, 'metal'), 1, 0, tilt);

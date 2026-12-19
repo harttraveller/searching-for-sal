@@ -1,3 +1,6 @@
+import { ribbon, wrap } from './assets/minuscule.js';
+import { loft, pipe } from './assets/profiles.js';
+import { vessel } from './assets/miniatures.js';
 import { box, wall, group, pole, solid, ring, add, line, ball, plane, pi, animateParts } from './render.js';
 import { label, brass, cream, iron, glow } from './block.js';
 import { blade, creeper, potPlant } from './vines.js';
@@ -90,16 +93,19 @@ function coldFrames() {
       for (let j = -1; j <= 1; j++) {
         const x = i * 0.291,
           z = j * 0.421;
-        pole(x, 0.184, z, 0.092, 0.127, 0x99442a, 'stone');
+        const a=2.4*(i*3+j), size=.83+.17*cos(a*2);
+        vessel(x,.123,z,.092,.127,i%2?0xb96537:0x99442a);
+        pole(x,.238,z,.078,.006,0x342415);
+        if((i===-2&&j===1)||(i===1&&j===-1))continue;
         for (let k = 0; k < 14; k++) {
           const t = k / 14;
           blade(
             x,
             0.237 + t * 0.031,
             z,
-            0.156 - 0.101 * t,
-            0.059,
-            k * 2.399,
+            (.156-.101*t)*size,
+            .059*size,
+            k*2.399+a,
             -t * 1.297 - 0.07,
             k % 2 ? 0x54853d : 0x7a913c,
             'lanceolate',
@@ -139,6 +145,10 @@ function coldFrames() {
         );
       }
       box(x, y, z, 0.027, 0.033, 1.379, cream, 'wood', 0, angle);
+      for(const d of [-.36,.36]){
+        line(x+d-.057,.736,-.665,x+d+.057,.736,-.665,.014,brass);
+        box(x+d,.702,-.64,.071,.075,.015,iron);
+      }
       if (side === -1) line(-0.922, 0.26, 0.573, -0.922, 1.479, 0.449, 0.023, pine, 'twig', 'wood');
       plane(x, y, z, 1.072, 1.448, 0xcedfce, 'white', 0, -pi * 0.5 + angle, 0, 'vitrine');
     }
@@ -175,19 +185,20 @@ function vineRoof() {
   for (let i = 0; i < 8; i++) {
     const z = -13.278 - i * 0.633;
     box(0, 2.953, z, 8.182, 0.153, 0.098, 0x6d4b30, 'wood');
-    if (i % 2) continue;
+    if (i%2 && i!==3) continue;
     for (let j = 0; j < 37; j++) {
       const x = -3.86 + j * 0.214,
-        t = 3 + 0.059 * sin(j * 0.527);
-      line(x, t, z, x + 0.214, 3 + 0.059 * sin((j + 1) * 0.527), z, 0.023, 0x5b3624, 'twig');
+        t = 3 + .059*sin(j*.527),
+        shift=(k)=>.25*sin(k*.517+i)+.19*cos(k*.37);
+      line(x,t,z+shift(j),x+.214,3+.059*sin((j+1)*.527),z+shift(j+1), 0.023, 0x5b3624, 'twig');
       for (let k of [0, 1, 2])
-        if (r() > 0.134)
+        if (r() > .26+.21*cos(i+j*.76))
           blade(
             x,
             t,
-            z,
-            0.416,
-            0.316,
+            z+shift(j),
+            r(.273,.521),
+            r(.214,.389),
             2.4 * k + j * 0.053,
             r(-0.311, 0.893),
             [0xaa4624, 0x69833e, 0xc9802c, 0xe29737, 0xa95022][Math.floor(r(0, 5))],
@@ -249,7 +260,12 @@ function play() {
       );
     });
     pole(0.541, 1.362, 0.011, 0.016, 0.861, cream);
-    plane(0.723, 1.64, 0.014, 0.354, 0.243, 0xffc26a, 'white');
+    for(const [i,col] of [0xffc26a,0xc44223,0xffc26a].entries())
+      ribbon('launchFlag'+i,20,(t,s)=>[
+        .541+.354*t,1.76-.081*(i+s)-.052*t+.015*sin(7*t),
+        .011+.054*sin(t*10)*t+.017*t*(i+s)
+      ],col);
+    for(const h of [1.53,1.75]) ring(.541,h,.011,.019,.004,iron,pi/2);
   });
 }
 function backBar() {
@@ -259,16 +275,24 @@ function backBar() {
     box(0, 0.889, 0, 2.113, 0.053, 0.704, 0xeaab63, 'wood');
     // Bar stock stands behind the staff meal laid out in yard-49.
     group(0, 0, -0.16, 0, () => {
-      for (let u of [-0.657, -0.347, 0.261, 0.457, 0.693]) {
-        pole(u, 1.011, 0, 0.053, 0.19, 0x356742, 'white', 'metal');
-        ball(u, 1.109, 0, 0.101, 0.073, 0.102, 0x31573a);
-        pole(u, 1.168, 0, 0.021, 0.101, 0x263b2d);
-        pole(u, 1.036, 0, 0.0536, 0.087, 0xcaaf84);
+      for(const [i,u] of [-.657,-.347,.261,.457,.693].entries()){
+        const h=i%2?.283:.327;
+        add(loft('tableWine',[[0,0],[0,.045],[.035,.052],[.534,.052],[.603,.049],
+          [.684,.031],[.71,.021],[.762,.018],[.931,.018],[.94,.021],[.99,.021],[1,.014],[.89,.014],[.89,0]]),
+          u,.916,0,1,h,1,i%2?0x5c3522:0x264c35,'white',0,0,0,'alloy');
+        pole(u,.916+h,0,.016,.015,0xb88a55);
+        add(wrap('mealWine',2.68),u,1.021,0,.0526,.09,.0526,0xffffff,
+          label('staffWine'+i,['ROSSO','BLANC','PERA','BIANCO','RISERVA'][i]+'|1 9 8 '+i,
+          '#ecdcb7','#573422','Georgia',1.62),0,.12*i-.27,0,'sign');
       }
-      pole(0.05, 1.051, 0.043, 0.071, 0.271, steel, 'white', 'metal');
-      ring(0.05, 1.187, 0.043, 0.069, 0.004, iron, pi / 2);
+      vessel(.05,.916,.043,.071,.271,steel,'tin','metal');
     });
     for (let x of [-0.907, 0.918]) wall(x, 1.343, -0.352, 0.086, 2.69, 0.087, pine, 'wood');
+    for(const x of [-.907,.918]){
+      line(x,1.947,-.355,x,2.361,.362,.038,pine,'twig','wood');
+      box(x,2.425,0,.088,.078,1.044,pine,'wood',0,.174);
+      line(x-.051,1.961,-.351,x+.051,1.961,-.351,.013,brass);
+    }
     for (let i = 0; i < 4; i++)
       box(0, 2.56 - 0.047 * i, -0.386 + 0.263 * i, 2.289, 0.054, 0.282, 0x547168, 'wood', 0, 0.174);
     box(0, 2.108, -0.357, 1.829, 0.432, 0.074, 0x653d2a, 'wood');
@@ -297,7 +321,7 @@ function grotto() {
       add('cap', 0, y, 0, r * 2, 0.189, r * 2, 0xad9783, 'stone', pi);
       ring(0, y + 0.089, 0, r, 0.034, 0x8b7d6a, pi / 2);
       pole(0, y + 0.094, 0, r * 0.931, 0.009, 0x557373, 'white', 'metal');
-      pole(0, y + 0.204, 0, r * 0.217, 0.506, 0x795b45, 'stone');
+      pole(0,y+(j===2?.14:.204),0,r*.217,j===2?.19:.506,0x795b45,'stone');
     }
     ball(0, 1.464, 0, 0.174, 0.16, 0.174, brass, 'white', 'metal');
     pole(0, 0.079, 0, 0.351, 0.159, 0x847367, 'stone');
@@ -306,20 +330,11 @@ function grotto() {
     for (let j = 0; j < 2; j++)
       for (let s of [-1, 1]) {
         const w = 0.351 - j * 0.174;
-        for (let i = 0; i < 7; i++) {
-          const d = i / 7;
-          line(
-            s * (w + d * 0.092),
-            0.799 + 0.482 * j - 0.364 * d * d,
-            0,
-            s * (w + (d + 0.146) * 0.092),
-            0.8 + 0.482 * j - 0.364 * (d + 0.146) ** 2,
-            0,
-            0.0056,
-            0x93bcc1,
-            'twig',
-          );
-        }
+        const stream=pipe('grottoSpill',Array.from({length:11},(_,i)=>[
+          .092*i/10,.027*Math.sin(pi*i/10)-.483*(i/10)**2,0
+        ]),.0056,20,6);
+        add(stream,s*w,.799+.482*j,0,1,1,1,0x93bcc1,'white',0,s>0?0:pi,0,'alloy');
+        ring(s*(w+.092),.329+.48*j,0,.026,.0018,0xb1ced2,pi/2);
         animateParts(
           s * (w + 0.088),
           0.439 + j * 0.482,

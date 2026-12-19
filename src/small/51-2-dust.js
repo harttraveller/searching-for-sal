@@ -19,8 +19,14 @@ export const dustAt = [-2.38, -1.76];
 function mite(x, z, yaw) {
   group(x, 0.00012, z, yaw, () => {
     ball(0, 0.0001, 0, 0.00022, 0.00016, 0.0003, 0xe2d6bc, 'white', 'porcelain');
-    for (let k = 0; k < 4; k++)
-      for (const s of [-1, 1]) line(s * 0.00008, 0.0001, -0.0001 + k * 0.00007, s * 0.00022, 0, -0.00014 + k * 0.0001, 0.000015, 0xcdbf9e, 'pole', 'white', 'porcelain');
+    ball(0,.000082,-.000142,.000117,.000107,.000115,0x977458,'white','petal');
+    for(let k=0;k<4;k++) for(const s of [-1,1]) {
+      const t=k-1.5,b=s*(.00022-.00005*Math.abs(t));
+      const knee=[b,.000126,t*.000108];
+      line(s*.000064,.000094,t*.000056,...knee,.000017,0xcdbf9e,'pole','white','porcelain');
+      line(...knee,b*1.28,.00001,t*.000158,.000012,0xbda97e,'pole','white','petal');
+      line(b*1.28,.00001,t*.000158,b*1.35,.00001,t*.000184,.000009,0x9e8559,'pole','white','petal');
+    }
   });
 }
 

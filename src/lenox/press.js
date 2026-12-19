@@ -1,3 +1,4 @@
+import { volume } from '../assets/household.js';
 // The left bay of the small-press case is a door. It hangs on two piano
 // hinges at its right-hand upright and swings out when the red book near
 // the hinge is pulled. Behind it is the press: the shop's rare stock,
@@ -16,8 +17,8 @@ const cloth = [0x5c2a22, 0x2f4a3f, 0x223a52, 0x6e5a3a, 0x3a2f3d, 0x7a4a28, 0x415
 const r = (k) => ((Math.sin(k * 91.17 + 3.1) * 43758.5453) % 1 + 1) % 1;
 
 cell('lxBooks', 9, (c, w, h) => {
-  c.font = 'bold ' + h * 0.42 + 'px Georgia';
-  for (let k = 0; k < 11; k++) c.fillText(String(1971 + k * 5), 6 + k * (w / 11), h * 0.66);
+  c.font = 'bold ' + h * 0.302 + 'px Georgia';
+  for (let k = 0; k < 11; k++) c.fillText(String(1971 + k * 5), 6 + k * (w / 11), h * 0.63,w/12);
 });
 cell('lxScript', 0.77, (c, w, h) => {
   c.font = 'bold 19px Courier';
@@ -49,8 +50,8 @@ function row(end, h, k, gap) {
       a = gap[1];
       continue;
     }
-    box(a + b / 2, h + 0.032 + l / 2, -0.039 + d / 2, b - 0.005, l, d, cloth[Math.floor(r(n++) * 10)]);
-    if (r(n++) > 0.5) box(a + b / 2, h + 0.032 + l * 0.78, d - 0.039, b - 0.009, 0.012, 0.006, gilt);
+    volume(a + b / 2, h + 0.032 + l / 2, -0.039 + d / 2, b - 0.005, l, d, cloth[Math.floor(r(n++) * 10)]);
+    n++;
     a += b;
   }
 }
@@ -128,7 +129,7 @@ function press(left, hinge) {
     if (n === 0) {
       // The day books, one for every year since the shop opened.
       for (let k = 0; k < 52; k++) box(x0 + 0.04 + k * 0.03, y + 0.011 + 0.16, back + 0.12, 0.027, 0.32, 0.2, k % 2 ? 0x2a3a4a : 0x2e4252);
-      slip('lxBooks', mid - 0.04, y + 0.26, back + 0.2212, 1.1, 0x2a3a4a);
+      slip('lxBooks', mid - 0.04, y + 0.26, back + 0.2212, 1.1, 0xccac7f);
     } else if (n === 1) {
       // Rare stock, each in a clear jacket.
       let a = x0 + 0.05,
@@ -136,8 +137,7 @@ function press(left, hinge) {
       while (a < x1 - 0.5) {
         const b = 0.03 + 0.04 * r(k + 100),
           l = 0.2 + 0.08 * r(k + 200);
-        box(a + b / 2, y + 0.011 + l / 2, back + 0.12, b - 0.003, l, 0.19, cloth[(k * 3) % 10]);
-        box(a + b / 2, y + 0.013 + l, back + 0.12, b - 0.002, 0.002, 0.19, 0xeef4f2);
+        volume(a + b / 2, y + 0.011 + l / 2, back + 0.12, b - 0.003, l, 0.19, cloth[(k * 3) % 10]);
         a += b;
         k++;
       }

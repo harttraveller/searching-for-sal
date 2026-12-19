@@ -1,3 +1,5 @@
+import {coil} from './assets/yard-details.js';
+import {sweep} from './assets/wildlife.js';
 // Otis's kite. Otis, on the third floor of 47, mends wooden boats and keeps
 // the offcuts. For Sunday's roof meet he split two strips of spruce, papered
 // them corner to corner in red and yellow like code flag O, which means man
@@ -10,7 +12,7 @@
 // man and turns slowly on the end of its string. A tug brings down a few
 // leaves and sets the fish shaking, but it doesn't come loose.
 import * as T from "three";
-import { add, line, canvas, shapes, animateParts, pi } from "./render.js";
+import { add, line, group, canvas, shapes, animateParts, pi } from "./render.js";
 import { write } from "./handwriting.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
@@ -311,7 +313,7 @@ function tailPiece(k, r) {
 
 // ---- The spool on the end of the line ------------------------------------
 function hanging() {
-  line(D.x, D.y, D.z, D.x, spoolY + 0.03, D.z, 0.0012, twine);
+  line(D.x, D.y, D.z, D.x, spoolY + 0.021, D.z, 0.0012, twine);
 }
 function spool() {
   const y = spoolY,
@@ -360,7 +362,10 @@ function spool() {
       0,
       pi / 2,
     );
-  add("ball", D.x, y + 0.021, D.z, 0.008, 0.008, 0.008, twine);
+  group(D.x,y,D.z,0,()=>{
+    coil('kiteLine',0,-.026,0,.021,.052,25,.0011,twine);
+    sweep('kiteTie',[[0,0,-.021,.0012],[.004,.004,-.022,.0012],[0,.005,-.023,.0012],[-.004,0,-.022,.0012],[0,0,-.022,.0012]],twine);
+  },1,0,pi/2);
 }
 
 export function treeKite() {

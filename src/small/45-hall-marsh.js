@@ -59,6 +59,10 @@ export function marsh45(x, z, yaw) {
     box(0, t / 2, z0 + D / 2, W, t, D, cedar, 'wood');
     box(0, H - t / 2, z0 + D / 2, W, t, D, cedar, 'wood');
     for (const s of [-1, 1]) box((s * (W - t)) / 2, H / 2, z0 + D / 2, t, H - 2 * t, D, cedar, 'wood');
+    for(const side of [-1,1]){
+      box(side*(W-t)/2,H/2,z0+D+.00006,t,H-2*t,.00012,0x875132);
+      for(let k=1;k<=3;k++) box(side*(W-t)/2,k*H/4,z0+D+.00015,t*.84,.00023,.00014,0x724325);
+    }
     box(0, H / 2, z0 + t / 2, W - 2 * t, H - 2 * t, t, pale, 'wood');
     // The paper hinge, and the lid let down in front, its label up.
     box(0, 0.0012, z0 + D + 0.002, W - 0.01, 0.0016, 0.004, 0xd8ccae);

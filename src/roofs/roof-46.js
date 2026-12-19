@@ -1,3 +1,6 @@
+import { feather } from '../ground/finds.js';
+import { pipe } from '../assets/profiles.js';
+import { stain, vessel } from '../assets/miniatures.js';
 // The roof of 46 Hudson. Whose it is: Benny's loft (he works the deli
 // counter downstairs) and Fern's garden. Today was a young-bird race from
 // Clarks Summit: six went in the basket at the club on Tuesday, one is
@@ -68,9 +71,12 @@ function feedBin() {
   // A galvanised bin beside the loft, the lid on a chain.
   const x = -3.95,
     z = -4.2;
-  pole(x, 0.3, z, 0.25, 0.6, zinc, 'white', 'metal');
-  for (const y of [0.12, 0.3, 0.48]) pole(x, y, z, 0.255, 0.025, 0x8b8e88, 'white', 'metal');
-  for (const s of [-1, 1]) box(x + s * 0.26, 0.5, z, 0.02, 0.05, 0.08, 0x7a7c77, 'white', 0, 0, 0, 'metal');
+  vessel(x,0,z,.25,.6,zinc,'tin','metal');
+  for(const y of [.12,.3,.48])ring(x,y,z,.242,.009,0x8b8e88,pi/2,0,'metal');
+  for(const side of [-1,1]){
+    line(x+.293*side,.5,z-.061,x+.293*side,.5,z+.061,.009,zinc,'pole','white','metal');
+    for(const t of [-1,1]) line(x+.22*side,.5,z+t*.06,x+.294*side,.5,z+t*.06,.01,zinc,'pole','white','metal');
+  }
   solid(x, 0.3, z, 0.5, 0.6, 0.5);
   // What is in it: maize and peas, a tin scoop.
   pole(x, 0.52, z, 0.235, 0.02, 0xc9a24a, 'stone');
@@ -85,7 +91,7 @@ function feedBin() {
     () => {
       pole(x, 0.615, z, 0.265, 0.03, zinc, 'white', 'metal');
       ball(x, 0.63, z, 0.42, 0.06, 0.42, 0x989b96, 'white', 'metal');
-      box(x, 0.68, z, 0.14, 0.03, 0.03, 0x7a7c77, 'white', 0, 0, 0, 'metal');
+      add(pipe('binGrip',[[-.065,.642,0],[-.06,.695,0],[0,.7,0],[.06,.695,0],[.065,.642,0]],.009),x,0,z,1,1,1,0x787970,'white',0,0,0,'metal');
     },
   );
   // A spill of corn round its foot, and the trail of it under the loft.
@@ -101,11 +107,11 @@ function underLoft() {
   const x = -4.55,
     z = -2.2;
   for (let k = 0; k < 40; k++) {
-    const a = k * 2.4,
+    const a = k * 2.4 + .23*Math.sin(k),
       r = 0.06 * Math.sqrt(k / 40);
-    ball(x + r * Math.cos(a), 0.008 + (1 - k / 40) * 0.03, z + r * Math.sin(a), 0.013, 0.009, 0.011, k % 5 ? 0xd6ac46 : 0xe8d9a8);
+    ball(x + r * Math.cos(a), 0.00436, z + r * Math.sin(a), 0.013, 0.009, 0.011, k % 5 ? 0xd6ac46 : 0xe8d9a8);
   }
-  for (let k = 0; k < 6; k++) plane(x + 0.12 + k * 0.02, 0.002, z + 0.08 - k * 0.03, 0.012, 0.02, 0xe8d6a4, 'white', k, -pi / 2, 0, 'leaf');
+  for(let i=0;i<6;i++) vessel(x+.12+i*.02,.0001,z+.08-i*.03,.006,.003,0xe7d5a0,'bowl','leaf','white',0,i);
   // A race band, aluminium, the ring number up.
   ring(x + 0.2, 0.004, z - 0.14, 0.006, 0.0018, 0xc8cbc8, pi / 2, 0, 'metal');
   ring(x + 0.22, 0.003, z - 0.12, 0.006, 0.0016, 0x3a6fb0, pi / 2, 0.3, 'metal');
@@ -116,13 +122,24 @@ function basket() {
   const x = -3.0,
     z = -5.45;
   group(x, 0, z, 0.08, () => {
-    box(0, 0.12, 0, 0.72, 0.24, 0.42, wicker, 'wood');
-    for (let k = -4; k <= 4; k++) box(k * 0.08, 0.12, 0.212, 0.012, 0.24, 0.006, 0x8f6a3c);
-    for (const s of [-1, 1]) box(0, 0.12, s * 0.21, 0.73, 0.03, 0.01, 0x7a5a32);
-    box(0, 0.003, 0, 0.66, 0.006, 0.36, 0x6e5432, 'wood');
+    box(0,.005,0,.712,.01,.416,0x79583a,'wood');
+    for(const s of [-1,1]){
+      for(let k=-7;k<=7;k++)box(.05*k,.12,s*.21,.011,.24,.009,0x876240);
+      for(let k=-4;k<=4;k++)box(.35*s,.12,.05*k,.009,.24,.011,0x876240);
+      for(const y of [.018,.23]){
+        box(0,y,.21*s,.72,.02,.023,0x875638);
+        box(.35*s,y,0,.023,.02,.42,0x875638);
+      }
+      for(let j=0;j<13;j++){
+        const y=.034+j*.015,shift=(j%2?1:-1)*.008;
+        const reed=(n)=>pipe('wovenSide'+n+'_'+j%2,Array.from({length:n+1},(_,i)=>[(i-n/2)*.05,0,shift*(i%2?1:-1)]),.0068,n*3,5);
+        add(reed(14),0,y,.21*s,1,1,1,j%3?wicker:0xa98053);
+        add(reed(8),.35*s,y,0,1,1,1,wicker,'white',0,pi/2);
+      }
+    }
     solid(0, 0.12, 0, 0.72, 0.24, 0.42);
     // Inside: a feather, the club's basketing ticket.
-    plane(0.1, 0.03, 0.05, 0.025, 0.06, 0x8f939a, 'white', 0.5, -pi / 2, 0, 'linen');
+    feather(.1,.05,.5,.011);
     let first = true;
     swing(
       0,
@@ -189,6 +206,7 @@ function easel() {
     plane(0, 0.88 + 0.21, 0.051, 0.29, 0.405, 0xffffff, 'w46painting', 0, 0.06, 0, 'label');
     box(0, 1.32, 0.03, 0.06, 0.04, 0.04, pine, 'wood');
     // Her box on the deck, the palette on its lid, brushes in a can.
+    group(.15,0,0,0,()=>{
     box(0.35, 0.06, 0.15, 0.4, 0.12, 0.28, 0x6a4a2e, 'wood');
     box(0.35, 0.123, 0.15, 0.36, 0.006, 0.24, 0xc9b490, 'wood');
     for (const [u, v, col] of [[0.25, 0.1, 0x9a5a3e], [0.3, 0.2, 0xf6c66e], [0.42, 0.08, 0x4b5a6a], [0.45, 0.2, 0xe8c79a], [0.37, 0.15, 0xefe6d4]])
@@ -196,6 +214,7 @@ function easel() {
     pole(0.62, 0.07, 0.05, 0.045, 0.14, 0x8c8f8a, 'white', 'metal');
     for (let k = 0; k < 4; k++) line(0.62 + 0.01 * (k - 1.5), 0.08, 0.05, 0.62 + 0.03 * (k - 1.5), 0.32, 0.05 + 0.02 * k, 0.004, 0xb98a50, 'pole', 'wood');
     solid(0.35, 0.06, 0.15, 0.4, 0.12, 0.28);
+    });
   });
 }
 
@@ -209,7 +228,7 @@ function lichen() {
       x = 5 - 0.1 + r() * 0.2,
       size = 0.006 + r() * r() * 0.03,
       col = [0x9fa58c, 0x8b9478, 0xd08a2c, 0xb7b9a4, 0x6e7a5c][k % 5];
-    pole(x, 0.37 + 0.0006 + (k % 3) * 0.0003, z, size, 0.0012, col, 'white', 'leaf');
+    stain(x,.3701,z,size,size*.84,col,k,'leaf',.0012);
   }
 }
 

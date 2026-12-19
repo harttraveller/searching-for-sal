@@ -626,8 +626,14 @@ function pot() {
   plane(0, 0.0218, 0, 0.0162, 0.0162, 0xffffff, "duetButtonLid", 0, -pi / 2);
   ball(0, 0.0236, 0, 0.0048, 0.0042, 0.0048, 0xc2262a);
   // An elbow of macaroni for the spout.
-  line(0.006, 0.007, 0, 0.012, 0.0115, 0, 0.0018, 0xe9cf7a);
-  line(0.012, 0.0115, 0, SPOUT.x, SPOUT.y, 0, 0.0016, 0xe9cf7a);
+  const bend = new T.QuadraticBezierCurve3(
+    new T.Vector3(0.006,0.007,0), new T.Vector3(0.015,0.01,0), SPOUT,
+  );
+  shapes.teaSpout ??= new T.TubeGeometry(bend,18,0.0018,18,false);
+  shapes.teaBore ??= new T.TubeGeometry(bend,18,0.00125,18,false);
+  add('teaSpout',0,0,0,1,1,1,0xe9cf7a);
+  add('teaBore',0,0,0,1,1,1,0x956029);
+  ring(SPOUT.x,SPOUT.y,0,0.00153,0.00028,0xf9e098,pi/2,0.142);
   // A bobby pin bent round for the handle.
   ring(-0.0105, 0.012, 0, 0.0045, 0.0007, 0x3a3330);
 }

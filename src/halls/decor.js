@@ -5,7 +5,8 @@
 //
 // Called from landingOf in landings.js, in the landing's group (x = u,
 // z = -depth, y above this floor).
-import { box, pole, ball, line, ring as torus, group, pi, solid } from '../render.js';
+import * as T from 'three';
+import { add, shapes, box, pole, ball, line, ring as torus, group, pi, solid } from '../render.js';
 import { plans, entrances, studioLobby, floors } from '../geography.js';
 // One thickness for every ring, so they share one shape and one batch.
 const ring = (x, y, z, r, t, c, rx = 0, ry = 0) => torus(x, y, z, r, r * 0.15, c, rx, ry);
@@ -36,7 +37,7 @@ const leftover = [0xb06a52, 0x3a5444, 0xd8b4a6, 0xcfc49a, 0x9aaab2, 0xd2bf94, 0x
 
 // A run of dado along a wall, centred at the group's origin, 'len' long,
 // its back at z = 0 and facing +z.
-function run(d, len, base = 0) {
+function run(d, len, base = 0, notch = null) {
   const y0 = base,
     y1 = top,
     h = y1 - y0,
@@ -56,7 +57,9 @@ function run(d, len, base = 0) {
     for (const y of [y1 - 0.09, y1 - 0.12]) box(0, y, 0.0055, len, 0.007, 0.001, d.band);
     box(0, y1 + 0.012, 0.012, len, 0.03, 0.024, d.cap, 'wood');
   } else if (d.kind === 'tile') {
-    box(0, cy, 0.004, len, h, 0.006, d.col);
+    // One tile at No. 50 is modeled separately with a mouse run.
+    if (notch === null) box(0, cy, 0.004, len, h, 0.006, d.col);
+    else box(0, cy + 0.05, 0.004, len, h - 0.1, 0.006, d.col);
     const rows = Math.floor((h - 0.1) / d.h);
     for (let r = 1; r <= rows; r++) box(0, y0 + 0.1 + r * d.h, 0.0072, len, 0.003, 0.001, d.grout);
     const cols = Math.floor(len / d.w);
@@ -67,7 +70,11 @@ function run(d, len, base = 0) {
         const hh = d.bond ? d.h : rows * d.h;
         box(x, y0 + 0.1 + r * d.h + hh / 2, 0.0072, 0.003, hh, 0.001, d.grout);
       }
-    box(0, y0 + 0.05, 0.006, len, 0.1, 0.01, d.band);
+    if (notch === null) box(0, y0 + 0.05, 0.006, len, 0.1, 0.01, d.band);
+    else for (const s of [-1, 1]) {
+      const edge = s * len / 2, stop = notch + s * 0.076;
+      box((edge + stop) / 2, 0.05, 0.006, Math.abs(edge - stop), 0.1, 0.01, d.band);
+    }
     box(0, y1 - 0.03, 0.009, len, 0.06, 0.016, d.band);
   } else if (d.kind === 'panel') {
     box(0, cy, 0.003, len, h, 0.004, d.col);
@@ -125,7 +132,10 @@ export function hallDecor(id, j) {
     [-dir, 8.04, 10.9],
     [dir, 8.04, bay - 0.04],
   ]) {
-    group(s * 4.849, 0, -(d0 + d1) / 2, (-s * pi) / 2, () => run(d, d1 - d0));
+    group(s * 4.849, 0, -(d0 + d1) / 2, (-s * pi) / 2, () => {
+      const notch = id === 6 && j === 2 && s === -dir ? dir * (10.75 - (d0 + d1) / 2) : null;
+      run(d, d1 - d0, 0, notch);
+    });
   }
   if (j > 0) for (const [a, b] of flatSegments(id, j)) group((a + b) / 2, 0, -8.003, pi, () => run(d, b - a, 0.16));
   // The patch of leftover paint over a filled crack, high on the flats'
@@ -142,8 +152,15 @@ export function hallDecor(id, j) {
 function patch(c, k) {
   const w = 0.46 + 0.14 * k,
     h = 0.32 + 0.09 * ((k + 1) % 3);
-  box(0, 2.05 + 0.07 * k, 0.0012, w, h, 0.0016, c);
-  box(0.06 * (k - 1.5), 2.05 + 0.07 * k - h * 0.1, 0.0024, w * 0.55, h * 0.5, 0.0012, c, 'white', 0, 0, 0.04);
+  if(!shapes.putty){
+    const shape=new T.Shape();
+    for(let j=0;j<52;j++){
+      const a=j*pi/26,r=.47+.029*Math.cos(11*a)+.016*Math.sin(21*a);
+      shape[j?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));
+    }
+    shapes.putty=new T.ShapeGeometry(shape);
+  }
+  add('putty',0,2.05+.07*k,.0035,w,h,1,c,'white',0,0,.71*k);
 }
 
 // By the stair on the ground floor of the four straight-stair houses, on
@@ -164,7 +181,7 @@ function hallChair(id) {
       ])
         line(x, 0.01, z, x * 0.8, 0.45, 0.06 + z * 0.7, 0.012, 0x3a2416);
       ring(0, 0.72, 0.08, 0.18, 0.012, 0x3a2416, 0.12, 0);
-      for (const s of [-1, 1]) line(s * 0.16, 0.46, 0.1, s * 0.17, 0.72, 0.07, 0.012, 0x3a2416);
+      for (const s of [-1, 1]) line(s * 0.122, 0.45, 0.13, s * 0.18, 0.72, 0.08, 0.012, 0x3a2416);
       solid(0, 0.45, 0.24, 0.44, 0.9, 0.44);
     } else if (id === 2) {
       // A pine settle, scrubbed like the treads, a cushion on it.

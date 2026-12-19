@@ -1,12 +1,13 @@
+import * as T from 'three';
+import { loft } from './assets/profiles.js';
 // The red glove from the board. A card on the Village Coffee notice board
 // reads: FOUND 10/26, child's glove, red, on the hydrant, ask at the
 // counter. Whoever found it brought it in, and the staff put it where
 // they could see it: on the bottom shelf behind the bar, between two
 // bottles, with a note so nobody tidies it away. A small knit glove,
 // thumb out, the fingers still a little curled from the hand.
-import { add, ball, line, plane, group, canvas, section, pi } from './render.js';
+import { add, line, plane, group, canvas, section, shapes, pi } from './render.js';
 
-const { sin, cos } = Math;
 
 function knit() {
   canvas('duetKnit', 64, 64, (c, w, h) => {
@@ -27,7 +28,7 @@ function knit() {
         c.fillStyle = '#6e0d12';
         c.fillRect(X + 3.4, Y + 5, 1.2, 1.4);
       }
-  });
+  }, true);
   // The ribbed cuff runs the other way, with a white stripe knitted in.
   canvas('duetRib', 64, 64, (c, w, h) => {
     for (let x = 0; x < 16; x++) {
@@ -62,37 +63,38 @@ function knit() {
 
 // Lying palm down in its own frame: cuff towards +z, fingers towards -z.
 function glove() {
-  const wool = 0xffffff,
-    mode = 'velvet';
-  ball(0, 0.0085, 0, 0.068, 0.017, 0.074, wool, 'duetKnit', mode);
-  ball(0.004, 0.0095, -0.012, 0.062, 0.016, 0.05, wool, 'duetKnit', mode);
-  // The cuff: a flattened ribbed tube, its mouth a little open.
-  add('pole', 0, 0.0085, 0.058, 0.064, 0.05, 0.019, wool, 'duetRib', pi / 2, 0, 0, mode);
-  add('cap', 0, 0.0095, 0.0855, 0.066, 0.006, 0.022, 0x7d1015, 'white', pi / 2, 0, 0, mode);
-  // Four fingers, fanned slightly, the tips curled up off the shelf.
-  const fingers = [
-    [-0.0235, 0.04, -0.16],
-    [-0.008, 0.049, -0.05],
-    [0.008, 0.046, 0.04],
-    [0.0235, 0.036, 0.13],
-  ];
-  for (const [x, len, a] of fingers) {
-    const bx = x,
-      bz = -0.03,
-      k = 0.62,
-      mx = bx + sin(a) * len * k,
-      mz = bz - cos(a) * len * k,
-      ex = bx + sin(a) * len,
-      ez = bz - cos(a) * len;
-    line(bx, 0.0075, bz, mx, 0.0072, mz, 0.0071, wool, 'pole', 'duetKnit', mode);
-    line(mx, 0.0072, mz, ex, 0.0105, ez - 0.002, 0.0068, wool, 'pole', 'duetKnit', mode);
-    ball(mx, 0.0072, mz, 0.0142, 0.0142, 0.0142, wool, 'duetKnit', mode);
-    ball(ex, 0.0105, ez - 0.002, 0.0136, 0.0136, 0.0136, wool, 'duetKnit', mode);
+  const mode = 'velvet';
+  if (!shapes.lostGlove) {
+    // A single outline keeps the gauge continuous through the finger webs.
+    const s = new T.Shape();
+    s.moveTo(-27,-38);
+    s.bezierCurveTo(-28,-18,-32,5,-31,24);
+    for (const [x,y,dx] of [[-24,65,-5],[-8,77,-2],[8,74,1],[24,61,4]]) {
+      s.lineTo(x+dx-4,y);
+      s.bezierCurveTo(x+dx-4,y+7,x+dx+4,y+7,x+dx+4,y);
+      s.lineTo(x+4,28);
+      if(x<24) s.quadraticCurveTo(x+8,22,x+12,28);
+    }
+    s.lineTo(32,9);
+    s.quadraticCurveTo(34,4,39,8);
+    s.lineTo(51,19);
+    s.bezierCurveTo(56,24,63,17,58,10);
+    s.bezierCurveTo(34,-18,32,-2,27,-38);
+    s.closePath();
+    const g = new T.ExtrudeGeometry(s,{depth:6,bevelSize:3.2,bevelThickness:4.2,bevelSegments:5,curveSegments:9});
+    const {position:p,uv}=g.attributes;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i),y=p.getY(i);
+      uv.setXY(i,x/28,y/28);
+      p.setZ(i,p.getZ(i)+Math.max(0,y-42)**2*0.005+Math.sin(x*0.18)*0.6);
+    }
+    g.computeVertexNormals();
+    shapes.lostGlove=g;
   }
-  // The thumb sticks out sideways, as if waving.
-  line(0.031, 0.0072, 0.006, 0.055, 0.0068, -0.016, 0.0074, wool, 'pole', 'duetKnit', mode);
-  ball(0.055, 0.0068, -0.016, 0.0148, 0.0148, 0.0148, wool, 'duetKnit', mode);
-  ball(0.031, 0.0072, 0.006, 0.0148, 0.0148, 0.0148, wool, 'duetKnit', mode);
+  add('lostGlove',0,0.005,0,0.001,0.001,0.001,0xffffff,'duetKnit',-pi/2,0,0,mode);
+  const cuff=loft('woolCuff',[[30,31,8],[35,32,9],[75,32,9],[83,34,10],[85,33,10],
+    [85,30,7],[82,30,6],[36,28,5]],48);
+  add(cuff,0,0.01,0,0.001,0.001,0.001,0xffffff,'duetRib',pi/2,0,0,mode);
   // A loose end of yarn from the cuff.
   line(-0.026, 0.004, 0.083, -0.036, 0.0012, 0.104, 0.0011, 0xb32025, 'pole', 'white', mode);
 }

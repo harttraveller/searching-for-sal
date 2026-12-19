@@ -26,6 +26,11 @@ export function slot44() {
   // The plate round it, screwed to the board.
   for (const [a, b, w, h] of [[0, 0.0105, 0.048, 0.004], [0, -0.0125, 0.048, 0.003], [0.022, 0, 0.004, 0.024], [-0.022, 0, 0.004, 0.024]])
     box(x + 0.001, y + b, z + a, 0.002, h, w, 0xb08a46, 'white', 0, 0, 0, 'alloy');
+  for(const s of [-1,1]){
+    box(x+.00135,y-.002,z+s*.0188,.0021,.018,.0013,0x69401e,'white',0,0,0,'alloy');
+    box(x+.00135,y-.002+s*.0087,z,.0021,.0014,.039,0x704324,'white',0,0,0,'alloy');
+  }
+  box(x+.0014,y-.009,z,.002,.0018,.036,0x987234,'white',0,0,0,'alloy');
   // The flap, hinged along its top edge.
   swing(
     x + 0.0025,

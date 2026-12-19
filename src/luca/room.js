@@ -1,3 +1,4 @@
+import { mug, saucer } from '../assets/household.js';
 // The room at Luca's, beyond the counter: the booth seat that lifts on the
 // shop's lost and found, the fridge at the back, the high shelf of straw
 // bottles and old tins over the booths and the frames under it, the
@@ -7,6 +8,8 @@
 // at a cat's height, the iron plate where the barber's chair was bolted.
 // Shop frame: x across (booth wall at +4.94), z out to the street.
 import { add, ball, box, group, line, pi, plane, pole, ring, solid, wall } from '../render.js';
+import { loft, pipe } from '../assets/profiles.js';
+import { eased } from '../edges.js';
 import { mover, swing } from '../works.js';
 import { tag, slip } from './sheet.js';
 import { photograph, framed } from '../printshop.js';
@@ -154,8 +157,26 @@ function fridge() {
   box(X - 0.12, H + 0.1, Z + 0.02, 0.46, 0.06, 0.46, 0xd8c09a);
   box(X - 0.12, H + 0.1, Z + 0.02, 0.47, 0.004, 0.01, 0x8a6a3a);
   for (let k = 0; k < 2; k++) box(X + 0.2, H + 0.13 + k * 0.12, Z - 0.05, 0.28, 0.12, 0.4, k ? 0xb02820 : 0x2a6a3a, 'white', 0.05 * k);
-  box(X - 0.12, H + 0.33, Z - 0.1, 0.44, 0.44, 0.14, 0x6e7a7a);
-  add('round', X - 0.12, H + 0.33, Z - 0.02, 0.38, 0.01, 0.38, 0x3a3e3e, 'white', pi / 2, 0, 0);
+  group(X-.12,H+.351,Z-.1,0,()=>{
+    eased(0,0,0,.44,.44,.14,0x6e7a7a);
+    add('round',0,0,.071,.389,.004,.389,0x222629,'white',pi/2);
+    for(let i=0;i<5;i++){
+      const a=i*2*pi/5;
+      add('ball',.11*Math.cos(a),.11*Math.sin(a),.083,.159,.095,.015,0xb0c1b9,'white',-.25,0,a+.32);
+    }
+    for(let i=0;i<6;i++) ring(0,0,.106,.04+.031*i,.0034,steel);
+    for(let i=0;i<12;i++){
+      const a=i*pi/6;
+      line(0,0,.11,.2*Math.cos(a),.2*Math.sin(a),.11,.0028,steel);
+    }
+    add('round',0,0,.094,.075,.049,.075,0x435b60,'white',pi/2);
+    ring(0,0,.118,.032,.002,steel);
+    for(const s of [-1,1])for(const t of [-1,1])
+      line(.133*s,.133*t,.11,.183*s,.183*t,.067,.004,steel);
+    round(.169,.23,0,.019,.022,porcelain);
+    box(.169,.241,.01,.004,.002,.015,0xad2a1f);
+    add(pipe('fanCarry',[[-.073,.218,0],[-.065,.248,0],[0,.25,0],[.065,.248,0],[.073,.218,0]],.008),0,0,0,1,1,1,0x383939);
+  });
   // The door, hinged on the right.
   swing(
     X + W / 2,
@@ -190,6 +211,16 @@ function fridge() {
 }
 
 // ---- The high shelf over the booths ---------------------------------------
+function chianti(x,y,z,s){
+  group(x,y,z,0,()=>{
+    const body=loft('chianti',[[0,0],[0,.054],[.03,.073],[.089,.076],[.135,.071],[.17,.052],[.19,.035],
+      [.208,.02],[.297,.02],[.3,.023],[.311,.023],[.312,.014],[.29,.014],[.29,0]],16);
+    add(body,0,0,0,1,1,1,wine,'white',0,0,0,'bottleglass');
+    const sleeve=loft('strawCover',[[0,0],[0,.061],[.013,.07],[.05,.079],[.11,.08],[.134,.076],[.134,.067]],16);
+    add(sleeve,0,0,0,1,1,1,straw,'bark');
+    for(const y of [.009,.125]) round(0,y,0,y<.01?.072:.079,.01,0xb1823c);
+  },s);
+}
 function highShelf() {
   const r = variation(4721),
     X = 4.82,
@@ -206,18 +237,20 @@ function highShelf() {
     } else if (kind === 5) {
       // A painted plate standing on its rim.
       group(X + 0.02, Y + 0.14, z, -pi / 2, () => {
-        round(0, 0, 0, 0.12, 0.012, porcelain, 'porcelain');
-        ring(0, 0, 0.006, 0.1, 0.008, [0x2a4a8a, 0x9a2a1a, 0x3a6a2a][k % 3], 0, 0, 'porcelain');
+        saucer(0,-.008,0,.12,.02,porcelain);
+        ring(0,.008,0,.1,.005,[0x2a4a8a,0x9a2a1a,0x3a6a2a][k%3],pi/2,0,'porcelain');
       }, 1, pi / 2);
       z -= 0.27;
     } else {
       // A Chianti fiasco in straw, a candle stub in one or two.
       const s = r(0.85, 1.1);
-      ball(X, Y + 0.1 * s, z, 0.16 * s, 0.19 * s, 0.16 * s, straw, 'bark');
-      pole(X, Y + 0.24 * s, z, 0.022 * s, 0.14 * s, wine, 'white', 'bottleglass');
-      if (k % 3 === 0) {
-        pole(X, Y + 0.33 * s, z, 0.016, 0.06, 0xf1e6cf);
-        for (let j = 0; j < 4; j++) line(X, Y + 0.31 * s, z, X + 0.03 * Math.cos(j * 1.6), Y + 0.2 * s, z + 0.03 * Math.sin(j * 1.6), 0.006, 0xeadcc0, 'twig');
+      chianti(X,Y+.015,z,s);
+      if(k%3===0){
+        round(X,Y+.015+.333*s,z,.017*s,.065*s,0xf1e6cf);
+        for(let j=0;j<4;j++){
+          const a=j*1.57;
+          add('ball',X+.022*s*Math.sin(a),Y+.015+.293*s,z+.022*s*Math.cos(a),.009*s,(.046+.021*Math.sin(k+j))*s,.009*s,0xf1e6cf);
+        }
       }
       z -= 0.2 * s;
     }
@@ -279,28 +312,44 @@ function staffMeal() {
     Z = -5.731,
     top = 0.782;
   group(X - 0.1, top, Z + 0.06, 0.3, () => {
-    round(0, 0.006, 0, 0.13, 0.012, porcelain, 'porcelain');
-    // Half a sausage and peppers hero, the other half eaten.
-    group(0.01, 0.03, 0, 0.4, () => {
-      add('ball', 0, 0, 0, 0.17, 0.05, 0.07, 0xd8a058);
-      box(0.04, 0.012, 0, 0.1, 0.02, 0.05, 0x7a3a22);
-      for (let k = 0; k < 5; k++) box(-0.04 + k * 0.02, 0.022, 0.02 * Math.sin(k), 0.03, 0.006, 0.012, k % 2 ? 0x3a7a2a : 0xb2281a, 'white', k);
-      ball(0.085, 0, 0, 0.012, 0.05, 0.07, 0xf2e4c4);
+    saucer(0,0,0,.13,.022,porcelain);
+    // A sausage hero cut through at one end, roll hinged on the far side.
+    group(.01,.012,0,.4,()=>{
+      const bread=loft('heroRoll',[[-.088,0],[-.085,.019,.032],[-.076,.024,.036],[-.04,.026,.038],
+        [.036,.026,.036],[.068,.023,.034],[.081,.021,.031],[.081,0]],20);
+      for(const [y,z,tilt] of [[.016,0,0],[.051,-.026,.94]]) {
+        group(0,y,z,0,()=>{
+          add(bread,0,0,0,.62,1,1,0xcf883c,'white',0,0,-pi/2);
+          ball(.081,0,0,.0016,.025,.059,0xf5dfad);
+        },1,tilt);
+      }
+      const sausage=pipe('sausage',[[-.084,.036,.004],[-.033,.042,.01],[.016,.04,.008],[.079,.039,.007]],.016,12,12);
+      add(sausage,0,0,0,1,1,1,0x854323);
+      ball(-.084,.036,.004,.016,.032,.032,0x854323);
+      ball(.079,.039,.007,.003,.031,.031,0xd99170);
+      const pepper=pipe('pepperStrip',[[-.012,-.007,.02],[-.006,.004,.012],[.008,.006,.001],[.012,.004,-.018]],.005,11);
+      for(let j=0;j<9;j++){
+        add(pepper,-.063+j*.015,.049,.014,1,.52,1,[0x6d7b29,0xbc3317,0xe59321][j%3],'white',.44,.43*Math.sin(j*2.1),0,'dew');
+      }
     });
-    for (let k = 0; k < 8; k++) ball(0.06 * Math.cos(k * 2.4), 0.014, 0.06 * Math.sin(k * 2.4), 0.008, 0.004, 0.006, 0xc89050);
-    line(0.1, 0.014, -0.08, 0.2, 0.012, 0.02, 0.004, 0xcfcfc8, 'pole', 'white', 'metal');
+    for(let k=0;k<12;k++) ball(.075*Math.cos(k*2.4),.013,.075*Math.sin(k*2.4),.005,.003,.004,0xc89050);
+    group(.144,.014,0,-.39,()=>{
+      eased(0,0,.023,.012,.004,.107,steel,0,0,0,'metal');
+      eased(0,0,-.042,.024,.004,.025,steel,0,0,0,'metal');
+      for(const x of [-.009,-.003,.003,.009]) line(x,0,-.05,x,.004,-.085,.0011,steel,'pole','white','metal');
+    });
   });
   // The house red, a glass half down, and the ring of the one before.
   lift(['Lift the glass of red', 'Set the glass down'], 'glass', () => {
-    pole(X + 0.15, top + 0.05, Z - 0.12, 0.032, 0.1, 0xeae8f0, 'white', 'bottleglass');
+    const tumbler=loft('staffGlass',[[0,0],[0,.03],[.1,.034],[.1,.032],[.008,.028],[.008,0]]);
+    add(tumbler,X+.15,top,Z-.12,1,1,1,0xeae8f0,'white',0,0,0,'bottleglass');
     pole(X + 0.15, top + 0.025, Z - 0.12, 0.029, 0.05, wine);
   });
   ring(X + 0.25, top + 0.002, Z - 0.02, 0.03, 0.002, 0x6a1a1a, pi / 2, 0);
   // The espresso, still warm.
   lift(['Lift the espresso', 'Set the cup down'], 'cup', () => {
-    pole(X - 0.05, top + 0.03, Z - 0.22, 0.03, 0.055, porcelain, 'white', 'porcelain');
-    round(X - 0.05, top + 0.004, Z - 0.22, 0.055, 0.006, porcelain, 'porcelain');
-    round(X - 0.05, top + 0.056, Z - 0.22, 0.027, 0.002, 0x3a1a0c);
+    saucer(X-.05,top,Z-.22,.059,.009,porcelain);
+    mug(X-.05,top+.005,Z-.22,.03,.055,porcelain,0x3a1a0c);
   }, [0, 0.06, 0.03]);
   steam(X - 0.05, top + 0.06, Z - 0.22, 0.18);
   // The Courier folded open to the racing page, the note on top.
@@ -324,12 +373,12 @@ function barber() {
   // a ring of the barbershop's white hexagon tile round it.
   const X = 3.153 + 0.18,
     Z = -3.726 - 0.2;
-  const r = variation(4731);
-  for (let k = 0; k < 38; k++) {
-    const a = k * 2.4,
-      d = 0.17 + 0.07 * Math.sqrt((k % 9) / 9);
-    if (r(0, 1) < 0.15) continue;
-    add('round', X + d * Math.cos(a), 0.0016, Z + d * Math.sin(a), 0.03, 0.0032, 0.03, k % 11 ? 0xf2efe6 : 0x2a2a2a, 'white', 0, a, 0, 'porcelain');
+  const tile=loft('barberHex',[[0,0],[0,.016],[.0028,.016],[.0034,.0155],[.0034,0]],6);
+  round(X,.0007,Z,.231,.0014,0x92897e);
+  for(let row=-9;row<=9;row++) for(let col=-8;col<=8;col++){
+    const x=(col+(row%2)*.5)*.0291,z=row*.0252;
+    if(Math.hypot(x,z)>.236 || Math.hypot(x,z)<.133)continue;
+    add(tile,X+x,0,Z+z,1,1,1,(row-3*col)%13 ? 0xf2efe6 : 0x353331,'white',0,0,0,'porcelain');
   }
   round(X, 0.003, Z, 0.15, 0.006, 0x2e2a26, 'metal');
   ring(X, 0.006, Z, 0.145, 0.004, 0x3e3a34, pi / 2, 0, 'metal');
@@ -356,16 +405,19 @@ export function sideboard() {
   // Middle: a box of table candles, two spare bottles in straw, matchbooks.
   box(0, 0.16, -0.05, 0.3, 0.1, 0.18, 0xd8c8a0);
   for (let k = 0; k < 8; k++) pole(-0.1 + k * 0.028, 0.22, -0.05, 0.011, 0.19, 0xf4ead2, 'white', 'lit');
-  for (const x of [-0.15, 0.15]) {
-    ball(x, 0.6, 0, 0.16, 0.19, 0.16, straw, 'bark');
-    pole(x, 0.74, 0, 0.022, 0.14, wine, 'white', 'bottleglass');
-  }
+  for(const x of [-.15,.15]) chianti(x,.49,0,1);
   for (let k = 0; k < 5; k++) box(0.05 + k * 0.01, 0.112 + k * 0.006, 0.15, 0.045, 0.006, 0.03, [0xb22a1a, 0x1a3a6a, 0xe8d8a8][k % 3], 'white', k * 0.4);
   // Right: aprons, the bank bag, a cigar box of the week's receipts.
   for (let k = 0; k < 4; k++) box(0.6, 0.12 + k * 0.035, 0, 0.36, 0.033, 0.3, 0xf2efe6, 'white', 0.03 * k);
   box(0.62, 0.53, -0.02, 0.3, 0.06, 0.2, 0x8a7a5a);
   box(0.62, 0.562, -0.02, 0.28, 0.006, 0.01, 0xbababa, 'white', 0, 0, 0, 'metal');
   box(0.66, 0.65, 0.05, 0.24, 0.06, 0.15, 0x7a3a1a, 'wood');
+  // The face frame laps the case ends, closing the reveal behind each door.
+  for(const s of [-1,1]){
+    box(s*.951,.49,.266,.064,.84,.03,wood,'wood');
+    box(s*.313,.49,.266,.046,.84,.03,wood,'wood');
+  }
+  for(const y of [.089,.884]) box(0,y,.262,1.94,.063,.036,wood,'wood');
   // The three doors, hinged on the left.
   for (let j = 0; j < 3; j++) {
     const x = (j - 1) * 0.626;
@@ -383,6 +435,11 @@ export function sideboard() {
       },
       () => {
         box(x, 0.485, 0.292, 0.582, 0.753, 0.036, door, 'wood');
+        for(const s of [-1,1]){
+          box(x+s*.247,.485,.316,.025,.688,.014,wood,'wood');
+          box(x,.485+s*.331,.316,.47,.025,.014,wood,'wood');
+          pole(x-.29,.485+s*.244,.312,.008,.062,0xb18a43,'white','metal');
+        }
         ball(x + 0.189, 0.773, 0.324, 0.052, 0.052, 0.052, 0xd3a14a);
       },
     );

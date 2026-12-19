@@ -1,3 +1,7 @@
+import { ribbon, fluff } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
+import { tub, spray, gardenSnail } from '../assets/sapling.js';
+import { vessel, milkCrate } from '../assets/miniatures.js';
 // The back yard of 49 Hudson, in the yard frame of yards.js (see
 // agents/claude/lore/yards-plan.md). Called once, inside the yard's section.
 // East side: local +x is south, toward the fence of 47; the fence to 51 is
@@ -115,6 +119,7 @@ function upright() {
   group(0.35, 0, -14.35, 0.6, () => {
     const g = variation(4931);
     for (const s of [-1, 1]) {
+      for(const z of [-.26,.26]) box(s*.728,.63,z,.036,1.26,.04,0x482b1c,'wood');
       box(s * 0.71, 0.63, 0, 0.06, 1.26, 0.6, walnut, 'wood');
       // Front legs and toe blocks.
       pole(s * 0.64, 0.34, 0.5, 0.055, 0.68, walnut, 'wood');
@@ -208,8 +213,8 @@ function chair(paint, seat) {
     [0.17, 0.17],
   ])
     line(u, 0, v, u * 0.85, 0.45, v * 0.85, 0.022, paint, 'pole', 'wood');
-  pole(0, 0.46, 0, 0.4, 0.04, seat, 'velvet');
-  ring(0, 0.25, 0, 0.16, 0.011, paint, pi / 2);
+  pole(0, 0.46, 0, 0.214, 0.04, seat, 'velvet');
+  ring(0, 0.25, 0, 0.226, 0.011, paint, pi / 2);
   for (const s of [-1, 1]) line(s * 0.16, 0.46, -0.15, s * 0.15, 0.92, -0.19, 0.022, paint, 'pole', 'wood');
   box(0, 0.84, -0.19, 0.3, 0.06, 0.02, paint, 'wood');
 }
@@ -278,6 +283,13 @@ function trapCase() {
     box(0, 0.2, 0, 0.5, 0.3, 0.9, 0x1d1c1b, 'white');
     for (const s of [-1, 1]) for (const t of [-1, 1]) pole(s * 0.2, 0.025, t * 0.38, 0.025, 0.05, 0x333333, 'white');
     for (const s of [-1, 1]) box(0, 0.2, s * 0.452, 0.52, 0.31, 0.006, 0x8a8a84, 'white', 0, 0, 0, 'metal');
+    for(const s of [-1,1]){
+      for(const t of [-1,1]) {
+        box(.081*t,.2,.46*s,.052,.08,.012,0x525251,'white',0,0,0,'metal');
+        line(.081*t,.2,.46*s,.081*t,.2,.508*s,.01,0xbcbbb0,'pole','white','metal');
+      }
+      line(-.082,.2,.508*s,.082,.2,.508*s,.015,0x242121);
+    }
     plane(0.252, 0.22, 0, 0.6, 0.11, 0xffffff, label('y49case', 'F. ORTEGA', '#1d1c1b', '#e8e2d0', 'Arial', 5.5), pi / 2, 0, 0, 'sign');
     // Inside: cymbals in their bag, a stick bag, the hi-hat clutch, tape.
     box(0, 0.352, 0, 0.46, 0.006, 0.86, 0x3a2a3a, 'velvet');
@@ -289,7 +301,7 @@ function trapCase() {
   });
   // A milk crate for a seat beside it, a practice pad on it.
   group(X + 0.15, 0, Z - 0.85, 0.2, () => {
-    box(0, 0.165, 0, 0.33, 0.33, 0.33, crates[1], 'white');
+    milkCrate(0,0,0,.33,.33,.33,crates[1]);
     for (const y of [0.08, 0.25]) box(0, y, 0, 0.335, 0.04, 0.335, 0x1e1d1c, 'white');
     pole(0, 0.34, 0, 0.11, 0.02, 0x2a2a2a, 'white');
     pole(0, 0.352, 0, 0.09, 0.004, 0x6a6a64, 'white');
@@ -328,6 +340,9 @@ function figure(kind, seed) {
     line(0.015, 0.05, 0.015, 0.02, 0.02, 0.025, 0.003, 0xc8a24a, 'pole', 'white', 'metal');
     add('cap', 0.024, 0.012, 0.028, 0.012, 0.014, 0.012, 0xc8a24a, 'white', pi, 0, 0, 'metal');
   } else if (kind === 'chair') {
+    pole(0,.031,0,.018,.003,0xb49250,'white','metal');
+    ring(0,.032,0,.018,.001,wire,pi/2,0,'metal');
+    ring(0,.045,-.013,.014,.0014,wire,0,0,'metal');
     // An empty muselet chair, the plaque for a seat.
     for (const s of [-1, 1]) for (const t of [-1, 1]) line(s * 0.012, -0.0, t * 0.012, s * 0.012, 0.03, t * 0.012, 0.0015, wire, 'pole', 'white', 'metal');
   }
@@ -359,8 +374,7 @@ function pots() {
     const z = -13.5 - k * 0.37,
       high = k % 3 === 1 ? 2 : 1;
     for (let j = 0; j < high; j++) {
-      box(4.72, 0.15 + j * 0.3, z, 0.4, 0.3, 0.36, crates[(k + j) % 4], 'white');
-      box(4.72, 0.29 + j * 0.3, z, 0.405, 0.025, 0.365, 0x1e1d1c, 'white');
+      milkCrate(4.72,.3*j,z,.4,.3,.36,crates[(k+j)%4]);
     }
     solid(4.72, 0.15 * high, z, 0.4, 0.3 * high, 0.36);
     const y = 0.3 * high;
@@ -403,9 +417,7 @@ function pots() {
 function lemon() {
   const g = variation(4961);
   group(3.35, 0, -13.75, 0, () => {
-    add('cap', 0, 0.24, 0, 0.66, 0.48, 0.66, 0x6b4a32, 'wood', pi);
-    for (const y of [0.09, 0.39]) ring(0, y, 0, 0.31 + y * 0.05, 0.026, 0x3a3632, pi / 2, 0, 'metal');
-    pole(0, 0.46, 0, 0.3, 0.02, 0x2e2418, 'stone');
+    tub(.33,.48);
     line(0, 0.46, 0, 0.05, 0.95, 0.02, 0.035, 0x5a4a3a, 'twig');
     const limbs = [];
     for (let k = 0; k < 5; k++) {
@@ -415,11 +427,7 @@ function lemon() {
       line(0.05, 0.95, 0.02, ...end, 0.016, 0x5a4a3a, 'twig');
       limbs.push(end);
     }
-    for (const [x, y, z] of limbs) {
-      for (let k = 0; k < 18; k++)
-        blade(x * g(0.3, 1.1), y + g(-0.4, 0.15), z * g(0.3, 1.1), 0.08, 0.04, g(0, 6.28), g(-0.7, 0.3), [0x2f5b2a, 0x3e6b2c, 0x24482a][k % 3], 'lanceolate');
-      for (let k = 0; k < 2; k++) ball(x * g(0.5, 0.9), y - g(0.15, 0.4), z * g(0.5, 0.9), 0.06, 0.07, 0.06, k ? 0xe8c63a : 0x9aa83a);
-    }
+    for(const tip of limbs) spray([.05,.95,.02],tip,g,'lemon',6);
     solid(0, 0.24, 0, 0.62, 0.48, 0.62);
   });
 }
@@ -429,10 +437,15 @@ function barTop() {
   group(2.336, 0, -16.911, 0.115, () => {
     const y = 0.916;
     // Plates stacked, a hotel pan with its foil peeled back, forks in a glass.
-    for (let k = 0; k < 7; k++) pole(-0.75, y + 0.006 + k * 0.012, 0.12, 0.12, 0.01, 0xf2eee4, 'white', 'porcelain');
+    for(let k=0;k<7;k++) vessel(-.75,y+k*.012,.12,.12,.019,0xf2eee4,'bowl','porcelain');
     box(0.0, y + 0.035, 0.18, 0.5, 0.07, 0.3, 0xb9bcbc, 'white', 0, 0, 0, 'metal');
     box(0.0, y + 0.068, 0.18, 0.46, 0.004, 0.26, 0x6a3a1a, 'white');
-    box(0.13, y + 0.111, 0.18, 0.24, 0.012, 0.3, 0xd8dcdc, 'white', 0, 0, -0.3, 'alloy');
+    group(.25,y+.071,.18,0,()=>{
+      for(let j=0;j<7;j++)ribbon('foilTurn'+j,14,(t,s)=>{
+        const v=(j+s)/7;
+        return [-.24*t,.002+.088*t+.018*t*sin(9*v+15*t),.3*(v-.5)];
+      },j%2?0xd0cdca:0xb0afb4);
+    });
     pole(0.45, y + 0.06, 0.2, 0.04, 0.12, 0xdce6e4, 'white', 'bottleglass');
     for (let k = 0; k < 4; k++) line(0.45 + (k - 1.5) * 0.008, y + 0.02, 0.2, 0.45 + (k - 1.5) * 0.015, y + 0.17, 0.2 + (k % 2) * 0.01, 0.003, 0xb9bcbc, 'pole', 'white', 'alloy');
   });
@@ -450,7 +463,8 @@ function candles() {
   ];
   const glass = [];
   for (const [x, y, z, h] of spots) {
-    glass.push(...capture(() => add('cap', x, y + 0.045, z, 0.07, 0.09, 0.07, redJar, 'white', pi, 0, 0, 'glow')));
+    glass.push(...capture(()=>vessel(x,y,z,.035,.09,redJar,'tin','bottleglass')));
+    pole(x,y+h+.009,z,.001,.013,0x382015);
     pole(x, y + 0.005 + h / 2, z, 0.025, h, 0xefe6d0, 'white');
   }
   let lit = true;
@@ -487,6 +501,7 @@ function bulbs(a, b, n, sag, dead) {
   const lit = [];
   for (let j = 1; j < n; j++) {
     const [x, y, z] = at(j / n);
+    pole(x,y-.009,z,.008,.022,0x24231f);
     pole(x, y - 0.03, z, 0.02, 0.03, 0x2b2926, 'white');
     if (j === dead) ball(x, y - 0.07, z, 0.045, 0.06, 0.045, 0x8a8478, 'white', 'glass');
     else lit.push(...capture(() => ball(x, y - 0.07, z, 0.045, 0.06, 0.045, 0xffc677, 'white', 'glow')));
@@ -538,7 +553,8 @@ function metronome() {
       Y = 1.29,
       Z = 0.12;
     add('cap', X, Y + 0.1, Z, 0.07, 0.2, 0.06, 0x3a2216, 'wood');
-    box(X, Y + 0.1, Z + 0.032, 0.03, 0.15, 0.003, 0xd8c8a0, 'white');
+    box(X,Y+.1,Z+.022,.031,.15,.022,0xd8c8a0,'white');
+    for(let k=0;k<22;k++)box(X-.008,Y+.052+.0054*k,Z+.0334,k%4?.006:.013,.00097,.001,0x2a1e18);
     const arm = spin(X, Y + 0.04, Z + 0.036, (m) => {
       const t = performance.now() / 1000 - since,
         a = going ? 0.42 * sin(t * pi * (92 / 60)) : 0;
@@ -571,9 +587,18 @@ function small() {
   // 34 cm: Dutch's bed under the upright, a bar towel with grey fur in it,
   // and the way through the boards to 51.
   group(0.35, 0, -14.35, 0.6, () => {
-    box(0.1, 0.012, -0.05, 0.42, 0.018, 0.3, 0xe8e2d0, 'linen', 0.2);
-    for (let k = 0; k < 5; k++) box(0.1, 0.0215, -0.17 + k * 0.06, 0.42, 0.001, 0.012, 0xb03a2a, 'white', 0.2);
-    for (let k = 0; k < 6; k++) ball(0.05 + g(-0.12, 0.12), 0.023, -0.05 + g(-0.08, 0.08), 0.012, 0.004, 0.008, 0x8a8478, 'white', 'petal');
+    group(.1,0,-.05,.2,()=>{
+      for(let k=0;k<12;k++){
+        ribbon('towel'+k,20,(t,s)=>{
+          const v=(k+s)/12;
+          return [t*.42-.21,.014+.007*sin(t*17+v)+.003*cos(v*32),.3*v-.15];
+        },k%3===1?0xaa332d:0xe6dcc0);
+      }
+      for(let k=0;k<9;k++) {
+        const t=g(.16,.82),v=g(.16,.91);
+        group(t*.42-.21,.014+.007*sin(t*17+v)+.003*cos(v*32),.3*v-.15,0,()=>fluff(0,0,.008,0x888477));
+      }
+    });
   });
   for (let k = 0; k < 7; k++) line(-4.96, 0.152, -15.2 + k * 0.006, -4.94 + g(-0.01, 0.01), 0.13 + g(0, 0.02), -15.2 + k * 0.007, 0.0006, 0x8a8478, 'twig', 'white', 'fur');
   // 8 mm: moss in the north corner behind the stand, a fern or two, a
@@ -593,8 +618,7 @@ function small() {
   pot(g, -0.9, -15.3, 0.3, 'rosemary', 0.024);
   // A snail on the edge of the stand and its silver across a slat.
   group(-2.03, 0.1, -16.9, -pi / 2, () => {
-    add('cap', 0, 0.012, 0.01, 0.022, 0.018, 0.02, 0x8a6a4a, 'white', pi / 2, 0, 0, 'porcelain');
-    ball(-0.014, 0.002, 0.006, 0.024, 0.008, 0.009, 0x9a8a72, 'white', 'dew');
+    gardenSnail(0,0,0,pi);
   });
   for (let k = 0; k < 14; k++) plane(-2.1 - k * 0.03, 0.1452, -16.9 + 0.03 * sin(k * 0.6), 0.03, 0.006, 0xb9c3c6, 'white', 0, -pi / 2, 0, 'dew');
 }

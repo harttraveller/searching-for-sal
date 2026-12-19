@@ -41,7 +41,10 @@ export function wicks47(x, z, yaw) {
   group(x, 0, z, yaw, () => {
     // The brick behind the casing, where the plaster has gone.
     box(0, 0.36, 0.003, W - 0.034, 0.7, 0.004, 0x8a4a34, 'brick');
-    for (let k = 0; k < 9; k++) box(-0.12 + k * 0.03, 0.002, 0.012 + (k % 3) * 0.006, 0.012, 0.004, 0.008, 0xe6dbc3);
+    for(let k=0;k<28;k++){
+      const d=.003+.006*Math.sin(k*2.6)**4;
+      add('pebble',.122*Math.sin(k*2.43+1.3),d*.25,.014+.022*Math.cos(k*3.76)**2,d,d*.6,d*1.32,k%3?0xd3c6a9:0xa99a88,'white',.18,k);
+    }
     wallPool(0, 0.12, 0.0055, 0.26, 0.24, 0x5a2a10);
     // The lamp: a wick in a watch crystal on a domino.
     box(0.075, 0.004, 0.17, 0.024, 0.008, 0.012, 0xf2ede0);

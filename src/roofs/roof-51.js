@@ -1,3 +1,5 @@
+import { cutout } from '../assets/miniatures.js';
+import { vessel } from '../assets/miniatures.js';
 // The roof of 51, Brass & Bell (the Auerbach). Asha Rao on the fourth
 // floor keeps the weather for the block's sky-watchers: a louvred
 // thermometer screen on its stand and a copper rain gauge, read at seven
@@ -68,6 +70,10 @@ function screen() {
   }
   solid(x, y0 / 2, z, 0.58, y0, 0.36);
   // The box: bottom, roof with an air gap, louvred back and ends.
+  for(const s of [-1,1])for(const t of [-1,1]){
+    box(x+s*.297,y0+.267,z+t*.196,.036,.541,.036,paint);
+    box(x+s*.297,y0+.553,z+t*.196,.023,.034+s*.018,.023,paint);
+  }
   box(x, y0, z, W, 0.025, D, paint, 'white');
   box(x, y0 + H + 0.03, z, W + 0.08, 0.025, D + 0.1, paint, 'white');
   box(x, y0 + H + 0.06, z, W + 0.06, 0.025, D + 0.08, paint, 'white', 0, 0, 0.05);
@@ -120,7 +126,7 @@ function gauge() {
   const x = 1.95,
     z = -0.55;
   for (const [dx, dz] of [[-0.12, 0], [0.12, 0], [0, -0.12], [0, 0.12]]) box(x + dx, 0.045, z + dz, 0.2, 0.09, 0.1, 0x8a4a35, 'brick', dx ? pi / 2 : 0);
-  pole(x, 0.25, z, 0.1, 0.4, copper, 'white', 'metal');
+  vessel(x,.05,z,.1,.4,copper,'tin','metal');
   solid(x, 0.2, z, 0.26, 0.4, 0.26);
   // The tube, with its water.
   pole(x, 0.3, z, 0.022, 0.32, 0xe6eef0, 'white', 'glass');
@@ -141,9 +147,9 @@ function gauge() {
       reach: 1.6,
     },
     () => {
-      add('cap', x, 0.52, z, 0.21, 0.14, 0.21, copper, 'white', pi, 0, 0, 'metal');
+      vessel(x,.45,z,.105,.14,copper,'funnel','metal');
       ring(x, 0.59, z, 0.103, 0.006, 0xc98a5a, pi / 2, 0, 'metal');
-      pole(x, 0.475, z, 0.1, 0.05, copper, 'white', 'metal');
+      vessel(x,.448,z,.1,.139,copper,'sleeve','metal');
     },
   );
 }
@@ -172,7 +178,11 @@ function lantern() {
       group(0, 0.02, 0, 0, () => {
         add('pole', 0, 0, 0, 0.22, 0.32, 0.22, 0x232323, 'white', pi / 2 - 0.35, 0, 0, 'metal');
         lens = capture(() => add('pole', 0, 0.055, 0.162, 0.17, 0.01, 0.17, 0xffc36a, 'white', pi / 2 - 0.35, 0, 0, 'glow'));
-        box(0, 0.06, 0.18, 0.21, 0.21, 0.01, 0x3a2a1a, 'white', 0, -0.35, 0, 'metal');
+        for(const side of [-1,1]){
+          box(side*.102,.065,.178,.018,.216,.024,0x3a2a1a,'white',0,-.35,0,'metal');
+          box(0,.065+side*.093,.178-side*.034,.19,.016,.024,0x3a2a1a,'white',0,-.35,0,'metal');
+        }
+        ring(0,.062,.17,.09,.009,0x302923,-.35,0,'metal');
         for (const s of [-1, 1]) box(s * 0.1, 0.12, -0.08, 0.01, 0.06, 0.12, 0x2a2a2a, 'white', 0, -0.35, 0, 'metal');
       });
     });
@@ -208,9 +218,11 @@ function lantern() {
 function cloth() {
   const x = 3.854,
     z = -2.855;
-  box(x, 0.271, z, 0.86, 0.008, 0.78, 0x2f5a3a, 'white', 0.04, 0, 0, 'velvet');
-  // One corner turned back, the tobacco-brown underside showing.
-  box(x + 0.33, 0.276, z - 0.32, 0.18, 0.006, 0.16, 0x6a4a2a, 'white', 0.8, 0, 0, 'velvet');
+  const felt=cutout('clippedCloth',[[-.43,-.39],[.26,-.39],[.43,-.22],[.43,.39],[-.43,.39]],.006);
+  const fold=cutout('turnedCloth',[[.26,-.39],[.26,-.22],[.43,-.22]],.006);
+  add(felt,x,.267,z,1,1,1,0x2f5a3a,'white',0,.04,0,'velvet');
+  add(fold,x,.273,z,1,1,1,0x695338,'white',0,.04,0,'velvet');
+
 }
 
 export function roof51() {

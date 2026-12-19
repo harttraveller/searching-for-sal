@@ -1,3 +1,8 @@
+import { houseSparrow } from '../assets/perching.js';
+import { tub, spray, gardenSnail } from '../assets/sapling.js';
+import { pipe } from '../assets/profiles.js';
+import { vessel } from '../assets/miniatures.js';
+import { milkCrate, stain } from '../assets/miniatures.js';
 // The back yard of 48 Hudson (Village Coffee; Mina Adler, Ari and Luis,
 // Celeste above). Yard frame: x across the lot, -5 the fence to 46 on the
 // south, +5 the fence to 50 on the north; z from the rear wall (-11) to the
@@ -135,12 +140,7 @@ function sparrows() {
   // Two cock sparrows on the stems, the third on the coping of the bin bay.
   const bird = (bx, by, bz, yaw) =>
     group(bx, by, bz, yaw, () => {
-      ball(0, 0.035, 0, 0.05, 0.045, 0.09, 0x7a5a3a);
-      ball(0, 0.068, 0.04, 0.038, 0.036, 0.038, 0x6a6a68);
-      ball(0, 0.06, 0.06, 0.02, 0.016, 0.02, 0x2a2420);
-      add('cap', 0, 0.066, 0.08, 0.008, 0.016, 0.008, 0x3a3020, 'white', pi / 2);
-      box(0, 0.04, -0.07, 0.03, 0.006, 0.06, 0x5a4230, 'white', 0, -0.4);
-      for (const s of [-1, 1]) line(0.01 * s, 0.0, 0, 0.01 * s, 0.015, 0, 0.0015, 0x8a6a5a, 'twig');
+      houseSparrow();
     });
   bird(-2.25, 3.42, face - 0.07, pi + 0.4);
   bird(0.32, 4.62, face - 0.07, pi - 0.5);
@@ -170,8 +170,13 @@ function web() {
     [-4.2, 1.75],
   ])
     line(cx, cy + R, z, a, b, z, 0.0003, 0xdfe4e4, 'twig', 'white', 'dew');
+  for(const s of [-1,1])for(let k=0;k<4;k++){
+    const knee=[cx+.02+s*.009,cy-.011+k*.005,z-.007];
+    line(cx+.02,cy-.004,z-.004,...knee,.0009,0x6a4229);
+    line(...knee,cx+.02+s*.015,cy-.017+k*.008,z,.00055,0x4b301e);
+  }
   ball(cx + 0.02, cy - 0.01, z - 0.004, 0.012, 0.014, 0.008, 0x6a5232, 'white', 'porcelain');
-  ball(cx + 0.02, cy + 0.006, z - 0.004, 0.008, 0.008, 0.006, 0x4a3a22, 'white', 'porcelain');
+  ball(cx + 0.02, cy - 0.001, z - 0.004, 0.008, 0.008, 0.006, 0x4a3a22, 'white', 'porcelain');
 }
 
 // The old bulkhead lamp over the fern bed, ivy over its cage. Its conduit
@@ -191,7 +196,8 @@ function lamp() {
     floorPool(x, 0.0, -11.9, 1.6, 1.4, 0x3a2410);
   });
   // The pull cord, a bootlace with a cotton reel on the end.
-  line(x + 0.08, y - 0.08, face - 0.07, x + 0.08, y - 0.7, face - 0.07, 0.0015, 0x2a2622, 'twig');
+  line(x + 0.08, y - 0.08, face - 0.07, x + 0.08, y - 0.72, face - 0.07, 0.0015, 0x2a2622, 'twig');
+  for(const v of [.707,.733])pole(x+.08,y-v,face-.07,.015,.004,0x966c40,'wood');
   pole(x + 0.08, y - 0.72, face - 0.07, 0.012, 0.025, 0xc8a26a, 'wood');
   touch(x + 0.08, y - 0.7, face - 0.07, 0.06, 1.8, () => (on ? 'Pull the cord' : 'Pull the cord'), (audio) => {
     on = !on;
@@ -217,6 +223,7 @@ function lift() {
     add('pole', 0, 0.033, 0, 0.034, 0.03, 0.014, 0xc8a26a, 'wood', 0, 0, pi / 2);
     add('pole', 0, 0.033, 0, 0.026, 0.024, 0.012, 0x2f6a3a, 'white', 0, 0, pi / 2);
     // The key, with its slot and its loop: the crank.
+    line(-.021,.033,0,.036,.033,0,.002,0x878681,'pole','white','metal');
     box(0.034, 0.033, 0, 0.004, 0.006, 0.045, 0x9a9a92, 'white', 0, 0, 0, 'metal');
     ring(0.036, 0.033, 0.028, 0.008, 0.0012, 0x9a9a92, 0, pi / 2, 'metal');
     // Mended: a wrap of electrician's tape on one cheek.
@@ -265,12 +272,12 @@ function tap() {
     z = -11.1;
   box(x, y, z - 0.03, 0.05, 0.05, 0.06, 0x8c7a4a, 'white', 0, 0, 0, 'metal');
   line(x, y, z - 0.06, x, y - 0.05, z - 0.11, 0.011, 0x9c8655, 'pole', 'white', 'metal');
-  line(x, y - 0.05, z - 0.11, x - 0.15, 0.012, -11.5, 0.011, 0x2f5a6a);
-  line(x - 0.15, 0.012, -11.5, -4.35, 0.012, -12.3, 0.011, 0x2f5a6a);
-  line(-4.35, 0.012, -12.3, -3.9, 0.012, -12.9, 0.011, 0x2f5a6a);
+  const trail=pipe('tealHose',[[0,-.05,-.11],[-.02,-.32,-.17],[-.15,-.53,-.4],[-.3,-.538,-1.2],[.18,-.532,-1.844]],.011,64);
+  add(trail,x,y,z,1,1,1,0x2f5a6a);
+  line(x,y-.05,z-.11,x-.003,y-.087,z-.119,.017,0xb49550,'pole','white','metal');
   // The rose, a puddle, and one drop forming and falling.
   add('cap', -3.85, 0.02, -12.97, 0.035, 0.07, 0.035, 0x3a6a3a, 'white', pi / 2, -0.6, 0, 'metal');
-  plane(-3.82, 0.0015, -13.08, 0.3, 0.22, 0x3a3a38, 'white', 0.4, -pi / 2, 0, 'dew');
+  stain(-3.82,.0015,-13.08,.16,.113,0x3a3a38,.4,'dew');
   animateParts(
     -3.83,
     0.03,
@@ -303,12 +310,7 @@ function tap() {
 function crates() {
   const crate = (cx, cz, yaw, c) =>
     group(cx, 0, cz, yaw, () => {
-      for (const s of [-1, 1]) {
-        box(0.16 * s, 0.15, 0, 0.012, 0.3, 0.33, c);
-        box(0, 0.15, 0.16 * s, 0.33, 0.3, 0.012, c);
-      }
-      box(0, 0.295, 0, 0.33, 0.012, 0.33, c);
-      for (let k = -2; k <= 2; k++) box(0, 0.302, k * 0.06, 0.32, 0.004, 0.02, c - 0x101010);
+      milkCrate(0,0,0,.33,.3,.33,c);
     });
   crate(4.45, -12.45, 0.2, 0x2a5a9a);
   crate(4.2, -13.05, -0.35, 0xb8302a);
@@ -320,7 +322,7 @@ function crates() {
   // On the red one: cup and saucer, the bun on a napkin, a phone face down.
   group(4.2, 0.302, -13.05, -0.35, () => {
     pole(-0.06, 0.004, 0.03, 0.05, 0.006, 0xf2efe8, 'white', 'porcelain');
-    add('cap', -0.06, 0.03, 0.03, 0.06, 0.05, 0.06, 0xf2efe8, 'white', pi, 0, 0, 'porcelain');
+    vessel(-.06,.007,.03,.03,.048,0xf2efe8,'mug','porcelain');
     pole(-0.06, 0.046, 0.03, 0.026, 0.001, 0x3a2418, 'white', 'dew');
     ring(-0.03, 0.032, 0.03, 0.012, 0.003, 0xf2efe8, 0, 0, 'porcelain');
     plane(0.07, 0.002, -0.04, 0.12, 0.12, 0xf0ece0, 'white', 0.3, -pi / 2, 0, 'porcelain');
@@ -334,7 +336,7 @@ function crates() {
 function grounds() {
   const x = 4.58,
     z = -11.55;
-  pole(x, 0.19, z, 0.15, 0.38, 0xe8e6e0, 'white', 'porcelain');
+  vessel(x,0,z,.151,.38,0xe8e6e0,'tin','porcelain');
   ring(x, 0.375, z, 0.15, 0.008, 0xd8d6d0, pi / 2, 0, 'porcelain');
   pole(x, 0.34, z, 0.14, 0.002, 0x2a1c14, 'white', 'stone');
   for (let k = 0; k < 9; k++) ball(x + 0.09 * cos(k * 2.3) * (k / 9), 0.343, z + 0.09 * sin(k * 2.3) * (k / 9), 0.05, 0.015, 0.05, 0x2f2018, 'white', 'stone');
@@ -405,7 +407,7 @@ function smallWorlds() {
     const s = r(0.008, 0.03);
     silver(4.92 - d * cos(a), 0.001, -17.84 + d * sin(a), s, s * r(0.6, 1), s * 0.5, [0x5d7a2a, 0x6f8a36, 0x4d6420][k % 3]);
   }
-  pole(4.6, 0.005, -13.55, 0.1, 0.002, 0x7a8a8e, 'white', 'dew');
+  stain(4.6,.002,-13.55,.12,.097,0x7a8a8e,.28,'dew');
   // Fur on the board end over the gap to 50.
   for (let k = 0; k < 6; k++) line(4.96, 0.152, -14.3 + k * 0.004, 4.94 + r(-0.01, 0.01), 0.13 + r(0, 0.02), -14.3 + k * 0.005, 0.0006, 0x9a948a, 'twig', 'white', 'fur');
   group(0.4, 0, face - 0.002, pi, () => {
@@ -413,8 +415,7 @@ function smallWorlds() {
       const t = k / 26;
       plane(0.15 * sin(t * 3), 0.05 + t * 0.5, 0.002, 0.008, 0.02, 0xc8d2d4, 'white', 0, 0, 0.6 * cos(t * 3), 'dew');
     }
-    add('cap', 0.15 * sin(3), 0.565, 0.01, 0.022, 0.018, 0.02, 0x8a6a4a, 'white', pi / 2, 0, 0, 'porcelain');
-    for (let k = 0; k < 6; k++) ring(0.15 * sin(3), 0.565, 0.012, 0.004 + k * 0.0018, 0.0007, 0x5a3a2a, 0, 0, 'porcelain');
+    group(.15*sin(3),.55,.001,0,()=>gardenSnail(0,0,0),1,pi/2);
   });
 }
 
@@ -480,7 +481,7 @@ function ground() {
   plane(-4.6, 0.0015, -12.4, 0.75, 1.6, 0x9a907e, 'stone', 0, -pi / 2, 0, 'petal');
   for (let k = 0; k < 90; k++) ball(r(-4.95, -4.25), 0.003, r(-13.2, -11.6), 0.014, 0.008, 0.012, [0x8a8070, 0xb0a690, 0x6a6458][k % 3], 'white', 'petal');
   // The puddle that holds the sky, where the flags have sunk.
-  ball(0.15, 0.0005, -12.75, 0.9, 0.002, 0.55, 0x5a6a78, 'white', 'dew');
+  stain(.15,.001,-12.75,.5,.31,0x5a6a78,.39,'dew');
   // The warm centre: the bulb strings over the crates and the walk.
   floorPool(0.2, 0, -13.5, 8.4, 2.6, 0x5a3a14);
   floorPool(0.0, 0, -15.6, 7.4, 3.6, 0x3a2610);

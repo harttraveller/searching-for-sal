@@ -1,3 +1,4 @@
+import { loft } from '../../profiles.js';
 import { add, ball, pole, line, ring, pi } from '../../../render.js';
 import { paint } from '../../../toys/kit.js';
 
@@ -7,7 +8,14 @@ export function lamp() {
   pole(0, 0.2, 0, 0.008, 0.36, paint.brass, 'white', 'metal');
   for (let k = 0; k < 3; k++) ball(0, 0.08 + 0.1 * k, 0, 0.024, 0.016, 0.024, 0xe0b45c, 'white', 'metal');
   // A green cased-glass shade over a warm bulb.
-  add('cap', 0, 0.39, 0, 0.23, 0.11, 0.23, 0x2f6a46, 'white', 0, 0, 0, 'porcelain');
+  const shade=loft('toyEmerald',[[.336,.115],[.344,.115],[.364,.103],[.41,.077],[.444,.054],
+    [.444,.05],[.41,.073],[.364,.099],[.344,.111],[.336,.111],[.336,.115]],36);
+  add(shade,0,0,0,1,1,1,0x2f6a46,'white',0,0,0,'porcelain');
+  ring(0,.445,0,.053,.003,paint.brass,pi/2);
+  for(const s of [-1,1]) line(0,.313,0,s*.113,.337,0,.0025,paint.brass);
+  pole(0,.33,0,.017,.027,paint.brass);
+  line(.05,.33,0,.05,.351,0,.002,paint.brass);
+  line(.05,.351,0,0,.331,0,.002,paint.brass);
   ring(0, 0.336, 0, 0.115, 0.006, paint.brass, pi / 2, 0, 'metal');
   ball(0, 0.37, 0, 0.07, 0.075, 0.07, 0xffd98e, 'white', 'glow');
   line(0.05, 0.33, 0, 0.05, 0.24, 0, 0.0015, paint.ink);

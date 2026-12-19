@@ -1,3 +1,5 @@
+import { group, add } from '../render.js';
+import { eased } from '../edges.js';
 // Two more of the parked cars answer, each its owner's: the dark estate
 // parked ahead of Sal's cab (a family's car with a child's seat in the
 // back and a ticket under the wiper; its hazard lights blink), and the
@@ -107,9 +109,17 @@ const crew = [
 ];
 function walkie() {
   const st = { k: 0 };
-  box(-0.25, 0.69, -0.9, 0.06, 0.16, 0.035, 0x1c1c1c, 'white', 0.3, -1.3, 0, 'metal');
-  line(-0.27, 0.71, -0.83, -0.29, 0.73, -0.7, 0.006, 0x111111, 'pole', 'white', 'metal');
-  box(-0.25, 0.7, -0.95, 0.034, 0.02, 0.004, 0x3d3f42, 'white', 0.3, -1.3, 0, 'alloy');
+  group(-.25,.69,-.9,.3,()=>{
+    eased(0,0,0,.06,.16,.035,0x252627,0,0,0,'vinyl','white',.38);
+    line(-.017,.074,0,-.017,.097,0,.009,0x121213);
+    line(-.017,.09,0,-.017,.219,0,.005,0x151718);
+    ball(-.017,.219,0,.01,.01,.01,0x151718);
+    add('round',.015,.084,0,.018,.019,.018,0x151718);
+    for(let j=0;j<8;j++)box(0,.004+j*.006,.018,.043,.003,.003,0x0d0e10);
+    eased(.031,.012,0,.008,.043,.021,0xb95023);
+    eased(0,-.037,.018,.046,.029,.005,0x3a4941);
+    ball(.012,.063,.017,.006,.006,.005,0xe04735);
+  },1,1.3);
   touch(-0.25, 0.7, -0.9, 0.12, 1.9, 'Press the walkie-talkie’s key', (audio, notify) => {
     audio.cars?.('radio', 5 + st.k);
     notify('“' + crew[st.k++ % crew.length] + '”', 5200);

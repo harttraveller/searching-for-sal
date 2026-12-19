@@ -3,7 +3,7 @@
 // where somebody has been dropping them down the flue. One goes down off
 // the walls of the flue, quicker as it falls, into the grate four floors
 // below. Roof frame of 48 (the shop frame at roof level).
-import { ball, section } from '../render.js';
+import { add, section } from '../render.js';
 import { touch } from '../touch.js';
 import { egg, generator } from './kit.js';
 
@@ -16,8 +16,11 @@ export function chimneyPebble(id) {
   const r = generator(4807);
   // Drawn with the roof's deck, not from the street.
   section(Math.floor(id / 2) - 1, !(id % 2), 'deck', () => {
-    for (let k = 0; k < 9; k++)
-      ball(x + 0.2 + 0.06 * (r() - 0.5), top + 0.012, z + 0.24 + 0.05 * (r() - 0.5), 0.016 + 0.01 * r(), 0.013, 0.018, [0x8f8a82, 0x6e6a64, 0xa59e92][k % 3]);
+    for(let k=0;k<9;k++){
+      const a=k*2.4, d=.011*Math.sqrt(k), h=.012+r()*.01;
+      add(k%2?'pebble':'clod',x+.2+d*Math.cos(a),top+h*.43,z+.24+d*Math.sin(a),
+        .014+.013*r(),h,.014+.007*r(),[0x8f8a82,0x6e6a64,0xa59e92][k%3],'stone',r()*.35,a,.21,'petal');
+    }
   });
   touch(x - 0.173, 1.6, z, 0.17, 1.4, 'Drop a pebble down the chimney', (audio) => {
     audio.egg?.('pebble');

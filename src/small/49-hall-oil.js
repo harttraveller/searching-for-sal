@@ -1,3 +1,5 @@
+import { pipe } from '../assets/profiles.js';
+import { cutout } from '../assets/miniatures.js';
 // 49 Hudson, the top landing: Stop 6 is under this house, and Mr Hogan
 // there supplies the east side's lampmen with wicks and oil. His store on
 // the top landing is a hole in the skirting where the board was cut for a
@@ -32,8 +34,15 @@ function store() {
     thread(0, 0.04, 0.003, 0, 0.034, 0.004, 0x9a2a24, 0.0003);
   });
   // The wick gauge, a slip of card with notches, and offcuts of wick.
-  box(-0.035, 0.0005, 0.02, 0.028, 0.001, 0.01, 0xd8ccae, 'white', 0.2, 0, 0, 'petal');
-  for (let k = 0; k < 3; k++) box(-0.03 + k * 0.006, 0.0006, 0.034 + k * 0.004, 0.0018, 0.0012, 0.009 + k * 0.002, 0xece4d0, 'white', 0.4 + k * 0.3, 0, 0, 'petal');
+  const rule=cutout('wickRule',[[-14,-5],[14,-5],[14,5],[13.5,5],[12.7,2],[12,5],[.8,5],[0,2],[-.8,5],[-12,5],[-12.7,2],[-13.5,5],[-14,5]],.64);
+  group(-.035,0,.02,.2,()=>{
+    add(rule,0,0,0,.001,.001,.001,0xd8ccae,'white',0,0,0,'petal');
+    for(let i=-8;i<=8;i++) box(i*.0015875,.00068,-.0032,.00019,.00008,i%4?.0018:.0035,0x443129,'white',0,0,0,'petal');
+  });
+  for(let k=0;k<3;k++){
+    const wick=pipe('wickClipping',[[.001,0,-.006],[0,0,-.002],[.001,.00013,.001],[0,0,.005]],.00044,10,6);
+    for(let s=0;s<2;s++)add(wick,-.03+k*.006+.00055*s,.00055,.034+k*.004,1,1,.84+k*.1,0xece4d0,'white',0,.4+k*.3,0,'petal');
+  }
   // The book, open, a playing card's size, pinned to the skirting.
   slip('p49oil', 0.075, 0.05, 0.002, 0.05, 0xefe7d2, 0, -0.04);
   for (const dy of [0.085, 0.02]) pole(0.075, dy, 0.003, 0.0011, 0.002, 0xa0a0a0, 'white', 'alloy');

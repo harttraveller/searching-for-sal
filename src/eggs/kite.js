@@ -1,8 +1,9 @@
+import { ribbon } from '../assets/minuscule.js';
 // Up in the plane tree outside 46, caught in the lower crown: a red paper
 // kite on two garden canes, with a tail of rag bows, and its string
 // hanging down through the branches to just within a grown-up's reach. Pull the string and the kite comes out of the leaves
 // and sideslips down to the pavement. World frame, from street().
-import { animateParts, box, line, plane, pi } from '../render.js';
+import { animateParts, group, ball, line, plane, pi } from '../render.js';
 import { touch } from '../touch.js';
 import { egg, play } from './kit.js';
 
@@ -40,11 +41,19 @@ export function kite() {
       line(...f(0, -0.35), ...f(0, 0.35), 0.0035, cane);
       line(...f(-0.35, 0), ...f(0.35, 0), 0.0035, cane);
       // The tail: a string and six bows of torn sheet, red and white.
-      for (let k = 0; k < 6; k++) {
-        const y = -0.42 - k * 0.12;
-        box(...f(0.02 * Math.sin(k * 1.7), y), 0.05, 0.016, 0.004, k % 2 ? 0xe8e2d6 : 0xb8332b, 'white', tilt, 0, 0.3 * Math.sin(k));
+      let prev=f(0,-.35);
+      for (let k=0;k<6;k++){
+        const p=f(.02*Math.sin(k*1.7),-.42-k*.12);
+        line(...prev,...p,.0012,0xd8d0c0);
+        prev=p;
+        const col=k%2?0xe8e2d6:0xb8332b;
+        group(...p,0,()=>{
+          ball(0,0,0,.011,.011,.007,col);
+          for(const s of [-1,1])ribbon('ragBow'+s,7,(t,d)=>[
+            s*t*.036,(2*d-1)*(.002+.011*t)-.01*t*t,.003*Math.sin(t*7+s*d)
+          ],col);
+        },1,tilt,.37*Math.sin(k*12));
       }
-      line(...f(0, -0.36), ...f(0.02 * Math.sin(8.5), -1.02), 0.0012, 0xd8d0c0);
     },
     6,
   );

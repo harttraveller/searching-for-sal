@@ -1,3 +1,4 @@
+import { ribbon } from '../assets/minuscule.js';
 // 51 Hudson, fourth floor, Asha Rao's: the skylight's putty has gone at
 // one glazing bar, and on cold evenings the condensation on the glass
 // runs down the bar and falls. Under it, on the boards, there is always a
@@ -18,7 +19,10 @@ export function drop() {
     ball(0, 0.0004, 0, 0.0052, 0.0034, 0.0049, 0xdfe9ee, 'white', 'glass');
     // The tide marks of drops gone, grey rings, one over another.
     for (const [dx, dz, r] of [[0.004, -0.003, 0.0036], [-0.005, 0.004, 0.0042], [0.009, 0.006, 0.003], [-0.002, -0.009, 0.0034], [0.012, -0.006, 0.0027]])
-      ring(dx, 0.0001, dz, r, r * 0.05, 0x4a4038, -pi / 2, 0, 'petal');
+      group(dx,.00013,dz,dx*347,()=>ribbon('evaporation'+r,48,(t,j)=>{
+        const a=t*5.63,d=r*(1+.034*Math.sin(7*a)+j*(.032+.028*Math.cos(a*5)));
+        return [d*Math.sin(a),0,d*Math.cos(a)];
+      },0x63544a));
   });
   found(x, 0, z, 0.03, 0.009, 'small-51-4-drop', 'The drop', 'Stood at eight millimetres beside the drop of condensation that falls from Asha Rao’s skylight, among the rings of the drops before it.');
 }

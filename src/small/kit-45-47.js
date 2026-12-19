@@ -1,3 +1,5 @@
+import { pinProfile, wickLight } from '../assets/minuscule.js';
+import { cutout } from '../assets/miniatures.js';
 // What the small places of 45 and 47 Hudson share: one sheet for all their
 // papers (one byte a texel), a lamp, a line of light, a found-once report,
 // and a test for whether the visitor is standing in a place.
@@ -11,7 +13,7 @@ import { at, egg, every } from '../eggs/kit.js';
 export const pi = Math.PI;
 const cells = new Map(),
   S = 120,
-  N = 6;
+  N = 10; // Matched to the edition shader.
 // 'aspect' is the paper's width over its height; 'paint' draws it in white
 // on a sheet w by h whose area is that of a 240 square.
 export function cell(key, aspect, paint) {
@@ -83,13 +85,14 @@ export function rows(c, list, x, y, font, px, lead = 1.25, align = 'left') {
 // crystal. Small enough that the house's lamps never take it for one of
 // theirs (illumination.js counts a glow piece of 6 cm or more as a lamp).
 export function flame(x, y, z, r = 0.003, color = 0xffc46a) {
-  ball(x, y, z, r * 2, r * 2.6, r * 2, color, 'white', 'glow');
+  wickLight(x,y,z,r,color);
 }
 // A line of light where a board stops short of the floor or a gap opens:
 // how a lit place is seen from a dark room. A thin glowing strip, w long,
 // h tall, facing +z before the turn.
 export function crack(x, y, z, w, h, yaw = 0, color = 0xffb862) {
-  plane(x, y, z, w, h, color, 'white', yaw, 0, 0, 'glow');
+  const slot=cutout('boardCrack',[[-.5,0],[-.36,-.26],[-.13,-.23],[0,-.5],[.21,-.36],[.45,-.32],[.5,.11],[.29,.27],[.13,.23],[-.06,.4],[-.17,.27],[-.46,.19]],.0001);
+  add(slot,x,y,z,w,1,h,color,'white',pi/2,yaw,0,'glow');
 }
 // A thread from a to b, thin as cotton.
 export function thread(a, b, color = 0xd8ccb0, r = 0.0004) {
@@ -97,8 +100,10 @@ export function thread(a, b, color = 0xd8ccb0, r = 0.0004) {
 }
 // A nail driven into a board, from its head at a along to b.
 export function nail(a, b) {
-  line(a[0], a[1], a[2], b[0], b[1], b[2], 0.0005, 0x5a5650, 'pole', 'white', 'metal');
-  ball(a[0], a[1], a[2], 0.0026, 0.0026, 0.0026, 0x6a6660);
+  line(...a,...b,.0005,0x5a5650,pinProfile(),'white','metal');
+  const len=Math.hypot(...b.map((n,k)=>n-a[k])) || 1;
+  line(...a,...a.map((n,k)=>n+(b[k]-n)*.00054/len),.00135,0x817c72,'pole','white','metal');
+
 }
 // Painted lamplight (mode 'warmpool', as yards/pools.js): a soft disc
 // added over what is under it, stronger after dark. On a floor or a level

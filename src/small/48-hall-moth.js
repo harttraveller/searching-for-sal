@@ -1,3 +1,5 @@
+import { loft } from '../assets/profiles.js';
+import { cutout } from '../assets/miniatures.js';
 // 48 Hudson, the third-floor landing, at the foot of the flats' wall a
 // little past the Duet's door: a large yellow underwing that came in at
 // the street door in October, beat itself against the pendant all night
@@ -22,8 +24,9 @@ export function mothScales() {
     mz = -8.075;
   group(mx, 0, mz, 0.5, () => {
     // The body, 2 cm, furred, and the head with its eye.
-    for (let k = 0; k < 7; k++) ball(-0.008 + k * 0.0028, 0.0035, 0, 0.004, 0.0042 - Math.abs(k - 3) * 0.0003, 0.0042, k < 3 ? 0x8a7050 : brown, 'white', 'petal');
-    ball(0.0115, 0.0036, 0, 0.0034, 0.0036, 0.004, dark, 'white', 'petal');
+    const fur=loft('underwingBody',[[-10,0],[-9,1.23],[-6,1.87],[-1,2.13],[3,2.04],[5,2.43],[8,2.46],[10,1.68],[11,0]],14);
+    add(fur,0,.00264,0,.001,.001,.001,brown,'white',0,0,-pi/2,'petal');
+    ball(0.0113, 0.0031, 0, 0.0034, 0.0036, 0.004, dark, 'white', 'petal');
     ball(0.0128, 0.0038, 0.0012, 0.0013, 0.0016, 0.0012, 0x1a1a14, 'white', 'glass');
     // Antennae, and the legs curled in death.
     for (const s of [-1, 1]) {
@@ -32,12 +35,17 @@ export function mothScales() {
     }
     // The hindwing, orange with its black border, half under the forewing,
     // lying on the boards; and the forewing over it.
-    plane(-0.004, 0.0006, -0.012, 0.022, 0.018, orange, 'white', 0.15, -pi / 2, 0, 'petal');
-    plane(-0.004, 0.0007, -0.0215, 0.02, 0.0035, band, 'white', 0.15, -pi / 2, 0, 'petal');
-    plane(-0.002, 0.0012, -0.008, 0.026, 0.012, brown, 'white', 0.32, -pi / 2, 0, 'petal');
-    // The forewing's own markings: the kidney mark, a dark spot at the tip.
-    plane(0.002, 0.00125, -0.006, 0.003, 0.002, dark, 'white', 0.32, -pi / 2, 0, 'petal');
-    plane(-0.012, 0.00125, -0.013, 0.0022, 0.0022, band, 'white', 0.32, -pi / 2, 0, 'petal');
+    const hind=[[6,0],[-4,-2],[-13,-7],[-15,-13],[-13,-18],[-8,-21],[-3,-22],[2,-20],[6,-16],[8,-11]];
+    const front=[[7,0],[-3,-1],[-13,-3],[-17,-6],[-16,-10],[-13,-14],[-9,-16],[-3,-15],[4,-9],[8,-4]];
+    add(cutout('underwingEdge',hind,.21),0,.0004,0,.001,.001,.001,band,'white',0,0,0,'petal');
+    add(cutout('underwingEdge',hind,.21),0,.00064,0,.00092,.001,.00087,orange,'white',0,0,0,'petal');
+    add(cutout('ochreWing',front,.21),0,.001,0,.001,.001,.001,brown,'white',0,0,0,'petal');
+    for(let k=0;k<8;k++){
+      const a=.03+k*.11;
+      line(.006,.00122,-.002,.006-.016*Math.cos(a),.00122,-.002-.016*Math.sin(a),.00005,0x9f8054,'pole','white','petal');
+    }
+    ball(.002,.00127,-.006,.003,.0002,.002,dark);
+    ball(-.012,.00125,-.013,.002,.0002,.002,band);
     // The shingles, near the wing's root where the visitor stands: rows
     // of scales a fifth of a millimetre, tipped up a little, overlapping.
     for (let row = 0; row < 7; row++)
@@ -47,7 +55,7 @@ export function mothScales() {
         plane(x, 0.00127 + row * 0.00001, z, 0.0001, 0.00022, k % 3 ? brown : 0x7a6044, 'white', 0.32 + pi / 2, -pi / 2 + 0.15, 0, 'petal');
       }
     // Where the scales are rubbed away: the clear membrane and its veins.
-    plane(-0.01, 0.00126, -0.0045, 0.006, 0.004, 0xc8c0b0, 'white', 0.32, -pi / 2, 0, 'glass');
+    ball(-.01,.00126,-.0054,.006,.00019,.0032,0xc8c0b0,'white','glass');
     for (let k = 0; k < 3; k++) line(-0.013, 0.0013, -0.004 - k * 0.001, -0.007, 0.0013, -0.0045 - k * 0.0013, 0.00004, 0x5a4a38, 'pole', 'white', 'petal');
     // And the rubbed scales fanned across the boards, thinning away from
     // the wall.

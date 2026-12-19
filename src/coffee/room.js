@@ -1,3 +1,5 @@
+import { loft, pipe } from '../assets/profiles.js';
+import { pencilStub } from '../assets/household.js';
 // The customers' side of Village Coffee: two more tables in the middle of
 // the floor, one with the Gazette's crossword and a pair of reading
 // glasses, one with Mel's knitting and a glass of tea; the chess clock by
@@ -5,6 +7,7 @@
 // pourer that pours, and what it spilled, where an ant is at work; the
 // bags in the window; the dogs' water bowl by the door; a switch plate.
 // Built in the shop frame (x across the shop, +z toward the street).
+import { eased } from '../edges.js';
 import { add, animateParts, ball, box, group, line, pi, point, pole, ring, solid } from '../render.js';
 import { lightSwitch } from '../works.js';
 import { touch } from '../touch.js';
@@ -32,7 +35,7 @@ function tables() {
       if (!i) {
         // The crossword, half done in pen; the glasses open beside it.
         flatSlip('cfCross', 0.05, table + 0.0012, 0.05, 0.2, 0xf1ead8, 0.25);
-        line(0.17, table + 0.004, 0.16, 0.27, table + 0.004, 0.08, 0.0035, 0x1d2a4a);
+        pencilStub(.22,table,.12,.676,0x1d2a4a,.126);
         group(-0.16, table, 0.18, 0.7, () => {
           const frame = 0x2b2420;
           line(-0.007, 0.031, 0, 0.007, 0.031, 0, 0.0016, frame);
@@ -75,6 +78,9 @@ function chessClock() {
       tag('cfClock', 0, 0.035, 0.0287, 0.15);
       for (const k of [0, 1]) {
         const cx = k ? 0.0375 : -0.0375;
+        ring(cx,.035,.03,.028,.0021,brass);
+        line(cx,.035,.029,cx,.035,.032,.002,brass);
+        pole(cx,.071,0,.007,.005,brass);
         // A minute hand on each dial, the flag on black's.
         const hand = animateParts(cx, 0.035, 0.0295, (m) => {
           const r = remaining(k);
@@ -134,10 +140,11 @@ function sugar() {
       m.makeRotationX(-1.6 * Math.sin(pi * Math.min(1, Math.max(0, t) / 1.8)));
       return t > 1.9;
     }, () => {
-      pole(px, table + 0.06, pz, 0.033, 0.12, 0xe4efec, 'white', 'bottleglass');
-      pole(px, table + 0.035, pz, 0.03, 0.066, 0xfbfaf6);
-      add('cap', px, table + 0.135, pz, 0.068, 0.03, 0.068, 0xc9c6bf, 'white', 0, 0, 0, 'alloy');
-      line(px, table + 0.15, pz, px, table + 0.18, pz - 0.025, 0.005, 0xc9c6bf, 'pole', 'white', 'alloy');
+      add('round',px,table+.06,pz,.066,.12,.066,0xe4efec,'white',0,0,0,'bottleglass');
+      add('round',px,table+.036,pz,.059,.065,.059,0xfbfaf6);
+      ball(px+.003,table+.067,pz,.05,.021,.056,0xfbfaf6);
+      add(loft('dinerSugar',[[0,.033],[.003,.035],[.014,.035],[.022,.027],[.027,.017],[.03,.004]]),px,table+.12,pz,1,1,1,0xc9c6bf,'white',0,0,0,'alloy');
+      add(loft('canePourer',[[0,.006],[.046,.005],[.046,.0035],[0,.004]],16),px,table+.145,pz,1,1,1,0xc9c6bf,'white',-.609,0,0,'alloy');
     });
     tilt.asleep = true;
     touch(px, table + 0.08, pz, 0.07, 1.5, 'Pour some sugar', (audio) => {
@@ -196,16 +203,17 @@ function windowDisplay() {
   group(-1.4, 0, -0.45, 0, () => {
     box(0, 0.25, 0, 0.9, 0.5, 0.36, 0x6b4a2e, 'wood');
     solid(0, 0.25, 0, 0.9, 0.5, 0.36);
-    box(0, 0.67, -0.12, 0.9, 0.3, 0.12, 0x6b4a2e, 'wood');
+    box(0, 0.66, -0.12, 0.9, 0.32, 0.12, 0x6b4a2e, 'wood');
     solid(0, 0.67, -0.12, 0.9, 0.3, 0.12);
     for (let k = 0; k < 5; k++) {
       const x = -0.34 + 0.17 * k,
         y = k % 2 ? 0.82 : 0.5,
         z = k % 2 ? -0.12 : 0.06;
       const bag = () => {
-        box(x, y + 0.095, z, 0.12, 0.19, 0.075, kraft);
-        box(x, y + 0.2, z, 0.12, 0.025, 0.05, 0xa67a4a);
-        box(x, y + 0.19, z + 0.038, 0.09, 0.01, 0.003, 0xc8b38a);
+        eased(x,y+.079,z,.12,.158,.075,kraft);
+        for(const s of [-1,1])box(x,y+.174,z+s*.019,.117,.003,.056,kraft,'white',0,s*.81);
+        eased(x,y+.2,z,.119,.021,.012,0xa67a4a);
+        box(x,y+.194,z+.008,.1,.005,.004,0xd5bd88);
         slip('cfRetail', x, y + 0.09, z + 0.0385, 0.09, 0xe9dcc0, 0, 0, 0, 1.0);
       };
       if (k === 2) bagInHand(x, y + 0.1, z, bag);
@@ -221,9 +229,9 @@ function windowDisplay() {
 }
 // ---- The dogs' water bowl by the door ------------------------------------
 function bowl() {
-  pole(-0.5, 0.022, -0.55, 0.1, 0.044, 0xbab7ae, 'white', 'metal');
-  pole(-0.5, 0.034, -0.55, 0.088, 0.022, 0x5f6e72, 'white', 'dew');
-  ring(-0.5, 0.044, -0.55, 0.1, 0.006, 0xbab7ae, pi / 2, 0, 'metal');
+  const c=0xbab7ae;
+  add(loft('cafeDogBowl',[[0,0],[0,.106],[.004,.109],[.04,.099],[.044,.101],[.046,.098],[.044,.093],[.012,.086],[.009,.07],[.009,0]],40),-.5,0,-.55,1,1,1,c,'white',0,0,0,'metal');
+  add(loft('lappingWater',[[.012,0],[.012,.084],[.036,.09],[.033,.087],[.032,0]],40),-.5,0,-.55,1,1,1,0xaecbd1,'white',0,0,0,'bottleglass');
 }
 export function coffeeRoom() {
   bench();

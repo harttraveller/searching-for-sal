@@ -1,3 +1,4 @@
+import { fluff } from '../assets/minuscule.js';
 // 48 Hudson, second floor, under Mina Adler's sofa: what a tailor's floor
 // sheds and nobody sweeps, wool lint of every colour she has cut this
 // year, and in it, for the eight-millimetre visitor, a casemaking clothes
@@ -45,8 +46,7 @@ export function underSofa() {
       line(x, 0.0003, z, x + Math.cos(b) * l, 0.0004 + 0.0004 * r(k), z + Math.sin(b) * l, 0.00009, wools[k % wools.length], 'pole', 'white', 'petal');
     }
     for (const [x, z, s] of [[-0.12, 0.05, 0.018], [0.1, -0.07, 0.012]]) {
-      ball(x, s * 0.35, z, s * 1.6, s * 0.7, s * 1.3, 0xa9a49a, 'white', 'petal');
-      ball(x + s * 0.4, s * 0.3, z - s * 0.3, s, s * 0.55, s, 0x8f8a82, 'white', 'petal');
+      fluff(x,z,s,0xa49d91);
     }
     // Frass behind the larva, the colours of what it ate.
     for (let k = 0; k < 16; k++) ball(-0.016 - 0.0012 * k + 0.0008 * Math.sin(k), 0.0009, 0.006 + 0.0012 * Math.cos(k * 1.7), 0.00045, 0.0004, 0.0006, k % 5 ? navy : grey, 'white', 'petal');

@@ -1,3 +1,5 @@
+import {cutout} from './assets/yard-details.js';
+import {sweep} from './assets/wildlife.js';
 // Artie North's doormats. Outside his door on the second floor of 50 Hudson
 // (docs/people/artie.md: the man who fell in love by correspondence, under
 // the sun visor of a leased Checker, and signs off "Kindly advise"), the
@@ -396,53 +398,10 @@ function key() {
   group(-0.002, B, 0.0015, 0.18, () => {
     // Bow, shank and a two-step bit.
     ring(-0.0085, 0.0005, 0, 0.0021, 0.00045, brass, pi / 2, 0, "metal");
-    add(
-      "box",
-      -0.003,
-      0.0004,
-      0,
-      0.0074,
-      0.0006,
-      0.0009,
-      brass,
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    add(
-      "box",
-      0.0005,
-      0.0004,
-      0.0009,
-      0.0011,
-      0.0006,
-      0.0011,
-      brass,
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    add(
-      "box",
-      -0.0009,
-      0.0004,
-      0.0008,
-      0.0009,
-      0.0006,
-      0.0008,
-      brass,
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    // Thread from the bow to the hole in the tag.
-    line(-0.0098, 0.0006, -0.0014, 0.006, 0.0003, -0.0035, 0.0001, 0xe8e1d0);
+    const bit=cutout('matKey',[[-7,-.4],[1,-.4],[1,1.5],[.45,1.35],[.36,.45],[-.45,.45],[-.59,1.3],[-1.3,1.25],[-1.3,.39],[-7,.39]],[],.6,.05);
+    add(bit,0,.00045,0,.001,.001,.001,brass,'white',pi/2,0,0,'metal');
+    sweep('matThread',[[-.01,.0008,-.0014,.0001],[-.009,.0013,-.002,.00011],[-.008,.00025,-.0036,.00012],[-.002,.00018,-.003,.00012],[.003,.00019,-.0037,.0001],[.006,.00035,-.003,.0001]],0xe8e1d0);
+
   });
   group(0.0065, B, -0.003, -0.12, () => {
     add("box", 0, 0.00012, 0, 0.0082, 0.00024, 0.0051, 0xe3d6b2);

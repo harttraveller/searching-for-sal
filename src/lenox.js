@@ -1,3 +1,5 @@
+import { cutout } from './assets/miniatures.js';
+import { emeraldLamp } from './assets/bankers-lamp.js';
 // Face-out editions, a desk full of holds and a shoebox with one
 // missing end. The lost and found is curated by the bookseller.
 import { add, box, plane, pole, ball, group, wall, point, solid, pi, ring, line, canvas, lettering, textures } from './render.js';
@@ -162,17 +164,7 @@ export function shelfRow(n, j, k, end, h) {
     let y = h + 0.035;
     for (let t = 0; t < 4 + ((row + m) % 4); t++) {
       let w = 0.269 + 0.019 * sin(17 * t + m);
-      box(
-        end - 0.837 + 0.324 * m,
-        y + 0.02,
-        0,
-        w,
-        0.039,
-        0.333,
-        [0x376558, 0x862816, 0x204074, 0xfbba59, 0xe2d1b6, 0xa0905f][(t + row + m) % 6],
-        'white',
-        0.124 * sin(t * 7),
-      );
+      group(end-.837+.324*m,y,0,.124*sin(t*7),()=>boundBook(w,.333,.04,t+row+m));
       y += 0.041;
     }
   }
@@ -183,9 +175,9 @@ export function topLights(n, w) {
     let x = (k - (n - 1) / 2) * 1.091;
     box(x, 3.186, 0.171, 1.086, 0.126, 0.341, brown, 'wood');
     if ((k + n) % 2) continue;
-    line(x, 3.187, 0.299, x, 3.31, 0.517, 0.024, brass);
-    add('cap', x, 3.259, 0.554, 0.381, 0.151, 0.268, forest);
-    add('round', x, 3.184, 0.554, 0.339, 0.031, 0.251, 0xffebaf, 'white', 0, 0, 0, 'glow');
+    line(x, 3.187, 0.299, x, 3.399, 0.517, 0.024, brass);
+    add('cap', x, 3.35, 0.554, 0.381, 0.151, 0.268, forest);
+    add('round', x, 3.276, 0.554, 0.339, 0.031, 0.251, 0xffebaf, 'white', 0, 0, 0, 'glow');
   }
   const names = { 6: 'ESSAYS      /      FICTION', 5: 'ART   •   NEW YORK', 3: 'POETRY', 2: 'SMALL PRESS' };
   sign('lenoxBay' + n, names[n], 0, 3.029, 0.334, 1.568, 0.204, '#624020', '#ffe7bd');
@@ -210,12 +202,20 @@ export function topLights(n, w) {
     -0.031,
   );
 }
+function boundBook(w,d,h,n){
+  const cloth=[0x376558,0x862816,0x204074,0xfbba59,0xe2d1b6,0xa0905f][n%6];
+  box(0,h/2,-.003,w-.006,h-.008,d-.009,ivory);
+  for (const y of [.002,h-.002]) box(0,y,0,w,.004,d,cloth);
+  eased(0,h/2,d/2-.003,w,h,.009,cloth);
+  const title=(n<36?library[n]:specials[(n-36)%specials.length])[0];
+  sign('lenoxSpine'+n,title,0,h/2,d/2+.002,w*.74,h*.61,'#382a21','#efdaac','Georgia');
+  for(const s of [-1,1]) box(s*w*.426,h/2,d/2+.002,.002,h*.91,.001,brass);
+}
 function pile(x, y, z, n, count, w = 0.184, d = 0.258) {
   const r = variation(n * 913 + 4111);
   for (let i = 0; i < count; i++)
     group(x + r(-0.005, 0.005), y + 0.037 * i, z, r(-0.076, 0.061), () => {
-      box(0, 0.018, 0, w, 0.035, d, [0x67281c, 0xfac76a, 0x2a404f, 0x364e47][n % 4]);
-      box(0, 0.0185, 0.002, w - 0.007, 0.026, d - 0.002, ivory);
+      boundBook(w,d,.036,n);
       if (i === count - 1) plate('bookshop', n, 0, 0.0361, 0, w, d, 0, -pi / 2);
     });
 }
@@ -228,51 +228,19 @@ export function ginkgo(x, y, z, yaw, size = 1) {
     yaw,
     () => {
       line(0, 0, 0.041, 0.002, 0, 0.002, 0.0007, 0x825121, 'twig');
-      for (let j = -13; j <= 13; j++) {
-        let a = j * 0.089,
-          d = 0.038 + 0.004 * cos(j * 4) - (Math.abs(j) < 2 ? 0.008 : 0);
-        add(
-          'ball',
-          0.51 * d * sin(a),
-          0.00016,
-          -0.51 * d * cos(a),
-          0.006,
-          0.0012,
-          d,
-          Math.abs(j) % 3 ? 0xd69418 : 0xe9b728,
-          'white',
-          0,
-          -a,
-        );
+      const blade=[[0,.003]];
+      for(let j=-32;j<=32;j++){
+        const a=j*.039, radius=.037+.0014*cos(j*1.96)-.011*Math.exp(-j*j*.22)-.006*(j/32)**4;
+        blade.push([radius*sin(a),-radius*cos(a)]);
+        if(j%3===0) line(0,.00042,.001,radius*.96*sin(a),.00042,-radius*.96*cos(a),.00016,0xf2ce58,'twig');
       }
+      add(cutout('ginkgoFan',blade,.0004),0,0,0,1,1,1,0xdba02e);
     },
     size,
   );
 }
 export function banker(x, y, z, s = 1) {
-  group(
-    x,
-    y,
-    z,
-    0,
-    () => {
-      pole(0, 0.021, 0, 0.151, 0.039, brass);
-      pole(0, 0.04, 0, 0.109, 0.025, 0x895e26);
-      pole(0, 0.246, 0, 0.015, 0.413, brass);
-      ball(0, 0.338, 0, 0.072, 0.105, 0.072, brass);
-      for (let j of [-1, 1]) {
-        line(0, 0.397, 0, j * 0.239, 0.479, 0.022, 0.011, brass);
-        line(j * 0.239, 0.479, 0.022, j * 0.239, 0.551, 0.054, 0.011, brass);
-        ball(j * 0.239, 0.551, 0.054, 0.033, 0.041, 0.041, brass);
-      }
-      eased(0, 0.562, 0.063, 0.457, 0.156, 0.226, forest, 0, -0.164, 0, 'lit', 'white', 0.406);
-      eased(0, 0.51, 0.087, 0.461, 0.065, 0.246, 0x248050, 0, -0.164);
-      box(0, 0.478, 0.093, 0.416, 0.011, 0.208, 0xffefa2, 'white', 0, -0.164, 0, 'glow');
-      line(-0.147, 0.496, 0.107, -0.147, 0.291, 0.107, 0.002, brass);
-      ball(-0.147, 0.285, 0.107, 0.013, 0.024, 0.013, brass);
-    },
-    s,
-  );
+  group(x,y,z,0,emeraldLamp,s*1.58);
 }
 function parcel() {
   group(0.547, 0.85, -0.211, -0.129, () => {
@@ -460,12 +428,15 @@ function atlas() {
   );
   group(1.917, 0, -3.809, 0, () => {
     // An 1898 atlas standing crooked next to a lettered shoebox.
-    wall(-0.311, 0.215, 0.112, 0.095, 0.43, 0.413, 0x24594a);
+    solid(-.311,.215,.112,.095,.43,.413);
+    for(const x of [-.355,-.267]) box(x,.215,.112,.007,.43,.413,0x24594a);
+    box(-.311,.213,.109,.082,.421,.401,ivory);
+    eased(-.311,.215,.312,.094,.429,.016,0x24594a);
     sign('atlasSpine', '1898|★|N Y C', -0.311, 0.231, 0.321, 0.091, 0.313, '#264e46', '#ffcc62');
     sign(
       'atlasOld',
       '1898|Manhattan',
-      -0.337,
+      -0.359,
       0.221,
       0.169,
       0.29,

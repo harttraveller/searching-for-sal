@@ -321,10 +321,10 @@ function button() {
   add(
     "box",
     0,
-    1.12,
+    1.094,
     0.0035,
     0.1,
-    0.34,
+    0.392,
     0.007,
     aluminum,
     "white",
@@ -372,8 +372,8 @@ function button() {
   // The tape, a little crooked, on the backing below the housing.
   plane(
     0.002,
-    0.972,
-    0.0074,
+    0.936,
+    0.0077,
     0.088,
     0.044,
     0xffffff,

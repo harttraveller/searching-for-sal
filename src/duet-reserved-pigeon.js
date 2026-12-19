@@ -1,3 +1,4 @@
+import {pigeonHead,pigeonBreast,vane,clothFold} from './assets/wildlife.js';
 // RESERVED: FRANK. Over Tiny Town at 45 Hudson, the stone band that caps
 // the shopfront (facades.js facade(): box(0, 4.112, 0.159, 9.992, 0.052,
 // 0.298), its top 4.138 up, between the brick of the second floor at local
@@ -306,34 +307,9 @@ function spikes() {
 
 function towel() {
   group(TOWEL.x, LEDGE + STRIP.t, TOWEL.z, 0.08, () => {
-    box(
-      0,
-      TOWEL.h / 2,
-      0,
-      TOWEL.w,
-      TOWEL.h,
-      TOWEL.d,
-      0xffffff,
-      "duetFrankTowel",
-    );
-    // The folded edges, rounded over.
-    for (const s of [-1, 1])
-      add(
-        "pole",
-        0,
-        TOWEL.h * (s < 0 ? 0.35 : 0.65),
-        (s * TOWEL.d) / 2,
-        TOWEL.h * 0.7,
-        TOWEL.w * 0.985,
-        TOWEL.h * 0.7,
-        0xe4dccb,
-        "white",
-        0,
-        0,
-        pi / 2,
-      );
-    // The red stripe shows on the fold too.
-    box(-0.03, TOWEL.h + 0.0004, -0.035, 0.02, 0.0008, 0.03, 0xb0463c);
+    for(let i=0;i<3;i++)group(i*.0008,.0051*i,0,.022*i,()=>{
+      clothFold('pigeonTowel',[[.0045,-.048],[.005,-.026],[.005,.002],[.005,.029],[.0045,.048],[.003,.05],[.001,.049],[0,.044],[0,-.048],[.002,-.05],[.0045,-.048]],TOWEL.w,0xffffff,'duetFrankTowel',.00082);
+    });
   });
 }
 
@@ -414,9 +390,8 @@ function capAndSign() {
 function frank() {
   const ell = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0, mode) =>
     add("ball", x, y, z, w, h, d, c, "white", rx, ry, rz, mode);
-  const quill = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) =>
-    add("plume", x, y, z, w, h, d, c, "white", rx, ry, rz);
-
+  const quill = (x,y,z,w,h,d,c,rx=0,ry=0,rz=0) =>
+    vane(x,y,z,Math.max(w,h)*1.15, Math.min(w,h)*.78,d,c,rx,ry,rz+(w<h?Math.PI/2:0));
   // The pink foot he stands on (street side), and the dark one, drawn up.
   {
     const a = -0.019,
@@ -549,8 +524,7 @@ function frank() {
           er,
         );
       }
-      ell(0, 0.106, -0.008, 0.108, 0.115, 0.199, slate, -0.14);
-      ell(0, 0.114, 0.032, 0.097, 0.112, 0.123, slate, -0.25);
+      pigeonBreast(slate);
       for (const s of [-1, 1]) {
         ell(s * 0.034, 0.116, -0.034, 0.053, 0.092, 0.163, ash, 0.055);
         for (let j = 0; j < 7; j++) {
@@ -655,48 +629,7 @@ function frank() {
     0.015,
     head,
     () => {
-      ell(0, 0.148, 0.052, 0.079, 0.123, 0.081, 0x4b475b, 0.61);
-      ell(0, 0.157, 0.058, 0.076, 0.082, 0.079, 0x396e68, 0.62, 0, 0, "metal");
-      ell(0, 0.172, 0.068, 0.07, 0.064, 0.071, 0x305360, 0.64, 0, 0, "metal");
-      for (const s of [-1, 1]) {
-        for (let j = 0; j < 8; j++) {
-          const angle = (j - 3.5) * 0.277;
-          quill(
-            s * 0.038 * cos(angle),
-            0.143 + 0.022 * sin(angle),
-            0.061 + 0.028 * sin(angle),
-            0.009,
-            0.014,
-            0.033,
-            [0x356266, 0x763f69, 0x417e70, 0x3a6e80][j % 4],
-            0.7,
-            s * 0.135,
-            s * 0.28,
-          );
-        }
-      }
-      ell(0, 0.187, 0.076, 0.066, 0.067, 0.077, 0x414b59, -0.025);
-      ell(0, 0.198, 0.078, 0.061, 0.047, 0.068, 0x4e596b);
-      for (const s of [-1, 1]) {
-        ell(0.029 * s, 0.189, 0.089, 0.008, 0.015, 0.015, 0xb89889);
-        ell(0.032 * s, 0.189, 0.089, 0.006, 0.011, 0.011, 0xea9b46);
-        ell(0.034 * s, 0.189, 0.089, 0.005, 0.007, 0.007, 0x100f13);
-        ell(
-          0.036 * s,
-          0.191,
-          0.091,
-          0.002,
-          0.002,
-          0.002,
-          0xffefff,
-          0,
-          0,
-          0,
-          "glow",
-        );
-      }
-      add("bill", 0, 0.179, 0.117, 0.018, 0.037, 0.02, ink, "white", 1.81);
-      ell(0, 0.185, 0.111, 0.018, 0.014, 0.021, 0xdbd8d3, 0.32);
+      pigeonHead();
     },
     26,
   );

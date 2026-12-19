@@ -1,3 +1,4 @@
+import {cutout} from './assets/yard-details.js';
 // A piece of Kay's type. Kay sets the block's bulletin by hand at her
 // window on the third floor of 49, and this week she carried the forme
 // down to have it proofed at the copy shop on Bleecker. A sort worked
@@ -31,10 +32,8 @@ function paint() {
 // the set width standing up in y.
 function sort() {
   const lead = 0x8e8f91;
-  add('box', 0, 0.0023, 0, 0.0233, 0.0046, 0.0084, lead, 'white', 0, 0, 0, 'metal');
-  // The nicks across the belly, and the groove at the foot.
-  for (const x of [-0.0035, -0.0047]) add('box', x, 0.0046, 0, 0.0005, 0.0004, 0.0085, 0x3f4042, 'white', 0, 0, 0, 'lit');
-  add('box', -0.0113, 0.0023, 0, 0.0008, 0.0047, 0.0085, 0x5a5b5d, 'white', 0, 0, 0, 'lit');
+  const outline=[[-11.58,.09],[11.58,.09],[11.58,4.51],[-3.14,4.51],[-3.36,4.06],[-3.68,4.06],[-3.9,4.51],[-4.33,4.51],[-4.53,4.06],[-4.84,4.06],[-5.08,4.51],[-11.58,4.51],[-11.58,3.14],[-11,2.81],[-11,1.84],[-11.58,1.5]];
+  add(cutout('leadSort',outline,[],8.4,.07),0,0,0,.001,.001,.001,lead,'white',0,0,0,'metal');
   // The face, raised a hair off the shoulder.
   plane(0.01167, 0.0023, 0, 0.0046, 0.0084, 0xffffff, 'ccKayG', pi / 2, 0, pi / 2, 'label');
 }

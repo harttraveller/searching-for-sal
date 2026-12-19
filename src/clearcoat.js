@@ -81,15 +81,15 @@ export const slick = `
   float ringAge=length(v)-age*1.56;
   float envelope=(1.-smoothstep(.0,.358,abs(ringAge)))*(1.-smoothstep(.16,.84,age))*step(0.,age);
   float wave=envelope*cos(58.*ringAge);
-  float film=2.3+.944*d+.038*sampleOil.r+.063*wave+.005*fine;
+  float film=2.3+.28*d+.107*sampleOil.r+.063*wave+.005*fine;
   vec3 normal=normalize(vec3((.016*sampleOil.x-.008)+wave*.093*v.x,1.,(.019*sampleOil.b-.009)+wave*.093*v.y));
   float facing=max(0.,-dot(dir,normal));
   vec3 tint=.5+.5*cos((film+.146*facing)*sqrt(.58+.42*facing*facing)*vec3(14.1,17.8,20.3));
   vec3 reflected=reflect(dir,normal);
-  vec3 colOil=vec3(.052,.042,.039)+tint*vec3(.384,.302,.436)*(.59+.368*sampleOil.b);
+  vec3 colOil=vec3(.052,.042,.039)+tint*vec3(.102,.087,.113)*(.59+.368*sampleOil.b);
   float sky=smoothstep(.666,.928,abs(reflected.x));
   colOil+=vec3(.16,.22,.25)*sky+.224*max(.0,wave);
-  colOil*=.68+.32*smoothstep(.04,.32,length(v));
+  colOil*=.88+.18*sampleOil.g;
   gl_FragColor=vec4(colOil,(1.-smoothstep(.48,.867,d))*.87);
   return;
  #endif

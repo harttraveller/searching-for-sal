@@ -9,7 +9,7 @@ import { sleeve as cutSleeve, legsCloth } from './seams.js';
 import { shoesFor } from './footwear.js';
 import { jacket, panel } from './wardrobe.js';
 import { tea, sip } from './tea.js';
-import { marketWrist, carry, paperWrist, grip } from './hands.js';
+import { marketWrist, carry, paperWrist, grip, finger } from './hands.js';
 import { groceries } from './parcels.js';
 import { hat } from './headwear.js';
 import { cigaretteSmoke } from './smoke.js';
@@ -180,16 +180,16 @@ function hands(b, sign, skin, y) {
   for (let j = 0; j < 4; j++) {
     const z = j * 18 - 27,
       len = [52, 68, 75, 66][j];
-    const curl = 11 + 6 * (3 - j);
-    const end = y - 25 - len;
+    const curl = [47,42,34,25][j];
+    const end = y - 25 - len + [18,13,7,3][j];
     b.loft(
       [
-        [end - 7, 3, 3, -sign * curl, z + 3],
+        [end - 5, 3, 3, -sign * curl, z + 3],
         [end, 7.4, 7, -sign * curl, z + 2],
-        [end + 12, 7.3, 7.8, -sign * (curl - 6), z + 1],
-        [end + 16, 8.6, 8.2, -sign * (curl - 8), z + 1],
-        [end + 23, 8, 8, -sign * (curl - 10), z],
-        [y - 27 - len * 0.52, 9.5, 9, -sign * 7, z],
+        [end + 8, 7.3, 7.8, -sign * (curl - 10), z + 1],
+        [end + 13, 8.6, 8.2, -sign * (curl - 14), z + 1],
+        [end + 17, 8, 8, -sign * (curl - 16), z],
+        [end+21, 9.5, 9, -sign * (curl - 17)*.69, z],
         [y - 29, 10.5, 10, 0, z],
         [y - 18, 11, 10, 1, z],
       ],
@@ -197,7 +197,7 @@ function hands(b, sign, skin, y) {
       0,
       10,
     );
-    b.ell(sign * (10 - curl), end + 3, z + 2, 1.8, 6.5, 5, 0xeab097, -0.41 * sign, 8);
+    b.ell(sign * (9 - curl), end + 1, z + 2, 1.8, 6.5, 5, 0xeab097, -0.79 * sign, 8);
     b.ell(11 * sign, y - 26, z, 7, 13, 8, skin, 0, 8, 8);
   }
   b.ell(-sign * 10, y + 4, 34, 14, 27, 20, skin, -0.35 * sign);
@@ -214,12 +214,15 @@ function cigarette(b, skin) {
       joint = [83 - j * 4, y + 19, -3],
       tip = [115 - j * 5, y + 20 - j * 3, j < 2 ? -17 : -35];
     if (j >= 2) {
-      tip[0] -= 18;
+      tip[0] -= 27;
       tip[1] -= 8;
     }
     b.tube(knuckle, joint, 11, skin, 9, 10);
     b.ell(...joint, 9.3, 9.3, 9.3, skin, 0, 10, 8);
-    b.tube(joint, tip, 9, skin, 7.8, 10);
+    const joint2=[joint[0]+(j<2?15:10),joint[1]+(j<2?1:-3),joint[2]-(j<2?4:15)];
+    b.tube(joint,joint2,9,skin,8.3,10);
+    b.ell(...joint2,8.4,8.4,8.4,skin,0,10,8);
+    b.tube(joint2,tip,8.3,skin,7.8,10);
     b.ell(...tip, 8, 8, 8, skin, 0, 10, 8);
     b.ell(tip[0] + 1, tip[1] + 1, tip[2] + 6, 6, 5.2, 2, 0xb47a55, 0, 10);
   }
@@ -555,11 +558,11 @@ function wrists(arm, body, mat, id, s, skin) {
         f = new Brush(),
         L = [51, 60, 55, 43][i];
       f.ell(0, -0.846, -6, 9.91, 10.59, 17.44, skin, 0, 12, 8);
-      f.tube([0, 0, -6], [0, 1, L * 0.426], 9.317, skin, 8.823, 12, 8);
-      f.ell(0, 1, L * 0.426, 9.01, 9.14, 9.014, skin, 0, 12, 8);
-      f.tube([0, 1, L * 0.426], [0, -6, L * 0.739], 8.71, skin, 7.865, 10, 8);
-      f.ell(0, -6, L * 0.739, 8.019, 8.051, 8.09, skin, 0, 10, 8);
-      f.tube([0, -6, L * 0.739], [0, -16, L], 7.874, skin, 6.954, 10, 8);
+      f.tube([0, 0, -6], [0, 3, L * 0.426], 9.317, skin, 8.823, 12, 8);
+      f.ell(0, 3, L * 0.426, 9.01, 9.14, 9.014, skin, 0, 12, 8);
+      f.tube([0, 3, L * 0.426], [0,-2,L*.765], 8.71, skin, 7.865, 10, 8);
+      f.ell(0,-2,L*.765, 8.019, 8.051, 8.09, skin, 0, 10, 8);
+      f.tube([0,-2,L*.765], [0, -16, L], 7.874, skin, 6.954, 10, 8);
       f.ell(0, -16, L, 7, 6, 8, skin, 0, 8, 8);
       f.ell(0, -9.8, L - 2.9, 5.68, 2.784, 6.051, 0xe9b7a6, 0, 10);
       if (i === 2 && s === -1) f.tube([0, 0.15, 7], [0, 0.42, 10.55], 9.386, brass, 9.46, 12, 11);
@@ -568,16 +571,13 @@ function wrists(arm, body, mat, id, s, skin) {
   } else {
     if (id === 1 && s === 1) {
       // Thumb over the glass. Curl the other fingers across the back.
-      b.ell(43, -49, 19, 23, 43, 26, skin);
+      b.ell(50,-49,25,22,43,19,skin);
       for (let j = 0; j < 4; j++) {
         let y = -73 + j * 19;
-        b.tube([49, y, 19], [9, y + 4, 23], 11, skin, 9);
-        b.tube([9, y + 4, 23], [-26, y + 6, 15], 9, skin, 8);
-        b.ell(-26, y + 6, 15, 8, 8, 8, skin);
+        const x=[-8,-22,-24,-16][j];
+        finger(b,[[50,y,23],[30,y+3,21],[7,y+5,17],[x,y+6,14.5]],skin,0xc68568);
       }
-      b.tube([46, -53, 8], [43, -27, -13], 15, skin, 12);
-      b.tube([43, -27, -13], [18, -10, -17], 12, skin, 10);
-      b.ell(18, -10, -17, 11, 12, 10, skin);
+      finger(b,[[55,-55,13],[52,-41,-5],[42,-25,-18],[19,-10,-16]],skin,null,true);
       for (let k = 0; k < b.p.length; k += 3) {
         b.p.data[k] -= 44;
         b.p.data[k + 1] += 66;
@@ -864,6 +864,13 @@ function animateNeighbor(r, t) {
   else if (r.id === 7) puzzle(r, t);
   else walk(r, t);
 }
+// Studio builds a rider's portrait without the rest of that street actor.
+export function portraitMesh(id,parent,mat=shared[0]??=cloth(false)){
+  const [skin,hair]=looks[id], face=new Brush();
+  portrait(face,id,skin,hair);
+  if(id===1||id===4||id===7)hat(face,id);
+  return face.mesh(parent,mat);
+}
 function neighbor(id, x, z, height, yaw, start) {
   const [skin, hair, shirt, pants] = looks[id];
   const mat = (shared[0] ??= cloth(false));
@@ -907,10 +914,7 @@ function neighbor(id, x, z, height, yaw, start) {
   }
   coat.mesh(torso, mat);
   const head = joint(torso, 0, 1643, 19);
-  const face = new Brush();
-  portrait(face, id, skin, hair);
-  if (id === 1 || id === 4 || id === 7) hat(face, id);
-  face.mesh(head, mat);
+  portraitMesh(id,head,mat);
   const arms = [];
   for (const sign of [-1, 1]) {
     const upper = new Brush(),

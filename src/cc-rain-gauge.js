@@ -1,3 +1,5 @@
+import {loft} from './assets/profiles.js';
+import {sweep,oval} from './assets/wildlife.js';
 // Asha Rao's rain gauge on the brick wall of the yard at 51. Asha watches
 // the sky from the fourth floor and reports her rain to a volunteer
 // network every morning; the gauge is a clear four-inch cylinder on a
@@ -48,15 +50,27 @@ function gauge() {
   // A steel bracket screwed to the brick, two straps round the cylinder.
   add('box', 0, 0, -0.035, 0.03, 0.34, 0.006, 0x6a6c6e, 'white', 0, 0, 0, 'metal');
   for (const y of [-0.08, 0.09]) ring(0, y, 0.04, 0.054, 0.004, 0x6a6c6e, pi / 2, 0, 'metal');
-  // The outer cylinder, the funnel in its mouth and the inner tube.
-  add('pole', 0, 0, 0.04, 0.104, 0.36, 0.104, 0xeef4f6, 'white', 0, 0, 0, 'glass');
-  add('cap', 0, 0.15, 0.04, 0.1, 0.05, 0.1, 0xeaf2f4, 'white', pi, 0, 0, 'glass');
-  add('pole', 0, -0.01, 0.04, 0.026, 0.3, 0.026, 0xf4f8f9, 'white', 0, 0, 0, 'glass');
+  for(const y of [-.08,.09]){
+    add('box',0,y,-.023,.024,.013,.025,0x737779,'white',0,0,0,'metal');
+    oval(0,y+.018,-.031,.01,.01,.007,0x565758);
+  }
+  const glass=(name,rows)=>add(loft(name,rows,42),0,0,.04,.001,.001,.001,0xd3e2ea,'white',0,0,0,'glass');
+  glass('yardCylinder',[[-180,0],[-180,50],[-178,52],[180,52],[180,50],[-176,50],[-176,0]]);
+  glass('yardFunnel',[[123,8],[132,8],[172,49],[176,50],[176,47],[133,6],[123,6],[123,8]]);
+  glass('yardTube',[[-175,0],[-175,13],[132,13],[132,11],[-160,11],[-160,0]]);
   // 0.12 in of rain fills the narrow tube to ten times that: 3 cm.
   add('pole', 0, -0.145, 0.04, 0.022, 0.03, 0.022, 0x9fc4d8, 'white', 0, 0, 0, 'glass');
-  // Black scale on the tube, every tenth bolder.
-  for (let k = 0; k < 20; k++)
-    add('box', 0.012, -0.16 + k * 0.0127, 0.046, k % 5 ? 0.004 : 0.008, 0.0008, 0.0006, 0x111111, 'white', 0, 0, 0, 'lit');
+  canvas('yardMeasure',118,1024,(c,w,h)=>{
+    c.fillStyle='#ebe6d9';c.fillRect(0,0,w,h);c.fillStyle='#292934';c.font='bold 31px Arial';
+    for(let i=0;i<=50;i++){
+      const y=990-19*i;
+      c.fillRect(0,y,i%5?24:45,i%5?2:4);
+      if(!(i%5))c.fillText((i/50).toFixed(1),53,y+10);
+    }
+  },false,125000);
+  plane(.056,-.027,.093,.028,.274,0xffffff,'yardMeasure',0,0,0,'label');
+  for(const y of [-.135,.088])add('box',.037,y,.085,.044,.004,.005,0x686965);
+  for(const x of [.11,.15])line(x,.142,-.029,.13,.189,-.028,.0008,0xa07e57);
   // The log beside it on a nail.
   line(0.13, 0.19, -0.035, 0.13, 0.19, -0.005, 0.0025, 0x55524e, 'pole', 'white', 'metal');
   plane(0.13, 0.08, -0.028, 0.09, 0.126, 0xffffff, 'ccRainLog', 0, 0, -0.04, 'label');

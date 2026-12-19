@@ -1,3 +1,5 @@
+import { houseSparrow } from '../assets/perching.js';
+import { ribbon } from '../assets/minuscule.js';
 // The roof of 44 Hudson, the Carmody. Whose it is: the third floor's and
 // the fourth's. Theo has a microphone out over Hudson Street on a stand and
 // is taping the block's hour for the show he and his sister still mean to
@@ -137,7 +139,7 @@ function recorder() {
   crate(-3.2, -0.8, 0.12, 0x2d4f86);
   // The machine on the crate: a portable reel-to-reel, its lid off.
   const x = -3.2,
-    y = 0.29,
+    y = 0.28,
     z = -0.8;
   group(x, y, z, 0.12, () => {
     box(0, 0.05, 0, 0.34, 0.1, 0.25, 0x8e8c86, 'white', 0, 0, 0, 'metal');
@@ -178,13 +180,20 @@ function recorder() {
         pole(rx, ry, rz, 0.062, 0.005, 0x9a9890, 'white', 'metal');
         pole(rx, ry + 0.004, rz, pack, 0.005, 0x3b2a1f);
         pole(rx, ry + 0.007, rz, 0.012, 0.01, 0xdedbd2, 'white', 'metal');
-        for (let j = 0; j < 3; j++) box(rx, ry + 0.0035, rz, 0.014, 0.002, 0.11, 0x5b5953, 'white', (j * pi) / 3, 0, 0, 'metal');
+        for (let j = 0; j < 3; j++) box(rx, ry + 0.0075, rz, 0.014, 0.002, 0.11, 0x5b5953, 'white', (j * pi) / 3, 0, 0, 'metal');
       },
       16,
     );
     return motion;
   });
-  line(x - 0.12, y + 0.112, z + 0.065, x + 0.11, y + 0.112, z + 0.04, 0.0018, 0x3b2a1f);
+  group(x,y,z,.12,()=>{
+    const tape=[[-.137,0],[-.137,.078],[-.03,.097],[.03,.097],[.115,.078],[.115,0]];
+    for(let k=1;k<tape.length;k++){
+      const [u,v]=tape[k-1],[a,b]=tape[k];
+      line(u,.116,v,a,.116,b,.00183,0x301f17);
+      if(k<5)pole(a,.111,b,.005,.019,0xbcb5ac,'white','metal');
+    }
+  });
   touch(x, y + 0.08, z, 0.17, 1.6, () => (state.playing ? 'Stop the tape' : 'Play the tape back'), (audio) => {
     state.playing = !state.playing;
     state.last = performance.now() / 1000;
@@ -217,7 +226,7 @@ function frames() {
         else plane(0, 0.0135, 0, 0.26, 0.21, 0xc9a78a, 'white', 0, -pi / 2, 0, 'label');
         const lid = () => {
           for (const s of [-1, 1]) {
-            box(s * 0.145, 0.026, 0, 0.018, 0.026, 0.25, pine, 'wood');
+            box(s * 0.145, 0.026, 0, 0.25, 0.026, 0.018, pine, 'wood',pi/2);
             box(0, 0.026, s * 0.118, 0.3, 0.026, 0.016, pine, 'wood');
           }
           // The negative (dark, the letters clear) under the glass.
@@ -246,13 +255,15 @@ function chair() {
       const u = s * 0.29;
       line(u, 0.0, 0.5, u, 0.43, 0.2, 0.017, pine, 'pole', 'wood');
       line(u, 0.0, -0.28, u, 0.42, 0.3, 0.016, pine, 'pole', 'wood');
-      line(u * 1.05, 0.0, 0.05, u * 1.05, 0.5, 0.38, 0.015, pine, 'pole', 'wood');
+      line(u * 1.05, 0.0, 0.05, u * 1.05, 0.42, 0.32, 0.015, pine, 'pole', 'wood');
       // (from the cross rail up: a visitor of 7 cm or less walks under the chair)
       solid(u, 0.28, 0.1, 0.05, 0.32, 0.7);
     }
+    line(-.307,.42,.32,.307,.42,.32,.015,pine,'pole','wood');
+    for(const s of [-1,1]) line(s*.25,.43,.22,s*.315,.43,.22,.009,0xb99960,'pole','white','metal');
     for (const [y, z] of [[0.43, 0.22], [0.02, 0.5], [0.02, -0.28]]) line(-0.3, y, z, 0.3, y, z, 0.014, pine, 'pole', 'wood');
     // The seat's sling.
-    for (let i = 0; i < 5; i++) box(-0.2 + i * 0.1, 0.33, 0.16, 0.1, 0.006, 0.32, stripes[i], 'white', 0, 0.35, 0, 'linen');
+    for(let i=0;i<5;i++) group((i-2)*.1,0,0,0,()=>ribbon('chairSeat',14,(t,u)=>[(u-.5)*.1,.43-.01*t-.065*Math.sin(pi*t),.22+.1*t],stripes[i]));
     solid(0, 0.3, 0.12, 0.56, 0.06, 0.42);
     // The back, which folds down onto the seat.
     swing(
@@ -271,7 +282,7 @@ function chair() {
       () => {
         for (const s of [-1, 1]) line(s * 0.27, 0.43, 0.22, s * 0.27, 0.98, -0.2, 0.016, pine, 'pole', 'wood');
         line(-0.27, 0.98, -0.2, 0.27, 0.98, -0.2, 0.014, pine, 'pole', 'wood');
-        for (let i = 0; i < 5; i++) box(-0.2 + i * 0.1, 0.69, 0.03, 0.1, 0.006, 0.62, stripes[i], 'white', 0, -0.92, 0, 'linen');
+        for(let i=0;i<5;i++) group((i-2)*.1,0,0,0,()=>ribbon('chairBack',16,(t,u)=>[(u-.5)*.1,.43+.55*t-.058*Math.sin(pi*t),.22-.42*t-.075*Math.sin(pi*t)],stripes[i]));
       },
     );
     // One orange, peeled in one piece, the peel left by the leg.
@@ -292,12 +303,7 @@ function sparrows() {
   for (let k = 0; k < 9; k++) ball(-3.6 + k * 0.1, y + 0.002, z - 0.05 + (k % 3) * 0.04, 0.005, 0.003, 0.005, 0xcdb682);
   const bird = (x, yaw, peck) =>
     group(x, y, z, yaw, () => {
-      ball(0, 0.04, 0, 0.065, 0.055, 0.11, 0x7c5b3b);
-      ball(0, 0.033, 0.01, 0.05, 0.04, 0.08, 0xb9a688);
-      ball(0, peck ? 0.045 : 0.075, peck ? 0.07 : 0.055, 0.042, 0.04, 0.045, 0x6a4b30);
-      ball(0, peck ? 0.038 : 0.073, peck ? 0.094 : 0.08, 0.012, 0.01, 0.018, 0x3a3128);
-      box(0, 0.045, -0.075, 0.035, 0.008, 0.06, 0x4e3a28, 'white', 0, -0.3);
-      for (const s of [-1, 1]) line(s * 0.012, 0.0, 0.005, s * 0.012, 0.02, 0.0, 0.0018, 0x8a6f5a);
+      houseSparrow(peck);
     });
   bird(-3.6, 1.2, true);
   bird(-2.85, -0.6, false);

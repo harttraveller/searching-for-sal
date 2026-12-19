@@ -1,3 +1,5 @@
+import * as T from 'three';
+import { shapes } from '../render.js';
 // 50 Hudson, second floor, Artie North's: a page he balled up and threw
 // at the basket and missed, lying between the end of the desk and the
 // basket. At eight millimetres it is a cave of folded paper with a way in
@@ -30,33 +32,25 @@ export function paperBall() {
     bz = -2.93,
     r = 0.034;
   group(bx, 0, bz, 0.3, () => {
-    // The ball: a shell of creased facets, open where it lies on its
-    // torn edge towards the room (+x). Spread as a sunflower's seeds are,
-    // so no two facets lie alike and no generator is drawn on.
-    const n = 64,
-      g = pi * (3 - Math.sqrt(5));
-    for (let k = 0; k < n; k++) {
-      const y = 1 - (2 * (k + 0.5)) / n,
-        s = Math.sqrt(1 - y * y),
-        a = k * g,
-        x = Math.cos(a) * s,
-        z = Math.sin(a) * s;
-      // The mouth: no paper low on the +x side, nor under the floor.
-      if (x > 0.35 && y < 0.35) continue;
-      if (y < -0.75) continue;
-      const yaw = Math.atan2(x, z),
-        pitch = -Math.asin(y);
-      // Creased: each facet sunk or proud of the ball, and tipped.
-      const size = r * (0.55 + 0.3 * Math.abs(Math.sin(k * 2.3))),
-        d = r * (0.86 + 0.16 * Math.sin(k * 5.1));
-      plane(x * d, r + y * d * 0.92, z * d, size, size * (0.55 + 0.35 * Math.abs(Math.cos(k * 3.7))), k % 3 ? page : fold, 'white', yaw + 0.5 * Math.sin(k * 7.3), pitch + 0.45 * Math.cos(k * 4.1), 1.4 * Math.sin(k * 1.7), 'petal');
+    if(!shapes.foldedNewsprint){
+      const geo=new T.IcosahedronGeometry(1,4),p=geo.attributes.position;
+      const triangles=[];
+      for(let k=0;k<p.count;k+=3){
+        const x=p.getX(k),y=p.getY(k);
+        if((x>.38&&y<.32)||y<-.92)continue;
+        for(let j=k;j<k+3;j++){
+          const u=p.getX(j),v=p.getY(j),w=p.getZ(j);
+          const d=.937+.082*Math.sin(u*28+v*18)*Math.cos(w*19);
+          triangles.push(u*d,Math.max(.022,.764+v*d),w*d);
+        }
+      }
+      const shell=new T.BufferGeometry();
+      shell.setAttribute('position',new T.Float32BufferAttribute(triangles,3));
+      shell.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(triangles.length*2/3),2));
+      shell.computeVertexNormals();
+      shapes.foldedNewsprint=shell;
     }
-    // The ridges of the creases, sharp, on the outside.
-    for (let k = 0; k < 9; k++) {
-      const a = k * 0.83,
-        b = a + 0.9;
-      line(Math.cos(a) * r, r + Math.sin(k) * r * 0.6, Math.sin(a) * r, Math.cos(b) * r * 0.95, r + Math.cos(k) * r * 0.6, Math.sin(b) * r * 0.95, 0.0005, fold, 'pole', 'white', 'petal');
-    }
+    add('foldedNewsprint',0,0,0,r,r,r,page,'white',0,0,0,'petal');
     // The floor of the cave is the sheet itself, its typed side up where
     // it opened, lying across the boards.
     plane(0.004, 0.0009, 0, 0.05, 0.042, page, 'white', 0, -pi / 2, 0.2, 'petal');

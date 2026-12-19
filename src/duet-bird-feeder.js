@@ -1,3 +1,4 @@
+import {mm,songBody,songFace,songWing,vane,oval} from './assets/wildlife.js';
 // A pine cone bird feeder in the tree outside 44. Room 104 at P.S. 3 made
 // them on the last Friday before the clocks went back: a pine cone from the
 // park, a plastic knife of peanut butter, a paper plate of seed to roll it
@@ -67,150 +68,22 @@ const yarn = 0xc02a2c,
   scaleTip = 0x8a6239;
 
 function shapesFor() {
-  if (shapes.duetChickQuill) return;
-  const quill = (shapes.duetChickQuill = new T.SphereGeometry(0.5, 8, 5));
-  const p = quill.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const q = 0.87 + 0.56 * p.getZ(i);
-    p.setXYZ(i, p.getX(i) * q, p.getY(i) * q, p.getZ(i));
-  }
-  quill.computeVertexNormals();
-  shapes.duetChickBeak = new T.CylinderGeometry(0.05, 0.5, 1, 7);
+  shapes.duetChickBeak ??= new T.CylinderGeometry(0.05,0.5,1,16);
 }
-
-const ell = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) =>
-  add("ball", x, y, z, w, h, d, c, "white", rx, ry, rz);
-const quill = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) =>
-  add("duetChickQuill", x, y, z, w, h, d, c, "white", rx, ry, rz);
-
-// ---- The bird: feet at the origin, beak toward +z, about 12 cm long -------
+const ell = (...args) => oval(...args);
+const quill = (...args) => vane(...args);
 const neck = new T.Vector3(0, 0.05, 0.022);
 function body() {
-  ell(0, 0.033, -0.004, 0.046, 0.042, 0.07, grey, -0.35);
-  ell(0, 0.026, 0.01, 0.04, 0.034, 0.05, buff, -0.5);
-  for (const s of [-1, 1])
-    ell(s * 0.013, 0.029, -0.004, 0.02, 0.026, 0.046, flank, -0.4);
-  // The long tail, darker, with pale outer edges.
-  quill(0, 0.029, -0.06, 0.016, 0.004, 0.066, greyDark, -0.22);
-  for (const s of [-1, 1])
-    quill(s * 0.007, 0.029, -0.058, 0.006, 0.0035, 0.06, edge, -0.22, s * 0.1);
+  mm(()=>songBody(true));
 }
 function perchedParts() {
-  for (const s of [-1, 1]) {
-    ell(s * 0.018, 0.037, -0.01, 0.014, 0.026, 0.058, grey, -0.38, s * 0.1);
-    // The white edges of the secondaries that make the wing look striped.
-    for (let j = 0; j < 3; j++)
-      quill(
-        s * 0.0235,
-        0.038 - j * 0.004,
-        -0.004 - j * 0.009,
-        0.004,
-        0.003,
-        0.03,
-        edge,
-        -0.38,
-        s * 0.1,
-      );
-    quill(
-      s * 0.014,
-      0.031,
-      -0.038,
-      0.011,
-      0.004,
-      0.04,
-      greyDark,
-      -0.3,
-      s * 0.13,
-    );
-    line(s * 0.008, 0.019, 0.004, s * 0.009, 0.001, 0.006, 0.0014, leg, "twig");
-    for (const a of [-0.5, 0, 0.5])
-      line(
-        s * 0.009,
-        0.001,
-        0.006,
-        s * 0.009 + 0.01 * sin(a),
-        0.0007,
-        0.006 + 0.01 * cos(a),
-        0.0008,
-        leg,
-        "twig",
-      );
-    line(
-      s * 0.009,
-      0.001,
-      0.006,
-      s * 0.009,
-      0.0007,
-      -0.003,
-      0.0008,
-      leg,
-      "twig",
-    );
-  }
+  mm(()=>songWing(true,false,0,true));
 }
 function head() {
-  // The black cap and bib with the white cheek between them.
-  ell(0, 0.063, 0.024, 0.036, 0.034, 0.036, black);
-  ell(0, 0.047, 0.034, 0.024, 0.02, 0.016, black, -0.3);
-  for (const s of [-1, 1]) {
-    ell(s * 0.0125, 0.058, 0.028, 0.016, 0.017, 0.024, white, -0.15);
-    add(
-      "ball",
-      s * 0.0152,
-      0.067,
-      0.036,
-      0.0016,
-      0.0016,
-      0.0016,
-      0xffffff,
-      "white",
-      0,
-      0,
-      0,
-      "glow",
-    );
-  }
-  add(
-    "duetChickBeak",
-    0,
-    0.061,
-    0.046,
-    0.007,
-    0.011,
-    0.0065,
-    black,
-    "white",
-    pi / 2,
-  );
+  mm(()=>songFace(true));
 }
 function wings(up) {
-  const a = up ? 0.8 : -0.6;
-  for (const s of [-1, 1]) {
-    ell(
-      s * (0.014 + 0.034 * cos(a)),
-      0.042 + 0.034 * sin(a),
-      -0.004,
-      0.068,
-      0.005,
-      0.04,
-      grey,
-      0,
-      0,
-      s * a,
-    );
-    quill(
-      s * (0.014 + 0.066 * cos(a)),
-      0.042 + 0.066 * sin(a),
-      -0.01,
-      0.03,
-      0.004,
-      0.038,
-      greyDark,
-      0,
-      s * 0.3,
-      s * a,
-    );
-  }
+  mm(()=>songWing(true,true,up?.8:-.6));
 }
 
 // ---- The cone, hanging from the origin, tip down ------------------------

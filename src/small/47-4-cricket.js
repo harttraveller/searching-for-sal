@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 47, fourth floor, at the foot of the flue casing: a house cricket, at
 // 8 mm. Crickets keep to warm masonry in old houses, and this one has come
 // up the chase from the pizzeria's oven to the warm floor at its foot. To
@@ -5,7 +6,7 @@
 // spike of her ovipositor behind), her feelers longer than her body,
 // sweeping the air, her palps working at a crumb of crust.
 // Built in the storey's frame at (x, z), facing 'yaw'.
-import { animateParts, ball, group, line } from '../render.js';
+import { add, animateParts, ball, group, line } from '../render.js';
 import { around, found, pi } from './kit-45-47.js';
 
 const tan = 0xb08a5a,
@@ -15,20 +16,21 @@ const tan = 0xb08a5a,
 export function cricket47(x, z, yaw) {
   group(x, 0, z, yaw, () => {
     // Head, the shield behind it, the body in segments, all on six legs.
-    ball(0, 0.0042, 0.009, 0.0042, 0.0044, 0.0046, dark);
-    ball(0, 0.0047, 0.0055, 0.0052, 0.0036, 0.0042, tan);
-    for (let k = 0; k < 6; k++) ball(0, 0.0043 - k * 0.0002, 0.002 - k * 0.0021, 0.0056 - k * 0.0003, 0.0036, 0.003, k % 2 ? tan : pale);
-    for (const s of [-1, 1]) {
-      // The wings folded flat on her back; the eyes.
-      ball(s * 0.0012, 0.0062, -0.0035, 0.0028, 0.0008, 0.011, 0x8a6a40, 'white', 'petal');
-      ball(s * 0.0018, 0.0052, 0.0105, 0.0014, 0.0016, 0.0014, 0x1a1208);
-      // Fore and middle legs.
-      line(s * 0.002, 0.0035, 0.0055, s * 0.0045, 0.0005, 0.0095, 0.00035, tan);
-      line(s * 0.0022, 0.0034, 0.002, s * 0.0058, 0.0005, 0.0025, 0.00035, tan);
-      // The hind leg: a thick thigh folded up, the shin back down, spines.
-      line(s * 0.0024, 0.0036, -0.002, s * 0.0042, 0.0072, -0.0085, 0.0009, pale);
-      line(s * 0.0042, 0.0072, -0.0085, s * 0.0046, 0.0005, -0.0055, 0.00035, tan);
-      for (let k = 0; k < 4; k++) line(s * 0.0044, 0.0056 - k * 0.0012, -0.0078 + k * 0.0006, s * 0.0052, 0.0058 - k * 0.0012, -0.0076 + k * 0.0006, 0.00012, dark);
+    const body=loft('houseCricket',[[-11,0],[-9,1.8,1.5,.6],[-4,2.5,1.7,.32],[2,2.91,2],[4,2.5,1.9],[7,2.32,1.95],[8,1.6,1.71],[10,2.21,2.15],[11.25,1.74,1.97],[11.8,0]],14);
+    add(body,0,.0042,0,.001,.001,.001,tan,'white',pi/2);
+    for(const s of [-1,1]){
+      add('ball',s*.0011,.00565,-.003,.0029,.00134,.014,0x72502e,'white',-.06,0,0,'petal');
+      ball(s*.00172,.005,.01022,.00149,.00178,.0014,0x1a1208);
+      for (const [z,knee,foot] of [[.0055,.0065,.0095],[.002,.0015,.0025]]){
+        line(s*.0018,.0035,z,s*.004,.0044,knee,.00045,tan);
+        line(s*.004,.0044,knee,s*.0058,.00029,foot,.00029,dark);
+        line(s*.0058,.00029,foot,s*.00665,.00013,foot+.00079,.00019,pale);
+      }
+      const thigh=loft('cricketFemur',[[-.5,.32],[-.31,.62],[0,.57],[.36,.31],[.5,.21]],10);
+      line(s*.002,.0036,-.002,s*.0042,.0072,-.0085,.001,pale,thigh);
+      line(s*.0042,.0072,-.0085,s*.0046,.00037,-.0055,.00035,tan);
+      line(s*.0046,.00037,-.0055,s*.0058,.00021,-.003,.00028,dark);
+      for(let k=0;k<4;k++) line(s*.0044,.0056-k*.0012,-.0078+k*.00055,s*.0052,.0058-k*.0012,-.0076+k*.0006,.00012,dark);
       // Two cerci, and between them the ovipositor.
       line(s * 0.0008, 0.0034, -0.0105, s * 0.0028, 0.0042, -0.0175, 0.00018, tan);
       // The palps, working.

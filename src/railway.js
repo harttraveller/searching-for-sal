@@ -1,3 +1,5 @@
+import { loft } from './assets/profiles.js';
+import { eased } from './edges.js';
 // The railway at Tiny Town, 45 Hudson. One line round the whole shop: along
 // the front glass on the floor, up a spiral in the right-hand window, across
 // the window head, along the west wall and the back wall on the shelf tops,
@@ -130,11 +132,10 @@ function track() {
     const e = min(L, s + 0.12);
     at(s, a);
     at(e, b);
-    const [yaw] = frame((s + e) / 2);
-    const lx = sin(yaw) * 0.045,
-      lz = cos(yaw) * 0.045;
-    for (const k of [-1, 1])
-      line(a[0] + k * lx, a[1] - 0.006, a[2] + k * lz, b[0] + k * lx, b[1] - 0.006, b[2] + k * lz, 0.0042, steel, 'box', 'white', 'alloy');
+    // Both adjacent rail ends use the tangent at the shared sleeper.
+    const [start]=frame(s),[finish]=frame(e);
+    for(const k of [-.045,.045])
+      line(a[0]+k*sin(start),a[1]-.006,a[2]+k*cos(start),b[0]+k*sin(finish),b[1]-.006,b[2]+k*cos(finish),.0042,steel,'box','white','alloy');
   }
   // Iron brackets under the plank along the walls where no shelf carries it.
   const bracket = (x, z, dx, dz) => {
@@ -256,6 +257,7 @@ function place(m, i, ox = 0, oy = 0) {
   );
 }
 function wheels(len, r = 0.022) {
+  for (const x of [-(len/2-.05),len/2-.05]) line(x,r,-.052,x,r,.052,.004,steel);
   for (const x of [-(len / 2 - 0.05), len / 2 - 0.05])
     for (const s of [-1, 1]) {
       add('pole', x, r, 0.045 * s, 2 * r, 0.008, 2 * r, iron, 'white', pi / 2);
@@ -266,7 +268,7 @@ const windows = [];
 function engine() {
   const black = 0x1d2420,
     green = 0x2f5a3c;
-  box(0, 0.035, 0, 0.29, 0.018, 0.1, black);
+  box(0, 0.035, 0, 0.29, 0.018, 0.079, black);
   // Boiler, smokebox, chimney, dome; cab; buffer beam and lamp.
   add('pole', 0.035, 0.085, 0, 0.068, 0.2, 0.068, green, 'white', 0, 0, pi / 2);
   add('pole', 0.128, 0.085, 0, 0.07, 0.03, 0.07, black, 'white', 0, 0, pi / 2);
@@ -276,16 +278,17 @@ function engine() {
     const ringy = x;
     add('pole', ringy, 0.085, 0, 0.072, 0.004, 0.072, brass, 'white', 0, 0, pi / 2, 'metal');
   }
-  box(-0.1, 0.095, 0, 0.08, 0.1, 0.104, green);
+  box(-0.1, 0.099, 0, 0.08, 0.094, 0.104, green);
   box(-0.1, 0.149, 0, 0.1, 0.008, 0.118, black);
   for (const s of [-1, 1]) box(-0.1, 0.11, 0.0525 * s, 0.035, 0.028, 0.002, 0xffcf7a, 'white', 0, 0, 0, 'glow');
   box(0.147, 0.04, 0, 0.008, 0.026, 0.112, 0xa32c22);
   ball(0.15, 0.108, 0, 0.014, 0.014, 0.012, 0xfff0c0, 'white', 'glow');
-  for (const s of [-1, 1]) box(0.03, 0.05, 0.051 * s, 0.22, 0.004, 0.012, black);
+  for (const s of [-1, 1]) box(0.03, 0.056, 0.051 * s, 0.22, 0.004, 0.012, black);
   // Three coupled wheels a side and a pony truck.
   for (const x of [-0.06, 0.0, 0.06])
     for (const s of [-1, 1]) {
-      add('pole', x, 0.026, 0.045 * s, 0.052, 0.008, 0.052, 0xa32c22, 'white', pi / 2);
+      if(s>0)line(x,.026,-.052,x,.026,.052,.004,steel);
+      add('round', x, 0.026, 0.045 * s, 0.052, 0.008, 0.052, 0xa32c22, 'white', pi / 2);
       add('pole', x, 0.026, 0.05 * s, 0.014, 0.004, 0.014, steel, 'white', pi / 2, 0, 0, 'alloy');
     }
   for (const s of [-1, 1]) add('pole', 0.115, 0.016, 0.045 * s, 0.032, 0.007, 0.032, iron, 'white', pi / 2);
@@ -320,7 +323,7 @@ function car(c) {
   } else {
     const h = kind === 'coach' ? 0.1 : 0.09;
     box(0, 0.04 + h / 2, 0, len - 0.012, h, 0.104, body);
-    add('cap', 0, 0.045 + h, 0, len, 0.022, 0.112, 0x2a2622);
+    eased(0,.049+h,0,len,.018,.113,0x2a2622,0,0,0,'lit','white',.46);
     if (kind === 'coach')
       for (let k = -2; k <= 2; k++)
         for (const s of [-1, 1]) windows.push(...capture(() => box(0.048 * k, 0.098, 0.0525 * s, 0.032, 0.036, 0.002, 0xffd27c, 'white', 0, 0, 0, 'glow')));
@@ -613,7 +616,8 @@ function scenery() {
   for (let k = 0; k < 9; k++) {
     const z = za + 0.15 + k * 0.29,
       h = 0.18 + 0.12 * abs(sin(k * 1.7));
-    ball(tx + 0.03 * sin(k * 2.3), 0.32 + h / 2, z, 0.34, h, 0.36, k % 3 ? 0x6b6458 : 0x7a7466, 'stone');
+    const ridge=loft('railHill',[[0,.196,.241],[.29,.175,.219,.004,.017],[.52,.127,.162,.007,-.02],[.83,.061,.09,-.01],[1,0,0,-.02,.027]],7);
+    add(ridge,tx+.03*sin(k*2.3),.313,z,1,h,1,k%3?0x6b6458:0x7a7466,'stone',0,.3*cos(k));
     if (k % 3 === 1) ball(tx, 0.32 + h * 0.92, z, 0.12, 0.05, 0.13, 0xf2efe8);
     else add('twig', tx + 0.14 * (k % 2 ? 1 : -1), 0.38, z + 0.1, 0.05, 0.12, 0.05, 0x31553a);
   }

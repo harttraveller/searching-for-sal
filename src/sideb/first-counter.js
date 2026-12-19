@@ -1,6 +1,12 @@
+import { slide } from '../works.js';
+import { slip } from './sheet.js';
+import './words.js';
+import * as T from 'three';
+import { add,shapes } from '../render.js';
+import { eased } from '../edges.js';
 // The cash register: a brass-trimmed machine of 1950s make, keys stepped
 // toward Theo, a glass on top with the last sale standing in its flags,
-// the crank on its side (counter.js gives it the drawer that runs out).
+// the crank on its side.
 // Built in the frame of the cash desk's group (counter.js): x along the
 // desk, +z toward the street, the top at 0.983.
 import { box, canvas, group, line, pi, plane, pole, ball } from '../render.js';
@@ -82,17 +88,38 @@ export function register44() {
   prints();
   // The cabinet: a base that holds the drawer, the stepped key bed, the
   // tall back with the glass on top.
-  box(0, 0.052, 0, 0.452, 0.104, 0.429, enamel);
+  for(const s of [-1,1]) box(s*.219,.052,0,.016,.091,.425,enamel);
+  box(0,.052,-.202,.442,.092,.023,enamel);
+  box(0,.087,0,.45,.019,.426,enamel);
   box(0, 0.006, 0, 0.47, 0.012, 0.445, brass, 'white', 0, 0, 0, 'metal');
   box(0, 0.101, 0, 0.46, 0.008, 0.437, brass, 'white', 0, 0, 0, 'metal');
-  box(0, 0.165, -0.02, 0.43, 0.13, 0.3, enamel, 'white', 0, 0.3);
-  box(0, 0.27, -0.155, 0.43, 0.22, 0.1, enamel);
-  for (const s of [-1, 1]) box(s * 0.218, 0.2, -0.05, 0.012, 0.2, 0.33, brass, 'white', 0, 0, 0, 'metal');
+  // The end casting follows the pitch of the key bed. The foundry
+  // applied a narrow brass bead around both cheeks.
+  const outline=new T.Shape();
+  outline.moveTo(-.18,.105);
+  outline.lineTo(.205,.105);
+  outline.lineTo(.205,.33);
+  outline.quadraticCurveTo(.205,.37,.171,.37);
+  outline.lineTo(.124,.37);
+  outline.quadraticCurveTo(.102,.37,.102,.338);
+  outline.lineTo(.102,.255);
+  outline.lineTo(-.144,.179);
+  outline.quadraticCurveTo(-.18,.167,-.18,.134);
+  outline.closePath();
+  shapes.theoTill ??=new T.ExtrudeGeometry(outline,{depth:.414,bevelThickness:.005,bevelSize:.005,bevelSegments:3});
+  shapes.theoLip ??=new T.ExtrudeGeometry(outline,{depth:.006,bevelThickness:.002,bevelSize:.002,bevelSegments:2});
+  add('theoTill',-.207,0,0,1,1,1,enamel,'white',0,pi/2);
+  for(const s of [-1,1]){
+    add('theoLip',.213*s-.003,0,0,1,1,1,brass,'white',0,pi/2,0,'metal');
+    for(const z of [-.18,.115]) add('round',.22*s,.14,z,.013,.008,.013,nickel,'white',0,0,pi/2);
+  }
+  eased(0,.365,-.15,.433,.021,.119,enamel);
   // The key bed: caps printed on one plate, the stems under it.
-  group(0, 0.232, -0.02, 0, () => {
-    plane(0, 0.015, 0, 0.36, 0.18, 0xffffff, 'sbFirstKeys', 0, -pi / 2, 0, 'sign');
+  group(0, 0.228, -0.002, 0, () => {
+    box(0,.003,0,.38,.012,.198,0x18201d);
+    plane(0, 0.018, 0, 0.36, 0.18, 0xffffff, 'sbFirstKeys', 0, -pi / 2, 0, 'sign');
     for (let j = 0; j < 4; j++)
-      for (let k = 0; k < 8; k++) if (j || k < 4) pole(-0.1575 + k * 0.045, 0.007, -0.0675 + j * 0.045, 0.03, 0.015, 0x2a2620, 'white', 'metal');
+      for (let k = 0; k < 8; k++) if (j || k < 4) pole(-0.1575 + k * 0.045, 0.007, -0.0675 + j * 0.045, 0.019, 0.021, 0x2a2620, 'white', 'metal');
   }, 1, 0.3);
   // The glass on top: a nickel frame, the flags standing in it, the same
   // flags read from the customer's side.
@@ -107,12 +134,56 @@ export function register44() {
   });
   // The crank on the right as Theo stands, for when the power goes.
   group(0.232, 0.17, -0.02, 0, () => {
-    pole(0.006, 0, 0, 0.03, 0.012, nickel, 'white', 'metal');
+    add('round',-.003,0,0,.053,.036,.053,nickel,'white',0,0,pi/2,'metal');
     line(0.014, 0, 0, 0.022, -0.09, 0.03, 0.007, nickel, 'pole', 'white', 'metal');
     line(0.022, -0.09, 0.03, 0.05, -0.09, 0.03, 0.006, nickel, 'pole', 'white', 'metal');
     ball(0.058, -0.09, 0.03, 0.018, 0.03, 0.018, 0x2a1d14);
-  }, 1, 0, 0, pi / 2);
+  });
   // The maker's plate, and the receipt paper coming out of its slot.
   box(0, 0.06, 0.2155, 0.12, 0.026, 0.003, brass, 'white', 0, 0, 0, 'metal');
-  box(-0.16, 0.236, -0.1, 0.05, 0.002, 0.06, 0xf4f0e2, 'white', 0, 0.4);
+  box(-.141,.296,-.095,.112,.01,.012,0x141712);
+  box(-.141,.323,-.081,.094,.002,.06,0xf4f0e2,'white',0,-1.12);
+  for(let i=0;i<4;i++) box(-.14,.312+i*.009,-.085+i*.0044,.068,.001,.001,0x86684b);
+    slide(
+      0,
+      0.04,
+      0.2,
+      [0, 0, 0.23],
+      {
+        title: ['Ring no sale', 'Shut the drawer'],
+        sound: 'none',
+        kind: 'till',
+        time: 0.28,
+        reach: 1.5,
+        hit: [0, 0.045, 0.214, 0.44, 0.07, 0.02],
+        then: (open, audio) => audio.sideB?.('till', open),
+      },
+      () => {
+        box(0, 0.04, 0.214, 0.44, 0.068, 0.012, 0x2b2b29);
+        box(0, 0.045, 0.218, 0.08, 0.012, 0.006, brass, 'white', 0, 0, 0, 'metal');
+        // The tray: five bill wells at the back, eight coin cups in front.
+        box(0, 0.012, 0.02, 0.42, 0.008, 0.38, 0x1c1c1b);
+        for (const s of [-1, 1]) box(s * 0.205, 0.035, 0.02, 0.008, 0.05, 0.38, 0x1c1c1b);
+        for (let k = 0; k < 5; k++) {
+          const x = -0.168 + k * 0.084;
+          box(x + 0.042, 0.035, -0.07, 0.004, 0.046, 0.2, 0x262625);
+          // Bills under a sprung clip, a few each.
+          const n = [4, 6, 9, 2, 31][k];
+          for (let j = 0; j < Math.min(n, 8); j++)
+            box(x, 0.018 + j * 0.0012, -0.07 + 0.002 * (j % 3), 0.07, 0.001, 0.16, k === 4 ? 0xcbd2bd : 0xb5c2a6, 'white', 0.02 * (j % 2), 0, 0, 'petal');
+          box(x, 0.03, -0.12, 0.05, 0.004, 0.06, 0x8b8f8a, 'white', 0, 0.3, 0, 'metal');
+        }
+        for (let k = 0; k < 8; k++) {
+          const x = -0.18 + k * 0.051;
+          box(x + 0.025, 0.03, 0.12, 0.004, 0.036, 0.1, 0x262625);
+          const n = [9, 14, 6, 11, 3, 18, 5, 2][k],
+            r = [0.0121, 0.0106, 0.0089, 0.0095, 0.0121, 0.0106, 0.0089, 0.013][k];
+          for (let j = 0; j < n; j++)
+            add('round', x, 0.017 + j * 0.0018, 0.13 - 0.01 * (j % 2), r * 2, 0.0017, r * 2, k % 4 === 2 ? 0xb27a4a : 0xc9c7bf, 'white', 0.4, 0, 0, 'metal');
+        }
+        // Under the twenties: June's IOU and the morning's float, counted.
+        group(-0.168, 0.0285, -0.02, 0, () => slip('sbIOU', 0, 0, 0, 0.075, 0xfaf3df, 0, -pi / 2, 0.06));
+        group(0.13, 0.03, -0.09, 0, () => slip('sbCount', 0, 0, 0, 0.05, 0xf3ead2, 0, -pi / 2, -0.1));
+      },
+    );
 }

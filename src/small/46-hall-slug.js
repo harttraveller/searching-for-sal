@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 46 Hudson, the ground-floor hall: a slug come in from the yard, 8 mm.
 // The yard door stands fifteen centimetres off its sill. On wet nights a
 // leopard slug comes in under it, crosses the tiles and goes up under the
@@ -31,20 +32,17 @@ export function slug46() {
   const sx = 4.835,
     sz = -9.8;
   group(sx, 0, sz, 0, () => {
-    // A smooth body of long overlapping ellipsoids, tapering to the tail.
-    for (let k = 0; k < 9; k++) {
-      const u = k / 8,
-        w = 0.0075 * Math.sin(pi * (0.12 + 0.8 * u)) + 0.002;
-      add('ball', 0, w * 0.55, -0.05 + u * 0.1, w, w * 0.95, 0.022, 0x9c9282, 'white', 0, 0, 0, 'dew');
+    // The sole sits on the wet trail. Forebody deepens under the mantle.
+    const body=loft('gardenSlug',[[-58,0,0,0],[-51,1.6,1.33,-1.36],[-31,3.8,3.45,-3.45],[3,5.21,4.81,-4.81],[22,5.18,5.68,-5.68],[39,4.32,5,-5],[52,3.8,3.6,-3.6],[61,4.4,4.19,-4.19],[66,3.62,3.11,-3.11],[68,0,0,-2.73]],18);
+    add(body,0,0,0,.001,.001,.001,0x90846e,'white',pi/2,0,0,'dew');
+    ball(0,.009,.024,.0094,.0059,.035,0x736a56,'white','dew');
+    for(const side of [-1,1]){
+      for(let k=0;k<10;k++){
+        const u=k/9;
+        add('ball',side*(.0013+.0015*u),.0045+.0053*u,-.042+.054*u,.001,.00061,.003,0x46382d,'white',-.09,.35*side,0,'petal');
+      }
     }
-    // The mantle, a saddle over the front third, raised and darker.
-    add('ball', 0, 0.0085, 0.026, 0.0082, 0.0055, 0.019, 0x7c7262, 'white', 0, 0, 0, 'dew');
-    // Its leopard marks: spots on the back, three broken bands on the mantle.
-    for (let k = 0; k < 16; k++) ball(0.009 * (r() - 0.5), 0.0105, -0.04 + 0.06 * r(), 0.0016, 0.0006, 0.0028, 0x2a2018, 'white', 'petal');
-    for (const s of [-1, 0, 1])
-      for (let k = 0; k < 4; k++) ball(s * 0.0045, 0.0136 - Math.abs(s) * 0.0012, 0.013 + 0.008 * k, 0.0011, 0.0006, 0.0032, 0x231a14, 'white', 'petal');
-    // The keel along the tail.
-    line(0, 0.0105, -0.046, 0, 0.0108, 0.004, 0.0009, 0x8a8070, 'pole', 'white', 'dew');
+    ball(.0045,.009,.034,.0011,.001,.0014,0x231912);
   });
   // The tentacles, the upper pair slowly feeling the air.
   animateParts(

@@ -1,3 +1,5 @@
+import { eased } from '../edges.js';
+import { volume } from '../assets/household.js';
 // Lenox Books below the knee. Under the counter (34 cm): the joiner's
 // pencil and the Association's parcel. Behind the bottom row of the
 // fiction case (7 cm): the short lease's lending shelf, its books bound
@@ -28,9 +30,13 @@ export function underCounter() {
   });
   // The wastebasket: wire, with the day's slips.
   group(-0.75, 0, -0.3, 0, () => {
-    add('cap', 0, 0.16, 0, 0.26, 0.32, 0.26, 0x3a3630, 'white', pi);
-    ring(0, 0.318, 0, 0.13, 0.004, 0x55504a, pi / 2);
-    for (let k = 0; k < 6; k++) ball(0.05 * Math.cos(k * 2.1), 0.27 + 0.02 * (k % 2), 0.05 * Math.sin(k * 2.1), 0.07, 0.055, 0.06, k % 3 ? 0xf2ead8 : 0xd9c9a0);
+    add('round',0,.004,0,.188,.008,.188,0x453b33);
+    for(let j=0;j<6;j++) ring(0,.005+j*.0625,0,.092+j*.0076,.003,0x55504a,pi/2);
+    for(let j=0;j<28;j++){
+      const a=j*pi/14;
+      line(.092*Math.cos(a),.005,.092*Math.sin(a),.13*Math.cos(a),.318,.13*Math.sin(a),.0018,0x55504a);
+    }
+    for(let k=0;k<14;k++) eased(.043*Math.cos(k*2.1),.033+.019*k,.043*Math.sin(k*2.1),.095,.061,.074,k%3?0xf2ead8:0xd9c9a0,k*.61,k*.9,.4);
   });
 }
 
@@ -103,7 +109,7 @@ export function lendingBay(end, h) {
       continue;
     }
     if (a + b > end - 0.04) break;
-    box(a + b / 2, top + l / 2, 0.105, b - 0.004, l, 0.15, [0x5c2a22, 0x2f4a3f, 0x223a52, 0x6e5a3a, 0x3a2f3d, 0x7a4a28][k % 6]);
+    volume(a + b / 2, top + l / 2, 0.105, b - 0.004, l, 0.15, [0x5c2a22, 0x2f4a3f, 0x223a52, 0x6e5a3a, 0x3a2f3d, 0x7a4a28][k % 6]);
     a += b;
   }
   // Their shelves: a boxwood rule on cotton reels, three high, against the

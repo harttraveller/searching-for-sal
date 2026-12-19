@@ -1,3 +1,4 @@
+import { pinProfile } from '../assets/minuscule.js';
 // 45, fourth floor, Mrs Park's room: the pins, at 7 cm. Pins fall from the
 // quilt on the design wall and go down between the boards into the joist
 // bay below, which the short lease holds and must keep clear. Its people
@@ -42,7 +43,7 @@ export function pins45(x, z, yaw) {
     for (let k = 0; k < 4; k++) {
       const px = -0.0 + k * 0.011,
         pz = 0.012;
-      line(px, 0.0008, pz, px, 0.0008, pz + 0.032, 0.0003, 0xc8ccd0, 'pole', 'white', 'alloy');
+      line(px, 0.0008, pz, px, 0.0008, pz + 0.032, 0.0003, 0xc8ccd0, pinProfile(), 'white', 'alloy');
       ball(px, 0.0016, pz, 0.003, 0.003, 0.003, k < 2 ? 0xc02020 : k === 2 ? 0x2a5aa0 : 0xe8e0c8, 'white', 'glass');
     }
     line(0.06, 0.0005, 0.012, 0.061, 0.0005, 0.042, 0.00022, 0xd0d4d8, 'pole', 'white', 'alloy');

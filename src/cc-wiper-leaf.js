@@ -1,3 +1,4 @@
+import {sweep,oval} from './assets/wildlife.js';
 // A maple leaf caught under the wiper of the ivory car parked on the east
 // side. The blade has its stem pinned to the glass; the rest of the leaf
 // lies up the windscreen, and when the wind comes down the street it
@@ -68,16 +69,20 @@ function blade(x0, x1, z) {
 }
 function arm(px, pz, bx, bz) {
   // From the spindle in the cowl, flat along the glass to the blade's middle.
-  const n = 6;
-  for (let i = 0; i < n; i++) {
-    const u = (i + 0.5) / n,
-      x = px + (bx - px) * u,
-      z = pz + (bz - pz) * u,
-      len = Math.hypot(bx - px, bz - pz) / n,
-      yaw = Math.atan2(bx - px, bz - pz);
-    onGlass(x, z, 0.018, () => add('box', 0, 0, 0, 0.011, 0.006, len + 0.003, 0x1d1e20, 'white', 0, yaw, 0, 'metal'));
+  const pts=Array.from({length:9},(_,i)=>{
+    const u=i/8,x=px+(bx-px)*u,z=pz+(bz-pz)*u;
+    return [x,glassY(x,z)+.019+.012*sin(Math.PI*u),z,i<3?.007:.0047];
+  });
+  sweep('wiperArm'+px,pts,0x202226);
+  sweep('wiperLink'+px,pts.slice(2,8).map(([x,y,z])=>[x,y-.011,z+.005,.0022]),0x757778);
+  for(const i of [0,2,8]){
+    const [x,y,z]=pts[i];
+    onGlass(x,z,y-glassY(x,z)-.004,()=>{
+      add('round',0,0,0,i?.017:.031,.024,i?.017:.031,0x252527);
+      add('round',0,.012,0,.011,.004,.011,0x92928d);
+    });
   }
-  onGlass(px, pz, 0.012, () => add('pole', 0, 0, 0, 0.026, 0.024, 0.026, 0x1d1e20, 'white', 0, 0, 0, 'metal'));
+  onGlass(bx,bz,.015,()=>sweep('bladeSpring',[[-.084,0,0,.002],[-.05,.009,0,.003],[0,.01,0,.004],[.05,.009,0,.003],[.084,0,0,.002]],0x242628));
 }
 
 export function wiperLeaf() {
@@ -90,7 +95,7 @@ export function wiperLeaf() {
   arm(cx - 0.58, 11.99, cx - 0.34, z);
   arm(cx + 0.08, 11.99, cx + 0.31, z);
   // The leaf, stem under the curb-side blade near its outer end.
-  onGlass(cx + 0.47, z - 0.006, 0.002, () =>
+  onGlass(cx + 0.47, z - 0.002, 0.001, () =>
     animateParts(
       0,
       0,
@@ -98,10 +103,10 @@ export function wiperLeaf() {
       (m, t) => {
         // A gust now and then; still air in between.
         const gust = max(0, sin(t * 0.37 + 0.8) * sin(t * 0.91 + 2)) ** 2;
-        m.makeRotationX(-(0.06 + gust * (0.35 + 0.18 * sin(t * 11.3))));
+        m.makeRotationX(-(0.008 + gust * (0.35 + 0.18 * sin(t * 11.3))));
         return false;
       },
-      () => plane(0, 0, 0.028, 0.085, 0.085, 0xffffff, 'ccMapleLeaf', 0.15, -pi / 2, 0, 'lit'),
+      () => plane(0, 0, 0.039, 0.085, 0.085, 0xffffff, 'ccMapleLeaf', 0.15, -pi / 2, 0, 'lit'),
       30,
     ),
   );

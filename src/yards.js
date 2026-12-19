@@ -90,8 +90,14 @@ function rearExit(id) {
           box(0, low, off, 0.829, 0.72 - gap, 0.054, id % 3 === 1 ? row[id].stone : metal);
           box(0, low, sign * 0.091, 0.755, 0.66 - gap, 0.036, c, 'wood');
           box(sign * 0.463, 1.597, 0, 0.091, 1.447, 0.093, c);
-          box(sign * 0.393, 1.055, sign * 0.061, 0.087, 0.177, 0.038, metal);
-          ball(0.394 * s, 0.969, sign * 0.091, 0.077, 0.081, 0.096, brass);
+          const u=.463*s;
+          box(u,1.024,sign*.055,.074,.212,.019,metal);
+          line(u,.989,sign*.062,u,.989,sign*.072,.034,brass);
+          line(u,.989,sign*.071,u,.989,sign*.101,.014,brass);
+          ball(u,.989,sign*.114,.072,.074,.065,brass);
+          for(const h of [.932,1.116]) line(u,h,sign*.064,u,h,sign*.067,.005,brass);
+          line(u,1.067,sign*.061,u,1.067,sign*.071,.022,brass);
+          box(u,1.067,sign*.072,.004,.021,.003,iron);
         }
         box(0, 2.233, 0, 0.927, 0.173, 0.097, c);
         for (let i = 0; i <= 3; i++) box(0, 0.882 + 0.417 * i, 0, 0.877, 0.051, 0.078, c);
@@ -278,16 +284,17 @@ function pavers(id) {
     }
   }
   const maps = ['fieldRed', 'lime', 'flemish', 'ashlar', 'tapestry', 'fieldRed', 'lime', 'flemish'];
-  wall(
-    0,
-    1.041,
-    -border,
-    10,
-    2.106,
-    0.182,
-    id === 1 ? 0xfdf6e6 : id === 6 ? 0xf4cc9e : row[id].wall,
-    maps[id],
-  );
+  const wallTint=id===1?0xfdf6e6:id===6?0xf4cc9e:row[id].wall;
+  solid(0,1.041,-border,10,2.106,.182);
+  // Short lengths of brickwork between projecting piers.
+  for(let k=0;k<5;k++){
+    box(k*2-4,1.041,-border,2,2.106,.182,wallTint,maps[id]);
+    if(k===4)continue;
+    const x=k*2-3;
+    box(x,1.043,-border,.284,2.106,.288,wallTint,maps[id]);
+    box(x,2.137,-border,.361,.12,.365,row[id].stone);
+    box(x,.094,-border,.336,.19,.339,row[id].stone);
+  }
   box(0, 2.124, -border, 10, 0.086, 0.284, row[id].stone);
   for (let j = 0; j < 20; j++) box(-4.75 + j * 0.5, 2.126, -border, 0.009, 0.092, 0.289, 0x68564a);
 }

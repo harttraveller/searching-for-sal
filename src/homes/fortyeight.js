@@ -1,3 +1,4 @@
+import { loft as bladeProfile, pipe } from '../assets/profiles.js';
 import * as T from 'three';
 import {
   group,
@@ -180,7 +181,7 @@ function shears(x, y, z, a) {
       const h = 0.003 + (s + 1) * 0.001;
       ring(s * 0.024, h, 0.059, s === 1 ? 0.021 : 0.018, 0.0034, gold, half, 0, 'metal');
       line(s * 0.017, h, 0.048, 0, h, 0.001, 0.0036, gold);
-      line(0, h, 0, -s * 0.019, h, -0.107, 0.0058, steel, 'twig', 'white', 'metal');
+      add(bladeProfile('scissorBlade',[[0,.007,.001],[.017,.007,.001],[.085,.0035,.001],[.108,0,0]],8),0,h,0,1,1,1,steel,'white',-half,s*.176,0,'metal');
     }
     pole(0, 0.006, 0, 0.005, 0.004, gold);
   });
@@ -580,8 +581,9 @@ export function firstRecital() {
     );
 
     group(0.023, 0.002, -0.193, 0.079, () => {
-      line(-0.369, 0.009, 0, 0.368, 0.009, 0, 0.0042, oak);
-      line(-0.345, 0.009, 0.016, 0.368, 0.009, 0.016, 0.0028, ivory);
+      add(pipe('celloBow',[[-.369,0,0],[-.247,0,.002],[.083,0,.008],[.291,0,.005],[.368,0,0]],.0038,28),0,.009,0,1,1,1,oak);
+      for(let j=0;j<9;j++)ring(-.269+j*.003,.009,.002,.004,.0008,steel,0,half);
+      box(.012,.009,.016,.713,.009,.0013,ivory);
       box(-0.316, 0.009, 0.009, 0.066, 0.015, 0.018, ink);
       box(0.365, 0.009, 0.008, 0.014, 0.017, 0.022, ivory);
     });

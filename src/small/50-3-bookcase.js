@@ -40,9 +40,9 @@ cell('p50stamp', 0.86, (c, w, h) => {
   c.fill();
   c.font = 'bold 22px Georgia';
   c.textAlign = 'center';
-  c.fillText('UNITED STATES POSTAGE', w / 2, h * 0.2);
+  c.fillText('UNITED STATES POSTAGE', w / 2, h * 0.2, w*.8);
   c.font = 'bold 30px Georgia';
-  c.fillText('THREE CENTS', w / 2, h * 0.86);
+  c.fillText('THREE CENTS', w / 2, h * 0.86, w*.68);
   c.font = 'bold 40px Georgia';
   c.fillText('3', w * 0.2, h * 0.8);
   c.fillText('3', w * 0.8, h * 0.8);
@@ -60,7 +60,7 @@ const violet = 0x7a5f9a;
 function stamp(x, y, z, yaw = 0, rx = -pi / 2, w = 0.019) {
   group(x, y, z, yaw, () => {
     plane(0, 0, 0, w, w / 0.86, violet, 'white', 0, rx, 0, 'petal');
-    tag('p50stamp', 0, 0.0003, 0, w * 0.96, 0, rx);
+    tag('p50stamp', 0, -Math.sin(rx) * .0003, Math.cos(rx) * .0003, w * 0.96, 0, rx);
   });
 }
 

@@ -1,3 +1,4 @@
+import {mm,sweep,sectioned,coat,oval} from './assets/wildlife.js';
 // A little brown bat sleeps under the cap of the lamp outside 47. By day it
 // hangs head down from the cap's rim, wrapped in its own wings like a folded
 // umbrella, breathing slowly; seen from below it is a small brown fig
@@ -38,223 +39,87 @@ const brown = 0x7a5a3e,
 // faces. s = 1 is the bat's right wing, s = -1 its left.
 const wrist = 0.055;
 function membranes() {
-  if (shapes.duetBatArm1) return;
-  const arm = [
-    [0, 0.006],
-    [0.03, 0.012],
-    [0.055, 0.008],
-    [0.057, -0.004],
-    [0.046, -0.028],
-    [0.032, -0.031],
-    [0.016, -0.044],
-    [0, -0.041],
-  ];
-  // The hand, from the wrist: thumb, three long fingers, a scalloped edge.
-  const hand = [
-    [0, 0.008],
-    [0.035, 0.006],
-    [0.071, -0.004],
-    [0.064, -0.016],
-    [0.05, -0.019],
-    [0.046, -0.034],
-    [0.032, -0.031],
-    [0.022, -0.046],
-    [0.009, -0.032],
-    [0.001, -0.006],
-  ];
-  const build = (pts, s) => {
-    const shape = new T.Shape(pts.map(([x, y]) => new T.Vector2(s * x, y)));
-    const g = new T.ShapeGeometry(shape);
-    g.rotateX(pi / 2);
-    return g;
-  };
-  for (const s of [-1, 1]) {
-    shapes["duetBatArm" + (s + 1)] = build(arm, s);
-    shapes["duetBatHand" + (s + 1)] = build(hand, s);
+  if(shapes.duetBatArm0)return;
+  for(const s of [-1,1]){
+    const arm=new T.Shape(),hand=new T.Shape();
+    arm.moveTo(0,6);
+    arm.lineTo(30*s,12);arm.lineTo(55*s,8);
+    arm.lineTo(57*s,-5);arm.quadraticCurveTo(54*s,-14,46*s,-28);
+    arm.quadraticCurveTo(32*s,-25,16*s,-44);
+    arm.quadraticCurveTo(8*s,-38,0,-41);arm.closePath();
+    hand.moveTo(0,8);
+    hand.quadraticCurveTo(45*s,9,71*s,-4);
+    hand.quadraticCurveTo(50*s,-8,46*s,-34);
+    hand.quadraticCurveTo(32*s,-25,22*s,-46);
+    hand.quadraticCurveTo(20*s,-22,-9*s,-28);
+    hand.lineTo(0,8);
+    for(const [part,path] of [['Arm',arm],['Hand',hand]]){
+      const g=new T.ShapeGeometry(path,10);
+      g.rotateX(pi/2);g.scale(.001,.001,.001);
+      shapes['duetBat'+part+(s+1)]=g;
+    }
   }
-  shapes.duetBatBall = new T.SphereGeometry(0.5, 10, 8);
-  const ear = new T.ConeGeometry(0.5, 1, 7);
-  ear.translate(0, 0.5, 0);
-  shapes.duetBatEar = ear;
 }
 
 // The bat's own frame: nose +z, back +y, right wing +x. Body centre at 0.
 const eyeAt = (s) => new T.Vector3(s * 0.0055, 0.0035, 0.034);
 const mouthAt = new T.Vector3(0, -0.0035, 0.0405);
-function torso() {
-  add(
-    "duetBatBall",
-    0,
-    0,
-    0,
-    0.022,
-    0.02,
-    0.05,
-    brown,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  // Darker shoulders and a paler belly.
-  add(
-    "duetBatBall",
-    0,
-    0.003,
-    0.012,
-    0.02,
-    0.016,
-    0.024,
-    0x6b4c34,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add(
-    "duetBatBall",
-    0,
-    -0.004,
-    -0.004,
-    0.017,
-    0.012,
-    0.036,
-    0x9a7a5a,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  // Head and muzzle.
-  add(
-    "duetBatBall",
-    0,
-    0.001,
-    0.029,
-    0.017,
-    0.015,
-    0.018,
-    brown,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add("duetBatBall", 0, -0.0015, 0.0385, 0.009, 0.0075, 0.009, skin);
-  add("duetBatBall", 0, 0.0005, 0.0428, 0.004, 0.003, 0.0025, 0x2a1d17);
-  // Ears, up and a little out and back.
-  for (const s of [-1, 1])
-    add(
-      "duetBatEar",
-      s * 0.0048,
-      0.0055,
-      0.03,
-      0.0065,
-      0.012,
-      0.004,
-      skin,
-      "white",
-      -0.35,
-      0,
-      -0.38 * s,
-    );
-  // Feet behind, little hooked toes; the tail membrane between the legs.
-  for (const s of [-1, 1]) {
-    line(s * 0.006, -0.002, -0.022, s * 0.007, 0.0, -0.039, 0.0011, skin);
-    for (const k of [-1, 0, 1])
-      line(
-        s * 0.007,
-        0,
-        -0.039,
-        s * 0.007 + k * 0.0014,
-        0.0016,
-        -0.0425,
-        0.0005,
-        0x241812,
-      );
-  }
-  add("duetBatBall", 0, -0.001, -0.03, 0.014, 0.003, 0.016, membrane);
+function torso(){
+  mm(()=>{
+    const fur=coat('littleBrown',['#503520','#705036','#8c6742','#b8946c'],undefined,true);
+    sectioned('batChest',[[-10,0,0,1],[-9,5,16,-1],[-7,8,21,-2],[-3,10,25,-1],[2,11,25,0],[6,10,21,3],[10,7,15,6],[12,0,0,8]],0xffffff,fur);
+    sectioned('batSkull',[[-7,0,0,30],[-6,5,10,30],[-3,7,13,29],[0,8.5,14,27],[4,8,12,25],[7,6,9,26],[9,0,0,26]],0xffffff,fur);
+    oval(0,0,41,5,3,3,skin);
+    for(const s of [-1,1]){
+      oval(s*1.33,0,42,1.5,1,1,dark);
+      group(s*5,4,28,-s*.42,()=>{
+        sectioned('batEar',[[-3,0],[-1,3,2],[5,4.5,2.4],[11,3.2,1.9],[15,0]],skin);
+        sectioned('batConcha',[[0,0,0,1],[3,3,1.6,1.3],[7,2.8,1.4,1.4],[13,0,0,1]],dark);
+        oval(-s*1,3,2.6,1.6,7,1.3,0x98705d,.24);
+      },1,-.3,-s*.41);
+      sweep('batLeg'+s,[[s*5,-1,-15,2.45],[s*8,-2,-25,1.45],[s*7,0,-39,1]],skin);
+      for(const j of [-1,0,1]) group(s*7,0,-39,j*.32,()=>{
+        sweep('batHook',[[0,0,0,.54],[0,.5,-2.6,.47],[0,1.62,-3,.3],[0,2,-1.85,0]],dark,'white',6);
+      });
+    }
+    oval(0,-1,-30,15,2,20,membrane);
+  });
 }
-function wraps() {
-  // The wings folded round the body like a cloak, closed over the belly.
-  for (const s of [-1, 1])
-    add(
-      "duetBatBall",
-      s * 0.0085,
-      -0.0035,
-      -0.001,
-      0.0125,
-      0.017,
-      0.056,
-      dark,
-      "white",
-      0,
-      0,
-      s * 0.25,
-    );
+function wraps(){
+  // Six parallel folds turn under the belly.
+  for(const s of [-1,1])mm(()=>{
+    for(let j=0;j<6;j++){
+      const a=j*.30;
+      sweep('batPleat'+s+j,[[s*6,3,22,1],[s*(11-j*.65),1-1.8*j,14,3.6],[s*12*cos(a),-11*sin(a),0,3.4],[s*10*cos(a),-9*sin(a),-18,2.9],[s*7,-1,-32+j,0]],j%2?dark:membrane);
+    }
+  });
 }
-function wing(s, part) {
-  if (part === "arm") {
-    add("duetBatArm" + (s + 1), 0, 0, 0, 1, 1, 1, membrane);
-    // Forearm along the leading edge, upper arm at the shoulder.
-    line(s * 0.004, 0.0006, 0.006, s * 0.03, 0.0006, 0.012, 0.0012, skin);
-    line(s * 0.03, 0.0006, 0.012, s * wrist, 0.0006, 0.008, 0.0011, skin);
-  } else {
-    add("duetBatHand" + (s + 1), s * wrist, 0, 0, 1, 1, 1, membrane);
-    // Thumb claw and the finger bones fanning out from the wrist.
-    line(
-      s * wrist,
-      0.0008,
-      0.008,
-      s * (wrist + 0.006),
-      0.0012,
-      0.013,
-      0.0008,
-      0x241812,
-    );
-    for (const [x, z] of [
-      [0.071, -0.004],
-      [0.046, -0.034],
-      [0.022, -0.046],
-    ])
-      line(s * wrist, 0.0007, 0.004, s * (wrist + x), 0.0007, z, 0.0006, skin);
+function wing(s,part){
+  membranes();
+  if(part==='arm'){
+    add('duetBatArm'+(s+1),0,0,0,1,1,1,membrane);
+    mm(()=>sweep('batForearm'+s,[[s*4,0,6,2],[s*16,0,9,1.4],[s*30,0,12,1.8],[s*54,0,8,1.35]],skin));
+  }else{
+    add('duetBatHand'+(s+1),s*wrist,0,0,1,1,1,membrane);
+    mm(()=>{
+      sweep('batThumb'+s,[[0,0,7,1.2],[s*5,1,13,.74],[s*7,1,11,0]],dark);
+      for(const [x,z] of [[71,-4],[46,-34],[22,-46],[-9,-28]]){
+        sweep('batFinger'+s+x,[[0,.3,7,1.1],[s*x*.45,.6,6+z*.43,.84],[s*x*.65,.3,5+z*.65,.6],[s*x,0,z,0]],skin,'white',7);
+      }
+    },s*wrist);
   }
 }
 function eyeball(s) {
-  const e = eyeAt(s);
-  add("duetBatBall", e.x, e.y, e.z, 0.003, 0.003, 0.0026, 0x0b0908);
-  // A pin of light in it.
-  add(
-    "duetBatBall",
-    e.x + s * 0.0004,
-    e.y + 0.0008,
-    e.z + 0.0012,
-    0.0008,
-    0.0008,
-    0.0006,
-    0xf2ece2,
-  );
+  const e=eyeAt(s);
+  oval(e.x,e.y,e.z,.003,.003,.003,0x120d0a);
+  oval(e.x+s*.0005,e.y+.00064,e.z+.0012,.00074,.00074,.00074,0xf2ece2);
 }
-function mouth() {
-  const m = mouthAt;
-  add("duetBatBall", m.x, m.y, m.z, 0.0058, 0.0042, 0.0034, 0xa84e60);
-  // Four tiny teeth, the canines longest.
-  for (const s of [-1, 1])
-    for (const d of [-1, 1])
-      line(
-        m.x + s * 0.0021,
-        m.y + d * 0.0018,
-        m.z + 0.0012,
-        m.x + s * 0.0019,
-        m.y + d * (0.0018 - (s > 0 ? 0.0011 : 0.0009)),
-        m.z + 0.0014,
-        0.00045,
-        0xf4efe4,
-      );
+function mouth(){
+  mm(()=>{
+    oval(0,0,0,6,4,3,0x632735);
+    oval(0,-.97,1.35,3.7,1.2,.79,0xc8717b);
+    for(const s of [-1,1])for(const d of [-1,1])sweep('batTooth'+s+d,[[s*1.89,d*1.68,.48,.55],[s*1.91,d*1.26,1.2,.42],[s*1.69,d>0?.12:-.47,1.57,0]],0xffefd8);
+  },...mouthAt.toArray());
 }
 
 const smooth = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));

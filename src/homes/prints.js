@@ -1,3 +1,4 @@
+import { flowerPot } from '../assets/household.js';
 import { hand } from '../handwriting.js';
 // Iris hangs the five impressions to dry above the paint box. Dee
 // takes the same walk with a camera and sees five quite different things.
@@ -236,8 +237,7 @@ function seedling(x, z, scale, n) {
       pole(0, 0.013, 0, 0.147, 0.026, pot);
       pole(0, 0.019, 0, 0.132, 0.009, 0x817464, 'white', 'porcelain');
       ring(0, 0.024, 0, 0.139, 0.009, pot, half);
-      add('cap', 0, 0.152, 0, 0.276, 0.257, 0.276, pot, 'white', pi, 0, 0, 'lit');
-      pole(0, 0.257, 0, 0.151, 0.039, pot);
+      flowerPot(0,.022,0,.151,.258,pot);
       ring(0, 0.273, 0, 0.145, 0.006, 0xe28358, half);
       pole(0, 0.267, 0, 0.133, 0.019, 0x493329);
       for (let j = 0; j < 80; j++) {
@@ -470,6 +470,8 @@ export function darkroom() {
   });
   for (let j = 0; j < 3; j++) {
     let x = 3.163 + j * 0.519;
+    box(x,.952,-4.896,.412,.009,.376,0x484b54);
+    box(x,.966,-4.896,.383,.019,.345,0x979c8d,'white',0,0,0,'bottleglass');
     for (let s of [-1, 1]) {
       box(x + s * 0.199, 0.977, -4.896, 0.016, 0.059, 0.377, 0x484b54);
       box(x, 0.977, -4.896 + s * 0.18, 0.414, 0.059, 0.017, 0x484b54);

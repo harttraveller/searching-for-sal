@@ -1,3 +1,4 @@
+import {mm,sectioned,sweep,paw,catEar,catFace,brindle,bands,oval,clothFold,coat} from './assets/wildlife.js';
 // Thimble's stair. Behind 48 Hudson, on the yard face of the back wall,
 // a zigzag of eleven little wooden shelves climbs the brick from the
 // yard to the stair-hall window on the second floor, the landing outside
@@ -250,16 +251,14 @@ function paint() {
 function shelf(s, i) {
   const z = WALL - DEEP / 2;
   box(s.x, s.y - 0.011, z, s.w, 0.022, DEEP, PINE, "wood");
-  box(
-    s.x,
-    s.y + RUG / 2,
-    z - 0.006,
-    s.w - 0.03,
-    RUG,
-    DEEP - 0.03,
-    RUGS[i],
-    "duetCatCarpet",
-  );
+  const d=(DEEP-.03)/2;
+  group(s.x,s.y,z-.006,0,()=>{
+    clothFold('stepMat'+i,[[0,-d+.004],[.001,-d],[RUG-.002,-d-.001],[RUG,-d+.003],[RUG,d-.004],[RUG-.001,d],[.002,d+.001],[0,d-.003],[0,-d+.004]],s.w-.03,RUGS[i],'duetCatCarpet',.0012);
+    for(let j=0;j<24;j++){
+      const x=(j/23-.5)*(s.w-.05);
+      line(x,.003,-d,x+.002*sin(j),.001,-d-.006-.002*cos(j),.00135,RUGS[i]);
+    }
+  });
   // Two brackets: a strap screwed to the brick, an arm under the board
   // and a brace between them. The strap stops 12 cm under the board.
   for (const bx of [s.x - (s.w / 2 - 0.05), s.x + (s.w / 2 - 0.05)]) {
@@ -332,8 +331,14 @@ function boardedSash() {
       0.012,
       frame,
     );
-  // Behind the flap, the dark of the landing.
-  plane(FX, (FB + FT) / 2, -11.066, 0.2, 0.2, 0x0b0908, "white", pi);
+  // Recessed jambs run through to the landing. The bottom edge is worn pale.
+  for(const s of [-1,1]){
+    box(FX+.097*s,(FB+FT)/2,-11.04,.006,.2,.08,0x604739,'wood');
+    box(FX,FB+.1+.097*s,-11.04,.2,.006,.08,s===1?0x644c36:0xb29063,'wood');
+    for(const h of [FB-.012,FT+.012])oval(FX+s*.11,h,WALL-.011,.008,.008,.003,0x897662);
+  }
+  for(let j=-1;j<=1;j++)box(FX+j*.066,(FB+FT)/2,-10.998,.065,.2,.005,j===0?0x31241e:0x281c19,'wood');
+  line(FX-.094,FT,WALL-.012,FX+.094,FT,WALL-.012,.005,0xa19061);
   // The name tape, tacked on above.
   plane(FX, 5.17, WALL - 0.0015, 0.19, 0.036, 0xffffff, "duetCatTape", pi);
   // The doormat on the sill.
@@ -353,9 +358,9 @@ function boardedSash() {
 function landing() {
   // An enamel dish of water on the wide shelf, and the prints.
   const { x, y } = DISH;
-  add("cap", x, y + 0.0175, ZC, 0.1, 0.035, 0.1, 0xf1eee6, "white", pi);
-  ring(x, y + 0.035, ZC, 0.049, 0.004, 0x2e4f86, pi / 2);
-  add("cap", x, y + 0.03, ZC, 0.086, 0.002, 0.086, 0x55707a);
+  mm(()=>sectioned('catSaucer',[[0,0],[0,34],[4,37],[29,49],[34,50],[35,46],[8,35],[5,30],[5,0]],0xeae6de,'white',42),x,y,ZC);
+  ring(x,y+.035,ZC,.049,.003,0x2e4f86,pi/2);
+  add('round',x,y+.028,ZC,.086,.001,.086,0x9cacac,'white');
   for (const [i, a] of [
     [2, 0.3],
     [6, -0.4],
@@ -375,6 +380,14 @@ function landing() {
   }
 }
 function screwEye(y) {
+  group(SX,y,WALL,0,()=>{
+    const wire=[];
+    for(let j=0;j<=56;j++){
+      const a=j*pi/4;
+      wire.push([.00171*sin(a),.00171*cos(a),-.00026*j,.00039]);
+    }
+    sweep('eyeThread',wire,IRON,'white',5,56);
+  });
   ring(SX, y, SZ, 0.007, 0.0018, IRON, pi / 2);
   line(
     SX,
@@ -413,137 +426,33 @@ const NECK = new T.Vector3(0.19, 0.27, 0);
 const TAIL = new T.Vector3(-0.2, 0.22, 0);
 const SEAT = new T.Vector3(-0.14, 0.1, 0); // what she sits on
 
-const fur = (x, y, z, w, h, d, c) => ball(x, y, z, w, h, d, c, "velvet", "fur");
+const fur = (x,y,z,w,h,d,c) =>
+  add('ball',x,y,z,w,h,d,c,coat('catPile',['#fff9ee','#e3ddd5'],undefined,true));
 function bodyParts() {
-  fur(0, 0.205, 0, 0.42, 0.165, 0.155, GREY);
-  fur(0.135, 0.2, 0, 0.13, 0.14, 0.118, WHITE);
-  fur(0.03, 0.15, 0, 0.22, 0.06, 0.1, WHITE);
-  for (const s of [-1, 1]) fur(-0.13, 0.17, s * 0.046, 0.15, 0.13, 0.066, GREY);
-  fur(0.05, 0.27, 0, 0.2, 0.04, 0.1, DARK);
+  mm(()=>sectioned('stairsTorso',[[112,0,0,-60],[124,37,117,-22],[145,60,171,-9],[178,75,201,-4],[212,78,214,0],[243,72,204,6],[271,49,179,34],[281,37,143,64],[299,29,47,170],[316,0,0,191]],0xffffff,brindle()),0,0,0,pi/2);
 }
-function headParts() {
-  const { x, y } = HEAD;
-  fur(x, y, 0, 0.125, 0.112, 0.12, GREY);
-  fur(x + 0.03, y - 0.022, 0, 0.09, 0.07, 0.13, GREY);
-  fur(x + 0.058, y - 0.026, 0, 0.05, 0.042, 0.062, WHITE);
-  ball(x + 0.084, y - 0.006, 0, 0.012, 0.01, 0.016, PINK);
-  for (const s of [-1, 1]) {
-    ball(x + 0.048, y + 0.012, s * 0.03, 0.02, 0.022, 0.02, IRIS);
-    box(x + 0.058, y + 0.012, s * 0.031, 0.002, 0.016, 0.004, BLACK);
-    add(
-      "cap",
-      x - 0.006,
-      y + 0.06,
-      s * 0.037,
-      0.046,
-      0.056,
-      0.022,
-      GREY,
-      "velvet",
-      s * 0.3,
-      0,
-      0,
-      "fur",
-    );
-    add(
-      "cap",
-      x + 0.0,
-      y + 0.058,
-      s * 0.037,
-      0.028,
-      0.04,
-      0.008,
-      PINK,
-      "white",
-      s * 0.3,
-    );
-  }
+function feline(asleep){
+  catFace(asleep);
+  for(const s of [-1,1])group(24*s,35,-5,0,()=>catEar(s));
 }
+function headParts() { mm(()=>feline(false),HEAD.x,HEAD.y,0,pi/2,1.52); }
 function tailParts() {
-  const p = [
-    [-0.2, 0.22, 0.021],
-    [-0.29, 0.265, 0.019],
-    [-0.35, 0.345, 0.017],
-    [-0.37, 0.44, 0.015],
-  ];
-  for (let i = 0; i < 3; i++)
-    line(
-      p[i][0],
-      p[i][1],
-      0,
-      p[i + 1][0],
-      p[i + 1][1],
-      0,
-      p[i][2],
-      i === 2 ? DARK : GREY,
-      "pole",
-      "velvet",
-      "fur",
-    );
-  fur(-0.37, 0.44, 0, 0.03, 0.03, 0.03, DARK);
+  mm(()=>sweep('uprightTail',[[-168,206,0,25],[-207,220,0,22],[-290,265,0,19],[-350,345,0,17],[-370,425,0,15],[-368,440,1,13],[-366,451,3,8],[-364,454,4,0]],0xffffff,bands('ashTip','#a69a88','#4d423d'),14));
 }
 function legParts({ v }) {
-  line(v.x, v.y, v.z, v.x, 0.03, v.z, 0.019, GREY, "pole", "velvet", "fur");
-  line(v.x, 0.085, v.z, v.x, 0.03, v.z, 0.0195, WHITE, "pole", "velvet", "fur");
-  fur(v.x + 0.012, 0.017, v.z, 0.048, 0.034, 0.04, WHITE);
+  mm(()=>{
+    sweep('shelfLeg',[[0,1000*v.y,0,29],[-9,107,0,23],[0,66,0,17],[1,28,0,14],[5,15,0,11]],0xffffff,bands('shelfSocks','#ece4d6','#867c71',1));
+    group(10,16,0,pi/2,()=>paw(0,0,0,WHITE),1.45);
+  },v.x,0,v.z);
 }
-// Curled asleep, nose under the tail on the yard side.
 function curledParts() {
-  fur(0, 0.062, 0, 0.31, 0.125, 0.205, GREY);
-  fur(-0.07, 0.078, 0.025, 0.16, 0.12, 0.15, GREY);
-  fur(0.03, 0.11, 0.01, 0.16, 0.05, 0.12, DARK);
-  const hx = 0.1,
-    hy = 0.085,
-    hz = -0.045;
-  fur(hx, hy, hz, 0.11, 0.096, 0.104, GREY);
-  fur(hx + 0.03, hy - 0.025, hz - 0.025, 0.05, 0.04, 0.05, WHITE);
-  for (const s of [-1, 1]) {
-    add(
-      "cap",
-      hx - 0.01 + s * 0.025,
-      hy + 0.05,
-      hz + 0.01,
-      0.04,
-      0.046,
-      0.02,
-      GREY,
-      "velvet",
-      0,
-      0.4,
-      s * -0.35,
-      "fur",
-    );
-    box(
-      hx + 0.02 + s * 0.022,
-      hy + 0.012,
-      hz - 0.053,
-      0.022,
-      0.003,
-      0.003,
-      BLACK,
-      "white",
-      s * 0.25,
-    );
-  }
-  fur(0.13, 0.025, -0.075, 0.05, 0.03, 0.04, WHITE);
-  fur(0.06, 0.022, -0.09, 0.05, 0.03, 0.04, WHITE);
-  const p = [
-    [-0.15, 0.05, 0.03],
-    [-0.15, 0.04, -0.075],
-    [-0.04, 0.04, -0.118],
-    [0.08, 0.042, -0.112],
-    [0.15, 0.05, -0.07],
-  ];
-  for (let i = 0; i < 4; i++)
-    line(
-      ...p[i],
-      ...p[i + 1],
-      0.019 - i * 0.0015,
-      i === 3 ? DARK : GREY,
-      "pole",
-      "velvet",
-      "fur",
-    );
+  mm(()=>{
+    sectioned('shelfCurl',[[0,0,0],[4,90,57],[21,137,87],[54,157,103],[86,147,93,4],[108,127,80,15,-8],[124,97,61,21,-22],[133,51,37,27,-42],[137,0,0,31,-50]],0xffffff,brindle());
+    group(101,88,-45,2.49,()=>feline(true),1.28,.16);
+    paw(112,15,-87,WHITE);
+    paw(70,16,-91,WHITE);
+    sweep('shelfTail',[[-127,51,38,23],[-158,43,-5,21],[-150,35,-75,20],[-40,35,-118,18],[80,39,-112,16],[145,50,-83,15],[154,54,-74,11],[159,55,-68,0]],0xffffff,bands('ashTip','#a69a88','#4d423d'),14);
+  });
 }
 
 // ---- What she is doing ----------------------------------------------------

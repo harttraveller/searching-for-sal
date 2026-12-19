@@ -1,3 +1,5 @@
+import { loft } from '../assets/profiles.js';
+import { add } from '../render.js';
 // What Side B shows the street, and the tabs on June's notice. Each window
 // has a painted riser with sleeves on wire easels facing out: the estate
 // lot from Bank Street on the left with Theo's card, the Owl's October
@@ -33,8 +35,9 @@ function lamp(x, h, z) {
     box(0, 0.012, 0, 0.04, 0.024, 0.05, 0x1d1c1a, 'white', 0, 0, 0, 'metal');
     line(0, 0.024, 0, 0, 0.2, 0.03, 0.004, brass, 'pole', 'white', 'metal');
     group(0, 0.22, 0.04, 0, () => {
-      pole(0, 0, 0, 0.045, 0.09, 0x1d1c1a, 'white', 'metal');
-      box(0, -0.03, 0.02, 0.07, 0.03, 0.07, 0xffe2a8, 'white', 0, 0, 0, 'glow');
+      const shade=loft('clipSpot',[[-.044,.044],[-.041,.046],[.011,.043],[.025,.036],[.036,.02],[.046,.018],[.046,0]],32);
+      add(shade,0,0,0,1,1,1,0x1d1c1a,'white',0,0,0,'metal');
+      pole(0,-.038,0,.042,.007,0xffe2a8,'white','glow');
     }, 1, 0.9);
   });
 }

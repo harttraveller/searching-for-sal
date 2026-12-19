@@ -1,3 +1,5 @@
+import { volume, folio, shade, garment, flowerPot, chessman, mug, saucer } from './assets/household.js';
+import { loft as profile } from './assets/profiles.js';
 import { nightMail } from './homes/afterwork.js';
 import { upper as smallUpper } from './small/45-47.js';
 import { mirror } from './homes/fortyeight.js';
@@ -135,8 +137,8 @@ function bulb(x, y, z, r) {
 }
 function hanging(x, z, c, height = 2.32) {
   rod(x, (3 + height) / 2, z, 0.011, 3 - height, ink);
-  add('cap', x, height, z, 0.442, 0.252, 0.442, c);
-  bulb(x, height - 0.117, z, 0.161);
+  shade(x,height-.126,z,.221,.252,c,true);
+  bulb(x, height - 0.065, z, 0.142);
 }
 function picture(x, y, z, rot, map, w = 0.601, h = 0.76, slot) {
   group(x, y, z, rot, () => {
@@ -276,6 +278,11 @@ function hungDoor(w, h, c, into, knob = brass) {
     },
     () => {
       box(0, h / 2, 0, leaf, h, 0.038, c);
+      for (const y of [.2,h/2,h-.2]) {
+        rod(X,y,0,.011,.103,knob);
+        box(X+.021,y,into*.02,.043,.093,.004,knob);
+        for(const dy of [-.032,.032]) rod(X+.032,y+dy,into*.023,.004,.003,ink,half);
+      }
       for (const f of sides) {
         for (const [y, ph] of [
           [h * 0.72, h * 0.36],
@@ -302,6 +309,7 @@ function partition(x, z, angle, length, c, opening, door = 0) {
       b = opening + 0.589;
     panel(-length / 2, a);
     panel(b, length / 2);
+    box(opening,2.94,0,b-a,.117,.163,birch,'wood');
     wall(opening, 2.637, 0, 1.18, 0.726, 0.117, c);
     for (const X of [a, b]) wall(X, 1.136, 0, 0.063, 2.272, 0.154, walnut, 'wood');
     box(opening, 2.277, 0, 1.265, 0.068, 0.167, walnut, 'wood');
@@ -334,8 +342,7 @@ function books(x, y, z, n) {
       z,
       0.211,
       () => {
-        box(X, y + h * 0.5, z, 0.059, h, 0.211, c);
-        box(X, y + h * 0.77, z + 0.107, 0.048, 0.013, 0.004, brass);
+        volume(X,y+h*.5,z,.059,h,.211,c);
       },
       [X, y + h * 0.5, z, 0.059, h, 0.211],
     );
@@ -346,7 +353,7 @@ function lamp(x, y, z, c) {
   rod(x, y + 0.199, z, 0.013, 0.393, brass);
   // Put the light inside the shade. Its fabric dims along with the bulb
   // when the switch is worked, as on the standing lamps.
-  add('cap', x, y + 0.36, z, 0.292, 0.213, 0.292, c, 'white', 0, 0, 0, 'glow');
+  shade(x,y+.254,z,.146,.213,c,false,'glow');
   bulb(x, y + 0.339, z, 0.095);
 }
 function roller(x, y, z, s, c) {
@@ -356,8 +363,7 @@ function roller(x, y, z, s, c) {
     z,
     0,
     () => {
-      add('cap', 0, 0.113, 0, 0.246, 0.224, 0.246, c, 'white', pi);
-      rod(0, 0.228, 0, 0.123, 0.021, walnut);
+      flowerPot(0,0,0,.123,.238,c);
       for (let i = 0; i < 11; i++) {
         const t = i * 2.4,
           r = 0.161 * random() + 0.049,
@@ -668,9 +674,9 @@ function kitchenSink(w, n) {
         pz = zc + 0.07 - (i % 2) * 0.085,
         lean = (i - 1) * 0.5,
         skin = [0xa9b84a, 0xb9bd52, 0x9aad45][i];
-      add('fruit', px, floor + 0.034, pz, 0.068, 0.068, 0.068, skin, 'white', 0, 0, lean * 0.3);
-      add('fruit', px - lean * 0.012, floor + 0.068, pz, 0.044, 0.056, 0.044, skin, 'white', 0, 0, lean * 0.3);
-      rod(px - lean * 0.026, floor + 0.104, pz, 0.0022, 0.024, 0x4a3520, 0, lean * 0.5);
+      add(profile('bosc',[[0,0],[.001,.016],[.006,.024],[.016,.031],[.03,.034],[.041,.032],[.066,.021],[.083,.016],[.093,.012],[.096,.006],[.093,0]]),
+        px,floor,pz,1,1,1,skin,'white',0,0,lean*.3);
+      line(px-lean*.027,floor+.092,pz,px-lean*.038,floor+.114,pz-.004,.002,0x4a3520);
     }
   } else {
     // A saucepan left to soak with the wooden spoon still in it.
@@ -755,7 +761,7 @@ function sofa(x, z, s, c) {
     for (const t of sides) {
       pad(t * 1.146, 0.576, 0.018, 0.214, 0.481, 0.855, c);
       pad(t * 0.511, 0.519, 0.061, 1.03, 0.19, 0.783, c);
-      pad(t * 0.754, 0.821, -0.129, 0.42, 0.41, 0.196, t === 1 ? brass : enamel, 0.16 * t, -0.221);
+      add('cushion',t*.754,.794,-.061,.443,.431,.254,t===1 ? brass : enamel,'velvet',-.32,.19*t,.23*t);
     }
   });
 }
@@ -770,8 +776,8 @@ function meal(x, z, n, w = 1.23) {
   worktop(x, z, w, 0.802, 0.786);
   for (const t of sides) {
     stool(x + 0.009, z + t * 0.708, col);
-    rod(x, 0.797, z + t * 0.209, 0.141, 0.021, porcelain);
-    rod(x + 0.219, 0.873, z + t * 0.209, 0.059, 0.165, col);
+    saucer(x,.786,z+t*.209,.141,.031,porcelain);
+    mug(x+.219,.786,z+t*.209,.052,.131,col,0x471f14);
     for (const s of sides) box(x + 0.166 * s, 0.803, z + t * 0.173, 0.012, 0.01, 0.127, steel);
   }
   if (n !== 2) roller(x - 0.352, 0.787, z, 0.646, col);
@@ -1001,9 +1007,7 @@ function project(title, c) {
             z = (j - 3.5) * 0.058;
           box(x, 0.044, z, 0.058, 0.007, 0.058, (i + j) % 2 ? ink : paper);
           if ((17 * i + 13 * j) % 11 === 3 || (i === 6 && j === 4)) {
-            const h = 0.056 + 0.012 * (j % 3);
-            rod(x, 0.053 + h / 2, z, 0.016, h, i < 4 ? enamel : ink);
-            round(x, 0.058 + h, z, 0.041, 0.039, 0.039, i < 4 ? enamel : ink);
+            chessman(x,.0475,z,i<4 ? enamel : ink,j===4 ? 1 : j===0||j===7 ? 2 : 0);
           }
         }
       break;
@@ -1112,10 +1116,7 @@ function coatRack(x, z, rot, c, w = 1.35) {
     for (let j = 0; j < 6; j++) {
       const X = -w * 0.406 + j * 0.16 * w,
         h = 0.654 + random() * 0.465;
-      rod(X, 1.749, 0, 0.008, 0.137, steel);
-      box(X, 1.696, 0, 0.049, 0.047, 0.375, walnut);
-      pad(X, 1.682 - h * 0.5, 0, 0.093, h, 0.331, j % 3 === 0 ? c : color());
-      pad(X, 1.442, 0.123, 0.128, 0.434, 0.129, c, 0, -0.234);
+      group(X,1.807,0,half,()=>garment(j%3===0 ? c : color(),h));
     }
     for (let j = 0; j < 2; j++) {
       const X = (j - 0.5) * 0.404;
@@ -1139,8 +1140,7 @@ function archive(x, z, r, n, title) {
         const X = a * 0.47;
         if ((j + n + (a > 0 ? 2 : 0)) % 3 === 0) {
           for (let k = 0; k < 4; k++) {
-            box(X, y + 0.055 + k * 0.064, 0, 0.422, 0.061, 0.261, color(), 'white', 0.092 * k);
-            box(X, y + 0.055 + k * 0.064, 0, 0.409, 0.041, 0.269, enamel, 'white', 0.092 * k);
+            folio(X,y+.054+k*.064,0,.422,.064,.261,color(),.092*k);
           }
         } else books(X - 0.367, y + 0.024, 0.029, 7 + Math.floor(random() * 6));
       }
@@ -1157,7 +1157,7 @@ function upright(x, z, r, c) {
     for (let j = 0; j < 36; j++) {
       const X = -0.797 + 0.045 * j;
       box(X, 0.864, 0.384, 0.042, 0.041, 0.216, enamel);
-      if (![2, 6].includes(j % 7)) box(X + 0.022, 0.902, 0.342, 0.017, 0.035, 0.097, ink);
+      if (j<35 && ![2, 6].includes(j % 7)) box(X + 0.022, 0.902, 0.342, 0.017, 0.035, 0.097, ink);
     }
     box(0, 1.323, 0, 1.811, 0.071, 0.591, walnut, 'wood');
     lamp(-0.607, 1.357, 0, c);
@@ -1629,13 +1629,14 @@ function club(x, z, rot, c) {
     pad(0, 0.37, 0, 0.954, 0.311, 0.842, c);
     pad(0, 0.736, -0.344, 0.894, 0.792, 0.252, c, 0, -0.164);
     for (const t of sides) pad(t * 0.434, 0.602, 0, 0.174, 0.321, 0.796, c);
-    pad(0.096, 0.702, -0.113, 0.461, 0.402, 0.197, brass, 0.17, -0.183);
+    add('cushion',.096,.708,-.072,.461,.414,.233,brass,'velvet',-.29,.12,.17);
   });
 }
 function pedestal(x, z, h, r, c) {
-  rod(x, 0.028, z, r * 0.714, 0.056, c);
-  rod(x, h * 0.5, z, 0.053, h - 0.063, brass);
-  rod(x, h - 0.033, z, r, 0.066, c);
+  const rim=profile('pedestalRim',[[0,0],[0,.95],[.1,.99],[.21,1],[.83,1],[.98,.98],[1,.93],[1,0]],56);
+  add(rim,x,0,z,r*.714,.056,r*.714,c);
+  add(profile('pedestalColumn',[[.05,.142],[.073,.099],[.12,.058],[.19,.047],[.82,.047],[.875,.063],[.94,.15]]),x,0,z,1,h,1,brass);
+  add(rim,x,h-.066,z,r,.066,r,c);
   solid(x, h - 0.033, z, r * 1.74, 0.066, r * 1.74);
   solid(x, h * 0.5, z, 0.112, h, 0.112);
 }
@@ -1773,6 +1774,10 @@ function refractor() {
   tube(-0.302, 0.028, 0.439, ink, 0.179);
   tube(-0.106, 0.041, 0.091, brass, 0.179);
   tube(-0.547, 0.022, 0.067, brass, 0.179);
+  for(const [t,r] of [[-.582,.018],[-.059,.034]]) {
+    tube(t,r,.004,0x192834,.179);
+    tube(t+(t<-.3?-.003:.003),r*.86,.003,0x45798a,.179);
+  }
   for (let j of [-0.417, -0.181]) rod(0, 1.834 + Math.sin(tilt) * j, Math.cos(tilt) * j, 0.014, 0.106, brass);
   solid(0, 1.221, 0, 0.331, 0.681, 0.35);
   // An eye at the eyepiece. By day the glass is where her brother first

@@ -1,8 +1,9 @@
+import { stain } from '../assets/miniatures.js';
 // In the travel lane outside 49, a pothole has opened down to the old
 // paving: a few granite setts and a length of the grooved rail of the
 // Hudson Street car line, closed in 1936 and paved over, its roll mark
 // still on the head where the asphalt has gone. World frame, from street().
-import { box, canvas, plane, pi } from '../render.js';
+import { add, box, canvas, plane, pi } from '../render.js';
 import { egg, every } from './kit.js';
 
 const X = 6.32,
@@ -18,10 +19,15 @@ export function carRail() {
     c.fillText('CAMBRIA  ·  1896  ·  91 LB  ·  N.Y.C. RY.  ·  ||||', 14, h / 2 + 1);
   });
   // The pothole: broken asphalt edge, darker bed, setts.
-  plane(X, road + 0.0012, Z, 0.9, 0.62, 0x2c2a28, 'white', 0, -pi / 2, 0.3, 'alloy');
+  stain(X,road+.001,Z,.538,.532,0x292726,.3);
+  for(let i=0;i<72;i++){
+    const a=i*2.4,d=.461+.068*Math.sin(i*17)+.033*Math.cos(i*11);
+    add('pebble',X+d*Math.cos(a),road+.001,Z+d*Math.sin(a),.05+.027*Math.cos(i*7),.007,.039,i%3?0x46413e:0x5e5551,'stone',0,a,0,'petal');
+  }
   for (let k = 0; k < 7; k++) {
     const u = -0.3 + (k % 4) * 0.19,
       v = k < 4 ? -0.14 : 0.15;
+    if(k%4===2)continue;
     box(X + u, road + 0.002, Z + v, 0.17, 0.004, 0.11, [0x77736e, 0x86827b, 0x6c6863][k % 3], 'stone', 0.02 * k);
   }
   // The rail: a bright worn head and its groove, along the street.

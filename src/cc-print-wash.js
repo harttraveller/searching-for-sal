@@ -1,3 +1,4 @@
+import {mm,sectioned,sweep,oval} from './assets/wildlife.js';
 // Yesterday's sun print, washing in the yard behind 50. A cyanotype comes
 // off the roof grey-green and only turns blue in water: Dee Ruiz leaves it
 // face up in an enamel tray of cold water by the yard wall and changes the
@@ -7,7 +8,7 @@
 // left in the sun. They have come up white on Prussian blue. A brown bottle
 // of peroxide stands by to deepen it; her rubber gloves hang on the bucket.
 // This is the second half of the print going on the roof upstairs.
-import { add, ball, line, plane, group, solid, section, canvas, animateParts, pi } from './render.js';
+import { add, ring, ball, line, plane, group, solid, section, canvas, animateParts, pi } from './render.js';
 import { touch } from './touch.js';
 import { worked } from './works.js';
 
@@ -131,16 +132,23 @@ function tray() {
 function bucket() {
   solid(0, 0.14, 0, 0.29, 0.28, 0.29);
   // A galvanised bucket of clean water, and the gloves over its rim.
-  add('cap', 0, 0.14, 0, 0.32, 0.28, 0.32, 0x9a9e9f, 'white', pi, 0, 0, 'metal');
-  add('pole', 0, 0.24, 0, 0.29, 0.002, 0.29, 0x5d7078, 'white', 0, 0, 0, 'lit');
-  line(-0.16, 0.28, 0, 0, 0.44, 0, 0.004, 0x7d8182, 'pole', 'white', 'metal');
-  line(0, 0.44, 0, 0.16, 0.28, 0, 0.004, 0x7d8182, 'pole', 'white', 'metal');
-  for (const s of [-1, 1]) {
-    add('box', 0.13, 0.24 + s * 0.01, s * 0.05, 0.1, 0.012, 0.07, 0xe6c23a, 'white', 0, 0.2 * s, -1.2, 'velvet');
-    add('box', 0.06, 0.29, s * 0.05, 0.09, 0.01, 0.07, 0xe6c23a, 'white', 0, 0.2 * s, 0.15, 'velvet');
-  }
+  mm(()=>{
+    sectioned('printPail',[[0,0],[0,123],[6,126],[235,154],[274,159],[280,160],[280,156],[235,151],[7,122],[6,0]],0x9a9e9f,'white',48);
+    for(const [y,r] of [[8,125],[211,152],[228,154],[279,159]])ring(0,y,0,r,3.5,0x909798,pi/2);
+    add('round',0,239,0,300,2,300,0x6f8994);
+    sweep('printHandle',Array.from({length:25},(_,i)=>[166*Math.cos(pi*i/24),245+191*Math.sin(pi*i/24),0,3.5]),0x696d71);
+    for(const s of [-1,1]){
+      oval(s*160,245,0,17,35,34,0x797b7c);
+      group(140,280,52*s,-s*.34,()=>{
+        const yellow=0xe1b734;
+        sectioned('washMitten',[[-89,0,0,0,28],[-83,10,30,0,28],[-54,10,38,0,30],[-17,12,39,0,29],[0,18,37,0,15],[8,15,38,0,12],[12,0,0,0,11]],yellow);
+        for(let j=-1.5;j<=1.5;j++)sweep('rubberFinger'+j,[[28,-69,j*16,9],[28,-94,j*17,8],[25,-130+8*Math.abs(j),j*18,6.7],[23,-135+8*Math.abs(j),j*18,0]],yellow);
+        sweep('rubberThumb'+s,[[29,-41,s*29,12],[34,-67,s*41,10],[30,-88,s*47,8],[29,-94,s*48,0]],yellow);
+        oval(-14,-15,0,46,48,77,yellow,0,0,.62);
+      });
+    }
+  });
 }
-
 export function printWash() {
   paint();
   // Yard of 50 (west side, building 6): in the yard frame x runs north

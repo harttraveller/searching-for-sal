@@ -1,3 +1,4 @@
+import { clothesClip } from './assets/roof-hardware.js';
 import * as T from 'three';
 import { canvas, add, box, group, pi, shapes, line, ring, pole, solid, textures } from './render.js';
 import { variation } from './street-trees.js';
@@ -79,7 +80,7 @@ export function weave(style) {
   return key;
 }
 export function shape(style) {
-  const name = style === 'shirt' ? 'hungShirt' : 'hungCloth';
+  const name = 'hungCloth_' + style;
   if (shapes[name]) return name;
   // The hem doubles back over the line. Fold amplitude dies away at
   // the pegs. A wider row of vertices at the bottom gives the sleeves.
@@ -91,15 +92,16 @@ export function shape(style) {
       const u = i / 36,
         v = j / 24,
         f = Math.max(0, v),
-        k = f * 0.6 + 0.4,
-        depth =
-          j < 0
-            ? -0.037
-            : 0.011 + k * (0.027 * Math.sin(u * 33 + f * 2.67) + 0.024 * Math.sin(u * 15 - f * 1.8));
-      const width =
-        style === 'shirt' ? (j < 15 ? 0.661 : j === 15 ? 0.913 : j < 20 ? 1 : j === 20 ? 0.875 : 0.714) : 1;
-      const x = (u - 0.5) * width + 0.018 * f * Math.sin(v * 3.51);
-      const y = j < 0 ? -Math.abs(v) * 0.83 : -v - 0.017 * Math.sin(u * pi) * Math.sin(pi * v);
+        k = Math.sqrt(f),
+        phase = style.length * 1.41,
+        depth = j<0 ? -.021-.008*Math.sin(u*18)
+          : .012 + k*(.034*Math.sin(26*u+f*2.1+phase)+.028*Math.cos(11*u-f*2)
+          +.009*Math.cos(43*u-4*f)+.075*f);
+      const width=style==='shirt' ? .661+.346*Math.exp(-((f-.731)**4)/.00024)
+        : style==='jeans'?1-f*.109:1;
+      const x = (u-.5)*width+.035*f*Math.sin(v*4.3+phase)+.006*k*Math.sin(16*f+7*u);
+      const y = j<0 ? v*.83 : -v - f*(.025*Math.sin(10*u+phase)+.017*Math.sin(21*u+3*f)+.008*Math.cos(42*u))
+        -.031*Math.sin(u*pi)*Math.sin(pi*v);
       p.push(x, y, depth);
       uv.push(u, 1 - Math.abs(v));
       const q = p.length / 3 - 1;
@@ -113,8 +115,7 @@ export function shape(style) {
   return name;
 }
 export function peg(x, y, z) {
-  for (let s of [-1, 1]) box(x, y, z + s * 0.011, 0.015, 0.089, 0.013, 0xd9a469, 'wood', 0, 0.09 * s);
-  add('pole', x, y + 0.004, z, 0.016, 0.019, 0.016, 0x545358, 'white', 0, 0, pi / 2, 'metal');
+  group(x,y+.014,z,0,clothesClip);
 }
 // Local X is the line between the two pulleys.
 export function laundry(x, y, z, yaw, span, articles, posts = true) {

@@ -1,3 +1,5 @@
+import { loft } from '../assets/profiles.js';
+import { stain } from '../assets/miniatures.js';
 // The back yard of 46 Hudson: the market's yard and the super's. W.
 // Brannigan keeps the buildings from an office in the cellar here, and
 // the hatch down to it is in this yard. Fern Dalton on the fourth floor
@@ -57,7 +59,8 @@ function hatch() {
       () => {
         box(x + s * (w / 4), h + 0.03, z, w / 2 - 0.01, 0.012, d, 0x5a605c, 'white', 0, 0, 0, 'metal');
         for (let k = 0; k < 5; k++) box(x + s * (w / 4), h + 0.04, z - d / 2 + 0.12 + k * 0.25, w / 2 - 0.05, 0.006, 0.02, 0x6a706c, 'white', 0, 0, 0, 'metal');
-        box(x + s * 0.06, h + 0.06, z, 0.03, 0.04, 0.16, 0x3a3a36, 'white', 0, 0, 0, 'metal');
+        box(x+s*.06,h+.09,z,.02,.02,.165,0x393a36,'white',0,0,0,'metal');
+        for(const t of [-1,1])pole(x+s*.06,h+.062,z+t*.072,.012,.056,0x484842,'white','metal');
       },
     );
 }
@@ -103,7 +106,13 @@ function meters() {
     box(0, -0.12, 0.13, 0.88, 0.02, 0.24, 0x5a6a60, 'wood');
     // Gas meter, two electric meters, the pipes.
     box(-0.22, 0.22, 0.12, 0.3, 0.3, 0.2, 0x8a8a7a, 'white', 0, 0, 0, 'metal');
-    for (let k = 0; k < 4; k++) ring(-0.3 + k * 0.055, 0.28, 0.225, 0.02, 0.003, 0x2a2a28, 0, 0, 'metal');
+    for(let k=0;k<4;k++){
+      const x=-.3+k*.055;
+      ring(x,.28,.225,.02,.003,0x2a2a28,0,0,'metal');
+      add('pole',x,.28,.222,.04,.006,.04,0xe2d5b8,'white',pi/2);
+      for(let i=0;i<10;i++)box(x+.016*sin(i*pi/5),.28+.016*cos(i*pi/5),.2256,.0013,.004,.001,0x372d23,'white',0,0,-i*pi/5);
+      line(x,.28,.227,x+.014*sin(2*k),.28+.014*cos(2*k),.227,.0012,0x972a1e);
+    }
     for (const u of [0.12, 0.32]) {
       pole(u, 0.25, 0.08, 0.07, 0.04, 0x3a3a36, 'white', 'metal');
       add('pole', u, 0.25, 0.13, 0.12, 0.08, 0.12, 0xdde4e2, 'white', pi / 2, 0, 0, 'bottleglass');
@@ -194,7 +203,11 @@ function market() {
   solid(-4.55, 0.5, -11.5, 0.52, 1.0, 0.36);
   // A coiled hose on a bracket, and a bag of rock salt waiting for winter.
   for (let k = 0; k < 5; k++) ring(2.4, 0.9, -11.12, 0.2 + k * 0.012, 0.011, 0x2a3a2a, 0, 0);
-  box(-1.85, 0.2, -11.45, 0.4, 0.4, 0.25, 0xdcd4c0, 'paper', 0.1);
+  const sack=loft('rockSalt',[[0,0],[0,.172,.076],[.047,.219,.139],[.126,.213,.13],[.24,.196,.107],[.319,.203,.099],[.384,.192,.014],[.406,.19,.008],[.41,0]],18);
+  add(sack,-1.85,0,-11.45,1,1,1,0xe1d7c1,'white',0,.1,0,'paper');
+  box(-1.85,.405,-11.45,.377,.018,.021,0xb89f78,'white',.1);
+  label('ydSalt','ROCK SALT','#d6c7ac','#644323','Arial',4);
+  plane(-1.862,.21,-11.57,.19,.048,0xffffff,'ydSalt',pi+.1,0,0,'sign');
   solid(-1.85, 0.2, -11.45, 0.4, 0.4, 0.25);
 }
 
@@ -205,7 +218,7 @@ function stand() {
   for (let k = 0; k < 3; k++) {
     const y = 0.12 + k * 0.32,
       dx = -k * 0.2;
-    box(x + dx, y, -14.0, 0.34, 0.03, 1.6, 0x8a7a62, 'wood');
+    box(x + dx, y, -14.0, 1.6,.03,.34,0x8a7a62,'wood',pi/2);
     for (const z of [-13.3, -14.7]) box(x + dx, y / 2, z, 0.2, y, 0.1, 0x8a4a36, 'fieldRed');
   }
   solid(x - 0.2, 0.36, -14.0, 0.75, 0.72, 1.6);
@@ -243,7 +256,7 @@ function barrel() {
   );
   // Where it drips when shut: a puddle in a hollow of the flag, a bead
   // hanging from the spout.
-  pole(sx, 0.002, sz, 0.09, 0.002, 0x4a5a5e, 'white', 'dew');
+  stain(sx,.001,sz,.112,.075,0x4a5a5e,.3,'dew',.002);
   ball(sx, 0.236, sz, 0.008, 0.01, 0.008, 0xd8e8ea, 'white', 'dew');
   silver(sx + 0.12, 0.001, sz + 0.08, 0.03, 0.02, 0.012, 0x5d7a2a);
   silver(sx - 0.1, 0.001, sz + 0.12, 0.02, 0.016, 0.01, 0x6f8a36);
@@ -275,7 +288,13 @@ function lamp() {
     y = 2.1,
     z = -11.12;
   box(x, y + 0.12, z - 0.05, 0.12, 0.05, 0.1, steel, 'white', 0, 0, 0, 'metal');
-  for (let k = 0; k < 4; k++) line(x - 0.06 + k * 0.04, y + 0.1, z - 0.1, x - 0.06 + k * 0.04, y - 0.08, z - 0.1, 0.003, steel, 'pole', 'white', 'metal');
+  for(let i=0;i<8;i++){
+    const a=i*pi/4;
+    line(x+.066*cos(a),y+.094,z-.1+.066*sin(a),x+.066*cos(a),y-.092,z-.1+.066*sin(a),.003,steel,'pole','white','metal');
+  }
+  pole(x,y+.1,z-.1,.071,.017,steel,'white','metal');
+  pole(x,y+.083,z-.1,.023,.025,steel,'white','metal');
+  for(const h of [-.092,.01])ring(x,y+h,z-.1,.066,.004,steel,pi/2,0,'metal');
   const glass = capture(() => ball(x, y, z - 0.1, 0.1, 0.16, 0.1, 0xffd28a, 'white', 'glow'));
   line(x + 0.05, y + 0.1, z - 0.1, x + 0.05, y - 0.35, z - 0.12, 0.0012, 0x8a8a84, 'twig');
   let on = true;

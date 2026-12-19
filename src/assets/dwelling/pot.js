@@ -1,3 +1,5 @@
+import { flowerPot } from '../../assets/household.js';
+import { loft } from '../profiles.js';
 import { pole, group, add, line, pi } from '../../render.js';
 import { green } from '../../block.js';
 
@@ -8,31 +10,20 @@ export function pot(x, y, z, s, id) {
     z,
     id,
     () => {
-      add('cap', 0, 0.165, 0, 0.408, 0.33, 0.408, id % 2 ? 0x9e4124 : green, 'white', pi);
-      pole(0, 0.312, 0, 0.222, 0.051, 0xc6784c);
-      pole(0, 0.34, 0, 0.188, 0.016, 0x382819);
+      flowerPot(0,0,0,.222,.36,id%2?0x9e4124:green);
       for (let j = 0; j < 8; j++) {
         const h = 0.33 + 0.21 * Math.cos(j * 7 + id) + j * 0.057;
-        group(0, 0.34, 0, j * 2.4, () => {
+        group(0, 0.304, 0, j * 2.4, () => {
           line(0, 0, 0, 0.13, h, 0, 0.009, 0x517332, 'twig');
           for (let k = 0; k < 5; k++) {
             let a = k * 0.176 + 0.26,
               r = a * 0.13,
               sg = k % 2 ? -1 : 1;
-            add(
-              'pebble',
-              r + 0.07,
-              h * a,
-              sg * 0.058,
-              0.254,
-              0.045,
-              0.152,
-              [0x235331, 0x436d38, 0x869546][(k + j) % 3],
-              'white',
-              0,
-              sg * -0.58,
-              -0.27 + k * 0.14,
-            );
+            const form=loft('rubberLeaf',[[0,0],[.02,.012,.004],[.069,.046,.006,.009],[.128,.052,.008,.025],[.173,.033,.006,.026],[.205,0,0,.012]],10);
+            group(r,h*a,0,sg*1.23,()=>{
+              add(form,0,0,0,1,1,1,[0x235331,0x436d38,0x869546][(k+j)%3],'white',1.17-.08*k);
+              line(0,0,0,0,.064+.007*k,.137,.002,0x79954c,'twig');
+            });
           }
         });
       }

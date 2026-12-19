@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 // 45, third floor, the twins' room: a birthday balloon gone soft, at 8 mm.
 // One of the two from Lou and Robin's birthday has come down off the
 // ceiling and rests on the boards against the wall, a week slack, its
@@ -13,17 +14,16 @@ export function balloon45(x, z, yaw, color = 0xc02a2a) {
   group(x, 0, z, yaw, () => {
     const R = 0.105;
     // Slack: a little flattened where it sits, wrinkled at the neck.
-    // Four turns of one sphere, so the outline is round, not twelve-sided.
-    for (let k = 0; k < 4; k++) add('ball', 0, R * 0.92, 0, R * 2, R * 1.84, R * 2.04, color, 'white', (k % 2) * 0.2, k * 0.13, 0);
-    ball(-0.03, R * 1.45, 0.05, 0.05, 0.035, 0.03, 0xe86060);
-    add('cap', 0.0, 0.012, -0.098, 0.016, 0.022, 0.016, color, 'white', 2.2, 0, 0);
-    ball(0.0, 0.004, -0.11, 0.012, 0.008, 0.01, 0xa02020);
-    // The ribbon, curled from the scissor blade, lying in loops.
-    for (let k = 0; k < 14; k++) {
-      const a = k * 0.9,
-        r = 0.012 + k * 0.0016;
-      line(0.02 + r * Math.cos(a), 0.0008, -0.12 + r * Math.sin(a) - k * 0.006, 0.02 + r * Math.cos(a + 0.9), 0.0008, -0.12 + r * Math.sin(a + 0.9) - (k + 1) * 0.006, 0.0007, 0xe8c040);
+    const skin=loft('rubberBalloon',[[0,0],[0,.028],[.006,.047],[.021,.072],[.048,.092],[.089,.105],[.126,.101],[.153,.085],[.176,.058],[.19,.029],[.193,0]],32);
+    add(skin,0,0,0,1,1,1,color);
+    const neck=loft('latexNeck',[[0,.034],[.021,.021],[.038,.011],[.053,.004],[.056,.006],[.059,.006],[.062,.004],[.067,.01],[.068,.01],[.07,.008],[.064,.004],[.063,0]]);
+    add(neck,0,.044,-.068,1,1,1,color,'white',-2.26);
+    const cord=[[0,.006,-.111],[.013,.002,-.107],[.027,.001,-.111]];
+    for(let k=0;k<50;k++) {
+      const a=k*.25,r=.012+k*.00045;
+      cord.push([.02+r*Math.cos(a),.00083,-.12+r*Math.sin(a)-k*.00168]);
     }
+    add(pipe('birthdayRibbon',cord,.0007,90),0,0,0,1,1,1,0xe8c040);
     // The floor's fluff, standing toward the skin: fibres from a sweater,
     // grey and blue, rooted in the dust, their free ends lifted.
     const fibres = [];

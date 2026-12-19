@@ -1,3 +1,4 @@
+import {cockSparrow,bloom,vane} from './assets/wildlife.js';
 // The skeleton bike at the last lamp before the corner, on the east
 // sidewalk. Somebody cable-locked a red city bike to the lamp post one
 // June and never came back. The city tied an orange notice to it: seven
@@ -26,6 +27,7 @@ import {
   ring,
   pole,
   group,
+  shapes,
   canvas,
   animateParts,
   pi,
@@ -184,16 +186,18 @@ function art() {
     c.fillText("Posted  6 / 14 / 19", w / 2, 148);
     c.fillStyle = "rgba(150,60,40,0.4)";
     c.fillRect(20, 158, w - 40, 2);
-    write(c, "it's a garden", w / 2, 196, {
+    write(c, "it's a garden", 7, 196, {
+      width:w-14,
       who: "june",
-      px: 26,
+      px: 21,
       tool: "felt",
       color: "#1d1d22",
       align: "center",
     });
-    write(c, "now", w / 2, 230, {
+    write(c, "now", 7, 230, {
+      width:w-14,
       who: "june",
-      px: 26,
+      px: 21,
       tool: "felt",
       color: "#1d1d22",
       align: "center",
@@ -312,15 +316,21 @@ function bag(top, r) {
 
 function drive() {
   const cz = Z0 + 0.048;
-  ring(BB[0], BB[1], cz, 0.085, 0.0045, rustDark, 0, 0, "metal");
+  shapes.bikeRing??=new T.CylinderGeometry(.082,.082,.004,64,1,true);
+  add('bikeRing',BB[0],BB[1],cz,1,1,1,rustDark,'white',pi/2,0,0,'metal');
+  ring(BB[0],BB[1],cz,.08,.004,rustDark,0,0,'metal');
+  for(let j=0;j<44;j++){
+    const a=2*pi*j/44;
+    add('box',BB[0]+.085*cos(a),BB[1]+.085*sin(a),cz,.009,.005,.0035,rustDark,'white',0,0,a);
+  }
   for (let k = 0; k < 5; k++) {
     const a = 0.3 + (k * 2 * pi) / 5;
     line(
       BB[0],
       BB[1],
       cz,
-      BB[0] + 0.074 * cos(a),
-      BB[1] + 0.074 * sin(a),
+      BB[0] + 0.079 * cos(a),
+      BB[1] + 0.079 * sin(a),
       cz,
       0.004,
       rustDark,
@@ -377,20 +387,15 @@ function drive() {
     new T.Vector3(BB[0] + 0.22, 0.006, cz + 0.1),
     new T.Vector3(BB[0] + 0.19, 0.006, cz + 0.15),
   ];
-  const path = new T.CatmullRomCurve3(points).getSpacedPoints(110);
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1],
-      b = path[i];
-    line(
-      a.x,
-      a.y,
-      a.z,
-      b.x,
-      b.y,
-      b.z,
-      i % 2 ? 0.0032 : 0.0042,
-      i % 3 ? 0xa9531d : 0xbe6a2a,
-    );
+  const curve=new T.CatmullRomCurve3(points);
+  const path=curve.getSpacedPoints(Math.round(curve.getLength()/.0127));
+  shapes.bikeLinkPin??=new T.CylinderGeometry(.003,.003,.009,9);
+  for(let i=1;i<path.length;i++){
+    const a=path[i-1],b=path[i];
+    const pin=i%2?.0037:.0026,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
+    for(const s of [-1,1])add('box',(a.x+b.x)*.5,(a.y+b.y)*.5,(a.z+b.z)*.5+s*pin,
+      a.distanceTo(b)+.002,.006,.0012,i%2?rust:0xbe6328,'white',0,-atan2(dz,hypot(dx,dy)),atan2(dy,dx));
+    add('bikeLinkPin',b.x,b.y,b.z,1,1,1,rustDark,'white',pi/2);
   }
 }
 
@@ -412,12 +417,10 @@ function cable() {
     new T.Vector3(D[0] + 0.035, D[1] - 0.05, Z0 - 0.035),
     new T.Vector3(0.14, 0.42, 0.18),
   );
-  const path = new T.CatmullRomCurve3(pts, true).getSpacedPoints(90);
-  for (let i = 1; i < path.length; i++) {
-    const a = path[i - 1],
-      b = path[i];
-    line(a.x, a.y, a.z, b.x, b.y, b.z, 0.0058, 0x8ea0ae);
-  }
+  const curve=new T.CatmullRomCurve3(pts,true);
+  const path=curve.getSpacedPoints(90);
+  shapes.bikeLock??=new T.TubeGeometry(curve,124,.0058,10,true);
+  add('bikeLock',0,0,0,1,1,1,0x8ea0ae);
   // The padlock hanging where the two ends meet.
   const L = path[Math.floor(path.length * 0.93)];
   add(
@@ -554,11 +557,13 @@ function notice() {
     t[1] - 0.01,
     Z0 + 0.018,
     t[0] + 0.004,
-    t[1] - 0.028,
-    Z0 + 0.021,
+    t[1] - 0.037,
+    Z0 + 0.030,
     0.0016,
     0x1c1c1c,
   );
+  ring(t[0]+.008,t[1]-.037,Z0+.029,.0038,.0009,0x9e824f,.08);
+  add('box',t[0]+.006,t[1]-.09,Z0+.0233,.085,.12,.001,0xd0a387,'white',.08,0,-.05);
   plane(
     t[0] + 0.006,
     t[1] - 0.09,
@@ -750,17 +755,15 @@ function front(r, state) {
     );
   }
   const soil = top - 0.03;
-  add("box", bx, soil - 0.01, 0, bw - 0.01, 0.02, bd - 0.01, 0x2f2219);
-  for (let k = 0; k < 14; k++)
-    ball(
-      bx + (r() - 0.5) * (bw - 0.04),
-      soil,
-      (r() - 0.5) * (bd - 0.04),
-      0.03,
-      0.012,
-      0.03,
-      0x3a2a1e,
-    );
+  if(!shapes.basketSoil){
+    const g=shapes.basketSoil=new T.PlaneGeometry(bw-.007,bd-.007,18,20);
+    g.rotateX(-pi/2);
+    const p=g.attributes.position;
+    for(let j=0;j<p.count;j++)p.setY(j,.003*sin(3.75*j)+.002*cos(.3*j));
+    g.computeVertexNormals();
+  }
+  add('basketSoil',bx,soil,0,1,1,1,0x422b1a,'stone');
+  for(let i=0;i<58;i++)add('pebble',bx+(r()-.5)*(bw-.03),soil+.001,(r()-.5)*(bd-.03),.018,.007,.011,i%2?0x352316:0x533822);
   // Marigolds, a bronze one gone over, and their feathery leaves.
   const golds = [
     0xf08a1c, 0xf6b52a, 0xe2701a, 0xf3a01f, 0xd8641c, 0xf6b52a, 0x8a5a2c,
@@ -770,26 +773,11 @@ function front(r, state) {
       fz = (r() - 0.5) * (bd - 0.06),
       fh = soil + 0.045 + 0.04 * r();
     line(fx, soil, fz, fx + 0.005, fh, fz, 0.0022, 0x4d6b2f);
-    ball(fx + 0.005, fh, fz, 0.042, 0.03, 0.042, golds[k]);
-    ball(
-      fx + 0.005,
-      fh + 0.008,
-      fz,
-      0.022,
-      0.016,
-      0.022,
-      golds[k] === 0x8a5a2c ? 0x6a4424 : 0xc9541a,
-    );
-    for (let j = 0; j < 4; j++)
-      ball(
-        fx + (r() - 0.5) * 0.06,
-        soil + 0.012 + 0.02 * r(),
-        fz + (r() - 0.5) * 0.06,
-        0.034,
-        0.016,
-        0.02,
-        0x46622a,
-      );
+    bloom(fx+.005,fh,fz,golds[k]);
+    for(let j=0;j<6;j++){
+      const a=j*2.4;
+      vane(fx+.003+.012*sin(a),soil+.016+.005*j,fz+.012*cos(a),.014,.004,.04,0x527331,-.45,a);
+    }
   }
   return { bell, bx, soil, top, bw };
 }
@@ -866,67 +854,7 @@ function sparrow(spot, state) {
       return false;
     },
     () => {
-      ball(x, y, z, 0.075, 0.05, 0.048, brown);
-      ball(x + 0.008, y - 0.012, z, 0.055, 0.03, 0.04, 0xc8bba6);
-      ball(x + 0.038, y + 0.024, z, 0.04, 0.038, 0.036, 0x7c7a74);
-      for (const s of [-1, 1])
-        ball(x + 0.034, y + 0.022, z + s * 0.012, 0.03, 0.026, 0.016, 0x7a4a2a);
-      ball(x + 0.046, y + 0.006, z, 0.026, 0.028, 0.03, 0x26211d);
-      add(
-        "cap",
-        x + 0.064,
-        y + 0.022,
-        z,
-        0.012,
-        0.018,
-        0.012,
-        0x3a332c,
-        "white",
-        0,
-        0,
-        -pi / 2,
-      );
-      for (const s of [-1, 1]) {
-        ball(x + 0.05, y + 0.03, z + s * 0.016, 0.007, 0.007, 0.005, 0x0e0e0e);
-        add(
-          "box",
-          x - 0.006,
-          y + 0.006,
-          z + s * 0.022,
-          0.06,
-          0.022,
-          0.008,
-          0x6e4c2c,
-          "white",
-          0,
-          0,
-          0.12,
-        );
-        add(
-          "box",
-          x - 0.004,
-          y + 0.001,
-          z + s * 0.025,
-          0.012,
-          0.012,
-          0.004,
-          0xe9e2d2,
-        );
-      }
-      add(
-        "box",
-        x - 0.06,
-        y + 0.012,
-        z,
-        0.05,
-        0.006,
-        0.026,
-        0x5b4128,
-        "white",
-        0,
-        0,
-        0.3,
-      );
+      cockSparrow(x,y,z);
     },
     14,
   );

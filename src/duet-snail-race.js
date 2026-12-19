@@ -1,3 +1,4 @@
+import {sweep} from './assets/wildlife.js';
 // The Snail 500. Since the rain the tree bed north of the bicycle has been
 // full of snails, and some kids borrowed three of them for a race on the
 // flag beside it, in front of 46: three chalk lanes, a START and a FINISH, a
@@ -308,7 +309,16 @@ function drawing() {
 
 // Bottle caps, open side up, with lane numbers in marker on the liners.
 function caps() {
-  shapes.duetSnailCap ??= new T.CylinderGeometry(0.5, 0.5, 1, 21);
+  if(!shapes.duetSnailCap){
+    const rows=[[0,.82],[.417,.82],[.433,.71],[.473,.01],[.489,0],[.50,.1],[.46,.93],[.428,1],[.402,.96],[.37,.93],[0,.93]];
+    const cap=shapes.duetSnailCap=new T.LatheGeometry(rows.map(a=>new T.Vector2(...a)),84);
+    const p=cap.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const k=1-.039*(1-p.getY(i))*cos(21*Math.atan2(p.getX(i),p.getZ(i)));
+      p.setXYZ(i,p.getX(i)*k,p.getY(i)-.5,p.getZ(i)*k);
+    }
+    cap.computeVertexNormals();
+  }
   const colors = [0xb52a22, 0x2a4f9a, 0xc9a43e];
   runners.forEach((run, i) => {
     canvas("duetSnailCap" + i, 64, 64, (c, w, h) => {
@@ -342,7 +352,7 @@ function caps() {
     );
     plane(
       x,
-      0.0062,
+      0.00564,
       z,
       0.025,
       0.025,
@@ -360,49 +370,27 @@ function lettuce() {
   const x = wx(80),
     z = wz(240);
   group(x, 0, z, 0.5, () => {
-    add(
-      "duetSnailBead",
-      0,
-      0.004,
-      0,
-      0.07,
-      0.006,
-      0.05,
-      0xa9d36f,
-      "white",
-      0.08,
-      0,
-      0.05,
-    );
-    add(
-      "duetSnailBead",
-      0.014,
-      0.006,
-      -0.008,
-      0.045,
-      0.006,
-      0.034,
-      0x93c45c,
-      "white",
-      -0.12,
-      0.4,
-      0.1,
-    );
-    add(
-      "duetSnailBead",
-      -0.017,
-      0.005,
-      0.009,
-      0.04,
-      0.005,
-      0.03,
-      0xbfe08a,
-      "white",
-      0.1,
-      -0.3,
-      -0.06,
-    );
-    line(-0.032, 0.006, 0.002, 0.03, 0.008, -0.004, 0.0018, 0xe9f0c8);
+    if(!shapes.raceLettuce){
+      const g=shapes.raceLettuce=new T.PlaneGeometry(1,1,32,22);
+      const {position:p,uv}=g.attributes;
+      for(let i=0;i<p.count;i++){
+        const u=uv.getX(i),v=2*uv.getY(i)-1;
+        const f=sin(pi*u)**.48*(.56+.54*u);
+        const r=.003*sin(40*u+v)+.0016*sin(72*u);
+        p.setXYZ(i,.074*(u-.5)+r*v*v,.003+v*v*(.008+r*1.5)+.002*sin(6*u),v*(.029+r)*f);
+      }
+      g.computeVertexNormals();
+      canvas('raceLettuce',512,320,(c,w,h)=>{
+        c.fillStyle='#9dca5f';c.fillRect(0,0,w,h);
+        for(let j=0;j<9;j++)for(const s of [-1,1]){
+          c.strokeStyle='#d2e894';c.lineWidth=5-j*.38;
+          c.beginPath();c.moveTo(45*j,h/2);c.quadraticCurveTo(45*j+50,h/2+s*40,45*j+90,h/2+s*150);c.stroke();
+        }
+        c.fillStyle='#ecf4c3';c.beginPath();c.moveTo(0,h/2-14);c.lineTo(w,h/2);c.lineTo(0,h/2+14);c.fill();
+      });
+    }
+    add('raceLettuce',0,0,0,1,1,1,0xffffff,'raceLettuce');
+    sweep('raceRib',[[-.038,.003,0,.0028],[-.019,.005,0,.0019],[0,.0032,0,.00135],[.019,.0013,0,.00084],[.037,.0025,0,0]],0xe8eebc);
   });
   // Two stubs of chalk by the scoreboard.
   line(

@@ -1,4 +1,6 @@
-import { box, ball, pole, plane, line, ring, group, pi, point } from '../../../render.js';
+import { pipe } from '../../profiles.js';
+import { vessel, stain } from '../../miniatures.js';
+import { add, box, ball, pole, plane, line, ring, group, pi, point } from '../../../render.js';
 import { blade } from '../../../vines.js';
 import { touch } from '../../../touch.js';
 import { worked } from '../../../works.js';
@@ -11,6 +13,10 @@ export function hose() {
     Z = -11.09;
   box(X, 0.6, Z - 0.02, 0.05, 0.05, 0.04, 0xb08a4a, 'white', 0, 0, 0, 'metal');
   line(X, 0.6, Z - 0.04, X, 0.58, Z - 0.12, 0.022, 0xb08a4a, 'pole', 'white', 'metal');
+  pole(X,.642,Z-.03,.009,.045,0xa88549,'white','metal');
+  pole(X,.555,Z-.12,.017,.047,0xb08a4a,'white','metal');
+  line(X,.32,Z,X,.32,Z-.25,.09,0x4b5241,'pole','white','metal');
+  add(pipe('hoseInlet',[[0,.54,-.12],[0,.49,-.12],[.08,.42,-.125],[.1,.32,-.13]],.011),X,0,Z,1,1,1,0x27442c,'white',0,0,0,'vinyl');
   let on = false;
   const handle = spin(X, 0.645, Z - 0.03, (m) => {
     m.makeRotationY(on ? -pi / 2 : 0);
@@ -21,7 +27,7 @@ export function hose() {
     for (let k = 0; k < 6; k++) ring(0, 0, -0.03 - k * 0.022, 0.1, 0.011, 0x27442c, 0, 0, 'vinyl');
   });
   const path = [
-    [X, 0.12, Z - 0.2],
+    [X+.095,.32,Z-.24],[X+.069,.232,Z-.24],[X, 0.12, Z - 0.26],
     [X - 0.1, 0.01, Z - 0.5],
     [X - 0.5, 0.01, Z - 1.3],
     [X - 0.2, 0.01, Z - 2.1],
@@ -30,13 +36,12 @@ export function hose() {
     [X - 1.9, 0.01, Z - 3.1],
     [X - 1.4, 0.01, Z - 3.7],
   ];
-  for (let k = 0; k + 1 < path.length; k++) line(...path[k], ...path[k + 1], 0.022, 0x27442c, 'pole', 'white', 'vinyl');
+  add(pipe('gardenHose',path.map(([x,y,z])=>[x-X,y,z-Z]),.011,106),X,0,Z,1,1,1,0x27442c,'white',0,0,0,'vinyl');
   const [nx, , nz] = path[path.length - 1];
-  group(nx, 0.012, nz, 0.6, () => {
-    line(0, 0, 0, 0.0, 0.0, -0.14, 0.03, 0xc79a4a, 'pole', 'white', 'metal');
-    box(0, 0.0, -0.15, 0.018, 0.018, 0.02, 0xa07a3a, 'white', 0, 0, 0, 'metal');
-    // The puddle it has made, with a basil leaf in it.
-    plane(0.04, -0.0105, -0.32, 0.36, 0.26, 0x7f9095, 'white', 0.3, -pi / 2, 0, 'dew');
+  group(nx, 0.015, nz, -0.69, () => {
+    vessel(0,0,0,.015,.16,0xc79a4a,'sleeve','metal','white',-pi/2);
+    for(const z of [-.013,-.022,-.031,-.14]) ring(0,0,z,.015,.002,0x967034,0,0,'metal');
+    stain(.04,-.013,-.32,.18,.13,0x7f9095,.3,'dew');
     blade(0.1, -0.009, -0.35, 0.04, 0.03, 0.8, -1.45, 0x6a7a2a);
     // Water from the nozzle when the tap is on, a drip when it is shut.
     const run = spin(0, 0, -0.16, (m, t) => {

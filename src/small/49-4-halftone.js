@@ -1,3 +1,4 @@
+import { cutout } from '../assets/miniatures.js';
 // 49 Hudson, fourth floor, Mel's studio: a corner torn off the evening
 // paper lies under her desk, part of a photograph and the end of a column.
 // At eight millimetres the photograph is not a picture any more but what
@@ -5,7 +6,7 @@
 // the lights, on grey paper whose fibres stand out of the torn edge like
 // a hedge. A booklouse, a millimetre long and the colour of the paper,
 // grazes the mould in the size.
-import { ball, group, line, pi, plane } from '../render.js';
+import { add, ball, group, line, pi, plane } from '../render.js';
 import { cell, found, tag } from './kit-49-51.js';
 
 // The screen: 85 lines to the inch is 3.3 dots a millimetre; drawn here
@@ -37,7 +38,9 @@ export function halftone() {
   const [x, z] = scrapAt;
   group(x, 0.0004, z, 0.5, () => {
     // The scrap, a triangle and a half, newsprint grey going yellow.
-    plane(0, 0, 0, 0.032, 0.026, 0xd6d0c0, 'white', 0, -pi / 2, 0, 'petal');
+    const edge=t=>.014+.0011*Math.sin(t*9)+.00053*Math.sin(t*65);
+    const outline=[[-.016,-.013],[.016,-.013],...Array.from({length:41},(_,i)=>[.016-.0008*i,edge(1-i/40)])];
+    add(cutout('newsTear',outline,.00012),0,0,0,1,1,1,0xd6d0c0,'white',0,0,0,'petal');
     plane(0.022, 0, -0.004, 0.014, 0.018, 0xd2ccbc, 'white', 0.5, -pi / 2, 0, 'petal');
     tag('p49screen', -0.002, 0.0002, 0.001, 0.024, 0, -pi / 2);
     tag('p49column', 0.022, 0.0002, -0.004, 0.012, 0.5, -pi / 2);
@@ -45,7 +48,7 @@ export function halftone() {
     for (let k = 0; k < 26; k++) {
       const t = k / 25,
         ex = -0.016 + t * 0.03,
-        ez = 0.013 - 0.004 * Math.sin(t * 9);
+        ez = edge(t*.9375)-.00013;
       const a = 1.3 + Math.sin(k * 2.7) * 0.7,
         l = 0.0012 + 0.0016 * ((k * 7) % 5) * 0.25;
       line(ex, 0.0001, ez, ex + Math.cos(a) * l * 0.4, 0.0001 + l * 0.25, ez + Math.sin(a) * l, 0.00005, 0xe6e0d0, 'pole', 'white', 'petal');

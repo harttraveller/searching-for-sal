@@ -1,3 +1,5 @@
+import {eased} from './edges.js';
+import {oval} from './assets/wildlife.js';
 // A sun print going on the roof of 50. Dee Ruiz prints by safelight on the
 // fourth floor; this afternoon she brought a contact frame up to the roof
 // with a sheet of cyanotype paper and two fronds of maidenhair from Fern's
@@ -132,9 +134,20 @@ export function cyanotype() {
       });
       // Dee's darkroom timer, and her note under a stone.
       group(0.28, 0, -0.05, 0.4, () => {
-        add('box', 0, 0.035, 0, 0.09, 0.07, 0.03, 0xf0eee8, 'white', 0, 0, 0, 'lit');
-        add('pole', 0, 0.04, 0.016, 0.06, 0.004, 0.06, 0x23201e, 'white', pi / 2, 0, 0, 'lit');
-        add('box', 0.012, 0.045, 0.019, 0.003, 0.022, 0.001, 0xd84a2a, 'white', 0, 0, -0.9, 'lit');
+        eased(0,.035,0,.09,.07,.03,0xf0eee8,0,0,0,'lit','white',.19);
+        canvas('cyanTimer',224,224,(c,w,h)=>{
+          c.fillStyle='#2a2926';c.fillRect(0,0,w,h);c.translate(112,112);
+          c.fillStyle='#f0e5d4';c.textAlign='center';c.font='bold 18px Arial';
+          for(let i=0;i<60;i++){
+            c.save();c.rotate(i*pi/30);c.fillRect(-1,-104,2,i%5?7:12);c.restore();
+            if(!(i%5))c.fillText(i,74*Math.sin(i*pi/30),6-74*Math.cos(i*pi/30));
+          }
+        });
+        add('round',0,.036,.016,.061,.004,.061,0x4b4843,'white',pi/2);
+        plane(0,.036,.0181,.057,.057,0xffffff,'cyanTimer');
+        add('box',.009,.042,.019,.002,.026,.001,0xdd5632,'white',0,0,-.91);
+        oval(0,.036,.021,.013,.013,.009,0xd8c5a1);
+        eased(.034,.071,0,.013,.006,.013,0xb94720);
       });
       group(-0.3, 0.001, 0.12, -0.3, () => {
         plane(0, 0, 0, 0.12, 0.072, 0xffffff, 'ccDeeNote', 0, -pi / 2, 0, 'label');

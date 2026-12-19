@@ -1,3 +1,5 @@
+import { ribbon } from './assets/minuscule.js';
+import { loft } from './assets/profiles.js';
 import { profiledSurface } from './contact.js';
 import { bed, soilAssets, slate } from './soil.js';
 import { puddle, pot, bulbs, straps, nest, skiff } from './october.js';
@@ -171,30 +173,17 @@ function snail(x, z, yaw, scale) {
       add('mantle', 0, 0, 0, 1, 1, 1, 0xffffff, 'snailSkin', 0, 0, 0, 'dew');
       solid(0, 0.014, 0, 0.081, 0.028, 0.032);
       ball(-0.009, 0.0024, 0, 0.112, 0.0047, 0.033, 0xcdb98a, 'white', 'dew');
-      for (let k = 0; k < 25; k++) {
-        const u = k / 24,
-          w = Math.sin(pi * u) ** 0.64;
-        for (let s of [-1, 1])
-          add(
-            'seed',
-            -0.069 + 0.124 * u,
-            0.00226,
-            0.01546 * w * s,
-            0.007,
-            0.0041,
-            0.0064,
-            0xbaa677,
-            'white',
-            0,
-            0.18 * s + 0.047 * Math.sin(k * 0.81),
-            0.19,
-            'dew',
-          );
+      for(const sign of [-1,1]){
+        ribbon('snailSkirt'+sign,40,(t,s)=>[
+          -.066+t*.115,
+          s?.0012+.00052*Math.sin(39*t):.00294,
+          sign*(.012+.004*s+.00071*Math.sin(t*38))*Math.sin(pi*t)**.63
+        ],0xbaa677);
       }
-      for (let k = 0; k < 48; k++) {
-        let p = (t) => [-0.051 - t * 0.094, 0.00044, 0.011 * Math.sin(t * 4.2)];
-        stem(p(k / 48), p((k + 1) / 48), 0.0017, 0xc1b192);
-      }
+      ribbon('gardenTrail',48,(t,s)=>[
+        -.05-.095*t,.00042,
+        .011*Math.sin(4.2*t)+(s-.5)*(.016-.009*t+.0018*Math.cos(t*34+s))
+      ],0x9e9574);
       add('whorl', 0.004, 0.038, 0, 0.035, 0.032, 0.024, 0xffffff, 'shellStripe', 0, 0, -0.12, 'metal');
       for (const s of [-1, 1]) {
         const eye = [0.079, 0.062, 0.016 * s];
@@ -295,16 +284,16 @@ function creek() {
     const a = 2.4 * k;
     add(
       'seed',
-      0.842 + 0.041 * Math.sin(a),
+      0.843+.043*Math.sin(a*1.64)+.012*Math.sin(6*a),
       soil + 0.0023 + 0.0004 * Math.sin(a * 4),
-      -0.594 + 0.047 * Math.cos(a),
+      -.594+.064*Math.cos(a)+.012*Math.sin(4*a),
       0.009,
       0.00154,
       0.026,
       [0xc59021, 0xefac13, 0x986728][k % 3],
       'white',
       0.044,
-      a,
+      .74+.71*Math.sin(11*a),
     );
   }
   const cap = [0.568, soil + 0.0022, -0.616];
@@ -402,12 +391,19 @@ function flowers(x, z, count, tint) {
       v = z + Math.cos(a) * r,
       h = rand(0.043, 0.14);
     centers.push([u, h + 0.012, v]);
-    stem([x + (u - x) * 0.74, soil, z + (v - z) * 0.74], [u, h, v], 0.00148, moss);
-    for (let j = 0; j < 6; j++) {
-      const theta = (tau * j) / 6;
-      add('planeLeaf', u, h, v, 0.011, 0.013, 0.018, tint, 'white', rand(-0.54, 0.13), theta, 0, 'petal');
-    }
-    seed(u, h + 0.0019, v, 0.012, 0.008, 0.012, brass);
+    const mid=[(x+u)/2,(soil+h)*.52,(z+v)/2];
+    stem([x+(u-x)*.74,soil,z+(v-z)*.74],mid,.00148,moss);
+    stem(mid,[u,h,v],.00122,moss);
+    for(const s of [-1,1])add('planeLeaf',...mid,.011,.019,.024,0x6a833a,'white',-.38,a+s*1.3,0,'petal');
+    const petal=loft('gardenPetal',[
+      [0,.001,.0003],[.005,.003,.0006],[.011,.005,.0008,.0008],
+      [.015,.004,.0008,.0007],[.018,0,0,-.0013]
+    ],7);
+    for(let j=0;j<6;j++)
+      add(petal,u,h,v,1,1,.84,tint,'white',pi/2+rand(-.54,.13),tau*j/6+a,0,'petal');
+    seed(u,h+.0019,v,.01,.005,.01,brass);
+    for(let j=0;j<7;j++)
+      seed(u+.0039*Math.cos(j*2.4),h+.0036,v+.0039*Math.sin(j*2.4),.0023,.0026,.0024,j%2?0xffd254:0xc47a18);
   }
 }
 function mushroomArt() {
@@ -434,6 +430,13 @@ function mushroomArt() {
     );
   }
   g.computeVertexNormals();
+  // LatheGeometry duplicates its UV seam. Share the deformed normals too.
+  const n=g.attributes.normal;
+  for(let i=0;i<9;i++){
+    const q=new T.Vector3().fromBufferAttribute(n,i)
+      .add(new T.Vector3().fromBufferAttribute(n,p.count-9+i)).normalize();
+    for(const j of [i,p.count-9+i]) n.setXYZ(j,q.x,q.y,q.z);
+  }
   canvas('toadstool', 512, 192, (c, w, h) => {
     const b = c.createLinearGradient(0, 0, 0, h);
     b.addColorStop(0, '#a42008');
@@ -451,7 +454,10 @@ function mushroomArt() {
         r = rand(1, 6);
       c.fillStyle = '#eec68f';
       c.beginPath();
-      c.ellipse(x, y, (r * 74) / y, r, 0, 0, tau);
+      for(const dx of [-w,0,w]){
+        c.moveTo(x+dx+(r*74)/y,y);
+        c.ellipse(x+dx,y,(r*74)/y,r,0,0,tau);
+      }
       c.fill();
       for (let i = 0; i < 22; i++)
         c.fillRect(x + rand(-r, r), y + rand(-r, r), rand(0.6, 1.6), rand(0.6, 1.4));
@@ -513,14 +519,14 @@ function fern(x, z, size) {
       );
       if (j < 2) continue;
       for (const sign of [-1, 1]) {
-        const d = l * (0.43 - 0.366 * t);
+        const d = l * (.35-.23*t);
         add(
           'frond',
           u,
           y,
           v,
           d,
-          0.54 * d,
+          0.66 * d,
           d,
           pick([0x70a343, 0x79a838, 0x9aaf42]),
           'meadow',
@@ -621,6 +627,17 @@ export function beetle(x, y, z, yaw, morph = 0, scale = 0.327) {
       }
     });
   }
+  if(!textures.pronotum)
+    canvas('pronotum',256,128,(c,w,h)=>{
+      c.fillStyle='#201b18';
+      c.fillRect(0,0,w,h);
+      c.fillStyle='#ece1bb';
+      for(const x of [61,195]){
+        c.beginPath();
+        c.ellipse(x,54,20,26,x<100?-.43:.43,0,tau);
+        c.fill();
+      }
+    });
   const key = morph ? 'harlequin' + morph : 'ladybird';
   if (morph && !textures[key])
     canvas(key, 192, 192, (c, w, h) => {
@@ -646,11 +663,11 @@ export function beetle(x, y, z, yaw, morph = 0, scale = 0.327) {
     yaw,
     () => {
       const dark = 0x191414;
-      ball(0.012, 0.005, 0, 0.011, 0.009, 0.014, dark, 'white', 'dew');
+      ball(0.012, 0.005, 0, 0.011, 0.009, 0.014, 0xffffff, 'pronotum', 'dew');
       ball(0.018, 0.004, 0, 0.006, 0.006, 0.009, iron, 'white', 'dew');
       add('elytra', -0.003, 0.0045, 0, 0.029, 0.022, 0.024, 0xffffff, key, 0, 0, 0, 'dew');
       for (let s of [-1, 1]) {
-        add('seed', 0.014, 0.0074, s * 0.0045, 0.006, 0.003, 0.0045, cream, 'white', 0, 0.11, 0.26);
+        ball(.0197,.005,.0032*s,.0017,.0018,.0018,0x141213,'white','porcelain');
         stem([0.017, 0.004, s * 0.0021], [0.022, 0.006, s * 0.0076], 0.00031, dark);
         for (let k = -1; k <= 1; k++) {
           const hip = [0.002 + k * 0.005, 0.003, s * 0.005],
@@ -704,21 +721,16 @@ function nectar(x, z) {
     if (side) m.multiply(W.makeRotationZ(stroke * side));
   }
   animateParts(0, 0, 0, fly, () => {
-    seed(0, 0, 0.006, 0.011, 0.011, 0.017, 0xe39519);
-    for (let k = 0; k < 3; k++)
-      add(
-        'nut',
-        0,
-        0,
-        0.003 + 0.0038 * k,
-        0.0115 - 0.00061 * k,
-        0.00186,
-        0.0115 - 0.00061 * k,
-        iron,
-        'white',
-        pi / 2,
-      );
-    seed(0, 0.0004, -0.003, 0.011, 0.012, 0.011, 0x9a611d);
+    if(!textures.beeBelly) canvas('beeBelly',64,256,(c,w,h)=>{
+      c.fillStyle='#d5972c';
+      c.fillRect(0,0,w,h);
+      c.fillStyle='#34251c';
+      for(const y of [0,56,111,168])c.fillRect(0,y,w,24);
+    });
+    add(loft('nectarBee',[
+      [-.008,0],[-.006,.0047],[-.003,.0054],[0,.0045],[.002,.0046],
+      [.005,.0058],[.008,.0056],[.011,.0048],[.014,.0024],[.015,0]
+    ],16),0,0,0,1,1,1,0xffffff,'beeBelly',pi/2);
     seed(0, 0, -0.009, 0.009, 0.009, 0.007, iron);
     for (const s of [-1, 1]) {
       seed(s * 0.0037, 0.001, -0.0103, 0.003, 0.005, 0.004, 0x141213);
@@ -761,24 +773,21 @@ function pumpkins() {
     const r = [0.053, 0.039, 0.03][j];
     const x = [0, -0.079, 0.067][j],
       z = j === 0 ? -0.024 : 0.026;
-    for (let k = 0; k < 12; k++) {
-      const a = (tau * k) / 12;
-      add(
-        'seed',
-        x + 0.468 * r * Math.sin(a),
-        r * 0.79,
-        z + 0.468 * r * Math.cos(a),
-        r * 0.62,
-        r * 1.587,
-        r * 1.21,
-        k % 2 ? 0xc6600d : 0xdf6d14,
-        'white',
-        0,
-        a,
-      );
+    const name='gardenSquash';
+    if(!shapes[name]){
+      loft(name,[[.18,0],[.023,.39],[0,.527],[.039,.67],[.215,.876],
+        [.51,.995],[.844,1],[1.16,.921],[1.4,.804],[1.56,.57],
+        [1.573,.333],[1.489,.137],[1.427,0]],72);
+      const g=shapes[name],p=g.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const a=i*pi/36, r=.972-.058*Math.cos(a*11)+.019*Math.sin(3*a);
+        p.setXYZ(i,r*p.getX(i),p.getY(i),r*p.getZ(i));
+      }
+      g.computeVertexNormals();
     }
+    add(name,x,0,z,r,r,r,[0xd6660d,0xe37d21,0xcc5212][j],'white',0,j);
     solid(x, r * 0.701, z, r * 1.52, r * 1.412, r * 1.587);
-    line(x, 1.52 * r, z, x + 0.011, 1.99 * r, z, 0.007, 0x59612b, 'twig');
+    line(x, 1.425 * r, z, x + 0.011, 1.99 * r, z, 0.007, 0x59612b, 'twig');
     add('planeLeaf', x, r * 1.6, z, 0.04, 0.04, 0.061, moss, 'white', 0.161, j);
   }
 }
@@ -789,16 +798,13 @@ function gardenAssets() {
   snailArt();
   mantle();
   mushroomArt();
-  const m = (shapes.frond = new T.BufferGeometry());
-  m.setAttribute(
-    'position',
-    new T.Float32BufferAttribute(
-      [0, 0, 0, -0.198, 0.059, 0.34, 0, 0.164, 0.48, 0.198, 0.061, 0.34, 0, 0.127, 1],
-      3,
-    ),
-  );
-  m.setAttribute('uv', new T.Float32BufferAttribute([0.5, 0, 0, 0.34, 0.5, 0.48, 1, 0.34, 0.5, 1], 2));
-  m.setIndex([0, 1, 2, 0, 2, 3, 1, 4, 2, 2, 4, 3]);
+  const m = (shapes.frond = new T.PlaneGeometry(1,1,2,10));
+  const p=m.attributes.position;
+  for(let j=0;j<p.count;j++){
+    const t=.5-p.getY(j),u=p.getX(j);
+    const width=(.32-.14*t)*Math.pow(Math.sin(t*pi),.61);
+    p.setXYZ(j,width*u,.18*Math.sin(pi*t)-.083*t*t-.065*Math.abs(u)*Math.sin(pi*t),t);
+  }
   m.computeVertexNormals();
 }
 export function gardens() {

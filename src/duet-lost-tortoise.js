@@ -1,3 +1,4 @@
+import {mm,sweep,sectioned,coat,oval} from './assets/wildlife.js';
 // Gerald. Dee Ruiz on the fourth floor of 50 has put up a poster on the
 // street tree outside the café: LOST TORTOISE, answers to Gerald (slowly),
 // last seen Tuesday, he is 61 and likes dandelions, probably still nearby.
@@ -689,19 +690,17 @@ export function lostTortoise() {
           return false;
         },
         () => {
-          add("ball", x, 0.016, z, 0.04, 0.036, 0.044, skin, "white");
-          for (let k = 0; k < 3; k++)
-            add(
-              "ball",
-              x + (k - 1) * 0.008,
-              0.003,
-              z + (front ? -0.02 : 0.018),
-              0.005,
-              0.004,
-              0.007,
-              0x6b6250,
-              "white",
-            );
+          mm(()=>{
+            const s=Math.sign(x)*(front?-1:1);
+            const scales=coat('geraldScales',['#5e4c29','#96835a','#b49761'],(c,w,h)=>{
+              for(let j=0;j<9;j++)for(let i=0;i<13;i++){
+                c.strokeStyle='#493b29';c.lineWidth=3;c.beginPath();
+                c.ellipse((i+j%2*.5)*40,j*51,19,25,.22,0,pi*2);c.stroke();
+              }
+            });
+            sectioned('geraldLeg'+s+front,[[0,0,0,2],[1,17,19,4],[9,19,21,4],[18,17,18,0],[30,19,21,-8,-5*s],[38,17,19,-16,-15*s],[44,0,0,-20,-24*s]],0xffffff,scales,22);
+            for(let j=-2;j<=2;j++)group(6.5*j,3.2,18-1.6*Math.abs(j),.18*j,()=>sweep('tortoiseClaw',[[0,2,0,3.4],[0,.4,5,3],[0,-2,11,0]],0x69593e,'white',7));
+          },x,0,z,front?pi:0);
         },
         10,
       );
@@ -719,9 +718,13 @@ export function lostTortoise() {
         return false;
       },
       () => {
-        add("ball", 0, 0.034, -0.11, 0.032, 0.028, 0.06, skin, "white");
-        add("ball", 0, 0.038, -0.14, 0.036, 0.032, 0.046, skin, "white");
-        add("ball", 0, 0.035, -0.162, 0.02, 0.018, 0.016, dark, "white");
+        mm(()=>{
+          sweep('geraldNeck',[[0,31,-35,15],[0,31,-83,16],[0,34,-113,13],[0,38,-136,16]],skin,'white',16);
+          sectioned('geraldHead',[[22,0,0,-141],[24,12,17,-143],[32,17,24,-141],[40,18,24,-140],[49,14,18,-140],[54,7,10,-139],[55,0,0,-139]],skin);
+          oval(0,36,-162,19,14,14,dark);
+          oval(0,32,-168,14,1.4,3,0x20160e);
+          for(const s of [-1,1])oval(4*s,40,-167,2.5,2,2,0x24160b);
+        });
         for (const s of [-1, 1]) {
           add(
             "ball",

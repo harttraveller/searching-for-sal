@@ -86,6 +86,10 @@ export function mechanics(i) {
   const corrosion = i === 1 || i === 6 ? oxide : steel;
   // Gear case and axle tubes. The stepped rear cover bolts to a flange.
   for (const s of [-1, 1]) {
+    for(const x of [.13,.532,.64]){
+      add('round',x*s,.201,-1.465,.122,.031,.122,corrosion,'white',0,0,pi/2);
+      if(x>.5) line(x*s,.232,-1.465,x*s,.317,-1.39,.02,steel);
+    }
     line(0.12 * s, 0.192, -1.466, 0.659 * s, 0.205, -1.464, 0.047, soot, 'pole');
     for (let k = 0; k < 4; k++) {
       const x = (0.188 + 0.027 * k) * s;

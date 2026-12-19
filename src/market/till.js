@@ -14,9 +14,16 @@ export function register() {
     drawer();
     // The charge book, open, a pencil in the gutter.
     group(-0.06, 0.917, -0.29, 0.1, () => {
-      box(0, 0.004, 0, 0.19, 0.008, 0.13, 0x5a2a20);
+      box(0,.001,0,.19,.002,.13,0x5a2a20);
+      for(const side of [-1,1]){
+        box(.046*side,.0054,0,.089,.0068,.126,0xe0cf9f);
+        for(let i=0;i<3;i++) box(.046*side,.003+i*.002,0,.09,.00042,.127,0xfff0ca);
+      }
       slip('mkCharge', 0, 0.0095, 0, 0.17, 0xf3ecd6, 0, -pi / 2, 0, 1.04);
-      line(-0.06, 0.012, -0.055, 0.07, 0.012, -0.05, 0.003, 0xd8a13a);
+      line(-.055,.013,-.055,.07,.013,-.05,.003,0xd8a13a);
+      line(-.055,.013,-.055,-.065,.013,-.055,.0021,0xe3c490,'twig');
+      line(-.064,.013,-.055,-.068,.013,-.055,.00087,0x27201d,'twig');
+      line(.065,.013,-.05,.069,.013,-.05,.0031,0xb7a479);
     });
     // The spike, with the morning's sheet on it and two under that.
     group(0.15, 0.915, -0.31, 0, () => {

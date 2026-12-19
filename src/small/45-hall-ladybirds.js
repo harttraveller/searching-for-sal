@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 45, the stair hall on the fourth floor, at 7 cm and 8 mm: Asian lady
 // beetles (Harmonia axyridis) come in at the first cold nights and gather
 // to sit out the winter in a crack, and fifty-odd have found the gap where
@@ -7,7 +8,7 @@
 // spots; one has died on its back. Some have climbed the wall.
 // Built in the hall's frame at (x, z), turned by yaw so that the wall is
 // behind local -x; the cluster runs along local +z.
-import { ball, box, group, line } from '../render.js';
+import { add, ball, box, group, line } from '../render.js';
 import { found, pi, region } from './kit-45-47.js';
 
 const black = 0x121010,
@@ -21,48 +22,45 @@ function beetle(x, y, z, yaw, form, pitch = 0, roll = 0) {
     z,
     yaw,
     () => {
-      const L = 0.0068,
-        Wd = 0.0055,
-        Hh = 0.0034;
       const shell = form === 'black' ? 0x16100e : form === 'pale' ? 0xe8a040 : 0xd8641a;
-      ball(0, Hh * 0.5, 0, Wd, Hh, L * 0.78, shell);
-      // The seam between the wing cases, and their spots.
-      box(0, Hh * 0.99, 0, 0.00025, 0.0002, L * 0.7, black);
-      const spots =
-        form === 'black'
-          ? [[0.0015, 0.0005, 0.0075, 0xc0281a]]
-          : [
-              [0.0012, 0.0018, 0.0016],
-              [0.0019, 0.0, 0.0013],
-              [0.0013, -0.0017, 0.0014],
-              [0.0024, 0.0011, 0.001],
-            ];
-      for (const [sx, sz, r, c = black] of spots)
-        for (const s of [-1, 1]) {
-          const e = Math.min(1, (sx / (Wd / 2)) ** 2 + (sz / (L * 0.39)) ** 2);
-          ball(s * sx, Hh * 0.5 + Hh * 0.5 * Math.sqrt(1 - e) + 0.00005, sz, r, 0.0003, r, c);
+      const body=loft('ladybirdShell',[[.36,0],[.42,1.74],[.67,2.39],[1.22,2.72],[1.84,2.61],[2.46,2.16],[3,1.48],[3.31,.82],[3.4,0]],20);
+      add(body,0,0,0,1,1,1.09,shell,'white',0,0,0,'porcelain');
+      ball(0,.535,.26,4.48,.67,4.99,black);
+      // Seat markings tangent to the curved wing cases.
+      for(const s of [-1,1]){
+        const dark=form==='black';
+        const marks=dark ? [[1.2,.45,1.34]] : [[1.11,1.56,.94],[1.73,.06,.92],[1.21,-1.45,.83],[2.17,-.86,.66]];
+        for(const [u,w,d] of marks){
+          const r=Math.hypot(u,w),h=Math.sqrt(2.72**2-r*r);
+          add('ball',u*s,.81+h*.97,w*1.09,d,.27,d,dark?0xd23715:black,'white',Math.asin(r/2.72),Math.atan2(u*s,w),0,'petal');
         }
-      // The shield behind the head, white with its black M, and the head.
-      ball(0, Hh * 0.55, L * 0.42, Wd * 0.72, Hh * 0.55, L * 0.22, cream);
-      ball(0, Hh * 0.75, L * 0.42, Wd * 0.3, Hh * 0.3, L * 0.16, black);
-      ball(0, Hh * 0.4, L * 0.54, Wd * 0.42, Hh * 0.38, L * 0.12, black);
-      if (form === 'dead') return;
-      // Legs tucked, just showing at the edge; feelers short and clubbed.
-      for (const s of [-1, 1]) for (const k of [-1, 0, 1]) line(s * Wd * 0.4, Hh * 0.15, k * 0.0015, s * Wd * 0.55, 0.0001, k * 0.0018, 0.00018, 0x5a2a12);
-      for (const s of [-1, 1]) line(s * 0.0006, Hh * 0.45, L * 0.58, s * 0.0011, Hh * 0.5, L * 0.66, 0.00009, 0x3a1a0a);
+        ball(.64*s,1.57,2.44,2.08,1.47,1.78,cream);
+        ball(.48*s,1.96,2.48,1.22,.97,1.49,black);
+        line(.42*s,1.34,3.32,1.06*s,1.55,4.1,.077,black);
+        ball(s*1.06,1.55,4.1,.24,.23,.34,black);
+        for(const k of [-1,0,1]){
+          const knee=[s*2.42,.83,k*1.56];
+          line(s*1.37,.57,k*1.22,...knee,.146,black);
+          const end=form==='dead' ? [s*1.3,-.67,k*1.52+.4] : [s*2.9,.125,k*1.91];
+          line(...knee,...end,.111,0x4d2a14);
+          line(...end,end[0]+s*(form==='dead'?-.7:.26),end[1],end[2]+.31,.083,black);
+        }
+      }
+      ball(0,1.25,3.29,2.13,1.32,1.39,black);
+      for(let k=-4;k<4;k++){
+        const at=i=>[0,.71+2.677*Math.cos(i*.29),2.79*Math.sin(i*.29)];
+        line(...at(k),...at(k+1),.052,0x491f0c);
+      }
     },
-    1,
+    .001,
     pitch,
     roll,
   );
 }
 // The dead one, on its back, the legs folded over its belly.
 function dead(x, z, yaw) {
-  group(x, 0, z, yaw, () => {
-    ball(0, 0.0017, 0, 0.0055, 0.0034, 0.0053, 0xc85a1a);
-    ball(0, 0.0034, 0, 0.0036, 0.0006, 0.004, 0x1a120e);
-    for (const s of [-1, 1]) for (const k of [-1, 0, 1]) line(s * 0.0012, 0.0036, k * 0.0012, s * 0.0005, 0.0046, k * 0.0016, 0.00016, 0x6a3a1a);
-  });
+  beetle(x,.0034,z,yaw,'dead',0,pi);
+
 }
 
 export function ladybirds45(x, z, yaw) {
@@ -75,7 +73,7 @@ export function ladybirds45(x, z, yaw) {
     for (let k = 0; k < 56; k++) {
       const v = 0.012 + ((k * 0.61803) % 1) * 0.2,
         deep = Math.abs(v - 0.11) / 0.1,
-        u = 0.004 + ((k * 0.3819 + 0.2) % 1) * (0.085 - 0.06 * deep);
+        u = 0.004 + ((k * 0.273 + 0.2) % 1) * (0.085 - 0.06 * deep);
       const form = k % 9 === 4 ? 'black' : k % 5 === 2 ? 'pale' : 'orange';
       beetle(u, 0, v, pi / 2 + Math.sin(k * 2.3) * (u > 0.03 ? 2.5 : 0.7), form);
     }

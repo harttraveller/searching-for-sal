@@ -1,3 +1,4 @@
+import {mm,sweep,coat,oval,bands} from './assets/wildlife.js';
 // A late monarch on Side B's window ledge. The last of the fall migration
 // still come down Hudson Street at the end of October, and on a cold
 // morning they can't fly until they've warmed up. This one has found the
@@ -169,53 +170,20 @@ function art() {
 
 // The body, nose toward +z, legs toward -y.
 function body() {
-  const black = 0x15110f;
-  add("ball", 0, 0.002, -0.0125, 0.0042, 0.0042, 0.019, black, "white");
-  add(
-    "ball",
-    0,
-    0.0024,
-    0.0015,
-    0.0055,
-    0.005,
-    0.0095,
-    black,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add("ball", 0, 0.0024, 0.0075, 0.0042, 0.004, 0.0038, black, "white");
-  // White freckles on the thorax and the head.
-  for (const [x, z] of [
-    [-0.0016, 0.0012],
-    [0.0016, 0.0012],
-    [-0.0012, 0.0042],
-    [0.0012, 0.0042],
-    [-0.0014, 0.0078],
-    [0.0014, 0.0078],
-  ])
-    add("ball", x, 0.0049, z, 0.0008, 0.0005, 0.0008, 0xf4efe4, "white");
-  // Antennae with clubbed tips.
-  for (const s of [-1, 1]) {
-    line(s * 0.0008, 0.0035, 0.009, s * 0.0045, 0.006, 0.021, 0.00035, black);
-    add("ball", s * 0.0045, 0.006, 0.021, 0.001, 0.001, 0.0018, black, "white");
-    // Four walking legs; the front pair is folded up.
-    for (const z of [-0.001, 0.003]) {
-      line(s * 0.0015, 0.001, z, s * 0.005, 0.0009, z - 0.002, 0.0003, black);
-      line(
-        s * 0.005,
-        0.0009,
-        z - 0.002,
-        s * 0.0062,
-        -0.0016,
-        z - 0.003,
-        0.00025,
-        black,
-      );
+  mm(()=>{
+    const freckles=coat('monarchDown',['#211d19','#19120d'],(c,w,h)=>{
+      for(const t of [.09,.22,.78,.91])for(let j=0;j<7;j++){
+        c.fillStyle='#f2e9d9';c.beginPath();c.ellipse(w*t+9*sin(4*j),24+63*j,11,14,0,0,2*pi);c.fill();
+      }
+    },true);
+    sweep('monarchBody',[[0,2,-22,0],[0,2,-20,1.45],[0,2,-13,2],[0,2,-4,1.77],[0,2.2,0,2.81],[0,2.3,3,2.5],[0,2,5.6,1.27],[0,2.2,7.8,2.16],[0,2,9.7,0]],0xffffff,freckles,16);
+    for(const s of [-1,1]){
+      oval(1.5*s,2.6,8,1.93,2.4,2.4,0x100c09);
+      sweep('monarchFeel'+s,[[s*.8,3.5,8.8,.26],[s*2.6,5.3,14,.19],[s*4,6,19,.22],[s*4.5,6,20.8,.48],[s*4.9,6,22,0]],0x1d1310);
+      for(const j of [-1,1])sweep('monarchFoot'+s+j,[[s*1,.8,1+2*j,.37],[s*4.7,1.52,1+3*j,.28],[s*6,.41,1+4*j,.23],[s*6.5,-1.4,1+5*j,.17],[s*7,-1.45,1+6*j,0]],0x17110e,'white',6);
+      sweep('monarchFore'+s,[[s*.87,1,5,.4],[s*1.5,.1,6,.27],[s*.65,.43,7.4,0]],0x43362b);
     }
-  }
+  });
 }
 function wing(s, tag) {
   // Lying flat from the hinge out to s*span, head end forward.

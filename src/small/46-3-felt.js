@@ -37,8 +37,15 @@ export function felt46() {
     x0 = -2.2,
     x1 = -4.62;
   // The felt, cut from an old hammer cloth, laid in two lengths.
-  plane((x0 + x1) / 2 + 0.6, 0.0012, z, 1.2, 0.05, 0x5e6066, 'white', 0, -pi / 2, 0, 'petal');
-  plane((x0 + x1) / 2 - 0.6, 0.0012, z + 0.004, 1.22, 0.05, 0x63656a, 'white', 0.01, -pi / 2, 0, 'petal');
+  for(const [x,dz,w,a] of [[(x0+x1)/2+.6,0,1.2,0],[(x0+x1)/2-.6,.004,1.22,.01],[x0+.025,.6,1.2,pi/2]]){
+    group(x,0,z+dz,a,()=>{
+      box(0,.0006,0,w,.0012,.05,0x63656a,'white',0,0,0,'petal');
+      for(let k=0;k<42;k++){
+        const u=w*(k/42-.5),v=k%2?.025:-.025;
+        line(u,.001,v*.91,u+.004*Math.cos(k),.001+.00065*Math.sin(k),v*1.09,.00014,0x7f8085,'pole','white','petal');
+      }
+    });
+  }
   // From the foot of the bed it turns to the skirting under the window.
   plane(x0 + 0.025, 0.0013, z + 0.6, 0.05, 1.2, 0x5e6066, 'white', 0, -pi / 2, 0, 'petal');
   // Tacks at the joins.

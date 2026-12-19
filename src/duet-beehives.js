@@ -1,3 +1,5 @@
+import {loft} from './assets/profiles.js';
+import {mm,sectioned,coat,oval,sweep} from './assets/wildlife.js';
 // Celeste's bees. On the flat back deck of 48, behind the slate ridge where
 // nobody on the sidewalk can see, Celeste from the fourth floor keeps two
 // hives on cinder blocks: a pale yellow one with a little sun on its front
@@ -342,33 +344,27 @@ function paint() {
     });
   });
 
-  canvas("duetBeeWing", 64, 32, (c, w, h) => {
-    c.clearRect(0, 0, w, h);
-    c.fillStyle = "rgba(226,234,238,0.78)";
-    c.beginPath();
-    c.ellipse(32, 16, 30, 12, 0.05, 0, pi * 2);
-    c.fill();
-    c.strokeStyle = "rgba(90,80,70,0.7)";
-    c.lineWidth = 1.2;
-    c.beginPath();
-    c.moveTo(3, 15);
-    c.lineTo(48, 9);
-    c.moveTo(10, 16);
-    c.lineTo(40, 20);
-    c.lineTo(52, 14);
-    c.stroke();
+  canvas("duetBeeWing",272,136,(c,w,h)=>{
+    c.beginPath();c.moveTo(6,62);
+    c.bezierCurveTo(113,1,255,1,263,52);
+    c.bezierCurveTo(268,109,203,108,144,98);
+    c.quadraticCurveTo(51,82,6,62);c.closePath();
+    c.fillStyle='#bdd4d8cb';c.fill();c.strokeStyle='#6d5533';c.lineWidth=4;c.stroke();c.clip();
+    c.lineWidth=2.2;
+    for(const path of [[[7,62],[103,39],[193,34],[264,53]],[[7,62],[97,59],[172,70],[225,59],[267,68]],[[11,62],[112,80],[167,93],[253,90]],[[94,38],[103,59],[105,78]],[[155,70],[167,47],[191,34],[205,12]],[[170,70],[176,90]],[[195,36],[212,61],[232,87]],[[98,56],[122,19]]]){
+      c.beginPath();for(const p of path)c.lineTo(...p);c.stroke();
+    }
   });
-
-  shapes.duetHoneyJar ??= new T.CylinderGeometry(0.5, 0.5, 1, 6);
 }
 
 // ---- The hives -------------------------------------------------------------
 
 function cinder(x, z) {
-  box(x, H.block / 2, z, 0.19, H.block, 0.39, 0x8f8b84, "stone");
-  // Laid on their sides with the cores facing the deck.
-  for (const v of [-0.088, 0.088])
-    box(x, H.block / 2, z + v, 0.193, 0.12, 0.13, 0x3b3834, "stone");
+  for(const s of [-1,1]){
+    box(x,H.block/2+s*.078,z,.19,.034,.39,0x96928b,'stone');
+    box(x,H.block/2,z+s*.176,.19,.122,.038,0x8f8b84,'stone');
+  }
+  box(x,H.block/2,z,.19,.122,.038,0x8f8b84,'stone');
 }
 
 function hive(h) {
@@ -383,7 +379,7 @@ function hive(h) {
       box(s * 0.13, SLOT.y, 0.248, 0.16, 0.02, 0.02, 0xb08c63, "wood");
     }
     box(0, 0.23, -0.248, 0.42, 0.02, 0.02, wood, "wood");
-    box(0, SLOT.y, 0.244, 0.1, 0.019, 0.012, 0x130e0a);
+    box(0, SLOT.y, 0.218, 0.1, 0.019, 0.012, 0x130e0a);
     // The brood box and the super, with a dark seam between.
     const deepY = (H.deep0 + H.deep1) / 2,
       deepH = H.deep1 - H.deep0;
@@ -400,6 +396,13 @@ function hive(h) {
     ])
       for (const s of [-1, 1])
         box(s * 0.2105, y, 0, 0.004, ht, 0.12, 0x5d4632, "wood");
+    for(const [h0,ht] of [[H.deep0,deepH],[H.deep1+.002,supH]])for(const s of [-1,1])for(const dir of [-1,1]){
+      for(let j=0;j<7;j++){
+        const end=j%2===0;
+        box(s*.201,h0+(j+.5)*ht/7,dir*.246,end?.020:.019,ht/7-.0009,end?.019:.021,end?0xa87643:0xb08f6d,'wood');
+      }
+      for(const y of [h0+.015,h0+ht-.015])oval(s*.202,y,.256, .004,.004,.002,0x59564e);
+    }
     // Telescoping cover in galvanised tin, and a brick for the wind.
     box(
       0,
@@ -436,7 +439,10 @@ function kit() {
   const x = 3.74,
     z = -5.55;
   group(x, 0, z, 0.4, () => {
-    pole(0, 0.18, 0, 0.145, 0.36, 0xded9cc, "white");
+    mm(()=>sectioned('hivePail',[[0,0],[0,143],[8,149],[342,156],[352,160],[360,160],[360,0]],0xded9cc,'white',40));
+    for(const y of [.18,.196,.318,.342])ring(0,y,0,.154,.003,0xadaca1,pi/2);
+    for(const s of [-1,1])oval(s*.155,.305,0,.013,.032,.032,0x756d59);
+    sweep('pailHandle',[[-.158,.305,0,.003],[-.139,.23,.056,.003],[0,.174,.101,.003],[.139,.23,.056,.003],[.158,.305,0,.003]],0x807966);
     ring(0, 0.012, 0, 0.152, 0.012, 0xd6d1c3, pi / 2);
     ring(0, 0.09, 0, 0.148, 0.007, 0xd6d1c3, pi / 2);
     solid(0, 0.18, 0, 0.3, 0.36, 0.3);
@@ -445,33 +451,12 @@ function kit() {
     pole(-0.03, top + 0.085, 0, 0.048, 0.17, 0xb2b0a8, "white", "metal");
     for (const y of [top + 0.04, top + 0.13])
       ring(-0.03, y, 0, 0.058, 0.0025, 0x8c8a84, pi / 2);
-    add(
-      "cap",
-      -0.03,
-      top + 0.2,
-      0,
-      0.1,
-      0.06,
-      0.1,
-      0xa9a7a0,
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    line(-0.03, top + 0.225, 0, 0.0, top + 0.265, 0.02, 0.009, 0xa09e97);
-    ball(
-      0.002,
-      top + 0.268,
-      0.022,
-      0.018,
-      0.012,
-      0.018,
-      0xb59a6a,
-      "white",
-      "fur",
-    );
+    const spout=loft('beeSmoke',[[168,48],[171,52],[179,51],[198,39,38,3,4],[221,21,20,9,13],[247,11,12,17,27],[262,10,11,23,35],[263,8,9,23,35],[246,9,10,17,27],[219,16,17,9,13],[199,0,0,3,4]],32);
+    add(spout,-.03,top,0,.001,.001,.001,0xa9a7a0,'white',0,0,0,'metal');
+    for(let j=0;j<16;j++){
+      const a=j*pi/8;
+      line(-.03+.058*cos(a),top+.04,.058*sin(a),-.03+.058*cos(a),top+.13,.058*sin(a),.001,0x797466);
+    }
     for (const s of [0, 1])
       box(
         0.04 + s * 0.022,
@@ -513,13 +498,13 @@ function kit() {
 function saucer() {
   const r = variation(4810);
   group(SAUCER.x, 0, SAUCER.z, 0, () => {
-    add("cap", 0, 0.014, 0, 0.24, 0.028, 0.24, 0xb2623f, "stone", pi);
+    mm(()=>sectioned('beeSaucer',[[0,0],[0,94],[4,101],[23,118],[28,120],[32,117],[32,112],[26,110],[13,99],[11,94],[11,0]],0xb2623f,'stone',44));
     pole(0, 0.022, 0, 0.105, 0.002, 0x56646b, "white", "glaze");
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4,
         d = 0.03 + 0.065 * r();
       add(
-        "pebble",
+        "ball",
         d * cos(a),
         0.024,
         d * sin(a),
@@ -539,40 +524,24 @@ function saucer() {
 function jar() {
   const { x, y, z } = JAR;
   group(x, y, z, 0, () => {
-    add(
-      "duetHoneyJar",
-      0,
-      0.039,
-      0,
-      0.068,
-      0.078,
-      0.068,
-      0xcc8320,
-      "white",
-      0,
-      0,
-      0,
-      "glaze",
-    );
-    add(
-      "duetHoneyJar",
-      0,
-      0.084,
-      0,
-      0.069,
-      0.012,
-      0.069,
-      0xe8e2d0,
-      "white",
-      0,
-      0,
-      0,
-      "glass",
-    );
-    pole(0, 0.095, 0, 0.03, 0.012, 0xc9a24a, "white", "metal");
-    add("cap", 0, 0.094, 0, 0.088, 0.032, 0.088, 0xffffff, "duetGingham");
-    pole(0, 0.1105, 0, 0.028, 0.002, 0xffffff, "duetGingham");
-    ring(0, 0.091, 0, 0.033, 0.0016, 0xe9e1cf, pi / 2);
+    // Six flat faces with rounded arrises, a separate meniscus and gathered cotton.
+    if(!shapes.honeySkirt){
+      for(const [key,profile] of [['honeyGlass',[[0,0],[0,30],[2,33],[5,34],[77,34],[82,33],[86,30],[93,30],[93,27],[87,27],[81,31],[6,31],[4,28],[4,0]]],['honeyFill',[[4,0],[4,29],[7,31],[74,31],[73,28],[73,0]]],['honeySkirt',[[75,43],[85,37],[90,33],[96,34],[104,31],[106,27],[106,0]]]]){
+        const n=72,g=shapes[loft(key,profile,n)],p=g.attributes.position;
+        for(let i=0;i<p.count;i++){
+          const a=(i%n)*2*pi/n;
+          const fold=key==='honeySkirt';
+          const k=fold?1+.06*sin(11*a)*Math.min(1,Math.abs(92-p.getY(i))/14):.866/Math.cos((i%12-6)*pi/36);
+          p.setXYZ(i,p.getX(i)*k,p.getY(i)+(fold&&p.getY(i)<89?sin(7*a)*3:0),p.getZ(i)*k);
+        }
+        g.computeVertexNormals();
+      }
+    }
+    add('honeyGlass',0,0,0,.001,.001,.001,0xffebc2,'white',0,0,0,'glass');
+    add('honeyFill',0,0,0,.001,.001,.001,0xc87919);
+    pole(0,.095,0,.03,.012,0xc9a24a,'white','metal');
+    add('honeySkirt',0,0,0,.001,.001,.001,0xffffff,'duetGingham');
+    ring(0,.091,0,.034,.00165,0xeadbba,pi/2);
     // The flat face toward the deck carries the label.
     plane(-0.0297, 0.04, 0, 0.03, 0.038, 0xffffff, "duetHoneyLabel", -pi / 2);
   });
@@ -581,61 +550,21 @@ function jar() {
 // ---- A bee, built with its wing hinge at the origin, nose +z ---------------
 
 const FEET = 0.0062; // hinge height above whatever it stands on
-function beeBody() {
-  ball(0, -0.0021, 0, 0.0042, 0.004, 0.0044, 0x7a5c33, "white", "fur");
-  ball(0, -0.0026, 0.0036, 0.0032, 0.003, 0.0022, 0x2a2018);
-  add(
-    "ball",
-    0,
-    -0.0029,
-    -0.0052,
-    0.0044,
-    0.0072,
-    0.004,
-    0xffffff,
-    "duetBeeBands",
-    pi / 2 - 0.15,
-  );
-  for (const s of [-1, 1]) {
-    for (let k = 0; k < 3; k++) {
-      const z = 0.0014 - k * 0.0014;
-      line(
-        s * 0.0012,
-        -0.0034,
-        z,
-        s * 0.0042,
-        -FEET,
-        z + (1 - k) * 0.0019,
-        0.00026,
-        0x241a12,
-      );
+function beeBody(){
+  mm(()=>{
+    sweep('honeyAbdomen',[[0,-3.6,-8.9,0],[0,-3.5,-7.9,1.3],[0,-3,-6,2.17],[0,-2.6,-3.6,2.03],[0,-2.5,-1,.96]],0xffffff,'duetBeeBands',10,12);
+    sweep('honeyThorax',[[0,-2.3,-2,1.1],[0,-2.2,-.6,2.14],[0,-2.3,.86,2],[0,-2.4,2.5,1.2],[0,-2.9,3.48,1.59],[0,-3.6,4.8,0]],0xffffff,coat('beeVelvet',['#33211b','#30231a','#ad752e','#896432'],undefined,true),10,12);
+    for(const s of [-1,1]){
+      sweep('beeEye'+s,[[s*.84,-4.1,3.6,0],[s*1.2,-3.3,3.76,.71],[s*1.19,-2.6,3.6,.69],[s*.88,-1.9,3.41,0]],0x191210,'white',7,6);
+      sweep('beeFeel'+s,[[s*.53,-2,4.32,.16],[s*1.24,.12,5.15,.14],[s*1.54,.17,5.4,.13],[s*2,-.31,7.25,.21],[s*2,-.35,7.5,0]],0x261a0e,'white',5,9);
+      for(let j=-1;j<=1;j++)sweep('beeFoot'+s+j,[[s*1,-3,1.19*j,.28],[s*2.6,-3.4,2*j,.31],[s*3,-3.3,2.35*j,.22],[s*3.55,-5.7,3*j,j<0?.42:.19],[s*4.2,-6.1,3.3*j,.13],[s*4.74,-6.14,3.5*j,0]],0x261c10,'white',5,9);
     }
-    line(
-      s * 0.0006,
-      -0.0017,
-      0.0045,
-      s * 0.0019,
-      0.0001,
-      0.0071,
-      0.0002,
-      0x1e1610,
-    );
-  }
+  });
 }
 function beeWing(s) {
-  const x = s * 0.0044;
-  plane(
-    x,
-    0.0002,
-    -0.0012,
-    0.0085,
-    0.0042,
-    0xffffff,
-    "duetBeeWing",
-    0,
-    -pi / 2,
-  );
-  plane(x, 0.0001, -0.0012, 0.0085, 0.0042, 0xe6ece9, "duetBeeWing", 0, pi / 2);
+  // The narrower hind wing hooks under the forewing along the trailing vein.
+  plane(s*.0036,0,-.0023,.0067,.0029,0xe4e5d7,'duetBeeWing',s*.43,-pi/2);
+  plane(s*.0044,.0002,-.0012,.0085,.0042,0xffffff,'duetBeeWing',s*.16,-pi/2);
 }
 function beePollen() {
   for (const s of [-1, 1])

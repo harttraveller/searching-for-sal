@@ -77,7 +77,7 @@ export const pulls = [
   ],
 ];
 pulls.forEach(([spine, page], i) => {
-  cell('lxSpine' + i, 7, (c, w, h) => set(c, [spine], 10, h * 0.74, 'bold #px Georgia', h * 0.55));
+  cell('lxSpine' + i, 7, (c, w, h) => { c.font='bold '+h*.54+'px Georgia'; c.fillText(spine,10,h*.71,w-20); });
   cell('lxLeaf' + i, 0.72, page);
 });
 

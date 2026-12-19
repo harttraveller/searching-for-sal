@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // 48 Hudson, third floor, on the Duet's coffee table, for the eight-
 // millimetre visitor who has climbed it: the cake of rosin Luis draws his
 // bow across, worn into a glassy groove, the amber dust that comes off it
@@ -22,7 +23,7 @@ export function rosin() {
     cz = -3.516;
   group(cx, top, cz, 0, () => {
     // The groove the bow has worn across the top of the cake, glassy.
-    plane(0, 0.0345, 0, 0.05, 0.007, 0xd88a2a, 'white', 0.35, -pi / 2, 0, 'glass');
+    stain(0,.0345,0,.025,.003,0xc17825,.35,'glass');
     // The drift of dust off its foot, toward the bow, thinning.
     for (let k = 0; k < 70; k++) {
       const t = r(k),

@@ -1,3 +1,4 @@
+import {lid,vapour} from './assets/yard-details.js';
 // A Village Coffee cup left on top of the parking pay station. Whoever
 // bought it set it down to work the keypad, paid for two hours by plate,
 // and walked off with the receipt and without the coffee. It is still hot
@@ -44,9 +45,7 @@ export function payStationCup() {
     add('cap', 0, 0.085, 0, 0.088, 0.17, 0.088, 0xffffff, 'ccCafeCup', pi, 0, 0, 'lit');
     // Kraft sleeve and the white lid with its sip hole.
     add('cap', 0, 0.075, 0, 0.083, 0.06, 0.083, 0xb98b57, 'white', pi, 0, 0, 'lit');
-    add('pole', 0, 0.176, 0, 0.092, 0.012, 0.092, 0xf0ede6, 'white', 0, 0, 0, 'lit');
-    add('pole', 0, 0.186, 0, 0.078, 0.01, 0.078, 0xf0ede6, 'white', 0, 0, 0, 'lit');
-    add('box', 0.024, 0.1915, 0, 0.012, 0.002, 0.005, 0x2a2420, 'white', 0, 0, 0, 'lit');
+    lid(.191);
     // Steam: three wisps rising from the sip hole, turning as they go.
     for (let k = 0; k < 3; k++)
       animateParts(
@@ -60,7 +59,7 @@ export function payStationCup() {
           m.multiply(new T.Matrix4().makeScale(s, s, s));
           return false;
         },
-        () => add('ball', 0.024, 0.19, 0, 0.03, 0.05, 0.03, 0xffffff, 'white', 0, 0, 0, 'haze'),
+        () => group(.024,.19,0,k*.6,vapour),
         12,
       );
   });

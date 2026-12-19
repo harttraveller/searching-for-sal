@@ -34,13 +34,22 @@ export function clippings() {
   group(x, 0, z, pi / 2, () => {
     for (let k = 0; k < 3; k++) {
       const y = 0.007 + k * 0.0142;
-      box(0, y, 0, 0.036, 0.014, 0.053, k === 1 ? 0xd8c690 : 0xc8b480, 'white', 0, 0, 0, 'petal');
+      for(const side of [-1,1]){
+        box(0,y+side*.00657,0,.036,.00077,.053,0xd8c690,'white',0,0,0,'petal');
+        box(side*.0176,y,0,.0008,.0125,.053,0xc8b480,'white',0,0,0,'petal');
+      }
+      if(k<2) {
+        box(0,y,.026,.033,.011,.001,0xe2d4b7,'white',0,0,0,'petal');
+        ball(0,y,.027,.0025,.0025,.0025,0x943a25,'white','petal');
+      }
       plane(0.0181, y, 0, 0.051, 0.012, blue, 'white', pi / 2, 0, 0, 'petal');
       if (k === 0) slip('p49box', 0.01815, y, 0, 0.02, blue, pi / 2);
     }
     // The top drawer, out a little on its pull.
     slide(0, 0, 0, [0, 0, 0.026], { title: ['Pull the drawer', 'Push the drawer in'], sound: 'drawer', reach: 0.45, time: 0.5, kind: 'drawer' }, () => {
       const y = 0.0355;
+      box(0,y-.0055,0,.033,.00077,.052,0xb9a276,'white',0,0,0,'petal');
+      for(const side of [-1,1])box(side*.016,y,0,.0007,.011,.052,0xd4c093,'white',0,0,0,'petal');
       box(0, y, 0.027, 0.034, 0.012, 0.0012, 0xf0e8d6, 'white', 0, 0, 0, 'petal');
       ball(0, y, 0.0285, 0.003, 0.003, 0.003, 0x9a2a24, 'white', 'petal');
       // The clippings stood on edge inside, the 1984 one at the front.

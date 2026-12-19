@@ -1,3 +1,5 @@
+import {loft} from './assets/profiles.js';
+import {coat} from './assets/wildlife.js';
 // Under the silver wagon parked by the lamp (CLP 1332), well up behind the
 // front crossmember, a square of sheet metal a shade lighter than the rest
 // of the underbody is held on by four screws. The stencil on it reads
@@ -385,6 +387,24 @@ export function gerbilEngine(cutaway = false) {
   const balls = pool(ball, "white", "label", 72, 6, true);
   const fur = pool(new T.SphereGeometry(0.5, 24, 16), "white", "label", 24, 6, true);
   fur.mesh.material.defines.FLEECE = 1;
+  // The turning head and bounding trunk have independent pivots. Their
+  // collars overlap so a turn never opens the throat at the shoulder.
+  const pelt=coat('gerbilPile',['#a87640','#c09452','#dbac73','#ebd2ac','#ffeacd'],undefined,true);
+  const sculpt=(key,rows)=>pool(shapes[loft(key,rows,26)],pelt,'label',1,6,true);
+  const trunk=sculpt('gerbilTrunk',[[5,0,0,2],[7,10,25,3],[12,17,37,3],[19,21,42,4],[29,24,45,3],[38,22,43,1],[47,16,34,-3],[52,9,22,-9],[54,0,0,-12]]);
+  const skull=sculpt('gerbilSkull',[[-17,0,0,-13],[-15,11,17,-15],[-11,17,22,-14],[-5,20,25,-14],[1,20,24,-14],[7,18,20,-13],[13,15,16,-11],[18,10,10,-10],[21,0,0,-10]]);
+  const arc=new T.CatmullRomCurve3([[32,24],[40,22],[50,23],[61,30],[68,42],[72,54],[70,62]].map(([x,y])=>new T.Vector3(x,y,0)));
+  const brush=new T.TubeGeometry(arc,28,1,12);
+  const coords=brush.attributes.position;
+  for(let i=0;i<coords.count;i++){
+    const t=Math.floor(i/13)/28,center=arc.getPointAt(t);
+    const r=t<.8?3.4-1.9*t:1.98+2.2*sin((t-.8)*pi*5)-1.98*((t-.8)*5)**3;
+    const v=new T.Vector3().fromBufferAttribute(coords,i).sub(center).multiplyScalar(r).add(center);
+    coords.setXYZ(i,v.x,v.y,v.z);
+  }
+  brush.computeVertexNormals();
+  const tuft=pool(brush,'white','label',1,6,true);
+  for(const p of [trunk,skull,tuft])p.mesh.material.defines.FLEECE=1;
   const rims = pool(rim, "white", "label", 8, 6, true);
   const bulb = pool(ball, "white", "glow", 1, 6, true);
   const card = pool(plane, "duetGerbilEmployee", "label", 1, 6, true);
@@ -770,27 +790,18 @@ export function gerbilEngine(cutaway = false) {
       .multiply(shift.makeTranslation(0, bob, 0))
       .premultiply(CAR);
     // Facing -x in its own frame, y up from the rungs.
-    fur.put(
-      M(0.004, 0.028, 0, 0.079, 0.046, 0.046, 0, 0, 0.04 * go * sin(stride), G),
-      FUR,
-    );
-    fur.put(M(0.006, 0.039, 0, 0.069, 0.028, 0.04, 0, 0, 0, G), FUR_BACK);
-    fur.put(M(0.002, 0.018, 0, 0.059, 0.026, 0.039, 0, 0, 0, G), BELLY);
-    fur.put(M(0.026, 0.029, 0, 0.041, 0.039, 0.048, 0, 0, 0, G), FUR);
-    fur.put(M(-0.027, 0.031, 0, 0.034, 0.034, 0.039, 0, 0, -0.14, G), BELLY);
+    trunk.put(M(0,0,0,.001,.001,.001,0,pi/2,.04*go*sin(stride),G),0xffffff);
     // The head turns and tips down to look at whoever opened the flap.
     const H = new T.Matrix4()
       .makeTranslation(-0.034, 0.043, 0)
       .multiply(turn.makeRotationY(-0.29 - 0.49 * look))
       .multiply(shift.makeRotationZ(0.18 + 0.41 * look + 0.03 * go * sin(stride * 2)))
       .premultiply(G);
-    fur.put(M(-0.012, 0.002, 0, 0.044, 0.039, 0.039, 0, 0, 0, H), FUR);
-    fur.put(M(-0.024, -0.007, 0, 0.026, 0.019, 0.024, 0, 0, 0, H), BELLY);
+    skull.put(M(0,0,0,.001,.001,.001,0,pi/2,0,H),0xffffff);
     balls.put(M(-0.039, -0.002, 0, 0.006, 0.006, 0.008, 0, 0, 0, H), 0xd47469);
     const blink = 1 - Math.exp(-(((time + 0.4) % 3.14 - 1.57) ** 2) / 0.0015);
     for (const s of [-1, 1]) {
-      fur.put(M(-0.03, -0.006, s * 0.007, 0.018, 0.016, 0.017, 0, 0, 0, H), BELLY);
-      fur.put(M(-0.013, -0.004, s * 0.014, 0.021, 0.02, 0.014, 0, 0, 0, H), 0xe6c389);
+      balls.put(M(-.041,-.001,s*.002,.0015,.0014,.0015,0,0,0,H),0x662d30);
       balls.put(
         M(-0.023, 0.006, s * 0.016, 0.009, 0.001 + 0.008 * blink, 0.006, 0, 0, 0, H),
         0x161210,
@@ -850,20 +861,7 @@ export function gerbilEngine(cutaway = false) {
       );
     }
     // The tail trails along the rungs behind, with a dark tuft.
-    let prev = null;
-    for (let k = 0; k < 6; k++) {
-      const a = psi + 0.42 + k * 0.13,
-        r = rin - 0.012 - 0.002 * k + 0.003 * sin(time * 6 + k),
-        p = [
-          WHEEL.x + r * cos(a),
-          WHEEL.y + r * sin(a),
-          WHEEL.z + 0.004 * sin(time * 4 + k * 0.8),
-        ];
-      if (prev)
-        rod(rods, prev, p, 0.0028 - 0.0002 * k, k > 3 ? 0x6e5232 : FUR_BACK);
-      prev = p;
-    }
-    balls.put(M(prev[0], prev[1], prev[2], 0.012, 0.009, 0.009), 0x4a3522);
+    tuft.put(M(0,0,0,.001,.001,.001,0,.065*sin(time*4),0,G),0x8c643e);
 
     if (cutaway === "gerbil") return finish(true);
 

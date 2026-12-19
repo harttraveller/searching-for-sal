@@ -1,4 +1,4 @@
-import { ball, box, group, line, plane, solid, pi } from '../../../render.js';
+import { ring, pole, ball, box, group, line, plane, solid, pi } from '../../../render.js';
 import { mover } from '../../../works.js';
 import { slip, tag } from '../../../roofs/kit.js';
 
@@ -12,15 +12,23 @@ export function raceClock() {
         box(0, 0.05 + k * 0.1, s * 0.2, 0.62, 0.08, 0.02, 0xa07b52, 'wood');
         box(s * 0.3, 0.05 + k * 0.1, 0, 0.02, 0.08, 0.4, 0x9a7650, 'wood');
       }
+    for(const s of [-1,1])for(const t of [-1,1]) box(.277*s,.197,.174*t,.026,.395,.03,0x926842,'wood');
     box(0, 0.405, 0, 0.62, 0.02, 0.42, 0x8f6c48, 'wood');
     solid(0, 0.21, 0, 0.62, 0.42, 0.42);
     // The clock: a wooden case, brass corners, the dial behind glass.
     group(0.05, 0.415, -0.02, -0.25, () => {
       box(0, 0.075, 0, 0.21, 0.15, 0.17, 0x4a2e1c, 'wood');
       for (const u of [-1, 1]) for (const v of [-1, 1]) box(u * 0.1, 0.075, v * 0.08, 0.02, 0.152, 0.02, 0xc9a050, 'white', 0, 0, 0, 'metal');
-      tag('w46dial', 0, 0.151, 0, 0.11, 0, -pi / 2);
-      plane(0, 0.1515, 0, 0.12, 0.12, 0xfff7e0, 'white', 0, -pi / 2, 0, 'label');
-      plane(0, 0.155, 0, 0.13, 0.13, 0xd8e4e4, 'white', 0, -pi / 2, 0, 'glass');
+      pole(0,.151,0,.061,.002,0xfff7e0);
+      tag('w46dial',0,.1523,0,.11,0,-pi/2);
+      ring(0,.154,0,.062,.004,0xc9a050,pi/2,0,'metal');
+      ring(0,.156,0,.059,.0013,0xb6a181,pi/2,0,'metal');
+      for(let i=0;i<12;i++) {
+        const a=i*pi/6;
+        box(.054*Math.sin(a),.1526,.054*Math.cos(a),.002,.001,.005,0x301c12,'white',a);
+      }
+      for(const a of [.42,2.62])line(0,.154,0,.046*Math.sin(a),.154,.046*Math.cos(a),.0015,0x221518);
+      pole(0,.154,0,.004,.004,0xbb904a,'white','metal');
       // The striking lever: a pigeon's rubber goes in the slot and the
       // lever comes down on it.
       box(0, 0.12, 0.09, 0.06, 0.02, 0.012, 0x1d1b18, 'white', 0, 0, 0, 'metal');

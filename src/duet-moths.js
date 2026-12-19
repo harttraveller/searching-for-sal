@@ -1,3 +1,4 @@
+import {mm,sweep,coat,oval,bands} from './assets/wildlife.js';
 // Moths at the lamp by the newsstand. Late October on Hudson Street the
 // last moths of the year are still about, and when the photocells switch
 // the lanterns on at dusk three of them find the hollow post's lantern:
@@ -97,39 +98,19 @@ function wingsAndBody() {
 
 // One moth, nose toward +z, feet toward -y; the wings hinge along the body.
 const span = 0.014;
-function body() {
-  add(
-    "duetMothBody",
-    0,
-    0,
-    0,
-    0.0042,
-    0.0042,
-    0.016,
-    0x6c5a44,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add(
-    "duetMothBody",
-    0,
-    0.0002,
-    0.0085,
-    0.0046,
-    0.0044,
-    0.0048,
-    0x7d6a50,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  for (const s of [-1, 1])
-    line(0, 0.001, 0.01, s * 0.0045, 0.0035, 0.017, 0.0005, 0x4e3e2c);
+function body(){
+  mm(()=>{
+    sweep('lampMoth',[[0,0,-8,0],[0,0,-6,1.28],[0,0,-3,1.7],[0,0,3,2.15],[0,0,5,2.25],[0,0,7,1.7],[0,.22,9,2.12],[0,0,11,0]],0xffffff,coat('mothCoat',['#957752','#5f4d38','#947858','#816745','#5a432c'],undefined,true),12);
+    for(const s of [-1,1]){
+      oval(s*1.77,.37,9.4,1.65,2.12,2,0x2c221a);
+      sweep('mothAnt'+s,[[s*.68,1,10,.18],[s*1.78,2.6,12,.23],[s*3,3.26,15,.17],[s*4.5,3.5,17,0]],0x382b20);
+      for(let j=0;j<11;j++){
+        const t=j/11;
+        line(s*(1.39+2.6*t),2.2+1.3*t,11.8+t*4.6,s*(2.5+2*t),2.2+1.4*t,11.44+t*4.6,.072,0xbfa26c);
+      }
+      for(const j of [-1,0,1])sweep('mothFoot'+s+j,[[s,-1,4+1.4*j,.27],[s*2,-2,4+3*j,.2],[s*4,-2.5,3+4*j,.13],[s*4.4,-3,3+5*j,0]],0x654b30,'white',5,8);
+    }
+  });
 }
 function wing(s) {
   // Lying flat in the x-z plane, from the hinge out to s*span, leading edge

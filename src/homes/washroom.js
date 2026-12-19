@@ -1,3 +1,5 @@
+import { loft, pipe } from '../assets/profiles.js';
+import { toothbrush } from '../assets/household.js';
 import { add, ball, box, group, line, pole, pi } from '../render.js';
 
 const ivory = 0xffefd5,
@@ -8,29 +10,26 @@ const ivory = 0xffefd5,
 // Ellie had already packed a toothbrush when Hal bought another one.
 function tumbler(x, y, z, c, people) {
   const brushes = people[0] === 'hal' ? ['hal', 'ellie', 'ellie'] : people;
-  add('cap', x, y + 0.049, z, 0.097, 0.098, 0.097, c, 'white', pi);
-  pole(x, y + 0.094, z, 0.049, 0.009, ivory);
-  pole(x, y + 0.099, z, 0.042, 0.002, dark);
+  add(loft('ceramicCup',[[0,0],[0,.036],[.01,.039],[.095,.048],[.1,.047],[.1,.043],[.009,.034],[.009,0]]),x,y,z,1,1,1,c);
   brushes.forEach((name, i) => {
     const child = ['littlelou', 'robin', 'bea', 'ellie'].includes(name);
     const color = [0x319587, 0xdf5942, 0xffb634, 0x5982c9][i];
     const dx = (i - (brushes.length - 1) / 2) * 0.026 + (brushes.length === 1 ? -0.034 : 0);
     const Z = z + (i % 2 ? 0.012 : -0.011);
     const Y = y + (child ? 0.143 : 0.181) + 0.005 * i;
-    line(x + dx * 0.52, y + 0.098, Z, x + dx, Y, Z, 0.006, color);
-    box(x + dx, Y + 0.011, Z, 0.012, 0.027, 0.005, color);
-    for (const t of [-1, 1])
-      box(x + dx, Y + 0.011 + 0.006 * t, Z + 0.007, 0.01, 0.01, 0.011, t < 0 ? ivory : 0xbadad7);
+    toothbrush(x+dx*.21,y+.009,Z,x+dx,Y,color);
   });
 }
 
 function pump(x, y, z, c, s) {
   pole(x, y + 0.058, z, 0.041, 0.116, c);
   pole(x, y + 0.054, z, 0.042, 0.052, ivory);
-  box(x, y + 0.054, z + 0.042, 0.025, 0.013, 0.002, c);
+  for(let j=-1;j<=1;j++)add('ball',x+j*.009,y+.053,z+.041,.011,.021,.005,c,'white',0,0,-j*.45);
   add('cap', x, y + 0.127, z, 0.082, 0.022, 0.082, c);
   pole(x, y + 0.146, z, 0.016, 0.025, nickel);
-  box(x - s * 0.02, y + 0.163, z, 0.067, 0.011, 0.017, dark);
+  box(x,y+.163,z,.037,.009,.019,dark);
+  add(pipe('soapNozzle',[[0,.163,0],[.026,.162,0],[.043,.16,0],[.048,.154,0],[.048,.146,0]],.005),x,y,z,1,1,1,dark,'white',0,s>0?pi:0);
+  pole(x-s*.048,y+.146,z,.003,.0007,nickel);
 }
 
 // A flat comb, a sprig rooting in an old jar or an open powder compact.
@@ -38,7 +37,7 @@ function kit(x, y, z, key, c) {
   group(x, y, z, -0.17, () => {
     if (['lou', 'ed', 'hal', 'ken', 'otis', 'zoe', 'artie', 'gia'].includes(key)) {
       box(0, 0.004, -0.015, 0.154, 0.008, 0.014, dark);
-      for (let j = 0; j < 17; j++) box((j - 8) * 0.009, 0.004, 0.006, 0.004, 0.006, 0.035, dark);
+      for(let j=-17;j<=17;j++)add(loft('combTooth',[[0,.0016],[.027,.0012],[.033,.0007],[.034,0]],8),j*.0043,.004,-.01,1,1,1.43,dark,'white',pi/2);
     } else if (['fern', 'park', 'mina', 'asha', 'imani', 'iris', 'architect'].includes(key)) {
       pole(0, 0.043, 0, 0.041, 0.086, amber);
       pole(0, 0.091, 0, 0.032, 0.012, 0x733721);

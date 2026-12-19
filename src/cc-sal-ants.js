@@ -1,3 +1,4 @@
+import {mm,sweep,oval,sectioned} from './assets/wildlife.js';
 // Sal pulls the soft inside out of his roll for the pigeons, and some of
 // it went out of the driver's window onto the bike lane buffer beside his
 // cab. The pigeons took the big pieces. What is left, a scatter of crumbs
@@ -54,28 +55,24 @@ function along(s) {
 }
 
 // One ant, about 3 mm, facing +z, built at the pivot. Legs come separately.
-function body(px, pz) {
-  const at = (x, y, z, w, h, d, c) => ball(px + x, road + y, pz + z, w, h, d, c, 'white', 'metal');
-  at(0, 0.0007, -0.001, 0.0013, 0.001, 0.0014, gloss); // gaster
-  at(0, 0.00065, -0.00025, 0.00045, 0.0005, 0.0004, chitin); // the two nodes
-  at(0, 0.0007, 0.00005, 0.00045, 0.0005, 0.0004, chitin);
-  at(0, 0.0007, 0.0006, 0.0007, 0.0007, 0.0011, chitin); // thorax
-  at(0, 0.00075, 0.00135, 0.001, 0.0008, 0.001, gloss); // head
-  // Antennae, elbowed.
-  for (const s of [-1, 1]) {
-    line(px + s * 0.0002, road + 0.0009, pz + 0.0017, px + s * 0.00055, road + 0.0012, pz + 0.00215, 0.00006, chitin);
-    line(px + s * 0.00055, road + 0.0012, pz + 0.00215, px + s * 0.0007, road + 0.0006, pz + 0.0028, 0.00005, chitin);
-  }
+function body(px,pz){
+  mm(()=>{
+    sweep('antGaster',[[0,.77,-1.66,0],[0,.74,-1.39,.43],[0,.70,-1,.55],[0,.67,-.6,.45],[0,.64,-.36,.17]],gloss,'white',9,10);
+    sweep('antThorax',[[0,.63,-.42,.15],[0,.69,-.19,.2],[0,.61,.04,.15],[0,.69,.37,.31],[0,.71,.73,.35],[0,.69,1.17,.18]],chitin,'white',8,10);
+    sectioned('antHead',[[.34,0,0,1.4],[.47,.34,.34,1.4],[.72,.5,.54,1.38],[1,.41,.39,1.38],[1.17,0,0,1.38]],gloss,'white',10);
+    for(const s of [-1,1]){
+      sweep('antFeel'+s,[[.2*s,.96,1.62,.065],[.55*s,1.24,2.12,.046],[.59*s,1.19,2.2,.054],[.64*s,.9,2.43,.04],[.7*s,.61,2.74,.065],[.7*s,.6,2.8,0]],chitin,'white',5,10);
+      sweep('antBite'+s,[[s*.26,.62,1.68,.135],[s*.21,.59,1.94,.095],[s*.02,.59,2.04,0]],0x251409,'white',6,5);
+      sweep('antEye'+s,[[.4*s,.79,1.43,.04],[.43*s,.86,1.5,.105],[.41*s,.89,1.59,0]],0x160d08,'white',7,5);
+    }
+  },px,road,pz);
 }
-// Three legs, the front and back on one side and the middle on the other.
-function tripod(px, pz, side) {
-  const leg = (s, z0, z1) => {
-    line(px + s * 0.0002, road + 0.0006, pz + z0, px + s * 0.0008, road + 0.0009, pz + z0 + (z1 - z0) * 0.4, 0.00006, chitin);
-    line(px + s * 0.0008, road + 0.0009, pz + z0 + (z1 - z0) * 0.4, px + s * 0.0012, road, pz + z1, 0.00005, chitin);
-  };
-  leg(side, 0.0009, 0.0018);
-  leg(-side, 0.0006, 0.0005);
-  leg(side, 0.0003, -0.0008);
+function tripod(px,pz,side){
+  mm(()=>{
+    for(const [s,z,d] of [[side,.86,.97],[-side,.58,-.06],[side,.26,-1.16]]){
+      sweep('antTripod'+s+z,[[.12*s,.63,z,.079],[.46*s,.72,z+.1*d,.082],[.79*s,.94,z+.37*d,.065],[.86*s,.88,z+.45*d,.061],[1.14*s,.12,z+.9*d,.044],[1.18*s,.042,z+d,.04],[1.37*s,.02,z+1.09*d,0]],chitin,'white',5,11);
+    }
+  },px,road,pz);
 }
 
 function ant(k) {

@@ -1,3 +1,6 @@
+import { loft,pipe } from '../assets/profiles.js';
+import { vessel } from '../assets/miniatures.js';
+import { add } from '../render.js';
 // The Night Owl's floor and back wall, in the shop frame (x across the
 // room, +z toward the street): four small tables with candles in red
 // glass and chairs turned to the band; chairs for the table in the window;
@@ -93,24 +96,27 @@ function stand() {
     box(0, 0.02, 0, 0.5, 0.04, 0.38, black);
     solid(0, 0.55, 0, 0.46, 1.1, 0.34);
     group(0, 1.04, 0.0, 0, () => {
-      box(0, 0, 0, 0.5, 0.025, 0.4, 0x3a2114, 'wood', 0, -0.3);
+      box(0, 0, 0, 0.5, 0.025, 0.4, 0x3a2114, 'wood');
       // The book, open flat on the slope.
       group(0, 0.017, 0, 0, () => {
         box(0, 0, 0, 0.4, 0.012, 0.27, 0x2a2a3a, 'white', 0, -0.3);
-        slip('owlBookL', -0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2 - 0.3);
-        slip('owlBookR', 0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2 - 0.3);
+        slip('owlBookL', -0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
+        slip('owlBookR', 0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
         line(0, 0.009, -0.12, 0, 0.009, 0.12, 0.003, 0x6b5a44);
-        line(0.03, 0.012, 0.13, 0.16, 0.012, 0.05, 0.0035, 0x1d2a4a);
+        line(0.03, 0.012, 0.12, 0.16, 0.012, 0.05, 0.0035, 0x1d2a4a);
       });
-    });
+    },1,-.3);
     // Gooseneck lamp clamped to the right edge.
-    line(0.2, 1.06, -0.14, 0.2, 1.3, -0.12, 0.008, brass);
-    line(0.2, 1.3, -0.12, 0.08, 1.36, 0.0, 0.008, brass);
-    ball(0.06, 1.34, 0.02, 0.07, 0.05, 0.07, 0x2c4a36, 'white', 'metal');
-    ball(0.06, 1.315, 0.02, 0.04, 0.03, 0.04, 0xffd38a, 'white', 'glow');
+    box(.225,1.013,-.14,.055,.047,.059,brass,'white',0,-.3);
+    pole(.225,1.049,-.14,.015,.044,black);
+    const stem=pipe('hostLamp',[[.225,1.04,-.14],[.225,1.24,-.14],[.203,1.33,-.11],[.114,1.384,-.026],[.06,1.364,.02]],.008);
+    add(stem,0,0,0,1,1,1,brass);
+    const shade=loft('hostBell',[[0,.052],[.008,.052],[.019,.039],[.034,.024],[.054,.019],[.054,0]]);
+    add(shade,.06,1.313,.02,1,1,1,0x2c4a36);
+    ball(.06,1.32,.02,.047,.039,.047,0xffd38a,'white','glow');
     // Vic's coffee, half drunk, on the ledge.
-    pole(-0.17, 1.0 + 0.045, 0.19, 0.04, 0.09, 0xf3efe6);
-    pole(-0.17, 1.0 + 0.07, 0.19, 0.035, 0.004, 0x3b2312);
+    vessel(-.17,1.006,.225,.04,.09,0xf3efe6,"mug");
+    pole(-0.17, 1.0 + 0.07, 0.225, 0.035, 0.004, 0x3b2312);
     box(-0.17, 1.0, 0.19, 0.12, 0.012, 0.12, 0x3a2114, 'wood');
   });
 }

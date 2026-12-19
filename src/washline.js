@@ -1,3 +1,4 @@
+import { cutout } from './assets/miniatures.js';
 // The washing line across Hudson Street. A loop of cotton cord on two
 // pulleys: one clamped to the top rail of the fire escape at 44, outside
 // Ken's and Zoe's windows on the fourth floor, the other on an iron
@@ -12,7 +13,7 @@
 // pushes sideways in gusts. Step off it and you fall, slowly at that size,
 // to the street below.
 import * as T from 'three';
-import { animateParts, box, ball, line, ring, plane, add, canvas, pi } from './render.js';
+import { animateParts, group, box, ball, line, ring, plane, add, canvas, pi } from './render.js';
 import { peg as clothesPeg, shape as hung, weave } from './drying.js';
 import { write } from './handwriting.js';
 import { define, feat, mark } from './feats.js';
@@ -204,9 +205,11 @@ function kite() {
     y = sill.y + 0.37,
     z = 11.45;
   // A paper diamond, red over green, on two sticks, flat to the brick.
-  const sail = (dy, c) => box(x, y + dy, z, 0.004, 0.25, 0.25, c, 'white', 0, pi / 4, 0);
-  sail(0.12, 0xb4302a);
-  sail(-0.12, 0x356046);
+  for (const [h,col] of [[.28,0xb4302a],[-.44,0x356046]]) {
+    const sail=cutout('parkKite'+h,[[0,-.25],[0,.25],[h,0]],.001);
+    add(sail,x,y+.08,z,1,1,1,col,'white',0,0,pi/2,'petal');
+    for(const s of [-1,1]) line(x-.001,y+.08,z+.25*s,x-.001,y+.08+h,z,.0015,0xe2c58a);
+  }
   line(x - 0.004, y - 0.36, z, x - 0.004, y + 0.36, z, 0.003, 0xb59366);
   line(x - 0.004, y + 0.08, z - 0.25, x - 0.004, y + 0.08, z + 0.25, 0.003, 0xb59366);
   plane(x - 0.007, y - 0.12, z, 0.15, 0.056, 0xffffff, 'lineKite', -pi / 2, 0, 0, 'label');

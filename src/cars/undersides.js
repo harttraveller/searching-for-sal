@@ -1,3 +1,6 @@
+import * as T from 'three';
+import { shapes } from '../render.js';
+import { loft } from '../assets/profiles.js';
 // Under each parked car, what a 7 cm visitor sees overhead and underfoot:
 // the fuel tank on its straps, the heat shields over the pipe, the sooted
 // tailpipe, a drip from the sump and the stain the drips have made on the
@@ -87,22 +90,18 @@ export function underside(index, type, taxi) {
 function hubcap() {
   const x = -0.3,
     z = -0.5;
-  add('hub', x, 0.012, z, 0.38, 0.02, 0.38, 0xc9c6be, 'white', 0.05, 0, 0.03, 'alloy');
-  ring(x, 0.022, z, 0.185, 0.008, 0xa9a69e, pi / 2, 0, 'alloy');
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * 2 * pi;
-    box(x + 0.12 * Math.cos(a), 0.024, z + 0.12 * Math.sin(a), 0.07, 0.004, 0.012, 0xdedbd2, 'white', -a, 0, 0, 'alloy');
+  const dish=loft('lostWheel',[[0,0],[0,.067],[.014,.14],[.017,.189],[.025,.19],[.03,.182],[.022,.163],[.015,.084],[.032,.056],[.032,0]],44);
+  add(dish,x,0,z,1,1,1,0xbcbcb6,'white',0,0,0,'alloy');
+  for(let j=0;j<16;j++){
+    const a=j*pi/8;
+    add('ball',x+.117*Math.cos(a),.02,z+.117*Math.sin(a),.094,.016,.023,0xd3d2cd,'white',0,-a,.093,'alloy');
   }
-  add('hub', x, 0.026, z, 0.06, 0.006, 0.06, 0x8b8880, 'white', 0, 0, 0, 'alloy');
-  plane(x + 0.03, 0.0245, z + 0.04, 0.2, 0.16, 0xffffff, 'white', 0.4, -pi / 2, 0, 'rainpool');
-  for (const [u, v, c] of [
-    [0.05, 0.06, 0xb8862e],
-    [-0.07, -0.02, 0x8a5a24],
-  ])
-    box(x + u, 0.027, z + v, 0.05, 0.002, 0.03, c, 'white', u * 20, 0.1, 0, 'vinyl');
+  for(let j=0;j<5;j++)add('hub',x+.04*Math.sin(2*pi*j/5),.032,z+.04*Math.cos(2*pi*j/5),.014,.007,.014,0x3b3836);
+  ring(x,.033,z,.024,.003,0x999783,pi/2);
 }
 // A pink rubber ball, the kind a stickball game loses under a car.
 function spaldeen() {
-  ball(0.42, 0.031, 0.9, 0.062, 0.062, 0.062, 0xf08aa8, 'white', 'vinyl');
-  ball(0.425, 0.05, 0.905, 0.02, 0.008, 0.02, 0xf7b9cb, 'white', 'vinyl');
+  shapes.pinkRubber??=new T.SphereGeometry(.031,40,26);
+  add('pinkRubber',.42,.031,.9,1,1,1,0xe4879d,'white',0,0,0,'vinyl');
+  ring(.42,.031,.9,.031,.00037,0xb86778,1.02,.23);
 }

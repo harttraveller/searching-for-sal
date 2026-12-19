@@ -1,3 +1,5 @@
+import { radioFace, clothesClip, leadPencil } from './assets/roof-hardware.js';
+import { loft } from './assets/profiles.js';
 import * as T from 'three';
 import { winterNest, plume } from './lint.js';
 import {
@@ -30,25 +32,27 @@ const silver = 0x918d80,
 // The edge of the first pillowcase has come loose over the lip.
 // Only a visitor below the basket can read the owner's stitched name.
 function washday() {
-  const g = (shapes.heapedCloth = new T.PlaneGeometry(1, 1, 35, 52));
-  const p = g.attributes.position;
-  for (let j = 0; j < p.count; j++) {
-    const x = p.getX(j),
-      z = p.getY(j);
-    p.setXYZ(
-      j,
-      x + 0.019 * sin(z * 7 + x * 3),
-      0.027 * sin(41 * x + 9 * z) + 0.018 * sin(31 * z + 5 * x) + 0.073 * cos(14 * x + 7 * z),
-      z,
-    );
+  // Whole folded garments, with round turns and a pair of overlapping hems.
+  const roll = loft('foldedLinen', [
+    [-.53,0],[-.5,.74],[-.38,.95],[-.17,1],[.06,.99],[.22,.96],
+    [.22,.88],[.25,.91],[.28,.95],[.39,.92],[.52,.69],[.58,0],
+  ],32);
+  const g = shapes[roll];
+  if (!g.userData.hem) {
+    const p=g.attributes.position;
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+      const crease=.103*sin(x*12+z*2)+.07*sin(z*9-3*x)+.09*x*z;
+      p.setXYZ(i,Math.sign(x)*Math.sqrt(Math.abs(x))+.03*sin(z*7),y+crease,
+        Math.sign(z)*Math.sqrt(Math.abs(z))+.049*sin(11*x+y));
+    }
+    g.computeVertexNormals();
+    g.userData.hem=true;
   }
-  g.computeVertexNormals();
-  for (let j = 0; j < 7; j++) {
-    const x = 0.126 * (j % 2 ? 1 : -1),
-      y = 0.091 + j * 0.031;
-    const col = [0x748fa7, 0xc09b70, 0xabbca8, 0xaaa397, 0x943627, 0x567772, 0xeddccc][j];
-    eased(x, y, 0, 0.269, 0.069, 0.287, col, 0.054 * j - 0.16, 0.094, 0.043, 'lit', 'clothtowel');
-    add('heapedCloth', x, y + 0.029, 0, 0.281, 0.189, 0.281, col, 'clothtowel', 0.093, 0.012 * j);
+  for(let j=0;j<7;j++){
+    const col=[0x748fa7,0xc09b70,0xabbca8,0xaaa397,0x943627,0x567772,0xeddccc][j];
+    add(roll,j%2?.131:-.125,.084+Math.floor(j/2)*.064,.01*cos(j),
+      .146,.077,.158,col,'clothtowel',.057*cos(j),.12*sin(j),.046*cos(j));
   }
   canvas(
     'hemByrne',
@@ -110,16 +114,7 @@ function washday() {
 }
 function springPin(x, z, a) {
   group(x, 0, z, a, () => {
-    const steel = 0x766e60;
-    for (let s of [-1, 1]) {
-      eased(0.015, 0.0068, 0.01 * s, 0.049, 0.0135, 0.008, elm, -0.216 * s, 0, 0, 'lit', 'wood');
-      eased(-0.024, 0.0068, 0.0057 * s, 0.033, 0.0135, 0.01, 0xc39356, 0.03 * s, 0, 0, 'lit', 'wood');
-      line(0.005, 0.0067, 0.008 * s, 0.016, 0.0067, 0.014 * s, 0.00093, steel, 'pole', 'white', 'metal');
-      line(0.016, 0.0067, 0.014 * s, 0.016, 0.0067, 0.016 * s, 0.0011, steel);
-      add('pole', -0.019, 0.007, 0.003 * s, 0.005, 0.014, 0.005, 0x684624);
-    }
-    for (let j = 0; j < 6; j++)
-      ring(-0.004, 0.002 + j * 0.002, 0, 0.0044, 0.00096, steel, pi / 2, 0, 'metal');
+    group(0,.0087,0,0,clothesClip,.88,0,-pi/2);
   });
 }
 function basket() {
@@ -194,6 +189,18 @@ function oldChair() {
       line(s * 0.297, 0.024, 0.146, s * 0.297, 0.983, -0.135, 0.019, silver);
       line(s * 0.265, 0.023, 0.009, s * 0.265, 0.651, 0.143, 0.019, silver);
     }
+    for(const s of [-1,1]){
+      // Offset inner legs ride on a transverse pin through the crossing.
+      line(s*.246,.291,.066,s*.32,.291,.066,.011,iron);
+      for(const x of [.281,.317,.321]) line(s*x,.291,.066,s*(x+.004),.291,.066,x>.32?.012:.023,brass);
+      line(s*.265,.65,.143,s*.297,.715,-.057,.011,silver);
+      for (const [u,y,z] of [[.265,.65,.143],[.297,.715,-.057]])
+        line(s*(u-.023),y,z,s*(u+.024),y,z,.009,brass);
+      ball(s*.265,.022,.009,.043,.043,.043,iron);
+    }
+    line(-.265,.65,.143,.265,.65,.143,.019,silver);
+    for(let i=0;i<5;i++)
+      box(0,.318+i*.069,.069+i*.015,.516,.061,.019,i===2?cream:0x426858,'white',0,.21);
     for (let k of [0.039, 0.197, 0.517, 0.913]) {
       line(-0.308, k + 0.051, 0.146 - k * 0.28, 0.309, k + 0.051, 0.146 - k * 0.28, 0.021, silver);
       box(0, k, 0.141 - k * 0.28, 0.597, 0.087, 0.035, k < 0.5 ? 0x35493d : 0x426858, 'white', 0, -0.263);
@@ -209,9 +216,9 @@ function receiver() {
     for (let s of [-1, 1])
       for (let k = 0; k < 2; k++) box(0.359 * s, 0.05 + k * 0.248, 0.267, 0.045, 0.051, 0.029, brass);
     eased(-0.142, 0.473, -0.067, 0.337, 0.241, 0.149, 0x6b452c, 0, 0, 0, 'lit', 'wood');
-    for (let y = 0; y < 16; y++) box(-0.197, 0.409 + y * 0.01, 0.012, 0.163, 0.006, 0.012, 0x303333);
-    for (let y of [0.424, 0.522])
-      add('pole', -0.042, y, 0.02, 0.063, 0.03, 0.063, 0xb3a581, 'white', pi / 2, 0, 0, 'metal');
+    group(-.142,.473,.01,0,()=>radioFace(0xd7b277),1.11);
+    for(const x of [-.278,-.006]) for(const z of [-.11,-.028])
+      pole(x,.349,z,.012,.014,iron);
     line(-0.248, 0.578, -0.106, -0.471, 1.205, -0.236, 0.005, silver, 'twig');
     plane(
       0.15,
@@ -233,7 +240,7 @@ function receiver() {
       -0.076,
       'sign',
     );
-    line(0.258, 0.349, 0.012, 0.289, 0.349, 0.144, 0.004, 0xe0a21b, 'twig');
+    group(.258,.351,.012,.225,()=>leadPencil(0xe0a21b),1,pi/2);
   });
 }
 export function roofLife(id) {

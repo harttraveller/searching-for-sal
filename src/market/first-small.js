@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // Small places just inside Hudson Market's door, at the foot of the crate
 // row (the crates at x -5.11, shops.js; the door between z 3.55 and 5.6).
 //
@@ -48,11 +49,13 @@ function bag() {
     // The four sides as it lies: floor, top, the two gussets, and the
     // bottom of the bag closing the far end.
     box(0, 0.0012, 0, L, 0.0016, W, kraft, 'white', 0, 0, 0, 'petal');
-    box(0, H, 0, L, 0.0016, W * 0.97, kraft, 'white', 0, 0, 0.02, 'petal');
-    for (const s of [-1, 1]) {
-      box(0, H / 2, s * W * 0.5, L, H, 0.0016, kraft, 'white', 0, 0, 0, 'petal');
-      // The gusset's fold.
-      box(-0.01, H / 2, s * W * 0.47, L * 0.95, 0.003, 0.004, 0x9a7344, 'white', 0, 0, 0, 'petal');
+    box(0,H,0,L,.0016,W,kraft,'white',0,0,0,'petal');
+    for (const side of [-1,1]){
+      for (const k of [-1,1]){
+        const fold=.021;
+        box(0,H/2+k*H/4,side*(W/2-fold/2),L,Math.hypot(H/2,fold),.0016,k>0?0xab7c4a:kraft,'white',0,side*k*Math.atan2(fold,H/2),0,'petal');
+      }
+      line(-L/2,H/2,side*.059,L/2,H/2,side*.059,.0009,0x865532);
     }
     box(-L / 2, H / 2, 0, 0.0016, H, W, 0x9e7646, 'white', 0, 0, 0, 'petal');
     // The rolled lip at the mouth and the tear along the floor's edge.
@@ -131,7 +134,10 @@ function underShelf() {
   // from z 6.43 back.
   group(-5.1, 0, 6.24, 0, () => {
     // The lime, nosed out past the lip.
-    add('ball', 0.16, 0.024, -0.1, 0.05, 0.046, 0.046, 0x6f9a2e, 'white', 0, 0.4, 0);
+    const lime=loft('keyLime',[[-.028,0],[-.026,.006],[-.023,.008],[-.019,.014],[-.012,.021],
+      [0,.023],[.011,.021],[.018,.016],[.024,.006],[.027,.004],[.027,0]]);
+    add(lime,.16,.024,-.1,1,1,1,0x799831,'white',0,.4,-1.47);
+    ball(.185,.027,-.111,.003,.003,.004,0x536125);
     // A sardine tin on its back, dented, the price stamped on.
     group(-0.12, 0.012, 0.02, 0.5, () => {
       add('round', 0, 0, 0, 0.105, 0.022, 0.075, 0xb7b0a0, 'white', 0, 0, 0, 'metal');
@@ -141,7 +147,13 @@ function underShelf() {
     // The stub, flat, half under the tin.
     group(-0.05, 0.0008, 0.06, -0.3, () => slip('mkFirstStub', 0, 0, 0, 0.09, 0xf3d7a4, 0, -pi / 2, 0));
     // A carpenter's pencil, and dust along the wall.
-    box(0.05, 0.004, 0.07, 0.17, 0.007, 0.013, 0xc8571e, 'white', 0.3);
+    group(.05,.004,.07,.3,()=>{
+      box(0,0,0,.154,.007,.013,0xc8571e);
+      const point=loft('carpenterPoint',[[0,.0046,.008],[.011,.0018,.003],[.011,0]],4);
+      add(point,.077,0,0,1,1,1,0xdcb57a,'white',0,0,-pi/2);
+      box(.089,0,0,.004,.0023,.004,0x28272a);
+      box(-.064,0,0,.004,.0072,.0132,0xefcf89);
+    });
     for (let k = 0; k < 12; k++) add('ball', -0.3 + k * 0.06, 0.006, 0.09 + 0.004 * Math.sin(k * 2), 0.03, 0.01, 0.02, 0x8f877a, 'white', 0, k, 0, 'petal');
     // The trap: a pine board, the bar, the spring, the bait gone dry.
     group(0.34, 0, 0.02, -0.2, () => {

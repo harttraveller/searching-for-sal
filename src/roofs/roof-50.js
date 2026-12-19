@@ -1,3 +1,4 @@
+import { wateringCan, vessel } from '../assets/miniatures.js';
 // The roof of 50 Hudson, the Perry. Whose it is besides the two chairs at
 // the front: Dee on the fourth floor hangs her fibre prints out to dry on
 // a line along the Perry Street parapet (a dozen pegged, curling as they
@@ -132,7 +133,10 @@ function prints() {
         group(0, -0.12, 0.0055, 0, () => tag('w50p' + k, 0, 0, 0, 0.16), 1, 0.06);
         plane(0, -0.13, 0.0025, 0.2, 0.25, 0xece8dc, 'white', pi, -0.06, 0, 'label');
         if (k === 2) slip('w50back', 0, -0.13, 0.0012, 0.15, 0xece8dc, pi, 0.06);
-        for (const s of [-1, 1]) box(s * 0.07, 0.0, 0.006, 0.012, 0.06, 0.008, 0xc9a77a, 'wood');
+        for(const s of [-1,1]){
+          for(const side of [-1,1])box(s*.07,0,.007*side,.012,.061,.007,0xc9a77a,'wood',0,.112*side);
+          ring(s*.07,.002,0,.005,.001,0x707270,0,pi/2,'metal');
+        }
       });
     };
     if (k !== 2) print();
@@ -155,8 +159,8 @@ function rainGauge() {
     y = 0.48,
     z = -5.0;
   box(x - 0.05, y + 0.05, z, 0.03, 0.12, 0.2, iron, 'white', 0, 0, 0, 'metal');
-  pole(x, y + 0.16, z, 0.065, 0.32, 0xb07a4a, 'white', 'metal');
-  pole(x, y + 0.34, z, 0.075, 0.03, 0xb07a4a, 'white', 'metal');
+  vessel(x,y,z,.065,.32,0xb07a4a,'tin','metal');
+  vessel(x,y+.313,z,.075,.04,0xb07a4a,'sleeve','metal');
   slide(
     x,
     y,
@@ -164,7 +168,8 @@ function rainGauge() {
     [0, 0.3, 0],
     { title: ['Lift out the measuring tube', 'Put the tube back'], sound: 'glass', kind: 'thing', time: 0.5, reach: 1.6, hit: [x, y + 0.3, z, 0.18, 0.1, 0.18] },
     () => {
-      pole(x, y + 0.24, z, 0.022, 0.25, 0xdbe6e6, 'white', 'glass');
+      vessel(x,y+.115,z,.022,.25,0xdbe6e6,'tin','glass');
+      for(let k=0;k<20;k++) box(x,y+.14+.01*k,z+.021,k%5?.006:.015,.001,.001,iron);
       pole(x, y + 0.15, z, 0.019, 0.07, 0x9ab0b4, 'white', 'glass');
     },
   );
@@ -182,9 +187,7 @@ function hose() {
   line(x, y, z + 0.08, x, y - 0.06, z + 0.14, 0.012, 0x8d7a52, 'pole', 'white', 'metal');
   // The can.
   const cz = z + 0.17;
-  pole(x, 0.13, cz, 0.11, 0.26, 0x6c7a6a, 'white', 'metal');
-  line(x + 0.08, 0.08, cz, x + 0.27, 0.28, cz + 0.05, 0.012, 0x6c7a6a, 'pole', 'white', 'metal');
-  ring(x - 0.02, 0.27, cz, 0.07, 0.008, 0x6c7a6a, 0, pi / 2, 'metal');
+  wateringCan(x,cz,0x6c7a6a);
   solid(x, 0.13, cz, 0.22, 0.26, 0.22);
   // The coil on its hook.
   for (let k = 0; k < 4; k++) ring(x - 0.6, 1.2 - k * 0.012, z + 0.035 + k * 0.012, 0.2 - k * 0.012, 0.012, 0x2f5a34);

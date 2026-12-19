@@ -5,7 +5,7 @@
 // dark rim and the middle is nearly clean. One pine nut floated out of the
 // cup with it and dried where the rim stopped it. Built in the storey's
 // frame; the table top is at 'top'.
-import { ball, box, pole } from '../render.js';
+import { add, ball, box, pole } from '../render.js';
 import { around, found, pi } from './kit-45-47.js';
 
 // A dried band, flat on the table: short segments round a circle (a torus
@@ -26,10 +26,11 @@ export function ring45(x, z, top = 0.47) {
   ring(x, y + 0.0001, z, R, 0x5a2e16);
   ring(x + 0.0004, y + 0.00005, z - 0.0002, R - 0.0016, 0x6a3a1c, 0.002);
   for (let k = 0; k < 120; k++) {
-    const a = (k / 120) * 2 * pi + Math.sin(k * 3.7) * 0.02,
-      r = R - 0.0005 - ((k * 7) % 5) * 0.00025;
+    const a = k*2.39 + .19*Math.sin(k*3.7),
+      r = R - .0005 - .0032*Math.sin(a*3.6)**4;
     const sugar = k % 9 === 0;
-    ball(x + r * Math.cos(a), y + 0.0003, z + r * Math.sin(a), sugar ? 0.0011 : 0.0006, sugar ? 0.0009 : 0.0004, sugar ? 0.001 : 0.0006, sugar ? 0xf0e4c8 : 0x4a2412, 'white', sugar ? 'glass' : 'petal');
+    if(Math.sin(a*5.5)<-.35) continue;
+    add('pebble',x+r*Math.cos(a),y+.00018,z+r*Math.sin(a),sugar?.0011:.0006,sugar?.0007:.0003,sugar?.001:.00045,sugar?0xf0e4c8:0x4a2412,'white',.32,a,.18,sugar?'glass':'petal');
   }
   // A few grains stranded inside as the water drew back.
   for (let k = 0; k < 14; k++) {

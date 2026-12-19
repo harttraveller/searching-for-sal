@@ -1,3 +1,4 @@
+import { wrap } from '../assets/minuscule.js';
 // 50 Hudson, fourth floor, Dee Ruiz's: under the clawfoot bath, which
 // stands thirteen centimetres off the tiles on its four feet, the short
 // lease are laying in water for Wednesday, when it is off at 50 and 51
@@ -37,7 +38,7 @@ function can(x, z, full, k = 0) {
   if (!full) return;
   // A scrap of tape on the full ones, and the meniscus seen through the
   // join of the lid: nothing; a full can only shows by its tape.
-  box(x + 0.0156, 0.035, z, 0.0008, 0.008, 0.014, 0xe8dcb8, 'white', 0, 0, 0, 'porcelain');
+  add(wrap('filmTape',.94),x,.035,z,.01582,.008,.01582,0xe8dcb8,'white',0,pi/2,0,'porcelain');
 }
 
 export function waterStore() {

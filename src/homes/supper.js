@@ -1,3 +1,5 @@
+import { loft, pipe } from '../assets/profiles.js';
+import { flowerPot, mug } from '../assets/household.js';
 import { add, box, pole, plane, line, ring, ball, group, pi, canvas, textures } from '../render.js';
 import { artFor, upper } from './editions.js';
 import { headArt, trioArt } from '../art/second-walls.js';
@@ -41,10 +43,8 @@ export function rack(n, w) {
   // Dry dishes and a row of odd cups where an upper cabinet ends.
   for (let j = 0; j < 3; j++) {
     const x = 0.129 * (j - 1);
-    ring(x, 1.492, 0.017, 0.035, 0.007, brass);
-    pole(x, 1.405, 0.017, 0.045, 0.121, colors[(j + n) % 7]);
-    pole(x, 1.464, 0.017, 0.04, 0.003, 0x4e3024);
-    ring(x + 0.044, 1.417, 0.017, 0.031, 0.007, parchment);
+    add(pipe('cupHook',[[0,1.564,0],[0,1.532,0],[0,1.522,.023],[0,1.542,.035]],.0035),x,0,0,1,1,1,brass);
+    group(x,1.46,.018,0,()=>mug(-.001,-.054,0,.045,.111,colors[(j+n)%7]),1,0,pi/2);
   }
 
   for (let k = 0; k < 6; k++) {
@@ -55,11 +55,10 @@ export function rack(n, w) {
 }
 function hangingGarden(x, y, z, i) {
   group(x, y, z, 0, () => {
-    add('cap', 0, 0.101, 0, 0.244, 0.193, 0.244, colors[i % 7], 'white', pi);
-    pole(0, 0.2, 0, 0.123, 0.035, 0x934626);
+    flowerPot(0,0,0,.123,.217,colors[i%7]);
     for (let k = 0; k < 7; k++) {
       let a = 0,
-        h = 0.218,
+        h = 0.18,
         d = 0.031;
       for (let j = 0; j < 7 + (k % 4); j++) {
         const b = 0.024 * (k - 3) * Math.sin(j * 0.23 + 0.391) + a,
@@ -127,13 +126,13 @@ export function pantry(n) {
 export function sharedMeal(n, x, z) {
   group(x, 0.808, z, 0, () => {
     for (const s of [-1, 1]) {
-      ring(0.276, 0.067, s * 0.209, 0.046, 0.009, parchment);
-      pole(0.219, 0.149, s * 0.209, 0.049, 0.003, 0x471f14);
-      ring(0, 0.005, s * 0.209, 0.104, 0.004, colors[n % 7], pi / 2);
+      ring(0,.005,s*.209,.11,.0015,colors[n%7],pi/2);
       if ((n + s) % 3 && !(n === 2 && s > 0)) {
-        ball(-0.031, 0.026, s * 0.189, 0.137, 0.056, 0.087, 0xc07a31);
-        for (let i = 0; i < 3; i++)
-          ball(0.006 + i * 0.021, 0.018, s * 0.235, 0.032, 0.028, 0.032, colors[(n + i) % 7]);
+        for(let i=-1;i<=1;i++){
+          const X=.047*i;
+          add(loft('roll',[[0,0],[0,.019,.043],[.014,.022,.064],[.026,.017,.058],[.032,0]]),X,0,s*.209,1,1,1,0xca8434);
+          for(let j=-1;j<=1;j++)line(X-.01,.026,s*.209+j*.022-.007,X+.01,.026,s*.209+j*.022+.007,.003,0xf0c184);
+        }
       }
     }
     for (let j = 0; j < 2; j++) {
@@ -173,23 +172,8 @@ export function galleyDetails(id, s, edge, z, g) {
       ring(X, 1.403, 0.199, 0.027, 0.005, brass, 0, pi / 2);
       if (i === 2) continue;
       line(X, 1.384, 0.214, X + 0.012, 1.219, 0.22, 0.012, dark);
-      if (i % 2 === id % 2)
-        add(
-          'pole',
-          X,
-          1.207,
-          0.218,
-          0.178,
-          0.044,
-          0.178,
-          id % 2 ? 0xc97746 : metal,
-          'white',
-          pi / 2,
-          0,
-          0,
-          'metal',
-        );
-      else ball(X, 1.204, 0.223, 0.049, 0.084, 0.026, wood);
+      if(i%2===id%2)add(loft('skillet',[[0,0],[0,.067],[.008,.079],[.044,.089],[.045,.085],[.012,.075],[.006,.061],[.006,0]]),X,1.207,.196,1,1,1,id%2?0xc97746:metal,'white',pi/2,0,0,'metal');
+      else add(loft('ladle',[[0,0],[.006,.018,.031],[.015,.026,.043],[.016,.024,.041],[.004,0]]),X,1.204,.216,1,1,1,wood,'white',pi/2);
     }
   });
 }

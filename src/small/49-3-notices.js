@@ -6,7 +6,7 @@
 // pay their dues in: three-cent stamps. The bearers have taken four
 // bundles already; their sledge (a domino on two hairpins) waits by the
 // gap in the skirting they came out of.
-import { ball, box, group, pi, plane, pole } from '../render.js';
+import { add, ball, box, group, pi, plane, pole } from '../render.js';
 import { touch } from '../touch.js';
 import { lens } from '../lens.js';
 import { found, lamp, mouth, note, pool, printed, slip, thread, wash, worn } from './kit-49-51.js';
@@ -60,7 +60,7 @@ export function notices() {
     for (const [px, pz] of [[-0.006, 0.006], [0.006, 0.006], [-0.006, 0.018], [0.006, 0.018], [-0.006, -0.006], [0.006, -0.006], [-0.006, -0.018], [0.006, -0.018]])
       ball(px, 0.0081, pz, 0.0028, 0.0004, 0.0028, 0xeae4d6, 'white', 'petal');
     for (const s of [-1, 1]) {
-      pole(s * 0.009, 0.0016, 0, 0.0006, 0.05, 0x2a2a2c, 'white', 'alloy');
+      add('pole',s*.009,.002,0,.0033,.05,.0033,0x2a2a2c,'white',pi/2,0,0,'alloy');
       thread(s * 0.009, 0.004, 0.025, 0, 0.004, 0.07, 0xf4f0e4, 0.0003);
     }
   });

@@ -1,3 +1,6 @@
+import { loft, pipe } from '../assets/profiles.js';
+import * as T from 'three';
+import { produceNet, brushesInPot, shoe, garment, flowerPot } from '../assets/household.js';
 // What each household leaves on its landing, and the keys under the mats.
 //
 // Called from landingOf in landings.js, in the landing's group: x is the
@@ -8,7 +11,10 @@
 // flats' wall either side of each door. Nothing here stands on a tread, a
 // walking line, a doorway or a string; the hall is a 'stairs' section, so
 // none of it is a fine contact for the small visitors either.
-import { add, box, pole, ball, plane, line, ring as torus, group, pi, animateParts } from '../render.js';
+import { gazetteFront } from '../gazette.js';
+import { eased } from '../edges.js';
+import { editions, plate } from '../printshop.js';
+import { add, shapes, textures, box, pole, ball, plane, line, ring as torus, group, pi, animateParts } from '../render.js';
 import { mover, swing, worked } from '../works.js';
 import { touch } from '../touch.js';
 import { plans } from '../geography.js';
@@ -17,6 +23,9 @@ import { write } from '../handwriting.js';
 import { canvases } from '../assets/halls/landing-things/canvases.js';
 import { plant } from '../assets/halls/landing-things/plant.js';
 import { chessStools } from '../assets/halls/landing-things/chess-stools.js';
+import { boots } from '../assets/halls/landing-things/boots.js';
+import { scooter, wheel } from '../assets/halls/landing-things/scooter.js';
+import { signalLantern } from '../assets/halls/landing-things/lantern.js';
 import { basket } from '../assets/halls/landing-things/basket.js';
 // One thickness for every ring, so they share one shape and one batch.
 const ring = (x, y, z, r, t, c, rx = 0, ry = 0) => torus(x, y, z, r, r * 0.15, c, rx, ry);
@@ -53,19 +62,8 @@ function place(p, where, at, fn, turn = 0) {
 
 // ---- The kit -------------------------------------------------------------
 function newspaper(w = 0.56, d = 0.42, tint = paper, turn = 0.05) {
-  plane(0, 0.0011, d / 2, w, d, tint, 'white', turn, -pi / 2);
-  for (let k = 0; k < 5; k++) box(-w * 0.3 + k * 0.012, 0.0013, d * 0.25 + (k % 3) * 0.06, 0.18, 0.0004, 0.008, 0x48433d, 'white', turn);
-}
-function boots(x, z, col, h = 0.32, s = 1, tilt = 0) {
-  for (const k of [-1, 1]) {
-    const bx = x + k * 0.075 * s;
-    group(bx, 0, z + (k > 0 ? 0.03 : 0), tilt * k, () => {
-      box(0, 0.015 * s, 0.05 * s, 0.1 * s, 0.03 * s, 0.29 * s, 0x1f1c1a);
-      box(0, (h * s) / 2, -0.03 * s, 0.095 * s, h * s, 0.11 * s, col);
-      box(0, 0.06 * s, 0.07 * s, 0.096 * s, 0.09 * s, 0.17 * s, col);
-      ball(0, 0.09 * s, 0.14 * s, 0.095 * s, 0.08 * s, 0.07 * s, col);
-    });
-  }
+  if(!textures.gazette)gazetteFront(()=>{});
+  plane(0,.0011,d/2,w,d,tint,'gazette',turn,-pi/2);
 }
 // A milk crate, open on top, the dairy's name moulded in the side.
 function crate(col = 0x2e5d8a, contents) {
@@ -85,32 +83,27 @@ function crate(col = 0x2e5d8a, contents) {
   contents?.(w, h, d);
 }
 function umbrella(col, h = 0.92) {
-  // Furled, the canopy round the shaft, the crook at the top.
-  pole(0, h / 2, 0, 0.006, h, 0x6a6a68);
-  for (let k = 0; k < 4; k++) {
-    const y = 0.12 + k * 0.15;
-    pole(0, y + 0.075, 0, 0.034 - k * 0.006, 0.16, col);
-  }
-  ball(0, 0.73, 0, 0.022, 0.08, 0.022, col);
-  ring(0.035, h + 0.03, 0, 0.036, 0.009, 0x3b2418, 0, 0);
+  pole(0,h/2,0,.006,h,0x6a6a68);
+  add(loft('furled',[[.058,0],[.096,.01],[.284,.019],[.536,.023],[.568,.022],[.61,.027],[.754,.041],[.761,.028],[.727,0]]),0,0,0,1,1,1,col);
+  for(let i=0;i<7;i++)group(0,0,0,i*pi*2/7,()=>{
+    add(pipe('ribFold',[[.007,.08,0],[.018,.31,0],[.021,.56,.004],[.026,.65,.013],[.032,.764,.026]],.004),0,0,0,1,1,1,col);
+  });
+  pole(0,.56,0,.027,.024,iron);
+  ball(.027,.56,0,.008,.008,.008,brass);
+  add(pipe('crook',[[0,-.16,0],[0,0,0],[.016,.041,0],[.051,.041,0],[.068,.019,0],[.065,-.018,0]],.011),0,h,0,1,1,1,0x3b2418);
 }
 function stand(col, inner) {
-  pole(0, 0.25, 0, 0.11, 0.5, col);
-  pole(0, 0.497, 0, 0.1, 0.006, 0x171513);
+  add(loft('umbrellaVessel',[[0,0],[0,.111],[.02,.11],[.489,.11],[.5,.115],[.5,.099],[.025,.099],[.025,0]]),0,0,0,1,1,1,col);
+  torus(0,.499,0,.108,.006,brass,pi/2);
   inner();
 }
 function drips(n, r = 0.16) {
-  plane(0.02, 0.0009, 0.05, r * 2.2, r * 1.6, 0x3a3530, 'white', 0.4, -pi / 2);
-  for (let k = 0; k < n; k++) ball(Math.cos(k * 2.4) * r * 0.8, 0.002, 0.05 + Math.sin(k * 2.4) * r * 0.5, 0.012, 0.004, 0.012, 0xd8dde0);
+  for(let k=0;k<n;k++){
+    const a=k*2.41,d=r*(.37+.6*Math.sin(k*12.1));
+    add('ball',Math.cos(a)*d,.001,.05+d*Math.sin(a),.033+.013*Math.cos(k),.003,.018,0x614e3a,'white',0,k*1.8,0,'bottleglass');
+  }
 }
 // A wheel turning about local x ('z': it rolls along z) or about z ('x').
-function wheel(x, y, z, r, col = 0x1c1b1a, along = 'z') {
-  const z_ = along === 'z';
-  ring(x, y, z, r, r * 0.12, col, 0, z_ ? pi / 2 : 0);
-  for (let k = 0; k < 4; k++) box(x, y, z, 0.004, r * 1.9, 0.004, 0x9a9a96, 'white', z_ ? pi / 2 : 0, z_ ? k * 0.785 : 0, z_ ? 0 : k * 0.785);
-  ball(x, y, z, r * 0.22, r * 0.22, r * 0.22, 0x8a8a86);
-}
-
 // ---- The landings --------------------------------------------------------
 // The households' papers, drawn once on the hall sheet.
 const papers = [
@@ -133,7 +126,7 @@ function paperwork() {
   papered = true;
   for (const [key, who, text] of papers) note(key, who, text, 0.78, key === 'n50-4' ? 40 : 27);
   cell('parcel47', 1.5, (c, w, h) => {
-    write(c, 'OTIS BELL|47 Hudson St. 3rd fl.|New York, N.Y. 10014', w * 0.07, 54, { who: 'dolly', px: 26, width: w * 0.86, color: '#ffffff' });
+    write(c, 'OTIS BELL|47 Hudson St. 3rd fl.|New York, N.Y. 10014', w * 0.07, 37, { who: 'dolly', px: 20, width: w * 0.86, color: '#ffffff' });
     c.font = 'bold 15px Courier';
     c.fillText('PARCEL POST  ·  4 lb 6 oz  ·  STATEN IS.', w * 0.07, h - 18);
   });
@@ -155,7 +148,12 @@ function umbrellaStand(standCol, col, wet = true) {
 }
 function filmCans() {
   crate(0x8a2f24, (w, h, d) => {
-    for (let k = 0; k < 4; k++) pole(0, 0.035 + k * 0.032, d / 2, 0.145, 0.03, k % 2 ? 0x8d9096 : 0x6f7377);
+    for(let k=0;k<4;k++){
+      const y=.017+k*.037;
+      add(loft('filmSpoolCase',[[0,0],[0,.142],[.002,.145],[.036,.145],[.036,.141],[.003,.141],[.003,0]],40),0,y,d/2,1,1,1,0x808686);
+      add('round',0,y+.017,d/2,.27,.026,.27,0x363033);
+      if(k<3)add('round',0,y+.033,d/2,.296,.008,.296,0x9a9da3);
+    }
     swing(0, 0.17, d / 2 - 0.145, -0.9, { axis: 'x', title: ['Lift the lid', 'Put the lid back'], sound: 'metal', kind: 'lid', reach: 1.6 }, () =>
       pole(0, 0.17, d / 2, 0.148, 0.012, 0x9a9da3),
     );
@@ -170,6 +168,7 @@ function tripod(col = 0x5a3d26, head = 0x2f3d33) {
     [0, 0.18],
   ])
     line(a * 2, 0.01, b, a * 0.3, 1.46, 0.07, 0.016, col, 'box', 'wood');
+  pole(0,1.49,.07,.038,.114,iron);
   box(0, 1.5, 0.07, 0.12, 0.05, 0.12, 0x3e3a33);
   swing(0, 1.53, 0.07, pi * 0.5, { title: ['Turn the level', 'Turn it back'], sound: 'metal', kind: 'thing', reach: 1.7 }, () => {
     box(0, 1.585, 0.07, 0.22, 0.07, 0.07, head);
@@ -178,44 +177,41 @@ function tripod(col = 0x5a3d26, head = 0x2f3d33) {
 }
 function dogLead() {
   // The bowl by the door is dry and the lead still hangs on its nail.
-  pole(0, 0.025, 0.12, 0.09, 0.05, 0x8a8f94);
-  pole(0, 0.048, 0.12, 0.07, 0.006, 0x2e2b27);
+  add(loft('dogDish',[[0,.089],[.006,.094],[.05,.077],[.052,.073],[.052,.068],[.014,.061],[.01,0]]),0,0,.12,1,1,1,0x8a8f94,'white',0,0,0,'metal');
   box(0, 1.42, 0.005, 0.008, 0.008, 0.03, iron);
   wobble(0, 1.42, 0.02, 'z', 0.22, 4, 'Lift the lead', 'metal', () => {
-    line(0, 1.42, 0.02, -0.05, 0.92, 0.03, 0.009, 0x6b2a1f, 'box');
-    line(0, 1.42, 0.02, 0.06, 0.95, 0.03, 0.009, 0x6b2a1f, 'box');
-    ring(0.005, 0.9, 0.03, 0.025, 0.004, 0x9a9da3, 0, pi / 2);
+    add(pipe('leash',[[0,.88,.047],[-.055,.982,.039],[-.043,1.262,.026],[0,1.427,.025],[.035,1.328,.026],[.057,.959,.042],[0,.88,.047]],.007,30),0,0,0,1,1,1,0x6b2a1f);
+    ring(0,.861,.047,.021,.003,brass);
   });
 }
 function oranges() {
   wobble(0, 0, 0.12, 'x', 0.12, 2, 'Feel the bag', 'cloth', () => {
-    for (let k = 0; k < 7; k++) {
-      const a = k * 2.3;
-      ball(Math.cos(a) * 0.06, 0.04 + (k > 3 ? 0.06 : 0), 0.12 + Math.sin(a) * 0.05, 0.075, 0.072, 0.075, k === 5 ? 0xd88a2a : 0xe8902b);
-    }
-    for (let k = 0; k < 6; k++) line(Math.cos(k) * 0.09, 0.0, 0.12 + Math.sin(k) * 0.07, 0, 0.2, 0.12, 0.002, 0xd2c8b0);
+    for(let j=0;j<4;j++)ball(j%2?.037:-.037,.038,j>1?.157:.083,.075,.072,.075,0xe38328);
+    for(let s of [-1,1])ball(s*.036,.102,.12,.074,.071,.074,s>0?0xec9337:0xe08621);
+    produceNet(0,0,.12,.09,.131,.09);
   });
 }
-function scooter(col, spin = false) {
-  box(0, 0.07, 0.4, 0.1, 0.02, 0.5, col);
-  line(0, 0.07, 0.15, 0, 0.78, 0.06, 0.012, 0x9a9da3, 'pole');
-  box(0, 0.78, 0.06, 0.34, 0.025, 0.025, 0x232323);
-  wheel(0, 0.05, 0.66, 0.05);
-  if (spin)
-    mover(0, 0.05, 0.14, (m, s) => m.makeRotationX(s * pi * 6), { title: ['Spin the wheel', 'Spin the wheel'], sound: 'drawer', time: 1.4, kind: 'thing', reach: 1.3 }, () =>
-      wheel(0, 0.05, 0.14, 0.05),
-    );
-  else wheel(0, 0.05, 0.14, 0.05);
-}
 function pumpkin() {
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * 2 * pi;
-    ball(Math.cos(a) * 0.06, 0.1, Math.sin(a) * 0.06, 0.12, 0.19, 0.12, 0xd06a1c);
+  // Each segment is continuous with its neighbours, with three openings
+  // cut right through the front wall into a darker cavity.
+  if(!shapes.lanternSquash) {
+    const g=shapes.lanternSquash=new T.SphereGeometry(1,56,28);
+    const p=g.attributes.position,idx=g.index.array,keep=[];
+    for(let j=0;j<p.count;j++){
+      const a=Math.atan2(p.getX(j),p.getZ(j)),r=1-.053*Math.cos(9*a);
+      p.setXYZ(j,p.getX(j)*r,p.getY(j),p.getZ(j)*r);
+    }
+    for(let j=0;j<idx.length;j+=3){
+      const i=idx[j],x=Math.abs(p.getX(i)),y=p.getY(i);
+      const eye=y>.16&&y<.54-Math.abs(x-.35)*1.77;
+      const smile=x<.61&&Math.abs(y+.42-x*x*.7)<(x<.099?.053:.134);
+      if(p.getZ(i)<0||!(eye||smile))keep.push(...idx.slice(j,j+3));
+    }
+    g.setIndex(keep);g.computeVertexNormals();
   }
-  pole(0, 0.21, 0, 0.012, 0.05, 0x5a5a2a);
-  // A face cut by a child with a bread knife.
-  for (const s of [-1, 1]) box(s * 0.045, 0.13, 0.115, 0.03, 0.03, 0.01, 0x1c120a, 'white', 0, 0, pi / 4);
-  box(0, 0.07, 0.112, 0.08, 0.02, 0.01, 0x1c120a);
+  add('lanternSquash',0,.099,0,.119,.099,.119,0xd8681b);
+  add('ball',0,.097,0,.203,.171,.203,0x391a0a);
+  line(0,.194,0,.013,.236,0,.012,0x76602c,'twig');
 }
 function chalk(p) {
   // A child's chalk along the dado: a cab, a house with two red roofs, the
@@ -259,38 +255,67 @@ function cart() {
       wheel(s * 0.2, 0.1, 0.16, 0.1);
     }
     line(-0.17, 0.98, 0.05, 0.17, 0.98, 0.05, 0.012, 0x1e1e1e);
-    box(0, 0.45, 0.25, 0.34, 0.62, 0.28, 0x3b4a5c, 'white');
-    pole(0, 0.87, 0.25, 0.05, 0.5, 0xe9e2cf);
-    box(0.06, 0.8, 0.29, 0.14, 0.12, 0.1, 0xb59a6a);
-    for (let k = 0; k < 3; k++) ball(0.04 + k * 0.03, 0.87, 0.29, 0.05, 0.04, 0.05, 0xe07a26);
+    box(0,.146,.25,.34,.012,.28,iron);
+    line(-.2,.1,.16,.2,.1,.16,.011,iron);
+    for(const s of [-1,1]){
+      line(s*.17,.1,.12,s*.17,.15,.16,.009,iron);
+      for(let j=0;j<8;j++){
+        const y=.15+j*.087;
+        line(-.17,y,.25+s*.14,.17,y,.25+s*.14,.004,iron);
+        line(s*.17,y,.11,s*.17,y,.39,.004,iron);
+        line(s*.17,.15,.11+j*.04,s*.17,.76,.11+j*.04,.0034,iron);
+        line(-.16+j*.046,.15,.25+s*.14,-.16+j*.046,.76,.25+s*.14,.0034,iron);
+      }
+    }
+    pole(-.086,.637,.226,.069,.97,0xeee5ce);
+    for(let j=0;j<4;j++)torus(-.086,1.122,.226,.032+j*.009,.002,0xd8cbb5,pi/2);
+    eased(.066,.497,.259,.157,.69,.21,0xb59a6a);
+    for(let k=0;k<4;k++)ball(k%2?.104:.026,.85,k>1?.306:.212,.068,.066,.066,0xda7029);
   });
 }
 function mums() {
-  pole(0, 0.1, 0, 0.1, 0.2, 0x6e4a33);
+  flowerPot(0,0,0,.103,.2,0x6e4a33);
   for (let k = 0; k < 18; k++) {
     const a = k * 2.39,
       r = 0.04 + (k % 5) * 0.025;
-    ball(Math.cos(a) * r, 0.26 + (k % 3) * 0.03, Math.sin(a) * r, 0.05, 0.035, 0.05, k % 4 ? 0xd9a02a : 0x3e5a2a);
+    const x=Math.cos(a)*r,z=Math.sin(a)*r,y=.26+(k%3)*.03;
+    line(0,.163,0,x,y,z,.003,0x4e6335);
+    ball(x,y,z,.025,.022,.025,0xbb6920);
+    for(let j=0;j<8;j++) {
+      const t=j*pi/4;
+      add('ball',x+.015*Math.sin(t),y+.004,z+.015*Math.cos(t),.015,.014,.028,j%2?0xf6af33:0xe28e29,'white',-.32,t);
+    }
   }
 }
 function brushJar() {
-  newspaper(0.36, 0.3, 0xd6cdb6, 0.2);
-  pole(0, 0.07, 0.13, 0.045, 0.14, 0xb6c8c2);
-  for (let k = 0; k < 6; k++) line(Math.cos(k) * 0.02, 0.05, 0.13 + Math.sin(k) * 0.02, Math.cos(k) * 0.06, 0.32 + (k % 3) * 0.03, 0.13 + Math.sin(k) * 0.05, 0.004, k % 2 ? 0x8a2f24 : 0x2a2a2a);
+  newspaper(.36,.3,0xd6cdb6,.2);
+  brushesInPot(0,.002,.13,.045,6,0xb6c8c2);
+}
+function flattened(z,c) {
+  group(0,.402,z,0,()=>{
+    box(0,0,0,.36,.798,.008,c);
+    for(const s of [-1,1]){
+      box(s*.187,0,0,.041,.796,.006,c);
+      box(s*.161,0,.005,.002,.796,.001,0xc4b7a4);
+      box(0,s*.331,.005,.325,.106,.002,0xd9cdb9);
+      box(0,s*.278,.006,.326,.002,.001,0xab9c8b);
+      box(0,s*.379,.007,.088,.03,.002,c);
+    }
+    box(0,0,.005,.36,.002,.002,0xc4b7a4);
+  },1,-.04);
 }
 function cakeBoxes() {
-  for (let k = 0; k < 4; k++) box(0, 0.4, 0.02 + k * 0.012, 0.42, 0.8, 0.01, k % 2 ? 0xf1ece2 : 0xe9e2d4, 'white', 0, -0.06);
+  for(let k=0;k<4;k++)flattened(.024+k*.014,k%2?0xf1ece2:0xe9e2d4);
   line(0, 0.05, 0.08, 0, 0.8, 0.06, 0.002, 0xb02a2a);
   swing(0.21, 0, 0.09, -0.5, { title: ['Lift the top box', 'Put it back'], sound: 'paper', kind: 'thing', reach: 1.6 }, () =>
-    box(0, 0.4, 0.09, 0.42, 0.8, 0.01, 0xf6f2ea, 'white', 0, -0.06),
+    flattened(.09,0xf6f2ea),
   );
 }
 function clogs(col = 0x2f5a7a) {
   newspaper(0.4, 0.34, paper, -0.1);
   for (const s of [-1, 1]) {
     group(s * 0.07, 0, 0.17, s * 0.08, () => {
-      box(0, 0.025, 0, 0.09, 0.05, 0.26, 0x2a2420);
-      ball(0, 0.07, 0.04, 0.095, 0.09, 0.18, col);
+      shoe(col,0x855329);
     });
   }
 }
@@ -322,7 +347,9 @@ function bicycle(p) {
   });
 }
 function sailcloth() {
-  line(0, 0.02, 0.12, 0.02, 1.1, 0.05, 0.07, 0xe6dfcd, 'pole');
+  add(loft('canvasRoll',[[0,.069],[1.1,.069],[1.1,.022],[0,.022],[0,.069]],32),0,.004,.12,1,1,1,0xe6dfcd,'white',-.063,0,-.018);
+  for(let j=0;j<6;j++)torus(.02,1.102,.051,.024+j*.008,.0015,0xb9ab89,pi/2-.063);
+  line(.069,.004,.12,.089,1.102,.05,.002,0xb9ab89);
   for (let k = 0; k < 3; k++) ring(0.005 + k * 0.006, 0.3 + k * 0.32, 0.1 - k * 0.022, 0.075, 0.004, 0x9a8a6a, pi / 2, 0);
 }
 function parcels() {
@@ -331,21 +358,15 @@ function parcels() {
   });
   wobble(0, 0.28, 0.17, 'z', 0.08, 4, 'Shake the parcel', 'thud', () => {
     box(0, 0.36, 0.17, 0.34, 0.16, 0.26, 0xa58055);
-    for (const s of [-0.06, 0.06]) box(s, 0.442, 0.17, 0.006, 0.003, 0.262, 0xe6dccb);
-    box(0, 0.442, 0.17, 0.342, 0.003, 0.006, 0xe6dccb);
+    for (const s of [-0.124, 0.124]) box(s, 0.442, 0.17, 0.006, 0.003, 0.262, 0xe6dccb);
+    box(0, 0.442, 0.062, 0.342, 0.003, 0.006, 0xe6dccb);
     group(0, 0.4425, 0.18, 0, () => slip('parcel47', 0, 0, 0, 0.2, 0xefe4c8, 0, -pi / 2), 1);
   });
 }
 function coat() {
-  box(0, 1.62, 0.006, 0.02, 0.02, 0.012, brass);
+  line(0,1.62,0,0,1.62,.087,.008,brass);
   wobble(0, 1.62, 0.02, 'z', 0.14, 3, 'Straighten the coat', 'cloth', () => {
-    line(-0.17, 1.5, 0.04, 0, 1.58, 0.04, 0.008, 0x7a5a3a, 'box');
-    line(0.17, 1.5, 0.04, 0, 1.58, 0.04, 0.008, 0x7a5a3a, 'box');
-    // A child's coat, green wool, the name tape showing inside the front.
-    box(0, 1.24, 0.05, 0.36, 0.56, 0.06, 0x2f5a3a, 'white');
-    for (const s of [-1, 1]) box(s * 0.19, 1.3, 0.05, 0.08, 0.44, 0.06, 0x2a5234, 'white', 0, 0, s * 0.12);
-    for (let k = 0; k < 3; k++) ball(0.03, 1.38 - k * 0.11, 0.084, 0.022, 0.022, 0.01, 0x1e1a14);
-    box(-0.05, 1.42, 0.081, 0.05, 0.012, 0.002, 0xf2efe6);
+    group(0,1.611,.066,0,()=>garment(0x2f5a3a,.66));
   });
 }
 function rags() {
@@ -356,7 +377,7 @@ function rags() {
     ball(0, 0.365, 0, 0.25, 0.07, 0.25, 0x77705f);
     const cloths = [0x8a3a3a, 0x3a5a8a, 0xd0b070, 0x2f5a3a, 0x6a4a6a];
     for (let k = 0; k < 5; k++)
-      ball(Math.cos(k * 1.3) * 0.062, 0.392 + (k % 2) * 0.016, Math.sin(k * 1.3) * 0.056, 0.115 - 0.012 * k, 0.045, 0.09 + 0.008 * k, cloths[k]);
+      for(let t=0;t<3;t++)eased(Math.cos(k*1.3)*.062,.38+t*.014+(k%2)*.016,Math.sin(k*1.3)*.056,.115-.012*k,.017,.09+.008*k,cloths[k],k*.66,.12*k,0,'lit','white',.28);
     // Two ends hang over the lip, down the outside.
     box(0.128, 0.31, 0.02, 0.01, 0.17, 0.075, cloths[0], 'white', 0, 0, 0.1);
     box(-0.04, 0.325, 0.126, 0.066, 0.14, 0.009, cloths[2], 'white', -0.08);
@@ -364,15 +385,19 @@ function rags() {
 }
 function celloCase() {
   wobble(0, 0, 0.18, 'x', 0.025, 2, 'Knock on the case', 'thud', () => {
-    ball(0, 0.4, 0.18, 0.46, 0.7, 0.28, 0x1d2430);
-    ball(0, 0.88, 0.18, 0.36, 0.5, 0.24, 0x1d2430);
-    pole(0, 1.18, 0.18, 0.08, 0.36, 0x1d2430);
-    box(0.2, 0.6, 0.2, 0.03, 0.2, 0.03, 0x3a3a3a);
+    const outline=[[0,0],[.001,.104,.091],[.026,.173,.117],[.094,.218,.141],[.251,.236,.145],[.371,.215,.141],[.468,.162,.125],[.56,.145,.12],[.65,.18,.125],[.743,.18,.117],[.82,.138,.105],[.896,.079,.089],[.96,.065,.081],[1.29,.068,.082],[1.35,.044,.054],[1.36,0]];
+    add(loft('celloShell',outline),0,0,.18,1,1,1,0x222b38);
+    for(const s of [-1,1]){
+      add(pipe('celloZip'+s,outline.map(([y,x])=>[x*s,y,.18]),.005,60),0,0,0,1,1,1,0x826450);
+      for(const i of [3,7,11])eased(s*outline[i][1],outline[i][0],.18,.014,.03,.046,brass);
+    }
+    add(pipe('celloGrip',[[.164,.455,.18],[.196,.495,.18],[.204,.616,.18],[.18,.657,.18]],.012),0,0,0,1,1,1,0x49382a);
   });
 }
 function musicStand() {
   line(0, 0.02, 0.1, 0.02, 1.1, 0.04, 0.008, 0x1e1e1e);
   line(0.05, 0.02, 0.15, 0.02, 1.1, 0.04, 0.006, 0x1e1e1e);
+  box(.02,.892,.079,.36,.012,.065,iron);
   box(0.02, 1.0, 0.045, 0.36, 0.22, 0.01, 0x222222, 'white', 0, -0.05);
 }
 function dressForm() {
@@ -383,12 +408,11 @@ function dressForm() {
   }
   pole(0, 0.55, 0.3, 0.015, 0.6, 0x9a9da3);
   mover(0, 0, 0.3, (m, s) => m.makeRotationY(s * pi * 0.75), { title: ['Turn the form', 'Turn it back'], sound: 'cloth', time: 0.9, kind: 'thing', reach: 1.6 }, () => {
-    ball(0, 1.12, 0.3, 0.34, 0.5, 0.24, 0x2a2622, 'white');
-    ball(0, 0.88, 0.3, 0.28, 0.2, 0.2, 0x2a2622, 'white');
+    add(loft('bust',[[.777,0],[.78,.163,.11],[.84,.186,.124],[.925,.175,.109],[1.03,.124,.095],[1.084,.126,.101],[1.206,.162,.135,.015],[1.252,.163,.114,.004],[1.313,.187,.081],[1.34,.171,.064],[1.37,.058,.054],[1.42,.053,.052],[1.42,0]]),0,0,.3,1,1,1,0x4b3c33);
+    add(loft('tailorTape',[[1.022,.131,.099],[1.048,.13,.101]]),0,0,.3,1,1,1,0xbfa366);
     pole(0, 1.42, 0.3, 0.035, 0.08, 0x2a2622);
     ball(0, 1.47, 0.3, 0.05, 0.03, 0.05, 0x9a7a3a);
-    // A striped sash pinned on, half off.
-    for (let k = 0; k < 4; k++) box(-0.02 + k * 0.025, 1.0, 0.425, 0.024, 0.4, 0.004, k % 2 ? 0xe8e2d4 : 0x7a1f2a, 'white', 0, 0, 0.5);
+    for(let k=0;k<9;k++)line(.13*Math.sin(k*.3),1.028,.3+.101*Math.cos(k*.3),.13*Math.sin(k*.3),1.043,.3+.101*Math.cos(k*.3),.001,iron);
   });
 }
 function dressBox() {
@@ -402,30 +426,57 @@ function dressBox() {
     box(k * 0.309, 0.163, 0.25, 0.0015, 0.076, 0.024, 0x7a1f2a);
     box(0, 0.163, 0.25 + k * 0.219, 0.024, 0.076, 0.0015, 0x7a1f2a);
     // The bow's two loops, and its ends lying on the lid.
-    ball(k * 0.03, 0.208, 0.25, 0.052, 0.014, 0.026, 0x7a1f2a);
+    add(pipe('ribbonBow',[[0,.205,0],[.036,.234,0],[.065,.224,0],[.06,.207,0],[.022,.205,0],[0,.209,0]],.002),0,0,.25,1,1,5,0x7a1f2a,'white',0,k>0?0:pi);
     box(k * 0.05, 0.2025, 0.285, 0.016, 0.0012, 0.07, 0x7a1f2a, 'white', k * 0.5);
   }
   group(0.17, 0.2014, 0.36, 0.1, () => slip('box48', 0, 0, 0, 0.15, 0xf1e7cf, 0, -pi / 2), 1);
 }
+function lp(k,z) {
+  editions('landingJazz',(c,i)=>{
+    c.fillStyle=['#2f5c66','#882925','#372135'][i%3];
+    c.fillRect(0,0,240,240);
+    for(let j=0;j<8;j++){
+      c.beginPath();c.arc(25+i*19,160,j*9+12,0,2*pi);
+      c.strokeStyle=j%2?'#efad43':'#ce623b';c.lineWidth=4;c.stroke();
+    }
+    c.fillStyle='#f4e8c4';c.font='bold 31px Georgia';
+    c.fillText(['MOON','CRESCENT','DOWNTOWN','THE FIVE','YESTERDAY'][i%5],12,35,215);
+    c.font='17px Arial';c.fillText('THE PARK ROW TRIO',12,57);
+  },128,10);
+  group(0,.171,z,0,()=>{
+    for(const s of [-1,1])box(0,0,s*.003,.297,.309,.0014,paper);
+    box(0,0,0,.29,.294,.004,iron);
+    plate('landingJazz',k,0,0,.004,.296,.307);
+    box(-.148,0,0,.002,.306,.007,paper);
+  },1,-.05);
+}
 function records() {
   crate(0x8a6a2a, (w, h, d) => {
-    for (let k = 0; k < 9; k++) box(0, 0.165, 0.04 + k * 0.028, 0.31, 0.31, 0.006, [0xd8cdb4, 0x3a3a46, 0xb04a2a, 0xe2d6a0][k % 4], 'white', 0, -0.05);
+    for(let k=0;k<9;k++)lp(k,.04+k*.028);
   });
   swing(0, 0.02, 0.29, -0.45, { axis: 'x', title: ['Flip through the records', 'Let them fall back'], sound: 'paper', kind: 'thing', reach: 1.5 }, () =>
-    box(0, 0.165, 0.29, 0.31, 0.31, 0.006, 0x2a5a6a, 'white', 0, -0.05),
+    lp(9,.29),
   );
+}
+function chairFrame(c) {
+  for(const s of [-1,1]){
+    line(s*.193,.005,0,s*.193,.89,0,.013,iron);
+    line(s*.166,.004,.01,s*.166,.657,-.009,.012,iron);
+    line(s*.151,.416,0,s*.21,.416,0,.009,brass);
+  }
+  for(const y of [.08,.406,.875])line(-.193,y,0,.193,y,0,.012,iron);
+  eased(0,.591,.006,.37,.34,.024,c);
+  eased(0,.842,.006,.381,.102,.023,c);
 }
 function chairs(n = 4) {
   for (let k = 0; k < n - 1; k++)
-    group(0, 0, 0.03 + k * 0.03, 0, () => {
-      box(0, 0.45, 0, 0.42, 0.9, 0.02, k % 2 ? 0x6a5a4a : 0x5a4a3a);
-      box(0, 0.6, 0.012, 0.38, 0.3, 0.01, 0x4a3a2a);
-    }, 1, -0.16);
+    group(0, 0, 0.066 + k * 0.03, 0, () => {
+      chairFrame(k%2?0x6a5a4a:0x5a4a3a);
+    }, 1, -0.052);
   mover(0, 0, 0.16, (m, s) => m.makeTranslation(0, 0, 0.35 * s), { title: ['Pull out a chair', 'Put it back'], sound: 'metal', kind: 'thing', time: 0.5, reach: 1.6 }, () =>
     group(0, 0, 0.16, 0, () => {
-      box(0, 0.45, 0, 0.42, 0.9, 0.022, 0x7a2a22);
-      box(0, 0.62, 0.014, 0.36, 0.28, 0.01, 0x5a1a16);
-    }, 1, -0.16),
+      chairFrame(0x7a2a22);
+    }, 1, -0.052),
   );
 }
 function boards() {
@@ -437,9 +488,18 @@ function boards() {
     }, 1, -0.1);
 }
 function papersBundle() {
-  for (let k = 0; k < 6; k++) box(0, 0.02 + k * 0.035, 0.18, 0.36, 0.034, 0.28, k % 2 ? 0xd4ccb6 : 0xcdc4ae, 'white', 0.03 * (k - 3));
-  for (const s of [-0.08, 0.08]) box(s, 0.12, 0.18, 0.004, 0.23, 0.29, 0xa88a5a);
-  wobble(0, 0.24, 0.18, 'y', 0.12, 2, 'Lift the bundle', 'paper', () => box(0, 0.245, 0.18, 0.36, 0.03, 0.28, 0xdcd4bf, 'white', 0.1));
+  wobble(0,.24,.18,'y',.12,2,'Lift the bundle','paper',()=>{
+    for(let i=0;i<18;i++){
+      const y=.006+i*.012;
+      box(0,y,.18,.36,.012,.28,i%2?0xefe6d6:0xd4c8bb,'white',.015*Math.sin(i));
+      line(-.18,y,.043,.18,y,.043,.006,paper);
+    }
+    group(0,.216,.041,0,()=>newspaper(.359,.278,paper,0));
+    for(const s of [-1,1]){
+      line(.08*s,.218,.039,.08*s,.218,.321,.002,brass);
+      for(const Z of [.039,.321])line(.08*s,0,Z,.08*s,.218,Z,.002,brass);
+    }
+  });
 }
 function smallBoots() {
   newspaper(0.36, 0.3, paper, 0.12);
@@ -449,29 +509,34 @@ function typewriterCase() {
   box(0, 0.06, 0.2, 0.44, 0.12, 0.36, 0x3a3027);
   swing(0, 0.12, 0.02, -1.4, { axis: 'x', title: ['Open the case', 'Close the case'], sound: 'lid', kind: 'lid', reach: 1.5 }, () => {
     box(0, 0.16, 0.2, 0.44, 0.08, 0.36, 0x3f342a);
-    box(0, 0.205, 0.2, 0.1, 0.012, 0.03, 0xb08a46);
+    add(pipe('travelGrip',[[-.07,.2,0],[-.064,.231,0],[0,.235,0],[.064,.231,0],[.07,.2,0]],.009),0,0,.2,1,1,1,iron);
+    for(const s of [-1,1]){
+      eased(s*.072,.201,.2,.032,.01,.025,brass);
+      eased(s*.146,.127,.383,.04,.046,.008,brass);
+      box(s*.146,.135,.389,.026,.018,.004,iron);
+    }
   });
   // Inside, spools and a tin of ribbon.
   for (const s of [-1, 1]) pole(s * 0.1, 0.125, 0.2, 0.03, 0.012, 0x1e1e1e);
   pole(0, 0.125, 0.12, 0.035, 0.015, 0xa8322a);
 }
+function jug(x,z) {
+  add(loft('ciderJug',[[0,0],[0,.047],[.014,.06],[.201,.06],[.236,.052],[.25,.036],[.26,.02],[.31,.018],[.313,.021],[.319,.021],[.319,.014],[.243,.014],[.167,0]]),x,.016,z,1,1,1,0x623c21,'white',0,0,0,'dew');
+  add(pipe('jugHandle',[[.017,.293,0],[.056,.297,0],[.067,.27,0],[.049,.232,0]],.008),x,.016,z,1,1,1,0x623c21);
+}
 function jugs() {
   crate(0x3a3a3a, (w, h, d) => {
-    for (let k = 0; k < 4; k++)
-      pole(-0.075 + (k % 2) * 0.15, 0.14, 0.09 + Math.floor(k / 2) * 0.15, 0.06, 0.26, 0x5a3418);
+    for(let k=0;k<3;k++)jug(-.075+(k%2)*.15,.09+Math.floor(k/2)*.15);
   });
   wobble(0.075, 0.02, 0.24, 'x', 0.06, 2, 'Lift a jug', 'glass', () => {
-    pole(0.075, 0.33, 0.24, 0.06, 0.26, 0x6a4020);
-    pole(0.075, 0.47, 0.24, 0.02, 0.03, 0x1e1e1e);
+    jug(.075,.24);
   });
 }
 function lantern() {
   newspaper(0.44, 0.34, paper, -0.2);
   boots(-0.07, 0.15, 0x2a221c, 0.24, 0.9, -0.1);
   wobble(0.18, 0, 0.15, 'z', 0.12, 3, 'Lift the lantern', 'metal', () => {
-    pole(0.18, 0.12, 0.15, 0.07, 0.2, 0x2a2a28);
-    pole(0.18, 0.1, 0.15, 0.06, 0.1, 0xa8221a);
-    ring(0.18, 0.28, 0.15, 0.06, 0.006, 0x2a2a28, 0, pi / 2);
+    group(0.18, 0, 0.15, 0, signalLantern);
   });
 }
 function lightStand() {
@@ -481,16 +546,16 @@ function lightStand() {
   }
   pole(0, 0.95, 0.25, 0.012, 1.1, 0x1e1e1e);
   swing(0, 1.5, 0.25, -0.6, { axis: 'x', title: ['Tilt the lamp', 'Tilt it back'], sound: 'metal', kind: 'thing', reach: 1.8 }, () => {
-    pole(0, 1.55, 0.25, 0.1, 0.18, 0x2a2a2a);
-    box(0, 1.55, 0.36, 0.16, 0.16, 0.004, 0x3a5ac8, 'white', 0, pi / 2);
+    add(loft('lampCan',[[0,0],[0,.067],[.044,.069],[.106,.1],[.204,.102],[.204,.092],[.125,.091],[.069,0]]),0,1.558,.155,1,1,1,iron,'white',pi/2);
+    add('round',0,1.558,.33,.183,.006,.183,0x326ab6,'white',pi/2,0,0,'bottleglass');
+    for(const s of [-1,1])line(0,1.48,.25,s*.104,1.558,.25,.009,brass);
   });
 }
 function danceShoes() {
   newspaper(0.36, 0.28, paper, 0.3);
   for (const s of [-1, 1]) {
     group(s * 0.05, 0, 0.14, s * 0.3 + 0.2, () => {
-      box(0, 0.02, 0, 0.065, 0.04, 0.22, 0x1a1a1a);
-      box(0, 0.035, -0.08, 0.05, 0.05, 0.04, 0x1a1a1a);
+      group(0,.002,0,0,()=>shoe(0x292325),.76);
     });
   }
   pole(0.12, 0.015, 0.2, 0.025, 0.03, 0xc8a24a);
@@ -499,18 +564,35 @@ function lawnChairs() {
   for (let k = 0; k < 2; k++)
     group(k * 0.05, 0, 0.04 + k * 0.05, 0, () => {
       for (const s of [-1, 1]) box(s * 0.24, 0.45, 0, 0.022, 0.9, 0.022, 0xb6b9bc);
+      for(const s of [-1,1]){
+        line(s*.215,.01,.018,s*.215,.723,-.013,.011,iron);
+        line(s*.198,.425,0,s*.258,.425,0,.008,brass);
+      }
       for (let r = 0; r < 6; r++) box(0, 0.2 + r * 0.11, 0.012, 0.46, 0.06, 0.004, r % 2 ? 0x2a6a4a : 0xe8dcb4);
     }, 1, -0.14);
   wobble(0.05, 0, 0.12, 'x', 0.1, 2, 'Lift a chair', 'metal', () => box(0.05, 0.9, 0.0, 0.48, 0.02, 0.02, 0xb6b9bc));
 }
 function carSeat() {
   wobble(0, 0, 0.2, 'x', 0.06, 2, 'Rock the seat', 'cloth', () => {
-    box(0, 0.12, 0.22, 0.42, 0.24, 0.38, 0x3a3a46, 'white');
-    box(0, 0.42, 0.06, 0.42, 0.5, 0.1, 0x3a3a46, 'white', 0, -0.12);
+    eased(0,.052,.218,.4,.104,.37,iron);
+    eased(0,.153,.234,.39,.103,.34,0x394c68,0,0,0,'lit','white',.33);
+    eased(0,.39,.096,.374,.566,.11,0x3a3a46,0,-.12,0,'lit','white',.38);
+    for(const s of [-1,1]){
+      eased(.178*s,.39,.154,.072,.534,.19,0x394c68,0,-.16,0,'lit','white',.35);
+      eased(.168*s,.218,.272,.089,.147,.245,0x394c68,0,.07,0,'lit','white',.35);
+      add(pipe('seatHarness'+s,[[s*.091,.526,.114],[s*.08,.47,.15],[s*.027,.27,.22],[0,.227,.268]],.008),0,0,0,1,1,1,iron);
+    }
+    eased(0,.232,.26,.057,.054,.038,0xb63a29);
   });
 }
 function lunchPail() {
-  box(0, 0.1, 0.12, 0.26, 0.16, 0.16, 0x3a5a7a);
+  eased(0,.061,.12,.26,.122,.16,0x315675);
+  eased(0,.148,.12,.262,.057,.161,0x476d8b);
+  add(pipe('lunchGrip',[[-.057,.172,0],[-.049,.208,0],[0,.212,0],[.049,.208,0],[.057,.172,0]],.008),0,0,.12,1,1,1,iron);
+  for(const s of [-1,1]){
+    eased(s*.079,.121,.202,.027,.047,.008,brass);
+    eased(s*.079,.114,.208,.019,.017,.01,iron);
+  }
 }
 
 // ---- Who leaves what ------------------------------------------------------
@@ -538,7 +620,7 @@ const landings = {
   ],
   '1-2': (p) => [
     ['rear', -3.3, () => scooter(0x2a7ac8, true)],
-    ['rear', -3.45, () => scooter(0xc82a6a), -0.25],
+    ['rear', -2.86, () => scooter(0xc82a6a), -p.dir * 0.12],
     ['side', 10.3, pumpkin],
     ['side', 10.55, () => chalk(p)],
   ],

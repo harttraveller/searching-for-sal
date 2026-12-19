@@ -67,7 +67,7 @@ export function pressman() {
     gz = -7.08,
     r = 0.029;
   group(gx, gy, gz, -pi / 2, () => {
-    pole(0, 0, 0.004, r + 0.003, 0.008, chrome, 'white', 'metal');
+    line(0,0,0,0,0,.008,r+.003,chrome,'round','white','metal');
     ring(0, 0, 0.009, r + 0.002, 0.0025, chrome, 0, 0, 'metal');
     print(0, 0, 0.0088, r * 2, r * 2, 'coffeeGauge');
     ball(0, 0, 0.0094, 0.004, 0.004, 0.002, 0x222222);
@@ -100,7 +100,9 @@ export function pressman() {
   ring(4.52, 0.0015, -7.2, 0.006, 0.0015, 0x3a2a1a, pi / 2);
   line(4.52, 0.06, -7.2, 4.522, 0.085, -7.17, 0.0042, rubber);
   line(4.522, 0.085, -7.17, 4.53, 0.11, -7.13, 0.0042, rubber);
-  line(4.53, 0.11, -7.13, 4.557, 0.1, -7.095, 0.0042, rubber);
+  line(4.53,.11,-7.13,4.557,.1,-7.095,.0042,rubber);
+  line(4.557,.1,-7.095,gx,gy,gz,.006,brassy);
+  ring(4.557,.1,-7.095,.005,.001,chrome,pi/2);
   // The bench: a double-six on two wine corks.
   group(4.36, 0, -7.12, 0.2, () => {
     for (const s of [-1, 1]) pole(0.017 * s, 0.012, 0, 0.0115, 0.024, 0xc9a26b);

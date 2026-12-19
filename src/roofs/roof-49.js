@@ -1,3 +1,6 @@
+import { thimbleCase } from '../assets/minuscule.js';
+import { loft } from '../assets/profiles.js';
+import { vessel, stain } from '../assets/miniatures.js';
 // The roof of 49, The Night Owl. Three households and the club use it.
 // Rosie on the third floor has four placards out to dry on Kay's spoiled
 // canary sheets (the Short Lease notice whose sevens slurred), one still
@@ -209,7 +212,7 @@ function faces() {
 function placard(x, z, yaw, face, build = true) {
   group(x, 0, z, yaw, () => {
     // The lath under the board, its end proud toward the stair.
-    box(0, 0.009, -0.25, 0.026, 0.018, 0.92, lath, 'wood');
+    box(0, 0.009, -0.25, 0.92, 0.018, 0.026, lath, 'wood',pi/2);
     if (!build) return;
     box(0, 0.024, 0, 0.56, 0.012, 0.42, ply, 'wood');
     plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, face, pi, -pi / 2, 0, 'sign');
@@ -258,7 +261,7 @@ function signs() {
   // The quart of red, open, the brush down on the paper beside it.
   const tx = -0.55,
     tz = -2.55;
-  pole(tx, 0.095, tz, 0.083, 0.19, tin, 'white', 'metal');
+  vessel(tx,0,tz,.083,.19,tin,'tin','metal');
   ring(tx, 0.19, tz, 0.083, 0.005, 0x9c9e98, pi / 2, 0, 'metal');
   pole(tx, 0.184, tz, 0.078, 0.004, red, 'white', 'glass');
   // Runs of paint down the side.
@@ -382,7 +385,9 @@ function race() {
         b = [c[0] + perp[0] * half, c[1] + perp[1] * half];
       line(a[0], r, a[1], b[0], r, b[1], r, colour, 'pole', 'wood');
       const tipEnd = [b[0] + perp[0] * 0.016, b[1] + perp[1] * 0.016];
-      line(b[0], r, b[1], tipEnd[0], r, tipEnd[1], r * 0.98, 0xd8b88a, 'cap', 'wood');
+      const joint=[b[0]+perp[0]*.012,b[1]+perp[1]*.012];
+      line(b[0],r,b[1],joint[0],r,joint[1],r,0xd8b88a,loft('racePencil',[[-.5,.5],[.5,.13]],12));
+      line(joint[0],r,joint[1],tipEnd[0],r,tipEnd[1],r,0x282322,loft('raceLead',[[-.5,.13],[.5,0]],10));
       if (k !== 5) {
         const fe = [a[0] - perp[0] * 0.01, a[1] - perp[1] * 0.01],
           er = [a[0] - perp[0] * 0.018, a[1] - perp[1] * 0.018];
@@ -518,7 +523,7 @@ function stand() {
       line(0.16 * sin(a), seat - 0.01, 0.16 * cos(a), 0.2 * sin(a), 0, 0.2 * cos(a), 0.0125, beech, 'pole', 'wood');
     }
     // The back hoop and its two uprights.
-    for (const s of [-1, 1]) line(0.15 * s, seat, -0.12, 0.14 * s, 0.86, -0.17, 0.011, beech, 'pole', 'wood');
+    for (const s of [-1, 1]) line(0.15 * s, seat, -0.12, 0.145 * s, 0.74, -0.165, 0.011, beech, 'pole', 'wood');
     group(0, 0.74, -0.165, 0, () => ring(0, 0, 0, 0.145, 0.011, beech, 0, 0), 1, 0.15);
     tag('r49chair', 0, seat - 0.015, 0, 0.2, 0, pi / 2);
     // The comb: grey paper cells on a stalk.
@@ -547,7 +552,7 @@ function rota() {
   });
   // The pail: a thimble with a wire bail, a thimble of grit beside it.
   group(x + 0.035, 0, z + 0.02, 0, () => {
-    add('cap', 0, 0.009, 0, 0.016, 0.018, 0.016, 0xa8a496, 'white', pi, 0, 0, 'metal');
+    thimbleCase(0,0,0,0xa8a496);
     ring(0, 0.018, 0, 0.0082, 0.0006, 0x8a8678, 0, 0, 'metal');
     ball(0, 0.017, 0, 0.012, 0.003, 0.012, 0x3b3631, 'white', 'stone');
   });
@@ -569,7 +574,7 @@ function lichen() {
       size = 0.003 + r() * r() * 0.011;
     const orange = r() < 0.7;
     const c = orange ? (r() < 0.5 ? 0xd88a1e : 0xe6a22a) : 0xa9ab9a;
-    pole(x, top + 0.0004, z, size, 0.0008, c, 'white', 'leaf');
+    stain(x,top,z,size,size,c,k,'leaf',.0008);
     if (!orange) continue;
     // Lobed rim and a few fruiting cups.
     const lobes = 5 + Math.floor(r() * 4);

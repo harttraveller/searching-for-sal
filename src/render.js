@@ -561,6 +561,9 @@ const air = closeAir(scene, daylight.sampler, common);
 const vert = `
 varying vec3 P,N,C;
 varying vec2 U;
+#ifdef TIMBER
+ varying vec4 timber;
+#endif
 uniform float time,skinFirst;
 void main(){
  mat4 m=modelMatrix;
@@ -572,6 +575,20 @@ void main(){
  P=(m*vec4(position,1.)).xyz;
  N=normalize(transpose(inverse(mat3(m)))*normal);
  U=uv;
+ #ifdef TIMBER
+  // Saw each piece out of a log in its own frame. The grain travels with
+  // moving drawers and toys. The long dimension runs along the trunk.
+  vec3 size=vec3(length(m[0].xyz),length(m[1].xyz),length(m[2].xyz));
+  vec3 p=position*size;
+  vec3 board=size.y>max(size.x,size.z)?p.yxz:size.z>size.x?p.zxy:p;
+  #ifdef TURNED
+   board=p.yxz;
+  #endif
+  float seed=fract(float(gl_InstanceID)*.618034+dot(C,vec3(.7,.3,.5)));
+  float extent=max(size.x,max(size.y,size.z));
+  float scale=clamp(.32/max(extent,.001),1.,8.);
+  timber=vec4(board*scale+vec3(seed*.81,.09+.06*seed,.11-.03*seed),extent);
+ #endif
  ${atAnkle}
  #ifdef LINEN
   float sway=1.-uv.y;
@@ -606,6 +623,9 @@ void main(){
 const frag = `
 varying vec3 P,N,C;
 varying vec2 U;
+#ifdef TIMBER
+ varying vec4 timber;
+#endif
 uniform vec3 sun;
 uniform mat4 sunMatrix;
 uniform sampler2D diffuseTex,shadowMapTex,grain,aoTex,upperAO,thirdAO,fourthAO,rooftopAO,detailAO;
@@ -747,7 +767,22 @@ void main(){
  vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;
  vec3 a=abs(n);
  vec2 xy=a.y>.72 ? P.xz : a.x>a.z? vec2(-P.z,P.y) : P.xy;
- #ifdef TESTSTRIP
+ #ifdef TIMBER
+  // Annual rings cross the end and run uninterrupted around the other
+  // faces. Fade subpixel fibres and latewood before they start to shimmer.
+  vec3 q=timber.xyz;
+  float radius=length(q.yz);
+  vec2 st=vec2(q.x*.43,radius*2.7);
+  float bend=texture2D(grain,st*.18).r-.5;
+  float growth=radius*103.+bend*1.2+.34*sin(47.*radius+q.x*4.);
+  float late=1.-smoothstep(.0,.24,abs(fract(growth)-.5));
+  float band=(late-.24)*(1.-smoothstep(.12,.6,fwidth(growth)));
+  float fibres=texture2D(grain,st*vec2(.92,3.8)).g-.5;
+  vec3 sawn=vec3(.56,.405,.302)*(.97-.19*band+.36*bend+.28*fibres);
+  if(timber.w<3.6) xy=vec2(q.x,radius);
+  // Preserve the planked finish on large expanses of floor and siding.
+  vec4 tex=vec4(mix(sawn,texture2D(diffuseTex,xy*tiling).rgb,step(3.6,timber.w)),1.);
+ #elif defined(TESTSTRIP)
   float stepNo=floor(C.b*255.+.5);
   vec2 crop=vec2((stepNo-1.+U.x)/6.,U.y);
   vec3 latent=texture2D(diffuseTex,(vec2(3.,2.)+.043+.91*crop)*.25).rgb;
@@ -1709,7 +1744,7 @@ ${streetNight}
    gl_FragColor=vec4(col,1.);
  #endif
 }`;
-export function material(map, mode = 'lit', service = null) {
+export function material(map, mode = 'lit', service = null, timber = '') {
   const ink = textures[map]?.userData.ink;
   const gap = mode === 'haze' || mode === 'lightgap' || mode === 'projected' || mode === 'warmpool';
   const glass =
@@ -1740,7 +1775,7 @@ export function material(map, mode = 'lit', service = null) {
         value: { brick: 0.38, wood: 0.67, granite: 5.7, road: 0.21, stone: 0.5 }[map] || bondScale[map] || 0,
       },
     },
-    defines: { [mode.toUpperCase()]: 1, INK: !!ink, TRAIN: service === 'train' },
+    defines: { [mode.toUpperCase()]: 1, INK: !!ink, TRAIN: service === 'train', TIMBER: !!timber, TURNED: timber === 'turned' },
     vertexShader: vert,
     fragmentShader: service ? passageFragment : frag,
     side: T.DoubleSide,
@@ -1811,8 +1846,13 @@ export function assemble() {
     built = new Map();
   for (const [id, { kind, map, mode, count, pages, drivers, room }] of batches) {
     const service = room?.level === 'local' || room?.level === 'train' ? room.level : null;
-    const key = map + mode + (service ?? '');
-    if (!mats.has(key)) mats.set(key, material(map, mode, service));
+    let timber = '';
+    if (map === 'wood' && !service && mode !== 'slab') {
+      if (kind === 'box' || kind === 'ball' || kind.startsWith('round:')) timber = 'sawn';
+      if (['round', 'pole', 'cap', 'twig'].includes(kind)) timber = 'turned';
+    }
+    const key = map + mode + (service ?? '') + timber;
+    if (!mats.has(key)) mats.set(key, material(map, mode, service, timber));
     const m = new T.InstancedMesh(shapes[kind], mats.get(key), count);
     if ((!room || room.level === 'deck' || mode === 'frontage') && kind !== 'pebble' && mode !== 'vitrine')
       m.layers.enable(1);

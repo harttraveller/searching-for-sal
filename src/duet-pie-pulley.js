@@ -1,3 +1,5 @@
+import {loft} from './assets/profiles.js';
+import {mm,sectioned,sweep,coat,oval,clothFold,vane,bloom} from './assets/wildlife.js';
 // A pie pulley across the yards behind 46. Fern Dalton keeps the fourth
 // floor of 46, and the back sash on her landing (yards.js back(): the sash
 // over the yard door, x 3.697 in 46's yard frame, centred y 11.989) looks
@@ -259,52 +261,36 @@ function wedgeShape() {
   shapes.duetPieWedge = g;
 }
 // One slice, apex at (x, y, z), turned 'yaw' about y, radius R.
-function slice(x, y, z, yaw, R) {
-  add("duetPieWedge", x, y, z, R, 0.006, R, pastry, "white", 0, yaw);
-  add(
-    "duetPieWedge",
-    x,
-    y + 0.006,
-    z,
-    R * 0.97,
-    0.022,
-    R * 0.97,
-    apple,
-    "white",
-    0,
-    yaw,
-  );
-  add(
-    "duetPieWedge",
-    x,
-    y + 0.028,
-    z,
-    R * 1.02,
-    0.007,
-    R * 1.02,
-    crust,
-    "white",
-    0,
-    yaw,
-  );
-  // The crimped edge, and a steam slit in the top.
-  for (const a of [-0.26, 0, 0.26]) {
-    const ax = cos(yaw) * cos(a) + sin(yaw) * sin(a),
-      az = -sin(yaw) * cos(a) + cos(yaw) * sin(a);
-    add("ball", x + ax * R, y + 0.031, z + az * R, 0.02, 0.013, 0.02, 0xc98c3a);
-  }
-  add(
-    "box",
-    x + cos(yaw) * R * 0.55,
-    y + 0.0355,
-    z - sin(yaw) * R * 0.55,
-    R * 0.25,
-    0.0015,
-    0.004,
-    0x6e3f16,
-    "white",
-    yaw,
-  );
+function slice(x,y,z,yaw,R){
+  wedgeShape();
+  const baked=coat('pieDough',['#f0ba6e','#e89d4c','#d4873d','#a36024'],(c,w,h)=>{
+    for(let j=0;j<1200;j++){
+      c.fillStyle=j%2?'#ffe2a24c':'#6834083c';c.beginPath();
+      c.ellipse((17*j)%w,(j*13.1)%h,2+2*sin(j),1.5+cos(j),j,0,2*pi);c.fill();
+    }
+  },true);
+  const filling=coat('pieApples',['#d7933b','#a85c1c','#f1ae4b','#c27626'],(c,w,h)=>{
+    for(let i=0;i<55;i++){
+      c.fillStyle=i%3?'#f1c05d':'#cc8e35';c.beginPath();c.ellipse((i*117)%w,(i*121)%h,78,21,.29*sin(i),0,2*pi);c.fill();
+    }
+  },true);
+  group(x,y,z,yaw,()=>{
+    add('duetPieWedge',0,0,0,R,.005,R,pastry);
+    add('duetPieWedge',0,.005,0,R*.971,.023,R*.971,0xffffff,filling);
+    for(const s of [-1,1])group(0,0,0,s*pi/8,()=>{
+      for(let j=0;j<8;j++){
+        const f=(j+.5)/9;
+        oval(R*f,.016+.004*sin(j*3.2+yaw),-s*.001,R*.183,.009,.004,j%2?0xe4a546:0xf7c16a,0,0,.19*cos(j+yaw));
+      }
+    });
+    add('duetPieWedge',0,.028,0,R*1.015,.007,R*1.015,0xffffff,baked);
+    const ridge=Array.from({length:33},(_,i)=>{
+      const a=pi*(i-16)/128,r=R*(1+.025*sin(i*1.28));
+      return [r*cos(a),.031+.002*cos(i*1.28),r*sin(a),.006+.0007*cos(i*1.28)];
+    });
+    sweep('pieEdge'+R,ridge,0xffffff,baked,10,40);
+    for(let j=-1;j<=1;j++)oval(R*(.52+.08*(j%2)),.0351,j*R*.098,R*.245,.0011,.0039,0x915520,0,-.14*j);
+  });
 }
 
 // ---- The state of the line ---------------------------------------------------
@@ -422,7 +408,8 @@ function cords() {
 }
 function wheel(c) {
   // In a frame turned to the line: the wheel stands in local y-z.
-  ring(0, 0, 0, 0.04, 0.007, 0x4b4741, 0, pi / 2);
+  const sheave=loft('pieSheave',[[-9,36],[-9,47],[-7,49],[-5,48],[-3,44],[0,42],[3,44],[5,48],[7,49],[9,47],[9,36],[5,34],[-5,34],[-9,36]],52);
+  add(sheave,0,0,0,.001,.001,.001,0x62574d,'white',0,0,pi/2,'metal');
   add("pole", 0, 0, 0, 0.022, 0.016, 0.022, 0x3b3834, "white", 0, 0, pi / 2);
   for (let k = 0; k < 3; k++)
     add("box", 0, 0, 0, 0.005, 0.074, 0.007, 0x45413b, "white", (k * pi) / 3);
@@ -580,38 +567,31 @@ function farPost() {
 }
 // The basket, in a frame at the hook with local +z toward Miss Alma's.
 function basket() {
-  // The S-hook on the cord and the bail.
-  line(0, 0.004, 0, 0, -0.04, 0, 0.0025, 0x3a3631);
-  ring(0, 0.002, 0, 0.007, 0.0018, 0x3a3631);
-  const r = 0.104,
-    cy = -0.15;
-  for (let i = 0; i < 8; i++) {
-    const a0 = (i * pi) / 8,
-      a1 = ((i + 1) * pi) / 8;
-    line(
-      r * cos(a0),
-      cy + r * sin(a0),
-      0,
-      r * cos(a1),
-      cy + r * sin(a1),
-      0,
-      0.0055,
-      0xa67a44,
-    );
-  }
-  // Body (wider at the rim), rim rod, the dark inside.
-  add("cap", 0, -0.215, 0, 0.24, 0.13, 0.24, wicker, "duetPieWicker", pi);
-  ring(0, -0.15, 0, 0.117, 0.009, 0x9c7140, pi / 2);
-  add("pole", 0, -0.163, 0, 0.222, 0.004, 0.222, 0x4e3a26);
+  mm(()=>{
+    sweep('pieHook',[[6,0,0,1.9],[0,8,0,2.1],[-8,2,0,2.1],[3,-13,0,2.1],[8,-30,0,2.2],[0,-50,0,2.3],[-9,-42,0,2.1],[-7,-35,0,1.4]],0x494139);
+    const bail=Array.from({length:21},(_,i)=>[111*cos(i*pi/20),-153+111*sin(i*pi/20),0,5]);
+    sweep('pieBail',bail,0xa67a44,'white',12,44);
+    sectioned('pieBasket',[[ -280,0],[-280,79],[-275,87],[-254,94],[-211,105],[-152,119],[-150,115],[-151,111],[-210,98],[-252,87],[-270,78],[-270,0]],0xffffff,'duetPieWicker',56);
+    ring(0,-150,0,117,8,0x9c7140,pi/2);
+    // A folded liner supports the china just below the rim.
+    sectioned('pieLiner',[[-267,0],[-267,79],[-230,91],[-192,95],[-173,98],[-163,86],[-161,65],[-161,0]],0xf5e7ca,'duetPieGingham',38);
+  });
 }
-function cup() {
-  add("cap", -0.04, -0.135, 0.02, 0.075, 0.052, 0.075, china, "white", pi);
-  ring(-0.04, -0.11, 0.02, 0.0365, 0.0028, blue, pi / 2);
-  ring(-0.002, -0.136, 0.02, 0.014, 0.0038, china);
+function cup(){
+  mm(()=>{
+    sectioned('sugarChina',[[0,0],[0,19],[3,21],[5,20],[10,27],[18,31],[32,35],[50,37],[51,34],[33,32],[18,28],[10,20],[8,0]],china,'white',44);
+    ring(0,51,0,36,2,blue,pi/2);
+    sweep('chinaHandle',[[32,40,0,4],[46,42,0,3.5],[54,34,0,3.2],[48,21,0,3.2],[29,14,0,4]],china,'white',12);
+  },-.04,-.161,.02);
 }
 function sugar() {
-  add("ball", -0.04, -0.111, 0.02, 0.068, 0.034, 0.068, 0xf8f6ef);
-  add("ball", -0.03, -0.097, 0.016, 0.03, 0.014, 0.03, 0xfbfaf4);
+  mm(()=>{
+    sectioned('looseSugar',[[0,0],[0,31],[5,33],[9,31],[13,23],[17,12],[19,0]],0xffffff,coat('sugarGrit',['#fff9f1','#ece8de'],undefined,true));
+    for(let j=0;j<137;j++){
+      const r=30*Math.sqrt(j/137),a=2.4*j;
+      add('pebble',r*cos(a),19-.36*r+.63*sin(j),r*sin(a),1.55,1.82,1.53,j%3?0xfffdf0:0xe8e3db,'white',a,j);
+    }
+  },-.04,-.117,.02);
 }
 function fernNote() {
   plane(
@@ -629,37 +609,18 @@ function fernNote() {
   );
 }
 function plate() {
-  add("pole", 0.005, -0.157, 0.004, 0.17, 0.008, 0.17, china);
-  ring(0.005, -0.1525, 0.004, 0.077, 0.0022, blue, pi / 2);
+  mm(()=>{
+    sectioned('piePlate',[[0,0],[0,44],[2,51],[3,62],[8,77],[11,85],[13,85],[14,82],[10,73],[7,63],[6,54],[6,0]],china,'white',48);
+    ring(0,12,0,77,1.5,blue,pi/2);
+  },.005,-.159,.004);
 }
 function pie() {
   slice(-0.035, -0.153, 0.006, 0.25, 0.08);
 }
 function napkin() {
-  // Laid over the slice from the near side, one corner turned back so the
-  // crust shows.
-  add(
-    "ball",
-    -0.036,
-    -0.15,
-    0.004,
-    0.1,
-    0.085,
-    0.13,
-    0xffffff,
-    "duetPieGingham",
-  );
-  plane(
-    -0.03,
-    -0.1515,
-    -0.058,
-    0.055,
-    0.055,
-    0xffffff,
-    "duetPieGingham",
-    pi / 4,
-    -pi / 2,
-  );
+  group(-.022,-.153,.011,.18,()=>{
+    clothFold('pieDrape',[[.005,-.06],[.012,-.05],[.026,-.038],[.04,-.027],[.042,-.012],[.041,.022],[.033,.032],[.012,.039],[.005,.055]],.064,0xffffff,'duetPieGingham',.003);
+  });
 }
 function almaNote() {
   plane(
@@ -677,33 +638,13 @@ function almaNote() {
   );
 }
 function emptyPlate() {
-  add(
-    "box",
-    -0.02,
-    -0.148,
-    0.01,
-    0.06,
-    0.009,
-    0.055,
-    0xffffff,
-    "duetPieGingham",
-    0.4,
-  );
-  add(
-    "box",
-    0.035,
-    -0.152,
-    -0.01,
-    0.012,
-    0.0025,
-    0.09,
-    0xc9c8c2,
-    "white",
-    0.3,
-    0,
-    0,
-    "metal",
-  );
+  group(-.02,-.152,.01,.4,()=>{
+    clothFold('pieFold',[[.006,-.025],[.008,.023],[.006,.028],[.004,.029],[.001,.025],[0,-.025],[.003,-.027],[.006,-.025]],.06,0xffffff,'duetPieGingham',.0015);
+  });
+  group(.037,-.15,-.009,.3,()=>{
+    sweep('pieFork',[[0,0,.043,0],[0,0,.04,.0038],[0,0,.021,.003],[0,0,-.025,.0019],[0,0,-.032,.0038]],0xc9c8c2);
+    for(let j=-1.5;j<=1.5;j++)sweep('pieProng'+j,[[.0018*j,0,-.031,.00093],[.0026*j,.0002,-.038,.00079],[.0026*j,.002,-.053,0]],0xc9c8c2);
+  });
   for (let i = 0; i < 6; i++)
     add(
       "ball",
@@ -716,60 +657,22 @@ function emptyPlate() {
       0xc98c3a,
     );
 }
-function marigold() {
-  line(-0.04, -0.13, 0.02, -0.045, -0.07, 0.025, 0.002, 0x4c6b2c);
-  add("ball", -0.045, -0.066, 0.025, 0.034, 0.022, 0.034, 0xe8861b);
-  add("ball", -0.045, -0.058, 0.025, 0.016, 0.01, 0.016, 0xb85a10);
-  add(
-    "box",
-    -0.03,
-    -0.095,
-    0.022,
-    0.02,
-    0.002,
-    0.008,
-    0x55772f,
-    "white",
-    0.4,
-    0,
-    0.5,
-  );
+function marigold(){
+  sweep('pieStem',[[-.04,-.153,.02,.002],[-.04,-.11,.022,.0018],[-.045,-.07,.025,.002]],0x4c6b2c);
+  bloom(-.045,-.071,.025,0xe8861b);
+  for(let j=0;j<5;j++)group(-.042,-.104+j*.006,.024,j*2.4,()=>vane(0,.004,.011,.011,.004,.029,0x55772f,-.39));
 }
 
 // Miss Alma's pie cooling on her fire escape. Slice 6 points at Fern's
 // window (+z) and is the one that goes over.
 const PIE = { x: 3.0, y: 9.7475, z: -18.2, r: 0.1 };
-function wholePie() {
-  add(
-    "cap",
-    PIE.x,
-    PIE.y + 0.015,
-    PIE.z,
-    0.23,
-    0.03,
-    0.23,
-    0x8f8d86,
-    "white",
-    pi,
-    0,
-    0,
-    "metal",
-  );
+function wholePie(){
+  mm(()=>sectioned('pieTin',[[0,0],[0,99],[2,104],[23,111],[25,116],[27,116],[28,109],[4,102],[3,0]],0x958b7d,'white',56),PIE.x,PIE.y,PIE.z);
   for (let i = 0; i < 8; i++)
     if (i !== 6) slice(PIE.x, PIE.y + 0.004, PIE.z, (i * pi) / 4, PIE.r);
-  // A folded tea towel beside it.
-  add(
-    "box",
-    PIE.x + 0.24,
-    PIE.y + 0.006,
-    PIE.z + 0.04,
-    0.16,
-    0.012,
-    0.1,
-    0xffffff,
-    "duetPieGingham",
-    0.2,
-  );
+  group(PIE.x+.24,PIE.y,PIE.z+.04,.2,()=>{
+    clothFold('teaFold',[[.012,-.047],[.012,.041],[.011,.049],[.006,.05],[.001,.048],[0,-.042],[.003,-.049],[.008,-.05],[.012,-.047]],.16,0xffffff,'duetPieGingham');
+  });
 }
 
 // ---- Wiring --------------------------------------------------------------------

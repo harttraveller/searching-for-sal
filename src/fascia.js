@@ -163,7 +163,7 @@ function head(s, type, on) {
       0,
       on ? 'glow' : 'metal',
     );
-    line(-0.161, -0.232, 0.045, 0.092, -0.232, 0.045, 0.0032, steel, 'rod');
+    line(-.031*s-.116,-.232,.045,-.031*s+.116, -0.232, 0.045, 0.0032, steel, 'rod');
   });
 }
 function rear(s, type, colour) {

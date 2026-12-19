@@ -11,6 +11,9 @@
 // across the draught from the door, and grains hop from crest to crest
 // (saltation, as sand does in a desert wind).
 import { add, animateParts, ball, box, capture, group, line, pi, pole, ring, tintPart } from '../render.js';
+import * as T from 'three';
+import { shapes } from '../render.js';
+import { loft } from '../assets/profiles.js';
 import { touch } from '../touch.js';
 import { slip } from './sheet.js';
 import { worked } from '../works.js';
@@ -29,7 +32,10 @@ export function brazier() {
     const a = (k * 2 * pi) / 3;
     line(X + 0.007 * Math.cos(a), 0, Z + 0.007 * Math.sin(a), X + 0.009 * Math.cos(a), 0.006, Z + 0.009 * Math.sin(a), 0.0007, 0x5a5650, 'pole', 'white', 'metal');
   }
-  add('cap', X, 0.0145, Z, 0.019, 0.017, 0.019, brass, 'white', pi, 0, 0, 'metal');
+  const brazier=loft('thimble',[[0,0],[0,.008],[.002,.009],[.015,.01],[.015,.0105],[.017,.0105],[.017,.0095],[.001,.008],[.001,0]]);
+  add(brazier,X,.006,Z,1,1,1,brass,'white',0,0,0,'metal');
+  pole(X,.017,Z,.0086,.009,0x362c22);
+  for(let j=0;j<4;j++) ring(X,.009+j*.003,Z,.0091+j*.00019,.00022,0x946f30,pi/2);
   for (let k = 0; k < 14; k++) ball(X + 0.003 * Math.sin(k * 1.7), 0.0225, Z + 0.003 * Math.cos(k * 2.3), 0.0016, 0.0013, 0.0016, 0x2a2a2a);
   const coals = capture(() => {
     for (let k = 0; k < 9; k++) {
@@ -45,7 +51,9 @@ export function brazier() {
   group(X - 0.03, 0.002, Z + 0.025, -0.7, () => {
     for (const y of [0, 0.006]) box(0, y, 0, 0.007, 0.0018, 0.03, 0xd2b27a, 'wood');
     add('ball', 0, 0.003, 0.002, 0.008, 0.006, 0.022, 0x7a4a2a);
-    pole(0, 0.003, -0.019, 0.0013, 0.008, brass, 'white', 'metal');
+    box(0,.003,-.012,.007,.005,.006,0x6d4127);
+    const aglet=loft('aglet',[[0,.0025],[.002,.0025],[.011,.001],[.011,.0007],[0,.0017]]);
+    add(aglet,0,.003,-.014,1,1,1,brass,'white',-pi/2,0,0,'metal');
     ring(0, 0.003, 0.014, 0.0026, 0.0005, 0x6a5a3a, 0, 0);
   });
   // Two ember cans and their bails.
@@ -95,16 +103,24 @@ export function dunes() {
   const top = 1.1965,
     r = variation(4741);
   // The bed the ripples lie on: flour, not marble, between the crests.
-  box(0.71, top + 0.0003, -0.265, 0.23, 0.0006, 0.27, 0xf3ecdc);
-  for (let i = 0; i < 9; i++) {
-    const x = 0.62 + i * 0.022 + r(-0.003, 0.003);
-    for (let j = 0; j < 7; j++) {
-      const z = -0.37 + j * 0.035 + r(-0.006, 0.006),
-        h = 0.003 + 0.0025 * Math.sin(j * 0.9 + i) ** 2;
-      ball(x, top + h * 0.4, z, 0.012, h, 0.058, 0xfbf6ea);
-      // The steep lee face, downwind, in its own shadow.
-      ball(x + 0.0045, top + h * 0.28, z, 0.004, h * 0.8, 0.05, 0xe4dac6);
+  if(!shapes.flourDunes) {
+    const geo=new T.PlaneGeometry(.26,.285,84,32).rotateX(-pi/2), p=geo.attributes.position;
+    for(let k=0;k<p.count;k++){
+      const x=p.getX(k), z=p.getZ(k), a=Math.atan2(z,x);
+      const r=Math.hypot(x/.106,z/.117);
+      const scale=1+.061*Math.sin(a*13)+.035*Math.cos(a*18);
+      const wave=x*272+2*Math.sin(z*41+x*18)+1.3*Math.cos(z*70+x*23)+Math.sin(33*x+z*30);
+      const ripple=Math.max(0,.5+.47*Math.sin(wave)+.13*Math.sin(wave*2))**1.7;
+      const crest=.00092+ripple*(.0028+.0013*Math.cos(x*84+z*65))+.00031*Math.cos(k*41);
+      p.setY(k,Math.max(-.00015,Math.min(1,(scale-r)*4)*crest));
     }
+    geo.computeVertexNormals();
+    shapes.flourDunes=geo;
+  }
+  add('flourDunes',.71,top,-.265,1,1,1,0xf3ecdc);
+  for(let k=0;k<64;k++){
+    const a=k*2.4,s=r(.08,.125);
+    ball(.71+s*Math.cos(a),top+.00021,-.265+s*Math.sin(a),r(.001,.007),.0012,r(.002,.009),0xf3ecdc);
   }
   // A grain of semolina, yellow, among the white; a scrap of dough.
   ball(0.7, top + 0.0005, -0.24, 0.0009, 0.0008, 0.0008, 0xe8c050);

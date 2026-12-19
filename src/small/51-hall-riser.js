@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // 51 Hudson, the second-floor landing: in the corner of the corridor an
 // old steam riser comes up through the boards and goes on through the
 // ceiling, with a gap round it at each floor that the plumbers of 1931
@@ -28,7 +29,7 @@ export function riser() {
   pole(x, top / 2, z, 0.021, top, paint);
   for (const y of [0.014, top - 0.03]) pole(x, y, z, 0.029, 0.028, 0xc4b89e);
   // The gap round it in the boards: dark, the lath and the bay below.
-  plane(x, 0.0006, z, 0.07, 0.07, 0x070504, 'white', 0, -pi / 2, 0, 'petal');
+  stain(x,.0006,z,.035,.035,0x070504);
   hoop(x, 0.0008, z, 0.034, 0x6a5440, -pi / 2, 0, 'petal');
   // The ladder, up the corridor side of the pipe: two threads, a rung of
   // matchstick every 15 mm, as far as a hand of 6 cm can see.

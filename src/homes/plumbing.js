@@ -1,3 +1,6 @@
+import { perforated } from '../assets/perforated.js';
+import { loft, pipe } from '../assets/profiles.js';
+import { toothbrush } from '../assets/household.js';
 // Different vintages of plumbing have survived in the same building.
 // All dimensions in this file are in metres. Negative z meets the wall.
 import * as T from 'three';
@@ -135,7 +138,7 @@ function bowl(which, color, seat, lid, suspended) {
   );
   surface('closet' + which, 0, 0, 0, color);
   if (suspended) {
-    eased(0, h - 0.112, -0.182, w - 0.026, 0.21, 0.413, color, 0, 0, 0, 'porcelain');
+    eased(0, h - 0.112, -0.271, w - 0.026, 0.21, 0.218, color, 0, 0, 0, 'porcelain');
     solid(0, h - 0.104, -0.044, w, 0.229, d + 0.065);
   } else {
     const foot = 'foot' + which;
@@ -148,7 +151,7 @@ function bowl(which, color, seat, lid, suspended) {
         [0.05, b * 0.858, b * 1.16, -0.061],
         [0.124, 0.188, 0.252, -0.061],
         [0.217, b * 0.696, 0.264, -0.04],
-        [h - 0.106, b, 0.333, -0.036],
+        [h - 0.157, b, 0.289, -0.055],
       ],
       e,
     );
@@ -285,7 +288,8 @@ function flush(i, type, h, china, metal, s) {
   if (step)
     for (let j = 0; j < 3; j++)
       eased(x, top - 0.042 - 0.032 * j, z, w + 0.014 - 0.006 * j, 0.051, d + 0.019 - 0.006 * j, china);
-  eased(0, top + 0.02, z, w + 0.025, 0.043, d + 0.029, china, 0, 0, 0, 'porcelain');
+  box(0,top-.004,z,w-.012,.016,d-.012,china);
+  eased(0, top + 0.017, z, w + 0.025, 0.043, d + 0.029, china, 0, 0, 0, 'porcelain');
   if (high) {
     line(-s * 0.166, top - 0.112, z, -s * 0.296, top - 0.062, z, 0.011, metal);
     flusher(
@@ -333,7 +337,8 @@ const shelfThings = {
   brown: (x, s) => {
     pole(x, 0.045 * s, 0, 0.019 * s, 0.09 * s, pharmacy, 'white', 'glass');
     pole(x, 0.093 * s, 0, 0.011, 0.014, ink);
-    box(x, 0.04 * s, 0.017 * s, 0.026 * s, 0.035 * s, 0.003, label);
+    shapes.pharmacyBand??=new T.CylinderGeometry(.0196,.0196,.035,18,1,true,-.84,1.68);
+    add('pharmacyBand',x,.04*s,0,s,s,s,label);
   },
   blue: (x) => {
     pole(x, 0.04, 0, 0.018, 0.08, 0x2c4f8a, 'white', 'glass');
@@ -349,12 +354,12 @@ const shelfThings = {
     pole(x + 0.06, 0.012, -0.015, 0.008, 0.012, 0x2f5d8c);
   },
   glass: (x) => {
-    pole(x, 0.045, 0, 0.024, 0.09, 0xd8e6e8, 'white', 'glass');
+    add(loft('smallGlass',[[0,0],[0,.022],[.09,.024],[.09,.022],[.006,.02],[.006,0]]),x,0,0,1,1,1,0xd8e6e8,'white',0,0,0,'glass');
     for (const [a, c] of [
       [-0.006, 0xc23b2e],
       [0.007, 0x2f6e9c],
     ])
-      line(x + a, 0.03, 0, x + a * 3, 0.15, 0.004, 0.0035, c);
+      toothbrush(x+a,.006,0,x+a*2.8,.143,c);
   },
   razor: (x) => {
     box(x, 0.006, 0, 0.1, 0.01, 0.014, 0x2a2a2a);
@@ -419,8 +424,8 @@ function medicine(kind, x, metal, key, i, chain) {
         : build();
     if (chain)
       for (let s of [-1, 1]) {
-        line(s * w * 0.449, h * 0.48, 0.001, s * w * 0.449, 1.354, 0.001, 0.006, metal);
-        for (let k = 0; k < 27; k++) ring(s * w * 0.449, h * 0.501 + k * 0.031, 0.002, 0.012, 0.002, metal);
+        line(s * w * 0.449, h * (round?.26:.48), 0.001, s * w * 0.449, 1.354, 0.001, 0.006, metal);
+        for (let k = 0; k < (round?36:27); k++) ring(s * w * 0.449, h * (round?.286:.501) + k * 0.031, 0.002, 0.012, 0.002, metal);
       }
     if (round) {
       shapes.shaveMirror ??= new T.CircleGeometry(0.5, 48);
@@ -548,9 +553,9 @@ function vanity(x, kind, metal, color, tile, i, flat) {
     );
     surface(under, 0, 0, 0.052, color);
     // Basin insert is cut out of the vanity top by the same profile.
-    line(0, 0, -0.182, 0, 0.192, -0.182, 0.017, metal);
-    line(0, 0.192, -0.182, 0, 0.192, -0.032, 0.015, metal);
-    line(0, 0.195, -0.032, 0, 0.154, -0.032, 0.017, metal);
+    add(pipe('lavatoryTap',[[0,0,-.182],[0,.145,-.182],[0,.187,-.161],[0,.194,-.089],[0,.184,-.042],[0,.154,-.032]],.016,24,16),0,0,0,1,1,1,metal,'white',0,0,0,'alloy');
+    ring(0,.154,-.032,.015,.003,metal,pi/2);
+    pole(0,.157,-.032,.014,.001,ink);
     for (let t of [-1, 1]) pole(t * 0.133, 0.044, -0.183, 0.022, 0.09, metal);
     taps(
       0,
@@ -681,7 +686,10 @@ export function bathroom(key, s, sink, seat, tub, x, z, w, d, flat = false) {
     if (type !== 'inwall') {
       const X = -0.187 * s;
       line(X, 0.186, -0.449, X, 0.186, -0.264, 0.016, metal);
-      line(X, 0.186, -0.27, X, 0.522, -0.27, 0.008, metal);
+      const feed=type==='high'?1.89:type==='pipe'?.93:type==='pressure'?.747:.545;
+      line(X,.186,-.27,X,feed,-.27,.008,metal);
+      line(X,feed,-.27,0,feed,-.33,.008,metal);
+      ball(X,feed,-.27,.021,.021,.021,metal);
       ring(X, 0.186, -0.239, 0.028, 0.005, metal);
       line(X, 0.186, -0.27, X, 0.186, -0.237, 0.006, metal);
     }
@@ -792,9 +800,8 @@ export function bathtub(x, z, s, length, story, variant) {
   for (let a of [-1, 1]) solid(x + a * w * 0.427, h - 0.055, z, 0.088, 0.11, length * 0.811);
   if (story === 1) {
     // A corner shelf with little drain holes spans the old soap ledge.
-    box(x + s * 0.297, h - 0.002, z + length * 0.286, 0.28, 0.014, 0.491, col);
-    for (let j = 0; j < 7; j++)
-      pole(x + s * 0.356, h + 0.0055, z + length * 0.278 + (j - 3) * 0.05, 0.008, 0.002, brass);
+    const grate=perforated('tubShelf',.28,.491,.014,Array.from({length:7},(_,j)=>[.059,(j-3)*.05,.008]));
+    add(grate,x+s*.297,h-.009,z+length*.286,1,1,1,col,'white',0,s>0?0:pi,0,'porcelain');
     box(x + 0.415 * s, 0.417, -7.232, 0.139, 0.014, 0.194, brass);
   }
   // Just inside the sloping end, on the profile ring at y + 36 mm.

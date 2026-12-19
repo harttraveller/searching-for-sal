@@ -1,3 +1,4 @@
+import { butt, capBody, feather } from '../ground/finds.js';
 // What the west roofs (44, 46, 48, 50) share: one sheet of small print for
 // all their papers (one byte a texel, one ink, read by the edition shader
 // as a 10 by 10 atlas), a string of bulbs that keeps the hour until a hand
@@ -148,23 +149,12 @@ function made(t, x, z, turn) {
       // A galvanised washer off the tank's hold-down bolts.
       ring(x, 0.0016, z, 0.012, 0.0045, 0x9a9a92, Math.PI / 2, 0, 'metal');
     } else if (t === 1) {
-      // A cigarette end, the filter tan, burnt to the band.
-      group(x, 0.0035, z, turn, () => {
-        add('pole', 0, 0, 0.0, 0.0075, 0.021, 0.0075, 0xc79a5c, 'white', Math.PI / 2, 0, 0, 'label');
-        add('pole', 0, 0, 0.017, 0.0072, 0.013, 0.0072, 0xe9e4d8, 'white', Math.PI / 2, 0, 0, 'label');
-        box(0, 0, 0.024, 0.0068, 0.0068, 0.0015, 0x3b3633);
-      });
+      butt(x,z,turn-Math.PI/2,.013,0);
     } else if (t === 2) {
-      // A crown cap, crimped, lying on its back.
-      pole(x, 0.003, z, 0.0135, 0.006, 0xb33a2a, 'white', 'metal');
-      pole(x, 0.0062, z, 0.0105, 0.0005, 0xd8d0c0, 'white', 'metal');
+      capBody(x,0,z,0xb33a2a,true);
+      pole(x,.00072,z,.0116,.0003,0xd8d0c0);
     } else {
-      // A pigeon's covert feather, grey with a darker tip.
-      group(x, 0.002, z, turn, () => {
-        plane(0, 0, 0, 0.022, 0.055, 0x8f939a, 'white', 0, -Math.PI / 2 + 0.05, 0, 'linen');
-        plane(0, 0.0004, 0.022, 0.018, 0.012, 0x4c4f55, 'white', 0, -Math.PI / 2 + 0.05, 0, 'linen');
-        line(0, 0.0008, -0.03, 0, 0.0008, 0.028, 0.0006, 0xd9d6cf);
-      });
+      feather(x,z,turn,0);
     }
   }
 }

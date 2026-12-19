@@ -1,3 +1,5 @@
+import {eased} from './edges.js';
+import {mm,sweep,sectioned,coat,oval,vane} from './assets/wildlife.js';
 // Moon, the goldfish in the window at Side B Records. Theo keeps her in a
 // round bowl on a shipping box against the glass, in the middle pane of
 // the north window, where the morning sun finds her. She is named after
@@ -16,6 +18,7 @@ import {
   plane,
   group,
   canvas,
+  shapes,
   section,
   animateParts,
   eye,
@@ -68,158 +71,107 @@ function card() {
 }
 
 // Moon herself, nose toward +z, built round the middle of her body.
-function body() {
-  const gold = 0xe9772b,
-    fin = 0xf3a258;
-  add("ball", 0, 0, 0, 0.017, 0.02, 0.031, gold);
-  add("ball", 0, -0.004, 0.001, 0.014, 0.012, 0.025, 0xf5b56e);
-  add("ball", 0, 0.001, 0.012, 0.015, 0.016, 0.017, gold);
-  // Gold eyes with black pupils, a little bulging.
-  for (const s of [-1, 1]) {
-    add("ball", s * 0.0065, 0.0035, 0.0155, 0.0048, 0.0048, 0.0042, 0xe9d49a);
-    add("ball", s * 0.0084, 0.0035, 0.0162, 0.0026, 0.0028, 0.0024, 0x141210);
-    // Pectoral fins.
-    add(
-      "ball",
-      s * 0.0085,
-      -0.0055,
-      0.006,
-      0.01,
-      0.0012,
-      0.008,
-      fin,
-      "white",
-      0,
-      0,
-      s * 0.55,
-    );
+// A fin is a flexible web supported on fine rays. The distal margin
+// splits on the midline of the caudal fan.
+function fin(key,points,split=false){
+  if(!shapes[key]){
+    const g=shapes[key]=new T.PlaneGeometry(1,1,32,8);
+    const {position:p,uv}=g.attributes;
+    for(let i=0;i<p.count;i++){
+      const v=uv.getY(i),u=uv.getX(i)*2-1;
+      const edge=split ? 1-.39*Math.exp(-9*u*u) : 1-.22*u*u;
+      const [length,span,rise]=points;
+      p.setXYZ(i,
+        v*(.6*sin(u*14)+1.2*sin(u*4+v)),rise*v+(1+span*v)*u*edge,-v*length*edge*(1-.16*u));
+    }
+    g.computeVertexNormals();
+    canvas(key,192,224,(ctx,w,h)=>{
+      const grad=ctx.createLinearGradient(0,0,0,h);
+      grad.addColorStop(0,'#ffc47c91');grad.addColorStop(.6,'#ff983db9');grad.addColorStop(1,'#de6427e3');
+      ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+      for(let j=0;j<=16;j++){
+        ctx.fillStyle=j%2?'#ffe7b5a8':'#ec6c2199';ctx.fillRect(12*j,0,2,h);
+      }
+    });
   }
-  add("ball", 0, -0.0012, 0.0212, 0.0046, 0.0036, 0.003, 0xd25a34);
-  // The dorsal fin, tall and soft.
-  add("ball", 0, 0.0115, -0.002, 0.0014, 0.013, 0.021, fin, "white", -0.2);
-  // A pale belly fin pair.
-  for (const s of [-1, 1])
-    add(
-      "ball",
-      s * 0.003,
-      -0.01,
-      -0.006,
-      0.0012,
-      0.007,
-      0.01,
-      fin,
-      "white",
-      0.3,
-      0,
-      s * 0.2,
-    );
+  add(key,0,0,0,1,1,1,0xffffff,key,0,0,0,'scar');
 }
-// The double fan tail, hinged at z = -0.014.
-function tail() {
-  for (const s of [-1, 1]) {
-    add(
-      "ball",
-      s * 0.0065,
-      0.002,
-      -0.028,
-      0.0013,
-      0.022,
-      0.027,
-      0xf39a4a,
-      "white",
-      0,
-      s * 0.34,
-      0,
-    );
-    add(
-      "ball",
-      s * 0.0085,
-      0.0025,
-      -0.036,
-      0.0011,
-      0.016,
-      0.014,
-      0xf8c690,
-      "white",
-      0,
-      s * 0.34,
-      0,
-    );
-  }
-  add("ball", 0, 0.001, -0.017, 0.008, 0.01, 0.008, 0xe9772b);
+function body(){
+  mm(()=>{
+    const scales=coat('moonScales',['#df5816','#f07c20','#ff9c34','#f9b556','#fff1c0'],(c,w,h)=>{
+      for(let j=0;j<16;j++)for(let i=0;i<=30;i++){
+        c.strokeStyle='#ffedd28a';c.lineWidth=2;c.beginPath();c.arc((i+(j%2)*.5)*17,j*28,13,0,pi);c.stroke();
+      }
+    });
+    sectioned('moonBody',[[-10,0,0,3],[-9,3.8,7,4],[-7,6,11,4],[-4,7.6,15,3],[-2,8.2,18,2],[0,8.4,20,1],[2,8.3,19,1.5],[5,7,15,2],[8,5,11,1],[10,3,6,0],[11,0,0,0]],0xffffff,scales,32);
+    for(const s of [-1,1]){
+      group(s*5.65,2.6,14.8,s*.84,()=>{
+        oval(0,0,0,4.7,4.9,1.93,0xffde90);
+        oval(0,0,.66,3.3,3.5,1.31,0x231307);
+        oval(-.64,.8,1.24,.88,.88,.45,0xfffce7);
+      });
+      sweep('gill'+s,[[s*3.2,7.2,9,.08],[s*6.85,3,9.9,.27],[s*7.4,-1,8.7,.31],[s*5,-6,10,0]],0xcb5f1c);
+      group(7*s,-3,7,-.63*s,()=>fin('moonPectoral',[10,3,-3]));
+      group(3*s,-7,-2,-s*.28,()=>fin('moonPelvic',[9,2,-4]));
+    }
+    group(0,7,5,0,()=>fin('moonDorsal',[14,6,4]));
+    oval(0,-.84,20.6,4.4,2.6,2.6,0xde672e);
+    oval(0,-.65,21.8,2.6,.7,.4,0x8d3325);
+  });
 }
-
-function crate() {
-  const wood = 0xb88958;
-  add("box", 0, bowl.top / 2, 0, 0.36, bowl.top, 0.33, wood, "wood");
-  add("box", 0, bowl.top - 0.006, 0, 0.372, 0.012, 0.342, 0x9c7048, "wood");
-  // A stencilled side, as on the shipping boxes behind the counter.
-  for (let j = 0; j < 4; j++)
-    add(
-      "box",
-      0,
-      0.06 + j * 0.15,
-      0.1658,
-      0.36,
-      0.006,
-      0.002,
-      0x8c6238,
-      "wood",
-    );
+function tail(){
+  mm(()=>{
+    for(const s of [-1,1])group(0,0,-14,-s*.31,()=>fin('moonVeil',[26,13,1],true));
+  });
 }
-
-function castle() {
-  const pink = 0xd6a3ad,
-    dark = 0x3b2730;
-  add("box", 0, 0.012, 0, 0.042, 0.024, 0.03, pink);
-  for (const s of [-1, 1]) {
-    pole(s * 0.018, 0.022, 0, 0.0075, 0.044, pink);
-    for (let k = 0; k < 4; k++) {
-      const a = (k * pi) / 2 + pi / 4;
-      add(
-        "box",
-        s * 0.018 + 0.0062 * cos(a),
-        0.0465,
-        0.0062 * sin(a),
-        0.0035,
-        0.005,
-        0.0035,
-        pink,
-      );
+function crate(){
+  for(const s of [-1,1])for(const d of [-1,1])
+    eased(.151*s,.306,.136*d,.03,.612,.03,0x89582f,0,0,0,'lit','wood');
+  for(let j=0;j<9;j++)for(const s of [-1,1]){
+    const y=.0345+j*.0686,wood=[0xb88958,0xb4824b,0xc3925d][j%3];
+    eased(0,y,s*.158,.36,.067,.014,wood,0,0,0,'lit','wood');
+    eased(s*.173,y,0,.014,.067,.301,wood,0,0,0,'lit','wood');
+    for(const d of [-1,1]){
+      add('pebble',d*.15,y,s*.165,.005,.005,.0016,0x735641);
+      add('pebble',s*.18,y,d*.135,.0016,.005,.005,0x735641);
     }
   }
-  for (let k = -1; k <= 1; k++)
-    add("box", k * 0.009, 0.0265, 0.0135, 0.004, 0.005, 0.003, pink);
-  add("box", 0, 0.007, 0.0152, 0.009, 0.013, 0.001, dark);
-  add("ball", 0, 0.0135, 0.0152, 0.009, 0.006, 0.001, dark);
+  for(let j=-2;j<=2;j++)eased(0,bowl.top-.006,j*.0685,.372,.012,.0678,0xa47646,0,0,0,'lit','wood');
 }
-
-function weed() {
-  const green = 0x3f7d3a;
-  for (let k = 0; k < 3; k++) {
-    const a = k * 2.1,
-      tx = 0.008 * cos(a),
-      tz = 0.008 * sin(a),
-      h = 0.07 + 0.015 * k;
-    line(0, 0, 0, tx, h, tz, 0.0013, green);
-    for (let j = 1; j < 7; j++) {
-      const u = j / 7;
-      add(
-        "ball",
-        tx * u,
-        h * u,
-        tz * u,
-        0.011,
-        0.0015,
-        0.004,
-        0x4f9444,
-        "white",
-        0,
-        a + j * 1.3,
-        0.25,
-      );
+function castle(){
+  mm(()=>{
+    const rose=0xdc9fa9;
+    // Wall courses stop either side of a clear passage through the gate.
+    for(let j=0;j<6;j++){
+      const opening=[6,6,6,5,3,0][j];
+      for(const s of [-1,1]){
+        eased(s*(18+opening)/2,2+4*j,0,18-opening,3.95,24,j%2?rose:0xc98d99);
+        group(18*s,0,0,0,()=>{
+          if(!j)sectioned('moonTower',[[0,0],[0,9],[4,9],[6,7],[39,7],[41,8.2],[44,8.2],[44,6],[41,6],[41,0]],rose);
+          ring(0,7+6*j,0,7,.23,0xba7784,pi/2);
+        });
+      }
     }
-  }
+    for(const s of [-1,1]){
+      for(let j=0;j<7;j++){
+        const a=2*pi*j/7;
+        eased(18*s+7*sin(a),46,7*cos(a),3.6,5,2.45,rose,a);
+      }
+      for(let j=-1;j<=1;j++)eased(j*9,26,s*10,4,5,4,rose);
+    }
+  });
+}
+function weed(){
+  mm(()=>{
+    for(let k=0;k<3;k++)group(0,0,0,k*2.1,()=>{
+      const h=69+k*15;
+      const stem=t=>[8*t+2*sin(7*t),h*t,4*sin(4*t)];
+      sweep('pondStem'+k,Array.from({length:9},(_,i)=>[...stem(i/8),1.23-i*.13]),0x3f7d3a);
+      for(let j=0;j<9;j++)group(...stem((j+1)/10),j*2.4,()=>{
+        for(const s of [-1,1])vane(0,3,s*5,4,1,14,j%2?0x69a743:0x468c39,-s*.55);
+      });
+    });
+  });
 }
 
 export function goldfish() {
@@ -436,7 +388,15 @@ export function goldfish() {
           // The glass: a flat foot, the round bowl, the rolled lip and
           // the water's skin.
           pole(0, 0.003, 0, 0.05, 0.006, 0xd5e6df, "white", "bottleglass");
-          ball(0, C, 0, 2 * R, 2 * R, 2 * R, 0xcfe3dc, "white", "bottleglass");
+          if(!shapes.moonGlass){
+            const profile=[];
+            for(let i=0;i<=28;i++){
+              const y=.006+.161*i/28;
+              profile.push(new T.Vector2(sqrt(R*R-(y-C)**2),y));
+            }
+            shapes.moonGlass=new T.LatheGeometry(profile,64);
+          }
+          add('moonGlass',0,0,0,1,1,1,0xcfe3dc,'white',0,0,0,'bottleglass');
           ring(
             0,
             C + 0.077,

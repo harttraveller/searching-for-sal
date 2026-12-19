@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import { touch } from './touch.js';
 import { swing } from './works.js';
 import { chestDrawer } from './brass/answers-51.js';
@@ -82,12 +83,15 @@ export function cuckoo(x, y, z, r) {
         m.makeTranslation(0, out * (0.014 + bob), 0.149 * out);
       },
       () => {
-        ball(0, -0.008, 0.003, 0.058, 0.052, 0.074, 0x946445);
+        const bird = loft('clockBird',[[-.035,0],[-.029,.018,.023],[-.016,.028,.039,.005],
+          [-.005,.031,.039,.009],[.006,.025,.029,.024],[.023,.021,.021,.035],[.032,.014,.015,.034],[.038,0,0,.034]]);
+        add(bird,0,0,0,1,1,1,0x946445);
         for (let s of sides) ball(s * 0.024, -0.009, 0.003, 0.012, 0.031, 0.052, old);
-        ball(0, 0.016, 0.036, 0.041, 0.044, 0.042, 0x362626);
+
         ball(0, -0.004, 0.027, 0.036, 0.033, 0.045, cream);
         for (let s of sides) ball(0.014 * s, 0.018, 0.05, 0.007, 0.008, 0.007, ink);
-        add('cap', 0, 0.013, 0.063, 0.015, 0.027, 0.015, brass, 'white', pi / 2);
+        const beak=loft('clockBeak',[[0,.008,.01],[.01,.008,.007],[.023,.004,.004],[.034,0,0,.003]],10);
+        add(beak,0,.013,.049,1,1,1,brass,'white',pi/2);
       },
     );
     for (let s of sides) box(0.076 * s, -0.021, 0.039, 0.047, 0.091, 0.013, rose, 'wood', s * 0.616);
@@ -162,7 +166,13 @@ function carriage(clock) {
       for (let y of [0.054, 0.271]) pole(x, y, z, 0.019, 0.038, gold);
     }
     plane(0.099 * s, 0.167, 0, 0.12, 0.256, 0xe0f2e7, 'white', pi / 2, 0, 0, 'vitrine');
-    ring(0.041 * s, 0.15, -0.016, 0.042, 0.006, gold, 0, pi / 2);
+    ring(0.047 * s, 0.15, -0.032, 0.038, 0.005, gold, 0, pi / 2);
+    for(let i=0;i<6;i++){
+      const a=i*pi/3;
+      line(.047*s,.15,-.032,.047*s,.15+.038*cos(a),-.032+.038*sin(a),.002,brass);
+    }
+    line(0,.15,-.032,.096*s,.15,-.032,.004,bronze);
+    add('pole',.047*s,.15,-.032,.019,.017,.019,brass,'white',0,0,pi/2);
     line(0.058 * s, 0.302, 0, 0.058 * s, 0.371, 0, 0.008, brass);
     ball(0.058 * s, 0.375, 0, 0.023, 0.021, 0.021, brass);
   }
@@ -206,7 +216,9 @@ function metronome() {
     11,
   );
   add('pole', 0, 0.119, 0.128, 0.027, 0.032, 0.027, bronze, 'white', pi / 2);
-  box(0, 0.405, 0, 0.071, 0.023, 0.073, gold);
+  box(0,.38,0,.078,.007,.078,bronze);
+  eased(0,.39,0,.071,.019,.073,gold,0,0,0,'metal');
+  pole(0,.402,0,.013,.008,brass);
   touch(0, 0.24, 0.1, 0.12, 1.5, () => (bench.metronome ? 'Stop the metronome' : 'Start the metronome'), (audio) => {
     bench.metronome = !bench.metronome;
     audio.hand('key', bench.metronome);
@@ -267,9 +279,9 @@ function rail(clock) {
   group(-4.86, 0, -5.796, pi / 2, () => {
     box(0, 2.82, 0.08, 0.209, 0.621, 0.093, ink);
     line(0, 3.095, 0.118, 0, 3.095, 1.391, 0.037, ink);
-    line(0, 2.746, 0.093, 0, 3.076, 0.594, 0.031, ink);
+    line(0, 2.592, 0.093, 0, 3.076, 0.942, 0.031, ink);
     for (let i = 0; i < 3; i++)
-      ring(0, 2.927 + 0.037 * i, 0.243 + 0.278 * i, 0.138 - 0.037 * i, 0.019, ink, 0, pi / 2);
+      ring(0, 2.928 + 0.05 * i, [0.258,0.504,0.655][i], 0.126 - 0.05 * i, 0.016, ink, 0, pi / 2);
     pole(0, 2.929, 0.955, 0.052, 0.337, ink);
     pole(0, 2.794, 0.955, 0.113, 0.08, ink);
     group(0, 2.315, 0.955, pi / 2, () => {
@@ -423,9 +435,9 @@ function skeleton() {
         -a,
       );
     }
-    gear(-0.099, 2.161, 0.289, 48, -1 / 60, brass);
-    gear(0.3345, 2.161, 0.1445, 24, 1 / 30, bronze, pi / 96);
-    gear(-0.099, 1.67933, 0.19267, 32, 1 / 40, gold, -pi / 64);
+    gear(-0.099, 2.219, 0.289, 48, -1 / 60, brass);
+    gear(0.3345, 2.219, 0.1445, 24, 1 / 30, bronze, pi / 96);
+    gear(-0.099, 1.73733, 0.19267, 32, 1 / 40, gold, -pi / 64);
     for (let i = 0; i < 2; i++)
       animateParts(
         0,

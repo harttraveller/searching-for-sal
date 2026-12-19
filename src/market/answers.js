@@ -1,3 +1,5 @@
+import { eased } from '../edges.js';
+import { loft } from '../assets/profiles.js';
 // What else a hand goes to at Hudson Market. A loose apple on the Macouns,
 // a pear off the Seckels and a sugar pie pumpkin by the window come up in
 // the hand and go back. The salamis over the deli rail swing when pushed,
@@ -64,8 +66,9 @@ function produce() {
   });
   // A Seckel pear, small and russet, lying on its side.
   held(-5.2, 0.335, 1.24, ['Take a pear', 'Put the pear back'], () => {
-    add('ball', -5.2, 0.335, 1.24, 0.07, 0.068, 0.07, 0x8b7a32, 'white', 0, 0, 1.3);
-    add('ball', -5.165, 0.338, 1.24, 0.05, 0.05, 0.05, 0x9c8538, 'white', 0, 0, 1.3);
+    const pear=loft('seckel',[[-.034,0],[-.031,.019],[-.022,.03],[-.005,.035],[.009,.034],
+      [.028,.024,.024,.002],[.049,.017,.017,.003],[.061,.012],[.064,0]]);
+    add(pear,-5.2,.335,1.24,1,1,1,0x9c8538,'white',0,0,-1.49);
     line(-5.137, 0.34, 1.24, -5.112, 0.345, 1.244, 0.003, 0x4a3a1c);
   });
   // A sugar pie pumpkin on the top of its two, ribbed, its stem cut.
@@ -77,6 +80,8 @@ function produce() {
     () => {
       for (let j = 0; j < 9; j++)
         ball(-4.98 + 0.06 * Math.cos(j * 0.698), 0.43, 0.3 + 0.06 * Math.sin(j * 0.698), 0.085, 0.15, 0.085, j % 2 ? 0xe2701a : 0xd8661a);
+      ball(-4.98,.43,.3,.156,.136,.156,0xd8661a);
+      pole(-4.98,.493,.3,.019,.017,0x71682c);
       line(-4.98, 0.5, 0.3, -4.99, 0.545, 0.305, 0.012, 0x5d5428);
     },
     { sound: 'pumpkin', time: 0.7 },
@@ -195,7 +200,8 @@ export function pantryDrawer(x, k) {
     },
     () =>
       group(x, y, 0, 0, () => {
-        box(0, 0, 0.018, 0.24, 0.342, 0.055, 0xb58250, 'wood');
+        eased(0,0,.018,.24,.342,.055,0xb58250,0,0,0,'lit','wood');
+        add('round',0,0,.046,.071,.007,.071,0x66371c,'white',pi/2);
         ball(0, 0, 0.062, 0.045, 0.046, 0.058, brass);
         // The drawer behind its front, in the column until it runs out.
         box(0, -0.125, -0.15, 0.21, 0.012, 0.3, 0x9a6a3e, 'wood');

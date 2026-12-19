@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // 48 Hudson, third floor, the Duet's: in the corner between the chimney
 // breast and the party wall an old gas pipe, painted over with the wall,
 // rises from a ragged hole in the boards to a ragged hole in the ceiling.
@@ -28,13 +29,14 @@ printed('p48tin', 'BRISLING|SARDINES|IN OLIVE OIL|PRODUCT OF NORWAY', 1.4, 30);
 // The hole a pipe goes through, ragged, its dark below: on the floor
 // (up) or in the ceiling (down).
 export function pipeHole(x, y, z, down = false) {
-  const face = down ? pi / 2 : -pi / 2,
-    dy = down ? -0.0006 : 0.0006;
-  plane(x, y + dy, z, 0.062, 0.058, 0x0a0806, 'white', 0, face, 0, 'petal');
-  for (let k = 0; k < 9; k++) {
-    const a = (k / 9) * 2 * pi;
-    plane(x + Math.cos(a) * 0.032, y + dy * 1.2, z + Math.sin(a) * 0.03, 0.014, 0.008, 0x6a5440, 'white', a, face, 0, 'petal');
+  const dy=down?-.00056:.00056;
+  stain(x,y+dy,z,.037,.035,0x755943,.24);
+  stain(x,y+dy*1.55,z,.031,.03,0x110a07,.24);
+  for(let k=0;k<12;k++){
+    const a=k*2.4;
+    add('pebble',x+.032*Math.cos(a),y+dy*1.6,z+.03*Math.sin(a),.004+.003*Math.cos(3*a),.002,.004,0x987352,'white',0,a,0,'petal');
   }
+
 }
 export function hoist() {
   const [u, z] = gasPipe;

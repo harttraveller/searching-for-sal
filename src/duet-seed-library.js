@@ -1,3 +1,4 @@
+import {labelArc} from './assets/yard-details.js';
 // The Hudson Street seed library, on the roof of 47 (The Ferrara).
 //
 // Where. 47 is building 3, the second on the east side: group(15.35, 0, 2,
@@ -1243,19 +1244,7 @@ function jar(x, y, z) {
     0,
     "glass",
   );
-  plane(
-    x,
-    y + 0.04,
-    z + r + 0.0008,
-    0.042,
-    0.0126,
-    0xffffff,
-    "duetSeedTape",
-    0,
-    0,
-    0,
-    "label",
-  );
+  labelArc('seedReturns',x,y+.04,z,r+.0008,.042,.0126,'duetSeedTape');
 }
 
 function door() {

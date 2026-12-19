@@ -1,3 +1,4 @@
+import { spring } from './profiles.js';
 import * as T from 'three';
 import { add, box, pole, ball, group, solid, pi, ring, line, shapes } from '../render.js';
 import { iron, brass, cream } from '../props.js';
@@ -91,8 +92,15 @@ export function traps() {
   for (let j = 0; j < 6; j++) box(0, 0.062 - 0.006 * j, -0.237 - j * 0.028, 0.052, 0.004, 0.004, black);
   for (let s of [-1, 1]) line(0.043 * s, 0.018, -0.218, 0.042 * s, 0.14, -0.218, 0.01, black);
   line(-0.061, 0.141, -0.218, 0.061, 0.141, -0.218, 0.006, silver);
-  for (let i = 0; i < 11; i++) ring(0.054, 0.048 + i * 0.007, -0.215, 0.0067, 0.0011, brass, half);
-  for (let k = 0; k < 9; k++) box(0.001, 0.067 + k * 0.008, -0.235, 0.012, 0.005, 0.004, black);
+  add(spring('kickSpring',11,.0067,.0011,.078),.058,.041,-.218,1,1,1,brass);
+  line(.043,.025,-.218,.058,.041,-.218,.0025,silver);
+  line(.058,.119,-.218,.058,.14,-.218,.0025,silver);
+  add('pole',0,.141,-.218,.036,.022,.036,iron,'white',0,0,half);
+  for (let k = 0; k < 10; k++) {
+    const y=.064+k*.008;
+    for (const s of [-1,1]) box(s*(k%2?.005:.003),y,-.235,.002,.011,.005,black);
+    line(-.007,y+.004,-.235,.007,y+.004,-.235,.0018,silver);
+  }
   line(0.013, 0.122, -0.221, 0.013, 0.319, -0.281, 0.003, silver);
   ball(0.013, 0.319, -0.281, 0.044, 0.046, 0.058, 0xf2e2c7, 'velvet');
   // Birch toms sit at different angles, a floor tom and a wire snare.

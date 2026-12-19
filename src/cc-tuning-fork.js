@@ -1,3 +1,4 @@
+import {sweep,oval} from './assets/wildlife.js';
 // Joe Ferraro's tuning fork, left on the lid of the Night Owl's upright.
 // He touched the piano up this afternoon for the June Lee Trio at nine and
 // forgot the fork; his card under it says he will collect it Tuesday,
@@ -36,11 +37,18 @@ function paint() {
 function fork() {
   line(-0.06, 0.004, 0, -0.012, 0.004, 0, 0.0028, steel, 'pole', 'white', 'metal');
   add('ball', -0.062, 0.0042, 0, 0.0085, 0.0085, 0.0085, steel, 'white', 0, 0, 0, 'metal');
-  // The yoke and two tines.
-  add('box', -0.004, 0.0045, 0, 0.016, 0.006, 0.019, steel, 'white', 0, 0, 0, 'metal');
-  for (const s of [-1, 1]) add('box', 0.05, 0.0045, s * 0.0065, 0.094, 0.0055, 0.0045, steel, 'white', 0, 0, 0, 'metal');
-  // The pitch stamped on the yoke reads at 8 mm: a dark fleck is enough here.
-  add('box', -0.004, 0.0076, 0, 0.007, 0.0004, 0.008, 0x55585e, 'white', 0, 0, 0, 'metal');
+  // Forged shoulders curve back into the tines. A hammer mark is stamped
+  // in the flat of the plinth.
+  sweep('forkBend',[[.005,.004, .0065,.0028],[-.005,.004,.0063,.0029],[-.011,.004,0,.0035],[-.005,.004,-.0063,.0029],[.005,.004,-.0065,.0028]],steel,'white',14,25);
+  for(const s of [-1,1]){
+    line(.004,.004,s*.0065,.095,.004,s*.0065,.00276,steel,'pole','white','metal');
+    oval(.095,.004,s*.0065,.002,.0055,.0055,steel);
+  }
+  canvas('a440',128,32,(c,w,h)=>{
+    c.fillStyle='#bcbdbf';c.fillRect(0,0,w,h);c.fillStyle='#313234';c.font='bold 27px Arial';c.fillText('A 440',20,26);
+  });
+  plane(-.026,.0068,0,.014,.0035,0xffffff,'a440',0,-pi/2);
+
 }
 
 export function tuningFork() {

@@ -1,3 +1,5 @@
+import { mothScale } from '../assets/minuscule.js';
+import { cutout } from '../assets/miniatures.js';
 // 44 Hudson, the top landing: a moth under the lamp, 8 mm.
 // In October the moths that come in at the street door climb the light
 // floor by floor and end at the top. One has died under the pendant and
@@ -12,19 +14,21 @@ import { found, seeded } from './kit-44-46.js';
 const brown = 0x8a7458,
   dusk = 0x5a4a38;
 function wingOf(s, r) {
-  // A forewing as rows of scales, 11 mm long, rounded at the tip.
-  for (let row = 0; row < 9; row++)
-    for (let k = 0; k < 12; k++) {
-      const u = k / 11,
-        v = (row / 8) * (0.35 + 0.65 * Math.sin(pi * Math.min(1, u * 1.1 + 0.05)));
-      add('box', 0.0008 + u * 0.0105, 0.0002 + 0.00005 * row, s * (0.0006 + v * 0.0045), 0.0011, 0.00008, 0.0006, row === 4 && k > 5 ? dusk : brown + ((r() * 8) << 16), 'white', 0, 0, 0, 'petal');
-    }
+  const outline=[[0,0],[1.5,-.34],[5,-.71],[9,-.58],[11,-.04],[11.27,.46],[10.3,1.96],[8.5,3.64],[6.3,4.5],[4.6,4.25],[2.16,2.83]];
+  add(cutout('forewing'+s,outline.map(([x,z])=>[x,z*s]),.11),0,0,0,.001,.001,.001,brown,'white',0,0,0,'petal');
+  for(let k=0;k<12;k++) {
+    const u=(k+1)/13, depth=Math.sin(u*pi)*.00397;
+    for(let j=0;j<9;j++)
+      add(mothScale(),.011*u,.00013+j*.000016,s*(depth*j/9),.00049,.00144,.000099,j===5||j===7&&k>7?dusk:brown+((r()*10)<<16),'white',pi/2,.94,.21,'petal');
+  }
+
 }
 export function moth44() {
   const x = 0.18,
     z = -8.055;
   const r = seeded(1931);
   group(x, 0.0004, z, 0.3, () => {
+    ball(.00135,.0011,0,.0016,.0015,.0016,dusk);
     // The body on its back, legs folded up.
     ball(0, 0.0012, 0, 0.0028, 0.0022, 0.0024, 0x6a5a46, 'white', 'petal');
     ball(-0.0045, 0.001, 0, 0.0062, 0.0019, 0.0021, 0x7a6850, 'white', 'petal');
@@ -42,7 +46,7 @@ export function moth44() {
   for (let k = 0; k < 90; k++) {
     const a = r() * 2 * pi,
       d = 0.006 + 0.03 * r() * r();
-    add('box', x + d * Math.cos(a), 0.00006, z - Math.abs(d * Math.sin(a)) * 0.8 + 0.002, 0.0011, 0.00006, 0.0006, brown + ((r() * 10) << 16), 'white', 0, r() * pi, 0, 'petal');
+    add(mothScale(), x + d * Math.cos(a), 0.00006, z - Math.abs(d * Math.sin(a)) * 0.8 + 0.002, 0.00016,0.00042,0.000044, brown + ((r() * 10) << 16), 'white',pi/2,r()*pi,0,'petal');
   }
   found('44-hall-moth', 'Shingles', 'Walked through the scales a dead moth has shed on the top landing of 44 Hudson.', x, 0, z - 0.01, 0.04, 0.009);
 }

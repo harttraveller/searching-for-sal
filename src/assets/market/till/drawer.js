@@ -1,3 +1,5 @@
+import { line } from '../../../render.js';
+import { flat } from '../../../printshop.js';
 import { add, box, group, pi, pole } from '../../../render.js';
 import { slide } from '../../../works.js';
 import { brass } from '../../../block.js';
@@ -29,12 +31,19 @@ export function drawer() {
           box(0, 0.045, 0.222, 0.08, 0.012, 0.006, brass, 'white', 0, 0, 0, 'metal');
           box(0, 0.012, 0.02, 0.42, 0.008, 0.38, 0x1c1c1b);
           for (const s of [-1, 1]) box(s * 0.205, 0.035, 0.02, 0.008, 0.05, 0.38, 0x1c1c1b);
+          for(const s of [-1,1]) {
+            box(s*.211,.024,.01,.006,.011,.36,0x898889,'white',0,0,0,'metal');
+            for(let i=0;i<3;i++) add('pole',s*.214,.024,-.125+.12*i,.014,.004,.014,0x434040,'white',0,0,pi/2);
+          }
           for (let k = 0; k < 5; k++) {
             const x = -0.168 + k * 0.084;
             box(x + 0.042, 0.035, -0.07, 0.004, 0.046, 0.2, 0x262625);
             const n = [3, 5, 11, 4, 38][k];
             for (let j = 0; j < Math.min(n, 8); j++)
               box(x, 0.018 + j * 0.0012, -0.07 + 0.002 * (j % 3), 0.07, 0.001, 0.16, k === 4 ? 0xcbd2bd : 0xb5c2a6, 'white', 0.02 * (j % 2), 0, 0, 'petal');
+            const value=[1,5,10,20,50][k];
+            flat('mkNote'+value,'$ '+value+' $',x,.019+Math.min(n,8)*.0012,-.047,.055,.024,'#ccd1b4','#354736','Georgia');
+            line(x,.036,-.158,x,.029,-.089,.0022,brass);
             box(x, 0.03, -0.12, 0.05, 0.004, 0.06, 0x8b8f8a, 'white', 0, 0.3, 0, 'metal');
           }
           for (let k = 0; k < 8; k++) {

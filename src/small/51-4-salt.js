@@ -21,8 +21,7 @@ export function salt() {
     });
   });
   // The pastry crumb, golden, flaky.
-  ball(x - 0.02, 0.0012, z + 0.012, 0.004, 0.0024, 0.0032, 0xd8a050, 'white', 'petal');
-  ball(x - 0.018, 0.0024, z + 0.011, 0.0026, 0.0012, 0.002, 0xe8b868, 'white', 'petal');
+  for(let i=0;i<6;i++) add('pebble',x-.02+.00032*i,.00036+i*.00042,z+.012-.0002*i,.004-i*.00028,.00087,.0032-i*.00021,i%2?0xe8b868:0xb07a33,'white',.03,.31*i,.08,'petal');
   // The eyelash: a dark curve 9 mm long.
   const pts = [[0.004, 0.018], [0.008, 0.02], [0.012, 0.0205], [0.0155, 0.0195]];
   for (let k = 0; k < 3; k++) line(x + pts[k][0], 0.00012 + k * 0.00006, z + pts[k][1], x + pts[k + 1][0], 0.00018 + k * 0.00006, z + pts[k + 1][1], 0.00004, 0x1c1410, 'pole', 'white', 'petal');

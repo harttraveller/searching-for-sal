@@ -1,3 +1,4 @@
+import {sweep,bands} from './assets/wildlife.js';
 // The caretaker at 51 feeds a TNR tom. A winter coat, mittens, and a
 // clipped left pinna. All lengths here are in mm, even at normal scale.
 import * as T from 'three';
@@ -439,13 +440,8 @@ export function tabby(hand = null) {
       };
       if (hand) group(0, 71 - 263 * .78, 139 - 55 * .78, 0, head, .78);
       else head();
-      const trail = [
-        [-47, 51, -132],
-        [-106, 40, -158],
-        [-146, 27, -123],
-        [-153, 23, -48],
-      ];
-      for (let j = 0; j < 3; j++) line(...trail[j], ...trail[j + 1], 22, j === 1 ? sepia : bronze, 'pole');
+      const tailMap=bands('tabbyBrush','#a56c43','#533b2b',4);
+      sweep('tabbyRoot',[[-47,51,-132,24],[-106,40,-158,23],[-146,27,-123,22],[-153,23,-48,22],[-153,23,-41,19]],0xffffff,tailMap,14);
       animateParts(
         -153,
         23,
@@ -455,18 +451,7 @@ export function tabby(hand = null) {
             0.152 * sin(t * 1.61) + (0.271 + 0.165 * attention) * (0.5 + 0.5 * cos(t * 2.43)) ** 7,
           ),
         () => {
-          const tail = (t) => [-153 + 67 * t * t, 23 - 5 * t, -48 + t * 164];
-          for (let i = 0; i <= 12; i++)
-            fur(
-              ...tail(i / 12),
-              44 - i,
-              44 - i,
-              53 - i * 0.93,
-              i % 4 < 2 ? sepia : bronze,
-              0.053,
-              0,
-              Math.atan(i / 14),
-            );
+          sweep('tabbyTip',[[-153,23,-56,20],[-153,23,-48,22],[-148,22,-4,21],[-131,21,47,19],[-86,18,116,16],[-79,18,124,11],[-76,18,128,0]],0xffffff,tailMap,14);
         },
         12,
       );

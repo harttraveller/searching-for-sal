@@ -1,3 +1,4 @@
+import { membrane, insectFeet } from '../assets/minuscule.js';
 // 50 Hudson, fourth floor, in Dee Ruiz's darkroom, on the bench in front
 // of the trays, for the eight-millimetre visitor who has climbed it: a
 // splash of stop bath, which is dilute acetic acid, has dried at its edge
@@ -19,16 +20,15 @@ const tan = 0xb0804a,
 function fly(drinking) {
   // Thorax, abdomen with its dark bands, head, the red eyes.
   ball(0, 0.0009, 0, 0.0011, 0.0009, 0.0009, tan, 'white', 'petal');
-  for (let k = 0; k < 4; k++) ball(-0.0009 - k * 0.00035, 0.0008, 0, 0.0005, 0.0008 - k * 0.0001, 0.00085 - k * 0.0001, k % 2 ? 0x2a1a10 : tan, 'white', 'petal');
+  for (let k = 0; k < 4; k++) ball(-0.00072 - k * 0.00035, 0.0008, 0, 0.0005, 0.0008 - k * 0.0001, 0.00085 - k * 0.0001, k % 2 ? 0x2a1a10 : tan, 'white', 'petal');
   ball(0.00075, 0.0009, 0, 0.0005, 0.0006, 0.0008, tan, 'white', 'petal');
   for (const s of [-1, 1]) {
-    ball(0.0008, 0.001, s * 0.00033, 0.00042, 0.00055, 0.00028, eye, 'white', 'petal');
+    ball(0.0008, 0.001, s * 0.00029, 0.00042, 0.00055, 0.00028, eye, 'white', 'petal');
     // Wings, folded flat over the back.
-    plane(-0.0011, 0.00135, s * 0.0003, 0.0024, 0.0009, wing, 'white', s * 0.12, -pi / 2, 0, 'glass');
-    // Legs.
-    for (let k = 0; k < 3; k++) line(0.0003 - k * 0.0003, 0.0006, s * 0.0003, 0.0006 - k * 0.0006, 0, s * 0.0013, 0.00005, 0x5a3a20, 'pole', 'white', 'petal');
+    group(.00007,.00128,s*.00016,pi+s*.19,()=>membrane(wing),.399,0,.06);
   }
-  if (drinking) line(0.001, 0.0006, 0, 0.0014, 0.0001, 0, 0.00009, 0x7a5a3a, 'pole', 'white', 'petal');
+  group(0,0,0,0,()=>insectFeet(0x53321c,.73),.00095);
+  if (drinking) line(.00081,.00082,0,.0014, 0.0001, 0, 0.00009, 0x7a5a3a, 'pole', 'white', 'petal');
 }
 
 export function vinegarFly() {

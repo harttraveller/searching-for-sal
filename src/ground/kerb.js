@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // The kerb and the gutter. The kerb is granite (its stones are tinted one
 // by one in block.js): steel angle on the arris of the last stones at each
 // corner, where the turning trucks bite; tar splashed on its face when the
@@ -57,7 +58,7 @@ export function kerbAndGutter() {
   for (let z = 12.4, x = 1.712; z > 6.42; ) {
     const l = r(0.22, 0.42),
       w = r(0.03, 0.055);
-    plane(x + w * 0.35, gutterTop + 0.0009, z - l / 2, w, l, 0x47505a, 'white', r(-0.03, 0.03), -PI / 2, 0, 'rainpool');
+    stain(x+w*.35,gutterTop+.00065+.00005*Math.sin(z),z-l/2,w*.58,l*.72,0x47505a,r(-.03,.03),'rainpool');
     z -= l * 0.92;
     x = 1.7 + 0.012 * sin(z * 3.1);
   }

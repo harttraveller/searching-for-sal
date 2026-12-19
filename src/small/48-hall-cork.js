@@ -4,7 +4,7 @@
 // held by dressmaker's pins, a thimble lamp on the floor in front so that
 // it can be read at night. The notice is the Secretary's, of the first of
 // October, on the dues; the card under it is the keeper's.
-import { ball, box, pi, pole } from '../render.js';
+import { add, ball, box, pi, pole } from '../render.js';
 import { touch } from '../touch.js';
 import { lens } from '../lens.js';
 import { note, pool, slip, tell, thimble } from './kit-48-50.js';
@@ -20,9 +20,15 @@ note('p48button', 'a marsh keeper', 'FOUND, 3rd landing:|one coat button, brown,
 
 export function corkBoard() {
   // The end wall of the bay, its face at u 4.85; the board faces -u.
-  const wx = 4.846,
+  const wx = 4.796,
     z = -9.45;
+  box(wx+.022,.055,z,.044,.034,.066,0x805a39,'wood');
   box(wx - 0.003, 0.055, z, 0.006, 0.075, 0.1, 0xb08a5a, 'white', 0, 0, 0, 'porcelain');
+  // The rear of the coaster bears two brass threaded inserts.
+  for(const side of [-1,1]){
+    add('pole',wx,.055+side*.03,z-side*.04,.008,.001,.008,0x835534,'white',0,0,pi/2,'alloy');
+    box(wx+.00063,.055+side*.03,z-side*.04,.00026,.001,.005,0x372d22);
+  }
   // The rim of the coaster, and the screws that hold it.
   for (const s of [-1, 1]) {
     box(wx - 0.0065, 0.055, z + s * 0.049, 0.002, 0.075, 0.003, 0x8a6a42, 'white', 0, 0, 0, 'porcelain');

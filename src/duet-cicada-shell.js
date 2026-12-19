@@ -1,3 +1,4 @@
+import {mm,sweep,sectioned,bands,oval} from './assets/wildlife.js';
 // Two cicada shells on the bark of the plane tree outside 51. In July the
 // nymphs came up out of the pit after seventeen years or four or one, no
 // one on the block knows which, climbed the trunk in the dark and split
@@ -97,234 +98,33 @@ const amber = 0xb57a33,
   eyes = 0x5b3517,
   thread = 0xf1ede2;
 
-function legs(sx, broken) {
-  // The digging forelegs, thick, reaching up and hooking the bark.
-  line(
-    sx * 0.0048,
-    0.0062,
-    0.0036,
-    sx * 0.0092,
-    0.0118,
-    0.0018,
-    0.0011,
-    leg,
-    "pole",
-    "white",
-  );
-  line(
-    sx * 0.0092,
-    0.0118,
-    0.0018,
-    sx * 0.0098,
-    0.0158,
-    0.0004,
-    0.0008,
-    leg,
-    "pole",
-    "white",
-  );
-  line(
-    sx * 0.0098,
-    0.0158,
-    0.0004,
-    sx * 0.0093,
-    0.0176,
-    -0.0003,
-    0.00045,
-    band,
-    "pole",
-    "white",
-  );
-  // The spine on the forelimb's underside, the cicada's pick.
-  line(
-    sx * 0.0094,
-    0.0128,
-    0.0016,
-    sx * 0.0106,
-    0.0132,
-    0.0006,
-    0.0004,
-    band,
-    "pole",
-    "white",
-  );
-  if (broken) return;
-  // The middle and hind legs, thin, braced down and out.
-  line(
-    sx * 0.0048,
-    0.0003,
-    0.0036,
-    sx * 0.0108,
-    -0.0035,
-    0.0014,
-    0.0006,
-    leg,
-    "pole",
-    "white",
-  );
-  line(
-    sx * 0.0108,
-    -0.0035,
-    0.0014,
-    sx * 0.0118,
-    -0.0078,
-    0.0002,
-    0.00045,
-    leg,
-    "pole",
-    "white",
-  );
-  line(
-    sx * 0.0042,
-    -0.0032,
-    0.0034,
-    sx * 0.0098,
-    -0.0118,
-    0.0013,
-    0.0006,
-    leg,
-    "pole",
-    "white",
-  );
-  line(
-    sx * 0.0098,
-    -0.0118,
-    0.0013,
-    sx * 0.0088,
-    -0.0172,
-    0.0002,
-    0.00045,
-    leg,
-    "pole",
-    "white",
-  );
-}
-
-function shell(broken) {
-  // The abdomen, ringed, its tip toward the ground.
-  add("ball", 0, -0.0085, 0.0048, 0.0108, 0.0175, 0.0088, amber, "white");
-  for (let j = 0; j < 5; j++) {
-    const y = -0.0025 - 0.0029 * j,
-      w = 0.0112 - 0.0008 * j * j * 0.45;
-    add("ball", 0, y, 0.0049, w, 0.0013, 0.0091 - 0.0003 * j, band, "white");
-  }
-  // The thorax, humped, with the wing pads folded at its sides.
-  add("ball", 0, 0.0038, 0.0057, 0.0118, 0.0102, 0.0094, amber, "white");
-  for (const sx of [-1, 1]) {
-    add(
-      "ball",
-      sx * 0.0052,
-      0.0002,
-      0.0072,
-      0.0038,
-      0.0078,
-      0.0026,
-      band,
-      "white",
-      0,
-      0,
-      sx * 0.32,
-    );
-    legs(sx, broken && sx > 0);
-  }
-  if (!broken) {
-    // The head, the bulging eyes and the stubs of antennae.
-    add("ball", 0, 0.0112, 0.0054, 0.0094, 0.0058, 0.0074, amber, "white");
-    for (const sx of [-1, 1]) {
-      add(
-        "ball",
-        sx * 0.0044,
-        0.0118,
-        0.0062,
-        0.0027,
-        0.0027,
-        0.0027,
-        eyes,
-        "white",
-      );
-      line(
-        sx * 0.0018,
-        0.0136,
-        0.0074,
-        sx * 0.0034,
-        0.0156,
-        0.0066,
-        0.0002,
-        leg,
-        "pole",
-        "white",
-      );
+function legs(sx,broken){
+  mm(()=>{
+    const s=sx;
+    if(!broken){
+      sweep('cicadaClaw'+s,[[s*4,5,4,1.1],[s*9,8,4,1.5],[s*8,12,2,1.1],[s*7,15,1,.8],[s*5.8,15.4,0,0]],leg);
+      for(let j=0;j<3;j++)sweep('cicadaSpur'+s+j,[[s*8,10+j*1.5,2,.67],[s*6.2,10.2+j*1.5,2,0]],band,'white',6,3);
     }
-  } else {
-    // Rain took the head; the hollow shows dark where it was.
-    add("ball", 0, 0.0082, 0.0056, 0.0078, 0.0022, 0.0062, 0x2b1a0b, "white");
-  }
-  // The split down the back where the adult climbed out: the dark slit,
-  // its edges curled up, and the white tracheal threads hanging out.
-  add("box", 0, 0.0042, 0.0103, 0.0019, 0.0098, 0.0012, 0x24170b, "white");
-  for (const sx of [-1, 1])
-    add(
-      "box",
-      sx * 0.0015,
-      0.0042,
-      0.0106,
-      0.0008,
-      0.0094,
-      0.0011,
-      amber,
-      "white",
-      0,
-      0,
-      sx * -0.5,
-    );
-  line(
-    -0.0003,
-    0.0016,
-    0.0104,
-    0.0004,
-    -0.0018,
-    0.0122,
-    0.00028,
-    thread,
-    "pole",
-    "white",
-  );
-  line(
-    0.0004,
-    -0.0018,
-    0.0122,
-    0.0012,
-    -0.0048,
-    0.0114,
-    0.00024,
-    thread,
-    "pole",
-    "white",
-  );
-  line(
-    0.0004,
-    0.0024,
-    0.0105,
-    -0.0012,
-    -0.0006,
-    0.0128,
-    0.00024,
-    thread,
-    "pole",
-    "white",
-  );
-  line(
-    -0.0012,
-    -0.0006,
-    0.0128,
-    -0.0009,
-    -0.0036,
-    0.0121,
-    0.0002,
-    thread,
-    "pole",
-    "white",
-  );
+    for(const j of [-1,1])sweep('cicadaLimb'+j+s,[[s*3,2.5+j*2,4,.8],[s*7,1+j*3,3,.85],[s*9.5,1+j*4,4,.71],[s*11,1+j*7,.6,.42],[s*12,1+j*8,0,0]],leg);
+  });
+}
+function shell(broken){
+  mm(()=>{
+    sectioned('cicadaBack',[[-17,0,0,4],[-15,2.8,3,4],[-10,4.75,4.1,4.2],[-4,5.5,4.5,4.6],[-1,5.4,4.5,4.9],[2,6,5.2,5.5],[6,6,5,5.6],[9,5.1,3.9,5.4],[9.4,4.6,3.6,5.4],[7.8,4.2,3.2,5.4],[7,0,0,5]],0xffffff,bands('shellAmber','#ba7d30','#8d5726',8));
+    if(!broken)sectioned('cicadaBrow',[[7,0,0,5.3],[8.4,4.8,3.6,5.3],[11,5,4,5.4],[13,4.7,3.4,5.4],[14,2.5,2,5.2],[14.4,0,0,5]],amber);
+    else oval(0,7.98,5.4,8.4,.6,6.5,0x29150c);
+    oval(0,4.3,10.4,2.3,9,.8,0x311800);
+    for(const s of [-1,1]){
+      if(!broken){
+        oval(s*4.5,11.8,6.2,2.81,2.93,3.27,eyes);
+        sweep('cicadaFeel'+s,[[s*1.8,13,7,.24],[s*3,15,7,.2],[s*4,16,6,0]],leg);
+      }
+      sweep('cicadaSplit'+s,[[0,-.3,9.4,0],[s*1,2,10.9,.45],[s*1.3,6,11,.48],[s*.9,8.6,10,0]],amber);
+      sweep('cicadaThread'+s,[[s*.5,2,10.8,.23],[s*1,1,12,.17],[s*1.5,-3,13,.13],[s*1,-5+s,11,0]],thread,'white',5);
+      oval(s*5,0,7.6,3.6,9,2.4,band,0,0,-s*.28);
+    }
+  });
+  for(const s of [-1,1])legs(s,broken&&s>0);
 }
 
 export function cicadaShell() {

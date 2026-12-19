@@ -1,3 +1,4 @@
+import { spring } from './assets/profiles.js';
 import { openWatch, repairTicket } from './movement.js';
 import { swivel } from './brass/answers-51.js';
 import { ledge, workshop, turnout } from './perches.js';
@@ -110,21 +111,18 @@ function lamp() {
       for (let dx of [-0.014, 0.014]) line(a + dx, b, c, x + dx, y, z, 0.011, brass);
       ball(x, y, z, 0.078, 0.079, 0.078, black, 'white', 'metal');
       add('pole', x, y, z, 0.042, 0.088, 0.042, brass, 'white', 0, 0, pi / 2);
-      if (i === 2)
-        for (let s of [-1, 1])
-          for (let j = 0; j < 15; j++) {
-            const t = 0.21 + j * 0.023;
-            ring(
-              a + (x - a) * t + s * 0.039,
-              b + (y - b) * t,
-              c + (z - c) * t,
-              0.013,
-              0.0027,
-              silver,
-              pi / 2,
-              0,
-            );
+      if(i===2) for (const side of [-1,1]){
+        const start=.21,end=.54, len=Math.hypot(x-a,y-b,z-c);
+        const sx=a+side*.045, pitch=Math.atan2(z-c,y-b), roll=-Math.asin((x-a)/len);
+        const springArm = spring('taskLampSpring',15,.012,.0026,len*(end-start));
+        group(sx,b,c,0,()=>{
+          add(springArm,0,start*len,0,1,1,1,silver);
+          for(const t of [start,end]){
+            line(0,t*len,0,-side*.042,t*len,0,.004,brass);
+            ball(0,t*len,0,.021,.012,.021,black);
           }
+        },1,pitch,roll);
+      }
     }
     group(-0.174, 0.668, 0.287, 0, () => {
       line(0.04, 0.173, 0, 0, 0.055, 0, 0.026, black);

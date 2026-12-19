@@ -1,4 +1,4 @@
-import { box, group, pi } from '../../../render.js';
+import { box, line, group, pi } from '../../../render.js';
 import { mover } from '../../../works.js';
 
 export function canvases() {
@@ -6,11 +6,20 @@ export function canvases() {
   for (let k = 0; k < 3; k++) {
     const w = 0.7 - k * 0.12,
       h = 0.9 - k * 0.14;
-    group(0, 0, 0.05 + k * 0.03, 0, () => {
+    group(0, 0, 0.064 + k * 0.052, 0, () => {
       box(0, h / 2, 0, w, h, 0.02, 0xe8dfcd);
       for (const s of [-1, 1]) box(s * (w / 2 - 0.02), h / 2, 0.018, 0.04, h, 0.02, 0xc9a774, 'wood');
-      for (const y of [0.02, h - 0.02]) box(0, y, 0.018, w, 0.04, 0.02, 0xc9a774, 'wood');
-    }, 1, -0.12);
+      for (const y of [0.02, h - 0.02]) box(0, y, 0.018, w-.08, 0.04, 0.02, 0xc9a774, 'wood');
+      for(const s of [-1,1]){
+        box(s*(w/2-.007),h/2,.029,.014,h,.003,0xe8dfcd);
+        for(const t of [-1,1]){
+          const y=h/2+t*(h/2-.012);
+          box(0,y,.031,w,.024,.003,0xede4cd);
+          line(s*w/2,y+t*.012,.033,s*(w/2-.027),y-t*.012,.033,.001,0xbeb297);
+        }
+        for(let j=1;j<9;j++)box(s*(w/2-.01),h*j/9,.031,.002,.011,.002,0x635952);
+      }
+    }, 1, -0.05);
   }
   const w = 0.5,
     h = 0.62;

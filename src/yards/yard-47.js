@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // The back yard of 47 Hudson, in the yard frame of yards.js (see
 // agents/claude/lore/yards-plan.md). Called once, inside the yard's section.
 //
@@ -52,8 +53,8 @@ function bone(a, b, face = true) {
 // A tomato tin of herbs: a #10 can with its label gone pale.
 function herbTin(x, y, z, kind, seed) {
   const g = variation(seed);
-  pole(x, y + 0.09, z, 0.155, 0.18, tin, 'white', 'metal');
-  pole(x, y + 0.085, z, 0.157, 0.1, [0xa8382a, 0xc8953a, 0x46663a][seed % 3], 'white');
+  vessel(x,y,z,.155,.18,tin,'tin','metal');
+  pole(x, y + 0.085, z, 0.151, 0.1, [0xa8382a, 0xc8953a, 0x46663a][seed % 3], 'white');
   pole(x, y + 0.176, z, 0.145, 0.006, 0x3a2c20, 'stone');
   const top = y + 0.178;
   const n = kind === 'rosemary' ? 30 : 16;
@@ -96,8 +97,11 @@ function woodStore() {
         const r = g(0.075, 0.12),
           y = 0.15 + row * 0.13 + g(-0.01, 0.01);
         if (y > 1.32) continue;
-        add('pole', x, y, 0.0, r, 0.48, r, k % 3 ? 0xb08a62 : 0xa27a52, 'wood', pi / 2, g(-0.05, 0.05), g(0, 3.1));
-        add('pole', x, y, 0.242, r * 0.85, 0.004, r * 0.85, 0xd8b88a, 'wood', pi / 2);
+        const tilt=g(-.05,.05), radius=.149+.018*(r-.075)/.045;
+        group(x,y,0,tilt,()=>{
+          add('pole',0,0,0,radius,.48,radius,k%3?0x835a38:0x744d35,'wood',pi/2,0,g(0,3.1));
+          add('pole',0,0,.241,radius*.88,.004,radius*.88,0xd8b88a,'wood',pi/2);
+        });
       }
     solid(0, 0.7, 0, 3.0, 1.4, 0.56);
   });
@@ -129,8 +133,8 @@ function staffTable() {
   const g = variation(47222);
   let gio;
   group(-1.45, 0, -14.55, 0.2, () => {
-    pole(0, 0.74, 0, 0.78, 0.03, 0xe8e2d6, 'stone', 'porcelain');
-    pole(0, 0.715, 0, 0.8, 0.02, 0x3a3532, 'white', 'metal');
+    pole(0, 0.74, 0, 0.44, 0.03, 0xe8e2d6, 'stone', 'porcelain');
+    pole(0, 0.715, 0, 0.45, 0.02, 0x3a3532, 'white', 'metal');
     pole(0, 0.37, 0, 0.06, 0.7, 0x2b2926, 'white', 'metal');
     for (let k = 0; k < 3; k++) {
       const a = (k * 2 * pi) / 3;
@@ -191,9 +195,9 @@ function staffTable() {
       [0.24, 0.17],
       [-0.27, -0.05],
     ]) {
-      add('cap', x, 0.785, z, 0.055, 0.05, 0.055, 0xf6f1e6, 'white', pi, 0, 0, 'porcelain');
-      pole(x, 0.757, z, 0.11, 0.006, 0xf6f1e6, 'white', 'porcelain');
-      pole(x, 0.806, z, 0.045, 0.002, 0x2a1a10, 'white');
+      vessel(x,.76,z,.029,.05,0xf6f1e6,'mug','porcelain');
+      pole(x, 0.757, z, 0.052, 0.006, 0xf6f1e6, 'white', 'porcelain');
+      pole(x, 0.806, z, 0.024, 0.002, 0x2a1a10, 'white');
     }
     line(0.25, 0.76, 0.2, 0.3, 0.765, 0.24, 0.004, 0xb9bcbc, 'pole', 'white', 'alloy');
     pole(0.05, 0.758, 0.22, 0.1, 0.008, 0xb0aea6, 'white', 'metal');
@@ -216,8 +220,8 @@ function staffTable() {
           [0.17, 0.17],
         ])
           line(u, 0, v, u * 0.85, 0.45, v * 0.85, 0.022, 0x4a2e1e, 'pole', 'wood');
-        pole(0, 0.46, 0, 0.4, 0.03, 0x5a3a26, 'wood');
-        ring(0, 0.25, 0, 0.16, 0.011, 0x4a2e1e, pi / 2);
+        pole(0, 0.46, 0, 0.215, 0.03, 0x5a3a26, 'wood');
+        ring(0, 0.25, 0, 0.222, 0.011, 0x4a2e1e, pi / 2);
         for (const s of [-1, 1]) line(s * 0.16, 0.46, 0.15, s * 0.15, 0.92, 0.19, 0.022, 0x4a2e1e, 'pole', 'wood');
         box(0, 0.84, 0.19, 0.3, 0.06, 0.02, 0x4a2e1e, 'wood');
         solid(0, 0.23, 0, 0.4, 0.46, 0.4);

@@ -1,3 +1,5 @@
+import { spring } from './assets/profiles.js';
+import { eased } from './edges.js';
 // Five fluted cars on the through track. They share one translating
 // parent transform per material. The window openings are cut all the
 // way through, so each passenger is visible from either side.
@@ -15,7 +17,19 @@ const silver = 0xaaa99f,
 const doors = [1.535, 6.502, 11.64, 16.605];
 const metal = (x, y, z, w, h, d, col = silver) => box(x, y, z, w, h, d, col, 'white', 0, 0, 0, 'metal');
 function truck(d) {
-  box(0, -0.398, -d, 2.22, 0.421, 2.441, black);
+  // Inner transoms clear the flanges. Each journal sits in a separate
+  // outboard frame, with a sprung bolster between the wheelsets.
+  const coil = spring('truckCoil',6,.087,.017,.226);
+  box(0,-.26,-d,1.28,.2,2.21,black);
+  box(0,-.322,-d,2.34,.208,.54,0x343133);
+  for (const s of [-1,1]) {
+    eased(s*1.061,-.245,-d,.227,.174,2.26,black);
+    eased(s*1.061,-.605,-d,.243,.087,1.298,0x413b38);
+    for (const k of [-1,1]) {
+      line(s*1.061,-.61,-d+.61*k,s*1.061,-.433,-d+.955*k,.056,0x413b38);
+      add(coil,1.08*s,-.56,-d+k*.492,1,1,1,steel);
+    }
+  }
   for (let k of [-1, 1]) {
     const z = -d + k * 0.896;
     line(-1.023, -0.535, z, 1.023, -0.535, z, 0.117, black);
@@ -24,7 +38,11 @@ function truck(d) {
       ring(s * 0.747, -0.535, z, 0.383, 0.048, 0x403634, 0, half);
       add('pole', s * 1.021, -0.535, z, 0.389, 0.111, 0.389, 0x57463d, 'white', 0, 0, half);
       box(s * 1.054, -0.41, z, 0.196, 0.275, 0.247, 0x312927);
-      for (let j = 0; j < 5; j++) ring(s * 1.131, -0.564 + j * 0.05, z - 0.4 * k, 0.093, 0.018, steel, half);
+      add('pole',s*1.14,-.535,z,.228,.09,.228,0x292827,'white',0,0,half);
+      for(let i=0;i<3;i++){
+        const a=i*2*pi/3;
+        add('pole',s*1.192,-.535+.067*Math.cos(a),z+.067*Math.sin(a),.036,.023,.036,steel,'white',0,0,half);
+      }
     }
   }
 }
@@ -163,13 +181,14 @@ function cabin(i) {
           'white',
           'metal',
         );
-        box(side * 1.022, 0.613, z + 1.596 * k, 0.621, 0.451, 0.051, ivory);
+        eased(side * 1.022, 0.613, z + 1.596 * k, 0.621, 0.451, 0.051, ivory);
+        line(side*.724,.82,z+1.596*k,side*1.309,.82,z+1.596*k,.026,chrome);
       }
       for (let k = -3; k <= 3; k++) {
         const u = z + k * 0.446;
         const c = [0xe88d38, 0xd87524, 0xffbc36, 0xf09c2c][(k + j + i + 4) % 4];
-        box(side * 1.089, 0.396, u, 0.573, 0.113, 0.437, c);
-        add('cap', side * 1.316, 0.674, u, 0.152, 0.516, 0.446, c, 'white', 0, 0, -side * 0.18);
+        eased(side * 1.089, 0.396, u, 0.573, 0.113, 0.437, c,0,0,0,'lit','white',.39);
+        eased(side * 1.292, 0.674, u, 0.113, 0.554, 0.437, c,0,0,-side * 0.18,'lit','white',.39);
       }
       box(side * 1.131, 0.292, z, 0.438, 0.145, 3.173, 0x54493b);
       // Cards clipped above the opposite windows.

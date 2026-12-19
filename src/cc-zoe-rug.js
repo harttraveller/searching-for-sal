@@ -1,3 +1,4 @@
+import * as T from 'three';
 // Zoe accompanies string players, and the cellists who come up to the
 // fourth floor of 44 to rehearse all sit in the same place on her striped
 // rug and plant their endpins in it. Standing, you would never see it.
@@ -6,7 +7,7 @@
 // smaller second cluster where one of them sat further back.
 // On the piano lid, the peel of an orange taken off in one long strip,
 // still holding the shape of the orange as a loose spiral.
-import { add, ball, plane, group, canvas, pi } from './render.js';
+import { shapes, add, ball, plane, group, canvas, pi } from './render.js';
 
 function seeded(s) {
   return () => {
@@ -58,42 +59,21 @@ function holes() {
 }
 
 function peel() {
-  const skin = 0xe9831f,
-    pith = 0xf5ead0;
-  // A helix that loosens towards the top, as a peel does when it is
-  // set down still curled: about two and a half turns, springing up 9 cm.
-  const turns = 2.4,
-    n = 72;
-  let prev = null;
-  for (let i = 0; i <= n; i++) {
-    const t = i / n,
-      a = t * turns * 2 * pi,
-      r = 0.038 - 0.014 * t + 0.005 * Math.sin(t * 9),
-      y = 0.007 + 0.085 * t * (0.7 + 0.3 * t);
-    const p = [r * Math.cos(a), y, -r * Math.sin(a)];
-    if (prev) {
-      const dx = p[0] - prev[0],
-        dy = p[1] - prev[1],
-        dz = p[2] - prev[2],
-        len = Math.hypot(dx, dz);
-      const mid = [(p[0] + prev[0]) / 2, (p[1] + prev[1]) / 2, (p[2] + prev[2]) / 2];
-      const yaw = Math.atan2(-dz, dx),
-        roll = Math.atan2(dy, len);
-      // The strip is narrower at both ends where the knife started and stopped.
-      const wide = 0.014 * Math.min(1, t * 6, (1 - t) * 6 + 0.35);
-      group(mid[0], mid[1], mid[2], yaw, () => {
-        add('box', 0, 0, 0.0011, len * 1.08, wide, 0.0016, skin, 'white', 0, 0, roll, 'lit');
-        add('box', 0, 0, -0.0007, len * 1.08, wide * 0.92, 0.0016, pith, 'white', 0, 0, roll, 'lit');
-      });
+  for(const sign of [-1,1]){
+    const key='rind'+sign;
+    if(!shapes[key]){
+      const g=shapes[key]=new T.PlaneGeometry(1,1,136,6);
+      const {position:p,uv}=g.attributes;
+      for(let j=0;j<p.count;j++){
+        const t=uv.getX(j),v=uv.getY(j)-.5,a=t*14.5+.19*Math.sin(11*t);
+        const width=Math.min(1,9*t,13*(1-t))*(.018+.004*Math.sin(53*t));
+        const r=.036-.012*t+.006*Math.sin(t*8)+.003*Math.cos(a*3)+v*.007*Math.sin(a)+sign*.001;
+        p.setXYZ(j,r*Math.cos(a)+.009*t,.004+.082*t*t+.009*t*Math.sin(12*t)+width*v,-r*Math.sin(a));
+      }
+      g.computeVertexNormals();
     }
-    prev = p;
+    add(key,0,0,0,1,1,1,sign>0?0xe9841a:0xf3d6ac,'stone');
   }
-  // The navel end, a little puckered button, lying at the top.
-  const a = turns * 2 * pi,
-    r = 0.024;
-  ball(r * Math.cos(a) * 1.1, 0.093, -r * Math.sin(a) * 1.1, 0.01, 0.006, 0.01, 0xd8741a, 'white', 'lit');
-  // The first cut, flat on the lid where the strip began.
-  ball(0.036, 0.0015, 0, 0.012, 0.003, 0.016, skin, 'white', 'lit');
 }
 
 export function zoeRug() {

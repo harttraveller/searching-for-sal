@@ -29,8 +29,11 @@ function leg(x, y, z, a, reach, col) {
   const fx = x + Math.cos(a) * reach,
     fz = z + Math.sin(a) * reach * 0.7,
     fy = y - reach * 0.12;
-  line(kx, ky, kz, fx, fy, fz, 0.0002, col, 'pole', 'white', 'porcelain');
-  ball(kx, ky, kz, 0.0009, 0.0009, 0.0009, 0x3a2c22, 'white', 'porcelain');
+  const ankle=[fx+(kx-fx)*.13,fy+(ky-fy)*.19,fz+(kz-fz)*.16];
+  line(kx,ky,kz,...ankle,.00019,col,'pole','white','porcelain');
+  line(...ankle,fx,fy,fz,.00013,0x634739,'pole','white','porcelain');
+  line(fx,fy,fz,fx+.0012*Math.cos(a),fy+.0002,fz+.0012*Math.sin(a),.000085,col,'pole','white','porcelain');
+  ball(kx, ky, kz, .00052,.00068,.00053,0x594434, 'white', 'porcelain');
 }
 
 export function cellarSpider() {
@@ -60,7 +63,9 @@ export function cellarSpider() {
     ball(0, 0, 0, 0.0055, 0.0022, 0.0022, 0xd6c9a8, 'white', 'petal');
     for (let j = 0; j < 8; j++) {
       const a = (j / 8) * 2 * pi + 0.2;
-      line(0, 0, 0, Math.cos(a) * 0.012, -0.006 - 0.003 * (j % 2), Math.sin(a) * 0.008, 0.00012, 0xd6c9a8, 'pole', 'white', 'petal');
+      const knee=[Math.cos(a)*.009,-.003-.002*(j%2),Math.sin(a)*.007];
+      line(0,0,0,...knee,.00014,0xd6c9a8,'pole','white','petal');
+      line(...knee,Math.cos(a+.51)*.006,-.011,Math.sin(a+.51)*.005,.00011,0xd6c9a8,'pole','white','petal');
     }
   });
   // Her, hanging under the hub, and the whirl when the web is touched.

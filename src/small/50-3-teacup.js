@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 50 Hudson, third floor, on Gia and Gita's coffee table, west of the
 // game, for the eight-millimetre visitor who has climbed it: the ring a
 // glass of tea left when it was lifted and the spill under it dried. A
@@ -19,7 +20,7 @@ const rim = 0x6a3818,
 // A dried ring: a pale film and a dark rim of n short lengths, thicker
 // where the drop was pinned longest.
 function ring(x, z, R, n, y) {
-  plane(x, y, z, R * 1.95, R * 1.95, film, 'white', 0, -pi / 2, 0, 'petal');
+  add(loft('teaFilm',[[0,1],[0,0]],48),x,y,z,R,1,R,film,'white',0,0,0,'petal');
   for (let k = 0; k < n; k++) {
     const a = (k / n) * 2 * pi,
       w = 0.0009 + 0.0011 * Math.abs(Math.sin(a * 1.5 + 0.4)) * (R / 0.036);

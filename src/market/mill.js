@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // The coffee mill in front of the tea and coffee bay: a two-wheel cast
 // iron mill in red with a gold line, on its own oak stand, the hopper
 // half full of the house blend and a stack of kraft bags beside it. The
@@ -26,7 +27,7 @@ export function mill() {
     add('cap', 0, 1.2, 0, 0.2, 0.15, 0.2, brass, 'white', pi, 0, 0, 'metal');
     pole(0, 1.27, 0, 0.098, 0.008, 0x2b1a12);
     ball(0, 1.34, 0, 0.04, 0.05, 0.04, brass, 'white', 'metal');
-    pole(0, 0.93, 0.11, 0.045, 0.06, brass, 'white', 'metal');
+    vessel(0,.9,.11,.045,.06,brass,'tin','metal');
     pole(0, 0.95, 0.11, 0.04, 0.012, 0x3a2414);
     // Axle and bearing bosses for the two wheels.
     add('pole', 0, 1.08, 0, 0.04, 0.34, 0.04, 0x2a2624, 'white', 0, 0, pi / 2, 'metal');

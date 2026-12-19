@@ -1,3 +1,4 @@
+import { vessel } from '../assets/miniatures.js';
 // 47, the stair hall: the short lease's notice, at 7 cm. Kay at 49 printed
 // four hundred of these on canary stock (her job 26-114), and they are up
 // at the foot of the skirting in every hall on the block, held by a
@@ -43,7 +44,8 @@ export function notice47(x, z, yaw) {
       box(0, 0, 0, 0.056, 0.085, 0.0006, 0xf2d64a);
       ink('meeting47', 0, 0, 0.0005, 0.052);
     });
-    pole(0, 0.091, 0.004, 0.0024, 0.0006, 0x9a2a6a, 'white', 'metal');
+    vessel(0,.091,.003,.0024,.00078,0x9a2a6a,'funnel','metal','white',pi/2);
+    ball(0,.091,.0045,.0016,.0016,.0016,0xb5b8bc,'white','alloy');
     line(0, 0.091, 0.0045, 0, 0.091, -0.004, 0.00035, 0xc8ccd0, 'pole', 'white', 'alloy');
     // The lamp on its nail beside it.
     nail([0.05, 0.072, 0.008], [0.05, 0.072, -0.004]);

@@ -1,3 +1,4 @@
+import {clothFold,oval} from './assets/wildlife.js';
 // Iris Mora's stool on the west sidewalk, facing Sal's cab. All one summer
 // Sal sat for her and she painted only the cab; he sent her a postcard
 // about it (docs/people/iris.md). This afternoon she has brought a camp
@@ -89,10 +90,15 @@ function stool() {
   // Two X frames and a canvas sling.
   for (const x of [-0.15, 0.15]) {
     line(x, 0, -0.14, x, 0.42, 0.14, 0.012, wood, 'pole', 'white', 'lit');
-    line(x, 0, 0.14, x, 0.42, -0.14, 0.012, wood, 'pole', 'white', 'lit');
+    line(x*.85, 0, 0.14, x*.85, 0.42, -0.14, 0.012, wood, 'pole', 'white', 'lit');
   }
   for (const z of [-0.14, 0.14]) line(-0.16, 0.42, z, 0.16, 0.42, z, 0.012, wood, 'pole', 'white', 'lit');
-  add('box', 0, 0.415, 0, 0.3, 0.008, 0.27, seat, 'white', 0, 0, 0, 'velvet');
+  for(const s of [-1,1]){
+    line(s*.112,.21,0,s*.166,.21,0,.0058,0x777371);
+    oval(s*.166,.21,0,.008,.025,.025,0xb0a077);
+    for(const d of [-1,1])oval(.16*s,.42,.14*d,.007,.017,.017,0x65543d);
+  }
+  clothFold('irisSeat',[[.405,-.119],[.407,-.149],[.42,-.155],[.435,-.142],[.432,-.111],[.419,-.053],[.418,.043],[.433,.123],[.434,.144],[.42,.156],[.407,.147],[.409,.119]],.236,seat,'white',.0012);
   // The paintbox, open on the seat: black tin, twelve pans, white lid.
   group(0.02, 0.42, -0.02, 0.25, () => {
     add('box', 0, 0.01, 0, 0.19, 0.02, 0.085, 0x161616, 'white', 0, 0, 0, 'metal');

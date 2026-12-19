@@ -1,3 +1,4 @@
+import { pipe } from '../assets/profiles.js';
 // 46 Hudson, the top landing: the draught feather, 7 cm.
 // The super's board on the roof door says LATCH BULKHEAD / HEAT ESCAPES!
 // When the bulkhead is left open the cold comes down the stairs along the
@@ -6,7 +7,7 @@
 // lifting, it is open. The card beside it is their book of it.
 // Building frame at the hall's floor 4 (10.4 m). The flats' wall is the
 // corridor's street side, its face at depth 8.0.
-import { animateParts, ball, line, pi } from '../render.js';
+import { add, animateParts, ball, line, pi } from '../render.js';
 import { write } from '../handwriting.js';
 import { cell, slip, thread, found, seeded } from './kit-44-46.js';
 
@@ -37,11 +38,12 @@ export function feather46() {
         fz = z - 0.018;
       thread(x, y, z - 0.018, fx, fy + 0.004, fz, 0xd8d0c0, 0.0002);
       line(fx, fy + 0.004, fz, fx, fy - 0.012, fz, 0.0004, 0xe8e4dc, 'pole', 'white', 'petal');
-      for (let k = 0; k < 26; k++) {
+      for (let k = 0; k < 76; k++) {
         const a = r() * 2 * pi,
           h = fy + 0.002 - 0.014 * r(),
           l = 0.008 + 0.01 * r();
-        line(fx, h, fz, fx + Math.cos(a) * l, h - 0.004 - 0.006 * r(), fz + Math.sin(a) * l * 0.6, 0.0002, k % 3 ? 0xd8d6d2 : 0xb8b6b4, 'pole', 'white', 'petal');
+        const barb=pipe('downQuill',[[0,0,0],[.42,-.1,.05],[.81,-.42,.06],[1,-.83,.11]],.008,7,4);
+        add(barb,fx,h,fz,l,l,l,k%3?0xd8d6d2:0xb8b6b4,'white',0,a,r()*.61,'petal');
       }
     },
     0.2,

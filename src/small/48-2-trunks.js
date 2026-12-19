@@ -1,3 +1,4 @@
+import { pinProfile } from '../assets/minuscule.js';
 // 48 Hudson, second floor, Mina Adler's: behind her two trunks in the
 // recess opposite the bed, in the slot the width of a hand between the
 // lower trunk and the skirting of the party wall, the short lease keeps
@@ -10,7 +11,7 @@
 // From the room it is nothing: a pin standing in a crack of the boards at
 // the mouth of the slot with a red silk flag knotted to it, and after
 // dark a warm line on the boards from the thimble lamp inside.
-import { add, ball, box, group, line, pi, pole } from '../render.js';
+import { ring, add, ball, box, group, line, pi, pole } from '../render.js';
 import { slide } from '../works.js';
 import { touch } from '../touch.js';
 import { lens } from '../lens.js';
@@ -33,14 +34,17 @@ printed('p48match', 'SAFETY MATCHES|STRIKE ON BOX|60 · MADE IN SWEDEN', 1.5, 30
 // A pin, 'len' long, lying along local z from (x, y, z).
 function pin(x, y, z, yaw = 0, len = 0.029) {
   group(x, y, z, yaw, () => {
-    add('pole', 0, 0.0003, len / 2, 0.0006, len, 0.0006, steel, 'white', pi / 2, 0, 0, 'alloy');
+    add(pinProfile(), 0, 0.0003, len / 2, 0.0006, len, 0.0006, steel, 'white', pi / 2, 0, 0, 'alloy');
     ball(0, 0.0003, 0, 0.0016, 0.0016, 0.0016, steel, 'white', 'alloy');
   });
 }
 function bundle(x, y, z, yaw) {
   group(x, y, z, yaw, () => {
     for (let k = 0; k < 6; k++) pin(((k % 3) - 1) * 0.0009, 0.0009 * Math.floor(k / 3), -0.0145, 0, 0.029);
-    for (const t of [-0.006, 0.006]) add('pole', 0, 0.0008, t, 0.0042, 0.0012, 0.0042, red, 'white', 0, 0, 0, 'petal');
+    for (const t of [-.006,.006]){
+      for(let k=-1;k<=1;k++) ring(0,.00078,t+k*.00028,.00135,.00016,red,0,0,'petal');
+      ball(.00126,.001,t,.00073,.00053,.00057,red,'white','petal');
+    }
   });
 }
 

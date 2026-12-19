@@ -1,3 +1,4 @@
+import { mug, pencilStub } from '../assets/household.js';
 // The paper a tenant writes on: the back of an envelope, a sheet off an
 // order pad, a phone-message slip, a page of a desk diary, an index card, a
 // receipt turned over. Each is two films of lettering, one byte a texel: the
@@ -643,20 +644,8 @@ export function envelope(x, y, z, yaw, to, color = 0xf1dcb4, { from = '', when =
   });
 }
 export function cup(x, y, z, tint = 0xdee2da, angle = 0, tea = 0x64341f) {
-  group(x, y, z, angle, () => {
-    pole(0, 0.005, 0, 0.033, 0.01, tint);
-    add('cap', 0, 0.053, 0, 0.093, 0.094, 0.093, tint, 'white', pi);
-    ring(0, 0.099, 0, 0.046, 0.003, tint, pi / 2);
-    pole(0, 0.1001, 0, 0.0426, 0.0006, tea);
-    ring(0.045, 0.058, 0, 0.028, 0.006, tint);
-  });
+  group(x,y,z,angle,()=>mug(0,0,0,.046,.1,tint,tea));
 }
 export function pencil(x, y, z, a, col = 0x98362a, length = 0.177) {
-  group(x, y + 0.004, z, a, () => {
-    line(-length / 2, 0, 0, length / 2 - 0.017, 0, 0, 0.004, col, 'twig');
-    line(length / 2 - 0.017, 0, 0, length / 2, 0, 0, 0.0036, 0xebc68c, 'twig');
-    line(length / 2 - 0.005, 0, 0, length / 2 + 0.002, 0, 0, 0.0015, 0x242425, 'twig');
-    line(-length / 2, 0, 0, -length / 2 + 0.008, 0, 0, 0.0043, 0xb6a185);
-    line(-length / 2 - 0.004, 0, 0, -length / 2, 0, 0, 0.0038, 0xe78866);
-  });
+  pencilStub(x,y,z,a,col,length);
 }

@@ -1,3 +1,4 @@
+import { loft, pipe } from './assets/profiles.js';
 import { hand } from './handwriting.js';
 import * as T from 'three';
 import { handhold } from './perches.js';
@@ -319,11 +320,15 @@ export function cup(x, z, cold, base = top) {
 }
 function stains(j) {
   for (let k = 0; k < 3; k++) {
-    const x = -0.19 + 0.085 * k,
-      z = j === 2 ? 0.194 : 0.249 - 0.057 * k;
-    ring(x, top + 0.00009, z, 0.051 - (k % 2) * 0.006, 0.00121, k === 1 ? 0x77502a : 0x986f44, pi / 2);
-    for (let a = 0; a < 5; a++)
-      ball(x + 0.049 * cos(a), top + 0.00014, z + 0.053 * sin(a), 0.0027, 0.00029, 0.0041, 0x785532);
+    const x=[-.193,-.102,-.069][k],z=[.218,.125,.249][k]-.022*cos(3*j+k);
+    for(let i=0;i<24;i++){
+      const a=i*pi/12,angle=a+2.5*k;
+      if(i>16+k*2)continue;
+      const radius=.044+.003*k;
+      const X=x+radius*sin(angle),Z=z+radius*cos(angle);
+      box(X,top+.00021,Z,.012,.00032,.0013+.0008*cos(7*a),i%3?0x92633b:0xa57549,'white',angle);
+      if(i%(5+k)===0)ball(X-.005*cos(i),top+.00022,Z+.008*sin(i),.003,.00036,.005,0x764523);
+    }
   }
   plane(-0.309, top + 0.00027, 0.169, 0.088, 0.023, 0xffffff, 'scrawl', 0.982, -pi / 2, 0, 'sign');
   for (let k = 0; k < 21; k++) {
@@ -469,12 +474,11 @@ export function scarf() {
 }
 export function tote() {
   group(-0.222, 0, 0.319, -0.218, () => {
-    eased(0, 0.201, 0, 0.337, 0.401, 0.146, 0xba9563, 0.0, -0.138);
-    solid(0, 0.197, 0, 0.276, 0.381, 0.113);
-    eased(0, 0.4, -0.018, 0.294, 0.024, 0.119, 0x5a4032);
-    for (const a of [-1, 1]) {
-      ring(0.02, 0.417, 0.066 * a - 0.038, 0.108, 0.0067, 0xa17a4e, 0.18);
-      box(0.091 * a, 0.213, 0.067, 0.02, 0.384, 0.016, 0x936143, 'white', 0, -0.139);
+    solid(0,.197,0,.276,.381,.113);
+    add(loft('umbrellaTote',[[0,0],[0,.139,.061],[.029,.165,.078],[.198,.17,.084,-.016],[.39,.168,.079,-.027],[.401,.164,.077,-.027],[.401,.158,.071,-.027],[.036,.155,.069]]),0,0,0,1,1,1,0xba9563);
+    for(const s of [-1,1]){
+      const z=s*.066-.027;
+      add(pipe('toteStrap',[[-.09,.293,.009],[-.09,.402,0],[-.066,.493,0],[0,.532,0],[.066,.493,0],[.09,.402,0],[.09,.293,.009]],.009),0,0,z,1,1,1,0x936143,'white',0,s<0?pi:0);
     }
     const x = -0.091;
     add('cap', x, 0.412, -0.019, 0.061, 0.29, 0.081, 0x273841, 'white', 0, 0, 0.163);

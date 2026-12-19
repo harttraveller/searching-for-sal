@@ -1,3 +1,5 @@
+import {milkCrate,labelArc} from './assets/yard-details.js';
+import {sectioned,sweep} from './assets/wildlife.js';
 // Robin Park's weather station, on the roof of 45 at the south end of the
 // block, against the side rail where nothing stands between the roof and
 // the wind coming down Hudson Street. Robin has a pass for the roof (the
@@ -44,7 +46,7 @@
 // Robin was at school) and the roof after it smelling like a pencil.
 import * as T from "three";
 import {
-  add,
+  shapes, add,
   box,
   pole,
   ball,
@@ -835,48 +837,7 @@ const tmp = new T.Matrix4();
 const gone = (m) => m.makeScale(0, 0, 0);
 
 function crate() {
-  const { s, h } = CRATE,
-    t = 0.012;
-  box(0, -t / 2, 0, s, t, s, plastic, "duetWxCrateTop");
-  for (const e of [-1, 1]) {
-    box(
-      e * (s / 2 - t / 2),
-      -h / 2 - 0.004,
-      0,
-      s,
-      h - 0.008,
-      t,
-      plastic,
-      "duetWxCrateSide",
-      pi / 2,
-    );
-    box(
-      0,
-      -h / 2 - 0.004,
-      e * (s / 2 - t / 2),
-      s - 2 * t,
-      h - 0.008,
-      t,
-      plastic,
-      "duetWxCrateSide",
-    );
-  }
-  // The thick lip round the open end, which is on the roof.
-  for (const e of [-1, 1]) {
-    box(e * (s / 2 - 0.004), -h + 0.012, 0, 0.016, 0.024, s + 0.008, 0x2c5a9b);
-    box(0, -h + 0.012, e * (s / 2 - 0.004), s + 0.008, 0.024, 0.016, 0x2c5a9b);
-  }
-  for (const x of [-1, 1])
-    for (const z of [-1, 1])
-      box(
-        x * (s / 2 - 0.01),
-        -h / 2,
-        z * (s / 2 - 0.01),
-        0.026,
-        h,
-        0.026,
-        0x2c5a9b,
-      );
+  milkCrate(CRATE.s,CRATE.h,plastic);
 }
 
 function bag(r) {
@@ -1185,7 +1146,7 @@ function book() {
 function gauge() {
   const { x, z, y, r, h } = JAR;
   add(
-    "pole",
+    "round",
     x,
     y + 0.003,
     z,
@@ -1199,26 +1160,13 @@ function gauge() {
     0,
     "glass",
   );
-  add(
-    "pole",
-    x,
-    y + h / 2,
-    z,
-    2 * r,
-    h,
-    2 * r,
-    0xdfeee6,
-    "white",
-    0,
-    0,
-    0,
-    "glass",
-  );
+  shapes.wxGlass ??= new T.CylinderGeometry(r,r,h,48,1,true);
+  add("wxGlass",x,y+h/2,z,1,1,1,0xdfeee6,"white",0,0,0,"glass");
   ring(x, y + h - 0.004, z, r + 0.0008, 0.0016, 0xd3e2dc, pi / 2, 0, "glass");
   ring(x, y + h - 0.009, z, r + 0.0008, 0.0012, 0xd3e2dc, pi / 2, 0, "glass");
   // This afternoon's 4 mm, from the inside of the base.
   add(
-    "pole",
+    "round",
     x,
     y + 0.008,
     z,
@@ -1233,23 +1181,11 @@ function gauge() {
     "glass",
   );
   // The tape scale down the side that faces the roof.
-  plane(
-    x - r - 0.0009,
-    y + 0.029,
-    z,
-    0.02,
-    0.05,
-    0xffffff,
-    "duetWxGauge",
-    -pi / 2,
-    0,
-    0,
-    "label",
-  );
-  // Two turns of tape round the jar and the post.
+  labelArc("wxTape",x,y+.029,z,r+.0012,.02,.05,"duetWxGauge",-pi/2);
   for (const ty of [y + 0.034, y + 0.078]) {
+    shapes.wxBand ??= new T.CylinderGeometry(.5,.5,1,36,1,true);
     add(
-      "pole",
+      "wxBand",
       x,
       ty,
       z,
@@ -1264,7 +1200,7 @@ function gauge() {
       "metal",
     );
     add(
-      "pole",
+      "wxBand",
       POST.x,
       ty,
       POST.z,
@@ -1301,26 +1237,26 @@ function gauge() {
   }
 }
 
+// Tape follows the round rail at the back, the mast or cardboard at the front.
+function wrapRail(z, y, front, bottom, col, width){
+  let px=front,py=bottom;
+  for(let i=0;i<=20;i++){
+    const a=-pi/2+i*pi/20;
+    const x=POST.x+.022*cos(a), yy=y+.022*sin(a);
+    if(i===0) { 
+      box(front,(bottom+y+.021)/2,z,.0008,y+.021-bottom,width,col);
+      box((front+POST.x)/2,y+.0215,z,POST.x-front,.001,width,col);
+    }
+    add("box",(x+px)/2,(py+yy)/2,z,Math.hypot(x-px,yy-py)+.0002,.00086,width,col,"white",0,0,atan2(yy-py,x-px));
+    px=x;py=yy;
+  }
+}
+
 function thermometer() {
-  const { x, y, z, w, h } = THERMO;
-  box(x + 0.001, y, z, 0.0016, h, w, 0x8e7d5f);
-  plane(
-    x - 0.0002,
-    y,
-    z,
-    w,
-    h,
-    0xffffff,
-    "duetWxThermo",
-    -pi / 2,
-    0,
-    0,
-    "label",
-  );
-  // Tape over the lower rail at each top corner.
-  for (const dz of [-w / 2 + 0.02, w / 2 - 0.02])
-    box(4.8635, 0.988, z + dz, 0.052, 0.06, 0.022, tape);
-  // The brass fastener and the paper-clip needle, set at 52.
+  const {x,y,z,w,h}=THERMO;
+  box(x+.001,y,z,.0016,h,w,0x8e7d5f);
+  plane(x-.0002,y,z,w,h,0xffffff,"duetWxThermo",-pi/2,0,0,"label");
+  for(const dz of [-w/2+.02,w/2-.02])wrapRail(z+dz,.996,x-.0007,.957,tape,.021);
   const by = y + h / 2 - (170 / 208) * h,
     bz = z + (136 / 272 - 0.5) * w,
     a = PI * (1 - 0.52),
@@ -1383,8 +1319,7 @@ function mast() {
   );
   // Taped to both rails, a lot of tape.
   for (const ty of [0.996, 1.098])
-    box(4.852, ty, z, 0.07, 0.042, 0.03, duct, "white", 0, 0, 0, "metal");
-  // The station's card.
+    wrapRail(z,ty,x-r-.00045,ty-.022,duct,.032);
   plane(
     x - r - 0.0009,
     1.315,
@@ -1468,51 +1403,18 @@ function vane() {
     z,
     (m, time) => (m.makeRotationY(weather(time).vane), false),
     () => {
-      // The fork, tines first into the wind, bent up at the tines the way
-      // Mr. Byrne bends his for his gloves.
-      box(
-        x - 0.045,
-        y + 0.0018,
-        z,
-        0.13,
-        0.0025,
-        0.012,
-        fork,
-        "white",
-        0,
-        0,
-        0,
-        "metal",
-      );
-      box(
-        x + 0.032,
-        y + 0.0028,
-        z,
-        0.03,
-        0.0022,
-        0.018,
-        fork,
-        "white",
-        0,
-        0,
-        0.08,
-        "metal",
-      );
-      for (const dz of [-0.0105, -0.0035, 0.0035, 0.0105])
-        box(
-          x + 0.068,
-          y + 0.0105,
-          z + dz,
-          0.046,
-          0.0018,
-          0.0024,
-          fork,
-          "white",
-          0,
-          0,
-          0.36,
-          "metal",
-        );
+      group(x,y+.002,z,0,()=>{
+        group(0,0,0,0,()=>sectioned('wxSilver',[
+          [-.115,0,0],[-.111,.001,.005],[-.103,.0015,.009],[-.085,.0013,.008],
+          [-.044,.0013,.006],[-.006,.0012,.004],[.012,.0012,.004],[.024,.001,.009,0,-.001],
+          [.033,.001,.013,0,-.002],[.045,.001,.0125,0,-.003],[.0456,0,0,0,-.003]
+        ],fork),1,0,-pi/2);
+        for(const d of [-1.5,-.5,.5,1.5])sweep("wxTine"+d,[
+          [.041,.0027,d*.006,.0015],[.048,.0036,d*.007,.0015],[.066,.009,d*.007,.0012],
+          [.086,.016,d*.007,.0008],[.092,.021,d*.007,.00016]
+        ],fork);
+        ring(-.115,.02,0,.041,.0013,0xfdd1dc);
+      });
       // The yoghurt lid for a tail, in a slot in the end of the handle.
       add(
         "pole",
@@ -1657,50 +1559,28 @@ function windsock() {
         return false;
       },
       () => {
-        // Each length runs on a centimetre into the next, so the joints close.
-        add(
-          "pole",
-          x + ARM + start + len / 2 + 0.005,
-          y,
-          z,
-          2 * r,
-          len + 0.01,
-          2 * r,
-          k ? 0xffffff : 0xf1e9d8,
-          k ? "duetWxSock" : "white",
-          0,
-          0,
-          pi / 2,
-        );
-        if (!k) {
-          add(
-            "pole",
-            x + ARM - 0.0006,
-            y,
-            z,
-            2 * r - 0.006,
-            0.001,
-            2 * r - 0.006,
-            0x2a2420,
-            "white",
-            0,
-            0,
-            pi / 2,
-          );
-          ring(x + ARM + 0.012, y, z, r + 0.0004, 0.004, 0xc8423a, 0, pi / 2);
+        // The hems are gathered and doubled over, concealing each change
+        // in angle with a pale roll of ribbing.
+        const end=parts[k+1]?.[1]??r, key="wxKnit"+k;
+        if(!shapes[key]){
+          const g=shapes[key]=new T.CylinderGeometry(end,r,len,36,16,true);
+          const p=g.attributes.position;
+          for(let j=0;j<p.count;j++){
+            const u=g.attributes.uv.getX(j),v=g.attributes.uv.getY(j);
+            const f=1+.038*sin(6*pi*u+v*4)+.022*cos(10*pi*u-v*5);
+            p.setXYZ(j,p.getX(j)*f,p.getY(j),p.getZ(j)*f);
+          }
+          g.computeVertexNormals();
         }
-        if (k === parts.length - 1)
-          add(
-            "ball",
-            x + ARM + start + len,
-            y,
-            z,
-            2 * r + 0.004,
-            2 * r,
-            2 * r,
-            0x26407a,
-            "white",
-          );
+        add(key,x+ARM+start+len/2,y,z,1,1,1,k?0xffffff:0xf1e9d8,k?"duetWxSock":"white",0,0,-pi/2);
+        group(x+ARM+start,y,z,0,()=>{
+          const h=k===1?.016:.009;
+          sectioned(key+'Hem',[[-h,r-.004],[-h*.7,r+.0007],[0,r+.003],[h*.65,r+.002],[h,r-.003],
+            [h,r-.006],[0,r-.005],[-h,r-.004]],0xede5d4);
+          if(!k)ring(0,.016,0,r+.0004,.003,0xc8423a,pi/2);
+          if(k===parts.length-1)sectioned("wxToe",[[len-.004,r-.003],[len,r+.001],[len+.012,r-.001],
+            [len+.024,.022],[len+.031,.009],[len+.032,0]],0x26407a);
+        },1,0,-pi/2);
       },
       30,
     );

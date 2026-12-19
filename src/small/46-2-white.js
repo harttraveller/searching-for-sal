@@ -1,3 +1,4 @@
+import { membrane } from '../assets/minuscule.js';
 // 46 Hudson, 2nd floor (Iris Mora): a fly in the white, 8 mm.
 // A thumb's worth of flake white dropped off the palette knife onto the
 // drop cloth a day ago. Oil paint dries from the skin inward, and the skin
@@ -13,9 +14,8 @@ import { found, seeded } from './kit-44-46.js';
 const white = 0xf3efe4;
 function wing(c = 0xdfe6ea) {
   // A housefly's wing, 6 mm, its veins dark.
-  plane(0.003, 0, 0, 0.0062, 0.0024, c, 'white', 0, -pi / 2, 0, 'petal');
-  for (const [a, b] of [[0.0003, 0.0007], [0.0001, 0.0002], [-0.0002, -0.0004], [-0.0006, -0.0009]])
-    line(0.0002, 0.0001, a, 0.0058, 0.0001, b, 0.00003, 0x3a3228, 'pole', 'white', 'petal');
+  membrane(c);
+
 }
 export function white46() {
   const x = -3.35,

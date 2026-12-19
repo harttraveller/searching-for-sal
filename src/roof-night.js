@@ -1,3 +1,6 @@
+import { leadPencil, radioFace } from './assets/roof-hardware.js';
+import { pipe } from './assets/profiles.js';
+import { vessel } from './assets/miniatures.js';
 import { box, pole, ring, line, ball, add, group, plane, solid, pi, canvas, point } from './render.js';
 import { brass, cream, iron, label, steam } from './block.js';
 import { variation } from './street-trees.js';
@@ -19,8 +22,12 @@ function webChair(x, z, yaw, sage) {
         ball(u, 0.387, t * 0.287, 0.04, 0.047, 0.041, alloy);
       }
       line(u, 0.387, -0.289, u, 1.036, -0.498, 0.018, alloy);
-      line(u, 0.391, 0.199, u, 0.614, 0.212, 0.014, alloy);
-      line(u, 0.605, -0.335, u, 0.605, 0.284, 0.014, alloy);
+      line(u,.34,.207,u,.605,.212,.014,alloy);
+      for (const [y,z] of [[.34,.207],[.605,.212],[.605,-.359],[.204,.025]]){
+        line(u-.021,y,z,u+.021,y,z,.009,brass);
+        line(u+s*.018,y,z,u+s*.023,y,z,.014,iron);
+      }
+      line(u, 0.605, -0.362, u, 0.605, 0.284, 0.014, alloy);
       eased(u, 0.631, -0.037, 0.078, 0.032, 0.656, slat, 0, 0, 0, 'lit', 'wood');
       for (let v of [-0.31, 0.206]) pole(u, 0.648, v, 0.005, 0.003, alloy);
       for (let [y, v] of [[0.021, s * 0.338], [0.399, s * 0.283], ...(s === 1 ? [[1.038, -0.498]] : [])])
@@ -120,49 +127,25 @@ function sketch() {
     plane(0, 0.007, 0, 0.39, 0.248, cream, 'sunsetStudy', 0, -pi / 2, 0, 'sign');
     for (let j = 0; j < 9; j++) ring(0, 0.008, j * 0.026 - 0.096, 0.013, 0.0014, iron);
     for (let j = 0; j < 2; j++)
-      line(
-        0.12 + 0.042 * j,
-        0.013,
-        -0.103,
-        0.14 + 0.044 * j,
-        0.015,
-        0.041,
-        0.005,
-        j ? 0x966337 : 0x35353c,
-        'twig',
-      );
+      group(.12+.042*j,.012,-.094,.14,()=>leadPencil(j?0x966337:0x35353c),1,pi/2);
     add('pebble', -0.16, 0.015, -0.081, 0.063, 0.026, 0.047, 0x9b8071);
   });
 }
 function mug(x, z, c, full) {
   group(x, 0, z, 0.416, () => {
-    pole(0, 0.049, 0, 0.047, 0.098, c);
-    pole(0, 0.102, 0, 0.043, 0.007, full ? 0x673520 : 0xaaa69b);
-    ring(0, 0.103, 0, 0.045, 0.0034, indigo, pi / 2);
-    ring(0.052, 0.061, 0, 0.028, 0.0042, c);
-    for (let j = 0; j < 4; j++) ball(0.015 + j * 0.003, 0.101, 0.043, 0.004, 0.009, 0.006, 0x573a2e);
+    vessel(0,0,0,.047,.103,c,'mug','porcelain');
+    if(full) pole(0,.088,0,.041,.004,0x55230f);
+    else ring(0,.0127,0,.028,.0007,0x865032,pi/2);
+    ring(0,.102,0,.0445,.0026,indigo,pi/2);
+    add(pipe('teaHandle',[[.043,.087,0],[.068,.084,0],[.076,.064,0],
+      [.068,.042,0],[.042,.027,0]],.0054),0,0,0,1,1,1,c,'white',0,0,0,'porcelain');
     if (full) steam.push([point(0, 0.11, 0), 0.068, 0.152]);
   });
 }
 function wireless() {
   group(-0.203, 0.099, -0.154, -0.126, () => {
     eased(0, 0, 0, 0.288, 0.191, 0.081, 0x7a4626, 0, 0, 0, 'lit', 'wood');
-    eased(0, 0.003, 0.04, 0.276, 0.166, 0.009, 0xffe4a6);
-    for (let i = 0; i < 23; i++) box(-0.125 + i * 0.006, 0.002, 0.046, 0.003, 0.123, 0.003, iron);
-    for (let v of [0.043, 0.104]) add('pole', v, -0.037, 0.058, 0.038, 0.023, 0.038, iron, 'white', pi / 2);
-    plane(
-      0.073,
-      0.042,
-      0.047,
-      0.117,
-      0.034,
-      0xffe3a8,
-      label('radioBand', '88  90  93  97  104', '#21241e', '#d98b32', 'Arial', 4),
-      0,
-      0,
-      0,
-      'sign',
-    );
+    group(0,0,.042,0,()=>radioFace(0xffe4a6));
     line(0.106, 0.089, -0.009, 0.239, 0.438, -0.018, 0.003, alloy);
     ball(0.24, 0.441, -0.018, 0.011, 0.011, 0.011, alloy);
     for (let s of [-1, 1]) line(s * 0.111, 0.1, 0, s * 0.113, 0.142, 0, 0.006, iron);

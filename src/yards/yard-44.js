@@ -1,3 +1,5 @@
+import { tub, spray, gardenSnail } from '../assets/sapling.js';
+import { vessel } from '../assets/miniatures.js';
 // The back yard of 44 Hudson (Side B Records, Ruth Ellison, Clara and Theo,
 // Ken and Zoe). Yard frame: x across the lot, -5 the brick wall on the
 // south, +5 the fence to 46; z from the rear wall (-11) to the back wall
@@ -37,9 +39,8 @@ export function pot(r, x, z, size, kind, y = 0, saucer = false) {
     pole(x, y + 0.0032, z, 0.05, 0.001, [0xd8c27a, 0xb83a2e, 0x2e5c8a][Math.floor(r(0, 3))]);
     y += 0.004;
   }
-  add('cap', x, y + h / 2, z, size * 1.12, h, size * 1.12, c, 'stone', pi);
-  ring(x, y + h - 0.012, z, size * 0.55, size * 0.045, c, pi / 2);
-  pole(x, y + h - 0.02, z, size * 0.5, 0.012, 0x3a2b1f, 'stone');
+  vessel(x,y,z,size*.572,h,c,'pot','lit','stone');
+  pole(x,y+h-.021,z,size*.49,.012,0x39281d,'humus');
   if (size > 0.2) solid(x, y + h / 2, z, size, h, size);
   const top = y + h - 0.02;
   if (kind === 'geranium') {
@@ -97,8 +98,12 @@ export function pot(r, x, z, size, kind, y = 0, saucer = false) {
 function chair(paint) {
   for (const s of [-1, 1]) for (const t of [-1, 1]) line(0.19 * s, 0, 0.19 * t, 0.17 * s, 0.45, 0.17 * t, 0.012, steel, 'pole', 'white', 'metal');
   for (const s of [-1, 1]) line(0.17 * s, 0.45, -0.17, 0.18 * s, 0.86, -0.22, 0.011, steel, 'pole', 'white', 'metal');
+  for (const s of [-1,1]) {
+    box(s*.17,.435,0,.019,.024,.36,steel,'white',0,0,0,'metal');
+    for(let i=0;i<5;i++) pole(.17*s,.464,-.16+i*.08,.004,.002,steel,'white','metal');
+  }
   for (let k = 0; k < 5; k++) box(0, 0.455, -0.16 + k * 0.08, 0.38, 0.018, 0.065, k === 4 ? 0x9a8a6e : paint, 'wood');
-  for (let k = 0; k < 3; k++) box(0, 0.62 + k * 0.09, -0.21, 0.36, 0.06, 0.016, paint, 'wood', 0, -0.1);
+  for (let k = 0; k < 3; k++) box(0, 0.62 + k * 0.09, -0.19 - k * .011, 0.36, 0.06, 0.016, paint, 'wood', 0, -0.1);
 }
 
 function deckAndTable() {
@@ -281,8 +286,8 @@ function tableTop() {
     pole(0.41, 0.012, -0.09, 0.011, 0.024, 0xc7a874);
     // A bowl of lemons.
     group(-0.28, 0, -0.27, 0, () => {
-      add('cap', 0, 0.035, 0, 0.2, 0.07, 0.2, 0xe8e2d2, 'white', pi, 0, 0, 'porcelain');
-      for (let k = 0; k < 4; k++) ball(0.045 * cos(k * 1.7), 0.075 + (k === 3 ? 0.03 : 0), 0.045 * sin(k * 1.7), 0.075, 0.058, 0.058, 0xe8c63a);
+      vessel(0,0,0,.1,.07,0xe8e2d2,'bowl','porcelain');
+      for (let k = 0; k < 4; k++) ball(0.045 * cos(k * 1.7), 0.052 + (k === 3 ? 0.043 : 0), 0.045 * sin(k * 1.7), 0.075, 0.058, 0.058, 0xe8c63a);
     });
     // Ken's composing stick with her name set in it, the type face up.
     group(0.06, 0, 0.29, 0.1, () => {
@@ -305,7 +310,8 @@ function candles() {
   for (const [u, v] of spots) {
     const x = table.x + u,
       z = table.z + v;
-    pole(x, y + 0.045, z, 0.034, 0.09, 0xe9efe6, 'white', 'bottleglass');
+    vessel(x,y,z,.034,.09,0xe9efe6,'tin','bottleglass');
+    pole(x,y+.044-v*.025,z,.001,.016,0x392418);
     pole(x, y + 0.02, z, 0.026, 0.04 - v * 0.05, 0xf1e6cc);
   }
   let lit = true;
@@ -338,6 +344,7 @@ function bulbs() {
       line(...p, ...q, 0.004, 0x1f1d1b, 'twig');
       if (i === n) continue;
       const [x, y, z] = q;
+      pole(x,y-.009,z,.007,.022,0x24231f);
       pole(x, y - 0.03, z, 0.012, 0.04, 0x1b1a18, 'white', 'metal');
       all.push(...capture(() => ball(x, y - 0.075, z, 0.05, 0.07, 0.05, 0xffd58e, 'white', 'glow')));
     }
@@ -379,9 +386,7 @@ function bulbs() {
 function maple() {
   const r = variation(4407);
   group(4.12, 0, -12.15, 0, () => {
-    add('cap', 0, 0.26, 0, 0.74, 0.52, 0.74, 0x6b4a32, 'wood', pi);
-    for (const y of [0.1, 0.42]) ring(0, y, 0, 0.35 + y * 0.05, 0.03, 0x3a3632, pi / 2, 0, 'metal');
-    pole(0, 0.5, 0, 0.33, 0.02, 0x2e2418, 'stone');
+    tub(.37,.52);
     const limbs = [];
     for (let i = 0; i < 6; i++) {
       const a = i * 2.4 + 0.4,
@@ -393,15 +398,7 @@ function maple() {
       line(...mid, ...end, 0.018, 0x5a4434, 'twig');
       limbs.push([mid, end]);
     }
-    for (const [mid, end] of limbs)
-      for (let k = 0; k < 26; k++) {
-        const t = r(0.2, 1.15);
-        const x = mid[0] + (end[0] - mid[0]) * t + r(-0.35, 0.35),
-          y = mid[1] + (end[1] - mid[1]) * t + r(-0.25, 0.15),
-          z = mid[2] + (end[2] - mid[2]) * t + r(-0.35, 0.35);
-        blade(x, y, z, r(0.07, 0.11), 0.1, r(0, 6.28), r(-0.6, 0.4), [0xb3241c, 0xc8381f, 0x8f1c1e, 0xd9582a, 0xa8301e][k % 5], 'figLeaf');
-      }
-    // Fallen ones on the barrel soil and the flags round it.
+    for(const [mid,end] of limbs) spray(mid,end,r,'maple',8);
     for (let k = 0; k < 30; k++) {
       const a = r(0, 6.28),
         d = r(0.05, 1.1);
@@ -432,11 +429,13 @@ function chime() {
       },
     },
     () => {
+      for(let i=0;i<3;i++)line(at[0],at[1]+.112,at[2],at[0]+.07*cos(i*2*pi/3),at[1],at[2]+.07*sin(i*2*pi/3),.0016,0x8a6a46);
+      line(...at,at[0],at[1]-.2,at[2],.001,0x795333);
       ring(at[0], at[1], at[2], 0.07, 0.008, 0x6b5a48, pi / 2, 0, 'metal');
       for (let k = 0; k < 5; k++) {
         const a = (k * 2 * pi) / 5,
           len = 0.18 + k * 0.045;
-        line(at[0] + 0.055 * cos(a), at[1], at[2] + 0.055 * sin(a), at[0] + 0.055 * cos(a), at[1] - 0.04, at[2] + 0.055 * sin(a), 0.0008, 0xc8c2b4, 'twig');
+        line(at[0] + 0.069 * cos(a), at[1], at[2] + 0.069 * sin(a), at[0] + 0.055 * cos(a), at[1] - 0.04, at[2] + 0.055 * sin(a), 0.0008, 0xc8c2b4, 'twig');
         pole(at[0] + 0.055 * cos(a), at[1] - 0.04 - len / 2, at[2] + 0.055 * sin(a), 0.007, len, 0xb9b6ae, 'white', 'alloy');
       }
       ball(at[0], at[1] - 0.2, at[2], 0.03, 0.03, 0.008, 0x8a6b4a, 'wood');
@@ -450,6 +449,7 @@ function cupboard() {
   group(-4.62, 0, -13.0, pi / 2, () => {
     box(0, 0.8, -0.24, 0.92, 1.6, 0.03, 0x5f6e5a, 'wood');
     for (const s of [-1, 1]) box(0.45 * s, 0.8, 0, 0.03, 1.6, 0.5, 0x5f6e5a, 'wood');
+    for(const s of [-1,1])box(s*.446,.8,.236,.044,1.6,.039,0x435140,'wood');
     box(0, 1.615, 0.02, 0.98, 0.03, 0.56, 0x4f5c4a, 'wood');
     box(0, 0.02, 0, 0.9, 0.04, 0.48, 0x4f5c4a, 'wood');
     for (const y of [0.55, 1.08]) box(0, y, -0.02, 0.88, 0.022, 0.44, 0x6f7a62, 'wood');
@@ -534,9 +534,7 @@ function smallWorlds() {
     }
     const y = 0.5,
       x = 0.2 * sin(3) + 0.1;
-    add('cap', x, y + 0.012, 0.01, 0.022, 0.018, 0.02, 0x8a6a4a, 'white', pi / 2, 0, 0, 'porcelain');
-    for (let k = 0; k < 6; k++) ring(x, y + 0.012, 0.012, 0.004 + k * 0.0018, 0.0007, 0x5a3a2a, 0, 0, 'porcelain');
-    ball(x - 0.014, y + 0.002, 0.006, 0.024, 0.008, 0.009, 0x9a8a72, 'white', 'dew');
+    group(x,y,.001,0,()=>gardenSnail(0,0,0,pi),1,pi/2);
   });
   // Water standing in a record under a pot by the deck.
   pole(deck.x0 - 0.17, 0.005, -16.6, 0.1, 0.002, 0x7a8a8e, 'white', 'dew');

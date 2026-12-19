@@ -1,3 +1,4 @@
+import {coil} from './assets/yard-details.js';
 // A geocache on the lamp at the Perry Street end of the west curb
 // (street.js: lamp(1.11, -18.27)), outside 50. The lamp's cast-iron foot is
 // held down by eight nuts in a ring (municipal.js, lampPedestal), but anyone
@@ -289,16 +290,7 @@ export function geocache() {
             0,
             "metal",
           );
-          for (let k = 0; k < 5; k++)
-            ring(
-              C.x,
-              C.y - 0.033 + k * 0.0032,
-              C.z,
-              0.0082,
-              0.0009,
-              0x6f6049,
-              pi / 2,
-            );
+          coil('cacheThread',C.x,C.y-.035,C.z,.0081,.017,5,.00082,0x6f6049);
         },
       ),
     );

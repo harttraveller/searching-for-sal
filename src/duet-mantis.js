@@ -1,3 +1,4 @@
+import {mm,sweep,sectioned,coat,bands,oval} from './assets/wildlife.js';
 // A praying mantis on the street-cleaning sign pole at the curb. It is the end
 // of October and she is a big Chinese mantis gone half to straw colour,
 // clinging head-up to the green post at eye height, rocking a little in
@@ -80,45 +81,21 @@ function think(t) {
   state.raise += (goal - state.raise) * (1 - exp(-dt * (goal ? 5 : 1.6)));
 }
 
-function leg(a, b, c, r) {
-  line(a[0], a[1], a[2], b[0], b[1], b[2], r, joint, "twig");
-  line(b[0], b[1], b[2], c[0], c[1], c[2], r * 0.8, joint, "twig");
+function leg(a,b,c,r){
+  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+  const key='mantisLimb'+a.join(',');
+  sweep(key,[[...a,r*1.22],[...lerp(a,b,.5),r],[...lerp(a,b,.93),.74*r],[...b,1.04*r],[...lerp(b,c,.16),.75*r],[...lerp(b,c,.82),.57*r],[...c,.42*r],[c[0]*1.06,c[1]+.002,c[2]*.95,0]],joint,'white',7,20);
 }
-
-function eggCase() {
-  // The ootheca: a bun of hardened froth, a pale seam down its middle
-  // where the hatchlings will come out in May.
-  const y = 1.08,
-    phi = 0.5,
-    z = R + 0.008;
-  group(0, 0, 0, phi, () => {
-    add("ball", 0, y, z, 0.024, 0.036, 0.017, froth, "white");
-    add("ball", 0, y + 0.004, z + 0.006, 0.006, 0.028, 0.006, seam, "white");
-    for (let k = -3; k <= 3; k++)
-      add(
-        "ball",
-        0.0065,
-        y + k * 0.0045,
-        z + 0.0035,
-        0.005,
-        0.0042,
-        0.004,
-        0xd6bf98,
-        "white",
-      );
-    for (let k = -3; k <= 3; k++)
-      add(
-        "ball",
-        -0.0065,
-        y + k * 0.0045,
-        z + 0.0035,
-        0.005,
-        0.0042,
-        0.004,
-        0xd6bf98,
-        "white",
-      );
-  });
+function eggCase(){
+  group(0,0,0,.5,()=>mm(()=>{
+    const profile=[];
+    for(let j=0;j<42;j++){
+      const t=j/41,r=12*sin(t*pi)**.52*(j%2?.88:1);
+      profile.push([36*t-18,r,r*.76]);
+    }
+    sectioned('ootheca',profile,froth,coat('hatchCase',['#cca87a','#d9c19b','#c29a72'],undefined,true));
+    sweep('hatchSeam',profile.map(([y,w,d])=>[0,y,d,Math.min(1.3,w*.25)]),seam,'white',8,56);
+  },0,1.08,R+.008));
 }
 
 export function mantis() {
@@ -136,38 +113,15 @@ export function mantis() {
         m.makeRotationY(swayOf(t));
       },
       () => {
-        // Swollen with eggs no longer, but still broad.
-        add("ball", 0, 1.385, 0.052, 0.015, 0.052, 0.012, body, "white");
-        add("ball", 0, 1.36, 0.051, 0.01, 0.014, 0.008, body, "white");
-        // Folded wings lie flat over the abdomen, a green rim on the
-        // forewing's leading edge.
-        add(
-          "box",
-          0,
-          1.392,
-          0.0585,
-          0.0125,
-          0.054,
-          0.0016,
-          straw,
-          "white",
-          0.03,
-        );
-        add(
-          "box",
-          0.0058,
-          1.392,
-          0.0588,
-          0.0022,
-          0.052,
-          0.0018,
-          leaf,
-          "white",
-          0.03,
-        );
-        add("ball", 0, 1.419, 0.054, 0.01, 0.022, 0.009, body, "white");
-        // The long prothorax, her neck.
-        line(0, 1.426, 0.054, 0, 1.455, 0.056, 0.0021, body, "pole");
+        mm(()=>{
+          sectioned('mantisBody',[[-32,0],[-28,3.7,3],[-17,6,4],[-6,7,6],[7,7.4,5.5],[21,5.5,4.6],[33,4.8,4,1],[42,2.6,2,1],[44,0,0,1]],0xffffff,bands('mantisSegments','#a69e5a','#848841',9));
+          for(const s of [-1,1])group(s*3,0,6,0,()=>{
+            sectioned('mantisWing',[[-28,0],[-22,2.2,.6],[-11,3.3,.86],[10,4.1,.95],[24,3.3,.89],[31,0]],straw);
+            sweep('mantisVein'+s,[[s*.2,-28,0,0],[s*2.3,-17,.57,.35],[s*3.8,9,.64,.54],[s*2.6,25,.65,.48],[0,31,0,0]],leaf);
+            for(let i=0;i<6;i++)line(2.75*s,19-i*5,.72,-2*s,11-i*5,.85,.11,joint);
+          },1,.05,0);
+          sweep('mantisNeck',[[0,34,1,3.5],[0,45,2,2.2],[0,60,3,2.3],[0,71,5,1.6]],body);
+        },0,1.385,.052);
         for (const s of [-1, 1]) {
           // Middle legs reach up and round the pole, hind legs down.
           const fm = 0.75,
@@ -205,9 +159,9 @@ export function mantis() {
           const c = [s * 0.006, 1.436, 0.064],
             f = [s * 0.0065, 1.453, 0.072],
             tb = [s * 0.0055, 1.439, 0.0685];
-          line(s * 0.002, 1.448, 0.058, ...c, 0.0016, body, "twig");
-          line(...c, ...f, 0.0019, body, "twig");
-          line(...f, ...tb, 0.0011, joint, "twig");
+          sweep('mantisCoxa'+s,[[s*.002,1.448,.058,.00155],[...c,.0014],[s*.0063,1.444,.068,.0024],[...f,.0014]],body);
+          sweep('mantisBlade'+s,[[...f,.00114],[...tb,.00068],[s*.004,1.437,.066,0]],joint);
+          for(let j=0;j<5;j++)line(s*.006,1.44+j*.002,.067+j*.001,s*.006,1.439+j*.002,.069+j*.001,.00019,joint);
           // The black-ringed spot inside the coxa she flashes when she rears.
           add(
             "ball",
@@ -244,29 +198,7 @@ export function mantis() {
       },
       () => {
         const [x, y, z] = [head.x, head.y, head.z];
-        // A wide triangle of a face, compound eyes at the corners.
-        add(
-          "ball",
-          x,
-          y - 0.0005,
-          z + 0.0015,
-          0.011,
-          0.008,
-          0.006,
-          body,
-          "white",
-        );
-        add(
-          "ball",
-          x,
-          y - 0.0045,
-          z + 0.0025,
-          0.0045,
-          0.005,
-          0.0035,
-          straw,
-          "white",
-        );
+        mm(()=>sectioned('mantisFace',[[-6,0,0,3],[-4,2,2,2],[-1,4.6,3,1],[2,6,3,1],[4,4,2,1],[4.6,0,0,1]],body),x,y,z);
         for (const s of [-1, 1]) {
           add(
             "ball",
@@ -291,17 +223,7 @@ export function mantis() {
             pupil,
             "white",
           );
-          line(
-            x + s * 0.0015,
-            y + 0.003,
-            z + 0.003,
-            x + s * 0.011,
-            y + 0.033,
-            z + 0.012,
-            0.00028,
-            joint,
-            "pole",
-          );
+          mm(()=>sweep('mantisAntenna'+s,[[s*1.5,3,3,.31],[s*5,14,4,.28],[s*9,25,8,.19],[s*11,33,12,0]],joint,'white',6),x,y,z);
         }
       },
       9,

@@ -1,3 +1,4 @@
+import {mm,sectioned,coat} from './assets/wildlife.js';
 // Lou Park's tooth. It had been loose for a week and came out on
 // Thursday coming in from school, somewhere between the street door and
 // the stairs, and nobody could find it. It is in the corner where the
@@ -13,13 +14,9 @@ import { lens } from './lens.js';
 const enamel = 0xf2eee1;
 
 function tooth() {
-  // The crown, a flattened spade, lying on its labial face.
-  add('pebble', 0, 0.0018, 0, 0.0055, 0.0034, 0.0064, enamel, 'white', 0, 0, 0, 'lit');
-  // The three little bumps of a front tooth that has never bitten much.
-  for (const x of [-0.0016, 0, 0.0016])
-    ball(x, 0.0021, 0.0031, 0.0018, 0.0016, 0.0012, enamel, 'white', 'lit');
-  // Where the root was, worn hollow and a shade darker.
-  add('pebble', 0, 0.0017, -0.0031, 0.0036, 0.0022, 0.0018, 0xd9ceb4, 'white', 0, 0, 0, 'lit');
+  // A thin biting edge and a scooped, resorbed root, facing the floor.
+  group(0,.00175,0,0,()=>sectioned('milkIncisor',[[-2.49,0,0,0],[-2.64,.82,.64],[-3.56,1.14,.97],[-3.72,1.64,1.21],[-3.32,1.93,1.38],[-2.03,2.18,1.64],[.12,2.56,1.74],[2.4,2.79,1.25,.34],[3.09,2.7,.76,.5],[3.32,2.3,.53,.5],[3.38,0,0,.5]],0xffffff,coat('milkEnamel',['#fffef1','#fffbe9','#f0e9d2','#e0cfa9','#70513d'])),.001,pi/2);
+
 }
 
 export function louTooth() {

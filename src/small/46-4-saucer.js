@@ -1,3 +1,5 @@
+import { thimbleCase } from '../assets/minuscule.js';
+import { vessel } from '../assets/miniatures.js';
 // 46 Hudson, 4th floor (Fern Dalton's loft): two pots by the plant stand.
 //
 // 7 cm, the saucer: the Pneumatic's boiler under 48 wants soft water, and
@@ -29,9 +31,16 @@ function fronds(x, y, z, n, r, seed) {
   for (let k = 0; k < n; k++) {
     const a = (k / n) * 2 * pi + g(),
       len = r * (0.6 + 0.4 * g());
-    for (let j = 0; j < 6; j++) {
-      const u = (j + 1) / 6;
-      add('ball', x + Math.cos(a) * len * u, y + len * 0.7 * Math.sin(pi * u * 0.8), z + Math.sin(a) * len * u, 0.05 * (1 - u * 0.6), 0.008, 0.02, j % 2 ? leaf : 0x4a6a3a, 'white', 0, -a, 0.4, 'leaf');
+    const point=u=>[x+Math.cos(a)*len*u,y+len*.7*Math.sin(pi*u*.8),z+Math.sin(a)*len*u];
+    for (let j=0;j<10;j++) {
+      const u=(j+1)/10;
+      line(...point(j/10),...point(u),.0024-.0014*u,leaf,'twig');
+      if(j===0) continue;
+      const [px,py,pz]=point(u);
+      for(const side of [-1,1]){
+        const d=len*(.17-.13*u), angle=a+side*1.15;
+        add('ball',px+Math.cos(angle)*d*.42,py+.08*d,pz+Math.sin(angle)*d*.42,d,.003,d*.41,j%2?leaf:0x4a6a3a,'white',0,-angle,.17,'leaf');
+      }
     }
   }
 }
@@ -48,10 +57,10 @@ function saucer() {
   }
   // The water standing in it, and the pot.
   pole(x, 0.012, z, R - 0.008, 0.002, 0x5a6a62, 'white', 'dew');
-  add('cap', x, 0.135, z, 0.25, 0.25, 0.25, clay, 'white', pi);
+  vessel(x,.01,z,.125,.25,clay);
   solid(x, 0.13, z, 0.3, 0.26, 0.3);
-  pole(x, 0.258, z, 0.122, 0.012, 0x3a2a1e);
-  fronds(x, 0.26, z, 14, 0.34, 46);
+  pole(x,.245,z,.109,.012,0x3a2a1e,'humus');
+  fronds(x, 0.25, z, 14, 0.34, 46);
   // The ladder, against the rim on the room side.
   const lx = x + R + 0.012;
   for (const s of [-1, 1]) line(lx + 0.012, 0, z + s * 0.007, lx - 0.002, rim + 0.004, z + s * 0.007, 0.0011, 0xd9b888, 'pole', 'white', 'petal');
@@ -76,7 +85,7 @@ function saucer() {
       thread(tx, 0.255, z, tx, 0.034, z, 0xc8c0b0, 0.00025);
       line(tx - 0.007, 0.034, z, tx, 0.04, z, 0.0004, 0x8a8a86, 'pole', 'white', 'alloy');
       line(tx + 0.007, 0.034, z, tx, 0.04, z, 0.0004, 0x8a8a86, 'pole', 'white', 'alloy');
-      add('cap', tx, 0.026, z, 0.016, 0.019, 0.016, 0xc9c6bc, 'white', pi, 0, 0, 'alloy');
+      thimbleCase(tx,.016,z,0xc9c6bc);
       ring(tx, 0.034, z, 0.0081, 0.0009, 0xb9b6ac, pi / 2, 0, 'alloy');
     },
   );
@@ -95,7 +104,7 @@ function feet() {
     box(x + Math.cos(a) * 0.06, lift / 2, z + Math.sin(a) * 0.06, 0.026, lift, 0.016, clay, 'white', -a);
   }
   // The pot on them, its foot ring, the hole, the roots.
-  add('cap', x, lift + 0.1, z, 2 * R, 0.2, 2 * R, clay, 'white', pi);
+  vessel(x,lift,z,R,.2,clay);
   solid(x, lift + 0.1, z, 0.17, 0.2, 0.17);
   pole(x, lift + 0.001, z, R * 0.62, 0.002, 0x5a6a42, 'white', 'petal');
   pole(x, lift, z, 0.009, 0.0008, 0x120c08, 'white', 'petal');
@@ -113,8 +122,19 @@ function feet() {
     ball(x + Math.cos(a) * d, lift - 0.0005, z + Math.sin(a) * d, 0.0018, 0.0016, 0.0018, 0xd6e2e6, 'white', 'dew');
   }
   for (let k = 0; k < 12; k++) add('pebble', x - 0.05 + 0.1 * g(), 0.0006, z - 0.05 + 0.1 * g(), 0.002, 0.0012, 0.0018, 0x3a2a1e, 'white', 0, g() * 3, 0, 'petal');
-  pole(x, lift + 0.2, z, R - 0.01, 0.012, 0x3a2a1e);
-  for (let k = 0; k < 9; k++) line(x + 0.02 * Math.cos(k), lift + 0.2, z + 0.02 * Math.sin(k), x + 0.06 * Math.cos(k), lift + 0.46, z + 0.06 * Math.sin(k), 0.004, 0x5a6a4a, 'twig');
+  pole(x,lift+.188,z,R*.865,.012,0x3a2a1e,'humus');
+  for(let k=0;k<9;k++){
+    const h=.18+.097*g(),a=k*2.4;
+    const point=u=>[x+(.019+.055*u)*Math.cos(a),lift+.19+u*h,z+(.019+.055*u)*Math.sin(a)];
+    line(...point(0),...point(1),.0026,0x685431,'twig');
+    for(let i=0;i<10;i++){
+      const [u,v,w]=point(.17+i*.091);
+      for(const s of [-1,1]){
+        const b=i*1.6+s*pi/2;
+        add('ball',u+.012*Math.sin(b),v+.01,w+.012*Math.cos(b),.004,.002,.034,i%3?0x415431:0x758561,'white',-.68,b,0,'leaf');
+      }
+    }
+  }
   // The woodlouse, grazing slowly round under the pot.
   animateParts(
     x,

@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 // The West Side bulletin continues in city time while you're away. Only
 // repaint the tube when someone can see it, at the cadence of a field camera.
 import {
@@ -326,7 +327,7 @@ export function parkTea() {
     add('cap', -0.566, 0.099, -0.051, 0.233, 0.196, 0.233, 0xc5d3c7, 'white', 0, 0, 0, 'porcelain');
     pole(-0.566, 0.211, -0.051, 0.068, 0.029, wood);
     ball(-0.566, 0.236, -0.051, 0.04, 0.024, 0.04, dark);
-    line(-0.488, 0.068, -0.051, -0.389, 0.191, -0.051, 0.04, 0xc9dfca, 'twig');
+    add(loft('teaSpout',[[0,.036],[.039,.029,.029,0,.034],[.092,.016,.016,0,.069],[.117,.015,.015,0,.083],[.127,.019,.017,0,.098],[.127,.015,.013,0,.098],[.116,.012,.012,0,.084],[.087,.012,.012,0,.067],[.034,.024,.024,0,.031]]),-.488,.068,-.051,1,1,1,0xc9dfca,'white',0,0,0,'porcelain');
     ring(-0.661, 0.113, -0.05, 0.065, 0.013, wood);
   });
 }

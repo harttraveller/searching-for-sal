@@ -1,3 +1,4 @@
+import {mm,sectioned,coat,oval,sweep,bands} from './assets/wildlife.js';
 // A raccoon in the back yard of 48. It sleeps by day in the dark slot
 // between the bin bay and the back wall, curled nose to tail, and all you
 // see of it from the yard is the trail of little muddy hands it left on
@@ -102,136 +103,44 @@ const neck = new T.Vector3(0.19, 0.25, 0),
   rump = new T.Vector3(-0.2, 0.2, 0),
   shoulder = new T.Vector3(0.12, 0.2, 0);
 
-function body() {
-  add("ball", 0.03, 0.2, 0, 0.36, 0.2, 0.22, grey, "white", 0, 0, 0, "fur");
-  add("ball", -0.1, 0.19, 0, 0.25, 0.23, 0.25, haunch, "white", 0, 0, 0, "fur");
-  add("ball", 0.02, 0.15, 0, 0.3, 0.1, 0.18, 0xb5aea2, "white", 0, 0, 0, "fur");
-  // A darker saddle down the back.
-  add(
-    "ball",
-    -0.03,
-    0.27,
-    0,
-    0.3,
-    0.06,
-    0.12,
-    0x4f4a45,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  for (const s of [-1, 1]) {
-    add(
-      "ball",
-      -0.13,
-      0.07,
-      s * 0.085,
-      0.075,
-      0.14,
-      0.055,
-      dark,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
-    add("ball", -0.1, 0.009, s * 0.085, 0.075, 0.018, 0.042, black);
-  }
+function body(){
+  mm(()=>{
+    sectioned('raccoonBody',[[86,0,0,-72],[95,56,135,-48],[116,87,181,-26],[151,111,208,-13],[199,119,220,-6],[236,114,212,-2],[270,92,192,0],[297,58,148,-24],[309,27,91,-58],[313,0,0,-77]],0xffffff,coat('raccoonFur',['#413b37','#67615b','#928b81','#c4b9ab'],undefined,true));
+    for(const s of [-1,1])group(s*79,0,0,0,()=>{
+      sweep('coonHeel',[[0,193,-126,38],[0,132,-107,43],[0,65,-148,27],[0,19,-132,17],[0,12,-97,11]],0xffffff,coat('coonBoots',['#211c1a','#302a26','#685f56','#968a7f'],undefined,true));
+      fingers(-114);
+    });
+  },0,0,0,pi/2);
 }
-function head() {
-  add(
-    "ball",
-    0.255,
-    0.255,
-    0,
-    0.13,
-    0.115,
-    0.14,
-    0xa29c93,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add("ball", 0.25, 0.235, 0, 0.1, 0.09, 0.17, pale, "white", 0, 0, 0, "fur");
-  add(
-    "ball",
-    0.32,
-    0.235,
-    0,
-    0.09,
-    0.055,
-    0.06,
-    0xcfc8bb,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add("ball", 0.365, 0.24, 0, 0.022, 0.018, 0.024, 0x0c0a09);
-  // The bandit's mask, white brows over it and a dark blaze up the middle.
-  add("ball", 0.3, 0.262, 0, 0.065, 0.045, 0.13, black);
-  add(
-    "ball",
-    0.293,
-    0.288,
-    0,
-    0.055,
-    0.022,
-    0.12,
-    0xeae5da,
-    "white",
-    0,
-    0,
-    0,
-    "fur",
-  );
-  add("ball", 0.28, 0.292, 0, 0.075, 0.02, 0.026, 0x3a3532);
-  for (const s of [-1, 1]) {
-    add("ball", 0.325, 0.268, s * 0.033, 0.018, 0.018, 0.018, 0x050404);
-    add(
-      "ball",
-      0.218,
-      0.318,
-      s * 0.052,
-      0.034,
-      0.056,
-      0.032,
-      0xe6e0d4,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
-    add(
-      "ball",
-      0.225,
-      0.315,
-      s * 0.05,
-      0.03,
-      0.05,
-      0.04,
-      0x5f5953,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
-  }
+function head(){
+  mm(()=>{
+    const mask=coat('coonMask',['#736961','#9d9489','#c1b4a5','#efe6d4','#d0c7bb'],(c,w,h)=>{
+      for(const x of [0,w]){
+        c.fillStyle='#eee9dc';c.beginPath();c.ellipse(x,194,157,85,0,0,2*pi);c.fill();
+        c.fillStyle='#28201c';c.beginPath();c.ellipse(x,211,151,52,0,0,2*pi);c.fill();
+        c.beginPath();c.ellipse(x,129,18,101,0,0,2*pi);c.fill();
+      }
+    },true);
+    sectioned('coonHead',[[186,0,0,259],[195,42,54,260],[209,65,81,260],[224,74,99,261],[240,76,100,262],[253,74,86,255],[267,70,76,249],[284,60,63,244],[299,46,46,239],[309,29,30,236],[314,0,0,236]],0xffffff,mask,34);
+    for(const s of [-1,1]){
+      group(47*s,300,227,-s*.23,()=>{
+        oval(0,0,0,53,74,32,0xd6c9b8,-.17,0,-s*.26);
+        oval(0,4,6,44,62,26,0x302922,-.17,0,-s*.26);
+        oval(0,4,13,32,44,16,0x6b5548,-.17,0,-s*.26);
+      });
+      oval(s*33,268,316,18,17,16,0x100d0b);
+      oval(s*35,271,322,4,4,4,0xf7eddc);
+      for(let j=-1;j<=1;j++)sweep('coonWhisker'+s+j,[[s*27,230+j*4,349,.84],[s*56,234+j*9,361,.65],[s*91,230+j*15,357,0]],pale,'white',5);
+    }
+    oval(0,240,360,34,22,21,black);
+    for(const s of [-1,1])oval(s*8,240,369,7,5,4,0x040202);
+  },0,0,0,pi/2);
 }
-// The eyes catching the yard light: only when it is looking out of the dark.
 function shine() {
   for (const s of [-1, 1])
     add(
       "ball",
-      0.328,
+      0.321,
       0.268,
       s * 0.033,
       0.016,
@@ -245,70 +154,28 @@ function shine() {
       "neon",
     );
 }
-function tail() {
-  for (let k = 0; k < 6; k++) {
-    const r = 0.088 - k * 0.006;
-    add(
-      "ball",
-      -0.245 - k * 0.052,
-      0.19 - k * 0.013,
-      0,
-      0.075,
-      r,
-      r,
-      k % 2 ? 0x1d1916 : 0x9a938a,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
-  }
+function tail(){
+  mm(()=>sweep('coonTail',[[-175,204,0,39],[-241,190,0,44],[-334,155,0,47],[-405,126,0,42],[-478,117,0,31],[-513,120,0,23],[-530,124,0,13],[-537,127,0,0]],0xffffff,bands('coonBands','#a69a8b','#302825',4),20,32));
+}
+function fingers(z){
+  oval(0,12,z,43,22,52,black);
+  for(let j=-2;j<=2;j++)group(j*8.5,7,z+12-Math.abs(j)*3,j*.1,()=>{
+    sweep('coonDigit',[[0,3,0,5],[0,1,14,4.2],[0,0,27,3.4],[0,-2,30,2]],dark);
+    sweep('coonClaw',[[0,-1,28,2.5],[0,-2,32,1.9],[0,-6,36,0]],0x725e49);
+  },1-.11*Math.abs(j));
 }
 function hands() {
-  for (const s of [-1, 1]) {
-    add(
-      "ball",
-      0.13,
-      0.1,
-      s * 0.07,
-      0.05,
-      0.2,
-      0.05,
-      0x3b3631,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
-    add("ball", 0.145, 0.011, s * 0.07, 0.055, 0.02, 0.042, 0x1a1715);
-    // Five long fingers, the reason the prints look like a child's.
-    for (let f = -2; f <= 2; f++)
-      add(
-        "ball",
-        0.17,
-        0.008,
-        s * 0.07 + f * 0.009,
-        0.022,
-        0.008,
-        0.006,
-        0x1a1715,
-      );
-  }
+  for(const s of [-1,1])mm(()=>{
+    sweep('coonWrist',[[0,208,121,36],[0,146,108,31],[0,97,124,25],[0,51,131,16],[0,23,132,16],[0,13,141,13]],0xffffff,coat('coonBoots',['#211c1a','#968a7f'],undefined,true));
+    fingers(144);
+  },0,0,s*.071,pi/2);
 }
-// An apple core, held between the hands while it is washed.
-function core(x, y, z, rx, rz) {
-  group(x, y, z, 0, () => {
-    add("ball", 0, 0, 0, 0.024, 0.05, 0.024, 0xeadcb2, "white", rx, 0, rz);
-    for (const e of [-1, 1]) {
-      const ex = -sin(rz) * e * 0.022,
-        ey = cos(rz) * cos(rx) * e * 0.022,
-        ez = cos(rz) * sin(rx) * e * 0.022;
-      add("ball", ex, ey, ez, 0.04, 0.014, 0.04, 0xa5342a, "white", rx, 0, rz);
-    }
-    add("ball", 0.004, 0, 0.011, 0.005, 0.009, 0.004, 0x3c2416);
-  });
+function core(x,y,z,rx,rz){
+  group(x,y,z,0,()=>{
+    sectioned('appleBites',[[-27,0],[-30,11],[-28,18],[-24,22],[-20,20],[-18,16],[-15,13,14,1,2],[-10,9,11,-1,1],[0,8,9],[8,11,10,-1,-2],[13,12,14,1,2],[16,17],[20,20],[26,22],[29,18],[31,10],[29,4],[25,0]],0xffffff,coat('bruisedSkin',['#be442d','#a52d22','#ecb66c','#ffe3a4','#ffe1ac','#ffe9bd','#e69453','#971c12','#bc3526'],undefined,true));
+    for(const s of [-1,1])oval(6*s,0,7,4,8,4,0x583523,0,0,.42*s);
+    sweep('appleStem',[[0,25,0,2],[0,31,0,1.6],[4,39,1,1],[5,40,1,0]],0x5b3720);
+  },.001,rx,rz);
 }
 
 // ---- The day's clues ---------------------------------------------------

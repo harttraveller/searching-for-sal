@@ -1,3 +1,4 @@
+import {mm,sweep,digits,songBody,songFace,songWing} from './assets/wildlife.js';
 // House sparrows dust-bathing in the one dry place on Hudson Street.
 // A car sat through the 2:40 shower in the east parking lane and left
 // before five, so its rectangle of asphalt is still dry and dusty while
@@ -31,33 +32,20 @@ const brown = 0x7b5637,
 
 // A sparrow about 15 cm long, facing +z, feet at the origin.
 function body(male) {
-  ball(0, 0.04, 0, 0.055, 0.05, 0.085, buff, 'white', 'velvet');
-  ball(0, 0.048, -0.008, 0.058, 0.04, 0.08, brown, 'white', 'velvet');
-  // Dark streaks down the back and a white bar on each folded wing.
-  for (const s of [-1, 1]) {
-    add('box', s * 0.013, 0.069, -0.012, 0.008, 0.004, 0.06, 0x3b2a1c, 'white', 0, s * 0.08, 0, 'velvet');
-    add('box', s * 0.027, 0.061, 0.004, 0.004, 0.006, 0.022, 0xe9e2d4, 'white', 0, 0, s * 0.6, 'velvet');
-  }
-  // Tail, a little cocked.
-  add('box', 0, 0.05, -0.058, 0.03, 0.006, 0.05, brown, 'white', 0.35, 0, 0, 'velvet');
-  // Legs.
-  for (const s of [-1, 1]) line(s * 0.009, 0.02, 0.005, s * 0.01, 0, 0.008, 0.0016, 0xc79b7a);
+  mm(() => {
+    songBody();
+    for(const s of [-1,1]){
+      // The shanks run backwards to the ankle and forwards to the toes.
+      group(s*10,0,0,0,()=>sweep('sparrowLeg',[[0,22,0,2.5],[0,11,-3,1.8],[0,1.5,6,1.2]],0xbc836a));
+      digits(s*10,1.35,6,0xbc836a);
+    }
+  },0,0,0,0,1.12);
 }
 function head(male) {
-  ball(0, 0.072, 0.036, 0.04, 0.038, 0.04, male ? grey : buff, 'white', 'velvet');
-  if (male) {
-    ball(0, 0.077, 0.03, 0.041, 0.022, 0.034, chestnut, 'white', 'velvet');
-    ball(0, 0.058, 0.048, 0.024, 0.022, 0.012, bib, 'white', 'velvet');
-  }
-  add('cap', 0, 0.069, 0.058, 0.009, 0.014, 0.009, 0x3d3a36, 'white', pi / 2, 0, 0, 'lit');
-  for (const s of [-1, 1]) ball(s * 0.017, 0.076, 0.044, 0.006, 0.006, 0.006, 0x0e0d0c, 'white', 'metal');
+  mm(()=>songFace(false,male),0,0,0,0,1.12);
 }
-// Wings: folded flat for the dust bath shuffle, spread for flight.
 function wings(spread) {
-  for (const s of [-1, 1]) {
-    if (spread) add('box', s * 0.05, 0.05, 0, 0.075, 0.004, 0.045, brown, 'white', 0, 0, s * 0.2, 'velvet');
-    else add('box', s * 0.03, 0.045, -0.004, 0.035, 0.03, 0.06, brown, 'white', 0, 0, s * 0.9, 'velvet');
-  }
+  mm(()=>songWing(false,spread),0,0,0,0,1.12);
 }
 
 function bird(k) {

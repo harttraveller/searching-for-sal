@@ -18,12 +18,27 @@ export function telescope(id) {
     // Tripod.
     for (const [dx, dz] of [[0.3, 0.12], [-0.3, 0.12], [0, -0.32]]) line(x + dx, 0, z + dz, x, 1.3, z, 0.012, wood);
     pole(x, 1.32, z, 0.03, 0.05, 0x2a2724, 'white', 'metal');
+    pole(x,1.373,z,.019,.086,brass);
+    pole(x,1.406,z,.038,.024,0x2a2724);
+    for(const s of [-1,1]) {
+      line(x+s*.026,1.406,z,x+s*.049,1.553,z,.013,brass);
+      line(x+s*.024,1.553,z,x+s*.069,1.553,z,.014,0x2c2b28);
+      line(x+s*.062,1.553,z,x+s*.082,1.553,z,.026,brass);
+    }
+    for(const [dx,dz] of [[.3,.12],[-.3,.12],[0,-.32]]){
+      line(x+dx*.54,.59,z+dz*.54,x,.66,z,.006,brass);
+      line(x+dx,0,z+dz,x+dx*.93,.091,z+dz*.93,.015,brass);
+    }
     // Tube, eyepiece toward the back of the roof, objective toward the street.
     const eye = [x, 1.5, z - 0.42],
       glass = [x, 1.6, z + 0.38];
     line(...eye, ...glass, 0.032, brass, 'pole', 'white', 'alloy');
     line(eye[0], eye[1], eye[2] - 0.06, ...eye, 0.016, brass, 'pole', 'white', 'alloy');
-    ring(glass[0], glass[1], glass[2], 0.036, 0.006, brass, 0.12, 0, 'alloy');
+    ring(glass[0], glass[1], glass[2], 0.036, 0.006, brass, -0.124, 0, 'alloy');
+    for(const d of [-.407,-.34,-.026,.026,.313,.356])
+      ring(x,1.5525+d*.125,z+d,.033,.0038,0xd8ac54,-.124,0,'alloy');
+    line(...glass,x,1.6006,z+.384,.029,0x1d3d4a,'pole','white','alloy');
+    line(x,1.5,z-.48,x,1.5,z-.484,.012,0x11191b);
     scope(eye[0], eye[1], eye[2] - 0.07, {
       title: ['Look through the telescope', 'Step back'],
       kind: 'lens',

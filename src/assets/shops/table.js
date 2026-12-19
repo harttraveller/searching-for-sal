@@ -1,10 +1,14 @@
+import { pipe } from '../profiles.js';
+import { add } from '../../render.js';
 import { outsideCoffee } from '../../pavement-cafe.js';
 import { box, ring, pole, solid, line, group, pi } from '../../render.js';
 import { iron, brass } from '../../block.js';
 
 export function table(x, z) {
   group(x, 0, z, 0, () => {
-    pole(0, 0.758, 0, 0.449, 0.055, 0xd1b28a, 'wood');
+    add('round',0,.758,0,.898,.055,.898,0xd1b28a,'wood');
+    pole(0,.705,0,.147,.057,iron);
+    for(let j=0;j<4;j++) line(0,.6,0,.25*Math.cos(j*pi/2),.733,.25*Math.sin(j*pi/2),.012,iron);
     ring(0, 0.75, 0, 0.442, 0.019, brass, pi / 2);
     solid(0, 0.75, 0, 0.846, 0.07, 0.846);
     pole(0, 0.36, 0, 0.052, 0.75, iron);
@@ -32,8 +36,10 @@ export function table(x, z) {
               X = 0.21 * Math.sin(a),
               Z = 0.21 * Math.cos(a);
             line(X, 0.47, Z, X, 0.882, Z + 0.04, 0.014, iron);
-            if (k !== 4) box(X, 0.874, Z + 0.04, 0.062, 0.059, 0.032, 0xb07841, 'wood', a);
+            pole(X,.862,Z+.038,.017,.022,brass);
           }
+          const back=pipe('cafeBack',Array.from({length:13},(_,j)=>[.21*Math.sin((j-6)*.21),.882,.04+.21*Math.cos((j-6)*.21)]),.022,30,12);
+          add(back,0,0,0,1,1,1,0x85562e);
           solid(0, 0.696, 0.21, 0.4, 0.419, 0.034);
         },
       );

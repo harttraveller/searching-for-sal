@@ -1,3 +1,4 @@
+import {mm,sectioned,coat as pelt,oval,sweep,clothFold,dogHead,dogEar,paw} from './assets/wildlife.js';
 // A dog asleep on the back seat of the silver wagon at the Perry end, the
 // car nearest the water main work. Somebody on the crew brought him, and
 // the blanket hung over the seat back is his. He sleeps curled with his
@@ -19,33 +20,27 @@ const coat = 0xa8743f,
 // and the blanket hangs over the seat back at x 8.25.
 const seat = new T.Vector3(8.64, 0.553, -18.17);
 
-function body() {
-  // Curled on the seat: rump toward the driver's side and the seat back,
-  // the body bending round toward the front so his head rests on his paws
-  // facing the front seats.
-  ball(-0.12, 0.085, 0.04, 0.32, 0.17, 0.3, coat, 'white', 'velvet');
-  add('ball', 0.05, 0.08, -0.02, 0.3, 0.15, 0.21, coat, 'white', 0, 0.45, 0, 'velvet');
-  ball(0.1, 0.06, -0.08, 0.14, 0.08, 0.1, pale, 'white', 'velvet');
-  // Hind leg tucked, front paws out toward the door.
-  ball(-0.2, 0.05, 0.13, 0.16, 0.08, 0.1, coat, 'white', 'velvet');
-  for (const s of [-1, 1]) {
-    line(0.12, 0.025, -0.1 + s * 0.035, 0.28, 0.02, -0.1 + s * 0.04, 0.026, coat, 'pole', 'white', 'velvet');
-    ball(0.29, 0.018, -0.1 + s * 0.04, 0.05, 0.03, 0.045, pale, 'white', 'velvet');
-  }
-  // The blanket's corner, pulled over his back end and lying flat on it.
-  ball(-0.17, 0.13, 0.05, 0.3, 0.08, 0.32, 0x6a3327, 'white', 'velvet');
+function body(){
+  mm(()=>{
+    sectioned('wagonTrunk',[[0,0,0],[6,145,77,7,-46],[30,207,112,1,-41],[67,236,129,0,-41],[98,232,128,4,-40],[133,202,106,16,-46],[156,156,79,21,-58],[171,83,41,33,-92],[175,0,0,40,-104]],0xffffff,pelt('retriever',['#926033','#a46b38','#c29460','#ebcba0'],undefined,true));
+    for(const s of [-1,1]){
+      group(0,0,-95+39*s,0,()=>{
+        sweep('retrieverLeg',[[94,76,0,46],[134,36,0,33],[193,24,0,24],[250,19,0,16],[286,17,0,14]],coat);
+        group(284,16,0,pi/2,()=>paw(0,0,0,pale),1.46);
+      });
+    }
+    sweep('wagonHock',[[-216,81,64,47],[-222,52,112,43],[-162,31,137,26],[-122,23,146,18]],coat);
+    group(-155,0,47,-pi/2,()=>clothFold('blanketTurn',[[18,-167],[66,-153],[123,-128],[162,-77],[177,-35],[178,30],[164,88],[129,120],[63,147],[20,160],[24,154],[67,140],[129,111],[152,84],[171,30],[168,-35],[152,-75],[116,-120],[62,-146],[18,-161]],291,0x74392c,'white',4));
+  });
 }
-// Head built at the neck pivot, muzzle toward +x.
-function head() {
-  ball(0.07, 0.0, 0, 0.13, 0.11, 0.12, coat, 'white', 'velvet');
-  ball(0.15, -0.02, 0, 0.09, 0.065, 0.075, pale, 'white', 'velvet');
-  ball(0.195, -0.012, 0, 0.026, 0.02, 0.03, nose, 'white', 'metal');
-  for (const s of [-1, 1]) ball(0.115, 0.022, s * 0.035, 0.016, 0.016, 0.016, 0x1a1210, 'white', 'metal');
-  add('pole', 0.0, -0.01, 0, 0.12, 0.022, 0.12, collar, 'white', 0, 0, pi / 2 - 0.3, 'lit');
+function head(){
+  mm(()=>{
+    dogHead(false);
+    sweep('wagonNeck',[[-83,-15,0,63],[-19,-5,0,57],[22,-4,0,52]],coat);
+    group(-4,-4,0,0,()=>sectioned('retrieverCollar',[[-11,57],[-9,60],[9,60],[11,57],[11,49],[-11,49],[-11,57]],collar),1,0,pi/2);
+  },0,0,0,0,.93);
 }
-function ear(s) {
-  add('box', 0.0, -0.035, 0, 0.06, 0.085, 0.014, 0x6e4526, 'white', 0, 0, 0.1, 'velvet');
-}
+function ear(s){ mm(()=>dogEar(s,0x75492b)); }
 
 export function wagonDog() {
   group(seat.x, seat.y, seat.z, 0, () => {
@@ -70,7 +65,7 @@ export function wagonDog() {
       think(time);
       // Chin on the paws when asleep; lifted and turned when awake.
       const breathe = (1 - up) * 0.02 * sin(time * 1.3);
-      m.makeRotationFromEuler(E.set(0, yaw * up, -0.45 * (1 - up) + 0.15 * up + breathe, 'YXZ'));
+      m.makeRotationFromEuler(E.set(0, yaw * up, -0.10 * (1 - up) + 0.15 * up + breathe, 'YXZ'));
       return false;
     };
     animateParts(...neck, (m, t) => {
@@ -85,12 +80,12 @@ export function wagonDog() {
         (m, time) => {
           headPose(m, time);
           // Ears go from soft and flat to half up.
-          m.multiply(new T.Matrix4().makeTranslation(0.06, 0.05, s * 0.066));
-          m.multiply(new T.Matrix4().makeRotationX(s * (0.9 - 0.6 * up)));
-          m.multiply(new T.Matrix4().makeTranslation(-0.06, -0.05, -s * 0.066));
+          m.multiply(new T.Matrix4().makeTranslation(0.047, 0.034, s * 0.037));
+          m.multiply(new T.Matrix4().makeRotationX(-s * (0.50 - 0.46 * up)));
+          m.multiply(new T.Matrix4().makeTranslation(-0.047, -0.034, -s * 0.037));
           return false;
         },
-        () => group(neck[0] + 0.06, neck[1] + 0.05, neck[2] + s * 0.066, 0, () => ear(s)),
+        () => group(neck[0] + 0.047, neck[1] + 0.034, neck[2] + s * 0.037, 0, () => ear(s)),
         25,
       );
     // The tail end on the seat, which thumps when he is awake.
@@ -104,8 +99,7 @@ export function wagonDog() {
         return false;
       },
       () => {
-        line(-0.28, 0.04, 0.1, -0.1, 0.03, 0.19, 0.018, coat, 'pole', 'white', 'velvet');
-        ball(-0.09, 0.03, 0.192, 0.04, 0.03, 0.03, pale, 'white', 'velvet');
+        mm(()=>sweep('wagonTail',[[-231,58,86,28],[-280,40,100,23],[-254,27,180,21],[-161,22,204,18],[-101,19,192,13],[-75,18,185,0]],0xffffff,pelt('wagonBrush',['#ead1ae','#c89660','#ac743e'],undefined,true)));
       },
       25,
     );

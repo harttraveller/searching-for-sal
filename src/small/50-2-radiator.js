@@ -1,3 +1,4 @@
+import { cutout, disc } from '../assets/miniatures.js';
 // 50 Hudson, second floor, Artie North's: behind the radiator under the
 // window, in the warm slot between its ribs and the wall, the short lease
 // dry and press the paper they take from his basket. They cut the margins
@@ -50,9 +51,8 @@ export function behindRadiator() {
   for (let k = 0; k < 9; k++) box(px, 0.0004 + k * 0.0007, z - 0.004, 0.024, 0.0006, 0.044, k % 3 ? margin : 0xece4d0, 'white', 0.02 * (k % 2), 0, 0, 'petal');
   tag('p50strip', px, 0.0068, z - 0.004, 0.022, pi / 2, -pi / 2);
   slide(px, 0.0065, z - 0.004, [0, 0.03, 0], { title: ['Lift the weight', 'Set the weight down'], sound: 'metal', reach: 0.6, time: 0.5, kind: 'press' }, () => {
-    pole(px, 0.0145, z - 0.004, 0.016, 0.016, 0x4a4c4e, 'white', 'alloy');
-    pole(px, 0.0154, z - 0.004, 0.0095, 0.0175, 0x1a1a1a, 'white', 'porcelain');
-    hoop(px, 0.0228, z - 0.004, 0.0122, 0x5a5c5e, pi / 2, 0, 'alloy');
+    add(cutout('pressNut',disc(16,6),16,[[0,0,9.4]]),px,.0065,z-.004,.001,.001,.001,0x585957,'white',0,0,0,'alloy');
+    for (let k=0;k<7;k++) hoop(px,.008+k*.00215,z-.004,.0095,0x4d4e52,pi/2,0,'alloy');
   });
   // The count, propped on the wall.
   slip('p50margin', rx - 0.06, 0.027, -0.1335, 0.036, 0xeee6d2, 0, -0.06);

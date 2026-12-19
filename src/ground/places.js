@@ -54,7 +54,7 @@ function cistern(r) {
     z = 12.75,
     y = groundAt(x, z);
   // The cap itself is laid by finds(); here the water and what lives in it.
-  add('plane', x, y + 0.0056, z, 0.0232, 0.0232, 1, 0x6d7f86, 'pool', -PI / 2, 0, 0, 'glass');
+  add('pole',x,y+.0055,z,.024,.0002,.024,0x96bbc4,'white',0,0,0,'glass');
   // The larva: head down, breathing tube at the surface, a body of eight
   // segments, the head darker, brushes either side of the mouth.
   const tilt = 0.5;
@@ -163,6 +163,8 @@ function pins() {
   for (let k = 0; k < 6; k++) {
     const y = -0.104 + k * 0.0205;
     for (const s of [-1, 1]) {
+      for (const dx of [-.00052,0,.00052]) ring(1.685+dx,y+.00065,z+s*.011,.00062,.00027,0xd8cfb4,0,PI/2);
+      line(1.6855,y+.001,z+s*.011,1.6865,y-.001,z+s*.008,.00024,0xd8cfb4);
       line(1.6605, y, z + s * 0.011, 1.698, y + 0.001, z + s * 0.011, 0.00035, 0xb9bcbe, 'pole', 'white', 'metal');
       add('ball', 1.698, y + 0.001, z + s * 0.011, 0.0026, 0.0026, 0.0026, heads[(k + (s > 0)) % 6], 'white', 0, 0, 0, 'porcelain');
     }

@@ -1,3 +1,5 @@
+import {eased} from './edges.js';
+import {mm,oval,sweep} from './assets/wildlife.js';
 // Two padlocks on the fire escape at 47. On the end rail of the lowest
 // landing, outside Sol Bell's windows, hangs an old warded brass padlock,
 // gone brown and green with sixty-odd winters. Somebody with a watchmaker's
@@ -17,6 +19,7 @@ import * as T from "three";
 import {
   add,
   line,
+  ring,
   plane,
   group,
   canvas,
@@ -234,88 +237,28 @@ function faces() {
 
 // Shackle and body, built about the shackle's centre. The engraved face
 // looks along local -z.
-function oldLock() {
-  add("duetLockArc", 0, 0, 0, RC, RC, RC, brass, "white", 0, 0, 0, "alloy");
-  for (const s of [-1, 1])
-    line(
-      s * RC,
-      0,
-      0,
-      s * RC,
-      -0.018,
-      0,
-      WIRE,
-      brass,
-      "pole",
-      "white",
-      "alloy",
-    );
-  add(
-    "box",
-    0,
-    -0.034,
-    0,
-    0.076,
-    0.036,
-    0.018,
-    brass,
-    "white",
-    0,
-    0,
-    0,
-    "alloy",
-  );
-  // The rounded foot.
-  add(
-    "pole",
-    0,
-    -0.052,
-    0,
-    0.076,
-    0.018,
-    0.036,
-    brass,
-    "white",
-    pi / 2,
-    0,
-    0,
-    "alloy",
-  );
+function shackle(bottom,c){
+  const pts=[[-RC,bottom,0,WIRE]];
+  for(let j=0;j<=20;j++)pts.push([-RC*cos(j*pi/20),RC*sin(j*pi/20),0,WIRE]);
+  pts.push([RC,bottom,0,WIRE]);
+  sweep('loversArch'+bottom,pts,c,'white',14,54);
+  for(const s of [-1,1])oval(s*RC,bottom+.001,0,.009,.004,.009,0x5a534a);
+}
+function oldLock(){
+  shackle(-.018,brass);
+  eased(0,-.034,0,.076,.036,.018,brass,0,0,0,'alloy','white',.16);
+  oval(0,-.051,0,.075,.033,.018,brass);
+  ring(0,-.032,.010,.006,.00085,0xa18048);
   plane(0, -0.034, -0.0096, 0.072, 0.034, 0xffffff, "duetLockOldIn", pi);
   plane(0, -0.034, 0.0096, 0.072, 0.034, 0xffffff, "duetLockOldOut", 0);
 }
-function newLock() {
-  add("duetLockArc", 0, 0, 0, RC, RC, RC, chrome, "white", 0, 0, 0, "metal");
-  for (const s of [-1, 1])
-    line(
-      s * RC,
-      0,
-      0,
-      s * RC,
-      -0.03,
-      0,
-      WIRE,
-      chrome,
-      "pole",
-      "white",
-      "metal",
-    );
-  add("box", 0, -0.049, 0, 0.072, 0.042, 0.02, enamel, "white");
-  add(
-    "box",
-    0,
-    -0.0275,
-    0,
-    0.074,
-    0.003,
-    0.022,
-    chrome,
-    "white",
-    0,
-    0,
-    0,
-    "metal",
-  );
+function newLock(){
+  shackle(-.029,chrome);
+  eased(0,-.049,0,.072,.042,.02,enamel,0,0,0,'lit','white',.12);
+  eased(0,-.028,0,.072,.003,.02,chrome,0,0,0,'metal');
+  add('round',0,-.0705,0,.015,.002,.015,brass,'white',0,0,0,'alloy');
+  ring(0,-.0715,0,.0075,.0007,chrome,pi/2);
+  add('box',0,-.07156,0,.002,.00051,.009,0x261903);
   plane(0, -0.05, -0.0106, 0.068, 0.039, 0xffffff, "duetLockNewIn", pi);
   plane(0, -0.05, 0.0106, 0.068, 0.039, 0xffffff, "duetLockNewOut", 0);
 }

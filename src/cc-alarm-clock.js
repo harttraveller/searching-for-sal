@@ -112,17 +112,23 @@ function alarm() {
   const cy = 0.066,
     R = 0.052;
   // The drum of the case and its two rims.
-  add('pole', 0, cy, 0, R * 2, 0.046, R * 2, chrome, 'white', pi / 2, 0, 0, 'metal');
+  shapes.alarmBody??=new T.CylinderGeometry(R,R,.046,48);
+  add('alarmBody',0,cy,0,1,1,1,0xb1b9c1,'white',pi/2);
+  ring(0,cy,-.024,.042,.0011,0x58595a);
+  for(let j=0;j<4;j++){
+    const a=j*pi/2+pi/4;
+    add('round',.036*Math.sin(a),cy+.036*Math.cos(a),-.024,.005,.003,.005,shade,'white',pi/2);
+  }
   ring(0, cy, 0.023, R * 0.98, 0.0045, chrome, 0, 0, 'metal');
   ring(0, cy, -0.023, R * 0.98, 0.0035, shade, 0, 0, 'metal');
-  add('ccDisc', 0, cy, 0.0234, R * 1.86, R * 1.86, 1, 0xffffff, 'ccAlarmDial', 0, 0, 0, 'lit');
+  add('ccDisc', 0, cy, 0.025, R * 1.86, R * 1.86, 1, 0xffffff, 'ccAlarmDial', 0, 0, 0, 'label');
   // Two bells on posts, splayed a little, and the hammer between them.
   for (const s of [-1, 1]) {
     const bx = s * 0.037,
       by = cy + R + 0.03;
     line(s * 0.022, cy + R * 0.93, -0.004, bx, by - 0.012, -0.004, 0.0022, chrome, 'pole', 'white', 'metal');
     // Each bell is a shallow dome, open side down, tipped outward.
-    add('ccDome', bx, by - 0.012, -0.004, 0.052, 0.05, 0.052, chrome, 'white', 0, 0, -s * 0.3, 'metal');
+    add('ccDome', bx, by - 0.012, -0.004, 0.052, 0.05, 0.052, chrome, 'white', 0, 0, -s * 0.3, 'lit');
     ball(bx + s * 0.007, by + 0.012, -0.004, 0.007, 0.006, 0.007, shade, 'white', 'metal');
     // Splayed feet, ball-ended.
     line(s * 0.024, cy - R * 0.9, 0.0, s * 0.04, 0.005, 0.004, 0.0028, chrome, 'pole', 'white', 'metal');
@@ -137,7 +143,10 @@ function alarm() {
     [0, cy + 0.024, 0],
   ]) {
     line(x, y, -0.023, x, y, -0.031, 0.0022, chrome, 'pole', 'white', 'metal');
-    if (k) add('box', x, y, -0.033, 0.022, 0.017, 0.003, chrome, 'white', 0, 0, 0, 'metal');
+    if (k) {
+      for(const s of [-1,1])ring(x+s*.006,y,-.033,.006,.0017,0x8d887a);
+      add('box',x,y,-.033,.006,.009,.0035,chrome);
+    }
     else add('pole', x, y, -0.032, 0.014, 0.004, 0.014, chrome, 'white', pi / 2, 0, 0, 'metal');
   }
 }
@@ -146,7 +155,7 @@ export function alarmClock() {
   paint();
   shapes.ccDisc ??= new T.CircleGeometry(0.5, 40);
   // The upper half of a sphere, open underneath, for the bells.
-  shapes.ccDome ??= new T.SphereGeometry(0.5, 18, 8, 0, 2 * pi, 0, pi / 2);
+  shapes.ccDome ??= new T.SphereGeometry(0.5, 36, 13, 0, 2 * pi, 0, pi / 2);
   // Brass & Bell is 51, the north shop on the east side (section 2).
   // In the shop frame the long sideboard's top is at 1.124 m, from
   // x = 0.77 to 4.53 at z = -7.256. Below, in the sideboard's own frame, the

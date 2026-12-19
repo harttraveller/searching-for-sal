@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 // The North River from three windows. The working model, the retired
 // ferry hand's old flags and a chart Clara's client couldn't use.
 import * as T from 'three';
@@ -272,9 +273,11 @@ export function schooner() {
     for (let i = -1; i < 2; i++) line(x + i * 0.052, 1.14, 0.058, x + i * 0.052, 1.14, 0.064, 0.016, brass);
   }
   for (let i = -4; i <= 4; i++) {
-    let x = i * 0.132;
-    line(x, 1.059, 0.138 * (1.083 - x * x), x, 1.059, 0.152 * (1.083 - x * x), 0.016, brass);
-    line(x, 1.059, 0.152 * (1.083 - x * x), x, 1.059, 0.156 * (1.083 - x * x), 0.011, iron);
+    const u=.5+i*.086, [,height,radius]=hull(u,1);
+    const v=Math.acos(Math.min(1,(height-1.059)/(.174*radius/.159)))/half;
+    const [x,y,z]=hull(u,v);
+    line(x,y,z-.011,x,y,z+.005,.016,brass);
+    line(x,y,z+.005,x,y,z+.006,.011,iron);
   }
   // The pennant and short tails of halyard.
   surface('pennant', 13, 3, (u, v) => [
@@ -527,12 +530,21 @@ function survey() {
     }
     // A soft canvas carry-all, its zipper open, cradles the rolls.
     for (let k of [-1, 1]) {
-      wall(0.272 + 0.131 * k, 0.205, 0, 0.018, 0.409, 0.736, 0x345345, 'velvet');
-      wall(0.272, 0.205, 0.359 * k, 0.268, 0.409, 0.018, 0x314637, 'velvet');
-      line(0.272 + 0.13 * k, 0.371, -0.188, 0.272 + 0.13 * k, 0.515, -0.141, 0.018, pine);
-      line(0.272 + 0.13 * k, 0.371, 0.188, 0.272 + 0.13 * k, 0.515, 0.141, 0.018, pine);
-      line(0.272 + 0.13 * k, 0.515, -0.141, 0.272 + 0.13 * k, 0.515, 0.141, 0.018, pine);
+      solid(.272+k*.131,.205,0,.018,.409,.736);
+      solid(.272,.205,.359*k,.268,.409,.018);
+      add(pipe('surveyStrap',[[0,.306,-.178],[0,.431,-.173],[0,.511,-.116],[0,.538,0],[0,.511,.116],[0,.431,.173],[0,.306,.178]],.012,24),.272+k*.129,0,0,1,1,1,pine);
     }
+    if(!shapes.linenCarry){
+      const rows=[[.015,.12,.359],[.042,.139,.367],[.18,.142,.37],[.28,.133,.369],[.38,.127,.362],[.402,.13,.364],[.402,.125,.358],[.056,.131,.352]];
+      const geo=shapes[loft('linenCarry',rows,48)],p=geo.attributes.position;
+      for(let j=0;j<p.count;j++){
+        const a=j*pi/24,[y,w,d]=rows[Math.floor(j/48)];
+        const sq=t=>Math.sign(t)*pow(abs(t),.47);
+        p.setXYZ(j,w*sq(sin(a))+.004*sin(9*a+y*22),y+.009*sin(a*4)*y,d*sq(cos(a)));
+      }
+      geo.computeVertexNormals();
+    }
+    add('linenCarry',.272,0,0,1,1,1,0x345345,'velvet');
     wall(0.272, 0.015, 0, 0.264, 0.03, 0.725, green);
     paperOnWall(
       'drawingBag',
@@ -567,20 +579,13 @@ function signal(x, reverse = false) {
     line(-0.615, 2.319, 0, 0.615, 2.293, 0, 0.004, 0xbd8f61);
     for (let j = 0; j < 3; j++) {
       const x = (j - 1) * 0.31;
-      box(
-        x,
-        2.16 - 0.007 * j,
-        0,
-        0.258,
-        0.298,
-        0.009,
-        [0x133c75, 0xfff5d2, 0xbc2423][reverse ? 2 - j : j],
-        'pinetwill',
-        0.068 - 0.042 * j,
-        0,
-        -0.021,
-      );
-      for (let s of [-1, 1]) box(x + 0.085 * s, 2.294, 0, 0.012, 0.057, 0.017, pine);
+      surface('pennantCloth'+j,22,12,(u,v)=>[(u-.5)*.258,.298*v-.014*(1-v)*sin(4*u+j)-u*.006,(.004+.018*(1-v))*sin(13*u+j+v)]);
+      add('pennantCloth'+j,x,2.017-.007*j,0,1,1,1,[0x133c75,0xfff5d2,0xbc2423][reverse?2-j:j],'pinetwill',0,0,0,'linen');
+      for(const s of [-1,1]){
+        const X=x+s*.085,Y=2.308-X*.021;
+        for(const t of [-1,1])box(X,Y,.006*t,.012,.051,.006,pine,'white',0,t*.084);
+        line(X-.008,Y,0,X+.008,Y,0,.004,steel);
+      }
     }
   });
 }

@@ -1,3 +1,4 @@
+import { loft, pipe } from './assets/profiles.js';
 import {
   add,
   animateParts,
@@ -21,7 +22,8 @@ import { mover } from './works.js';
 import { touch } from './touch.js';
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
-import { flat, paperOnWall as sign, ink, stains, ellipse, photograph, framed, print } from './printshop.js';
+import * as T from 'three';
+import { paper, flat, paperOnWall as sign, ink, stains, ellipse, photograph, framed, print } from './printshop.js';
 import { cup } from './pavement-cafe.js';
 import { chessman } from './pier-match.js';
 const { sin, cos } = Math;
@@ -40,25 +42,16 @@ export function bentwood(x, z) {
         solid(1.17 * u, 0.211, v * 1.26, 0.044, 0.422, 0.061);
       }
     ring(0, 0.194, 0, 0.197, 0.009, iron, pi / 2);
-    pole(0, 0.446, 0, 0.208, 0.042, 0x8e4019, 'wood');
+    add('round',0,.446,0,.416,.042,.416,0x8e4019,'wood');
     ring(0, 0.427, 0, 0.208, 0.01, iron, pi / 2);
     solid(0, 0.447, 0, 0.376, 0.04, 0.38);
     for (let r of [0.095, 0.18]) {
-      for (let s of [-1, 1]) line(s * 0.144, 0.429, 0.13, s * r, 0.731, 0.209, 0.011, iron);
-      for (let i = 0; i < 16; i++) {
-        let a = (i * pi) / 16,
-          b = a + pi / 16;
-        line(
-          r * cos(a),
-          0.731 + r * sin(a),
-          0.209 + 0.18 * r * sin(a),
-          r * cos(b),
-          0.731 + r * sin(b),
-          0.209 + 0.18 * r * sin(b),
-          0.011,
-          iron,
-        );
-      }
+      const arc=Array.from({length:13},(_,j)=>{
+        const a=j*pi/12;
+        return [r*cos(a),.731+r*sin(a),.209+.18*r*sin(a)];
+      });
+      const bent=pipe('bentwood'+r,[[.139,.41,.118],[r,.68,.198],...arc,[-r,.68,.198],[-.139,.41,.118]],.011,48,10);
+      add(bent,0,0,0,1,1,1,iron);
     }
     solid(0, 0.676, 0.192, 0.36, 0.441, 0.059);
   });
@@ -198,7 +191,12 @@ function clubTable() {
   // rooks is pinned by the back stairs. The next move is on the page.
   group(0, 0.778, 0, -pi / 2, () => {
     const b = 0.043;
-    box(0, 0.006, 0, 0.391, 0.012, 0.391, 0x63351c, 'wood');
+    box(0,.006,0,.344,.012,.344,0x63351c,'wood');
+    for(const s of [-1,1]){
+      box(.18375*s,.006,0,.0235,.012,.391,0x63351c,'wood');
+      box(0,.006,.18375*s,.344,.012,.0235,0x63351c,'wood');
+      for(const t of [-1,1])pole(.184*s,.012,.184*t,.003,.001,brass);
+    }
     ledge(point(0, 0, 0), point(1, 0, 0), 0.391, 0.391, 0.012);
     for (let i = 0; i < 8; i++)
       for (let j = 0; j < 8; j++) {
@@ -438,10 +436,11 @@ export function machine() {
         a,
       );
     }
-    pole(0, 0.33, 0.132, 0.089, 0.188, silver, 'white', 'alloy');
-    pole(0, 0.238, 0.132, 0.075, 0.036, ebony);
-    pole(0.34, 0.071, 0.137, 0.121, 0.14, iron);
-    pole(0.34, 0.14, 0.137, 0.113, 0.009, 0x4b2919);
+    add(loft('grinderDose',[[0,0],[0,.066],[.009,.086],[.166,.089],[.173,.084],[.173,.08],[.01,.077],[.008,0]],32),0,.235,.162,1,1,1,silver,'white',0,0,0,'alloy');
+    pole(0,.228,.153,.075,.025,ebony);
+    add(pipe('burrChute',[[0,.451,.074],[0,.45,.128],[0,.431,.15],[0,.407,.155]],.022),0,0,0,1,1,1,ebony);
+    add(loft('knockBin',[[0,0],[0,.115],[.011,.121],[.14,.121],[.14,.113],[.009,.113],[.009,0]]),.34,0,.137,1,1,1,iron);
+    pole(.34,.044,.137,.112,.068,0x4b2919);
     line(0.211, 0.156, 0.137, 0.47, 0.156, 0.137, 0.014, ebony);
   });
 }
@@ -516,17 +515,18 @@ export function pastry() {
     add('sack', 0, 0, 0, 0.943, 0.964, 0.991, 0xb6a888, 'burlap', 0, pi);
     ball(0, 0.553, 0, 0.377, 0.076, 0.373, 0x99734a);
     ring(0, 0.573, 0, 0.176, 0.021, 0x64451c, pi / 2);
-    sign(
-      'coffeeLot',
-      'YIRGACHEFFE|E T H I O P I A|washed     22 kg',
-      0,
-      0.285,
-      0.27,
-      0.271,
-      0.164,
-      '#d6b37b',
-      '#56351c',
-      'Courier',
-    );
+    const tag=paper('coffeeLot','YIRGACHEFFE|E T H I O P I A|washed     22 kg',.271,.164,'#d6b37b','#56351c','Courier');
+    if(!shapes.beanPatch){
+      const g=shapes.beanPatch=new T.PlaneGeometry(.271,.164,18,8);
+      const p=g.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const a=p.getX(i)/.252,y=p.getY(i)+.285;
+        const f=sin(11*(a+pi)+sin(9*y)) + sin(5*(a+pi)-.4);
+        const R=.266-Math.max(0,y-.26)*.16+.014*cos(4*a)+.01*f*(.14+Math.abs(y-.24)*2);
+        p.setXYZ(i,R*.943*sin(a),y,(R*.87+.003)*cos(a));
+      }
+      g.computeVertexNormals();
+    }
+    add('beanPatch',0,0,0,1,1,1,0xffffff,tag,0,0,0,'sign');
   });
 }

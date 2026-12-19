@@ -339,17 +339,11 @@ function house(id, x, west) {
 }
 function tank(x, z, r, legs, ht) {
   const y0 = FL + H + 0.0006;
-  for (const s of [-1, 1])
-    add(
-      "box",
-      x + s * r * 0.6,
-      y0 + legs / 2,
-      z,
-      0.0004,
-      legs,
-      2 * r * 0.9,
-      0x3a2f28,
-    );
+  for(const s of [-1,1])for(const d of [-1,1]){
+    const u=x+s*r*.64,v=z+d*r*.64;
+    add('box',u,y0+legs/2,v,.00046,legs,.00046,0x362923);
+    line(u,y0,v,u,y0+legs,z-d*r*.64,.00013,0x594738);
+  }
   add(
     "box",
     x,
@@ -360,17 +354,11 @@ function tank(x, z, r, legs, ht) {
     2 * r + 0.0004,
     0x3a2f28,
   );
-  add(
-    "pole",
-    x,
-    y0 + legs + 0.0004 + ht / 2,
-    z,
-    2 * r,
-    ht,
-    2 * r,
-    0x9a6b45,
-    "wood",
-  );
+  add('round',x,y0+legs+.0004+ht/2,z,2*r,ht,2*r,0x93613e);
+  for(let j=0;j<20;j++){
+    const a=j*pi/10;
+    add('box',x+r*sin(a),y0+legs+.0004+ht/2,z+r*cos(a),.00013,ht,.00008,0x6c492f,'white',0,a);
+  }
   for (const f of [0.25, 0.75])
     add(
       "pole",
@@ -401,22 +389,15 @@ function tank(x, z, r, legs, ht) {
 }
 function vehicle(car) {
   const [x, z] = miniature(car), [, , paint, , taxi] = car, y = FL + 0.0003;
-  add("box", x, y + 0.0005, z, 0.0058, 0.0008, 0.0018, paint);
+  add("box", x, y + 0.00061, z, 0.0058, 0.00061, 0.0018, paint);
   add("box", x - 0.0002, y + 0.0012, z, 0.0029, 0.0007, 0.0016, paint);
   add("box", x - 0.0002, y + 0.0012, z, 0.003, 0.0004, 0.0017, 0x1d2228);
   if (taxi) add("box", x - 0.0002, y + 0.0017, z, 0.0008, 0.0003, 0.0004, 0xfbf3d8);
-  // The wheels, a pair to a block.
-  for (const s of [-1, 1])
-    add(
-      "box",
-      x + s * 0.0018,
-      y + 0.00035,
-      z,
-      0.0007,
-      0.0007,
-      0.0019,
-      0x111111,
-    );
+  for(const s of [-1,1])for(const d of [-1,1]){
+    add('pole',x+s*.0018,y+.00035,z+d*.0009,.0007,.00028,.0007,0x161614,'white',pi/2);
+    add('pole',x+s*.0018,y+.00035,z+d*.00104,.00032,.00005,.00032,0xb4b9bf,'white',pi/2);
+    add('box',x-.0002,y+.00118,z+d*.00085,.00009,.00045,.00005,paint);
+  }
 }
 function model() {
   // The ground, snowed over, with the road down the middle.

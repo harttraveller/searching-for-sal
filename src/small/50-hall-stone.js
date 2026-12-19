@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 50 Hudson, the third-floor landing, in the stone of the landing slab
 // in front of the stair: the slabs are a pale limestone laid down in a
 // warm shallow sea about 340 million years ago, and it is made largely
@@ -8,7 +9,7 @@
 // stem cut along, plates stacked like coins; and the shell of a
 // brachiopod cut across, two curved lines. For the eight-millimetre
 // visitor each plate is a floor of its own.
-import { group, line, pi, plane } from '../render.js';
+import { add, group, line, pi, plane } from '../render.js';
 import { touch } from '../touch.js';
 import { lens } from '../lens.js';
 import { hoop, tell } from './kit-48-50.js';
@@ -18,9 +19,8 @@ const calcite = 0xe4dccb,
   lumen = 0x5a5448;
 
 function plate(x, z, r) {
-  plane(x, 0.0002, z, 2 * r, 2 * r, calcite, 'white', 0, -pi / 2, 0, 'porcelain');
-  hoop(x, 0.00022, z, r, edge, pi / 2, 0, 'porcelain');
-  // The crenulae: ridges round the face.
+  add(loft('calcitePlate',[[0,1],[.01,.92],[.01,0]]),x,.00017,z,r,.001,r,calcite,'white',0,0,0,'porcelain');
+  add(loft('calciteBorder',[[0,1],[0,.93]]),x,.0002,z,r,.001,r,edge,'white',0,0,0,'porcelain');
   for (let k = 0; k < 18; k++) {
     const a = (k / 18) * 2 * pi;
     line(x + Math.cos(a) * r * 0.55, 0.00024, z + Math.sin(a) * r * 0.55, x + Math.cos(a) * r * 0.92, 0.00024, z + Math.sin(a) * r * 0.92, r * 0.015, 0xbab09e, 'pole', 'white', 'porcelain');
@@ -28,7 +28,7 @@ function plate(x, z, r) {
   // The lumen, five-rayed in this kind.
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * 2 * pi;
-    line(x, 0.00026, z, x + Math.cos(a) * r * 0.22, 0.00026, z + Math.sin(a) * r * 0.22, r * 0.05, lumen, 'pole', 'white', 'porcelain');
+    line(x, 0.00026, z, x + Math.cos(a) * r * 0.22, 0.00026, z + Math.sin(a) * r * 0.22, r * 0.027, lumen, 'pole', 'white', 'porcelain');
   }
 }
 

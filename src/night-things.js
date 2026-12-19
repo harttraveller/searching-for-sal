@@ -1,3 +1,5 @@
+import { group } from './render.js';
+import { nightCat } from './assets/night-cat.js';
 // What the block does after dark that is a thing and not a light (the light
 // is night.js). A shop that has shut looks shut: Hudson Market's produce
 // stall on the pavement goes under a tarpaulin, roped down, and Village
@@ -120,19 +122,7 @@ function cat() {
     y = 2.167,
     z = 3.4;
   whileOut(between(0.4, 5.2), x, y + 0.1, z, () => {
-    const fur = 0x191716;
-    ball(x + 0.02, y + 0.12, z, 0.17, 0.24, 0.15, fur);
-    ball(x - 0.04, y + 0.09, z, 0.13, 0.16, 0.16, fur);
-    ball(x - 0.05, y + 0.29, z + 0.01, 0.1, 0.09, 0.1, fur);
-    ball(x - 0.1, y + 0.275, z + 0.01, 0.045, 0.04, 0.05, fur);
-    for (const s of [-1, 1]) {
-      box(x - 0.04, y + 0.345, z + 0.01 + s * 0.03, 0.025, 0.05, 0.035, fur, 'white', 0, 0, s * 0.25);
-      ball(x - 0.098, y + 0.3, z + 0.01 + s * 0.022, 0.012, 0.009, 0.012, 0xb7d06a, 'white', 'glow');
-      line(x - 0.07, y + 0.01, z + s * 0.04, x - 0.08, y + 0.11, z + s * 0.04, 0.016, fur);
-    }
-    // The tail hangs down the yard side of the wall, its tip turned up.
-    line(x + 0.08, y + 0.03, z - 0.05, x + 0.07, y - 0.24, z - 0.12, 0.016, fur);
-    line(x + 0.07, y - 0.24, z - 0.12, x + 0.04, y - 0.3, z - 0.07, 0.014, fur);
+    group(x,y,z,-pi/2,nightCat);
   });
 }
 // A set left on in the front room of the third floor at 48 after the

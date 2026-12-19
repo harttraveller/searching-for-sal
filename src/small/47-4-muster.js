@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 47, fourth floor, Vera Low's room: the top of Luca's flue casing, at
 // 7 cm. Here the chase is warmest and driest, and the east side's lampmen
 // meet before the lamps are lit: their round (one lamp each, stops 2, 4, 6
@@ -7,7 +8,7 @@
 // that runs down the chase past 47/3 to the wick room at 47/2: pulled, it
 // calls whoever is below. The skewer ladder arrives through the floor.
 // Built in the storey's frame; the casing (kit chase) stands at (x, z).
-import { animateParts, ball, box, group, line, pole } from '../render.js';
+import { add, ring as eyelet, animateParts, ball, box, group, line, pole } from '../render.js';
 import { touch } from '../touch.js';
 import { at2, cell, chase, egg, flame, found, nail, paper, pen, pi, pool, region, rows, thread, wallPool } from './kit-45-47.js';
 
@@ -76,8 +77,14 @@ export function muster47(x, z, yaw) {
       },
       () => {
         line(0.06, 0.16, 0.012, 0.06, 0.142, 0.012, 0.0003, 0xe8dcc0);
-        ball(0.06, 0.136, 0.012, 0.009, 0.009, 0.009, 0xd0a840, 'white', 'metal');
-        box(0.06, 0.131, 0.012, 0.007, 0.0012, 0.0012, 0x2a2010);
+        eyelet(.06,.141,.012,.00142,.00033,0xc9a14c,0,0,'metal');
+        const bell=loft('catJingle',[[0,.8],[.22,2],[1,3.2],[3.4,4.45],[4.4,4.71],[5,4.29],[7.3,3.45],[8.1,2.34],[8.54,1.17],[8.7,0]]);
+        add(bell,.06,.1314,.012,.001,.001,.001,0xd0a840,'white',0,0,0,'metal');
+        eyelet(.06,.136,.012,.00461,.00019,0x986a2e,pi/2,0,'metal');
+        for(const s of [-1,1]){
+          ball(.06+s*.0036,.1336,.0131,.00126,.00113,.0012,0x3f2812);
+          line(.06,.13161,.012,.06+s*.0036,.1336,.0131,.00022,0x4f3720);
+        }
       },
       0.7,
     );

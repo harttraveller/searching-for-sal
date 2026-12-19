@@ -1,10 +1,9 @@
+import { flowerPot } from '../../../assets/household.js';
 import { add, pole, ball, line, pi } from '../../../render.js';
 
 export function plant(scale = 1, pot = 0xb5653f, leaf = 0x3e6b34, kind = 'rubber') {
-  pole(0, 0.17 * scale, 0, 0.17 * scale, 0.34 * scale, pot, 'white');
-  pole(0, 0.335 * scale, 0, 0.18 * scale, 0.03 * scale, pot);
-  pole(0, 0.33 * scale, 0, 0.155 * scale, 0.012, 0x3a2a1e);
-  const H = 1.75 * scale, base = 0.33 * scale;
+  flowerPot(0,0,0,.18*scale,.35*scale,pot);
+  const H = 1.75 * scale, base = 0.291 * scale;
   const stems = [];
   for (let k = 0; k < 3; k++) {
     const a = k * 2.1 + 0.4,

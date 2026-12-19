@@ -1,3 +1,5 @@
+import { previewFaces } from '../../src/riders.js';
+import { portraitMesh } from '../../src/characters.js';
 import './style.css';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -11,6 +13,7 @@ import { everyMover } from '../../src/works.js';
 import { wire as wireActions } from '../../src/works.js';
 import { lampTable } from '../../src/illumination.js';
 import { parking } from '../../src/curb.js';
+import { nightTick } from '../../src/night-things.js';
 import { catalog } from './catalog.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,6 +34,7 @@ async function showAsset(asset) {
   await Promise.all([inkwell(), preload()]);
   eye.position.set(0, 1.5, 10); // A fixed observer for the actors' gaze.
   const { pose: actor, drawer } = asset.build() ?? {};
+  const portraits = previewFaces(portraitMesh);
   const lamps = lampTable(0);
   assemble();
   wireActions();
@@ -78,12 +82,15 @@ async function showAsset(asset) {
     if (travel)
       for (const mesh of scene.children)
         if (mesh.isMesh) mesh.position.z = express(t < 4 ? t : t - 8) - express(0);
+    portraits(t,travel ? express(t<4?t:t-8)-express(0) : 0);
     actor?.(t);
     windClocks(t);
   }
   const pose = actor || hasClock || sky || travel ? step : null;
   // Frame the full range of travel, even if the drawer starts closed.
   if (drawer) drawer.state.s = drawer.state.goal = 1;
+  // Show the nocturnal visitor at the time the alley wall is occupied.
+  if (asset.id === 'night-things:cat') nightTick(2);
   step(0);
   sun.set(-0.45, 0.77, 0.47).normalize();
   function measurable(mesh) {
@@ -202,6 +209,15 @@ async function showAsset(asset) {
     }
   }
   const directions = {
+    'toys/robot:robot': [-1, 0.32, 0.57],
+    'halls/landing-things:scooter': [1, 0.48, -0.62],
+    'streetworks/bench:benchAndBasket': [-1, 0.56, 0.58],
+    'luca/aisle:radio': [1, 0.34, 0.49],
+    'night-things:cat': [-1, 0.23, 0.6],
+    'riders:person': [-1,.15,.69],
+    'timepieces:skeleton': [-1,.2,.52],
+    'sideb/counter:register': [.9,.6,-1],
+    canary: [-0.71, 0.24, 1],
     squirrel: [1, 0.35, -0.28],
     pigeon: [-0.2, 0.48, 1],
     'gerbil-panel': [0, -1, 0.12],

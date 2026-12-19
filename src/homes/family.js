@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 import { hand } from '../handwriting.js';
 import { artFor } from './editions.js';
 import { terrain } from '../perches.js';
@@ -323,9 +324,9 @@ export function pedalThread() {
       rad = 0.036 * Math.sqrt(i / 21);
     let x = -3.597 + rad * cos(a),
       z = -0.817 + rad * sin(a);
-    if (i % 2) ring(x, 0.001, z, 0.0031, 0.00067, i % 4 ? ivory : straw, half);
-    else ball(x, 0.002, z, 0.004, 0.004, 0.004, 0xf8e4be, 'white', 'porcelain');
+    add(loft('sewingBead',[[0,.00064],[.0001,.001],[.001,.0019],[.002,.0021],[.003,.0019],[.004,.0008],[.004,.00056],[0,.00064]],10),x,0,z,1,1,1,i%2?straw:ivory,'white',0,0,0,'porcelain');
   }
+  add(pipe('sewingSilk',Array.from({length:28},(_,j)=>[.046*cos(j*.86),.00038,-.074+j*.005+.014*sin(j*.86)]),.00034,108,6),-3.597,0,-.817,1,1,1,red);
   line(-3.587, 0.002, -0.833, -3.627, 0.002, -0.867, 0.00072, silver);
   ball(-3.627, 0.002, -0.867, 0.004, 0.004, 0.004, red);
 }

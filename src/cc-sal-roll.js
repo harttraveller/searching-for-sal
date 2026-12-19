@@ -1,3 +1,4 @@
+import {mm,sectioned,coat,sweep,oval} from './assets/wildlife.js';
 // Sal's lunch, on the passenger seat of his cab (8G47) at the west curb.
 // For nine years Sol Bell handed Sal the keys at six in the morning at a
 // coffee cart on Canal with two buttered rolls, one with the inside pulled
@@ -19,19 +20,20 @@ function lunch() {
   plane(0, 0.0045, 0, 0.21, 0.18, paper, 'white', 0.2, -pi / 2, 0, 'lit');
   // A corner of the paper still folded up.
   add('box', 0.09, 0.012, -0.06, 0.05, 0.002, 0.05, paper, 'white', 0.6, 0.3, 0.2, 'lit');
-  // The bottom half: a hollow crust, a smear of butter left in it.
-  add('ball', 0.03, 0.017, 0.0, 0.1, 0.034, 0.095, crust, 'white', 0, 0, 0, 'velvet');
-  ring(0.03, 0.033, 0, 0.036, 0.007, crumb, pi / 2, 0, 'velvet');
-  add('ball', 0.03, 0.031, 0, 0.058, 0.006, 0.054, 0xa9773f, 'white', 0, 0, 0, 'velvet');
-  add('ball', 0.022, 0.034, 0.008, 0.03, 0.003, 0.022, butter, 'white', 0, 0.5, 0, 'lit');
-  // The lid, crown up, a bite out of the near side: a kaiser roll, with
-  // the five folds of its star across the top.
-  add('ball', -0.07, 0.02, -0.02, 0.095, 0.052, 0.09, crust, 'white', 0, 0.4, 0, 'velvet');
-  for (let k = 0; k < 5; k++)
-    group(-0.07, 0.0, -0.02, 0.4 + (k * 2 * pi) / 5 + 0.3, () =>
-      add('box', 0, 0.044, 0.018, 0.003, 0.002, 0.03, 0x8a5626, 'white', -0.35, 0, 0, 'lit'),
-    );
-  add('ball', -0.03, 0.022, -0.045, 0.03, 0.04, 0.03, crumb, 'white', 0, 0, 0, 'velvet');
+  const bread=coat('kaiserCrust',['#ba7437','#d59a51','#edbf80','#ffebba'],undefined,true);
+  mm(()=>{
+    sectioned('butteredRoll',[[0,0],[0,34],[5,46],[22,50],[27,48],[28,43],[24,39],[10,31],[8,22],[8,0]],0xffffff,bread,38);
+    for(let i=0;i<16;i++){
+      const a=i*2.4;
+      oval(15*Math.cos(a),8+i*.16,15*Math.sin(a),14,.9,8,butter,.05,a);
+    }
+  },.03,.005,0);
+  mm(()=>{
+    sectioned('breadBase',[[0,0],[1,36],[6,42],[14,41],[21,29],[27,0]],crust,'white',32);
+    for(let j=0;j<5;j++)group(0,0,0,2*pi*j/5,()=>{
+      sweep('kaiserTwist',[[0,27,0,11],[5,26,15,17],[1,21,26,18],[-11,14,32,13],[-22,11,29,7]],0xffffff,bread,14);
+    });
+  },-.07,.005,-.02);
   // The inside, pulled out in pieces and heaped for later.
   let s = 7;
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
@@ -39,7 +41,7 @@ function lunch() {
     const a = r() * 2 * pi,
       d = r() * 0.022;
     const w = 0.016 + r() * 0.012;
-    ball(0.02 + Math.cos(a) * d, 0.009 + (k > 4 ? 0.01 : 0), 0.07 + Math.sin(a) * d, w, w * 0.8, w * 0.9, crumb, 'white', 'velvet');
+    for(let j=0;j<5;j++)add('pebble',.02+Math.cos(a)*d+.004*Math.sin(j),.011+(k>4?.01:0)+j*.00069,.07+Math.sin(a)*d+.004*Math.cos(j),w*.65,w*.51,w*.58,crumb,bread,a,j);
   }
 }
 

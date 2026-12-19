@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 import { hand } from '../handwriting.js';
 import { box, ball, pole, line, plane, ring, canvas, add, group, textures, pi } from '../render.js';
 import { sheet } from './post.js';
@@ -405,10 +406,10 @@ function object(kind, tint, key) {
       box(-0.051 + 0.032 * i, 0.003, 0.053 - 0.0027 * i, 0.027, 0.001, 0.021, 0x241b18);
   } else if (kind === 'spools') {
     for (let j = -1; j <= 1; j++) {
-      for (const y of [0.006, 0.113]) pole(j * 0.083, y, 0, 0.04, 0.012, cream);
-      for (let i = 0; i < 14; i++)
-        pole(j * 0.083, 0.014 + 0.007 * i, 0, 0.034, 0.008, [tint, 0xd59724, 0x663638][j + 1]);
-      pole(j * 0.083, 0.12, 0, 0.012, 0.005, ink);
+      const x=j*.083,c=[tint,0xd59724,0x663638][j+1];
+      add(loft('sewingBobbin',[[0,.011],[0,.039],[.01,.039],[.01,.018],[.108,.018],[.108,.039],[.119,.039],[.119,.011],[0,.011]]),x,0,0,1,1,1,cream);
+      add(loft('silk',[[.011,.015],[.011,.033],[.107,.033],[.107,.015]]),x,0,0,1,1,1,c);
+      for(let i=0;i<21;i++)ring(x,.014+i*.0045,0,.033,.0022,c,pi/2+.026*Math.sin(i));
     }
   } else if (kind === 'teapot') {
     ball(0, 0.069, 0, 0.159, 0.145, 0.156, tint);

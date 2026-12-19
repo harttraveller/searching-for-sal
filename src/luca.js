@@ -1,3 +1,6 @@
+import { bottle } from './assets/household.js';
+import { loft, pipe } from './assets/profiles.js';
+import { perforated } from './assets/perforated.js';
 import { hand } from './handwriting.js';
 // Wood fire, eight cuts. The dough rises at the rim and pulls back
 // at each cut. The same radial sections hold cheese, sauce and crust.
@@ -221,10 +224,8 @@ export function pie(x, y, z, scale = 1, bites = 0, hot = false) {
 }
 function cellar(x, y, z) {
   group(x, y, z, 0, () => {
-    disk(0, 0.075, 0, 0.036, 0.136, 0x3b301e);
-    ball(0, 0.088, 0, 0.121, 0.135, 0.121, 0x3d421e);
-    disk(0, 0.185, 0, 0.016, 0.141, 0x373c22);
-    disk(0, 0.252, 0, 0.022, 0.021, 0x53391c);
+    const flask=loft('candleFlask',[[.003,0],[.003,.045],[.048,.057],[.094,.059],[.126,.052],[.15,.032],[.169,.016],[.245,.016],[.246,.021],[.26,.021],[.26,.014]]);
+    add(flask,0,0,0,1,1,1,0x373c22);
     for (let i = 0; i < 26; i++) {
       let a = (i * 2 * pi) / 26;
       add(
@@ -244,21 +245,13 @@ function cellar(x, y, z) {
     for (let y of [0.017, 0.095, 0.099]) ring(0, y, 0, y < 0.02 ? 0.047 : 0.058, 0.0031, 0xa18140, pi / 2);
     disk(0, 0.31, 0, 0.014, 0.108, porcelain);
     line(0, 0.359, 0, 0.003, 0.369, 0, 0.0019, iron, 'twig');
-    for (let i = 0; i < 12; i++) {
-      let a = i * 0.5236;
-      add(
-        'ball',
-        0.017 * sin(a),
-        0.26 - 0.011 * cos(i * 6.8),
-        0.017 * cos(a),
-        0.012,
-        0.099 + 0.052 * sin(1.93 * i),
-        0.009,
-        porcelain,
-        'white',
-        0,
-        a,
-      );
+    const puddle=loft('bottleWax',[[.247,.02],[.252,.024],[.264,.024],[.268,.022],[.279,.013]]);
+    add(puddle,0,0,0,1,1,1,porcelain);
+    for(let i=0;i<8;i++) {
+      const a=i*.785;
+      const drip=pipe('candleTear'+(i%3),[[0,.294,.012],[0,.268,.021],[0,.251,.022],[0,.242,.018],[0,.223-.026*(i%3),.017]],.0038,14);
+      add(drip,0,0,0,1,1,1,porcelain,'white',0,a);
+      ball(.017*sin(a),.223-.026*(i%3),.017*cos(a),.009,.011,.009,porcelain);
     }
     ball(0.003, 0.382, 0, 0.014, 0.036, 0.013, 0xffcf5b, 'white', 'glow');
   });
@@ -270,12 +263,21 @@ export function condiment(x, z, k) {
       let x = -0.19 + i * 0.082;
       // Picked up and shaken over the cloth (luca/answers-47.js).
       shaker(x, -0.28, i, () => {
-        disk(x, 0.064, -0.28, 0.032, 0.124, 0xd2d6cb, 'white', 'bottleglass');
-        const h = 0.047 + 0.027 * sin(7 * i + k);
-        disk(x, h / 2 + 0.008, -0.28, 0.028, h, [0x7d8622, 0xc62b0c, 0xffeaac][i]);
-        disk(x, 0.115, -0.28, 0.033, 0.023, aluminium);
-        for (let j = 0; j < 6; j++)
-          disk(x + 0.017 * cos(j * 1.047), 0.127, -0.28 + 0.017 * sin(j * 1.047), 0.003, 0.001, iron);
+        const jar=loft('shakerJar',[[.002,0],[.002,.027],[.006,.032],[.093,.032],[.103,.029],[.108,.027],[.108,.024],[.096,.03],[.009,.03],[.008,0]],16);
+        add(jar,x,0,-.28,1,1,1,0xd2d6cb,'white',0,0,0,'bottleglass');
+        const h=.047+.027*sin(7*i+k), colour=[0x7d8622,0xc62b0c,0xffeaac][i];
+        const heap=loft('spiceHeap',[[0,0],[0,.028],[.92,.029],[1.03,.019,.023,0,.008],[1.065,.009,.01,0,.013],[1.08,0,0,0,.011]],16);
+        add(heap,x,.008,-.28,1,h,1,colour);
+        for(let q=0;q<42;q++){
+          const a=q*2.4, r=q<28?.028:.026*Math.sqrt((q-28)/14);
+          const y=q<28 ? h*(.12+.76*(q%11)/10) : h*(1.065-.115*r/.026+.045*cos(a));
+          add('box',x+r*cos(a),.008+y,-.28+r*sin(a),.0038,.002,.005,q%3 ? colour : [0xb2ad63,0xea9f54,0xe7d083][i],'white',q,a,q*.7);
+        }
+        const collar=loft('spiceCollar',[[.105,.027],[.105,.034],[.109,.034],[.11,.033],[.122,.033],[.126,.031],[.126,.029],[.11,.029]]);
+        add(collar,x,0,-.28,1,1,1,aluminium,'white',0,0,0,'metal');
+        const sieve=perforated('spiceSieve',.061,0,.002,[[0,0,.003],...Array.from({length:6},(_,j)=>[.017*cos(j*pi/3),.017*sin(j*pi/3),.0032])]);
+        add(sieve,x,.124,-.28,1,1,1,aluminium,'white',0,0,0,'metal');
+        disk(x,.109,-.28,.028,.002,iron);
       });
     }
     if (k === 1) {
@@ -392,7 +394,11 @@ export function woodbox() {
             );
           }
         }
-        add('pole', x, y, z + 0.001, 0.166, 0.004, 0.166, 0xdfb990, 'endgrain', pi / 2, 0, sin(13 * x));
+        // Match the bark cylinder's exact orientation so no spur of bark
+        // crosses the sawn face, including the chipped split.
+        add('pole',x,y,z+.001,.182,.003,.182,0xdfb990,'endgrain',pi/2);
+        const a=13*x;
+        line(x+.03*sin(a),y+.03*cos(a),z+.0026,x+.083*sin(a),y+.083*cos(a),z+.0026,.0016,0x63432d,'twig');
       }
     box(s * 0.919, 0.989, 0.396, 0.093, 0.112, 0.24, iron, 'white', 0, 0, 0.711 * s);
   }
@@ -442,8 +448,11 @@ export function makeLine() {
     solid(0, 0.552, 0, 4.314, 1.104, 1.04);
     box(0, 1.152, 0, 4.466, 0.089, 1.138, 0xe5d4bd, 'stone');
     for (let z of [-0.521, 0.521]) for (let y of [0.056, 1.069]) box(0, y, z, 4.327, 0.089, 0.019, 0x792c1b);
-    for (let i = 0; i < 18; i++)
-      box(-2.016 + i * 0.238, 0.97, 0.523, 0.102, 0.102, 0.013, 0x246755, 'white', 0, 0, pi / 4);
+    for(let i=0;i<18;i++){
+      const x=-2.016+i*.238;
+      add('round',x,.97,.528,.124,.018,.124,brass,'white',pi/2,0,0,'metal');
+      ball(x,.97,.537,.107,.107,.083,0x246755,'white','porcelain');
+    }
     const y = 1.197;
     pie(-0.951, y, 0.107, 0.944);
     pie(-0.244, y, 0.075, 0.999, 4, true);
@@ -611,9 +620,8 @@ export function wallMemories() {
     }
     for (let i = 0; i < 2; i++) {
       let x = -0.871 + i * 0.177;
-      disk(x, 1.133, 0.085, 0.065, 0.253, 0x244629);
-      disk(x, 1.299, 0.085, 0.028, 0.092, 0x244629);
-      disk(x, 1.333, 0.085, 0.03, 0.024, 0xc42a19);
+      bottle(x,1.009,.085,.065,.337,0x244629,0xc42a19,'lit');
+      ring(x,1.192,.085,.065,.003,0x3f6344,pi/2);
     }
   });
 

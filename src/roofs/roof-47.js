@@ -1,3 +1,6 @@
+import { ribbon } from '../assets/minuscule.js';
+import { cutout } from '../assets/miniatures.js';
+import { vessel } from '../assets/miniatures.js';
 // The roof of 47, Luca's (the Ferrara). Three uses of one roof: Vera on
 // the fourth floor keeps a flagstaff on the front corner and a spyglass on
 // a tripod beside it (thirty years a deckhand on the Staten Island boats,
@@ -29,29 +32,16 @@ const brass = 0xb8904a,
 // A flag of the international code, drawn on both faces as thin panels in
 // the frame of its hoist: the luff at x = 0, the fly toward +x, w by h.
 function codeFlag(letter, y, w, h) {
-  const t = 0.004,
-    m = 'velvet';
-  const red = 0xc0282a,
-    white = 0xefeadc,
-    blue = 0x23407e,
-    yellow = 0xf0c22e;
-  const panel = (x0, y0, x1, y1, c) => box((x0 + x1) / 2, y + (y0 + y1) / 2, 0, x1 - x0, y1 - y0, t, c, 'white', 0, 0, 0, m);
-  if (letter === 'U') {
-    panel(0, h / 2, w / 2, h, red);
-    panel(w / 2, h / 2, w, h, white);
-    panel(0, 0, w / 2, h / 2, white);
-    panel(w / 2, 0, w, h / 2, red);
-  } else if (letter === 'W') {
-    panel(0, 0, w, h, blue);
-    box(w / 2, y + h / 2, 0, w * 0.66, h * 0.66, t * 1.6, white, 'white', 0, 0, 0, m);
-    box(w / 2, y + h / 2, 0, w * 0.33, h * 0.33, t * 2.2, red, 'white', 0, 0, 0, m);
-  } else if (letter === 'P') {
-    panel(0, 0, w, h, blue);
-    box(w / 2, y + h / 2, 0, w * 0.4, h * 0.4, t * 1.6, white, 'white', 0, 0, 0, m);
-  } else if (letter === 'K') {
-    panel(0, 0, w / 2, h, yellow);
-    panel(w / 2, 0, w, h, blue);
+  const point=(u,v)=>[u*w,y+v*h-.073*u*u+.019*u*Math.sin(u*8+v),u*.078*Math.sin(u*8+v)];
+  // Each strip shares both boundaries with the adjacent pieces.
+  for(let j=0;j<6;j++) for(let i=0;i<6;i++){
+    const band=Math.min(i,j,5-i,5-j);
+    const tint=letter==='U'?((j<3)===(i<3)?0xefeadc:0xc0282a):letter==='W'?[0x23407e,0xefeadc,0xc0282a][band]:letter==='K'?(i<3?0xf0c22e:0x23407e):(band===2?0xefeadc:0x23407e);
+    ribbon('codeFlag'+y+'_'+i+'_'+j,3,(t,s)=>point((i+t)/6,(j+s)/6),tint);
   }
+  for(const v of [0,1]) for(let i=0;i<18;i++)line(...point(i/18,v),...point((i+1)/18,v),.0017,0xd2ab72);
+  line(...point(0,0),...point(0,1),.005,0xe7ddc8);
+
 }
 
 // Vera's flagstaff in the front corner, its halyard to a cleat, and the
@@ -105,12 +95,18 @@ function spyglass() {
     z = -0.62;
   for (const [dx, dz] of [[0.28, -0.18], [-0.28, -0.18], [0, 0.32]]) line(x + dx, 0, z + dz, x, 1.28, z, 0.013, oak, 'pole', 'wood');
   pole(x, 1.3, z, 0.035, 0.05, 0x2a2724, 'white', 'metal');
+  pole(x,1.364,z,.019,.085,brass,'white','alloy');
+  box(x,1.397,z,.1,.022,.036,brass,'white',0,0,0,'alloy');
+  for (const side of [-1,1]){
+    box(x+side*.045,1.43,z,.012,.076,.029,brass,'white',0,0,0,'alloy');
+    line(x+side*.03,1.46,z,x+side*.055,1.46,z,.011,0x513a26,'pole','white','metal');
+  }
   const eye = [x - 0.01, 1.45, z - 0.4],
     glass = [x + 0.03, 1.47, z + 0.42];
   line(...eye, ...glass, 0.03, brass, 'pole', 'white', 'alloy');
   line(eye[0], eye[1], eye[2] - 0.05, ...eye, 0.017, brass, 'pole', 'white', 'alloy');
   // Two draws pulled out, and the leather on the barrel.
-  for (const t of [0.25, 0.55]) ring(eye[0] + (glass[0] - eye[0]) * t, eye[1] + (glass[1] - eye[1]) * t, eye[2] + (glass[2] - eye[2]) * t, 0.034, 0.005, 0x7a5a30, pi / 2, 0, 'alloy');
+  for (const t of [0.25, 0.55]) ring(eye[0] + (glass[0] - eye[0]) * t, eye[1] + (glass[1] - eye[1]) * t, eye[2] + (glass[2] - eye[2]) * t, 0.034, 0.005, 0x7a5a30, -.024, .049, 'alloy');
   line(x, 1.46, z - 0.05, x + 0.02, 1.465, z + 0.25, 0.034, 0x4b2e1e, 'pole', 'white', 'velvet');
   ring(...glass, 0.034, 0.006, brass, 0.0, 0, 'alloy');
   solid(x, 0.65, z, 0.5, 1.3, 0.5);
@@ -150,7 +146,7 @@ function kitchen() {
   box(bx + 0.02, 0.348, bz + 0.38, 0.2, 0.016, 0.26, 0xe8e4da, 'white', 0.1, 0, 0, 'velvet');
   line(bx + 0.1, 0.35, bz + 0.3, bx + 0.14, 0.1, bz + 0.33, 0.004, 0xe8e4da, 'pole', 'white', 'velvet');
   // The can of sand and its ends.
-  pole(bx + 0.4, 0.09, bz - 0.55, 0.075, 0.18, 0x9b2c22, 'white', 'metal');
+  vessel(bx+.4,0,bz-.55,.075,.18,0x9b2c22,'tin','metal');
   pole(bx + 0.4, 0.17, bz - 0.55, 0.07, 0.004, 0xc8b48c);
   for (let k = 0; k < 9; k++) {
     const a = g() * 2 * pi,
@@ -171,7 +167,7 @@ function kitchen() {
   for (const [x, kind] of tins) {
     const z = -0.42,
       r = 0.085;
-    pole(x, 0.09, z, r, 0.18, tin, 'white', 'metal');
+    vessel(x,0,z,r,.18,tin,'tin','metal');
     for (const y of [0.03, 0.09, 0.15]) ring(x, y, z, r + 0.001, 0.0025, 0x9a9c96, pi / 2, 0, 'metal');
     // A rust ring where the label's glue held the wet.
     ring(x, 0.115, z, r + 0.0015, 0.008, 0x8a5a36, pi / 2, 0, 'metal');
@@ -216,8 +212,9 @@ function cabinDoor() {
   box(x + w / 2 - 0.06, y, z, 0.12, 0.03, l, mahog, 'wood');
   box(x, y, z - l / 2 + 0.08, w - 0.24, 0.03, 0.16, mahog, 'wood');
   box(x, y, z + l / 2 - 0.08, w - 0.24, 0.03, 0.16, mahog, 'wood');
-  box(x, y, z + 0.08, w - 0.24, 0.03, 0.42, 0xb0623a, 'wood');
-  box(x, y, z - 0.33, w - 0.24, 0.03, 0.08, mahog, 'wood');
+  const panel=cutout('roundLight',[[-.14,-.43],[.14,-.43],[.14,.43],[-.14,.43]],.03,[[0,-.2,.086]]);
+  add(panel,x,y-.015,z,1,1,1,mahog,'wood');
+  for(let i=0;i<8;i++)pole(x+.093*cos(i*pi/4),y+.023,z-.2+.093*sin(i*pi/4),.004,.006,brass,'white','metal');
   ring(x, y + 0.012, z - 0.2, 0.09, 0.012, 0x5a2616, pi / 2, 0, 'lit');
   // The varnish, the brush laid across the open tin, a sheet of sandpaper.
   pole(x + 0.4, 0.06, z + 0.75, 0.06, 0.12, 0xb38a3a, 'white', 'metal');

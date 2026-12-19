@@ -44,18 +44,14 @@ function furl() {
     [0.028, 0.14],
     [0.031, 0.18],
     [0.032, 0.22],
-    [0.032, 0.26],
+    [0.030,0.239],[0.029,0.25],[0.032,0.265],
     [0.03, 0.3],
-    [0.026, 0.34],
-    [0.021, 0.37],
-    [0.014, 0.4],
-    [0.009, 0.42],
-    [0.006, 0.435],
+    [.031,.34],[.03,.37],[.029,.4],[.027,.42],[.024,.435],[.022,.436],[.019,.426],[.01,.415],[.006,.395],
   ];
   // The seam at the back (-z), so the face at +z is one smooth piece.
   const g = new T.LatheGeometry(
     profile.map(([r, y]) => new T.Vector2(r, y)),
-    48,
+    128,
     pi,
     2 * pi,
   );
@@ -69,9 +65,13 @@ function furl() {
     if (r < 1e-6) continue;
     const v = (y - y0) / (y1 - y0),
       a = atan2(x, z);
-    const pleat = 1 + 0.075 * cos(8 * (a + 1.1 * v)),
+    const phase=8*(a+.91*v+.062*sin(v*7));
+    const fold=.26*(1-.86*exp(-(((y-strapAt)/.034)**2)));
+    const pleat=1+fold*(cos(phase)-.42*sin(2*phase)-.38),
+
       pinch = 1 - 0.13 * exp(-(((y - strapAt) / 0.018) ** 2)),
       k = pleat * pinch;
+    p.setY(i,y+Math.max(0,v-.85)*(.026*sin(phase)+.017*cos(3*a)));
     p.setX(i, x * k);
     p.setZ(i, z * k);
     uv.setY(i, v);

@@ -1,3 +1,4 @@
+import { pavementAnt } from '../assets/minuscule.js';
 // 51 Hudson, second floor, Ed Vega's: on the boards in front of the sofa,
 // where he watches the game, a sunflower-seed husk split in two, the
 // ballpark habit, and a pavement ant (Tetramorium) carrying off the last
@@ -11,14 +12,7 @@ export const huskAt = [1.31, -4.35];
 
 function ant(x, z, yaw, carry) {
   group(x, 0, z, yaw, () => {
-    const dark = 0x2a1a12;
-    ball(0, 0.0005, -0.0011, 0.00085, 0.0007, 0.0009, dark, 'white', 'porcelain');
-    ball(0, 0.0006, 0, 0.0007, 0.0006, 0.0011, 0x3a2418, 'white', 'porcelain');
-    ball(0, 0.0006, 0.0013, 0.0011, 0.0009, 0.0013, dark, 'white', 'porcelain');
-    for (const s of [-1, 1]) {
-      for (const t of [-0.0004, 0, 0.0004]) line(s * 0.0002, 0.0005, t, s * 0.0013, 0, t + 0.0004 * Math.sign(t), 0.00006, dark, 'pole', 'white', 'porcelain');
-      line(s * 0.0002, 0.0007, -0.0015, s * 0.0008, 0.0011, -0.0024, 0.00005, dark, 'pole', 'white', 'porcelain');
-    }
+    group(0,0,0,pi/2,pavementAnt);
     if (carry) ball(0, 0.0007, -0.0024, 0.0012, 0.0008, 0.0011, 0xefe6cf, 'white', 'porcelain');
   });
 }

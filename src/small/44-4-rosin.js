@@ -1,3 +1,4 @@
+import { stain } from '../assets/miniatures.js';
 // 44 Hudson, 4th floor (Zoe's studio): where the cello stands, 8 mm.
 // Zoe teaches cello (her December juries are Haydn D, Elgar,
 // Saint-Saëns 1). Where she sits to play, the endpin has bitten the same
@@ -19,9 +20,10 @@ export function rosin44() {
     const px = x + 0.012 * Math.cos(k * 2.4) * Math.sqrt(k),
       pz = z + 0.012 * Math.sin(k * 2.4) * Math.sqrt(k),
       s = 0.0045 + 0.0018 * r();
-    add('ball', px, 0.0002, pz, s * 1.5, 0.0004, s * 1.3, 0xc8a878, 'white', 0, r() * 3, 0, 'petal');
-    add('ball', px, 0.0004, pz, s, 0.0003, s * 0.9, 0x2a1e14, 'white', 0, r() * 3, 0, 'petal');
-    add('ball', px, 0.0005, pz, s * 0.45, 0.0002, s * 0.4, 0x0c0806, 'white', 0, 0, 0, 'petal');
+    stain(px,.0001,pz,s*.72,s*.64,0x98623c,r()*3,'petal',.00008);
+    stain(px,.00019,pz,s*.51,s*.44,0x4a2d16,r()*3,'petal',.00006);
+    stain(px,.00026,pz,s*.35,s*.3,0x281708,0,'petal',.00004);
+
   }
   // Rosin: dust round about, and chips of the cake, glassy amber.
   for (let k = 0; k < 70; k++) {

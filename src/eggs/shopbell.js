@@ -1,3 +1,4 @@
+import { loft, spring } from '../assets/profiles.js';
 // Over the door of Tiny Town Toys: a brass shop bell on a coiled spring
 // bracket, screwed to the head of the frame inside, at the height a door
 // leaf would strike it. The leaf is propped open now and the bell is
@@ -20,7 +21,9 @@ export function shopBell(id) {
     brass = 0xc29a4e;
   // The bracket: a flat iron arm out of the frame, then a coil.
   line(x, y + 0.1, -back - 0.02, x, y + 0.1, z, 0.008, 0x2b2824);
-  for (let k = 0; k < 5; k++) ring(x, y + 0.095 - 0.012 * k, z, 0.012, 0.0022, 0x6b675e, pi / 2);
+  add(spring('bellSpring',6,.012,.0022,.054),x,y+.041,z,1,1,1,0x6b675e,'white',0,0,0,'metal');
+  for(const h of [.04,.096]) line(x,y+h,z,x+.012,y+h,z,.003,0x6b675e);
+  pole(x,y+.098,-back-.02,.024,.013,0x413f3c);
   let since = -99,
     down = false;
   const bell = animateParts(
@@ -33,7 +36,13 @@ export function shopBell(id) {
       return t > 3;
     },
     () => {
-      add('cap', x, y, z, 0.07, 0.06, 0.07, brass, 'white', 0, 0, 0, 'alloy');
+      add(loft('doorChime',[
+        [-.03,.036],[-.029,.037],[-.026,.037],[-.022,.032],[-.013,.026],
+        [.015,.023],[.024,.019],[.03,.009],[.03,0],[.027,0],[.024,.011],
+        [.016,.019],[-.012,.022],[-.025,.029],[-.03,.033],[-.03,.036]
+      ]),x,y,z,1,1,1,brass,'white',0,0,0,'alloy');
+      pole(x,y-.006,z,.002,.061,0x71561d);
+      ring(x,y+.008,z,.024,.0012,0x896630,pi/2);
       pole(x, y + 0.035, z, 0.008, 0.02, brass, 'white', 'alloy');
       ball(x, y - 0.035, z, 0.014, 0.014, 0.014, 0x8a6a34, 'white', 'alloy');
     },

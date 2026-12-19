@@ -1,3 +1,5 @@
+import { wickLight } from '../../minuscule.js';
+import { vessel } from '../../miniatures.js';
 import { add, box, pi, plane, pole } from '../../../render.js';
 import { slide } from '../../../works.js';
 import { touch } from '../../../touch.js';
@@ -15,11 +17,15 @@ export function stairLamp() {
   pole(lx, 0.0165, z, 0.0285, 0.0015, 0x3a3a3e, 'white', 'alloy');
   tag('p50polish', lx, 0.0174, z, 0.03, pi / 2, -pi / 2);
   // The reflector: a crown cork opened flat and bent, bright side out.
-  plane(lx - 0.035, 0.03, z, 0.04, 0.04, 0xd8dcdc, 'white', pi / 2, 0, 0, 'alloy');
+  vessel(lx-.036,.03,z,.021,.008,0xe0ded6,'bowl','alloy','white',0,0,-pi/2);
+  box(lx-.029,.014,z,.012,.003,.01,0xbda85c,'white',0,0,0,'alloy');
+  pole(lx,.018,z,.005,.002,0xab8040,'white','alloy');
+  vessel(lx,.018,z,.0035,.004,0x9f7239,'sleeve','alloy');
+  vessel(lx,.0174,z,.012,.029,0xe6dccc,'tin','glass');
   // The wick on its pin, which turns it up; and the flame.
   slide(lx, 0.017, z, [0, 0.004, 0], { title: ['Turn up the wick', 'Turn down the wick'], sound: 'metal', reach: 0.6, time: 0.6, kind: 'wick', then: (up) => up && tell('small-50-hall-lamp', 'The stair lamp', 'Turned up the wick of the short lease’s stair lamp on the second-floor landing of 50.') }, () => {
     pole(lx, 0.02, z, 0.0018, 0.008, 0xe8dcc0, 'white', 'porcelain');
-    add('jewel', lx, 0.029, z, 0.0055, 0.012, 0.0055, 0xffc35a, 'white', 0, 0, 0, 'glow');
+    wickLight(lx,.028,z,.00295,0xffc35a);
   });
   // The key for the pin, a bent pin through the tin's side.
   hoop(lx + 0.029, 0.014, z, 0.003, 0xc7c9c9, 0, 0, 'alloy');

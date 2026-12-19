@@ -1,3 +1,4 @@
+import {sweep} from './assets/wildlife.js';
 // A tin-can telephone across the party wall between 48 and 50 Perry, up on
 // the third floor. Ari's back window at 48 and Gia and Gita's front-corner
 // window at 50 sit less than two metres apart, either side of the two
@@ -13,7 +14,7 @@
 // Talk into a can and a kink runs down the string; the far can jitters,
 // is picked up and turned to an ear, and a smaller kink comes back.
 import * as T from "three";
-import { add, ring, canvas, group, animateParts, pi } from "./render.js";
+import { shapes, add, ring, canvas, group, animateParts, pi } from "./render.js";
 import { write } from "./handwriting.js";
 import { windowReach } from "./sashes.js";
 import { worked } from "./works.js";
@@ -100,72 +101,19 @@ function paint() {
 // One soup can standing on its lid, base at the origin, its own label.
 function can(map) {
   const tin = 0xc9c7c0;
-  add(
-    "pole",
-    0,
-    tall / 2,
-    0,
-    2 * r,
-    tall,
-    2 * r,
-    tin,
-    "white",
-    0,
-    0,
-    0,
-    "metal",
-  );
-  add(
-    "pole",
-    0,
-    tall / 2,
-    0,
-    2 * r + 0.0012,
-    tall * 0.78,
-    2 * r + 0.0012,
-    0xffffff,
-    map,
-    0,
-    pi,
-    0,
-  );
-  // The rolled rims, top and bottom, and the ridges of the body.
-  for (const y of [0.002, tall - 0.002])
-    ring(0, y, 0, r + 0.0006, 0.0018, tin, pi / 2, 0, "metal");
-  // The base, now on top, with the hole punched through it and the string's
-  // knot, and the paper clip just showing under the open lip.
-  add(
-    "pole",
-    0,
-    tall - 0.0005,
-    0,
-    2 * r - 0.002,
-    0.002,
-    2 * r - 0.002,
-    0xb4b2aa,
-    "white",
-    0,
-    0,
-    0,
-    "metal",
-  );
-  ring(0, tall + 0.0006, 0, 0.008, 0.0012, 0x9e9c95, pi / 2, 0, "metal");
-  add("ball", 0, tall + 0.001, 0, 0.005, 0.004, 0.005, 0xe8e0cc);
-  add(
-    "box",
-    0.012,
-    0.0035,
-    0.018,
-    0.014,
-    0.0009,
-    0.004,
-    0xd8dade,
-    "white",
-    0,
-    0.4,
-    0,
-    "metal",
-  );
+  shapes.soupLabel??=new T.CylinderGeometry(r+.0007,r+.0007,tall*.78,52,1,true);
+  if(!shapes.soupTin){
+    const rows=[[r-.001,0],[r,.001],[r,tall-.002],[r-.001,tall],[r-.005,tall],[r-.007,tall-.001],[.009,tall-.001],[.007,tall],[.001,tall],[.001,tall-.001],[.006,tall-.001],[.008,tall-.002],[r-.006,tall-.002],[r-.001,tall-.003],[r-.001,0]];
+    shapes.soupTin=new T.LatheGeometry(rows.map(a=>new T.Vector2(...a)),52);
+  }
+  add('soupTin',0,0,0,1,1,1,tin,'white',0,0,0,'metal');
+  add('soupLabel',0,tall/2,0,1,1,1,0xffffff,map,0,pi);
+  for(const y of [.002,tall-.002])ring(0,y,0,r+.0004,.00155,tin,pi/2,0,'metal');
+  for(const y of [.006,.008,tall-.008,tall-.006])ring(0,y,0,r,.00052,tin,pi/2,0,'metal');
+  ring(0,tall,0,.008,.0011,0xa9a7a0,pi/2,0,'metal');
+  // Paper clip knotted against the underside of the pierced diaphragm.
+  sweep('telephoneClip',[[-.006,.097,.001,.00041],[.007,.097,.001,.00041],[.008,.097,.003,.00041],[-.006,.097,.004,.00041],[-.009,.097,.001,.00041],[-.006,.097,-.002,.00041],[.005,.097,-.002,.00041]],0x938e80);
+  sweep('telephoneKnot',[[0,.102,0,.00095],[0,.095,0,.00092],[.002,.095,.002,.00082],[0,.097,.003,.00078],[-.002,.094,.001,.00073],[-.007,.086,.004,.00055]],0xe4dbbf);
 }
 
 export function tinCanPhone() {

@@ -1,3 +1,4 @@
+import { loft } from '../assets/profiles.js';
 // 51 Hudson, second floor, Ed Vega's: against the skirting behind his
 // desk, the short lease keep a repeater of the despatch clock at Stop 8
 // under this house: a railroad watch that came through the grate outside
@@ -31,7 +32,8 @@ export function railroadWatch() {
     hoop(0, 0.031, 0, 0.026, 0xd8c890, 0, 0, 'alloy');
     // The case and the enamel dial.
     add('pole', 0, 0.031, 0.003, 0.05, 0.008, 0.05, 0xd9c27a, 'white', pi / 2, 0, 0, 'alloy');
-    plane(0, 0.031, 0.0072, 0.044, 0.044, 0xf4efe2, 'white', 0, 0, 0, 'porcelain');
+    add(loft('watchFace',[[0,1],[0,0]],48),0,.031,.0072,.022,1,.022,0xf4efe2,'white',pi/2,0,0,'porcelain');
+    add('pole',0,.031,.0081,.0018,.0008,.0018,0xc59843,'white',pi/2,0,0,'alloy');
     tag('p51dial', 0, 0.0385, 0.0074, 0.013);
     // The minute track and the five-minute marks.
     for (let k = 0; k < 60; k++) {

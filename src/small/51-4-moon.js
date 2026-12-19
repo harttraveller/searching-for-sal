@@ -27,10 +27,10 @@ export function moonSight() {
   // The reel, on its side, and the crystal on a wire stalk above it,
   // tipped toward the middle of the skylight.
   group(x, 0, z, 0.3, () => {
-    add('pole', 0, 0.011, 0, 0.022, 0.024, 0.022, 0xc8a878, 'white', 0, 0, pi / 2, 'porcelain');
-    for (const s of [-1, 1]) add('pole', s * 0.012, 0.011, 0, 0.028, 0.003, 0.028, 0xb08858, 'white', 0, 0, pi / 2, 'porcelain');
+    add('pole', 0, 0.014, 0, 0.022, 0.024, 0.022, 0xc8a878, 'white', 0, 0, pi / 2, 'porcelain');
+    for (const s of [-1, 1]) add('pole', s * 0.012, 0.014, 0, 0.028, 0.003, 0.028, 0xb08858, 'white', 0, 0, pi / 2, 'porcelain');
     // Thread still on it, white.
-    add('pole', 0, 0.011, 0, 0.0232, 0.018, 0.0232, 0xeee8da, 'white', 0, 0, pi / 2, 'petal');
+    add('pole', 0, 0.014, 0, 0.0232, 0.018, 0.0232, 0xeee8da, 'white', 0, 0, pi / 2, 'petal');
     pole(0, 0.032, 0, 0.0008, 0.022, 0xb89440, 'white', 'alloy');
     group(0, 0.046, 0, 0, () => {
       hoop(0, 0, 0, 0.012, 0xc9a548, -0.45, 0, 'alloy');
