@@ -531,6 +531,10 @@ export function railUse(p, feet, h, fits, footing, notify) {
   return board(c.i, c.u, c.v, p, h);
 }
 export const riding = () => rider.car !== null;
+export function leaveTrain() {
+  rider.car = null;
+  rider.wantsWait = false;
+}
 // Called every frame from main.js before the visitor walks. Moves the train,
 // carries a rider with it and brushes aside anyone small left on the line.
 // Returns {feet, turn} when it moved the visitor.

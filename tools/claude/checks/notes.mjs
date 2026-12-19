@@ -193,6 +193,52 @@ try {
   check('through the party wall the fire is a murmur and the trio is the room', h.level('oven (pizza)') < 0.03 && h.level('trio (club)') > 0.1, h.line);
   h = await heardAt(-0.5, 9.4);
   check('on the pavement the avenue is heard', h.level('avenue (road)') > 0.05, h.line);
+
+  // 7. Revisit the first note without reloading or changing the round.
+  const view = () => page.evaluate(() => ({
+    ...window.probe.state(),
+    clock: window.probe.stats().clock,
+    held: !document.querySelector('#fieldhud button:last-child').hidden,
+    pixel: document.querySelector('#view').classList.contains('pixel-art'),
+  }));
+  const original = await view();
+  await page.keyboard.press('KeyT');
+  check('T focuses the retake box', await page.evaluate(() => document.activeElement.id === 'retake-text'));
+  await page.keyboard.sendCharacter(text);
+  await page.keyboard.press('Enter');
+  await sleep(600);
+  const saved = await view();
+  check('pasting the entire report restores the camera and holds street time',
+    saved.held && saved.clock === retake.t && saved.spot === original.spot &&
+    saved.xyz[0] === retake.x && saved.xyz[1] === retake.eyeY && saved.xyz[2] === retake.z &&
+    saved.yaw === retake.yaw && saved.pitch === retake.pitch && saved.size === retake.n, JSON.stringify(saved));
+  await page.keyboard.press('KeyB');
+  await page.keyboard.press('Escape');
+  check('closing a follow-up note keeps the view still', !(await state()).open && (await view()).clock === retake.t);
+  await page.keyboard.press('KeyT');
+  await page.keyboard.sendCharacter('{"x":1}');
+  await page.keyboard.press('Enter');
+  check('an incomplete retake stays in the dialog with an error', await page.evaluate(() =>
+    document.querySelector('#fieldretake').open && !document.querySelector('#fieldretake [role=alert]').hidden));
+  await page.keyboard.press('Escape');
+  check('a cancelled edit leaves the previous view intact', JSON.stringify(await view()) === JSON.stringify(saved));
+  await page.keyboard.press('Space');
+  await sleep(600);
+  const live = await view();
+  check('Space resumes from the saved time', !live.held && live.clock > retake.t);
+
+  const old = { x: 0.226, z: 9.409, yaw: 0.112, pitch: -0.222, level: 0, n: 2, t: 35.2 };
+  await page.evaluate((v) => window.retake(v), old);
+  const legacy = await view();
+  check('the console accepts old reports without eye height or settings',
+    legacy.held && legacy.size === 2 && legacy.xyz[1] === 0.07 * 0.923 && legacy.clock === old.t);
+  await page.evaluate((v) => { location.hash = 'retake=' + encodeURIComponent(JSON.stringify(v)); }, { ...retake, pixel: true });
+  await until(page, () => document.querySelector('#view').classList.contains('pixel-art'));
+  const linked = await view();
+  check('a fragment seeks again and applies pixel art in the same game',
+    linked.held && linked.pixel && linked.clock === retake.t && linked.spot === original.spot);
+  await page.keyboard.press('KeyW');
+  check('a movement key also releases the view', !(await view()).held);
   check('nothing on the console', errors.length === 0, errors.join(' | '));
 } finally {
   await page.close();

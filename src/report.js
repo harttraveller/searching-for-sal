@@ -3,17 +3,29 @@
 // address that `node tools/reports.mjs` prints.
 //   B        a note about this view: picture, position and your words
 //   Shift+B  the view alone, no words
+//   T        paste a saved view, then Space to play from there
 // With the catcher running, a note lands in its folder as a page of facts
 // and a picture. Without it the same two files download.
+import { retakePanel, retakeParam } from './retake.js';
 const kinds = ['broken', 'issue', 'regression', 'idea', 'love'];
 const built = typeof BUILD === 'undefined' ? 'unstamped' : BUILD;
 const two = (n) => String(n).padStart(2, '0');
 const fixed = (v, n = 3) => (+v).toFixed(n).replace('-', '−');
 const points = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 
-export function fieldNotes({ view, facts, redraw, hold, held, say }) {
+export function fieldNotes(options) {
+  const enabled = () => window.salNotes || /[?&#]debug\b/.test(location.search + location.hash) || retakeParam() !== null;
+  if (enabled()) return installNotes(options);
+  // Adding #debug or #retake=… to a running game does not reload the page.
+  function start() {
+    if (enabled()) installNotes(options).start();
+    else addEventListener('hashchange', start, { once: true });
+  }
+  return { start };
+}
+
+function installNotes({ view, facts, redraw, hold, held, say, restore, play }) {
   const catcher = window.salNotes;
-  if (!catcher && !/[?&#]debug\b/.test(location.search + location.hash)) return null;
 
   // The last few faults travel with every note.
   const faults = [];
@@ -34,6 +46,20 @@ export function fieldNotes({ view, facts, redraw, hold, held, say }) {
 #fieldhud{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:3;display:flex;gap:10px;align-items:center;font:500 11px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff6dc;background:#16150fb8;border:1px solid #fff2;border-radius:20px;padding:6px 6px 6px 13px;white-space:nowrap;pointer-events:none}
 #fieldhud button{pointer-events:auto;font:inherit;color:#211c14;background:var(--gold);border:0;border-radius:14px;padding:5px 9px;cursor:pointer}
 #fieldhud b{color:var(--gold);font-weight:500}
+#fieldhud{width:max-content;max-width:96vw}
+@media(max-width:1640px){header{top:calc(max(10px,env(safe-area-inset-top)) + 43px)}}
+@media(min-width:1641px){#fieldhud{max-width:calc(100vw - 780px)}}
+@media(max-width:1320px){#how{display:none}}
+#fieldhud span,#fieldhud b{overflow:hidden;text-overflow:ellipsis}
+#fieldhud button{flex-shrink:0}
+#fieldretake{width:min(560px,94vw);padding:24px}
+#fieldretake h2{margin:0 0 12px}
+#fieldretake label{font-size:14px}
+#fieldretake textarea{box-sizing:border-box;width:100%;margin:12px 0;resize:vertical;min-height:110px;border-radius:10px;border:1px solid #fff4;background:#0005;color:inherit;font:13px/1.5 ui-monospace,monospace;padding:10px}
+#fieldretake div{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:10px}
+#fieldretake span{font-size:12px;color:#d4cdc2;margin-right:auto}
+#fieldretake button{padding:9px 15px;border-radius:18px}
+#fieldretake [role=alert]{color:#ffbe96;margin:0 0 12px}
 body.unframed #fieldhud{display:none}
 #fieldnote{width:min(620px,94vw);padding:24px}
 #fieldnote h2{margin:0 0 14px;font-size:20px}
@@ -77,9 +103,11 @@ body.unframed #fieldhud{display:none}
     'x ' + fixed(f.x, 2) + '  z ' + fixed(f.z, 2) + '  y ' + fixed(f.y, 2) + ' · ' + facing(f.yaw) + ' · ' + f.size + ' · ' + f.place;
 
   // Twice a second: where you stand, how it is running, when it was built.
-  let frames = 0,
+  let settle,
+    frames = 0,
     mark = performance.now();
   requestAnimationFrame(function tick(now) {
+    settle?.();
     frames++;
     if (now - mark > 500) {
       const fps = Math.round((frames * 1000) / (now - mark));
@@ -141,16 +169,22 @@ body.unframed #fieldhud{display:none}
     const lines = text.trim().split('\n');
     const retake = {
       name: 'note-' + id,
-      x: +f.x.toFixed(3),
-      z: +f.z.toFixed(3),
-      yaw: +f.yaw.toFixed(3),
-      pitch: +f.pitch.toFixed(3),
+      x: +f.x.toFixed(6),
+      z: +f.z.toFixed(6),
+      yaw: +f.yaw.toFixed(6),
+      pitch: +f.pitch.toFixed(6),
       n: f.n,
-      level: +f.y.toFixed(3),
-      t: +f.clock.toFixed(1),
+      level: +f.y.toFixed(6),
+      eyeY: +f.eyeY.toFixed(6),
+      zoom: f.zoom,
+      t: +f.clock.toFixed(3),
+      // The actors still move when street motion is switched off.
+      peopleTime: +f.peopleTime.toFixed(3),
       // The street slows when small, daylight keeps its own pace.
       hour: +f.hour.toFixed(5),
       pixel: f.pixel,
+      motion: f.motion,
+      focus: f.focus,
     };
     return [
       '# ' + (lines[0] || 'A view, no words'),
@@ -275,5 +309,10 @@ body.unframed #fieldhud{display:none}
     e.preventDefault();
     open(e.shiftKey);
   });
-  return { open };
+  return {
+    open,
+    start() {
+      settle = retakePanel({ hud, hold, held, redraw, restore, play, writing: () => box.open });
+    },
+  };
 }

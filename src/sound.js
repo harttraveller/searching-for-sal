@@ -875,6 +875,13 @@ export function soundscape() {
       sync();
       return playing;
     },
+    // A retake crosses no doorways, and may rewind the street clock.
+    seek(t) {
+      streetTime = t;
+      previous = null;
+      due.clear();
+      takeoffs.length = 0;
+    },
     pause(state) {
       paused = state;
       sync();

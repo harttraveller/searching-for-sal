@@ -43,6 +43,20 @@ Each note lands in `notes/reports/` as a page and a picture. The page records yo
 
 Without the catcher, add `?debug` to the address of `index.html`. B works the same way and the two files download.
 
+### Revisiting a report
+
+In the running game, press **T** or click **Retake** on the debug bar. Paste the JSON, the **Retake** line or the entire Markdown report and press **Enter**. The game holds the view at the recorded street time. Press **B** to file a follow-up, **Space** to play from there, or **T** then **Enter** to repeat the last jump. **Esc** cancels a paste.
+
+You can also append `#retake=` followed by the JSON to the current address without reloading the world. For example, this opens a view outside 44 Hudson.
+
+```text
+index.html#retake={"x":0.226,"z":9.409,"yaw":0.112,"pitch":-0.222,"n":0,"level":0,"t":35.2,"hour":17.18101,"pixel":false}
+```
+
+For a link that loads the game from scratch, `?retake=` works too. When building a link in code, use `encodeURIComponent(JSON.stringify(view))` for the value. In the debug console, call `window.retake(view)` with the object itself or `window.retake()` to open the paste box.
+
+Retakes restore the position, facing, size and recorded view settings in the current world. Earlier reports may lack the exact eye height, zoom or daylight. Doors, switches and other interactions keep their current state. If a spot is now blocked, the camera stays there for inspection and looks for safe footing when you resume.
+
 The [December field report review](notes/report-review.md) links each of the first 100 reports to its picture and records what changed.
 
 ## Exploring the block

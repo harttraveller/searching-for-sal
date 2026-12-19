@@ -22,7 +22,7 @@ import { lens } from './lens.js';
 import { pixelArt } from './photography.js';
 import { stepMotion } from './footstep.js';
 import { fineFits, fineFooting } from './contact.js';
-import { railFloor, trainStep, railPrompt, railUse } from './railway.js';
+import { railFloor, trainStep, railPrompt, railUse, leaveTrain } from './railway.js';
 import { safeRoof, fitsAttic, sideStep } from './eaves.js';
 import { additionalHides } from './beyond.js';
 import { ladderControl } from './climb.js';
@@ -62,7 +62,8 @@ import { liftFloor, carry, liftPlace } from './lifts.js';
 import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
 import { inkwell } from './handwriting.js';
-import { cityRate, keepDaylight } from './time.js';
+import { advance as advanceHour, cityRate, keepDaylight, startHour } from './time.js';
+import { eyeJump } from './illumination.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
 import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
@@ -244,10 +245,10 @@ function notify(text, ms = 4000) {
   notification = setTimeout(() => ($('#note').hidden = true), ms);
 }
 function reset() {
+  leaveTrain();
   lineReset();
   lens.cut = true;
-  zoomStep = -1;
-  $('#aim').classList.remove('zoomed');
+  setZoom(-1);
   strideMotion.cancel();
   climb.cancel();
   feet = 0;
@@ -459,8 +460,11 @@ let zoomStep = -1;
 const fovFor = (power) => (Math.atan(Math.tan((wide * Math.PI) / 360) / power) * 360) / Math.PI;
 function zoom(step) {
   if (!ready || won || paused) return;
-  zoomStep = clamp(step, -1, powers.length - 1);
   playing = true;
+  setZoom(step);
+}
+function setZoom(step) {
+  zoomStep = clamp(step, -1, powers.length - 1);
   $('#aim').classList.toggle('zoomed', zoomStep >= 0);
   $('#aim').dataset.power = zoomStep >= 0 ? '×' + Math.round(powers[zoomStep]) : '';
 }
@@ -603,6 +607,10 @@ function move(dt) {
   feet = lineTick(p, feet, cm, dt, clock) ?? feet;
   const bob = moving && !reduced ? 0.009 * Math.sin(stride) : 0;
   p.y = strideMotion.tick(p, dt, feet, stature) + stature * (0.923 + bob);
+  updateView(dt, cm);
+}
+function updateView(dt, cm) {
+  const p = eye.position;
   eye.near = Math.min(0.032, stature * 0.04);
   easeZoom(dt);
   eye.updateProjectionMatrix();
@@ -818,10 +826,67 @@ function drawView() {
     if (stepBack) stepBack();
   }
 }
-// Debug mode: B files a note about the view, with its place and a picture.
-fieldNotes({
+// Put the camera at the recorded point first, even for reports of clipping
+// or a view captured halfway up a ladder. Resolve footing only on Play.
+function restoreView(v) {
+  if (menu.open) menu.close();
+  closeCard(-1);
+  document.body.classList.remove('unframed');
+  reset();
+  peep.on = drag = farther = null;
+  if (guide) hintButton(2);
+  shrunk = guide = false;
+  $('#guide').hidden = $('#note').hidden = true;
+  markRoute(null, feet, stature, footing);
+  stride = 0;
+  feet = v.level;
+  size = v.n;
+  stature = heights[size];
+  yaw = v.yaw;
+  pitch = v.pitch;
+  eye.position.set(v.x, v.eyeY ?? feet + stature * 0.923, v.z);
+  eye.rotation.set(pitch, yaw, 0, 'YXZ');
+  setZoom(v.zoom ?? -1);
+  lens.zoom = powers[zoomStep] ?? 1;
+  eye.fov = zoomStep < 0 ? wide : fovFor(lens.zoom);
+  if (v.pixel !== undefined) setPixelArt(v.pixel);
+  if (v.focus !== undefined) lens.enabled = v.focus;
+  if (v.motion !== undefined) streetMotion = v.motion;
+  syncSize();
+  eye.updateProjectionMatrix();
+  eye.updateMatrixWorld();
+  eyeJump();
+  clock = v.t ?? clock;
+  characterTime = v.peopleTime ?? clock;
+  audio.seek(clock);
+  setHour(v.hour ?? advanceHour(startHour, clock), clock);
+  hourTick(clock, false);
+  photocells(0, true);
+  updateDetails(feet);
+  updateStreet(clock, characterTime, streetMotion);
+  bulletin(clock, eye.position);
+  updateView(0, stature);
+}
+function playFromView() {
+  const p = eye.position;
+  if (!fits(p.x, p.z, stature, feet)) {
+    const near = roomFor(stature, Math.max(0.028, 0.5 * stature));
+    if (!near) {
+      reset();
+      notify('No footing at that view. Back on Hudson Street.');
+      return;
+    }
+    [p.x, p.z] = near;
+    notify('Moved to the nearest clear footing.', 1800);
+  }
+  feet = footing(p.x, p.z, feet, stature);
+}
+// Debug mode: B files a note. T restores the view in the same game.
+const notes = fieldNotes({
   view,
   redraw: drawView,
+  restore: restoreView,
+  play: playFromView,
   held: () => paused,
   say: notify,
   hold(on) {
@@ -844,6 +909,9 @@ fieldNotes({
     const at = far < 300 ? ray.ray.at(far, new T.Vector3()) : null;
     return {
       ...f,
+      eyeY: p.y,
+      peopleTime: characterTime,
+      zoom: zoomStep,
       hour: day.hour,
       at: at && [at.x, at.y, at.z, far],
       mode: modes[difficulty],
@@ -1339,6 +1407,7 @@ async function init() {
   buildTimes.push(['In all', Math.round(performance.now())]);
   $('#loading').remove();
   openCard(matchMedia('(pointer:coarse)').matches);
+  notes.start();
   last = performance.now();
   requestAnimationFrame(frame);
 }
