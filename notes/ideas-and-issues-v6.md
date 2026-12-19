@@ -7,6 +7,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - [ ] snowglobe that contains the street itself, maybe find a way to create an environmental "pointer" to the entire scene, rerendering it in the snowglobe at a lower fidelity in such a way that the contents of the snowglobe don't even need to be stored
 - should create an index of everything interesting that can be found
 - when raining (subject to weather change), would be nice if when small the water droplets fall in slow motion, and the world is reflected through them
+- rat scurrying into drain
 
 ## issues
 
