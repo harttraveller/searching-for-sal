@@ -62,7 +62,7 @@ export function ladderControl(button) {
     if (button.lastElementChild.textContent !== message) button.lastElementChild.textContent = message;
     button.hidden = false;
   }
-  function approach(p, feet, yaw, h, fits, other, faint, fromLadder) {
+  function approach(p, feet, yaw, h, fits, other, faint) {
     near = null;
     if (Math.abs(feet - roof) < 0.007)
       for (const site of ladders) {
@@ -81,7 +81,7 @@ export function ladderControl(button) {
     if (!near) near = lineWays(p, feet, h, roof);
     if (near?.fit < h && !openWalk(fits, p, feet, near.lower, near.fit)) near = null;
     if (!near && !other) near = pullUp(p, feet, yaw, h, fits);
-    prompt(other, faint, fromLadder);
+    prompt(other, faint);
   }
   function engage() {
     if (route) route.dir = -route.dir;
@@ -152,6 +152,9 @@ export function ladderControl(button) {
     // The height a route in progress needs, if it is a narrow one.
     get fit() {
       return route?.fit;
+    },
+    tankPrompt(item) {
+      prompt(item?.title, '', item?.fromLadder);
     },
     get atTank() {
       return route?.tank && route.dir > 0 && route.t >= route.top - roof + approachLength;
