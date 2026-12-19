@@ -12,6 +12,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
     - eg: asset manager, or tricks like "when creating a building, pull real floorplans", or optimization tricks found, or directives for world building, or the review process that spawns subagents in a harness so they can explore the world and find issues
     - any time something is added (asset, space, etc) it needs to go through an adversarial review phase
 - there should be a room, which has time controls. the daylight should not change by itself, it should only be changeable from the room. that way the user can set any time of day or night they prefer. When the time changes, shadows and lighting should change SMOOTHLY, not a instant jump in 5 seconds between the start and the end as the sun moves
+- other big things to add like mail tunnel or subway
 
 ## issues
 
