@@ -1,8 +1,8 @@
 // Village Coffee's register, including the working drawer and float.
-import { add, box, line, pi, pole } from '../render.js';
+import { add, box, line, pi, plane, pole } from '../render.js';
 import { eased } from '../edges.js';
 import { slide } from '../works.js';
-import { plate } from '../printshop.js';
+import { banknote } from '../assets/register-print.js';
 import { till } from '../assets/cash-register.js';
 import { flatSlip } from './sheet.js';
 import './words.js';
@@ -39,7 +39,7 @@ function float() {
     if (k < 4) box(x + 0.04, 0.037, -0.012, 0.004, 0.04, 0.166, tray);
     const top = 0.022 + count * 0.0011;
     box(x, (top + 0.021) / 2, -0.012, 0.066, top - 0.021, 0.154, 0xb7b494);
-    plate('registerKeys', 30 + k, x, top + 0.0004, -0.012, 0.154, 0.066, pi / 2, -pi / 2);
+    plane(x, top + 0.0004, -0.012, 0.154, 0.066, 0xffffff, banknote(k), pi / 2, -pi / 2, 0, 'sign');
     line(x - 0.018, 0.058, -0.094, x + 0.018, 0.058, -0.094, 0.004, trim, 'pole', 'white', 'metal');
     for (const s of [-1, 1])
       line(x + s * 0.01, 0.058, -0.094, x + s * 0.01, top + 0.004, -0.044, 0.0018, trim, 'pole', 'white', 'metal');

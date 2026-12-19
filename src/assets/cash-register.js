@@ -2,8 +2,7 @@
 import * as T from 'three';
 import { add, box, group, pi, plane, pole, shapes } from '../render.js';
 import { eased } from '../edges.js';
-import { plate } from '../printshop.js';
-import { keys, registerPrint } from './register-print.js';
+import { keys, keyPitch, registerPrint } from './register-print.js';
 
 const brass = 0xd5a05b,
   gold = 0xf2c982,
@@ -84,20 +83,23 @@ function cabinet(tint) {
 }
 
 function keyboard() {
-  const center = 0.066;
+  const center = 0.066,
+    cols = keys[0].length,
+    rows = keys.length;
   eased(center, 0.005, 0, 0.257, 0.008, 0.216, brass, 0, 0, 0, 'metal');
   eased(center, 0.009, 0, 0.251, 0.008, 0.21, shadow);
-  for (let row = 0; row < keys.length; row++) {
-    for (let col = 0; col < 6; col++) {
-      const x = center + (col - 2.5) * 0.0395,
-        z = (row - 2) * 0.0395;
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = center + (col - (cols - 1) / 2) * keyPitch,
+        z = (row - (rows - 1) / 2) * keyPitch;
       // Deep black sockets, brass collars and slightly inset enamel faces.
       pole(x, 0.015, z, 0.0188, 0.005, 0x080e0e);
       pole(x, 0.02, z, 0.0169, 0.009, brass, 'white', 'metal');
       pole(x, 0.025, z, 0.0161, 0.002, gold, 'white', 'metal');
-      plate('registerKeys', row * 6 + col, x, 0.0263, z, 0.029, 0.029, 0, -pi / 2);
     }
   }
+  // The print shader keeps small strokes legible directly under a counter lamp.
+  plane(center, 0.0267, 0, cols * keyPitch, rows * keyPitch, 0xffffff, 'registerKeys', 0, -pi / 2, 0, 'sign');
 }
 
 function roll(back = false) {

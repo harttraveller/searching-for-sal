@@ -1,7 +1,7 @@
 // Dial glass, key legends and engraved plates for the Hudson register.
 import { canvas, textures } from '../render.js';
-import { editions } from '../printshop.js';
 
+export const keyPitch = 0.0395;
 export const keys = [
   ['FEED', 'VOID', 'TAX', 'QTY', '%', 'C / E'],
   ['PLU', '7', '8', '9', '×', 'DEPT'],
@@ -22,9 +22,21 @@ function type(c, words, x, y, font, color, width) {
 }
 
 // Draw the faces on a single sheet so the entire keypad shares a draw.
-function key(c, i) {
-  const row = Math.floor(i / 6),
-    col = i % 6;
+function keySheet(c) {
+  const face = 0.029 / keyPitch;
+  for (const [row, labels] of keys.entries()) {
+    for (const col of labels.keys()) {
+      c.save();
+      c.translate(240 * (col + (1 - face) / 2), 240 * (row + (1 - face) / 2));
+      c.scale(face, face);
+      key(c, row, col);
+      c.restore();
+    }
+  }
+}
+
+function key(c, row, col) {
+  const i = row * 6 + col;
   const label = keys[row][col];
   const number = row && col >= 1 && col <= 3;
   const fill = number
@@ -150,11 +162,16 @@ function badge(c) {
   type(c, 'S E R I E S    6 8', 210, 270, 'bold 23px Arial', gold, 300);
 }
 
-// Stylised paper money for the café float. All five denominations share a sheet.
+// The stacks have different heights, so each has a separate printed face.
+export function banknote(i) {
+  const name = 'hudsonNote' + i;
+  if (!textures[name]) canvas(name, 240, 100, (c) => note(c, i));
+  return name;
+}
+
 function note(c, i) {
   const amount = [1, 5, 10, 20, 50][i],
     color = ['#53624a', '#514e66', '#7f593a', '#466351', '#784739'][i];
-  c.scale(1, 2.4);
   c.fillStyle = '#e0ddbc';
   c.fillRect(0, 0, 240, 100);
   c.strokeStyle = color;
@@ -177,7 +194,8 @@ function note(c, i) {
 }
 
 export function registerPrint(sale, shop) {
-  editions('registerKeys', (c, i) => (i < 30 ? key(c, i) : note(c, i - 30)), 96, 35);
+  if (!textures.registerKeys)
+    canvas('registerKeys', 240 * keys[0].length, 240 * keys.length, keySheet, false, 490000);
   if (!textures.hudsonBadge) canvas('hudsonBadge', 420, 340, badge, false, 105000);
   const display = 'tillTotal' + sale,
     paper = 'tillSlip' + shop + sale;
