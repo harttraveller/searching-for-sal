@@ -240,10 +240,11 @@ function galley(id, s, accent) {
         key,
         j === 0 ? 'drawers' : j === 2 ? 'sink' : 'door',
         x,
-        0.452,
+        // The bowl hangs inside the sink's cabinet, so its carcass stops beneath it.
+        j === 2 ? 0.38 : 0.452,
         z + 0.398,
         g - 0.012,
-        0.894,
+        j === 2 ? 0.76 : 0.894,
         0.608,
         c,
         'wood',
@@ -256,7 +257,8 @@ function galley(id, s, accent) {
         pull,
         id * 4 + j,
       );
-    box(x, 0.913, z + 0.399, g, 0.067, 0.688, china, 'stone');
+    if (j === 2) galleySink(x, z, g, c);
+    else box(x, 0.913, z + 0.399, g, 0.067, 0.688, china, 'stone');
     if (j === 1) {
       for (const a of [-1, 1])
         for (const b of [-1, 1]) {
@@ -267,15 +269,21 @@ function galley(id, s, accent) {
       box(x + g * 0.244, 0.999, z + 0.741, 0.033, 0.029, 0.219, oak);
     }
     if (j === 2) {
-      box(x, 0.957, z + 0.405, g * 0.887, 0.019, 0.361, tin);
-      box(x, 0.967, z + 0.405, g * 0.813, 0.01, 0.303, 0x585d60);
-      line(x, 0.951, z + 0.157, x, 1.218, z + 0.157, 0.016, tin);
-      line(x, 1.218, z + 0.157, x, 1.218, z + 0.364, 0.016, tin);
-      line(x, 1.218, z + 0.364, x, 1.163, z + 0.364, 0.016, tin);
-      // One cross-head valve beside the swan neck.
+      // The tap stands at the back of the worktop and its spout ends over
+      // the middle of the bowl. One cross-head valve beside the swan neck.
+      const sz = z + 0.4;
+      pole(x, 0.958, z + 0.157, 0.021, 0.024, tin, 'white', 'metal');
+      line(x, 0.951, z + 0.157, x, 1.218, z + 0.157, 0.011, tin, 'pole', 'white', 'metal');
+      line(x, 1.218, z + 0.157, x, 1.262, z + 0.2, 0.011, tin, 'pole', 'white', 'metal');
+      line(x, 1.262, z + 0.2, x, 1.262, sz - 0.043, 0.011, tin, 'pole', 'white', 'metal');
+      line(x, 1.262, sz - 0.043, x, 1.218, sz, 0.011, tin, 'pole', 'white', 'metal');
+      line(x, 1.218, sz, x, 1.163, sz, 0.011, tin, 'pole', 'white', 'metal');
+      pole(x, 1.158, sz, 0.0135, 0.014, tin, 'white', 'metal');
+      for (const [jy, jz] of [[1.218, z + 0.157], [1.262, z + 0.2], [1.262, sz - 0.043], [1.218, sz]])
+        ball(x, jy, jz, 0.0225, 0.0225, 0.0225, tin, 'white', 'metal');
       const vx = x - 0.09 * s;
       pole(vx, 0.972, z + 0.157, 0.013, 0.03, tin);
-      taps(x, 1.155, z + 0.364, 0.185, [
+      taps(x, 1.15, sz, 1.15 - galleyBowl.floor, [
         [
           vx,
           0.99,
@@ -435,4 +443,47 @@ export function flat(id, accent, plaster) {
       wall(0, 0.49, 0.881, width, 0.048, 0.392, oak, 'wood');
     });
   }
+}
+
+
+// The galley's sink: a steel bowl let into the stone. The worktop is laid
+// as four pieces round the opening, the bowl hangs below it with a waste
+// at the bottom, and cheeks close the cabinet between the lowered carcass
+// and the stone. 'x' is the middle of the cabinet, 'z' the wall behind the
+// run, 'g' the cabinet's width, 'c' the colour of the joinery.
+const galleyBowl = { top: 0.9465, deep: 0.165, floor: 0.9465 - 0.165, depth: 0.33, mid: 0.435 };
+function galleySink(x, z, g, c) {
+  const { top, deep, floor, depth: bd } = galleyBowl,
+    bw = Math.min(g - 0.13, 0.46),
+    zc = z + galleyBowl.mid,
+    back = z + 0.055,
+    front = z + 0.743,
+    steel = 0x8b9aa3;
+  const stone = (cx, cz, sx, sz) => box(cx, 0.913, cz, sx, 0.067, sz, china, 'stone');
+  stone(x, (back + zc - bd / 2) / 2, g, zc - bd / 2 - back);
+  stone(x, (front + zc + bd / 2) / 2, g, front - zc - bd / 2);
+  for (const a of [-1, 1]) stone(x + (a * (g + bw)) / 4, zc, (g - bw) / 2, bd);
+  // Cheeks beside and behind the bowl, and a rail over the door.
+  const cheek = (cx, cz, sx, sz) => box(cx, 0.82, cz, sx, 0.12, sz, c, 'wood');
+  for (const a of [-1, 1]) cheek(x + (a * (g + bw)) / 4, zc, (g - bw) / 2 - 0.006, bd);
+  cheek(x, (z + 0.094 + zc - bd / 2) / 2, g - 0.012, zc - bd / 2 - z - 0.094);
+  cheek(x, (z + 0.702 + zc + bd / 2) / 2, g - 0.012, z + 0.702 - zc - bd / 2);
+  // The bowl: a floor and four walls.
+  box(x, floor - 0.006, zc, bw, 0.012, bd, steel, 'white', 0, 0, 0, 'metal');
+  for (const a of [-1, 1]) {
+    box(x + (a * (bw - 0.009)) / 2, floor + deep / 2 - 0.002, zc, 0.009, deep - 0.004, bd, steel, 'white', 0, 0, 0, 'metal');
+    box(x, floor + deep / 2 - 0.002, zc + (a * (bd - 0.009)) / 2, bw, deep - 0.004, 0.009, steel, 'white', 0, 0, 0, 'metal');
+  }
+  // A rolled rim laps the cut edge of the stone.
+  for (const a of [-1, 1]) {
+    box(x + (a * bw) / 2, top + 0.002, zc, 0.022, 0.005, bd + 0.022, tin, 'white', 0, 0, 0, 'metal');
+    box(x, top + 0.002, zc + (a * bd) / 2, bw + 0.022, 0.005, 0.022, tin, 'white', 0, 0, 0, 'metal');
+  }
+  // Waste and strainer, under where the water falls.
+  const wz = z + 0.4;
+  pole(x, floor + 0.001, wz, 0.036, 0.002, tin, 'white', 'metal');
+  pole(x, floor + 0.002, wz, 0.027, 0.002, 0x1b1c1d);
+  ring(x, floor + 0.003, wz, 0.031, 0.004, tin, half, 0, 'metal');
+  for (let i = 0; i < 3; i++) box(x, floor + 0.004, wz, 0.05, 0.002, 0.004, tin, 'white', (i * pi) / 3);
+  pole(x, floor + 0.007, wz, 0.006, 0.008, tin, 'white', 'metal');
 }

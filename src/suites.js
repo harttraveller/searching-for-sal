@@ -9,6 +9,10 @@ import { celeste, duet, firstRecital } from './homes/fortyeight.js';
 import { caseDesk, halls, kitchenPost, ovenGap } from './homes/hall.js';
 import { friday, supper, gouge } from './homes/friday.js';
 import { handhold } from './perches.js';
+import { scope } from './peephole.js';
+import { day } from './hours.js';
+import { on } from './feats.js';
+import { egg } from './eggs/kit.js';
 import { point } from './render.js';
 import { swing, lightSwitch } from './works.js';
 import { tv, parkTea } from './homes/channel.js';
@@ -1755,6 +1759,130 @@ function refractor() {
   tube(-0.547, 0.022, 0.067, brass, 0.179);
   for (let j of [-0.417, -0.181]) rod(0, 1.834 + Math.sin(tilt) * j, Math.cos(tilt) * j, 0.014, 0.106, brass);
   solid(0, 1.221, 0, 0.331, 0.681, 0.35);
+  // An eye at the eyepiece. By day the glass is where her brother first
+  // left it, on the tank across Hudson Street: the grain of the wood. After
+  // dark it is on what lot 16 paid for.
+  const along = (t) => [0, 1.695 + Math.sin(tilt) * t, Math.cos(tilt) * t],
+    dark = () => day.hour % 24 >= 18.6 || day.hour % 24 < 6.6,
+    // The eye is set down past the object glass, clear of the tube.
+    glass = { box: [0.16, 0.16, 0.2], reach: 1.5, at: along(0.8) };
+  scope(...along(-0.99), {
+    ...glass,
+    title: ['Look through the telescope', 'Step back'],
+    kind: 'lens',
+    toward: along(60),
+    fov: 2.2,
+    swing: 0.05,
+    id: 'asha-telescope',
+    ready: () => !dark(),
+  });
+  scope(...along(-0.99), {
+    ...glass,
+    title: ['Look through the telescope', 'Step back'],
+    kind: 'slide',
+    slides: [saturn()],
+    fill: 0.94,
+    id: 'asha-saturn',
+    ready: dark,
+  });
+  on('scope', (d) => {
+    if (d?.id === 'asha-saturn') egg('lot-16', 'Lot 16', 'Saw the rings of Saturn through Asha’s telescope, after dark.');
+  });
+}
+// Saturn as a three-inch refractor gives it on a steady night: small, the
+// rings nearly closed this autumn, their shadow a hair's breadth on the
+// globe, Titan off to one side and two field stars.
+function saturn() {
+  const name = 'ashaSaturn';
+  if (textures[name]) return name;
+  canvas(
+    name,
+    512,
+    512,
+    (c, w, h) => {
+      c.fillStyle = '#020308';
+      c.fillRect(0, 0, w, h);
+      const glow = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.5);
+      glow.addColorStop(0, 'rgba(40,46,70,0.55)');
+      glow.addColorStop(1, 'rgba(2,3,8,0)');
+      c.fillStyle = glow;
+      c.fillRect(0, 0, w, h);
+      // Field stars and Titan.
+      for (const [x, y, r, a] of [[0.2, 0.3, 1.1, 0.7], [0.83, 0.71, 0.9, 0.55], [0.71, 0.18, 0.7, 0.4], [0.31, 0.81, 0.6, 0.35]]) {
+        c.fillStyle = `rgba(226,232,255,${a})`;
+        c.beginPath();
+        c.arc(x * w, y * h, r, 0, 7);
+        c.fill();
+      }
+      c.fillStyle = 'rgba(255,214,160,0.9)';
+      c.beginPath();
+      c.arc(w * 0.705, h * 0.468, 1.5, 0, 7);
+      c.fill();
+      c.save();
+      c.translate(w / 2, h / 2);
+      c.rotate(-0.42);
+      const R = w * 0.062,
+        tip = 0.17;
+      const ringHalf = (front) => {
+        // A, the Cassini division, B and the faint C ring, as ellipses.
+        for (const [outer, inner, colour] of [
+          [2.27, 2.03, 'rgba(206,190,150,0.82)'],
+          [1.95, 1.53, 'rgba(236,222,180,0.96)'],
+          [1.5, 1.24, 'rgba(150,134,104,0.42)'],
+        ]) {
+          c.beginPath();
+          c.ellipse(0, 0, R * outer, R * outer * tip, 0, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI);
+          c.ellipse(0, 0, R * inner, R * inner * tip, 0, front ? Math.PI : 2 * Math.PI, front ? 0 : Math.PI, true);
+          c.closePath();
+          c.fillStyle = colour;
+          c.fill();
+        }
+      };
+      ringHalf(false);
+      // The globe: flattened, banded, darker at the limb.
+      c.save();
+      c.beginPath();
+      c.ellipse(0, 0, R, R * 0.9, 0, 0, 7);
+      c.clip();
+      const body = c.createLinearGradient(0, -R, 0, R);
+      for (const [stop, colour] of [
+        [0, '#8f7b55'],
+        [0.2, '#cdb47c'],
+        [0.36, '#e6d19c'],
+        [0.46, '#c9ad76'],
+        [0.56, '#ead9a8'],
+        [0.7, '#cfb680'],
+        [0.86, '#a99364'],
+        [1, '#7d6c4c'],
+      ])
+        body.addColorStop(stop, colour);
+      c.fillStyle = body;
+      c.fillRect(-R, -R, 2 * R, 2 * R);
+      const limb = c.createRadialGradient(0, 0, R * 0.55, 0, 0, R * 1.02);
+      limb.addColorStop(0, 'rgba(0,0,0,0)');
+      limb.addColorStop(1, 'rgba(0,0,0,0.62)');
+      c.fillStyle = limb;
+      c.fillRect(-R, -R, 2 * R, 2 * R);
+      // The rings' shadow on the globe.
+      c.fillStyle = 'rgba(20,16,10,0.6)';
+      c.beginPath();
+      c.ellipse(0, -R * 0.2, R * 1.9, R * 1.9 * tip * 0.55, 0, Math.PI, 2 * Math.PI);
+      c.ellipse(0, -R * 0.14, R * 1.9, R * 1.9 * tip * 0.55, 0, 2 * Math.PI, Math.PI, true);
+      c.fill();
+      c.restore();
+      ringHalf(true);
+      c.restore();
+      // Soft, as air and a small glass leave it.
+      c.globalAlpha = 0.35;
+      c.filter = 'blur(1.6px)';
+      c.drawImage(c.canvas, 0, 0, w, h);
+      c.filter = 'none';
+      c.globalAlpha = 1;
+    },
+    false,
+    262144,
+  );
+  return name;
 }
 
 function conservatory(c) {
