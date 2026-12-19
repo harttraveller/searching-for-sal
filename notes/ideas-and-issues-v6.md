@@ -23,3 +23,4 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - textures shouldn't move over surfaces of moving objects, it's like the texture is globally frozen in place, and the object is moving without the texture moving, which causes it to look like the texture is moving over the surface
 - there should be another size between the biggest and the second biggest
 - can't see down into water tower or change size on top, it says finish climbing to change size even though already finished climbing
+- art changes significantly depending on how close you are to it
