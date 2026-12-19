@@ -2008,18 +2008,37 @@ export function bakeStreetscape() {
   reflections();
   bakes.streetscape++;
 }
-// A background tab can lose its graphics context. Repaint in dependency
-// order (e.g. prints before the newspaper) and rebuild the baked maps.
+// A background tab, a driver reset or a card out of memory can take the
+// graphics context away. Repainting in place was tried when the context came
+// back, and left the sky and nothing else: so the page starts again instead,
+// and the world is built as on a first visit. A second loss within two
+// minutes stops there and says so, so that a card that cannot hold the
+// street does not reload for ever.
+function lostNotice(words) {
+  let note = document.getElementById('lost-graphics');
+  if (!note) {
+    note = document.createElement('div');
+    note.id = 'lost-graphics';
+    note.style.cssText =
+      'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:2em;' +
+      'text-align:center;background:#11161b;color:#e8e2d4;font:18px/1.6 Georgia,serif';
+    document.body.appendChild(note);
+  }
+  note.textContent = words;
+}
+renderer.domElement.addEventListener('webglcontextlost', () =>
+  lostNotice('The browser has taken the picture away. The street starts again as soon as it gives it back; if nothing happens, reload the page.'),
+);
 renderer.domElement.addEventListener('webglcontextrestored', () => {
-  const saved = seed;
-  for (const draw of redraw.values()) draw();
-  trimDistant();
-  seed = saved;
-  for (const sec of sections) for (const mesh of sec.meshes) mesh.visible = true;
-  common.shadowMapTex.value = common.streetscape.value = null;
-  common.captured.value = false;
-  sunlight();
-  reflections();
+  let last = 0;
+  try {
+    last = +sessionStorage.getItem('lost-graphics') || 0;
+    sessionStorage.setItem('lost-graphics', String(Date.now()));
+  } catch {
+    // No storage (a private window): nothing to remember the last time by.
+  }
+  if (Date.now() - last > 120000) location.reload();
+  else lostNotice('The browser took the picture away twice in two minutes. Reload the page to go on; closing other tabs may help.');
 });
 // A reduced-resolution planar pass is shared by all wet patches. The projection
 // stays registered while the observer walks, turns and changes height.
