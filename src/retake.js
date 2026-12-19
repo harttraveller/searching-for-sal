@@ -65,7 +65,7 @@ export function retakePanel({ hud, hold, held, redraw, restore, play, writing })
   resume.hidden = true;
   hud.append(button, resume);
 
-  let wasPaused = false, inspecting = false, frames = 0;
+  let wasPaused = false, inspecting = false, frames = 0, lastView = '';
   function open() {
     if (writing() || panel.open) return;
     wasPaused = held();
@@ -77,6 +77,7 @@ export function retakePanel({ hud, hold, held, redraw, restore, play, writing })
   }
   function cancel() {
     panel.close();
+    text.value = lastView;
     if (!wasPaused) hold(false);
   }
   function jump(input) {
@@ -98,7 +99,7 @@ export function retakePanel({ hud, hold, held, redraw, restore, play, writing })
     if (panel.open) panel.close();
     hold(true);
     restore(v);
-    text.value = JSON.stringify(v);
+    text.value = lastView = JSON.stringify(v);
     inspecting = true;
     resume.hidden = false;
     // Allow close prints and the exposure meter to settle at the new

@@ -226,6 +226,9 @@ try {
   await sleep(600);
   const live = await view();
   check('Space resumes from the saved time', !live.held && live.clock > retake.t);
+  await page.keyboard.press('KeyT');
+  await page.keyboard.press('Enter');
+  check('T then Enter replays the last successful jump', JSON.stringify(await view()) === JSON.stringify(saved));
 
   const old = { x: 0.226, z: 9.409, yaw: 0.112, pitch: -0.222, level: 0, n: 2, t: 35.2 };
   await page.evaluate((v) => window.retake(v), old);

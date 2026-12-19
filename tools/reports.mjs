@@ -122,4 +122,5 @@ createServer((req, res) => {
     console.log('  Play at   http://127.0.0.1:' + port + '/');
     console.log('  Notes to  ' + shown + '/');
     console.log('  B files a note about the view. Shift+B files the view alone.');
+    console.log('  T opens a retake. Paste a report and press Enter. Space resumes play.');
   });
