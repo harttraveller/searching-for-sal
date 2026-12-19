@@ -140,4 +140,5 @@ Found on the last night. What it is, is known. Whether it is cured is not proven
 - `tools/claude/.chrome-profile` is the profile of the tools' headless browser. It was committed by accident once and is now ignored. Never commit a browser profile.
 - `main` was rewritten on 17 Dec to take that folder out of every commit. Do not rewrite or force-push `main` again without Hart's word.
 - Heavy, and still in history: `tools/gemini/shots` (417 MB) and `tools/claude/shots` (245 MB). Commit a new picture only when a ticket or a write-up cites it.
+- Working pictures belong under `tools/claude/shots/tmp/` (ignored): give the tools `--dir tmp/NAME`. A cloud session's stop hook asks for every untracked file to be committed. At the close on 19 Dec the three sets that job files cite (`walk2`, `hours/h21`, `hours/h3`) were committed, and 813 uncited working pictures were moved into `tools/claude/shots/tmp/uncited-19dec/`, where they last only as long as that container. `tools/claude/hours.sh` still writes outside `tmp/`.
 - Two Dependabot pull requests (semver, sharp: the review tools' packages, not the game) were open and untouched at the time of writing.
