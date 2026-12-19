@@ -82,4 +82,4 @@ Again, every environment should have this level of world building, detail, and b
 - [ ] the entire environment still feels really half life 2-esque
 - [x] stairs should be proper stairs instead of inclines
 - [x] should be debug mode or debug version that allows capturing coordinates, screenshots, quickly saving the bug report to a specified directory, more of a meta issue. ideally I could be submitting tickets as agents are working so they could be addressed live
-- [ ] have subagents go through the entire environment exploring everything, and take screenshots from random places at random scales, show them my criticisms, and ask them to be just as harsh critics as I have been
+- [x] have subagents go through the entire environment exploring everything, and take screenshots from random places at random scales, show them my criticisms, and ask them to be just as harsh critics as I have been
