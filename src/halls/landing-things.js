@@ -141,6 +141,7 @@ const papers = [
   ['n50-4', 'dee', 'PRINTING. Knock, don’t open. D.'],
   ['n51-4', 'asha', 'Roof tonight if it’s clear. Bring a sweater and something to sit on. A.'],
   ['n49-4', 'mel', 'Sundays stay. The rest go Tuesday. M.'],
+  ['box48', 'celeste', 'Harbor 812|Swan — bodice & skirt|tissue between|NO STEAM|C. Lewis, 48 Hudson'],
 ];
 let papered = false;
 function paperwork() {
@@ -446,6 +447,22 @@ function dressForm() {
     for (let k = 0; k < 4; k++) box(-0.02 + k * 0.025, 1.0, 0.425, 0.024, 0.4, 0.004, k % 2 ? 0xe8e2d4 : 0x7a1f2a, 'white', 0, 0, 0.5);
   });
 }
+function dressBox() {
+  // The swan goes down to the theatre in this: a costumier's long box, the
+  // lid tied both ways with cotton tape, her ticket under the knot.
+  box(0, 0.08, 0.25, 0.6, 0.16, 0.42, 0xd9d0bf);
+  box(0, 0.163, 0.25, 0.616, 0.075, 0.436, 0xe9e2d6);
+  box(0, 0.2012, 0.25, 0.024, 0.0015, 0.438, 0x7a1f2a);
+  box(0, 0.2012, 0.25, 0.618, 0.0015, 0.024, 0x7a1f2a);
+  for (const k of [-1, 1]) {
+    box(k * 0.309, 0.163, 0.25, 0.0015, 0.076, 0.024, 0x7a1f2a);
+    box(0, 0.163, 0.25 + k * 0.219, 0.024, 0.076, 0.0015, 0x7a1f2a);
+    // The bow's two loops, and its ends lying on the lid.
+    ball(k * 0.03, 0.208, 0.25, 0.052, 0.014, 0.026, 0x7a1f2a);
+    box(k * 0.05, 0.2025, 0.285, 0.016, 0.0012, 0.07, 0x7a1f2a, 'white', k * 0.5);
+  }
+  group(0.17, 0.2014, 0.36, 0.1, () => slip('box48', 0, 0, 0, 0.15, 0xf1e7cf, 0, -pi / 2), 1);
+}
 function records() {
   crate(0x8a6a2a, (w, h, d) => {
     for (let k = 0; k < 9; k++) box(0, 0.165, 0.04 + k * 0.028, 0.31, 0.31, 0.006, [0xd8cdb4, 0x3a3a46, 0xb04a2a, 0xe2d6a0][k % 4], 'white', 0, -0.05);
@@ -636,7 +653,7 @@ const landings = {
   ],
   '4-3': (p) => [
     ['rear', -3.6, dressForm],
-    ['side', 8.4, () => box(0, 0.1, 0.25, 0.6, 0.2, 0.42, 0xe9e2d6)],
+    ['side', 8.4, dressBox],
   ],
   '5-1': (p) => [
     ['rear', -3.5, records],

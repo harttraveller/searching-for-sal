@@ -1137,7 +1137,10 @@ ${streetNight}
   }
   // The shops' awning bulbs and sconces go out when the shop shuts, the
   // cab's roof light when its driver goes home (night.js, hours.js).
-  if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3)irradiance*=mix(.06,1.,shopIsOpen(P));
+  // (The film unit's lamp stands in that strip outside Side B and is nobody's
+  // awning bulb: it burns through the night of the shoot.)
+  bool filmLamp=P.x> -3.1&&P.x< -2.4&&P.z>15.05&&P.z<15.75&&P.y>2.4;
+  if(depth<0.&&depth> -2.4&&P.y>2.&&P.y<3.3&&!filmLamp)irradiance*=mix(.06,1.,shopIsOpen(P));
   else if(P.x>2.&&P.x<9.6&&P.y>1.35&&P.y<1.75)irradiance*=mix(.06,1.,taxiLit);
   // The bulkhead lamps by the roof doors are on the lanterns' photocell.
   else if(P.y>15.2&&P.y<15.85&&abs(depth-7.73)<.3)irradiance*=mix(.05,1.,smoothstep(.2,.55,lampPower));
@@ -1605,13 +1608,16 @@ ${streetNight}
  #ifdef GLOW
   // After dark the eye is open and a lit shade ran off the scale to a flat
   // white. Its strongest channel now rolls off instead, keeping the hue:
-  // warm cream at the bulb, never clipped. By day nothing changes.
+  // warm cream at the bulb, never clipped. Indoors the same holds at any
+  // hour: a hall's globe at five in the afternoon was a white cut-out.
+  // Out of doors by day nothing changes.
   {
    float top=max(col.r,max(col.g,col.b));
-   if(night>0.&&top>.72){
+   float open=max(night,inside);
+   if(open>0.&&top>.72){
     float eased=.72+.26*tanh((top-.72)/.26);
     vec3 soft=mix(col*(eased/top),vec3(eased)*vec3(1.,.94,.84),.3*smoothstep(1.,2.6,top));
-    col=mix(col,soft,night);
+    col=mix(col,soft,open);
    }
   }
  #endif
