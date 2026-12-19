@@ -13,7 +13,11 @@ Hart came back, sent four faults found while reviewing with a friend, and then a
 - **Asha's telescope** (top flat of 51, `refractor` in `src/suites.js`). F at the eyepiece now looks through it. By day the view is wrong: it lands on the window's roller blind. It is to be turned to the water tank on the roof of 44, as her story has it (the tank stands at −7.02, 17.39, 14.27; from the tripod that is a yaw of 0.913 for the group and a tilt of 0.133). Whether that line clears the pier between the windows is not settled: `claude.pick` takes screen coordinates from −1 to 1, so the centre is `pick(0, 0)`. The night view (a painted Saturn, and the egg "Lot 16") has not been seen.
 - **Shelves a visitor walks through.** Not started. Hart did not say which shelves.
 
-Hart's friend built the game from a fresh clone. A plain clone checks out `main`, which is Hart's own version of 17 Dec, and Hart has not said which branch they looked at.
+While this was being written Hart pushed his review to this branch, and it is merged in. It is where the next sitting starts:
+
+- `notes/reports/`: 91 reports filed from inside the game, each a note and its picture, with the place, the facing and a retake line for the camera tool (74 issues, 11 loves, 3 ideas, 3 regressions). They name the build they were made on: 18 Dec, 22:27. Only one has been read so far, the telescope's: Hart wants a beautiful view of the moon, or of Jupiter or Saturn.
+- `notes/ideas-and-issues-v5.9.md`: what does not fit a report (the frame rate, the pigeons, the phrase "things that answer", which is to go, and two ideas).
+- His `.gitignore` now ignores `tools/claude/shots` and `tools/claude/snap` whole.
 
 ## Where the game stands
 
