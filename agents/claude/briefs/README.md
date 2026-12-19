@@ -47,6 +47,6 @@ Status when this was written (19 Dec, about 00:00 UTC). A job marked *not given*
 | 92 | The street answers: bells, fruit, signs, caps | merged |
 | 93 | The first two shops a visitor enters: Side B, Hudson Market | merged |
 | 94 | Going in and up, played blind | merged, part played (`agents/claude/playtests/going-up.md`) |
-| 95 | The roof of 49 | see the handoff |
-| 96 | In a flat, the things a hand tries first must answer | see the handoff |
-| 97 | Template: a critic who works only from pictures already taken (costs no browser) | used for the last round |
+| 95 | The roof of 49 | merged |
+| 96 | In a flat, the things a hand tries first must answer | merged |
+| 97 | Template: a critic who works only from pictures already taken (costs no browser) | used three times for the last round (`agents/claude/critiques/final-flats.md`, `final-street.md`, `final-roofs.md`) |
