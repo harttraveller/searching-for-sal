@@ -147,6 +147,48 @@ function front(x, y, f) {
     z = sqrt(max(0, 1 - (x * x) / (q.w * q.w)));
   return q.z + z * q.d + sculpt(x, y, z, f);
 }
+// One point of the shell: what faceShell does at each step round a cut. It
+// stands in a function of its own, builds no function and unpacks no list,
+// so that the two loops that call it stay small. As one long loop this was
+// the piece of the build that a browser was replacing with faster code,
+// while it ran, at the moment a page stuck at "Under the street" for good
+// (agents/claude/HANDOFF.md, "The load that sticks").
+const stubble = (skin, hair, k, w, density) =>
+  ((skin >> k) & 255) + (((hair >> k) & 255) - ((skin >> k) & 255)) * w * density;
+function shellPoint(b, f, skin, hair, q, y, j, n) {
+  const a = (2 * PI * j) / n,
+    p = a - 0.554 * sin(a),
+    face = cos(p);
+  const x = q.w * sin(p);
+  // The base of the cranium rounds into the nape behind the ear.
+  const base = (1 - soft(face, -0.183, 0.767)) * soft(-y, 43, 120);
+  const Y = y + base * (f.female ? 26 : 18);
+  const z = q.z + face * q.d + sculpt(x, y, face, f) - base * 8;
+  const tint = faceColour(x, y, f),
+    tx = tint[0],
+    ty = tint[1];
+  const chin = soft(y, -119, -105);
+  const crown = 1 - soft(y, f.sal ? 72 : 61, 88);
+  const fade = soft(face, 0.252, 0.749) * crown * chin;
+  const beard = f.id === 1 || f.id === 4 || f.id === 7;
+  const temple = soft(0.96 - face, 0.32, 0.813);
+  const line = -68.2 + temple * 47 + 20 * gauss(face - 0.256, 0.179);
+  const density = beard ? soft(line - y, -9, 14) * soft(face, -0.136, 0.308) : 0;
+  const w = f.id === 1 ? 0.89 : f.id === 7 ? 0.6 : 0.73;
+  const color =
+    density > 0
+      ? (stubble(skin, hair, 16, w, density) << 16) |
+        (stubble(skin, hair, 8, w, density) << 8) |
+        stubble(skin, hair, 0, w, density)
+      : skin;
+  const ao =
+    1 -
+    0.273 * soft(-y, 90, 123) -
+    0.157 * gauss(y + 42, 4) * gauss(x, 16) -
+    0.161 * soft(y, 11, 57) * Number(f.id === 1 || f.id === 4 || f.id === 7 || f.id === 6);
+  const safeY = f.sal ? ty : clamp(ty, f.id < 3 ? 0.502 : 0.002, f.id < 3 ? 0.998 : 0.498);
+  b.v(x, Y, z, color, ao, f.id === 7 ? 5 : 2, tx, safeY, fade);
+}
 function faceShell(b, f, skin, hair) {
   const n = 84;
   const cuts = [];
@@ -158,35 +200,7 @@ function faceShell(b, f, skin, hair) {
   for (let k = 0; k < cuts.length; k++) {
     const y = cuts[k],
       q = skull(y, f);
-    for (let j = 0; j < n; j++) {
-      const a = (2 * PI * j) / n,
-        p = a - 0.554 * sin(a),
-        face = cos(p);
-      const x = q.w * sin(p),
-        u = abs(x);
-      // The base of the cranium rounds into the nape behind the ear.
-      const base = (1 - soft(face, -0.183, 0.767)) * soft(-y, 43, 120);
-      const Y = y + base * (f.female ? 26 : 18);
-      const z = q.z + face * q.d + sculpt(x, y, face, f) - base * 8;
-      const [tx, ty] = faceColour(x, y, f);
-      const chin = soft(y, -119, -105);
-      const crown = 1 - soft(y, f.sal ? 72 : 61, 88);
-      const fade = soft(face, 0.252, 0.749) * crown * chin;
-      const beard = f.id === 1 || f.id === 4 || f.id === 7;
-      const temple = soft(0.96 - face, 0.32, 0.813);
-      const line = -68.2 + temple * 47 + 20 * gauss(face - 0.256, 0.179);
-      const density = beard ? soft(line - y, -9, 14) * soft(face, -0.136, 0.308) : 0;
-      const w = f.id === 1 ? 0.89 : f.id === 7 ? 0.6 : 0.73;
-      const c = (k) => ((skin >> k) & 255) + (((hair >> k) & 255) - ((skin >> k) & 255)) * w * density;
-      const color = density > 0 ? (c(16) << 16) | (c(8) << 8) | c(0) : skin;
-      const ao =
-        1 -
-        0.273 * soft(-y, 90, 123) -
-        0.157 * gauss(y + 42, 4) * gauss(x, 16) -
-        0.161 * soft(y, 11, 57) * Number(f.id === 1 || f.id === 4 || f.id === 7 || f.id === 6);
-      const safeY = f.sal ? ty : clamp(ty, f.id < 3 ? 0.502 : 0.002, f.id < 3 ? 0.998 : 0.498);
-      b.v(x, Y, z, color, ao, f.id === 7 ? 5 : 2, tx, safeY, fade);
-    }
+    for (let j = 0; j < n; j++) shellPoint(b, f, skin, hair, q, y, j, n);
     if (k) b.band(n);
   }
 }
