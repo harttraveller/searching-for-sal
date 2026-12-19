@@ -382,11 +382,7 @@ function stratigraphy(span) {
     }
   }
 }
-export function trench() {
-  const { u, depth, w, d, apron, bottom } = cut;
-  const a = (10 / 11 - w - 0.006) * 0.5,
-    b = (7.01 / 8 - d - 0.006) * 0.5;
-  const stone = 0x906d52;
+function clodShape() {
   const clod = (shapes.clod = new T.IcosahedronGeometry(0.5, 1));
   const v = clod.attributes.position;
   for (let j = 0; j < v.count; j++) {
@@ -397,6 +393,14 @@ export function trench() {
     v.setXYZ(j, x * k, y * k, z * k);
   }
   clod.computeVertexNormals();
+}
+
+export function trench() {
+  const { u, depth, w, d, apron, bottom } = cut;
+  const a = (10 / 11 - w - 0.006) * 0.5,
+    b = (7.01 / 8 - d - 0.006) * 0.5;
+  const stone = 0x906d52;
+  clodShape();
   group(u, 0, -depth, 0, () =>
     profiledSurface(() => {
       // Replace the flag's rim without laying any other surface over the mouth.

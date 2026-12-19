@@ -24,6 +24,10 @@ function writing(id, rows, background, ink, face = 'Georgia') {
     rows.forEach((str, i) => c.fillText(str, w / 2, 96 * i + 66, w - 30));
   });
 }
+function monogram() {
+  writing('monogram', ['D  ·  N'], '#cc9844', '#412919');
+}
+
 // A torn string where the passenger stepped out. Only one end of the
 // clasp is here. The monogram matches the order slip in Mina's work room.
 function pearls() {
@@ -53,7 +57,7 @@ function pearls() {
       'metal',
     );
   }
-  writing('monogram', ['D  ·  N'], '#cc9844', '#412919');
+  monogram();
   plane(0, 0.00352, -0.059, 0.004, 0.002, cream, 'monogram', pi / 2, -pi / 2);
 }
 
@@ -133,8 +137,12 @@ function offcut() {
   filmPath(point(0, 0, 0), point(1, 0, 0));
   add('cutting', 0, 0, 0, 1, 1, 1, 0xffffff, 'rushes', 0, 0, 0, 'label');
 }
-export function secrets() {
+function seedShape() {
   shapes.seed = new T.SphereGeometry(0.5, 7, 5);
+}
+
+export function secrets() {
+  seedShape();
   group(0.745, 0, 10.768, 0.018, delivery);
   const [x, z] = nextTo('cherry', -0.376, 0.551);
   group(x, -0.11994, z, -0.55, pearls);

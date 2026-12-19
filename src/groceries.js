@@ -187,11 +187,15 @@ function artwork(c, i, r) {
   stains(c, r, 129);
 }
 const shelfColors = [0x304384, 0x6a2221, 0xa96b35, 0xce8236, 0x4a5223, 0xb72c19, 0xb78931];
-export function groceries(idx, row, y, width, rows) {
+function groceryLabels() {
   if (!shapes.wrapLabel) {
     shapes.wrapLabel = new T.CylinderGeometry(0.5, 0.5, 1, 22, 1, true, -1.367, 2.734);
     editions('grocer', artwork, 110, 70);
   }
+}
+
+export function groceries(idx, row, y, width, rows) {
+  groceryLabels();
   const headroom = 2.206 / rows - 0.061;
   let x = -width / 2 + 0.078;
   let lot = 0;

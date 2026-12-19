@@ -13,6 +13,7 @@
     <h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
       <path d="M16 2 29 9.5V23L16 30 3 23V9.5Z M3 9.5 16 17 29 9.5 M16 17V30 M9.5 6 22.5 13"/>
     </svg>Asset studio</h1>
+    <button id="browse" title="Search assets (/)">Browse</button>
     <div class="switch">
       <button id="prev" aria-label="Previous asset">‹</button>
       <select id="asset" aria-label="Asset"></select>
@@ -20,6 +21,17 @@
     </div>
     <div class="actions"><span id="live" role="status">Connecting</span><button id="copy">Copy view</button></div>
   </header>
+  <dialog id="library" aria-label="Asset library">
+    <div class="search"><input id="query" type="search" placeholder="Search assets, places or source files…" aria-label="Find an asset" autocomplete="off"><button id="close" aria-label="Close library">×</button></div>
+    <div class="filters">
+      <select id="category" aria-label="Category"><option value="">All categories</option></select>
+      <select id="filter" aria-label="Show"><option value="">All assets</option><option value="motion">Motion</option><option value="action">Actions</option><option value="new">Unreviewed</option><option>Revisit</option><option>Reviewed</option></select>
+      <button id="clear">Clear</button>
+      <span id="match"></span>
+    </div>
+    <div id="results"></div>
+    <div class="hint">↑ ↓ Select · Enter Open · Esc Close</div>
+  </dialog>
   <main>
     <canvas id="view" aria-label="3D asset. Drag to orbit, shift-drag to pan, scroll to zoom."></canvas>
     <div class="toolbar">
@@ -31,7 +43,16 @@
       <button id="backdrop" aria-label="Change background" title="Change background"><b></b></button>
     </div>
     <div id="loading">Building asset…</div>
+    <div id="notice" role="status" hidden></div>
     <div class="motion">
+      <div id="actions" hidden>
+        <button id="approach" hidden>Approach</button>
+        <button id="follow" hidden>Follow</button>
+        <select id="action" hidden aria-label="Interaction"></select>
+        <button id="use" hidden>Use</button>
+        <button id="sound" hidden aria-pressed="false">Sound off</button>
+        <button id="reset" title="Reset behavior and keep this view">Reset</button>
+      </div>
       <button id="drawer" hidden>Open drawer</button>
       <div id="pose" hidden>
         <button id="play">Play</button>
@@ -44,6 +65,7 @@
   <footer>
     <div><strong id="shop"></strong><small id="stats"></small></div>
     <code id="source"></code>
+    <select id="review" aria-label="Review status" title="Saved in this browser"><option value="">Unreviewed</option><option>Revisit</option><option>Reviewed</option></select>
     <span>Drag to orbit · Shift + drag to pan · Scroll to zoom</span>
   </footer>
   <script>

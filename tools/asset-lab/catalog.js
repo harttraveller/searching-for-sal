@@ -1,6 +1,8 @@
 // Only the selected factory runs. World placement stays in the shop or street.
+import { library } from './library.js';
 import { coffeeRegister } from '../../src/coffee/register.js';
-import { register44, bankersLamp } from '../../src/sideb/first-counter.js';
+import { bankersLamp } from '../../src/assets/bankers-lamp.js';
+import { register44 } from '../../src/sideb/first-counter.js';
 import { spawnNeighbor, person, updatePeople } from '../../src/characters.js';
 import { softTextures } from '../../src/smoke.js';
 import { pocketPrint } from '../../src/parcels.js';
@@ -32,6 +34,7 @@ export const catalog = [
     name: 'Cash register',
     group: 'Village Coffee',
     source: 'src/assets/cash-register.js + src/coffee/register.js',
+    flags:'a',
     build: () => ({ drawer: coffeeRegister() }),
   },
   {
@@ -45,9 +48,10 @@ export const catalog = [
     id: 'lamp',
     name: 'Banker’s lamp',
     group: 'Side B',
-    source: 'src/sideb/first-counter.js',
+    source: 'src/assets/bankers-lamp.js',
+    flags:'a',
     build: () => {
-      bankersLamp(0, 0, 0, 0);
+      bankersLamp(-6, 0.983, 0, 0);
     },
   },
   ...[
@@ -64,7 +68,9 @@ export const catalog = [
     name,
     group: 'People',
     source: 'src/characters.js',
+    flags:'m',
     images: [id === 'sal' ? 'salFace' : 'faces'],
     build: () => character(index),
   })),
+  ...library,
 ];

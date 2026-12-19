@@ -359,7 +359,7 @@ function bird(x, z, yaw, seed, scale, home = null) {
     40,
   );
 }
-export function pigeons() {
+function plumage() {
   shapes.bill = new T.CylinderGeometry(0.045, 0.5, 1, 9);
   const shape = (shapes.plume = new T.SphereGeometry(0.5, 8, 5));
   const p = shape.attributes.position;
@@ -368,6 +368,10 @@ export function pigeons() {
     p.setXYZ(i, p.getX(i) * q, p.getY(i) * q, p.getZ(i));
   }
   shape.computeVertexNormals();
+}
+
+export function pigeons() {
+  plumage();
   bird(-1.072, 1.362, 0.96, 0, 1, 0);
   bird(-0.664, 1.537, -2.315, 1, 0.886, 1);
   bird(11.726, -3.101, -0.94, 2, 1.041, 2);

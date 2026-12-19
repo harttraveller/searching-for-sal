@@ -195,7 +195,7 @@ function cabin(i) {
     }
   }
 }
-export function localTrain() {
+function routeBadge() {
   canvas('routeCircle', 138, 138, (c) => {
     c.fillStyle = '#145aa8';
     c.beginPath();
@@ -206,17 +206,24 @@ export function localTrain() {
     c.textAlign = 'center';
     c.fillText('A', 69, 106);
   });
-  for (let i = 0; i < 5; i++)
-    group(11.427, platform + 0.031, -0.139 - 18.31 * i, 0, () => {
-      box(0, -0.117, -9.07, 2.886, 0.234, 18.132, 0x554c40);
-      box(0, 2.267, -9.07, 2.807, 0.113, 18.126, 0xc6bb9e);
-      box(0, 2.361, -9.07, 2.545, 0.104, 18.166, steel);
-      for (let j = 0; j < 4; j++) box(0, -0.264, -5.474 - 2.43 * j, 1.943, 0.25, 2.172, black);
-      for (const side of [-1, 1]) shell(side, i);
-      for (const d of [2.151, 15.982]) truck(d);
-      group(0, 0, 0, 0, () => endwall(true, i === 0, false));
-      group(0, 0, -18.14, pi, () => endwall(false, false, i === 4));
-      cabin(i);
-      riders(i);
-    });
+}
+
+export function localTrain() {
+  routeBadge();
+  for (let i = 0; i < 5; i++) subwayCar(i);
+}
+
+function subwayCar(i) {
+  group(11.427, platform + 0.031, -0.139 - 18.31 * i, 0, () => {
+    box(0, -0.117, -9.07, 2.886, 0.234, 18.132, 0x554c40);
+    box(0, 2.267, -9.07, 2.807, 0.113, 18.126, 0xc6bb9e);
+    box(0, 2.361, -9.07, 2.545, 0.104, 18.166, steel);
+    for (let j = 0; j < 4; j++) box(0, -0.264, -5.474 - 2.43 * j, 1.943, 0.25, 2.172, black);
+    for (const side of [-1, 1]) shell(side, i);
+    for (const d of [2.151, 15.982]) truck(d);
+    group(0, 0, 0, 0, () => endwall(true, i === 0, false));
+    group(0, 0, -18.14, pi, () => endwall(false, false, i === 4));
+    cabin(i);
+    riders(i);
+  });
 }

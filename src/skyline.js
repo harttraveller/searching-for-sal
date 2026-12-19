@@ -46,6 +46,10 @@ function streetBlades(x, z, end) {
   blade('Hudson', 3.51, (end * pi) / 2, 1.494);
 }
 
+function tankShape() {
+  shapes.tankCap ??= new T.CylinderGeometry(0.052, 0.5, 1, 40);
+}
+
 // Every tower is solid. Window spacing is evaluated in metres, independent
 // of the size of the tower or the street's position relative to it.
 export function skyline() {
@@ -53,7 +57,7 @@ export function skyline() {
   function tower(x, z, w, d, y, h, col, style = 'city') {
     box(x, y + h * 0.5, z, w, h, d, col, 'white', 0, 0, 0, style);
   }
-  shapes.tankCap ??= new T.CylinderGeometry(0.052, 0.5, 1, 40);
+  tankShape();
   for (const dir of [-1, 1]) {
     moreStreet(dir);
     // Receding cross streets, gaps at intersections, staggered roof lines.

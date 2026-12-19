@@ -37,7 +37,7 @@ const sleeve = (x, y, z, r, h, c = pewter) =>
   add('pole', x, y, z, 2 * r, h, 2 * r, c, 'white', pi / 2, 0, 0, 'alloy');
 const tag = (id, copy, x, y, z, w, h, fg = '#eae3b5', bg = '#143675', tilt = 0) =>
   plane(x, y, z, w, h, 0xffffff, label(id, copy, bg, fg, 'Arial', w / h), 0, tilt, 0, 'label');
-function coinage() {
+function tokenArt() {
   // Subway token with a real opening. Nearest edges catch the amber
   // spill from a pilot lamp behind the baffle.
   const blank = new T.Shape();
@@ -81,6 +81,10 @@ function coinage() {
       c.rotate((2 * pi) / s.length);
     }
   });
+}
+
+function coinage() {
+  tokenArt();
   const b = 0xc58a39;
   add('subwayToken', 0.015, 0.012, -0.048, 1, 1, 1, b, 'white', -0.22, -0.316, 0.47, 'alloy');
   plane(0.0144, 0.0124, -0.0463, 0.023, 0.023, 0xffffff, 'tokenPress', -0.316, -0.22, 0.47, 'sign');

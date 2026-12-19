@@ -9,7 +9,8 @@
 import { add, box, group, line, pi, pole, ring, solid, wall } from '../render.js';
 import { slide } from '../works.js';
 import { swivel } from './answers.js';
-import { bankersLamp, register44 } from './first-counter.js';
+import { bankersLamp } from '../assets/bankers-lamp.js';
+import { register44 } from './first-counter.js';
 import { brass } from '../block.js';
 import { slip } from './sheet.js';
 import { holds } from './words.js';

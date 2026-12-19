@@ -3,6 +3,8 @@ import { context, formatMessages } from 'esbuild';
 import { readFileSync, watch } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { builders } from './builders.mjs';
+import { images as names, read, residents } from './source.mjs';
 import { fontFaces } from '../fonts.mjs';
 
 process.chdir(fileURLToPath(new URL('../../', import.meta.url)));
@@ -19,13 +21,16 @@ function publish(message = '') {
 }
 
 const bundler = await context({
+  absWorkingDir: process.cwd(),
   entryPoints: ['tools/asset-lab/viewer.js'],
   outdir: '.local/asset-lab',
   write: false,
   bundle: true,
   format: 'esm',
   target: 'es2022',
+  define: { RESIDENTS: residents() },
   plugins: [
+    builders(JSON.parse(read('tools/asset-lab/models.json')).flatMap(([key, , , , ...setup])=>[key,...setup])),
     {
       name: 'live-preview',
       setup(build) {
@@ -46,7 +51,7 @@ watch('tools/asset-lab', (_, file) => {
   if (file === 'index.html') publish(error);
 });
 const fonts = fontFaces();
-const images = new Set(['/faces.webp', '/salFace.webp', '/wood.webp']);
+const images = new Set(names.map(n=>'/'+n+'.webp'));
 watch('art', (_, file) => {
   if (images.has('/' + file)) publish(error);
 });

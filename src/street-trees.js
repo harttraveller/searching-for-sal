@@ -137,13 +137,18 @@ function crown(x, z, s, data, meshes, mat) {
   scene.add(lod);
 }
 
-export function trees() {
+function treeShapes() {
   veins();
   const meshes = [planeLeaf(2), planeLeaf(1), planeLeaf(0)],
     mat = material('veins', 'leaf');
   shapes.planeLeaf = meshes[0];
   shapes.lastShoot = new T.CylinderGeometry(0.146, 0.5, 1, 3, 1, true);
   shapes.bough = new T.CylinderGeometry(0.324, 0.5, 1, 6, 1, true);
+  return { meshes, mat };
+}
+
+export function trees() {
+  const { meshes, mat } = treeShapes();
   const palette = [0xffc13b, 0xf5a22b, 0xf7791a, 0xe54913, 0xffda66, 0xc2400e, 0xfec350, 0xdd6519, 0xeebe44];
   beds.forEach(([x, z, s], i) => {
     const rand = variation(16283 + i * 7634),

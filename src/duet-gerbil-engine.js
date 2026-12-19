@@ -345,7 +345,8 @@ function eyeUnderCar() {
   return ly < HOLE.y - 0.005 && abs(lx) < 0.98 && lz > -2.55 && lz < 2.6;
 }
 
-export function gerbilEngine() {
+// For a cutaway, leave the casing off and expose the moving parts from any angle.
+export function gerbilEngine(cutaway = false) {
   pictures();
   const box = shapes.box,
     pole = shapes.pole,
@@ -414,12 +415,15 @@ export function gerbilEngine() {
       state.u = state.from + ((state.open ? 1 : 0) - state.from) * k;
       if (k >= 1) state.start = -1;
     }
-    const gate = state.u > 0.01 && eyeUnderCar();
+    const gate = cutaway || (state.u > 0.01 && eyeUnderCar());
     for (const p of pools) {
       p.mesh.count = 0;
       if (p.gated) p.mesh.visible = gate;
     }
-    mask.visible = gate;
+    mask.visible = gate && !cutaway;
+    if (cutaway) {
+      walls.mesh.visible = lid.mesh.visible = pins.mesh.visible = stencil.mesh.visible = false;
+    }
 
     // Rim: a pressed lip round the opening, always there.
     const lip = 0.012;
@@ -748,6 +752,7 @@ export function gerbilEngine() {
       );
     }
 
+    if (cutaway === "gerbil") for (const p of pools) p.mesh.count = 0;
     // The gerbil, a little way up the front of the wheel.
     const lean = -0.22 + 0.05 * go,
       psi = -pi / 2 + lean,
@@ -859,6 +864,8 @@ export function gerbilEngine() {
       prev = p;
     }
     balls.put(M(prev[0], prev[1], prev[2], 0.012, 0.009, 0.009), 0x4a3522);
+
+    if (cutaway === "gerbil") return finish(true);
 
     // The water bottle, clipped to the left wall, spout to the wheel.
     const bx = -W + 0.022,
@@ -975,7 +982,7 @@ export function gerbilEngine() {
       },
       () => {},
     );
-    touch(
+    if (!cutaway) touch(
       0,
       HOLE.y,
       (HOLE.z0 + HOLE.z1) / 2,
