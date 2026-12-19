@@ -1,4 +1,5 @@
-import { box, line, ring } from '../../../render.js';
+import { loft } from '../../profiles.js';
+import { group, add, pi, ball, line, ring } from '../../../render.js';
 import { scope } from '../../../peephole.js';
 import { baysFor } from '../../../addresses.js';
 import { egg } from '../../../eggs/kit.js';
@@ -24,11 +25,96 @@ export function kaleidoscope() {
   // Paper stars on the tube, and the brass caps.
   for (let k = 0; k < 5; k++) {
     const t = 0.15 + k * 0.17;
-    ring(e[0] + (o[0] - e[0]) * t, r, e[2] + (o[2] - e[2]) * t, r * 1.01, 0.0016, k % 2 ? 0xe9c25a : 0xd94c3a, 0, a, 'lit');
+    ring(
+      e[0] + (o[0] - e[0]) * t,
+      r,
+      e[2] + (o[2] - e[2]) * t,
+      r * 1.01,
+      0.0016,
+      k % 2 ? 0xe9c25a : 0xd94c3a,
+      0,
+      a,
+      'lit',
+    );
   }
   ring(...e, r * 0.98, 0.003, 0xb7924a, 0, a, 'alloy');
   ring(...o, r * 1.04, 0.004, 0xb7924a, 0, a, 'alloy');
   line(...o, o[0] + dx * 0.01, r, o[2] + dz * 0.01, r * 0.92, 0xe8eef0, 'pole', 'white', 'glass');
+  group(...e, a, () => {
+    const brass = 0xbb964c;
+    add(
+      loft('mirrorEnd', [
+        [0, 0.021],
+        [0.005, 0.019],
+        [0.008, 0.014],
+        [0.008, 0.006],
+        [0, 0.006],
+        [0, 0.021],
+      ]),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      brass,
+      'white',
+      -pi / 2,
+      0,
+      0,
+      'alloy',
+    );
+    line(0, 0, 0, 0, 0, -0.002, 0.0065, 0x1b2531);
+    ring(0, 0, -0.008, 0.006, 0.0012, 0x4d422e);
+    add(
+      loft('mirrorCell', [
+        [0, 0.022],
+        [0.005, 0.023],
+        [0.016, 0.023],
+        [0.017, 0.02],
+        [0.017, 0.019],
+        [0, 0.019],
+        [0, 0.022],
+      ]),
+      0,
+      0,
+      len,
+      1,
+      1,
+      1,
+      brass,
+      'white',
+      pi / 2,
+      0,
+      0,
+      'alloy',
+    );
+    for (let k = 0; k < 14; k++) {
+      const angle = k * 2.4,
+        d = 0.014 * Math.sqrt(k / 13);
+      add(
+        'pebble',
+        d * Math.sin(angle),
+        d * Math.cos(angle),
+        len + 0.009,
+        0.008,
+        0.009,
+        0.007,
+        [0xb83024, 0x4a9376, 0x7176be, 0xdfac2a][k % 4],
+        'white',
+        angle,
+        0,
+        0,
+        'alloy',
+      );
+    }
+    line(0, 0, len + 0.015, 0, 0, len + 0.016, 0.019, 0xadcece, 'pole', 'white', 'glass');
+    for (let i = 0; i < 5; i++)
+      for (let j = 0; j < 7; j++) {
+        const theta = (j * 2 * pi) / 7 + 0.61 * i;
+        ball(0.022 * Math.sin(theta), 0.022 * Math.cos(theta), 0.017 + i * 0.041, 0.004, 0.004, 0.005, 0xe0ba5a);
+      }
+  });
   const win = baysFor(1, 2).reduce((b, w) => (Math.abs(w - x) < Math.abs(b - x) ? w : b));
   scope(e[0], r, e[2], {
     kind: 'kaleidoscope',
@@ -43,6 +129,10 @@ export function kaleidoscope() {
   });
   worked.hear((kind, d) => {
     if (kind === 'scope' && d?.id === 'kaleidoscope-45')
-      egg('kaleidoscope-45', 'Three mirrors', 'Lay down on the floor of the twins’ room at 45 Hudson and looked at the window through their kaleidoscope.');
+      egg(
+        'kaleidoscope-45',
+        'Three mirrors',
+        'Lay down on the floor of the twins’ room at 45 Hudson and looked at the window through their kaleidoscope.',
+      );
   });
 }

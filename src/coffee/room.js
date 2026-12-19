@@ -35,7 +35,7 @@ function tables() {
       if (!i) {
         // The crossword, half done in pen; the glasses open beside it.
         flatSlip('cfCross', 0.05, table + 0.0012, 0.05, 0.2, 0xf1ead8, 0.25);
-        pencilStub(.22,table,.12,.676,0x1d2a4a,.126);
+        pencilStub(0.22, table, 0.12, 0.676, 0x1d2a4a, 0.126);
         group(-0.16, table, 0.18, 0.7, () => {
           const frame = 0x2b2420;
           line(-0.007, 0.031, 0, 0.007, 0.031, 0, 0.0016, frame);
@@ -55,7 +55,19 @@ function tables() {
           for (let k = 0; k < 7; k++) ring(-0.05 + 0.017 * k, 0, 0, 0.0285, 0.003, 0x6a2531, 0, pi / 2);
           for (let k = 0; k < 4; k++) {
             const a = (k * pi) / 2;
-            line(0.03, 0.022 * Math.sin(a), 0.022 * Math.cos(a), 0.13, 0.03 * Math.sin(a) - 0.01, 0.03 * Math.cos(a), 0.0016, 0xb9b4a8, 'pole', 'white', 'alloy');
+            line(
+              0.03,
+              0.022 * Math.sin(a),
+              0.022 * Math.cos(a),
+              0.13,
+              0.03 * Math.sin(a) - 0.01,
+              0.03 * Math.cos(a),
+              0.0016,
+              0xb9b4a8,
+              'pole',
+              'white',
+              'alloy',
+            );
           }
         });
         ball(-0.2, table + 0.034, 0.12, 0.07, 0.066, 0.07, 0x7c2f3a);
@@ -78,39 +90,64 @@ function chessClock() {
       tag('cfClock', 0, 0.035, 0.0287, 0.15);
       for (const k of [0, 1]) {
         const cx = k ? 0.0375 : -0.0375;
-        ring(cx,.035,.03,.028,.0021,brass);
-        line(cx,.035,.029,cx,.035,.032,.002,brass);
-        pole(cx,.071,0,.007,.005,brass);
+        ring(cx, 0.035, 0.03, 0.028, 0.0021, brass);
+        line(cx, 0.035, 0.029, cx, 0.035, 0.032, 0.002, brass);
+        pole(cx, 0.071, 0, 0.007, 0.005, brass);
         // A minute hand on each dial, the flag on black's.
-        const hand = animateParts(cx, 0.035, 0.0295, (m) => {
-          const r = remaining(k);
-          if (k === 1 && st.run === 1 && r <= 0) {
-            st.left[1] = 0;
-            st.run = -1;
-            st.fell = now();
-            flag.asleep = false;
-            st.audio?.coffee?.('flag');
-            egg('coffee-flag', 'The flag', 'You started black’s clock on the chess table at Village Coffee and the flag fell four seconds later.');
-          }
-          m.makeRotationZ(-2 * pi * ((3600 - r) % 3600) / 3600);
-          return st.run !== k;
-        }, () => box(cx, 0.035 + 0.011, 0.0297, 0.0016, 0.022, 0.0008, 0x161616), 4);
+        const hand = animateParts(
+          cx,
+          0.035,
+          0.0295,
+          (m) => {
+            const r = remaining(k);
+            if (k === 1 && st.run === 1 && r <= 0) {
+              st.left[1] = 0;
+              st.run = -1;
+              st.fell = now();
+              flag.asleep = false;
+              st.audio?.coffee?.('flag');
+              egg(
+                'coffee-flag',
+                'The flag',
+                'You started black’s clock on the chess table at Village Coffee and the flag fell four seconds later.',
+              );
+            }
+            m.makeRotationZ((-2 * pi * ((3600 - r) % 3600)) / 3600);
+            return st.run !== k;
+          },
+          () => box(cx, 0.035 + 0.011, 0.0297, 0.0016, 0.022, 0.0008, 0x161616),
+          4,
+        );
         st[k] = hand;
         // The button on top: down on the side whose clock is stopped.
-        const button = animateParts(cx, 0.07, 0, (m) => {
-          m.makeTranslation(0, st.pressed === k ? -0.006 : 0, 0);
-          return true;
-        }, () => {
-          pole(cx, 0.078, 0, 0.007, 0.016, walnut);
-          pole(cx, 0.087, 0, 0.009, 0.004, 0x1a1a1a);
-        }, 4);
+        const button = animateParts(
+          cx,
+          0.07,
+          0,
+          (m) => {
+            m.makeTranslation(0, st.pressed === k ? -0.006 : 0, 0);
+            return true;
+          },
+          () => {
+            pole(cx, 0.078, 0, 0.007, 0.016, walnut);
+            pole(cx, 0.087, 0, 0.009, 0.004, 0x1a1a1a);
+          },
+          4,
+        );
         st['b' + k] = button;
       }
-      const flag = animateParts(0.0375 + 0.002, 0.035 + 0.026, 0.03, (m) => {
-        const t = st.fell < 0 ? 0 : now() - st.fell;
-        m.makeRotationZ(-1.4 * Math.min(1, t / 0.15));
-        return st.fell < 0 || t > 0.2;
-      }, () => box(0.0375 + 0.002 + 0.004, 0.035 + 0.026, 0.0302, 0.008, 0.003, 0.0008, 0xb02018), 4);
+      const flag = animateParts(
+        0.0375 + 0.002,
+        0.035 + 0.026,
+        0.03,
+        (m) => {
+          const t = st.fell < 0 ? 0 : now() - st.fell;
+          m.makeRotationZ(-1.4 * Math.min(1, t / 0.15));
+          return st.fell < 0 || t > 0.2;
+        },
+        () => box(0.0375 + 0.002 + 0.004, 0.035 + 0.026, 0.0302, 0.008, 0.003, 0.0008, 0xb02018),
+        4,
+      );
       flag.asleep = true;
       touch(0, 0.09, 0, 0.1, 1.5, 'Press the clock', (audio) => {
         st.audio = audio;
@@ -135,17 +172,67 @@ function sugar() {
     const pour = { since: -9 };
     const px = -0.25,
       pz = -0.1;
-    const tilt = animateParts(px, table, pz - 0.035, (m) => {
-      const t = now() - pour.since;
-      m.makeRotationX(-1.6 * Math.sin(pi * Math.min(1, Math.max(0, t) / 1.8)));
-      return t > 1.9;
-    }, () => {
-      add('round',px,table+.06,pz,.066,.12,.066,0xe4efec,'white',0,0,0,'bottleglass');
-      add('round',px,table+.036,pz,.059,.065,.059,0xfbfaf6);
-      ball(px+.003,table+.067,pz,.05,.021,.056,0xfbfaf6);
-      add(loft('dinerSugar',[[0,.033],[.003,.035],[.014,.035],[.022,.027],[.027,.017],[.03,.004]]),px,table+.12,pz,1,1,1,0xc9c6bf,'white',0,0,0,'alloy');
-      add(loft('canePourer',[[0,.006],[.046,.005],[.046,.0035],[0,.004]],16),px,table+.145,pz,1,1,1,0xc9c6bf,'white',-.609,0,0,'alloy');
-    });
+    const tilt = animateParts(
+      px,
+      table,
+      pz - 0.035,
+      (m) => {
+        const t = now() - pour.since;
+        m.makeRotationX(-1.6 * Math.sin(pi * Math.min(1, Math.max(0, t) / 1.8)));
+        return t > 1.9;
+      },
+      () => {
+        add('round', px, table + 0.06, pz, 0.066, 0.12, 0.066, 0xe4efec, 'white', 0, 0, 0, 'bottleglass');
+        add('round', px, table + 0.036, pz, 0.059, 0.065, 0.059, 0xfbfaf6);
+        ball(px + 0.003, table + 0.067, pz, 0.05, 0.021, 0.056, 0xfbfaf6);
+        add(
+          loft('dinerSugar', [
+            [0, 0.033],
+            [0.003, 0.035],
+            [0.014, 0.035],
+            [0.022, 0.027],
+            [0.027, 0.017],
+            [0.03, 0.004],
+          ]),
+          px,
+          table + 0.12,
+          pz,
+          1,
+          1,
+          1,
+          0xc9c6bf,
+          'white',
+          0,
+          0,
+          0,
+          'alloy',
+        );
+        add(
+          loft(
+            'canePourer',
+            [
+              [0, 0.006],
+              [0.046, 0.005],
+              [0.046, 0.0035],
+              [0, 0.004],
+            ],
+            16,
+          ),
+          px,
+          table + 0.145,
+          pz,
+          1,
+          1,
+          1,
+          0xc9c6bf,
+          'white',
+          -0.609,
+          0,
+          0,
+          'alloy',
+        );
+      },
+    );
     tilt.asleep = true;
     touch(px, table + 0.08, pz, 0.07, 1.5, 'Pour some sugar', (audio) => {
       if (now() - pour.since < 2) return;
@@ -159,8 +246,21 @@ function sugar() {
     for (let k = 0; k < 150; k++) {
       const a = k * 2.39996,
         r = 0.038 * Math.sqrt(k / 150) * (1 + 0.25 * Math.sin(k * 7.1)),
-        s = 0.0005 + 0.0004 * ((k * 37) % 11) / 11;
-      box(cx + r * Math.cos(a), table + s * 0.4, cz + r * Math.sin(a), s * 1.3, s * 0.8, s, k % 7 ? 0xffffff : 0xf6f3ea, 'white', a, 0.3 * Math.sin(k), 0.2 * Math.cos(k * 3), 'label');
+        s = 0.0005 + (0.0004 * ((k * 37) % 11)) / 11;
+      box(
+        cx + r * Math.cos(a),
+        table + s * 0.4,
+        cz + r * Math.sin(a),
+        s * 1.3,
+        s * 0.8,
+        s,
+        k % 7 ? 0xffffff : 0xf6f3ea,
+        'white',
+        a,
+        0.3 * Math.sin(k),
+        0.2 * Math.cos(k * 3),
+        'label',
+      );
     }
     // The packet it came from, torn along the top.
     group(-0.31, table + 0.0006, -0.17, 0.4, () => {
@@ -171,30 +271,37 @@ function sugar() {
     // A worker ant carrying one grain home, round and round the spill.
     group(cx, table, cz, 0, () => {
       const r = 0.045;
-      animateParts(0, 0, 0, (m, time) => {
-        m.makeRotationY(time * 0.22);
-        return false;
-      }, () => {
-        const y = 0.0011,
-          dark = 0x1d130e;
-        ball(r, y + 0.0002, 0.0019, 0.0013, 0.0012, 0.0018, dark, 'white', 'porcelain');
-        ball(r, y, 0.0007, 0.0004, 0.0004, 0.0005, dark);
-        ball(r, y + 0.0001, -0.0002, 0.0007, 0.0007, 0.0013, dark);
-        ball(r, y + 0.0003, -0.0014, 0.0011, 0.0009, 0.001, dark);
-        for (const s of [-1, 1]) {
-          line(r + 0.0003 * s, y + 0.0006, -0.0018, r + 0.0011 * s, y + 0.0011, -0.0026, 0.00012, dark);
-          line(r + 0.0011 * s, y + 0.0011, -0.0026, r + 0.0013 * s, y + 0.0004, -0.0032, 0.0001, dark);
-          for (const [dz, fz] of [
-            [-0.0005, -0.0016],
-            [-0.0001, 0.0001],
-            [0.0003, 0.0016],
-          ]) {
-            line(r, y, dz, r + 0.0014 * s, y + 0.0006, dz + (fz - dz) * 0.4, 0.00012, dark);
-            line(r + 0.0014 * s, y + 0.0006, dz + (fz - dz) * 0.4, r + 0.0022 * s, 0.00005, fz, 0.0001, dark);
+      animateParts(
+        0,
+        0,
+        0,
+        (m, time) => {
+          m.makeRotationY(time * 0.22);
+          return false;
+        },
+        () => {
+          const y = 0.0011,
+            dark = 0x1d130e;
+          ball(r, y + 0.0002, 0.0019, 0.0013, 0.0012, 0.0018, dark, 'white', 'porcelain');
+          ball(r, y, 0.0007, 0.0004, 0.0004, 0.0005, dark);
+          ball(r, y + 0.0001, -0.0002, 0.0007, 0.0007, 0.0013, dark);
+          ball(r, y + 0.0003, -0.0014, 0.0011, 0.0009, 0.001, dark);
+          for (const s of [-1, 1]) {
+            line(r + 0.0003 * s, y + 0.0006, -0.0018, r + 0.0011 * s, y + 0.0011, -0.0026, 0.00012, dark);
+            line(r + 0.0011 * s, y + 0.0011, -0.0026, r + 0.0013 * s, y + 0.0004, -0.0032, 0.0001, dark);
+            for (const [dz, fz] of [
+              [-0.0005, -0.0016],
+              [-0.0001, 0.0001],
+              [0.0003, 0.0016],
+            ]) {
+              line(r, y, dz, r + 0.0014 * s, y + 0.0006, dz + (fz - dz) * 0.4, 0.00012, dark);
+              line(r + 0.0014 * s, y + 0.0006, dz + (fz - dz) * 0.4, r + 0.0022 * s, 0.00005, fz, 0.0001, dark);
+            }
           }
-        }
-        box(r, y + 0.0004, -0.0024, 0.0009, 0.0006, 0.0007, 0xfdfcf8, 'white', 0.4, 0.3, 0, 'porcelain');
-      }, 2);
+          box(r, y + 0.0004, -0.0024, 0.0009, 0.0006, 0.0007, 0xfdfcf8, 'white', 0.4, 0.3, 0, 'porcelain');
+        },
+        2,
+      );
     });
   });
 }
@@ -210,10 +317,10 @@ function windowDisplay() {
         y = k % 2 ? 0.82 : 0.5,
         z = k % 2 ? -0.12 : 0.06;
       const bag = () => {
-        eased(x,y+.079,z,.12,.158,.075,kraft);
-        for(const s of [-1,1])box(x,y+.174,z+s*.019,.117,.003,.056,kraft,'white',0,s*.81);
-        eased(x,y+.2,z,.119,.021,.012,0xa67a4a);
-        box(x,y+.194,z+.008,.1,.005,.004,0xd5bd88);
+        eased(x, y + 0.079, z, 0.12, 0.158, 0.075, kraft);
+        for (const s of [-1, 1]) box(x, y + 0.174, z + s * 0.019, 0.117, 0.003, 0.056, kraft, 'white', 0, s * 0.81);
+        eased(x, y + 0.2, z, 0.119, 0.021, 0.012, 0xa67a4a);
+        box(x, y + 0.194, z + 0.008, 0.1, 0.005, 0.004, 0xd5bd88);
         slip('cfRetail', x, y + 0.09, z + 0.0385, 0.09, 0xe9dcc0, 0, 0, 0, 1.0);
       };
       if (k === 2) bagInHand(x, y + 0.1, z, bag);
@@ -224,14 +331,76 @@ function windowDisplay() {
       slip('cfPrice', 0, 0.09, 0.008, 0.19, 0x1f2a26, 0, -0.15, 0, 1.0);
       line(0, 0.01, -0.06, 0, 0.13, 0.0, 0.004, walnut);
     });
-    for (let k = 0; k < 30; k++) ball(-0.38 + 0.025 * (k % 11), 0.505, 0.14 + 0.012 * Math.floor(k / 11), 0.011, 0.007, 0.008, k % 3 ? 0x4a2412 : 0x3a1a0c);
+    for (let k = 0; k < 30; k++)
+      ball(
+        -0.38 + 0.025 * (k % 11),
+        0.505,
+        0.14 + 0.012 * Math.floor(k / 11),
+        0.011,
+        0.007,
+        0.008,
+        k % 3 ? 0x4a2412 : 0x3a1a0c,
+      );
   });
 }
 // ---- The dogs' water bowl by the door ------------------------------------
 function bowl() {
-  const c=0xbab7ae;
-  add(loft('cafeDogBowl',[[0,0],[0,.106],[.004,.109],[.04,.099],[.044,.101],[.046,.098],[.044,.093],[.012,.086],[.009,.07],[.009,0]],40),-.5,0,-.55,1,1,1,c,'white',0,0,0,'metal');
-  add(loft('lappingWater',[[.012,0],[.012,.084],[.036,.09],[.033,.087],[.032,0]],40),-.5,0,-.55,1,1,1,0xaecbd1,'white',0,0,0,'bottleglass');
+  const c = 0xbab7ae;
+  add(
+    loft(
+      'cafeDogBowl',
+      [
+        [0, 0],
+        [0, 0.106],
+        [0.004, 0.109],
+        [0.04, 0.099],
+        [0.044, 0.101],
+        [0.046, 0.098],
+        [0.044, 0.093],
+        [0.012, 0.086],
+        [0.009, 0.07],
+        [0.009, 0],
+      ],
+      40,
+    ),
+    -0.5,
+    0,
+    -0.55,
+    1,
+    1,
+    1,
+    c,
+    'white',
+    0,
+    0,
+    0,
+    'metal',
+  );
+  add(
+    loft(
+      'lappingWater',
+      [
+        [0.012, 0],
+        [0.012, 0.084],
+        [0.036, 0.09],
+        [0.033, 0.087],
+        [0.032, 0],
+      ],
+      40,
+    ),
+    -0.5,
+    0,
+    -0.55,
+    1,
+    1,
+    1,
+    0xaecbd1,
+    'white',
+    0,
+    0,
+    0,
+    'bottleglass',
+  );
 }
 export function coffeeRoom() {
   bench();

@@ -1,3 +1,5 @@
+import { loft } from '../assets/profiles.js';
+import { cutout } from '../assets/miniatures.js';
 // What the floors of the flats are built from. All in the room's own frame:
 // y is height above the boards, metres. Small things are one static
 // instance each, so the size cull drops them from far away; the decals of
@@ -341,13 +343,22 @@ export const lost = {
 export const left = {
   shoe(x, z, a, c = 0x2b211c, tilt = 0) {
     group(x, 0, z, a, () => {
-      group(0, 0, 0, 0, () => {
-        add('cushion', 0, 0.011, 0.005, 0.1, 0.022, 0.285, 0x16120f, 'white', 0, 0, 0, 'lit');
-        add('cushion', 0, 0.045, 0.045, 0.094, 0.07, 0.2, c, 'white', 0.05, 0, 0, 'lit');
-        add('upholstery', 0, 0.055, -0.085, 0.088, 0.085, 0.09, c, 'white', 0, 0, 0, 'lit');
-        add('cushion', 0, 0.088, -0.045, 0.062, 0.012, 0.09, 0x0c0a09, 'white', 0, 0, 0, 'lit');
-        box(0, 0.016, -0.118, 0.07, 0.03, 0.045, 0x16120f);
-      }, 1, 0, tilt);
+      group(
+        0,
+        0,
+        0,
+        0,
+        () => {
+          add('cushion', 0, 0.011, 0.005, 0.1, 0.022, 0.285, 0x16120f, 'white', 0, 0, 0, 'lit');
+          add('cushion', 0, 0.045, 0.045, 0.094, 0.07, 0.2, c, 'white', 0.05, 0, 0, 'lit');
+          add('upholstery', 0, 0.055, -0.085, 0.088, 0.085, 0.09, c, 'white', 0, 0, 0, 'lit');
+          add('cushion', 0, 0.088, -0.045, 0.062, 0.012, 0.09, 0x0c0a09, 'white', 0, 0, 0, 'lit');
+          box(0, 0.016, -0.118, 0.07, 0.03, 0.045, 0x16120f);
+        },
+        1,
+        0,
+        tilt,
+      );
     });
   },
   // Shoes kicked off: one upright, one on its side and turned.
@@ -361,8 +372,70 @@ export const left = {
       [0.15, 0.2, 2.6],
     ])
       group(x + dx, 0, z + dz, a + b, () => {
-        box(0, 0.025, 0, 0.1, 0.05, 0.28, 0xd8cfc0);
-        add('upholstery', 0, 0.075, 0.04, 0.1, 0.07, 0.17, 0x2f5f8a, 'white', 0, 0, 0, 'lit');
+        const sole = cutout(
+          'clogFoot',
+          [
+            [0, -0.14],
+            [0.028, -0.133],
+            [0.043, -0.108],
+            [0.04, -0.068],
+            [0.039, -0.026],
+            [0.05, 0.021],
+            [0.054, 0.083],
+            [0.048, 0.114],
+            [0.031, 0.132],
+            [0.005, 0.14],
+            [-0.022, 0.138],
+            [-0.044, 0.121],
+            [-0.054, 0.092],
+            [-0.053, 0.028],
+            [-0.041, -0.024],
+            [-0.042, -0.102],
+            [-0.031, -0.128],
+          ],
+          1,
+        );
+        add(sole, 0, 0.019, 0, 1, 0.022, 1, 0xd8cfc0);
+        add(sole, 0, 0.015, 0, 1.01, 0.006, 1.01, 0x947c65);
+        for (const [d, r] of [
+          [-0.095, 0.29],
+          [0.077, 0.36],
+        ])
+          add(sole, 0, 0, d, 0.94, 0.019, r, 0x5e4939);
+        add(
+          loft(
+            'clogVamp',
+            [
+              [-0.027, 0.041, 0.037],
+              [-0.016, 0.045, 0.044],
+              [0.038, 0.052, 0.048],
+              [0.091, 0.051, 0.034],
+              [0.119, 0.042, 0.025],
+              [0.133, 0.028, 0.018],
+              [0.138, 0],
+              [0.132, 0],
+              [0.128, 0.025, 0.015],
+              [0.11, 0.039, 0.022],
+              [0.076, 0.048, 0.035],
+              [0.029, 0.047, 0.042],
+              [-0.018, 0.041, 0.039],
+              [-0.027, 0.038, 0.033],
+              [-0.027, 0.041, 0.037],
+            ],
+            24,
+          ),
+          0,
+          0.055,
+          0,
+          1,
+          0.99,
+          1,
+          0x2f5f8a,
+          'white',
+          pi / 2,
+        );
+        for (const t of [-1, 1]) line(0.044 * t, 0.053, -0.016, 0.05 * t, 0.053, -0.016, 0.008, 0xcda764);
+        ring(0, 0.053, -0.018, 0.043, 0.0029, 0x254868);
       });
   },
   slippers(x, z, a) {
@@ -370,7 +443,9 @@ export const left = {
       [0, 0, 0.2],
       [0.12, 0.3, -0.9],
     ])
-      group(x + dx, 0, z + dz, a + b, () => add('cushion', 0, 0.025, 0, 0.1, 0.05, 0.27, 0x7a2f35, 'velvet', 0, 0, 0, 'lit'));
+      group(x + dx, 0, z + dz, a + b, () =>
+        add('cushion', 0, 0.025, 0, 0.1, 0.05, 0.27, 0x7a2f35, 'velvet', 0, 0, 0, 'lit'),
+      );
   },
   pointe(x, z, a) {
     // Pointe shoes, ribbons trailing across the boards.
@@ -380,7 +455,21 @@ export const left = {
     ])
       group(x + dx, 0, z + dz, a + b, () => {
         add('cushion', 0, 0.03, 0, 0.075, 0.06, 0.23, 0xe8b8a8, 'white', 0, 0, 0, 'lit');
-        for (let k = 0; k < 6; k++) box(0.05 + k * 0.03, 0.001, 0.03 + 0.02 * sin(k), 0.03, 0.0015, 0.018, 0xf0c4b4, 'white', k * 0.2, 0, 0, 'petal');
+        for (let k = 0; k < 6; k++)
+          box(
+            0.05 + k * 0.03,
+            0.001,
+            0.03 + 0.02 * sin(k),
+            0.03,
+            0.0015,
+            0.018,
+            0xf0c4b4,
+            'white',
+            k * 0.2,
+            0,
+            0,
+            'petal',
+          );
       });
   },
   bag(x, z, a, c = 0x5a3a24) {
@@ -408,8 +497,37 @@ export const left = {
       }
       box(0, 0.006, 0, 0.48, 0.012, 0.34, 0xb8945e, 'wood');
       for (let k = 0; k < 4; k++)
-        add('quilt', r(-0.06, 0.06), 0.2 + k * 0.035, r(-0.04, 0.04), 0.38, 0.05, 0.26, cloth[k % cloth.length], 'white', r(-0.15, 0.15), r(-0.3, 0.3), r(-0.15, 0.15), 'lit');
-      for (let k = 0; k < 2; k++) add('quilt', 0.42, 0.018 + k * 0.034, 0.05, 0.3, 0.034, 0.24, cloth[(k + 1) % cloth.length], 'white', 0, 0.1 * k, 0, 'lit');
+        add(
+          'quilt',
+          r(-0.06, 0.06),
+          0.2 + k * 0.035,
+          r(-0.04, 0.04),
+          0.38,
+          0.05,
+          0.26,
+          cloth[k % cloth.length],
+          'white',
+          r(-0.15, 0.15),
+          r(-0.3, 0.3),
+          r(-0.15, 0.15),
+          'lit',
+        );
+      for (let k = 0; k < 2; k++)
+        add(
+          'quilt',
+          0.42,
+          0.018 + k * 0.034,
+          0.05,
+          0.3,
+          0.034,
+          0.24,
+          cloth[(k + 1) % cloth.length],
+          'white',
+          0,
+          0.1 * k,
+          0,
+          'lit',
+        );
     });
   },
   cable(points, c = 0xe6e2da) {
@@ -430,7 +548,21 @@ export const left = {
       const w = 0.125;
       for (let i = 0; i < 4; i++)
         for (let j = 0; j < 3; j++)
-          add('plane', -0.25 + w * (i + 0.5), 0.0015, -0.1875 + w * (j + 0.5), w, w, 1, 50 + i + 10 * j, 'floorsKit', -pi / 2, 0, 0, 'edition');
+          add(
+            'plane',
+            -0.25 + w * (i + 0.5),
+            0.0015,
+            -0.1875 + w * (j + 0.5),
+            w,
+            w,
+            1,
+            50 + i + 10 * j,
+            'floorsKit',
+            -pi / 2,
+            0,
+            0,
+            'edition',
+          );
     });
   },
   oranges(x, z, a, r) {
@@ -449,7 +581,8 @@ export const left = {
     // Two sofa cushions on edge, a blanket over them for a roof, one pillow
     // inside: a fort with a way in at each end.
     group(x, 0, z, a, () => {
-      for (const s of [-1, 1]) add('cushion', s * 0.3, 0.24, 0, 0.14, 0.48, 0.62, s < 0 ? 0x5a6a8a : 0x8a5a4a, 'white', 0, 0, s * 0.08, 'lit');
+      for (const s of [-1, 1])
+        add('cushion', s * 0.3, 0.24, 0, 0.14, 0.48, 0.62, s < 0 ? 0x5a6a8a : 0x8a5a4a, 'white', 0, 0, s * 0.08, 'lit');
       add('quilt', 0, 0.49, 0, 0.82, 0.03, 0.7, 0xc8a050, 'white', 0, 0, 0, 'lit');
       for (const s of [-1, 1]) add('quilt', s * 0.4, 0.3, 0, 0.03, 0.42, 0.7, 0xc8a050, 'white', 0, 0, s * 0.12, 'lit');
       add('cushion', 0, 0.06, -0.12, 0.34, 0.12, 0.26, 0xe8e0d0, 'white', 0, 0.3, 0, 'lit');
@@ -470,7 +603,17 @@ export const left = {
   tape(x, z, a, r) {
     // Rolls of coloured tape, the dancers' marks.
     for (const [k, c] of [0xe23a3a, 0x3a8ae2, 0xf0d23a].entries())
-      ring(x + k * 0.07, 0.009 + (k === 2 ? 0.018 : 0), z + (k === 2 ? 0.03 : r(-0.02, 0.02)) - (k === 2 ? 0.0 : 0), 0.035, 0.018, c, 0, 0, 'lit');
+      ring(
+        x + k * 0.07,
+        0.009 + (k === 2 ? 0.018 : 0),
+        z + (k === 2 ? 0.03 : r(-0.02, 0.02)) - (k === 2 ? 0.0 : 0),
+        0.035,
+        0.018,
+        c,
+        0,
+        0,
+        'lit',
+      );
   },
   can(x, z, a) {
     // A galvanised watering can, and the wet ring it left.
@@ -495,14 +638,38 @@ export const left = {
       for (let k = 0; k < 30; k++) {
         const px = r(-0.3, 0.45),
           pz = r(-0.2, 0.3);
-        line(px, r(0.003, 0.25), pz, px + r(-0.08, 0.08), r(0.003, 0.25), pz + r(-0.08, 0.08), 0.0012, 0xc8a870, 'twig', 'white', 'petal');
+        line(
+          px,
+          r(0.003, 0.25),
+          pz,
+          px + r(-0.08, 0.08),
+          r(0.003, 0.25),
+          pz + r(-0.08, 0.08),
+          0.0012,
+          0xc8a870,
+          'twig',
+          'white',
+          'petal',
+        );
       }
     });
   },
   music(x, z, a, r) {
     // Sheet music in a fallen stack, fanned.
     for (let k = 0; k < 6; k++)
-      plane(x + r(-0.04, 0.04) + k * 0.02, 0.001 + k * 0.0006, z + r(-0.04, 0.04), 0.23, 0.305, 0xf0ead8, 'white', a + r(-0.25, 0.25), -pi / 2, 0, 'paper');
+      plane(
+        x + r(-0.04, 0.04) + k * 0.02,
+        0.001 + k * 0.0006,
+        z + r(-0.04, 0.04),
+        0.23,
+        0.305,
+        0xf0ead8,
+        'white',
+        a + r(-0.25, 0.25),
+        -pi / 2,
+        0,
+        'paper',
+      );
   },
   bowl(x, z, c = 0xd8d2c0) {
     add('cap', x, 0.03, z, 0.16, 0.06, 0.16, c, 'white', pi, 0, 0, 'porcelain');

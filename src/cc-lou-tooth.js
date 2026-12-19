@@ -1,4 +1,4 @@
-import {mm,sectioned,coat} from './assets/wildlife.js';
+import { mm, sectioned, coat } from './assets/wildlife.js';
 // Lou Park's tooth. It had been loose for a week and came out on
 // Thursday coming in from school, somewhere between the street door and
 // the stairs, and nobody could find it. It is in the corner where the
@@ -15,8 +15,33 @@ const enamel = 0xf2eee1;
 
 function tooth() {
   // A thin biting edge and a scooped, resorbed root, facing the floor.
-  group(0,.00175,0,0,()=>sectioned('milkIncisor',[[-2.49,0,0,0],[-2.64,.82,.64],[-3.56,1.14,.97],[-3.72,1.64,1.21],[-3.32,1.93,1.38],[-2.03,2.18,1.64],[.12,2.56,1.74],[2.4,2.79,1.25,.34],[3.09,2.7,.76,.5],[3.32,2.3,.53,.5],[3.38,0,0,.5]],0xffffff,coat('milkEnamel',['#fffef1','#fffbe9','#f0e9d2','#e0cfa9','#70513d'])),.001,pi/2);
-
+  group(
+    0,
+    0.00175,
+    0,
+    0,
+    () =>
+      sectioned(
+        'milkIncisor',
+        [
+          [-2.49, 0, 0, 0],
+          [-2.64, 0.82, 0.64],
+          [-3.56, 1.14, 0.97],
+          [-3.72, 1.64, 1.21],
+          [-3.32, 1.93, 1.38],
+          [-2.03, 2.18, 1.64],
+          [0.12, 2.56, 1.74],
+          [2.4, 2.79, 1.25, 0.34],
+          [3.09, 2.7, 0.76, 0.5],
+          [3.32, 2.3, 0.53, 0.5],
+          [3.38, 0, 0, 0.5],
+        ],
+        0xffffff,
+        coat('milkEnamel', ['#fffef1', '#fffbe9', '#f0e9d2', '#e0cfa9', '#70513d']),
+      ),
+    0.001,
+    pi / 2,
+  );
 }
 
 export function louTooth() {

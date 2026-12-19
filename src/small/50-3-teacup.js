@@ -20,11 +20,44 @@ const rim = 0x6a3818,
 // A dried ring: a pale film and a dark rim of n short lengths, thicker
 // where the drop was pinned longest.
 function ring(x, z, R, n, y) {
-  add(loft('teaFilm',[[0,1],[0,0]],48),x,y,z,R,1,R,film,'white',0,0,0,'petal');
+  add(
+    loft(
+      'teaFilm',
+      [
+        [0, 1],
+        [0, 0],
+      ],
+      48,
+    ),
+    x,
+    y,
+    z,
+    R,
+    1,
+    R,
+    film,
+    'white',
+    0,
+    0,
+    0,
+    'petal',
+  );
   for (let k = 0; k < n; k++) {
     const a = (k / n) * 2 * pi,
       w = 0.0009 + 0.0011 * Math.abs(Math.sin(a * 1.5 + 0.4)) * (R / 0.036);
-    plane(x + Math.cos(a) * R, y + 0.00005, z + Math.sin(a) * R, ((2 * pi * R) / n) * 1.15, w, rim, 'white', -a + pi / 2, -pi / 2, 0, 'petal');
+    plane(
+      x + Math.cos(a) * R,
+      y + 0.00005,
+      z + Math.sin(a) * R,
+      ((2 * pi * R) / n) * 1.15,
+      w,
+      rim,
+      'white',
+      -a + pi / 2,
+      -pi / 2,
+      0,
+      'petal',
+    );
   }
 }
 

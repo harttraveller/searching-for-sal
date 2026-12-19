@@ -19,10 +19,11 @@ export function cell(key, aspect, paint) {
 // A note in someone's own hand, wrapped to the cell.
 export function note(key, who, text, aspect = 0.75, px = 30, tool = '') {
   cell(key, aspect, (c, w, h) => {
-    const draw=(size,color)=>write(c,text,w*.08,size*1.25,{who,px:size,width:w*.84,color,tool});
-    let size=px;
-    while(size>10 && draw(size,'transparent').bottom+size*.5>h) size--;
-    draw(size,'#ffffff');
+    const draw = (size, color) =>
+      write(c, text, w * 0.08, size * 1.25, { who, px: size, width: w * 0.84, color, tool });
+    let size = px;
+    while (size > 10 && draw(size, 'transparent').bottom + size * 0.5 > h) size--;
+    draw(size, '#ffffff');
   });
 }
 function sheet() {

@@ -1,4 +1,6 @@
-import { box, add, solid, wall, pole, ring, line, plane, group, pi, animateParts, ball } from './render.js';
+import * as T from 'three';
+import {loft} from './assets/profiles.js';
+import { shapes, box, add, solid, wall, pole, ring, line, plane, group, pi, animateParts, ball } from './render.js';
 import { roofDoor, headroom, headhouses, backWall } from './geography.js';
 import { row, roofRun } from './addresses.js';
 import { label, brass, iron, glow } from './block.js';
@@ -31,7 +33,12 @@ function exteriorDoor(id) {
   wall(center, h / 2 + 0.001, -10.96, span - 0.147, h - 0.002, 0.08, b.wall, b.map);
   for (const s of [-1, 1]) {
     const u = s < 0 ? a : edge;
-    skin(u - s * 0.0368, h * 0.5, -9.474, 0.0735, h, 3.08);
+    if (tin || copper) skin(u - s * 0.0368, h * 0.5, -9.474, 0.0735, h, 3.08);
+    else
+      group(u - s * 0.0368, h * 0.5, -9.474, pi / 2, () => {
+        skin(0, 0, 0, 3.08, h, 0.0735);
+        for (let j = 0; j < 6; j++) box(0, 0.142 + j * 0.136 - h / 2, 0.039 * s, 3.08, 0.005, 0.006, 0x958677);
+      });
     wall(u - s * 0.1103, h * 0.5, -9.46, 0.0735, h, 3.052, lining);
   }
   box(center, h + 0.055, -9.468, span + 0.142, 0.135, 3.414, lip);
@@ -69,8 +76,7 @@ function exteriorDoor(id) {
     box(0, 0.187, 0.041, 0.922, 0.25, 0.019, lead);
     for (let k = 0; k < 4; k++) {
       box(-s * 0.549, 0.202 + k * 0.533, 0.013, 0.047, 0.147, 0.089, iron);
-      for (const y of [-0.052, 0.052])
-        ball(-s * 0.545, 0.205 + k * 0.533 + y, 0.059, 0.027, 0.029, 0.015, lead);
+      for (const y of [-0.052, 0.052]) ball(-s * 0.545, 0.205 + k * 0.533 + y, 0.059, 0.027, 0.029, 0.015, lead);
     }
     box(s * 0.411, 1.015, 0.056, 0.103, 0.219, 0.034, lead);
     line(s * 0.42, 1.02, 0.057, s * 0.42, 1.022, 0.167, 0.022, brass);
@@ -82,14 +88,7 @@ function exteriorDoor(id) {
       0.749,
       0.296,
       0xffffff,
-      label(
-        'roofNo' + id,
-        44 + id + '   HUDSON|STAIR ' + (id % 2 ? 'E' : 'W'),
-        '#e7d9b7',
-        '#2a322e',
-        'Arial',
-        2.52,
-      ),
+      label('roofNo' + id, 44 + id + '   HUDSON|STAIR ' + (id % 2 ? 'E' : 'W'), '#e7d9b7', '#2a322e', 'Arial', 2.52),
       0,
       0,
       0,
@@ -103,7 +102,14 @@ function exteriorDoor(id) {
         0.517,
         0.353,
         0xffffff,
-        label('pleaseLatch', 'LATCH BULKHEAD|HEAT ESCAPES!|— SUPER', '#f5e4c1', '#843622', 'hand:brannigan:felt', 1.471),
+        label(
+          'pleaseLatch',
+          'LATCH BULKHEAD|HEAT ESCAPES!|— SUPER',
+          '#f5e4c1',
+          '#843622',
+          'hand:brannigan:felt',
+          1.471,
+        ),
         0,
         0,
         -0.047,
@@ -120,8 +126,7 @@ function exteriorDoor(id) {
     // Natural ventilation louvres in the party wall.
     const u = x - s * 1.894;
     box(u, 1.512, d + 0.069, 1.045, 0.923, 0.039, 0x191916);
-    for (let i = 0; i < 13; i++)
-      box(u, 1.115 + i * 0.068, d + 0.127, 1.016, 0.062, 0.071, lead, 'white', 0, -0.377);
+    for (let i = 0; i < 13; i++) box(u, 1.115 + i * 0.068, d + 0.127, 1.016, 0.062, 0.071, lead, 'white', 0, -0.377);
   }
 }
 function streetEdge(id) {
@@ -204,9 +209,33 @@ function chimney(x, z, n, tall, brick) {
     for (let y of [tall - 0.151, tall]) box(0, y, 0, w + 0.132, 0.072, 0.722, 0xb59d85);
     for (let i = 0; i < n; i++) {
       const u = (i - (n - 1) / 2) * 0.346;
-      add('cap', u, tall + 0.243, 0, 0.316, 0.476, 0.311, 0xbd6d41);
-      pole(u, tall + 0.492, 0, 0.137, 0.069, 0x9c5835);
-      pole(u, tall + 0.532, 0, 0.106, 0.017, iron);
+      add(
+        loft(
+          'clayFlue',
+          [
+            [0, 0.162],
+            [0.08, 0.148],
+            [0.39, 0.113],
+            [0.458, 0.12],
+            [0.467, 0.14],
+            [0.514, 0.14],
+            [0.526, 0.126],
+            [0.526, 0.096],
+            [0.49, 0.093],
+            [0.1, 0.113],
+            [0, 0.113],
+          ],
+          32,
+        ),
+        u,
+        tall,
+        0,
+        1,
+        1,
+        1,
+        0xad5b36,
+      );
+      pole(u, tall + 0.117, 0, 0.11, 0.01, iron);
     }
   });
 }
@@ -222,25 +251,21 @@ function turbine(x, z) {
       0,
       (m, t) => m.makeRotationY(t * 0.793 + Math.cos(0.49 * t) + x),
       () => {
-        ball(0, 0.61, 0, 0.417, 0.342, 0.416, steel);
-        for (let i = 0; i < 19; i++)
-          group(0, 0, 0, (2 * pi * i) / 19, () => {
-            for (let k = -1; k <= 1; k++) {
-              box(
-                k * 0.037,
-                0.605 + k * 0.099,
-                k ? 0.172 : 0.214,
-                0.06,
-                0.147,
-                0.033,
-                zinc,
-                'white',
-                0.372,
-                k * -0.552,
-                -0.284,
-              );
-            }
-          });
+        if (!shapes.turbineFin) {
+          // Twist each sheet around the bearing with an open slot behind it.
+          const fin = new T.BoxGeometry(1, 1, 1, 2, 14, 1);
+          const p = fin.attributes.position;
+          for (let j = 0; j < p.count; j++) {
+            const v = p.getY(j),
+              angle = v * 0.48 + p.getX(j) * 0.214;
+            const r = 0.226 - v * v * 0.29 + p.getX(j) * 0.029 + p.getZ(j) * 0.004;
+            p.setXYZ(j, r * Math.sin(angle), 0.605 + 0.301 * v, r * Math.cos(angle));
+          }
+          fin.computeVertexNormals();
+          shapes.turbineFin = fin;
+        }
+        pole(0, 0.602, 0, 0.018, 0.307, steel);
+        for (let i = 0; i < 19; i++) add('turbineFin', 0, 0, 0, 1, 1, 1, zinc, 'white', 0, (i * 2 * pi) / 19);
         pole(0, 0.764, 0, 0.166, 0.049, lead);
         pole(0, 0.798, 0, 0.067, 0.029, steel);
       },

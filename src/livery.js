@@ -443,28 +443,45 @@ function fir({ x, y, z }) {
 function cap() {
   // Scuffed navy baseball cap, bill bent down on one side.
   group(-0.424, 0.986, -1.392, -2.499, () => {
-    const profile=[[0,.101],[.018,.104],[.051,.1],[.079,.087],[.097,.068],[.109,.044],[.116,0]];
-    add(loft('nyCap',profile,32),0,0,0,1,1,1,0x1a3659);
-    ball(0,.012,.091,.209,.019,.184,0x172d4c);
-    ball(0,.118,0,.019,.014,.018,orange);
-    for(let i=0;i<6;i++){
-      const seam=contourTube('capSeam',profile.map(([y,r])=>[0,y,r]),.0011,14,5);
-      add(seam,0,0,0,1,1,1,0x536381,'white',0,pi*(i+.5)/3);
+    const profile = [
+      [0, 0.101],
+      [0.018, 0.104],
+      [0.051, 0.1],
+      [0.079, 0.087],
+      [0.097, 0.068],
+      [0.109, 0.044],
+      [0.116, 0],
+    ];
+    add(loft('nyCap', profile, 32), 0, 0, 0, 1, 1, 1, 0x1a3659);
+    ball(0, 0.012, 0.091, 0.209, 0.019, 0.184, 0x172d4c);
+    ball(0, 0.118, 0, 0.019, 0.014, 0.018, orange);
+    for (let i = 0; i < 6; i++) {
+      const seam = contourTube(
+        'capSeam',
+        profile.map(([y, r]) => [0, y, r]),
+        0.0011,
+        14,
+        5,
+      );
+      add(seam, 0, 0, 0, 1, 1, 1, 0x536381, 'white', 0, (pi * (i + 0.5)) / 3);
     }
-    canvas('nyEmbroidery',160,144,(ctx)=>{
-      ctx.textAlign='center';ctx.fillStyle='#ee962e';ctx.font='bold 90px Georgia';ctx.fillText('NY',80,107,148);
+    canvas('nyEmbroidery', 160, 144, (ctx) => {
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ee962e';
+      ctx.font = 'bold 90px Georgia';
+      ctx.fillText('NY', 80, 107, 148);
     });
-    plane(0,.059,.097,.061,.05,0xffffff,'nyEmbroidery',0,-.39,0,'sign');
+    plane(0, 0.059, 0.097, 0.061, 0.05, 0xffffff, 'nyEmbroidery', 0, -0.39, 0, 'sign');
   });
 }
 function childCarrier() {
   group(-0.406, 0.663, -0.938, 0, () => {
     for (const s of [-1, 1]) {
-      eased(0.177 * s, 0.234, -0.014, 0.116, 0.455, 0.326, 0x475057,0,-.074,0,'lit','white',.47);
-      eased(0.136 * s, 0.418, 0.033, 0.102, 0.247, 0.208,0x7e8b8d,0,0,0,'lit','white',.47);
-      box(.042*s,.257,.041,.04,.254,.012,slate,'white',0,-.47,-s*.23);
-      eased(.061*s,.321,.01,.055,.102,.024,0x314049,0,-.47,-s*.23);
-      line(.052*s,.139,.098,.154*s,.162,.057,.012,slate);
+      eased(0.177 * s, 0.234, -0.014, 0.116, 0.455, 0.326, 0x475057, 0, -0.074, 0, 'lit', 'white', 0.47);
+      eased(0.136 * s, 0.418, 0.033, 0.102, 0.247, 0.208, 0x7e8b8d, 0, 0, 0, 'lit', 'white', 0.47);
+      box(0.042 * s, 0.257, 0.041, 0.04, 0.254, 0.012, slate, 'white', 0, -0.47, -s * 0.23);
+      eased(0.061 * s, 0.321, 0.01, 0.055, 0.102, 0.024, 0x314049, 0, -0.47, -s * 0.23);
+      line(0.02 * s, 0.139, 0.098, 0.154 * s, 0.162, 0.057, 0.012, slate);
     }
     eased(0, 0.295, -0.107, 0.396, 0.581, 0.153, 0x6d888c, 0, -0.147);
     eased(0, 0.065, 0.094, 0.34, 0.125, 0.314, 0x476e78);

@@ -50,7 +50,20 @@ function slicer() {
     // The receiving plate behind the blade: what has been cut so far.
     box(0.05, 0.095, 0.15, 0.24, 0.006, 0.08, steel, 'white', 0, 0, 0, 'metal');
     for (let k = 0; k < 7; k++)
-      add('ball', 0.05 + 0.006 * Math.sin(k * 2.1), 0.1 + k * 0.0022, 0.15 + 0.004 * Math.cos(k * 1.3), 0.1, 0.0026, 0.07, k % 3 ? ham : 0xe3a29b, 'white', 0, k * 0.4, 0);
+      add(
+        'ball',
+        0.05 + 0.006 * Math.sin(k * 2.1),
+        0.1 + k * 0.0022,
+        0.15 + 0.004 * Math.cos(k * 1.3),
+        0.1,
+        0.0026,
+        0.07,
+        k % 3 ? ham : 0xe3a29b,
+        'white',
+        0,
+        k * 0.4,
+        0,
+      );
     // The blade spins; a notch from the sharpener and three hub bolts let
     // the eye see it turn.
     const blade = animateParts(
@@ -97,13 +110,24 @@ function slicer() {
         add('pole', -0.01, 0.17, 0.016, 0.118, 0.002, 0.118, 0xf0b3ad, 'white', pi / 2);
         add('pole', -0.01, 0.17, -0.137, 0.11, 0.004, 0.11, 0xb0634d, 'white', pi / 2);
         // The pusher arm with its prongs, and its black handle.
-        add('round',-.01,.17,-.148,.104,.012,.104,steel,'white',pi/2,0,0,'metal');
-        for(let j=0;j<7;j++){
-          const a=j*2*pi/7;
-          add('pole',-.01+.035*Math.sin(a),.17+.035*Math.cos(a),-.14,.006,.014,.006,steel,'white',pi/2);
+        add('round', -0.01, 0.17, -0.148, 0.104, 0.012, 0.104, steel, 'white', pi / 2, 0, 0, 'metal');
+        for (let j = 0; j < 7; j++) {
+          const a = (j * 2 * pi) / 7;
+          add(
+            'pole',
+            -0.01 + 0.035 * Math.sin(a),
+            0.17 + 0.035 * Math.cos(a),
+            -0.14,
+            0.006,
+            0.014,
+            0.006,
+            steel,
+            'white',
+            pi / 2,
+          );
         }
-        line(-.092,.12,-.143,-.092,.17,-.159,.009,steel);
-        line(-.092,.17,-.159,-.01,.17,-.159,.009,steel);
+        line(-0.092, 0.12, -0.143, -0.092, 0.17, -0.159, 0.009, steel);
+        line(-0.092, 0.17, -0.159, -0.01, 0.17, -0.159, 0.009, steel);
         line(-0.01, 0.17, -0.157, -0.01, 0.33, -0.2, 0.008, steel, 'pole', 'white', 'metal');
         add('ball', -0.01, 0.34, -0.205, 0.05, 0.035, 0.035, 0x1a1715);
       },
@@ -133,17 +157,28 @@ function slicer() {
 function waiting() {
   group(0.12, top, -0.72, 0.2, () => {
     box(0, 0.001, 0, 0.32, 0.002, 0.3, 0xf2ead8, 'white', 0, 0, 0, 'petal');
-    for (const [x, open] of [[-0.065, 0], [0.075, 1]]) {
-      const roll=loft('deliRoll',[[0,0],[.003,.033],[.011,.05],[.021,.056],[.03,.054],[.031,0]]);
-      add(roll,x,.002,0,1,1,.95,0xc98a45);
-      pole(x,.033,0,.049,.001,0xf3d6a3);
-      if (!open) for (let k=0;k<5;k++){
-        const a=k*2*pi/5;
-        group(x,.035+k*.002,0,a,()=>{
-          add('ball',.018,.002,0,.081,.005,.067,ham,'white',.12);
-          add('ball',.015,.008,.017,.08,.006,.031,k%2?0xe3a29b:ham,'white',-.26);
-        });
-      }
+    for (const [x, open] of [
+      [-0.065, 0],
+      [0.075, 1],
+    ]) {
+      const roll = loft('deliRoll', [
+        [0, 0],
+        [0.003, 0.033],
+        [0.011, 0.05],
+        [0.021, 0.056],
+        [0.03, 0.054],
+        [0.031, 0],
+      ]);
+      add(roll, x, 0.002, 0, 1, 1, 0.95, 0xc98a45);
+      pole(x, 0.033, 0, 0.049, 0.001, 0xf3d6a3);
+      if (!open)
+        for (let k = 0; k < 5; k++) {
+          const a = (k * 2 * pi) / 5;
+          group(x, 0.035 + k * 0.002, 0, a, () => {
+            add('ball', 0.018, 0.002, 0, 0.081, 0.005, 0.067, ham, 'white', 0.12);
+            add('ball', 0.015, 0.008, 0.017, 0.08, 0.006, 0.031, k % 2 ? 0xe3a29b : ham, 'white', -0.26);
+          });
+        }
     }
     // Mustard on the open half, the knife left across the paper.
     add('ball', 0.075, 0.033, 0.005, 0.07, 0.003, 0.05, 0xcf9e1f, 'white', 0, 0.3, 0);
@@ -164,33 +199,48 @@ function scale() {
     zero = 0.923,
     full = zero + 8.1 * 0.098;
   group(1.219, top, -0.421, 0, () => {
-      eased(0,.043,0,.422,.084,.368,green);
-      eased(0,.104,0,.19,.052,.188,green);
-      box(.1,.052,.184,.091,.006,.005,0x171a17);
-      ring(0,.246,.142,.147,.008,brass);
-      add('round', 0, 0.246, 0, 0.316, 0.252, 0.316, green, 'white', pi / 2);
-      add('round', 0, 0.246, 0.131, 0.289, 0.027, 0.289, cream, 'white', pi / 2);
-      for (let n = 0; n < 46; n++) {
-        const a = 0.923 + n * 0.098;
-        box(
-          0.123 * Math.sin(a),
-          0.246 - 0.123 * Math.cos(a),
-          0.149,
-          0.003,
-          n % 5 ? 0.014 : 0.039,
-          0.005,
-          iron,
-          'white',
-          0,
-          0,
-          a,
-        );
-      }
-      ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
-      pole(0, 0.409, 0, 0.035, 0.093, brass);
-      const pan=loft('scalePan',[[0,0],[0,.053],[.011,.118],[.052,.211],[.071,.22],[.071,.213],[.055,.205],[.017,.115],[.009,.053],[.009,0]],48);
-      add(pan,0,.444,0,1,1,1,steel,'white',0,0,0,'metal');
-      ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
+    eased(0, 0.043, 0, 0.422, 0.084, 0.368, green);
+    eased(0, 0.104, 0, 0.19, 0.052, 0.188, green);
+    box(0.1, 0.052, 0.184, 0.091, 0.006, 0.005, 0x171a17);
+    ring(0, 0.246, 0.142, 0.147, 0.008, brass);
+    add('round', 0, 0.246, 0, 0.316, 0.252, 0.316, green, 'white', pi / 2);
+    add('round', 0, 0.246, 0.131, 0.289, 0.027, 0.289, cream, 'white', pi / 2);
+    for (let n = 0; n < 46; n++) {
+      const a = 0.923 + n * 0.098;
+      box(
+        0.123 * Math.sin(a),
+        0.246 - 0.123 * Math.cos(a),
+        0.149,
+        0.003,
+        n % 5 ? 0.014 : 0.039,
+        0.005,
+        iron,
+        'white',
+        0,
+        0,
+        a,
+      );
+    }
+    ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
+    pole(0, 0.409, 0, 0.035, 0.093, brass);
+    const pan = loft(
+      'scalePan',
+      [
+        [0, 0],
+        [0, 0.053],
+        [0.011, 0.118],
+        [0.052, 0.211],
+        [0.071, 0.22],
+        [0.071, 0.213],
+        [0.055, 0.205],
+        [0.017, 0.115],
+        [0.009, 0.053],
+        [0.009, 0],
+      ],
+      48,
+    );
+    add(pan, 0, 0.444, 0, 1, 1, 1, steel, 'white', 0, 0, 0, 'metal');
+    ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
     const sound = where(0, 0.3, 0);
     const tick = () => {
       const t = now(),
@@ -202,7 +252,8 @@ function scale() {
       st.angle += st.vel * dt;
       return dt;
     };
-    const still = () => (st.s === 0 || st.s === 1) && Math.abs(st.vel) < 2e-3 && Math.abs(st.angle - (st.s ? full : zero)) < 2e-3;
+    const still = () =>
+      (st.s === 0 || st.s === 1) && Math.abs(st.vel) < 2e-3 && Math.abs(st.angle - (st.s ? full : zero)) < 2e-3;
     // The parcel, from beside the scale up onto the pan.
     const from = [-0.37, 0.018, -0.33],
       to = [0, 0.477, 0];
@@ -213,16 +264,20 @@ function scale() {
       (m) => {
         tick();
         const e = st.s * st.s * (3 - 2 * st.s);
-        m.makeTranslation((to[0] - from[0]) * e, (to[1] - from[1]) * e + 0.12 * Math.sin(pi * e), (to[2] - from[2]) * e);
+        m.makeTranslation(
+          (to[0] - from[0]) * e,
+          (to[1] - from[1]) * e + 0.12 * Math.sin(pi * e),
+          (to[2] - from[2]) * e,
+        );
         if (still()) return true;
       },
       () => {
-        eased(...from,.15,.032,.11,0xf4ecda,0,0,0,'lit','white',.22);
-        for(const s of [-1,1]){
-          box(from[0]+s*.075,from[1],from[2],.002,.032,.012,0xc73921);
-          box(from[0],from[1],from[2]+s*.055,.012,.032,.002,0xc73921);
+        eased(...from, 0.15, 0.032, 0.11, 0xf4ecda, 0, 0, 0, 'lit', 'white', 0.22);
+        for (const s of [-1, 1]) {
+          box(from[0] + s * 0.075, from[1], from[2], 0.002, 0.032, 0.012, 0xc73921);
+          box(from[0], from[1], from[2] + s * 0.055, 0.012, 0.032, 0.002, 0xc73921);
         }
-        box(from[0],from[1]+.0165,from[2],.012,.002,.11,0xc73921);
+        box(from[0], from[1] + 0.0165, from[2], 0.012, 0.002, 0.11, 0xc73921);
         box(from[0], from[1] + 0.017, from[2], 0.152, 0.003, 0.012, 0xc73921);
         box(from[0] - 0.02, from[1] + 0.0175, from[2], 0.05, 0.002, 0.03, 0xe7d9b9);
       },

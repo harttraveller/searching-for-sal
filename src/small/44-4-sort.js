@@ -32,7 +32,28 @@ export function sort44() {
     z = -3.52,
     f = 0.0042; // the top of the rug under Ken's table
   // The ring, chalked on the rug round where it lay.
-  add(loft('chalkRing',[[0,1],[0,.94]],64),x,f+.00017,z,.032,1,.032,0xe8e4d6,'white',0,0,0,'petal');
+  add(
+    loft(
+      'chalkRing',
+      [
+        [0, 1],
+        [0, 0.94],
+      ],
+      64,
+    ),
+    x,
+    f + 0.00017,
+    z,
+    0.032,
+    1,
+    0.032,
+    0xe8e4d6,
+    'white',
+    0,
+    0,
+    0,
+    'petal',
+  );
   // The sort, type-high 23.3 mm along x, body 12.7 by 5.6 mm, lying on its
   // side, the face toward +x. Worked, it stands up on its feet.
   const L = 0.0233,
@@ -43,7 +64,16 @@ export function sort44() {
     f,
     z,
     pi / 2,
-    { axis: 'z', title: ['Stand the sort up', 'Lay the sort down'], sound: 'metal', kind: 'thing', time: 0.6, reach: 1.4, then: (up) => up && egg('44-4-sort', 'Cast wrong', 'Stood up the sort of type the short lease found under Ken Sato’s table.') },
+    {
+      axis: 'z',
+      title: ['Stand the sort up', 'Lay the sort down'],
+      sound: 'metal',
+      kind: 'thing',
+      time: 0.6,
+      reach: 1.4,
+      then: (up) =>
+        up && egg('44-4-sort', 'Cast wrong', 'Stood up the sort of type the short lease found under Ken Sato’s table.'),
+    },
     () => {
       group(x, f + S / 2, z, 0, () => {
         box(0, 0, 0, L, S, B, 0x6e6e6a, 'white', 0, 0, 0, 'alloy');
@@ -60,5 +90,20 @@ export function sort44() {
   slip('k44tag', x - 0.006, f + 0.0006, z - B / 2 - 0.026, 0.026, 0xf0e8d4, 0.25, -pi / 2);
   // Ink dust and a paper shaving from the proof.
   line(x + 0.05, f + 0.0004, z + 0.02, x + 0.09, f + 0.0004, z + 0.031, 0.0006, 0xf2eee2, 'pole', 'white', 'petal');
-  for (let k = 0; k < 5; k++) add('pebble', x + 0.02 + 0.006 * k, f + 0.0003, z - 0.03 + 0.004 * (k % 2), 0.0012, 0.0004, 0.001, 0x2a2826, 'white', 0, k, 0, 'petal');
+  for (let k = 0; k < 5; k++)
+    add(
+      'pebble',
+      x + 0.02 + 0.006 * k,
+      f + 0.0003,
+      z - 0.03 + 0.004 * (k % 2),
+      0.0012,
+      0.0004,
+      0.001,
+      0x2a2826,
+      'white',
+      0,
+      k,
+      0,
+      'petal',
+    );
 }

@@ -48,15 +48,29 @@ export function bass() {
       }
   }
   outline.closePath();
+  // The ribs and back share a mould. Only the thin spruce table is pierced.
   shapes.bassBody = new T.ExtrudeGeometry(outline, {
-    depth: 0.165,
-    bevelEnabled: true,
+    depth: 0.153,
     bevelSegments: 3,
-    steps: 1,
-    bevelSize: 0.012,
-    bevelThickness: 0.016,
+    bevelSize: 0.009,
+    bevelThickness: 0.009,
     curveSegments: 12,
   });
+  for (const s of [-1, 1]) {
+    const hole = new T.Path();
+    hole.moveTo(s * 0.131, 0.536);
+    hole.bezierCurveTo(s * 0.16, 0.55, s * 0.132, 0.579, s * 0.124, 0.558);
+    hole.bezierCurveTo(s * 0.149, 0.63, s * 0.093, 0.683, s * 0.096, 0.772);
+    hole.bezierCurveTo(s * 0.122, 0.794, s * 0.081, 0.812, s * 0.082, 0.78);
+    hole.bezierCurveTo(s * 0.074, 0.709, s * 0.127, 0.597, s * 0.114, 0.56);
+    hole.bezierCurveTo(s * 0.11, 0.538, s * 0.118, 0.532, s * 0.131, 0.536);
+    outline.holes.push(hole);
+  }
+  shapes.bassTable = new T.ExtrudeGeometry(outline, { depth: 0.012, bevelEnabled: false, curveSegments: 16 }).scale(
+    1,
+    0.5,
+    1,
+  );
   group(
     -3.695,
     0.004,
@@ -66,7 +80,8 @@ export function bass() {
       const body = [solid(0, 0.812, 0, 0.575, 1.17, 0.251), solid(0, 0.217, -0.052, 0.221, 0.077, 0.151)];
       pole(0, 0.151, -0.083, 0.011, 0.29, silver);
       ball(0, 0.02, -0.083, 0.047, 0.038, 0.047, black);
-      add('bassBody', 0, 0, -0.166, 1, 1, 1, 0xa55a23, 'wood');
+      add('bassBody', 0, 0, -0.166, 1, 1, 1, 0x36180d);
+      add('bassTable', 0, 0, 0.004, 1, 2, 1, 0xd67731, 'wood');
       box(0, 1.409, -0.027, 0.078, 0.671, 0.092, 0xa1581b, 'wood');
       box(0, 1.259, 0.051, 0.087, 0.814, 0.043, black, 'white', 0, -0.062);
       add('ball', 0, 1.759, -0.046, 0.084, 0.255, 0.119, 0x743c20, 'white', -0.197);
@@ -78,23 +93,6 @@ export function bass() {
           line(0, y, -0.041, 0.081 * side, y, -0.041, 0.009, brass);
           ball(0.084 * side, y, -0.041, 0.012, 0.036, 0.033, brass);
         }
-        for (let j = 0; j < 14; j++) {
-          let t = j * 0.462;
-          let X = (a) => side * (0.129 + 0.014 * sin(a) - (0.036 * a) / 6.53);
-          line(
-            X(t),
-            0.545 + 0.037 * t,
-            0.018,
-            X(t + 0.462),
-            0.545 + 0.037 * (t + 0.462),
-            0.018,
-            0.008,
-            0x1d120e,
-            'twig',
-          );
-        }
-        ball(side * 0.129, 0.548, 0.018, 0.027, 0.024, 0.008, black);
-        ball(side * 0.096, 0.784, 0.018, 0.024, 0.024, 0.008, black);
         box(0.052 * side, 0.574, 0.055, 0.017, 0.086, 0.074, 0xeec282);
       }
       box(0, 0.614, 0.097, 0.178, 0.069, 0.012, 0xe3ae72);

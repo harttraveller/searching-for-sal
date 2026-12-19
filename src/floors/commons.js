@@ -31,7 +31,12 @@ function legs(n, len, r, c, spread = 1) {
     const side = k % 2 ? 1 : -1,
       row = Math.floor(k / 2) - (n / 2 - 1) / 2;
     const z0 = row * len * 0.45 * spread;
-    line(side * len * 0.15, len * 0.35, z0, side * len * 0.75, len * 0.05, z0 + row * len * 0.25, r, c, 'twig', 'white', 'petal');
+    const hip = [side * len * 0.15, len * 0.35, z0],
+      knee = [side * len * 0.47, len * (0.46 + 0.09 * cos(k)), z0 + row * len * 0.12],
+      foot = [side * len * 0.71, len * 0.056, z0 + row * len * 0.25];
+    line(...hip, ...knee, r, c, 'twig', 'white', 'petal');
+    line(...knee, ...foot, r * 0.75, c, 'twig', 'white', 'petal');
+    line(...foot, side * len * 0.81, len * 0.027, foot[2] + row * len * 0.04, r * 0.43, c, 'twig', 'white', 'petal');
   }
 }
 const kinds = {

@@ -24,13 +24,18 @@ export function slot44() {
   spill(x + 0.012, z, 0.024, 0.07, 0x4a3016);
   plane(x + 0.0012, y - 0.0102, z, 0.034, 0.0018, 0xffc870, 'white', pi / 2, 0, 0, 'warmpool');
   // The plate round it, screwed to the board.
-  for (const [a, b, w, h] of [[0, 0.0105, 0.048, 0.004], [0, -0.0125, 0.048, 0.003], [0.022, 0, 0.004, 0.024], [-0.022, 0, 0.004, 0.024]])
+  for (const [a, b, w, h] of [
+    [0, 0.0105, 0.048, 0.004],
+    [0, -0.0125, 0.048, 0.003],
+    [0.022, 0, 0.004, 0.024],
+    [-0.022, 0, 0.004, 0.024],
+  ])
     box(x + 0.001, y + b, z + a, 0.002, h, w, 0xb08a46, 'white', 0, 0, 0, 'alloy');
-  for(const s of [-1,1]){
-    box(x+.00135,y-.002,z+s*.0188,.0021,.018,.0013,0x69401e,'white',0,0,0,'alloy');
-    box(x+.00135,y-.002+s*.0087,z,.0021,.0014,.039,0x704324,'white',0,0,0,'alloy');
+  for (const s of [-1, 1]) {
+    box(x + 0.00135, y - 0.002, z + s * 0.0188, 0.0021, 0.018, 0.0013, 0x69401e, 'white', 0, 0, 0, 'alloy');
+    box(x + 0.00135, y - 0.002 + s * 0.0087, z, 0.0021, 0.0014, 0.039, 0x704324, 'white', 0, 0, 0, 'alloy');
   }
-  box(x+.0014,y-.009,z,.002,.0018,.036,0x987234,'white',0,0,0,'alloy');
+  box(x + 0.0014, y - 0.009, z, 0.002, 0.0018, 0.036, 0x987234, 'white', 0, 0, 0, 'alloy');
   // The flap, hinged along its top edge.
   swing(
     x + 0.0025,
@@ -47,7 +52,11 @@ export function slot44() {
       then: (open, audio, notify) => {
         if (!open) return;
         notify?.('A warm draught comes up the chute. Far below, something knocks twice.', 3200);
-        egg('44-hall-slot', 'Stop 1', 'Lifted the brass flap of the short lease’s letter slot in the lobby of 44 Hudson.');
+        egg(
+          '44-hall-slot',
+          'Stop 1',
+          'Lifted the brass flap of the short lease’s letter slot in the lobby of 44 Hudson.',
+        );
       },
     },
     () => {

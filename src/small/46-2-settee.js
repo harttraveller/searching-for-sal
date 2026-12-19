@@ -86,16 +86,96 @@ function settee() {
   ring(cx - 0.155, 0.0027, cz - 0.02, 0.0087, 0.0004, 0x9a9c9a, pi / 2, 0, 'alloy');
   // The hair grip, bronze, crimped.
   line(cx - 0.135, 0.0017, cz - 0.03, cx - 0.09, 0.0017, cz - 0.026, 0.0004, 0x5a4026, 'pole', 'white', 'alloy');
-  for (let k = 0; k < 4; k++) line(cx - 0.135 + k * 0.011, 0.0019, cz - 0.019, cx - 0.13 + k * 0.011, 0.0019, cz - 0.019, 0.0004, 0x5a4026, 'pole', 'white', 'alloy');
+  for (let k = 0; k < 4; k++)
+    line(
+      cx - 0.135 + k * 0.011,
+      0.0019,
+      cz - 0.019,
+      cx - 0.13 + k * 0.011,
+      0.0019,
+      cz - 0.019,
+      0.0004,
+      0x5a4026,
+      'pole',
+      'white',
+      'alloy',
+    );
   // The horn button, four holes.
-  button(cx-.07,cz-.02,0x4a3426,.0014);
-  group(cx,.0048,cz-.022,0,()=>{
-    add(loft('venus2B',[[-38,0],[-38,3.5],[38,3.5]],6),0,0,0,.001,.001,.001,0x2c5a3a,'white',0,0,-pi/2);
-    add(loft('cedarPoint',[[38,3.5],[47,.92]],6),0,0,0,.001,.001,.001,0xd9b888,'white',0,0,-pi/2);
-    add(loft('leadPoint',[[47,.92],[50,.2],[50,0]],8),0,0,0,.001,.001,.001,0x302e30,'white',0,0,-pi/2);
+  button(cx - 0.07, cz - 0.02, 0x4a3426, 0.0014);
+  group(cx, 0.0048, cz - 0.022, 0, () => {
+    add(
+      loft(
+        'venus2B',
+        [
+          [-38, 0],
+          [-38, 3.5],
+          [38, 3.5],
+        ],
+        6,
+      ),
+      0,
+      0,
+      0,
+      0.001,
+      0.001,
+      0.001,
+      0x2c5a3a,
+      'white',
+      0,
+      0,
+      -pi / 2,
+    );
+    add(
+      loft(
+        'cedarPoint',
+        [
+          [38, 3.5],
+          [47, 0.92],
+        ],
+        6,
+      ),
+      0,
+      0,
+      0,
+      0.001,
+      0.001,
+      0.001,
+      0xd9b888,
+      'white',
+      0,
+      0,
+      -pi / 2,
+    );
+    add(
+      loft(
+        'leadPoint',
+        [
+          [47, 0.92],
+          [50, 0.2],
+          [50, 0],
+        ],
+        8,
+      ),
+      0,
+      0,
+      0,
+      0.001,
+      0.001,
+      0.001,
+      0x302e30,
+      'white',
+      0,
+      0,
+      -pi / 2,
+    );
   });
   // Each thing has its tag on a thread.
-  for (const [x, k] of [[-0.155, 0], [-0.112, 1], [-0.07, 2], [-0.01, 3]]) {
+  for (const [x, k] of [
+    [-0.155, 0],
+    [-0.112, 1],
+    [-0.07, 2],
+    [-0.01, 3],
+  ]) {
     plane(cx + x, 0.0016, cz + 0.006, 0.006, 0.01, 0xece4d0, 'white', 0.1 * k, -pi / 2, 0, 'petal');
     thread(cx + x, 0.0018, cz + 0.001, cx + x + 0.002, 0.002, cz - 0.012, 0xc9bda4);
   }
@@ -107,7 +187,17 @@ function settee() {
     0.0016,
     cz - 0.01,
     -pi,
-    { axis: 'z', title: ['Turn the card over', 'Turn the card back'], sound: 'paper', kind: 'thing', time: 0.7, reach: 1.4, then: (open) => open && egg('46-2-card', 'The spade ace', 'Turned over the card the short lease found under Iris Mora’s settee.') },
+    {
+      axis: 'z',
+      title: ['Turn the card over', 'Turn the card back'],
+      sound: 'paper',
+      kind: 'thing',
+      time: 0.7,
+      reach: 1.4,
+      then: (open) =>
+        open &&
+        egg('46-2-card', 'The spade ace', 'Turned over the card the short lease found under Iris Mora’s settee.'),
+    },
     () => {
       group(cx + 0.13 + 0.032, 0.0016, cz - 0.01, 0, () => {
         plane(0, 0.0003, 0, 0.064, 0.089, 0xf2ecdc, 'white', 0, -pi / 2, 0, 'petal');
@@ -117,8 +207,31 @@ function settee() {
     },
   );
   // Crumbs, and a curl of dust off the rug.
-  for (let k = 0; k < 6; k++) add('pebble', cx + 0.15 + 0.01 * Math.sin(k * 3), 0.001, cz + 0.02 * Math.cos(k * 2), 0.003, 0.002, 0.0025, 0xc8a060, 'white', 0, k, 0, 'petal');
+  for (let k = 0; k < 6; k++)
+    add(
+      'pebble',
+      cx + 0.15 + 0.01 * Math.sin(k * 3),
+      0.001,
+      cz + 0.02 * Math.cos(k * 2),
+      0.003,
+      0.002,
+      0.0025,
+      0xc8a060,
+      'white',
+      0,
+      k,
+      0,
+      'petal',
+    );
   ball(cx - 0.25, 0.003, cz + 0.04, 0.02, 0.005, 0.014, 0x8a8478, 'white', 'petal');
   box(cx - 0.2, 0.0012, cz - 0.07, 0.03, 0.0012, 0.002, 0x2a2622, 'white', 0.6, 0, 0, 'petal');
-  found('46-2-settee', 'Down the back', 'Walked in under Iris Mora’s settee and found what the short lease had gathered there.', cx, 0, cz, 0.3);
+  found(
+    '46-2-settee',
+    'Down the back',
+    'Walked in under Iris Mora’s settee and found what the short lease had gathered there.',
+    cx,
+    0,
+    cz,
+    0.3,
+  );
 }

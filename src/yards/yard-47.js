@@ -53,7 +53,7 @@ function bone(a, b, face = true) {
 // A tomato tin of herbs: a #10 can with its label gone pale.
 function herbTin(x, y, z, kind, seed) {
   const g = variation(seed);
-  vessel(x,y,z,.155,.18,tin,'tin','metal');
+  vessel(x, y, z, 0.155, 0.18, tin, 'tin', 'metal');
   pole(x, y + 0.085, z, 0.151, 0.1, [0xa8382a, 0xc8953a, 0x46663a][seed % 3], 'white');
   pole(x, y + 0.176, z, 0.145, 0.006, 0x3a2c20, 'stone');
   const top = y + 0.178;
@@ -64,15 +64,37 @@ function herbTin(x, y, z, kind, seed) {
       X = x + cos(a) * r,
       Z = z + sin(a) * r,
       h = g(0.12, kind === 'basil' ? 0.38 : 0.3);
-    line(X, top, Z, X + cos(a) * 0.04, top + h, Z + sin(a) * 0.04, 0.003, kind === 'rosemary' ? 0x5a5040 : 0x56682c, 'twig');
+    line(
+      X,
+      top,
+      Z,
+      X + cos(a) * 0.04,
+      top + h,
+      Z + sin(a) * 0.04,
+      0.003,
+      kind === 'rosemary' ? 0x5a5040 : 0x56682c,
+      'twig',
+    );
     const tx = X + cos(a) * 0.04,
       tz = Z + sin(a) * 0.04;
     if (kind === 'rosemary') {
-      for (let j = 0; j < 4; j++) blade(X + cos(a) * 0.01 * j, top + h * (0.4 + j * 0.15), Z + sin(a) * 0.01 * j, 0.03, 0.004, a + j * 1.6, 0.4, 0x3e5a3e, 'lanceolate');
+      for (let j = 0; j < 4; j++)
+        blade(
+          X + cos(a) * 0.01 * j,
+          top + h * (0.4 + j * 0.15),
+          Z + sin(a) * 0.01 * j,
+          0.03,
+          0.004,
+          a + j * 1.6,
+          0.4,
+          0x3e5a3e,
+          'lanceolate',
+        );
     } else if (kind === 'basil') {
       // Gone over: flower spikes, the last leaves bronzed at the edge.
       blade(tx, top + h * 0.6, tz, 0.05, 0.04, a, -0.2, k % 3 ? 0x5c8a3a : 0x8a7a3a);
-      if (k % 3 === 0) for (let j = 0; j < 4; j++) ball(tx, top + h + j * 0.012, tz, 0.006, 0.008, 0.006, 0xe6dccb, 'white', 'petal');
+      if (k % 3 === 0)
+        for (let j = 0; j < 4; j++) ball(tx, top + h + j * 0.012, tz, 0.006, 0.008, 0.006, 0xe6dccb, 'white', 'petal');
     } else if (kind === 'chilli') {
       blade(tx, top + h, tz, 0.045, 0.02, a, -0.3, greens[k % 5], 'lanceolate');
       if (k % 2) add('cap', tx, top + h - 0.03, tz, 0.012, 0.04, 0.012, 0xc4241a, 'white', pi + g(-0.4, 0.4));
@@ -89,7 +111,8 @@ function woodStore() {
       box(x, 0.06, 0.0, 0.07, 0.07, 0.56, 0x5e4a38, 'wood');
     }
     // Corrugated roof sloping away from the wall.
-    for (let k = 0; k < 14; k++) box(-1.5 + k * 0.23, 1.47, 0.0, 0.2, 0.012, 0.66, k % 2 ? 0x8f9693 : 0x7f8683, 'white', 0, -0.18, 0, 'metal');
+    for (let k = 0; k < 14; k++)
+      box(-1.5 + k * 0.23, 1.47, 0.0, 0.2, 0.012, 0.66, k % 2 ? 0x8f9693 : 0x7f8683, 'white', 0, -0.18, 0, 'metal');
     for (let row = 0; row < 9; row++)
       for (let k = 0; k < 16; k++) {
         const x = -1.38 + k * 0.175 + (row % 2) * 0.08 + g(-0.02, 0.02);
@@ -97,10 +120,11 @@ function woodStore() {
         const r = g(0.075, 0.12),
           y = 0.15 + row * 0.13 + g(-0.01, 0.01);
         if (y > 1.32) continue;
-        const tilt=g(-.05,.05), radius=.149+.018*(r-.075)/.045;
-        group(x,y,0,tilt,()=>{
-          add('pole',0,0,0,radius,.48,radius,k%3?0x835a38:0x744d35,'wood',pi/2,0,g(0,3.1));
-          add('pole',0,0,.241,radius*.88,.004,radius*.88,0xd8b88a,'wood',pi/2);
+        const tilt = g(-0.05, 0.05),
+          radius = 0.149 + (0.018 * (r - 0.075)) / 0.045;
+        group(x, y, 0, tilt, () => {
+          add('pole', 0, 0, 0, radius, 0.48, radius, k % 3 ? 0x835a38 : 0x744d35, 'wood', pi / 2, 0, g(0, 3.1));
+          add('pole', 0, 0, 0.241, radius * 0.88, 0.004, radius * 0.88, 0xd8b88a, 'wood', pi / 2);
         });
       }
     solid(0, 0.7, 0, 3.0, 1.4, 0.56);
@@ -121,7 +145,8 @@ function woodStore() {
     group(-0.5, 0, 0.1, 0, () => {
       pole(0, 0.15, 0, 0.36, 0.3, 0x2b2926, 'white', 'metal');
       pole(0, 0.15, 0, 0.33, 0.29, 0x5a4a3a, 'wood');
-      for (let k = 0; k < 9; k++) add('box', g(-0.08, 0.08), 0.32, g(-0.08, 0.08), 0.025, 0.025, 0.35, 0xc7a070, 'wood', pi / 2 - 0.2, k, 0);
+      for (let k = 0; k < 9; k++)
+        add('box', g(-0.08, 0.08), 0.32, g(-0.08, 0.08), 0.025, 0.025, 0.35, 0xc7a070, 'wood', pi / 2 - 0.2, k, 0);
       solid(0, 0.17, 0, 0.36, 0.34, 0.36);
     });
   });
@@ -157,7 +182,8 @@ function staffTable() {
     ];
     for (const [x, z, r, a, b] of play) group(x, 0.755, z, r + g(-0.04, 0.04), () => bone(a, b));
     // The boneyard, face down.
-    for (let k = 0; k < 5; k++) group(0.16 + g(-0.04, 0.04), 0.755, -0.15 + g(-0.04, 0.04), g(0, 3), () => bone(0, 0, false));
+    for (let k = 0; k < 5; k++)
+      group(0.16 + g(-0.04, 0.04), 0.755, -0.15 + g(-0.04, 0.04), g(0, 3), () => bone(0, 0, false));
     // Two hands standing on edge, backs to the room, and the third that
     // was Gio's, which a hand can lay down.
     const hands = [
@@ -166,28 +192,37 @@ function staffTable() {
     ];
     for (const [x, z, yaw] of hands)
       group(x, 0.755, z, yaw, () => {
-        for (let k = 0; k < 5; k++) box(-0.05 + k * 0.026, 0.025, 0, 0.025, 0.05, 0.008, ivory, 'white', 0.05 * (k - 2), -0.15);
+        for (let k = 0; k < 5; k++)
+          box(-0.05 + k * 0.026, 0.025, 0, 0.025, 0.05, 0.008, ivory, 'white', 0.05 * (k - 2), -0.15);
       });
     group(-0.22, 0.755, -0.2, -2.307, () => {
-      gio = swing(0, 0.0, 0.004, -(pi / 2 - 0.1), { axis: 'x', title: ["Lay down Gio's hand", "Stand Gio's hand up"], sound: 'key', time: 0.4, kind: 'dominoes' }, () => {
-        const held = [
-          [6, 6],
-          [6, 3],
-          [3, 0],
-          [1, 1],
-          [2, 6],
-        ];
-        held.forEach(([a, b], k) =>
-          group(-0.052 + k * 0.026, 0.025, 0, 0, () => {
-            box(0, 0, 0, 0.025, 0.05, 0.008, ivory, 'white');
-            for (const [half, n] of [
-              [1, a],
-              [-1, b],
-            ])
-              for (const [u, v] of spots[n]) ball(u * 0.006, half * 0.0125 + v * 0.006, 0.0041, 0.0034, 0.0034, 0.0012, 0x1c1814, 'white');
-          }),
-        );
-      });
+      gio = swing(
+        0,
+        0.0,
+        0.004,
+        -(pi / 2 - 0.1),
+        { axis: 'x', title: ["Lay down Gio's hand", "Stand Gio's hand up"], sound: 'key', time: 0.4, kind: 'dominoes' },
+        () => {
+          const held = [
+            [6, 6],
+            [6, 3],
+            [3, 0],
+            [1, 1],
+            [2, 6],
+          ];
+          held.forEach(([a, b], k) =>
+            group(-0.052 + k * 0.026, 0.025, 0, 0, () => {
+              box(0, 0, 0, 0.025, 0.05, 0.008, ivory, 'white');
+              for (const [half, n] of [
+                [1, a],
+                [-1, b],
+              ])
+                for (const [u, v] of spots[n])
+                  ball(u * 0.006, half * 0.0125 + v * 0.006, 0.0041, 0.0034, 0.0034, 0.0012, 0x1c1814, 'white');
+            }),
+          );
+        },
+      );
     });
     // Two espresso cups, one with its spoon, a tin lid for the ash, the
     // tally on a pizza box lid.
@@ -195,7 +230,7 @@ function staffTable() {
       [0.24, 0.17],
       [-0.27, -0.05],
     ]) {
-      vessel(x,.76,z,.029,.05,0xf6f1e6,'mug','porcelain');
+      vessel(x, 0.76, z, 0.029, 0.05, 0xf6f1e6, 'mug', 'porcelain');
       pole(x, 0.757, z, 0.052, 0.006, 0xf6f1e6, 'white', 'porcelain');
       pole(x, 0.806, z, 0.024, 0.002, 0x2a1a10, 'white');
     }

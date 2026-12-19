@@ -1167,35 +1167,8 @@ function packet(i, x, ys, n) {
 function jar(x, y, z) {
   const r = 0.028,
     h = 0.072;
-  add(
-    "pole",
-    x,
-    y + h / 2,
-    z,
-    2 * r,
-    h,
-    2 * r,
-    0xdfeee6,
-    "white",
-    0,
-    0,
-    0,
-    "glass",
-  );
-  add(
-    "pole",
-    x,
-    y + 0.023,
-    z,
-    2 * r - 0.004,
-    0.044,
-    2 * r - 0.004,
-    0xffffff,
-    "duetSeedMix",
-    0,
-    1.1,
-    0,
-  );
+  add("pole", x, y + h / 2, z, 2 * r, h, 2 * r, 0xdfeee6, "white", 0, 0, 0, "glass");
+  add("pole", x, y + 0.023, z, 2 * r - 0.004, 0.044, 2 * r - 0.004, 0xffffff, "duetSeedMix", 0, 1.1, 0);
   // A heap on top of the seed.
   for (let k = 0; k < 6; k++) {
     const a = k * 2.3;
@@ -1214,37 +1187,9 @@ function jar(x, y, z) {
       0,
     );
   }
-  add(
-    "pole",
-    x,
-    y + h + 0.005,
-    z,
-    2 * r + 0.003,
-    0.01,
-    2 * r + 0.003,
-    0xb8a050,
-    "white",
-    0,
-    0,
-    0,
-    "metal",
-  );
-  add(
-    "pole",
-    x,
-    y + h - 0.002,
-    z,
-    2 * r + 0.001,
-    0.006,
-    2 * r + 0.001,
-    0xd3d6cc,
-    "white",
-    0,
-    0,
-    0,
-    "glass",
-  );
-  labelArc('seedReturns',x,y+.04,z,r+.0008,.042,.0126,'duetSeedTape');
+  add("pole", x, y + h + 0.005, z, 2 * r + 0.003, 0.01, 2 * r + 0.003, 0xb8a050, "white", 0, 0, 0, "metal");
+  add("pole", x, y + h - 0.002, z, 2 * r + 0.001, 0.006, 2 * r + 0.001, 0xd3d6cc, "white", 0, 0, 0, "glass");
+  labelArc("seedReturns", x, y + 0.04, z, r + 0.0008, 0.042, 0.0126, "duetSeedTape");
 }
 
 function door() {

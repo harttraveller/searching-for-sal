@@ -1,3 +1,4 @@
+import {loft} from './assets/profiles.js';
 import { box, wall, solid, add, plane, pole, ring, line, group, point, pi, ball } from './render.js';
 import { brass, iron, cream, label, glow, steam } from './block.js';
 
@@ -35,7 +36,15 @@ function crosstown(lane) {
 
 function signboard(x, y, z, title, film) {
   group(x, y, z, film ? pi : 0, () => {
-    for (let s of [-1, 1]) box(s * 0.52, 0.722, 0, 0.042, 1.45, 0.045, aluminum);
+    for (const s of [-1, 1]) {
+      const u = s * 0.52;
+      box(u, 0.722, 0, 0.042, 1.45, 0.045, aluminum);
+      box(u, 0.029, 0, 0.107, 0.058, 0.792, iron);
+      for (const t of [-1, 1]) {
+        line(u, 0.441, 0, u, 0.051, t * 0.33, 0.019, aluminum);
+        pole(u, 0.062, t * 0.36, 0.017, 0.012, dark);
+      }
+    }
     box(0, 1.253, 0, 1.631, 0.688, 0.047, iron);
     plane(
       0,
@@ -57,9 +66,29 @@ function signboard(x, y, z, title, film) {
 function worksite() {
   for (let j = -1; j <= 1; j++) {
     const x = 2.43 + j * 0.68;
-    add('pole', x, 0.217, -24.375, 0.595, 2.33, 0.595, 0xa04e2c, 'white', pi / 2);
+    add(
+      loft(
+        'roadPipe',
+        [
+          [-1.165, 0.298],
+          [1.165, 0.298],
+          [1.165, 0.265],
+          [-1.165, 0.265],
+          [-1.165, 0.298],
+        ],
+        32,
+      ),
+      x,
+      0.217,
+      -24.375,
+      1,
+      1,
+      1,
+      0xa04e2c,
+      'white',
+      pi / 2,
+    );
     for (let k = 0; k < 3; k++) ring(x, 0.217, -23.205 - k * 0.861, 0.308, 0.028, iron);
-    add('pole', x, 0.217, -23.193, 0.542, 0.012, 0.542, 0x171413, 'white', pi / 2);
   }
   for (const x of [-2.14, 11.97]) {
     pole(x, 0.997, -23.422, 0.228, 2.129, safety);
@@ -81,8 +110,12 @@ function cases(x, y, z, n) {
     group(x, y + 0.463 * k, z, pi, () => {
       wall(0, 0.231, 0, 0.965, 0.462, 0.61, k === 2 ? 0x522b27 : 0x23282b);
       for (const h of [0.014, 0.315, 0.447]) {
-        box(0, h, 0, 0.979, 0.024, 0.637, aluminum);
-        for (const s of [-1, 1]) box(s * 0.463, h, 0, 0.053, 0.042, 0.658, iron);
+        box(0, h, 0, 0.969, 0.024, 0.637, aluminum);
+        for (const s of [-1, 1])
+          for (const t of [-1, 1]) {
+            box(s * 0.462, h, t * 0.3, 0.057, 0.026, 0.06, iron);
+            ball(s * 0.491, h, t * 0.298, 0.006, 0.013, 0.013, aluminum);
+          }
       }
       for (const s of [-1, 1]) {
         box(s * 0.373, 0.314, 0.323, 0.074, 0.126, 0.02, aluminum);

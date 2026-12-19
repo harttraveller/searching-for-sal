@@ -287,11 +287,11 @@ function paints() {
     c.fillRect(w - 5, 0, 5, h);
     c.textAlign = "center";
     c.fillStyle = "#1b1b1b";
-    c.font = hand("anon corner", 30, "grease");
-    c.fillText("BUTTON DOES NOTHING", w / 2, 40);
+    c.font = hand("anon corner", 21, "grease");
+    c.fillText("BUTTON DOES NOTHING", w / 2, 37, 200);
     c.fillStyle = "#3b2a6a";
-    c.font = hand("nina", 25, "pen");
-    c.fillText("it does if you keep the beat ♪", w / 2, 76);
+    c.font = hand("nina", 18, "pen");
+    c.fillText("it does if you keep the beat ♪", w / 2, 72, 203);
     c.textAlign = "right";
     c.fillText("—N.", w - 14, 100);
   });
@@ -334,7 +334,7 @@ function button() {
     "metal",
   );
   // The housing, painted yellow long ago.
-  add("box", 0, 1.03, 0.027, 0.078, 0.12, 0.04, yellow, "white");
+  add("box", 0, 1.04, 0.027, 0.078, 0.10, 0.04, yellow, "white");
   add("box", 0, 1.092, 0.031, 0.084, 0.008, 0.048, yellow, "white");
   // The bezel and a dull red lamp, which lights when it hears you.
   add(
@@ -372,7 +372,7 @@ function button() {
   // The tape, a little crooked, on the backing below the housing.
   plane(
     0.002,
-    0.936,
+    0.925,
     0.0077,
     0.088,
     0.044,

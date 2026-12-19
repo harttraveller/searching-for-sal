@@ -1,4 +1,4 @@
-import {mm,sweep,sectioned,coat,bands,oval} from './assets/wildlife.js';
+import { mm, sweep, sectioned, coat, bands, oval } from './assets/wildlife.js';
 // A praying mantis on the street-cleaning sign pole at the curb. It is the end
 // of October and she is a big Chinese mantis gone half to straw colour,
 // clinging head-up to the green post at eye height, rocking a little in
@@ -81,21 +81,52 @@ function think(t) {
   state.raise += (goal - state.raise) * (1 - exp(-dt * (goal ? 5 : 1.6)));
 }
 
-function leg(a,b,c,r){
-  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
-  const key='mantisLimb'+a.join(',');
-  sweep(key,[[...a,r*1.22],[...lerp(a,b,.5),r],[...lerp(a,b,.93),.74*r],[...b,1.04*r],[...lerp(b,c,.16),.75*r],[...lerp(b,c,.82),.57*r],[...c,.42*r],[c[0]*1.06,c[1]+.002,c[2]*.95,0]],joint,'white',7,20);
+function leg(a, b, c, r) {
+  const lerp = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const key = 'mantisLimb' + a.join(',');
+  sweep(
+    key,
+    [
+      [...a, r * 1.22],
+      [...lerp(a, b, 0.5), r],
+      [...lerp(a, b, 0.93), 0.74 * r],
+      [...b, 1.04 * r],
+      [...lerp(b, c, 0.16), 0.75 * r],
+      [...lerp(b, c, 0.82), 0.57 * r],
+      [...c, 0.42 * r],
+      [c[0] * 1.06, c[1] + 0.002, c[2] * 0.95, 0],
+    ],
+    joint,
+    'white',
+    7,
+    20,
+  );
 }
-function eggCase(){
-  group(0,0,0,.5,()=>mm(()=>{
-    const profile=[];
-    for(let j=0;j<42;j++){
-      const t=j/41,r=12*sin(t*pi)**.52*(j%2?.88:1);
-      profile.push([36*t-18,r,r*.76]);
-    }
-    sectioned('ootheca',profile,froth,coat('hatchCase',['#cca87a','#d9c19b','#c29a72'],undefined,true));
-    sweep('hatchSeam',profile.map(([y,w,d])=>[0,y,d,Math.min(1.3,w*.25)]),seam,'white',8,56);
-  },0,1.08,R+.008));
+function eggCase() {
+  group(0, 0, 0, 0.5, () =>
+    mm(
+      () => {
+        const profile = [];
+        for (let j = 0; j < 42; j++) {
+          const t = j / 41,
+            r = 12 * sin(t * pi) ** 0.52 * (j % 2 ? 0.88 : 1);
+          profile.push([36 * t - 18, r, r * 0.76]);
+        }
+        sectioned('ootheca', profile, froth, coat('hatchCase', ['#cca87a', '#d9c19b', '#c29a72'], undefined, true));
+        sweep(
+          'hatchSeam',
+          profile.map(([y, w, d]) => [0, y, d, Math.min(1.3, w * 0.25)]),
+          seam,
+          'white',
+          8,
+          56,
+        );
+      },
+      0,
+      1.08,
+      R + 0.008,
+    ),
+  );
 }
 
 export function mantis() {
@@ -113,31 +144,81 @@ export function mantis() {
         m.makeRotationY(swayOf(t));
       },
       () => {
-        mm(()=>{
-          sectioned('mantisBody',[[-32,0],[-28,3.7,3],[-17,6,4],[-6,7,6],[7,7.4,5.5],[21,5.5,4.6],[33,4.8,4,1],[42,2.6,2,1],[44,0,0,1]],0xffffff,bands('mantisSegments','#a69e5a','#848841',9));
-          for(const s of [-1,1])group(s*3,0,6,0,()=>{
-            sectioned('mantisWing',[[-28,0],[-22,2.2,.6],[-11,3.3,.86],[10,4.1,.95],[24,3.3,.89],[31,0]],straw);
-            sweep('mantisVein'+s,[[s*.2,-28,0,0],[s*2.3,-17,.57,.35],[s*3.8,9,.64,.54],[s*2.6,25,.65,.48],[0,31,0,0]],leaf);
-            for(let i=0;i<6;i++)line(2.75*s,19-i*5,.72,-2*s,11-i*5,.85,.11,joint);
-          },1,.05,0);
-          sweep('mantisNeck',[[0,34,1,3.5],[0,45,2,2.2],[0,60,3,2.3],[0,71,5,1.6]],body);
-        },0,1.385,.052);
+        mm(
+          () => {
+            sectioned(
+              'mantisBody',
+              [
+                [-32, 0],
+                [-28, 3.7, 3],
+                [-17, 6, 4],
+                [-6, 7, 6],
+                [7, 7.4, 5.5],
+                [21, 5.5, 4.6],
+                [33, 4.8, 4, 1],
+                [42, 2.6, 2, 1],
+                [44, 0, 0, 1],
+              ],
+              0xffffff,
+              bands('mantisSegments', '#a69e5a', '#848841', 9),
+            );
+            for (const s of [-1, 1])
+              group(
+                s * 3,
+                0,
+                6,
+                0,
+                () => {
+                  sectioned(
+                    'mantisWing',
+                    [
+                      [-28, 0],
+                      [-22, 2.2, 0.6],
+                      [-11, 3.3, 0.86],
+                      [10, 4.1, 0.95],
+                      [24, 3.3, 0.89],
+                      [31, 0],
+                    ],
+                    straw,
+                  );
+                  sweep(
+                    'mantisVein' + s,
+                    [
+                      [s * 0.2, -28, 0, 0],
+                      [s * 2.3, -17, 0.57, 0.35],
+                      [s * 3.8, 9, 0.64, 0.54],
+                      [s * 2.6, 25, 0.65, 0.48],
+                      [0, 31, 0, 0],
+                    ],
+                    leaf,
+                  );
+                  for (let i = 0; i < 6; i++) line(2.75 * s, 19 - i * 5, 0.72, -2 * s, 11 - i * 5, 0.85, 0.11, joint);
+                },
+                1,
+                0.05,
+                0,
+              );
+            sweep(
+              'mantisNeck',
+              [
+                [0, 34, 1, 3.5],
+                [0, 45, 2, 2.2],
+                [0, 60, 3, 2.3],
+                [0, 71, 5, 1.6],
+              ],
+              body,
+            );
+          },
+          0,
+          1.385,
+          0.052,
+        );
         for (const s of [-1, 1]) {
           // Middle legs reach up and round the pole, hind legs down.
           const fm = 0.75,
             fh = 0.86;
-          leg(
-            [s * 0.004, 1.421, 0.051],
-            [s * 0.021, 1.428, 0.058],
-            [s * R * sin(fm), 1.437, R * cos(fm)],
-            0.0009,
-          );
-          leg(
-            [s * 0.004, 1.412, 0.05],
-            [s * 0.023, 1.394, 0.057],
-            [s * R * sin(fh), 1.368, R * cos(fh)],
-            0.0009,
-          );
+          leg([s * 0.004, 1.421, 0.051], [s * 0.021, 1.428, 0.058], [s * R * sin(fm), 1.437, R * cos(fm)], 0.0009);
+          leg([s * 0.004, 1.412, 0.05], [s * 0.023, 1.394, 0.057], [s * R * sin(fh), 1.368, R * cos(fh)], 0.0009);
         }
       },
       9,
@@ -159,21 +240,38 @@ export function mantis() {
           const c = [s * 0.006, 1.436, 0.064],
             f = [s * 0.0065, 1.453, 0.072],
             tb = [s * 0.0055, 1.439, 0.0685];
-          sweep('mantisCoxa'+s,[[s*.002,1.448,.058,.00155],[...c,.0014],[s*.0063,1.444,.068,.0024],[...f,.0014]],body);
-          sweep('mantisBlade'+s,[[...f,.00114],[...tb,.00068],[s*.004,1.437,.066,0]],joint);
-          for(let j=0;j<5;j++)line(s*.006,1.44+j*.002,.067+j*.001,s*.006,1.439+j*.002,.069+j*.001,.00019,joint);
-          // The black-ringed spot inside the coxa she flashes when she rears.
-          add(
-            "ball",
-            s * 0.0045,
-            1.441,
-            0.0615,
-            0.0022,
-            0.0028,
-            0.0018,
-            pupil,
-            "white",
+          sweep(
+            'mantisCoxa' + s,
+            [
+              [s * 0.002, 1.448, 0.058, 0.00155],
+              [...c, 0.0014],
+              [s * 0.0063, 1.444, 0.068, 0.0024],
+              [...f, 0.0014],
+            ],
+            body,
           );
+          sweep(
+            'mantisBlade' + s,
+            [
+              [...f, 0.00114],
+              [...tb, 0.00068],
+              [s * 0.004, 1.437, 0.066, 0],
+            ],
+            joint,
+          );
+          for (let j = 0; j < 5; j++)
+            line(
+              s * 0.006,
+              1.44 + j * 0.002,
+              0.067 + j * 0.001,
+              s * 0.006,
+              1.439 + j * 0.002,
+              0.069 + j * 0.001,
+              0.00019,
+              joint,
+            );
+          // The black-ringed spot inside the coxa she flashes when she rears.
+          add('ball', s * 0.0045, 1.441, 0.0615, 0.0022, 0.0028, 0.0018, pupil, 'white');
         }
       },
       9,
@@ -186,11 +284,7 @@ export function mantis() {
       head.z,
       (m, t) => {
         think(t);
-        dir.set(
-          sin(state.a) * cos(state.e),
-          sin(state.e),
-          cos(state.a) * cos(state.e),
-        );
+        dir.set(sin(state.a) * cos(state.e), sin(state.e), cos(state.a) * cos(state.e));
         swayAbout(m, head, swayOf(t));
         look.lookAt(dir, zero, up);
         const cock = 0.32 * state.raise + 0.08 * sin(t * 0.53);
@@ -198,32 +292,46 @@ export function mantis() {
       },
       () => {
         const [x, y, z] = [head.x, head.y, head.z];
-        mm(()=>sectioned('mantisFace',[[-6,0,0,3],[-4,2,2,2],[-1,4.6,3,1],[2,6,3,1],[4,4,2,1],[4.6,0,0,1]],body),x,y,z);
+        mm(
+          () =>
+            sectioned(
+              'mantisFace',
+              [
+                [-6, 0, 0, 3],
+                [-4, 2, 2, 2],
+                [-1, 4.6, 3, 1],
+                [2, 6, 3, 1],
+                [4, 4, 2, 1],
+                [4.6, 0, 0, 1],
+              ],
+              body,
+            ),
+          x,
+          y,
+          z,
+        );
         for (const s of [-1, 1]) {
-          add(
-            "ball",
-            x + s * 0.0056,
-            y + 0.0014,
-            z + 0.0016,
-            0.0048,
-            0.0052,
-            0.0046,
-            eyeTint,
-            "white",
-          );
+          add('ball', x + s * 0.0056, y + 0.0014, z + 0.0016, 0.0048, 0.0052, 0.0046, eyeTint, 'white');
           // The false pupil, which always seems to look straight at you.
-          add(
-            "ball",
-            x + s * 0.0058,
-            y + 0.0014,
-            z + 0.0038,
-            0.0014,
-            0.0016,
-            0.0008,
-            pupil,
-            "white",
+          add('ball', x + s * 0.0058, y + 0.0014, z + 0.0038, 0.0014, 0.0016, 0.0008, pupil, 'white');
+          mm(
+            () =>
+              sweep(
+                'mantisAntenna' + s,
+                [
+                  [s * 1.5, 3, 3, 0.31],
+                  [s * 5, 14, 4, 0.28],
+                  [s * 9, 25, 8, 0.19],
+                  [s * 11, 33, 12, 0],
+                ],
+                joint,
+                'white',
+                6,
+              ),
+            x,
+            y,
+            z,
           );
-          mm(()=>sweep('mantisAntenna'+s,[[s*1.5,3,3,.31],[s*5,14,4,.28],[s*9,25,8,.19],[s*11,33,12,0]],joint,'white',6),x,y,z);
         }
       },
       9,
@@ -236,16 +344,16 @@ export function mantis() {
     post.z,
     0.04,
     1.0,
-    () => "Look closer at the mantis",
+    () => 'Look closer at the mantis',
     (audio) => {
       state.poke = state.last ?? 0;
-      audio?.toy?.("whirr", [[86, 0.2]], 0.18);
+      audio?.toy?.('whirr', [[86, 0.2]], 0.18);
       if (!state.seen) {
         state.seen = true;
-        worked.listen?.("egg", {
-          id: "mantis",
-          name: "She is watching",
-          line: "A praying mantis on the parking sign pole turned her head to watch me go by and raised her forelegs when I came close. The tan bun below her on the pole is her egg case. In May a hundred mantises the size of eyelashes will come out of it.",
+        worked.listen?.('egg', {
+          id: 'mantis',
+          name: 'She is watching',
+          line: 'A praying mantis on the parking sign pole turned her head to watch me go by and raised her forelegs when I came close. The tan bun below her on the pole is her egg case. In May a hundred mantises the size of eyelashes will come out of it.',
         });
       }
     },

@@ -261,32 +261,23 @@ export function benchmark(x, z) {
 export function valveWear() {
   // Overpainting and exposed older yellow primer around the dogs.
   for (let i = 0; i < 72; i++) {
-    const a = i * 2.3985,
+    const a = (Math.floor(i / 9) * Math.PI) / 4 + 0.054 * sin(i * 4.17) + 0.024 * sin(i * 8.16);
+    const r = 0.218 + 0.009 * cos(i * 1.617),
       s = i % 5;
     ball(
-      0.218 * sin(a),
-      0.817 + 0.012 * sin(i),
-      0.218 * cos(a),
-      0.014 + 0.009 * sin(i),
-      0.003 + 0.006 * absSin(a),
-      0.013,
+      r * sin(a),
+      0.818 + 0.005 * sin(i * 7),
+      r * cos(a),
+      0.004 + 0.011 * absSin(i * 0.21),
+      0.001 + 0.002 * absSin(a),
+      0.004 + 0.009 * absSin(i * 2),
       [0x80462a, 0xffad2f, 0xbb9272, 0x41362d, 0x8a4436][s],
     );
   }
   for (let j = 0; j < 8; j++) {
     const d = 0.025 * (j + 1);
     const x = 0.014 * sin(5 * j);
-    line(
-      x,
-      0.481,
-      0.176,
-      x + 0.002,
-      0.48 - d,
-      0.174,
-      0.0061 - 0.00053 * j,
-      j % 2 ? 0x9e421b : 0x62331c,
-      'rod',
-    );
+    line(x, 0.481, 0.176, x + 0.002, 0.48 - d, 0.174, 0.0061 - 0.00053 * j, j % 2 ? 0x9e421b : 0x62331c, 'rod');
   }
 }
 const absSin = (x) => Math.abs(sin(x));

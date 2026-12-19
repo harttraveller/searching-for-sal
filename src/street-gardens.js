@@ -173,17 +173,28 @@ function snail(x, z, yaw, scale) {
       add('mantle', 0, 0, 0, 1, 1, 1, 0xffffff, 'snailSkin', 0, 0, 0, 'dew');
       solid(0, 0.014, 0, 0.081, 0.028, 0.032);
       ball(-0.009, 0.0024, 0, 0.112, 0.0047, 0.033, 0xcdb98a, 'white', 'dew');
-      for(const sign of [-1,1]){
-        ribbon('snailSkirt'+sign,40,(t,s)=>[
-          -.066+t*.115,
-          s?.0012+.00052*Math.sin(39*t):.00294,
-          sign*(.012+.004*s+.00071*Math.sin(t*38))*Math.sin(pi*t)**.63
-        ],0xbaa677);
+      for (const sign of [-1, 1]) {
+        ribbon(
+          'snailSkirt' + sign,
+          40,
+          (t, s) => [
+            -0.066 + t * 0.115,
+            s ? 0.0012 + 0.00052 * Math.sin(39 * t) : 0.00294,
+            sign * (0.012 + 0.004 * s + 0.00071 * Math.sin(t * 38)) * Math.sin(pi * t) ** 0.63,
+          ],
+          0xbaa677,
+        );
       }
-      ribbon('gardenTrail',48,(t,s)=>[
-        -.05-.095*t,.00042,
-        .011*Math.sin(4.2*t)+(s-.5)*(.016-.009*t+.0018*Math.cos(t*34+s))
-      ],0x9e9574);
+      ribbon(
+        'gardenTrail',
+        48,
+        (t, s) => [
+          -0.05 - 0.095 * t,
+          0.00042,
+          0.011 * Math.sin(4.2 * t) + (s - 0.5) * (0.016 - 0.009 * t + 0.0018 * Math.cos(t * 34 + s)),
+        ],
+        0x9e9574,
+      );
       add('whorl', 0.004, 0.038, 0, 0.035, 0.032, 0.024, 0xffffff, 'shellStripe', 0, 0, -0.12, 'metal');
       for (const s of [-1, 1]) {
         const eye = [0.079, 0.062, 0.016 * s];
@@ -391,19 +402,35 @@ function flowers(x, z, count, tint) {
       v = z + Math.cos(a) * r,
       h = rand(0.043, 0.14);
     centers.push([u, h + 0.012, v]);
-    const mid=[(x+u)/2,(soil+h)*.52,(z+v)/2];
-    stem([x+(u-x)*.74,soil,z+(v-z)*.74],mid,.00148,moss);
-    stem(mid,[u,h,v],.00122,moss);
-    for(const s of [-1,1])add('planeLeaf',...mid,.011,.019,.024,0x6a833a,'white',-.38,a+s*1.3,0,'petal');
-    const petal=loft('gardenPetal',[
-      [0,.001,.0003],[.005,.003,.0006],[.011,.005,.0008,.0008],
-      [.015,.004,.0008,.0007],[.018,0,0,-.0013]
-    ],7);
-    for(let j=0;j<6;j++)
-      add(petal,u,h,v,1,1,.84,tint,'white',pi/2+rand(-.54,.13),tau*j/6+a,0,'petal');
-    seed(u,h+.0019,v,.01,.005,.01,brass);
-    for(let j=0;j<7;j++)
-      seed(u+.0039*Math.cos(j*2.4),h+.0036,v+.0039*Math.sin(j*2.4),.0023,.0026,.0024,j%2?0xffd254:0xc47a18);
+    const mid = [(x + u) / 2, (soil + h) * 0.52, (z + v) / 2];
+    stem([x + (u - x) * 0.74, soil, z + (v - z) * 0.74], mid, 0.00148, moss);
+    stem(mid, [u, h, v], 0.00122, moss);
+    for (const s of [-1, 1])
+      add('planeLeaf', ...mid, 0.011, 0.019, 0.024, 0x6a833a, 'white', -0.38, a + s * 1.3, 0, 'petal');
+    const petal = loft(
+      'gardenPetal',
+      [
+        [0, 0.001, 0.0003],
+        [0.005, 0.003, 0.0006],
+        [0.011, 0.005, 0.0008, 0.0008],
+        [0.015, 0.004, 0.0008, 0.0007],
+        [0.018, 0, 0, -0.0013],
+      ],
+      7,
+    );
+    for (let j = 0; j < 6; j++)
+      add(petal, u, h, v, 1, 1, 0.84, tint, 'white', pi / 2 + rand(-0.54, 0.13), (tau * j) / 6 + a, 0, 'petal');
+    seed(u, h + 0.0019, v, 0.01, 0.005, 0.01, brass);
+    for (let j = 0; j < 7; j++)
+      seed(
+        u + 0.0039 * Math.cos(j * 2.4),
+        h + 0.0036,
+        v + 0.0039 * Math.sin(j * 2.4),
+        0.0023,
+        0.0026,
+        0.0024,
+        j % 2 ? 0xffd254 : 0xc47a18,
+      );
   }
 }
 function mushroomArt() {
@@ -424,18 +451,17 @@ function mushroomArt() {
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const a = Math.atan2(p.getZ(i), p.getX(i));
-    p.setY(
-      i,
-      p.getY(i) + (0.011 * Math.sin(a * 6) + 0.023 * Math.cos(a * 3)) * Math.hypot(p.getX(i), p.getZ(i)) * 2,
-    );
+    p.setY(i, p.getY(i) + (0.011 * Math.sin(a * 6) + 0.023 * Math.cos(a * 3)) * Math.hypot(p.getX(i), p.getZ(i)) * 2);
   }
   g.computeVertexNormals();
   // LatheGeometry duplicates its UV seam. Share the deformed normals too.
-  const n=g.attributes.normal;
-  for(let i=0;i<9;i++){
-    const q=new T.Vector3().fromBufferAttribute(n,i)
-      .add(new T.Vector3().fromBufferAttribute(n,p.count-9+i)).normalize();
-    for(const j of [i,p.count-9+i]) n.setXYZ(j,q.x,q.y,q.z);
+  const n = g.attributes.normal;
+  for (let i = 0; i < 9; i++) {
+    const q = new T.Vector3()
+      .fromBufferAttribute(n, i)
+      .add(new T.Vector3().fromBufferAttribute(n, p.count - 9 + i))
+      .normalize();
+    for (const j of [i, p.count - 9 + i]) n.setXYZ(j, q.x, q.y, q.z);
   }
   canvas('toadstool', 512, 192, (c, w, h) => {
     const b = c.createLinearGradient(0, 0, 0, h);
@@ -454,13 +480,12 @@ function mushroomArt() {
         r = rand(1, 6);
       c.fillStyle = '#eec68f';
       c.beginPath();
-      for(const dx of [-w,0,w]){
-        c.moveTo(x+dx+(r*74)/y,y);
-        c.ellipse(x+dx,y,(r*74)/y,r,0,0,tau);
+      for (const dx of [-w, 0, w]) {
+        c.moveTo(x + dx + (r * 74) / y, y);
+        c.ellipse(x + dx, y, (r * 74) / y, r, 0, 0, tau);
       }
       c.fill();
-      for (let i = 0; i < 22; i++)
-        c.fillRect(x + rand(-r, r), y + rand(-r, r), rand(0.6, 1.6), rand(0.6, 1.4));
+      for (let i = 0; i < 22; i++) c.fillRect(x + rand(-r, r), y + rand(-r, r), rand(0.6, 1.6), rand(0.6, 1.4));
     }
     for (let k = 0; k < 12000; k++) {
       c.fillStyle = k % 2 ? '#ffc78555' : '#4c311c50';
@@ -627,14 +652,14 @@ export function beetle(x, y, z, yaw, morph = 0, scale = 0.327) {
       }
     });
   }
-  if(!textures.pronotum)
-    canvas('pronotum',256,128,(c,w,h)=>{
-      c.fillStyle='#201b18';
-      c.fillRect(0,0,w,h);
-      c.fillStyle='#ece1bb';
-      for(const x of [61,195]){
+  if (!textures.pronotum)
+    canvas('pronotum', 256, 128, (c, w, h) => {
+      c.fillStyle = '#201b18';
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = '#ece1bb';
+      for (const x of [61, 195]) {
         c.beginPath();
-        c.ellipse(x,54,20,26,x<100?-.43:.43,0,tau);
+        c.ellipse(x, 54, 20, 26, x < 100 ? -0.43 : 0.43, 0, tau);
         c.fill();
       }
     });
@@ -664,15 +689,43 @@ export function beetle(x, y, z, yaw, morph = 0, scale = 0.327) {
     () => {
       const dark = 0x191414;
       ball(0.012, 0.005, 0, 0.011, 0.009, 0.014, 0xffffff, 'pronotum', 'dew');
-      ball(0.018, 0.004, 0, 0.006, 0.006, 0.009, iron, 'white', 'dew');
+      add(
+        loft(
+          'coccinellidHead',
+          [
+            [0, 0.003, 0.002],
+            [0.002, 0.0048, 0.003],
+            [0.004, 0.0042, 0.0026],
+            [0.006, 0.0027, 0.0019],
+            [0.0065, 0],
+          ],
+          12,
+        ),
+        0.015,
+        0.004,
+        0,
+        1,
+        1,
+        1,
+        iron,
+        'white',
+        pi / 2,
+        pi / 2,
+        0,
+        'dew',
+      );
       add('elytra', -0.003, 0.0045, 0, 0.029, 0.022, 0.024, 0xffffff, key, 0, 0, 0, 'dew');
       for (let s of [-1, 1]) {
-        ball(.0197,.005,.0032*s,.0017,.0018,.0018,0x141213,'white','porcelain');
-        stem([0.017, 0.004, s * 0.0021], [0.022, 0.006, s * 0.0076], 0.00031, dark);
+        ball(0.0197, 0.005, 0.0032 * s, 0.0017, 0.0018, 0.0018, 0x141213, 'white', 'porcelain');
+        const bend = [0.02, 0.005, 0.005 * s],
+          tip = [0.022, 0.006, 0.0076 * s];
+        stem([0.017, 0.004, 0.0021 * s], bend, 0.00029, dark);
+        stem(bend, tip, 0.00019, dark);
+        ball(...tip, 0.00079, 0.00081, 0.0011, dark, 'white', 'petal');
         for (let k = -1; k <= 1; k++) {
           const hip = [0.002 + k * 0.005, 0.003, s * 0.005],
-            knee = [0.004 + k * 0.012, 0.0039, s * (k ? 0.0095 : 0.0124)],
-            tip = [0.004 + k * 0.014, 0.0001, s * 0.014];
+            knee = [0.004 + k * 0.012, 0.0048 + k * 0.00063 * s, s * (k ? 0.0095 : 0.0124)],
+            tip = [0.004 + k * 0.014 + s * 0.00124, 0.0001, s * 0.014];
           stem(hip, knee, 0.00068, dark);
           stem(knee, tip, 0.0005, dark);
           stem(tip, [tip[0] + k * 0.002, 0.0002, tip[2] + s * 0.001], 0.00039, dark);
@@ -705,8 +758,7 @@ function nectar(x, z) {
       const angle = Math.atan2(a - A, c - C);
       const turn = Math.atan2(path[(k + 6) % 7][0] - a, path[(k + 6) % 7][2] - c);
       const bearing =
-        turn +
-        Math.atan2(Math.sin(angle - turn), Math.cos(angle - turn)) * T.MathUtils.smoothstep(v, 0.12, 0.48);
+        turn + Math.atan2(Math.sin(angle - turn), Math.cos(angle - turn)) * T.MathUtils.smoothstep(v, 0.12, 0.48);
       const rise = Math.max(b, B) + 0.036 + 0.012 * Math.sin(k * 5);
       const y = b + (B - b) * p;
       M.makeRotationY(bearing).multiply(R.makeRotationX(-0.239 * (1 - lift) + 0.095 * Math.sin(t * 18)));
@@ -721,16 +773,40 @@ function nectar(x, z) {
     if (side) m.multiply(W.makeRotationZ(stroke * side));
   }
   animateParts(0, 0, 0, fly, () => {
-    if(!textures.beeBelly) canvas('beeBelly',64,256,(c,w,h)=>{
-      c.fillStyle='#d5972c';
-      c.fillRect(0,0,w,h);
-      c.fillStyle='#34251c';
-      for(const y of [0,56,111,168])c.fillRect(0,y,w,24);
-    });
-    add(loft('nectarBee',[
-      [-.008,0],[-.006,.0047],[-.003,.0054],[0,.0045],[.002,.0046],
-      [.005,.0058],[.008,.0056],[.011,.0048],[.014,.0024],[.015,0]
-    ],16),0,0,0,1,1,1,0xffffff,'beeBelly',pi/2);
+    if (!textures.beeBelly)
+      canvas('beeBelly', 64, 256, (c, w, h) => {
+        c.fillStyle = '#d5972c';
+        c.fillRect(0, 0, w, h);
+        c.fillStyle = '#34251c';
+        for (const y of [0, 56, 111, 168]) c.fillRect(0, y, w, 24);
+      });
+    add(
+      loft(
+        'nectarBee',
+        [
+          [-0.008, 0],
+          [-0.006, 0.0047],
+          [-0.003, 0.0054],
+          [0, 0.0045],
+          [0.002, 0.0046],
+          [0.005, 0.0058],
+          [0.008, 0.0056],
+          [0.011, 0.0048],
+          [0.014, 0.0024],
+          [0.015, 0],
+        ],
+        16,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+      'beeBelly',
+      pi / 2,
+    );
     seed(0, 0, -0.009, 0.009, 0.009, 0.007, iron);
     for (const s of [-1, 1]) {
       seed(s * 0.0037, 0.001, -0.0103, 0.003, 0.005, 0.004, 0x141213);
@@ -773,19 +849,37 @@ function pumpkins() {
     const r = [0.053, 0.039, 0.03][j];
     const x = [0, -0.079, 0.067][j],
       z = j === 0 ? -0.024 : 0.026;
-    const name='gardenSquash';
-    if(!shapes[name]){
-      loft(name,[[.18,0],[.023,.39],[0,.527],[.039,.67],[.215,.876],
-        [.51,.995],[.844,1],[1.16,.921],[1.4,.804],[1.56,.57],
-        [1.573,.333],[1.489,.137],[1.427,0]],72);
-      const g=shapes[name],p=g.attributes.position;
-      for(let i=0;i<p.count;i++){
-        const a=i*pi/36, r=.972-.058*Math.cos(a*11)+.019*Math.sin(3*a);
-        p.setXYZ(i,r*p.getX(i),p.getY(i),r*p.getZ(i));
+    const name = 'gardenSquash';
+    if (!shapes[name]) {
+      loft(
+        name,
+        [
+          [0.18, 0],
+          [0.023, 0.39],
+          [0, 0.527],
+          [0.039, 0.67],
+          [0.215, 0.876],
+          [0.51, 0.995],
+          [0.844, 1],
+          [1.16, 0.921],
+          [1.4, 0.804],
+          [1.56, 0.57],
+          [1.573, 0.333],
+          [1.489, 0.137],
+          [1.427, 0],
+        ],
+        72,
+      );
+      const g = shapes[name],
+        p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const a = (i * pi) / 36,
+          r = 0.972 - 0.058 * Math.cos(a * 11) + 0.019 * Math.sin(3 * a);
+        p.setXYZ(i, r * p.getX(i), p.getY(i), r * p.getZ(i));
       }
       g.computeVertexNormals();
     }
-    add(name,x,0,z,r,r,r,[0xd6660d,0xe37d21,0xcc5212][j],'white',0,j);
+    add(name, x, 0, z, r, r, r, [0xd6660d, 0xe37d21, 0xcc5212][j], 'white', 0, j);
     solid(x, r * 0.701, z, r * 1.52, r * 1.412, r * 1.587);
     line(x, 1.425 * r, z, x + 0.011, 1.99 * r, z, 0.007, 0x59612b, 'twig');
     add('planeLeaf', x, r * 1.6, z, 0.04, 0.04, 0.061, moss, 'white', 0.161, j);
@@ -798,12 +892,13 @@ function gardenAssets() {
   snailArt();
   mantle();
   mushroomArt();
-  const m = (shapes.frond = new T.PlaneGeometry(1,1,2,10));
-  const p=m.attributes.position;
-  for(let j=0;j<p.count;j++){
-    const t=.5-p.getY(j),u=p.getX(j);
-    const width=(.32-.14*t)*Math.pow(Math.sin(t*pi),.61);
-    p.setXYZ(j,width*u,.18*Math.sin(pi*t)-.083*t*t-.065*Math.abs(u)*Math.sin(pi*t),t);
+  const m = (shapes.frond = new T.PlaneGeometry(1, 1, 2, 10));
+  const p = m.attributes.position;
+  for (let j = 0; j < p.count; j++) {
+    const t = 0.5 - p.getY(j),
+      u = p.getX(j);
+    const width = (0.32 - 0.14 * t) * Math.pow(Math.sin(t * pi), 0.61);
+    p.setXYZ(j, width * u, 0.18 * Math.sin(pi * t) - 0.083 * t * t - 0.065 * Math.abs(u) * Math.sin(pi * t), t);
   }
   m.computeVertexNormals();
 }

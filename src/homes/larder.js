@@ -18,52 +18,157 @@ const hues = [
 ];
 const shelfColor = (n) => hues[((n % 10) * 11 + 5 * Math.floor(n / 10)) % 15];
 const wrap = (n, y, b, h) => add('wrapLabel', 0, y, 0, b, h, b, n, 'grocer', 0, 0, 0, 'edition');
-function canister(x,y,z,b,h,c,lid) {
-  const body=loft('pressedTin',[[0,0],[0,.46],[.04,.49],[.96,.49],[.98,.46],[.98,0]],32);
-  add(body,x,y,z,b,h,b,c,'white',0,0,0,'metal');
-  for(const i of [.04,.96])ring(x,y+i*h,z,.49*b,.0017,lid,half,0,'metal');
-  add('round',x,y+h*.981,z,.903*b,.001,b*.903,lid,'white',0,0,0,'metal');
-  ring(x,y+h*.981+.00055,z,b*.391,.00085,c,half,0,'metal');
+function canister(x, y, z, b, h, c, lid) {
+  const body = loft(
+    'pressedTin',
+    [
+      [0, 0],
+      [0, 0.46],
+      [0.04, 0.49],
+      [0.96, 0.49],
+      [0.98, 0.46],
+      [0.98, 0],
+    ],
+    32,
+  );
+  add(body, x, y, z, b, h, b, c, 'white', 0, 0, 0, 'metal');
+  for (const i of [0.04, 0.96]) ring(x, y + i * h, z, 0.49 * b, 0.0017, lid, half, 0, 'metal');
+  add('round', x, y + h * 0.981, z, 0.903 * b, 0.001, b * 0.903, lid, 'white', 0, 0, 0, 'metal');
+  ring(x, y + h * 0.981 + 0.00055, z, b * 0.391, 0.00085, c, half, 0, 'metal');
 }
-function tie(w,h,d) {
-  const c=0xba3026;
-  for(const s of [-1,1]){
-    line(s*w/2,0,0,s*w/2,h,0,.0014,c);
-    line(0,0,s*d/2,0,h,s*d/2,.0014,c);
-    line(0,h,0,s*w/2,h,0,.0014,c);
-    line(0,h,0,0,h,s*d/2,.0014,c);
-    add(pipe('butcherKnot',[[0,0,0],[.013,.008,.005],[.021,.004,.002],[.012,.002,-.005],[0,0,0],[.015,.001,-.018]],.0012,14),0,h,0,1,1,1,c,'white',0,s>0?0:pi);
+function tie(w, h, d) {
+  const c = 0xba3026;
+  for (const s of [-1, 1]) {
+    line((s * w) / 2, 0, 0, (s * w) / 2, h, 0, 0.0014, c);
+    line(0, 0, (s * d) / 2, 0, h, (s * d) / 2, 0.0014, c);
+    line(0, h, 0, (s * w) / 2, h, 0, 0.0014, c);
+    line(0, h, 0, 0, h, (s * d) / 2, 0.0014, c);
+    add(
+      pipe(
+        'butcherKnot',
+        [
+          [0, 0, 0],
+          [0.013, 0.008, 0.005],
+          [0.021, 0.004, 0.002],
+          [0.012, 0.002, -0.005],
+          [0, 0, 0],
+          [0.015, 0.001, -0.018],
+        ],
+        0.0012,
+        14,
+      ),
+      0,
+      h,
+      0,
+      1,
+      1,
+      1,
+      c,
+      'white',
+      0,
+      s > 0 ? 0 : pi,
+    );
   }
 }
-function foldedCloth(x,y,z,w,h,d,c) {
-  for(const s of [-1,1]){
-    eased(x,y+h*(.5+s*.243),z,w,h*.51,d,c,0,0,0,'lit','pinetwill',.36);
-    box(x+w*.408,y+h*(.5+s*.243),z+d*.5,.004,h*.33,.001,tint(c,.71));
+function foldedCloth(x, y, z, w, h, d, c) {
+  for (const s of [-1, 1]) {
+    eased(x, y + h * (0.5 + s * 0.243), z, w, h * 0.51, d, c, 0, 0, 0, 'lit', 'pinetwill', 0.36);
+    box(x + w * 0.408, y + h * (0.5 + s * 0.243), z + d * 0.5, 0.004, h * 0.33, 0.001, tint(c, 0.71));
   }
-  add('round',x-w*.473,y+h*.5,z,h,d*.966,h,c,'pinetwill',half);
+  add('round', x - w * 0.473, y + h * 0.5, z, h, d * 0.966, h, c, 'pinetwill', half);
 }
 function tin(x, y, z, n, turn = 0, b = 0.076, h = 0.11) {
   group(x, y, z, turn, () => {
-    canister(0,0,0,b,h,0x9a9c99,steel);
+    canister(0, 0, 0, b, h, 0x9a9c99, steel);
     wrap(n, h / 2, b, h * 0.94);
   });
 }
 function jar(x, y, z, n, turn = 0, b = 0.07, h = 0.115, c = 0x812b28, lid = 0x976d35) {
   group(x, y, z, turn, () => {
-    add(loft('jamJar',[[0,0],[0,.41],[.02,.474],[.06,.49],[.764,.49],[.806,.48],[.852,.407],[.915,.405],[.915,0]],32),0,0,0,b,h,b,c,'white',0,0,0,'dew');
-    add('round',0,h*.944,0,b*.9,h*.112,b*.9,lid,'white',0,0,0,'metal');
-    ring(0,h*.897,0,.45*b,.0016,lid,half);
+    add(
+      loft(
+        'jamJar',
+        [
+          [0, 0],
+          [0, 0.41],
+          [0.02, 0.474],
+          [0.06, 0.49],
+          [0.764, 0.49],
+          [0.806, 0.48],
+          [0.852, 0.407],
+          [0.915, 0.405],
+          [0.915, 0],
+        ],
+        32,
+      ),
+      0,
+      0,
+      0,
+      b,
+      h,
+      b,
+      c,
+      'white',
+      0,
+      0,
+      0,
+      'dew',
+    );
+    add('round', 0, h * 0.944, 0, b * 0.9, h * 0.112, b * 0.9, lid, 'white', 0, 0, 0, 'metal');
+    ring(0, h * 0.897, 0, 0.45 * b, 0.0016, lid, half);
     if (n >= 0) wrap(n, h * 0.44, b, h * 0.6);
   });
 }
 function bottle(x, y, z, n, turn = 0, b = 0.066, h = 0.27, c = 0x293d1c, cap = 0x976d35) {
   group(x, y, z, turn, () => {
     const body = h * 0.62;
-    add(loft('cellarGlass',[[0,0],[0,.42],[.009,.473],[.024,.49],[.605,.49],[.652,.477],[.691,.433],[.758,.273],[.79,.212],[.852,.189],[.95,.177],[.96,.207],[.985,.21],[.985,0]],32),0,0,0,b,h,b,c,'white',0,0,0,'dew');
-    add('round',0,h-.0035,0,b*.455,.007,b*.455,cap,'white',0,0,0,'metal');
-    for(let j=0;j<18;j++){
-      const a=j*pi/9;
-      line(.21*b*Math.sin(a),h-.001,.21*b*Math.cos(a),.235*b*Math.sin(a),h-.007,.235*b*Math.cos(a),.0012,cap);
+    add(
+      loft(
+        'cellarGlass',
+        [
+          [0, 0],
+          [0, 0.42],
+          [0.009, 0.473],
+          [0.024, 0.49],
+          [0.605, 0.49],
+          [0.652, 0.477],
+          [0.691, 0.433],
+          [0.758, 0.273],
+          [0.79, 0.212],
+          [0.852, 0.189],
+          [0.95, 0.177],
+          [0.96, 0.207],
+          [0.985, 0.21],
+          [0.985, 0],
+        ],
+        32,
+      ),
+      0,
+      0,
+      0,
+      b,
+      h,
+      b,
+      c,
+      'white',
+      0,
+      0,
+      0,
+      'dew',
+    );
+    add('round', 0, h - 0.0035, 0, b * 0.455, 0.007, b * 0.455, cap, 'white', 0, 0, 0, 'metal');
+    for (let j = 0; j < 18; j++) {
+      const a = (j * pi) / 9;
+      line(
+        0.21 * b * Math.sin(a),
+        h - 0.001,
+        0.21 * b * Math.cos(a),
+        0.235 * b * Math.sin(a),
+        h - 0.007,
+        0.235 * b * Math.cos(a),
+        0.0012,
+        cap,
+      );
     }
     if (n >= 0) wrap(n, body * 0.5, b, body * 0.78);
   });
@@ -135,7 +240,7 @@ const white = 0xf4efe2;
 function milk(x, y, z, a, k, key = 'milk', c = 0xf1ede0, band = 0x2f5d8c) {
   group(x, y, z, (chance(k) - 0.5) * 0.5, () => {
     box(0, 0.085, 0, 0.07, 0.17, 0.07, c);
-    for(const s of [-1,1])box(s*.0175,.187,0,.05,.002,.07,c,'white',0,0,-s*pi/4);
+    for (const s of [-1, 1]) box(s * 0.0175, 0.187, 0, 0.05, 0.002, 0.07, c, 'white', 0, 0, (-s * pi) / 4);
     box(0, 0.211, 0, 0.004, 0.016, 0.07, c);
     box(0, 0.03, 0, 0.0705, 0.03, 0.0705, band);
     tag(key, 0, 0.1, 0.0358, 0.058);
@@ -143,17 +248,20 @@ function milk(x, y, z, a, k, key = 'milk', c = 0xf1ede0, band = 0x2f5d8c) {
 }
 function eggs(x, y, z, a, k) {
   group(x, y, z, (chance(k) - 0.5) * 0.2, () => {
-    for(let j=0;j<12;j++)add('cap',(j%6-2.5)*.048,.016,j>5?.024:-.024,.048,.032,.048,0x999789,'white',pi);
-    eased(0,.046,0,.29,.034,.1,0xa9a59b);
-    box(0,.031,0,.292,.004,.102,0x8e8b83);
+    for (let j = 0; j < 12; j++)
+      add('cap', ((j % 6) - 2.5) * 0.048, 0.016, j > 5 ? 0.024 : -0.024, 0.048, 0.032, 0.048, 0x999789, 'white', pi);
+    eased(0, 0.046, 0, 0.29, 0.034, 0.1, 0xa9a59b);
+    box(0, 0.031, 0, 0.292, 0.004, 0.102, 0x8e8b83);
     box(0, 0.064, 0, 0.292, 0.008, 0.102, 0x9c988e);
-    ticket('eggs', 0,.0685,0,.195, 0xe6e0cf,0,-half);
+    ticket('eggs', 0, 0.0685, 0, 0.195, 0xe6e0cf, 0, -half);
   });
 }
 function butter(x, y, z) {
   box(x, y + 0.006, z, 0.15, 0.012, 0.09, white);
-  eased(x,y+.03,z,.115,.036,.06,0xf4e3b6);
-  for(const s of [-1,1])for(const t of [-1,1])line(x+s*.0575,y+.046,z+t*.03,x+s*.0575,y+.029,z,.0008,0xc4ae81);
+  eased(x, y + 0.03, z, 0.115, 0.036, 0.06, 0xf4e3b6);
+  for (const s of [-1, 1])
+    for (const t of [-1, 1])
+      line(x + s * 0.0575, y + 0.046, z + t * 0.03, x + s * 0.0575, y + 0.029, z, 0.0008, 0xc4ae81);
   ticket('butter', x, y + 0.031, z + 0.0308, 0.066, 0xf1e6c0);
 }
 function pot(x, y, z, a, k) {
@@ -161,127 +269,334 @@ function pot(x, y, z, a, k) {
   pole(x, y + 0.055, z, 0.095, 0.11, c, 'white', 'porcelain');
   pole(x, y + 0.114, z, 0.098, 0.008, c, 'white', 'porcelain');
   ball(x, y + 0.126, z, 0.03, 0.022, 0.03, 0x2a2624);
-  for(const s of [-1,1])add(pipe('potEar',[[.088,0,-.028],[.117,.003,-.025],[.122,.004,0],[.117,.003,.025],[.088,0,.028]],.005,12),x,y+.09,z,1,1,1,c,'white',0,s<0?pi:0);
-  ring(x,y+.111,z,.095,.002,steel,half);
+  for (const s of [-1, 1])
+    add(
+      pipe(
+        'potEar',
+        [
+          [0.088, 0, -0.028],
+          [0.117, 0.003, -0.025],
+          [0.122, 0.004, 0],
+          [0.117, 0.003, 0.025],
+          [0.088, 0, 0.028],
+        ],
+        0.005,
+        12,
+      ),
+      x,
+      y + 0.09,
+      z,
+      1,
+      1,
+      1,
+      c,
+      'white',
+      0,
+      s < 0 ? pi : 0,
+    );
+  ring(x, y + 0.111, z, 0.095, 0.002, steel, half);
 }
 function bowl(x, y, z, a, k) {
   // Leftovers under a plate.
   add('cap', x, y + 0.035, z, 0.17, 0.07, 0.17, [0xe9e2cf, 0x9ab0b8, 0xd9b84f][Math.floor(chance(k) * 3)], 'white', pi);
-  saucer(x,y+.066,z,.095,.018,white);
+  saucer(x, y + 0.066, z, 0.095, 0.018, white);
 }
 function parcel(x, y, z, a, k, w = 0.17, d = 0.11) {
   // Butcher paper from the counter downstairs, tied in red and white.
   group(x, y, z, (chance(k) - 0.5) * 0.5, () => {
-    eased(0,.028,0,w,.056,d,butcher);
-    tie(w,.0565,d);
-    if(a)tag('deli-'+a,w*.248,.0575,d*.235,Math.min(w*.418,d*.581),0,-half);
+    eased(0, 0.028, 0, w, 0.056, d, butcher);
+    tie(w, 0.0565, d);
+    if (a) tag('deli-' + a, w * 0.248, 0.0575, d * 0.235, Math.min(w * 0.418, d * 0.581), 0, -half);
   });
 }
 function wrapped(x, y, z, a, k, w = 0.15, d = 0.1, h = 0.05) {
   // Foil, and a strip of tape saying what it was.
   group(x, y, z, (chance(k) - 0.5) * 0.6, () => {
-    eased(0,h/2,0,w,h,d,foil,0,0,0,'metal');
-    for(const s of [-1,1])for(let j=-5;j<=5;j++)box(s*(w/2-.005),h*.5,d*j*.081,.011,h*(.93-.04*Math.cos(j)),.006,steel,'white',j*.21,0,j*.026,'metal');
+    eased(0, h / 2, 0, w, h, d, foil, 0, 0, 0, 'metal');
+    for (const s of [-1, 1])
+      for (let j = -5; j <= 5; j++)
+        box(
+          s * (w / 2 - 0.005),
+          h * 0.5,
+          d * j * 0.081,
+          0.011,
+          h * (0.93 - 0.04 * Math.cos(j)),
+          0.006,
+          steel,
+          'white',
+          j * 0.21,
+          0,
+          j * 0.026,
+          'metal',
+        );
     if (a) ticket('tape-' + a, 0, h + 0.0012, 0, 0.075, tape, 0, -half);
   });
 }
 function taped_jar(x, y, z, a, k, c = 0xb9a15a, b = 0.09, h = 0.15) {
-  group(x,y,z,(chance(k)-.5)*.3,()=>{
-    jar(0,0,0,-1,0,b,h,c,steel);
-    if(a)curvedTicket('tape-'+a,0,h*.5,0,b*.498,.07);
+  group(x, y, z, (chance(k) - 0.5) * 0.3, () => {
+    jar(0, 0, 0, -1, 0, b, h, c, steel);
+    if (a) curvedTicket('tape-' + a, 0, h * 0.5, 0, b * 0.498, 0.07);
   });
 }
 function fruit(x, y, z, a, k, c = 0xc6a43e, n = 3, r = 0.066, squash = 1) {
-  for(let j=0;j<n;j++){
-    const X=x+(j-(n-1)/2)*r,Z=z+(chance(k,j)-.5)*.06;
-    add(loft('orchardFruit',[[.047,0],[0,.16],[.024,.235],[.16,.39],[.33,.48],[.55,.51],[.74,.464],[.887,.362],[.984,.211],[1,.128],[.936,0]],18),X,y,Z,r,r*squash,.956*r,tint(c,.89+.12*chance(k,j)));
-    line(X,y+.927*r*squash,Z,X+.004*Math.sin(j),y+1.067*r*squash,Z,.0018,0x5c4424);
+  for (let j = 0; j < n; j++) {
+    const X = x + (j - (n - 1) / 2) * r,
+      Z = z + (chance(k, j) - 0.5) * 0.06;
+    add(
+      loft(
+        'orchardFruit',
+        [
+          [0.047, 0],
+          [0, 0.16],
+          [0.024, 0.235],
+          [0.16, 0.39],
+          [0.33, 0.48],
+          [0.55, 0.51],
+          [0.74, 0.464],
+          [0.887, 0.362],
+          [0.984, 0.211],
+          [1, 0.128],
+          [0.936, 0],
+        ],
+        18,
+      ),
+      X,
+      y,
+      Z,
+      r,
+      r * squash,
+      0.956 * r,
+      tint(c, 0.89 + 0.12 * chance(k, j)),
+    );
+    line(X, y + 0.927 * r * squash, Z, X + 0.004 * Math.sin(j), y + 1.067 * r * squash, Z, 0.0018, 0x5c4424);
   }
 }
 function greens(x, y, z, a, k) {
-  ball(x,y+.056,z,.129,.112,.121,0x849d3f);
-  const leaf=loft('lettuceLeaf',[[0,.01,.003],[.023,.035,.005,.042],[.059,.043,.009,.06],[.082,.036,.007,.06],[.106,.021,.002,.048],[.117,0,0,.03]],12);
-  for(let j=0;j<11;j++) add(leaf,x,y,z,1,.92+.08*Math.sin(j),1.13+.08*Math.cos(j),[0x548037,0x81a949,0x649437][j%3],'white',0,2.4*j);
+  ball(x, y + 0.056, z, 0.129, 0.112, 0.121, 0x849d3f);
+  const leaf = loft(
+    'lettuceLeaf',
+    [
+      [0, 0.01, 0.003],
+      [0.023, 0.035, 0.005, 0.042],
+      [0.059, 0.043, 0.009, 0.06],
+      [0.082, 0.036, 0.007, 0.06],
+      [0.106, 0.021, 0.002, 0.048],
+      [0.117, 0, 0, 0.03],
+    ],
+    12,
+  );
+  for (let j = 0; j < 11; j++)
+    add(
+      leaf,
+      x,
+      y,
+      z,
+      1,
+      0.92 + 0.08 * Math.sin(j),
+      1.13 + 0.08 * Math.cos(j),
+      [0x548037, 0x81a949, 0x649437][j % 3],
+      'white',
+      0,
+      2.4 * j,
+    );
 }
 function carrots(x, y, z) {
-  const root = loft('carrotRoot', [[0,0],[0.004,0.011],[0.013,0.014],[0.022,0.0138],[0.023,0.0132],[0.024,0.0138],[0.043,0.0131],[0.044,0.0126],[0.045,0.013],
-    [0.069,0.0115,0.011,0.001],[0.07,0.0109,0.0104,0.001],[0.071,0.0113,0.0109,0.001],[0.117,0.006,0.006,0.001],[0.146,0.002,0.002,0.002],[0.159,0,0,0.005]],16);
-  for (let j=0; j<4; j++) group(x+(j-1.5)*0.027, y+0.015, z-0.068+0.009*Math.sin(j*5), (j-1.5)*0.047, () => {
-    add(root,0,0,0,1,1-j*0.049,1,[0xe47922,0xcf5717,0xf18a2d,0xe96b1b][j],'white',half);
-    for (let t=-1;t<=1;t++) line(t*0.002,0,0.005,t*0.006,0.007,-0.017-j*0.003+t*0.002,0.0019,t?0x619338:0x93a937,'twig');
-  });
+  const root = loft(
+    'carrotRoot',
+    [
+      [0, 0],
+      [0.004, 0.011],
+      [0.013, 0.014],
+      [0.022, 0.0138],
+      [0.023, 0.0132],
+      [0.024, 0.0138],
+      [0.043, 0.0131],
+      [0.044, 0.0126],
+      [0.045, 0.013],
+      [0.069, 0.0115, 0.011, 0.001],
+      [0.07, 0.0109, 0.0104, 0.001],
+      [0.071, 0.0113, 0.0109, 0.001],
+      [0.117, 0.006, 0.006, 0.001],
+      [0.146, 0.002, 0.002, 0.002],
+      [0.159, 0, 0, 0.005],
+    ],
+    16,
+  );
+  for (let j = 0; j < 4; j++)
+    group(x + (j - 1.5) * 0.027, y + 0.015, z - 0.068 + 0.009 * Math.sin(j * 5), (j - 1.5) * 0.047, () => {
+      add(root, 0, 0, 0, 1, 1 - j * 0.049, 1, [0xe47922, 0xcf5717, 0xf18a2d, 0xe96b1b][j], 'white', half);
+      for (let t = -1; t <= 1; t++)
+        line(
+          t * 0.002,
+          0,
+          0.005,
+          t * 0.006,
+          0.007,
+          -0.017 - j * 0.003 + t * 0.002,
+          0.0019,
+          t ? 0x619338 : 0x93a937,
+          'twig',
+        );
+    });
 }
 function cheese(x, y, z) {
-  group(x,y,z,.4,()=>{
-    eased(0,.022,0,.09,.044,.06,0xe5c25a);
-    eased(0,.022,-.03,.09,.044,.004,0xad6626);
-    eased(0,.002,0,.09,.004,.06,0xbe7d34);
-    for(let j=0;j<8;j++)ball(.033*Math.sin(j*4),.044,.021*Math.cos(j*5),.006,.001,.005,0xc99c3e);
+  group(x, y, z, 0.4, () => {
+    eased(0, 0.022, 0, 0.09, 0.044, 0.06, 0xe5c25a);
+    eased(0, 0.022, -0.03, 0.09, 0.044, 0.004, 0xad6626);
+    eased(0, 0.002, 0, 0.09, 0.004, 0.06, 0xbe7d34);
+    for (let j = 0; j < 8; j++)
+      ball(0.033 * Math.sin(j * 4), 0.044, 0.021 * Math.cos(j * 5), 0.006, 0.001, 0.005, 0xc99c3e);
   });
 }
 function wax(x, y, z, a, k) {
-  for(let j=0;j<4;j++){
-    const X=x+(j%2?1:-1)*.021,Z=z+(j>1?.021:-.021);
-    ball(X,y+.017,Z,.041,.032,.041,0xad291e);
-    ring(X,y+.017,Z,.0205,.001,0x731b15,half);
-    box(X+.018,y+.018,Z,.011,.004,.006,0xc35624);
+  for (let j = 0; j < 4; j++) {
+    const X = x + (j % 2 ? 1 : -1) * 0.021,
+      Z = z + (j > 1 ? 0.021 : -0.021);
+    ball(X, y + 0.017, Z, 0.041, 0.032, 0.041, 0xad291e);
+    ring(X, y + 0.017, Z, 0.0205, 0.001, 0x731b15, half);
+    box(X + 0.018, y + 0.018, Z, 0.011, 0.004, 0.006, 0xc35624);
   }
-  produceNet(x,y,z,.054,.041,.054);
+  produceNet(x, y, z, 0.054, 0.041, 0.054);
 }
 function takeout(x, y, z, a, k) {
-  group(x,y,z,(chance(k)-.5)*.7,()=>{
-    eased(0,.045,0,.1,.09,.1,white);
-    for(const s of [-1,1]){
-      box(0,.091,.026*s,.096,.002,.05,white);
-      line(0,.092,.051*s,.046,.092,.001*s,.0007,0xbba784);
-      line(.05*s,.05,-.042,.05*s,.079,0,.001,0xc0ac8e);
+  group(x, y, z, (chance(k) - 0.5) * 0.7, () => {
+    eased(0, 0.045, 0, 0.1, 0.09, 0.1, white);
+    for (const s of [-1, 1]) {
+      box(0, 0.091, 0.026 * s, 0.096, 0.002, 0.05, white);
+      line(0, 0.092, 0.051 * s, 0.046, 0.092, 0.001 * s, 0.0007, 0xbba784);
+      line(0.05 * s, 0.05, -0.042, 0.05 * s, 0.079, 0, 0.001, 0xc0ac8e);
     }
-    add(pipe('takeoutWire',[[-.048,.077,0],[-.053,.088,0],[-.034,.127,0],[0,.133,0],[.034,.127,0],[.053,.088,0],[.048,.077,0]],.0016),0,0,0,1,1,1,steel);
+    add(
+      pipe(
+        'takeoutWire',
+        [
+          [-0.048, 0.077, 0],
+          [-0.053, 0.088, 0],
+          [-0.034, 0.127, 0],
+          [0, 0.133, 0],
+          [0.034, 0.127, 0],
+          [0.053, 0.088, 0],
+          [0.048, 0.077, 0],
+        ],
+        0.0016,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      steel,
+    );
   });
 }
 function bakery(x, y, z, a, k, c = 0xf3d9d2, w = 0.2, d = 0.15, h = 0.07) {
   // A cake box and its string.
   group(x, y, z, (chance(k) - 0.5) * 0.3, () => {
     box(0, h / 2, 0, w, h, d, c);
-    box(0,h-.009,0,w+.002,.018,d+.002,tint(c,.94));
-    tie(w+.002,h+.0005,d+.002);
+    box(0, h - 0.009, 0, w + 0.002, 0.018, d + 0.002, tint(c, 0.94));
+    tie(w + 0.002, h + 0.0005, d + 0.002);
   });
 }
 function pie(x, y, z, a, k) {
-  add(loft('pieTin',[[0,0],[0,.092],[.029,.113],[.032,.114],[.032,0]],36),x,y,z,1,1,1,steel);
-  add(loft('shortCrust',[[.032,0],[.032,.107],[.038,.11],[.043,.107],[.046,.102],[.043,.097],[.049,.081],[.057,.041],[.058,0]],40),x,y,z,1,1,1,0xe7a452);
-  for(let j=0;j<5;j++)group(x,y,z,j*2*pi/5,()=>add('ball',0,.055,.036,.005,.003,.041,0x8f4326,'white',-.09));
-  for(let i=0;i<36;i++)group(x,y,z,i*pi/18,()=>box(0,.045,.104,.002,.001,.009,0xc48647));
+  add(
+    loft(
+      'pieTin',
+      [
+        [0, 0],
+        [0, 0.092],
+        [0.029, 0.113],
+        [0.032, 0.114],
+        [0.032, 0],
+      ],
+      36,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    steel,
+  );
+  add(
+    loft(
+      'shortCrust',
+      [
+        [0.032, 0],
+        [0.032, 0.107],
+        [0.038, 0.11],
+        [0.043, 0.107],
+        [0.046, 0.102],
+        [0.043, 0.097],
+        [0.049, 0.081],
+        [0.057, 0.041],
+        [0.058, 0],
+      ],
+      40,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xe7a452,
+  );
+  for (let j = 0; j < 5; j++)
+    group(x, y, z, (j * 2 * pi) / 5, () => add('ball', 0, 0.055, 0.036, 0.005, 0.003, 0.041, 0x8f4326, 'white', -0.09));
+  for (let i = 0; i < 36; i++) group(x, y, z, (i * pi) / 18, () => box(0, 0.045, 0.104, 0.002, 0.001, 0.009, 0xc48647));
 }
 function dish(x, y, z, a, k) {
-  eased(x,y+.03,z,.26,.06,.17,0xe5dcc6,0,0,0,'porcelain','white',.22);
-  eased(x,y+.057,z,.265,.014,.175,foil,0,0,0,'metal');
-  for(const s of [-1,1])for(let i=-10;i<=10;i++) {
-    const h=.009+.005*chance(k,i);
-    box(x+i*.012,y+.057,z+s*.087,.004,h,.003,steel,'white',0,0,.38*Math.cos(i),'metal');
-    box(x+s*.132,y+.057,z+i*.0077,.003,h,.004,steel,'white',0,.38*Math.sin(i),0,'metal');
-  }
-  if(a)ticket('tape-'+a,x,y+.0655,z,.085,tape,.2,-half);
+  eased(x, y + 0.03, z, 0.26, 0.06, 0.17, 0xe5dcc6, 0, 0, 0, 'porcelain', 'white', 0.22);
+  eased(x, y + 0.057, z, 0.265, 0.014, 0.175, foil, 0, 0, 0, 'metal');
+  for (const s of [-1, 1])
+    for (let i = -10; i <= 10; i++) {
+      const h = 0.009 + 0.005 * chance(k, i);
+      box(x + i * 0.012, y + 0.057, z + s * 0.087, 0.004, h, 0.003, steel, 'white', 0, 0, 0.38 * Math.cos(i), 'metal');
+      box(x + s * 0.132, y + 0.057, z + i * 0.0077, 0.003, h, 0.004, steel, 'white', 0, 0.38 * Math.sin(i), 0, 'metal');
+    }
+  if (a) ticket('tape-' + a, x, y + 0.0655, z, 0.085, tape, 0.2, -half);
 }
 function hero(x, y, z, a, k) {
-  group(x,y+.036,z,.3,()=>{
-    add(loft('heroWrap',[[0,0],[0,.031],[.007,.036],[.167,.037],[.17,.034],[.15,.033]]),-.099,0,0,1,1,1,white,'white',0,0,-half);
-    for(const s of [-1,1])ball(.068,s*.015,0,.075,.032,.061,0xc98a41);
-    for(let j=-1;j<=1;j++)ball(.072,j*.004,0,.069,.006,.063,[0x608036,0xdaaa53,0xb94732][j+1]);
+  group(x, y + 0.036, z, 0.3, () => {
+    add(
+      loft('heroWrap', [
+        [0, 0],
+        [0, 0.031],
+        [0.007, 0.036],
+        [0.167, 0.037],
+        [0.17, 0.034],
+        [0.15, 0.033],
+      ]),
+      -0.099,
+      0,
+      0,
+      1,
+      1,
+      1,
+      white,
+      'white',
+      0,
+      0,
+      -half,
+    );
+    for (const s of [-1, 1]) ball(0.068, s * 0.015, 0, 0.075, 0.032, 0.061, 0xc98a41);
+    for (let j = -1; j <= 1; j++) ball(0.072, j * 0.004, 0, 0.069, 0.006, 0.063, [0x608036, 0xdaaa53, 0xb94732][j + 1]);
   });
 }
 function rolls(x, y, z, a, k) {
-  eased(x,y+.049,z,.13,.098,.09,0xb89464);
-  for(const s of [-1,1]){
-    box(x,y+.109,z+s*.022,.13,.002,.05,0xb89464,'white',0,s*.5);
-    box(x,y+.122,z,.13,.013,.008,0xb18555);
+  eased(x, y + 0.049, z, 0.13, 0.098, 0.09, 0xb89464);
+  for (const s of [-1, 1]) {
+    box(x, y + 0.109, z + s * 0.022, 0.13, 0.002, 0.05, 0xb89464, 'white', 0, s * 0.5);
+    box(x, y + 0.122, z, 0.13, 0.013, 0.008, 0xb18555);
   }
-  box(x,y+.119,z+.005,.13,.009,.002,0xd7ae75);
+  box(x, y + 0.119, z + 0.005, 0.13, 0.009, 0.002, 0xd7ae75);
 }
 function cans(x, y, z, a, k) {
   // Film on the core, in its can.
   const n = a === 'few' ? 2 : 4;
-  for (let j = 0; j < n; j++) canister(x,y+j*.041,z,.19,.041,j%2?0x8d9193:steel,foil);
+  for (let j = 0; j < n; j++) canister(x, y + j * 0.041, z, 0.19, 0.041, j % 2 ? 0x8d9193 : steel, foil);
   ticket('film', x, y + n * 0.041 + 0.0012, z, 0.12, 0xe9dcb8, 0.3, -half);
 }
 function rollfilm(x, y, z, a, k) {
@@ -294,16 +609,26 @@ function rollfilm(x, y, z, a, k) {
 }
 function envelopes(x, y, z, a, k) {
   // Seed in paper packets, stood in a tin to winter.
-  box(x,y+.002,z,.13,.004,.09,steel);
-  for(const s of [-1,1]){
-    box(x+s*.063,y+.03,z,.004,.06,.09,0x6c7f86);
-    box(x,y+.03,z+s*.043,.122,.06,.004,0x6c7f86);
+  box(x, y + 0.002, z, 0.13, 0.004, 0.09, steel);
+  for (const s of [-1, 1]) {
+    box(x + s * 0.063, y + 0.03, z, 0.004, 0.06, 0.09, 0x6c7f86);
+    box(x, y + 0.03, z + s * 0.043, 0.122, 0.06, 0.004, 0x6c7f86);
   }
-  for(let j=0;j<7;j++)group(x-.045+j*.015,y+.004,z,0,()=>{
-    box(0,.043,0,.004,.086,.075,j%2?0xe6d9b8:0xd8c49a);
-    box(.002,.078,0,.001,.013,.073,0xc6a873);
-    box(.002,.066,0,.001,.005,.046,0x4c6e39);
-  },1,0,(chance(k,j)-.5)*.116);
+  for (let j = 0; j < 7; j++)
+    group(
+      x - 0.045 + j * 0.015,
+      y + 0.004,
+      z,
+      0,
+      () => {
+        box(0, 0.043, 0, 0.004, 0.086, 0.075, j % 2 ? 0xe6d9b8 : 0xd8c49a);
+        box(0.002, 0.078, 0, 0.001, 0.013, 0.073, 0xc6a873);
+        box(0.002, 0.066, 0, 0.001, 0.005, 0.046, 0x4c6e39);
+      },
+      1,
+      0,
+      (chance(k, j) - 0.5) * 0.116,
+    );
   ticket('tape-seeds', x, y + 0.03, z + 0.0455, 0.09);
 }
 function beer(x, y, z, a, k) {
@@ -320,40 +645,92 @@ function icetray(x, y, z, a, k) {
     box(x + 0.004, y + 0.0085, z + 0.016, 0.21, 0.001, 0.15, 0xf3ecd9, 'white', 0.08);
     y += 0.009;
   }
-  box(x,y+.002,z,.268,.004,.108,steel);
-  for(let j=0;j<=6;j++)box(x+(j-3)*.044,y+.017,z,.003,.03,.108,steel);
-  for(let j=-1;j<=1;j++)box(x,y+.017,z+j*.052,.268,.03,.004,steel);
-  for(let j=0;j<12;j++)eased(x-.11+(j%6)*.044,y+.014,z+(j>5?.026:-.026),.04,.023+.003*chance(k,j),.046,0xb3d0d5,0,0,0,'dew');
+  box(x, y + 0.002, z, 0.268, 0.004, 0.108, steel);
+  for (let j = 0; j <= 6; j++) box(x + (j - 3) * 0.044, y + 0.017, z, 0.003, 0.03, 0.108, steel);
+  for (let j = -1; j <= 1; j++) box(x, y + 0.017, z + j * 0.052, 0.268, 0.03, 0.004, steel);
+  for (let j = 0; j < 12; j++)
+    eased(
+      x - 0.11 + (j % 6) * 0.044,
+      y + 0.014,
+      z + (j > 5 ? 0.026 : -0.026),
+      0.04,
+      0.023 + 0.003 * chance(k, j),
+      0.046,
+      0xb3d0d5,
+      0,
+      0,
+      0,
+      'dew',
+    );
 }
 function frozen(x, y, z, a, k) {
   carton(x, y, z, a === 'peas' ? 55 : 53, 0, 0.14, 0.19, 0.045);
 }
 function icebag(x, y, z, a, k) {
-  for(let i=0;i<24;i++)eased(x+((i%4)-1.5)*.038,y+.019+Math.floor(i/12)*.034,z+(Math.floor(i/4)%3-1)*.042,.037,.035,.039,0xd7eff1,.93*chance(k,i),.08*i,.113,'lit','white',.19);
-  add(loft('iceBag',[[0,0],[0,.088,.058],[.018,.111,.084],[.06,.112,.087],[.085,.097,.078],[.099,.016,.013],[.117,.023,.02]]),x,y,z,1,1,1,0xbcd8eb,'white',0,0,0,'bottleglass');
-  ring(x,y+.099,z,.016,.002,0x83412d,half);
+  for (let i = 0; i < 24; i++)
+    eased(
+      x + ((i % 4) - 1.5) * 0.038,
+      y + 0.019 + Math.floor(i / 12) * 0.034,
+      z + ((Math.floor(i / 4) % 3) - 1) * 0.042,
+      0.037,
+      0.035,
+      0.039,
+      0xd7eff1,
+      0.93 * chance(k, i),
+      0.08 * i,
+      0.113,
+      'lit',
+      'white',
+      0.19,
+    );
+  add(
+    loft('iceBag', [
+      [0, 0],
+      [0, 0.088, 0.058],
+      [0.018, 0.111, 0.084],
+      [0.06, 0.112, 0.087],
+      [0.085, 0.097, 0.078],
+      [0.099, 0.016, 0.013],
+      [0.117, 0.023, 0.02],
+    ]),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0xbcd8eb,
+    'white',
+    0,
+    0,
+    0,
+    'bottleglass',
+  );
+  ring(x, y + 0.099, z, 0.016, 0.002, 0x83412d, half);
 }
 function plateful(x, y, z, a, k) {
-  saucer(x,y,z,.11,.02,white);
-  saucer(x,y+.039,z,.109,.02,white,pi);
+  saucer(x, y, z, 0.11, 0.02, white);
+  saucer(x, y + 0.039, z, 0.109, 0.02, white, pi);
 }
 function mustard(x, y, z) {
-  jar(x,y,z,-1,0,.052,.068,0xc9a227,0x8e2219);
-  curvedTicket('houseMustard',x,y+.029,z,.026,.044,0xffe29f);
+  jar(x, y, z, -1, 0, 0.052, 0.068, 0xc9a227, 0x8e2219);
+  curvedTicket('houseMustard', x, y + 0.029, z, 0.026, 0.044, 0xffe29f);
 }
 function gum(x, y, z, a, k) {
-  for(let j=0;j<6;j++){
-    const X=x+j%3*.03-.03,Y=y+.006+(j>2?.012:0);
-    eased(X,Y,z,.026,.012,.075,steel);
-    box(X,Y,z,.0265,.0124,.061,j%2?0x3d8a5a:0x3c718a);
-    for(const s of [-1,1])box(X,Y+.0062,z+s*.022,.026,.0006,.003,white);
-    add('round',X,Y+.0062,z,.016,.0007,.02,0xeed491);
+  for (let j = 0; j < 6; j++) {
+    const X = x + (j % 3) * 0.03 - 0.03,
+      Y = y + 0.006 + (j > 2 ? 0.012 : 0);
+    eased(X, Y, z, 0.026, 0.012, 0.075, steel);
+    box(X, Y, z, 0.0265, 0.0124, 0.061, j % 2 ? 0x3d8a5a : 0x3c718a);
+    for (const s of [-1, 1]) box(X, Y + 0.0062, z + s * 0.022, 0.026, 0.0006, 0.003, white);
+    add('round', X, Y + 0.0062, z, 0.016, 0.0007, 0.02, 0xeed491);
   }
 }
 function nets(x, y, z, a, k) {
-  for(let j=0;j<4;j++)ball(x+.037*(j%2?1:-1),y+.038,z+(j>1?.037:-.037),.075,.072,.075,0xe38328);
-  for(let s of [-1,1])ball(x+s*.036,y+.102,z,.074,.071,.074,s>0?0xec9337:0xe08621);
-  produceNet(x,y,z,.09,.131,.09);
+  for (let j = 0; j < 4; j++)
+    ball(x + 0.037 * (j % 2 ? 1 : -1), y + 0.038, z + (j > 1 ? 0.037 : -0.037), 0.075, 0.072, 0.075, 0xe38328);
+  for (let s of [-1, 1]) ball(x + s * 0.036, y + 0.102, z, 0.074, 0.071, 0.074, s > 0 ? 0xec9337 : 0xe08621);
+  produceNet(x, y, z, 0.09, 0.131, 0.09);
 }
 // width, depth, maker(x, y, z, argument, seed). The argument follows a colon.
 const kit = {
@@ -720,90 +1097,299 @@ const gold = 0xc98c39,
   china = 0xf3ecdf;
 function plates(x, y, z, a, k) {
   const c = [china, 0xe9e0c8, 0xdde6e8][Math.floor(chance(k) * 3)];
-  for(let j=0;j<6;j++)saucer(x,y+j*.01,z,.118,.02,c);
-  ring(x,y+.0695,z,.107,.001,a==='gold'?gold:0x3b5f8a,half);
+  for (let j = 0; j < 6; j++) saucer(x, y + j * 0.01, z, 0.118, 0.02, c);
+  ring(x, y + 0.0695, z, 0.107, 0.001, a === 'gold' ? gold : 0x3b5f8a, half);
 }
 function bowls(x, y, z, a, k) {
   const c = [0xe9e0c8, 0xb9cbd2, 0xe3b86c][Math.floor(chance(k) * 3)];
-  for(let j=0;j<3;j++)add(loft('breakfastBowl',[[0,0],[0,.032],[.004,.042],[.013,.053],[.032,.066],[.059,.075],[.061,.074],[.061,.07],[.032,.061],[.014,.047],[.008,.033],[.008,0]]),x,y+j*.013,z,1,1,1,c,'white',0,0,0,'porcelain');
+  for (let j = 0; j < 3; j++)
+    add(
+      loft('breakfastBowl', [
+        [0, 0],
+        [0, 0.032],
+        [0.004, 0.042],
+        [0.013, 0.053],
+        [0.032, 0.066],
+        [0.059, 0.075],
+        [0.061, 0.074],
+        [0.061, 0.07],
+        [0.032, 0.061],
+        [0.014, 0.047],
+        [0.008, 0.033],
+        [0.008, 0],
+      ]),
+      x,
+      y + j * 0.013,
+      z,
+      1,
+      1,
+      1,
+      c,
+      'white',
+      0,
+      0,
+      0,
+      'porcelain',
+    );
 }
 function cups(x, y, z, a, k) {
   for (let j = 0; j < 3; j++) {
     const c = [china, 0x9a3429, 0x2f5d8c, 0x3f7a4c][Math.floor(chance(k, j) * 4)];
-    group(x+(j-1)*.085,y,z,-half,()=>mug(0,0,0,.037,.09,c));
+    group(x + (j - 1) * 0.085, y, z, -half, () => mug(0, 0, 0, 0.037, 0.09, c));
   }
 }
 function glasses(x, y, z, a, k) {
-  for(let j=0;j<4;j++)add(loft('highball',[[0,0],[0,.028],[.009,.029],[.12,.032],[.12,.03],[.011,.027],[.01,0]]),x+(j-1.5)*.068,y,z+(j%2)*.02,1,1,1,0xddf0f2,'white',0,0,0,'bottleglass');
+  for (let j = 0; j < 4; j++)
+    add(
+      loft('highball', [
+        [0, 0],
+        [0, 0.028],
+        [0.009, 0.029],
+        [0.12, 0.032],
+        [0.12, 0.03],
+        [0.011, 0.027],
+        [0.01, 0],
+      ]),
+      x + (j - 1.5) * 0.068,
+      y,
+      z + (j % 2) * 0.02,
+      1,
+      1,
+      1,
+      0xddf0f2,
+      'white',
+      0,
+      0,
+      0,
+      'bottleglass',
+    );
 }
 function pan(x, y, z, a, k) {
   pole(x - 0.05, y + 0.02, z, 0.12, 0.04, 0x26231f, 'white', 'metal');
   box(x + 0.13, y + 0.035, z, 0.18, 0.016, 0.03, 0x26231f, 'white', 0, 0, 0.12);
 }
 function colander(x, y, z) {
-  const holes=[[0,0,.004]];
-  for(let j=1;j<4;j++)for(let i=0;i<j*6;i++){
-    const a=i*pi/(3*j);
-    holes.push([.014*j*Math.cos(a),.014*j*Math.sin(a),.0035]);
-  }
-  add(perforated('strainer',.111,0,.003,holes),x,y,z,1,1,1,steel,'white',0,0,0,'metal');
-  add(loft('enamelStrainer',[[0,.054],[.003,.061],[.024,.082],[.065,.104],[.096,.11],[.098,.106],[.065,.1],[.024,.077],[.003,.053]],32),x,y,z,1,1,1,steel,'white',0,0,0,'metal');
-  ring(x,y+.098,z,.108,.003,steel,half);
-  for(const s of [-1,1])add(pipe('strainerHandle',[[.104,0,-.022],[.124,.003,-.017],[.13,.003,0],[.124,.003,.017],[.104,0,.022]],.003),x,y+.089,z,1,1,1,steel,'white',0,s>0?0:pi);
+  const holes = [[0, 0, 0.004]];
+  for (let j = 1; j < 4; j++)
+    for (let i = 0; i < j * 6; i++) {
+      const a = (i * pi) / (3 * j);
+      holes.push([0.014 * j * Math.cos(a), 0.014 * j * Math.sin(a), 0.0035]);
+    }
+  add(perforated('strainer', 0.111, 0, 0.003, holes), x, y, z, 1, 1, 1, steel, 'white', 0, 0, 0, 'metal');
+  add(
+    loft(
+      'enamelStrainer',
+      [
+        [0, 0.054],
+        [0.003, 0.061],
+        [0.024, 0.082],
+        [0.065, 0.104],
+        [0.096, 0.11],
+        [0.098, 0.106],
+        [0.065, 0.1],
+        [0.024, 0.077],
+        [0.003, 0.053],
+      ],
+      32,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    steel,
+    'white',
+    0,
+    0,
+    0,
+    'metal',
+  );
+  ring(x, y + 0.098, z, 0.108, 0.003, steel, half);
+  for (const s of [-1, 1])
+    add(
+      pipe(
+        'strainerHandle',
+        [
+          [0.104, 0, -0.022],
+          [0.124, 0.003, -0.017],
+          [0.13, 0.003, 0],
+          [0.124, 0.003, 0.017],
+          [0.104, 0, 0.022],
+        ],
+        0.003,
+      ),
+      x,
+      y + 0.089,
+      z,
+      1,
+      1,
+      1,
+      steel,
+      'white',
+      0,
+      s > 0 ? 0 : pi,
+    );
 }
 function roaster(x, y, z, a, k) {
   // Speckled enamel, the lid on.
   const c = a === 'black' ? 0x232220 : 0x1f2e4a;
-  add(loft('roaster',[[0,0],[0,.82],[.01,.92],[.073,1],[.079,.997],[.08,.956],[.089,.99],[.109,.862],[.114,.721],[.114,0]],36),x,y,z,.17,1,.11,c,'white',0,0,0,'porcelain');
-  add(pipe('roastGrip',[[-.034,.11,0],[-.03,.13,0],[0,.132,0],[.03,.13,0],[.034,.11,0]],.006),x,y,z,1,1,1,steel);
+  add(
+    loft(
+      'roaster',
+      [
+        [0, 0],
+        [0, 0.82],
+        [0.01, 0.92],
+        [0.073, 1],
+        [0.079, 0.997],
+        [0.08, 0.956],
+        [0.089, 0.99],
+        [0.109, 0.862],
+        [0.114, 0.721],
+        [0.114, 0],
+      ],
+      36,
+    ),
+    x,
+    y,
+    z,
+    0.17,
+    1,
+    0.11,
+    c,
+    'white',
+    0,
+    0,
+    0,
+    'porcelain',
+  );
+  add(
+    pipe(
+      'roastGrip',
+      [
+        [-0.034, 0.11, 0],
+        [-0.03, 0.13, 0],
+        [0, 0.132, 0],
+        [0.03, 0.13, 0],
+        [0.034, 0.11, 0],
+      ],
+      0.006,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    steel,
+  );
 }
 function sheet(x, y, z, a, k) {
-  eased(x,y+.003,z,.36,.006,.25,steel,0,0,0,'metal');
-  for(const s of [-1,1]){
-    eased(x+s*.177,y+.008,z,.005,.012,.248,steel);
-    eased(x,y+.008,z+s*.122,.35,.012,.005,steel);
+  eased(x, y + 0.003, z, 0.36, 0.006, 0.25, steel, 0, 0, 0, 'metal');
+  for (const s of [-1, 1]) {
+    eased(x + s * 0.177, y + 0.008, z, 0.005, 0.012, 0.248, steel);
+    eased(x, y + 0.008, z + s * 0.122, 0.35, 0.012, 0.005, steel);
   }
-  if(a==='cookies')for(let j=0;j<9;j++)group(x-.11+(j%3)*.11,y+.006,z-.07+Math.floor(j/3)*.07,j*2.41,()=>{
-    add(loft('cookie',[[0,0],[0,.024],[.002,.028],[.007,.026],[.011,.021],[.013,0]],16),0,0,0,1,1,1,j%2?0xb87539:0xc79146);
-    for(let i=0;i<6;i++)add('twig',.017*Math.cos(i*3.68),.011,.016*Math.sin(i*3.68),.005,.0038,.005,0x66301a);
-  });
+  if (a === 'cookies')
+    for (let j = 0; j < 9; j++)
+      group(x - 0.11 + (j % 3) * 0.11, y + 0.006, z - 0.07 + Math.floor(j / 3) * 0.07, j * 2.41, () => {
+        add(
+          loft(
+            'cookie',
+            [
+              [0, 0],
+              [0, 0.024],
+              [0.002, 0.028],
+              [0.007, 0.026],
+              [0.011, 0.021],
+              [0.013, 0],
+            ],
+            16,
+          ),
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          j % 2 ? 0xb87539 : 0xc79146,
+        );
+        for (let i = 0; i < 6; i++)
+          add('twig', 0.017 * Math.cos(i * 3.68), 0.011, 0.016 * Math.sin(i * 3.68), 0.005, 0.0038, 0.005, 0x66301a);
+      });
 }
 function caketin(x, y, z, a, k) {
   const c = [0xa8322a, 0x2f5d8c, 0xc9ccce][Math.floor(chance(k) * 3)];
-  canister(x,y,z,.222,.098,c,tint(c,.85));
-  add('round',x,y+.088,z,.224,.014,.224,tint(c,.85));
+  canister(x, y, z, 0.222, 0.098, c, tint(c, 0.85));
+  add('round', x, y + 0.088, z, 0.224, 0.014, 0.224, tint(c, 0.85));
 }
 function bucket(x, y, z, a, k) {
-  const shell=loft('pail',[[0,0],[0,.082],[.003,.086],[.23,.11],[.24,.11],[.24,.106],[.009,.082],[.009,0]],32);
-  add(shell,x,y,z,1,1,1,steel,'white',0,0,0,'metal');
-  ring(x,y+.24,z,.11,.004,steel,half);
-  for(const s of [-1,1])line(x+s*.103,y+.209,z,x+s*.116,y+.209,z,.007,0x4a4844);
-  add(pipe('bail',[[-.115,0,0],[-.108,-.045,.02],[-.073,-.09,.082],[0,-.101,.106],[.073,-.09,.082],[.108,-.045,.02],[.115,0,0]],.0028),x,y+.209,z,1,1,1,0x5c5955);
+  const shell = loft(
+    'pail',
+    [
+      [0, 0],
+      [0, 0.082],
+      [0.003, 0.086],
+      [0.23, 0.11],
+      [0.24, 0.11],
+      [0.24, 0.106],
+      [0.009, 0.082],
+      [0.009, 0],
+    ],
+    32,
+  );
+  add(shell, x, y, z, 1, 1, 1, steel, 'white', 0, 0, 0, 'metal');
+  ring(x, y + 0.24, z, 0.11, 0.004, steel, half);
+  for (const s of [-1, 1]) line(x + s * 0.103, y + 0.209, z, x + s * 0.116, y + 0.209, z, 0.007, 0x4a4844);
+  add(
+    pipe(
+      'bail',
+      [
+        [-0.115, 0, 0],
+        [-0.108, -0.045, 0.02],
+        [-0.073, -0.09, 0.082],
+        [0, -0.101, 0.106],
+        [0.073, -0.09, 0.082],
+        [0.108, -0.045, 0.02],
+        [0.115, 0, 0],
+      ],
+      0.0028,
+    ),
+    x,
+    y + 0.209,
+    z,
+    1,
+    1,
+    1,
+    0x5c5955,
+  );
 }
 function brush(x, y, z) {
   box(x, y + 0.02, z, 0.2, 0.025, 0.055, 0xb98a4e, 'wood');
   box(x, y + 0.006, z, 0.19, 0.012, 0.05, 0x2a2624);
 }
 function bleach(x, y, z) {
-  bottle(x,y,z,-1,.3,.084,.24,white,0x2f5d8c);
-  curvedTicket('bleach',x,y+.085,z,.042,.068,0x84abc9);
+  bottle(x, y, z, -1, 0.3, 0.084, 0.24, white, 0x2f5d8c);
+  curvedTicket('bleach', x, y + 0.085, z, 0.042, 0.068, 0x84abc9);
 }
 function scour(x, y, z) {
-  canister(x,y,z,.076,.14,0x3f7a4c,steel);
-  curvedTicket('scour',x,y+.07,z,.038,.059,0xe6c44f);
-  for(let j=0;j<8;j++)pole(x+.014*Math.sin(j*pi/4),y+.138,z+.014*Math.cos(j*pi/4),.002,.0005,0x272422);
+  canister(x, y, z, 0.076, 0.14, 0x3f7a4c, steel);
+  curvedTicket('scour', x, y + 0.07, z, 0.038, 0.059, 0xe6c44f);
+  for (let j = 0; j < 8; j++)
+    pole(x + 0.014 * Math.sin((j * pi) / 4), y + 0.138, z + 0.014 * Math.cos((j * pi) / 4), 0.002, 0.0005, 0x272422);
 }
 function soda(x, y, z) {
   box(x, y + 0.06, z, 0.09, 0.12, 0.055, 0xd23a2a);
-  box(x,y+.12,z+.011,.089,.002,.033,0xb2281a);
+  box(x, y + 0.12, z + 0.011, 0.089, 0.002, 0.033, 0xb2281a);
   ticket('soda', x, y + 0.06, z + 0.0285, 0.07, 0xe6c44f);
 }
 function matches(x, y, z) {
   box(x, y + 0.012, z, 0.11, 0.024, 0.06, 0xe0c46a);
-  for(const s of [-1,1]){
-    box(x+s*.055,y+.012,z,.002,.021,.056,0x94633c);
-    box(x+s*.056,y+.012,z,.001,.019,.054,0xe3d8b7);
-    box(x,y+.012,z+s*.03,.098,.014,.001,0x673523);
+  for (const s of [-1, 1]) {
+    box(x + s * 0.055, y + 0.012, z, 0.002, 0.021, 0.056, 0x94633c);
+    box(x + s * 0.056, y + 0.012, z, 0.001, 0.019, 0.054, 0xe3d8b7);
+    box(x, y + 0.012, z + s * 0.03, 0.098, 0.014, 0.001, 0x673523);
   }
   ticket('matches', x, y + 0.0245, z, 0.073, 0xb3261c, 0, -half);
 }
@@ -812,75 +1398,148 @@ function cutlery(x, y, z, a, k) {
   box(x, y + 0.004, z, 0.3, 0.008, 0.26, 0xc9a26e, 'wood');
   for (let j = 0; j < 5; j++) box(x - 0.15 + j * 0.075, y + 0.025, z, 0.006, 0.04, 0.26, 0xc9a26e, 'wood');
   for (let j = 0; j < 4; j++)
-    for(let n=0;n<2;n++)group(x-.1125+j*.075+(n-.5)*.031,y+.011,z,0,()=>{
-      eased(0,0,.036,.011,.005,.117,steel,0,0,0,'metal');
-      if(j===0){
-        box(0,0,-.035,.009,.003,.031,steel);
-        box(0,0,-.055,.022,.003,.015,steel);
-        for(let k=-3;k<=3;k+=2)box(k*.0031,0,-.074,.0024,.002,.029,steel);
-      }else if(j===1){
-        eased(.003,0,-.063,.017,.002,.091,steel,0,0,0,'metal');
-      }else{
-        line(0,0,-.02,0,.004,-.06,.003,steel);
-        add(loft('soupSpoon',[[0,0],[.005,.012,.02],[.009,.014,.024],[.01,.013,.023],[.003,0]]),0,-.002,-.073,1,1,1,steel,'white',0,0,0,'metal');
-      }
-    });
+    for (let n = 0; n < 2; n++)
+      group(x - 0.1125 + j * 0.075 + (n - 0.5) * 0.031, y + 0.011, z, 0, () => {
+        eased(0, 0, 0.036, 0.011, 0.005, 0.117, steel, 0, 0, 0, 'metal');
+        if (j === 0) {
+          box(0, 0, -0.035, 0.009, 0.003, 0.031, steel);
+          box(0, 0, -0.055, 0.022, 0.003, 0.015, steel);
+          for (let k = -3; k <= 3; k += 2) box(k * 0.0031, 0, -0.074, 0.0024, 0.002, 0.029, steel);
+        } else if (j === 1) {
+          eased(0.003, 0, -0.063, 0.017, 0.002, 0.091, steel, 0, 0, 0, 'metal');
+        } else {
+          line(0, 0, -0.02, 0, 0.004, -0.06, 0.003, steel);
+          add(
+            loft('soupSpoon', [
+              [0, 0],
+              [0.005, 0.012, 0.02],
+              [0.009, 0.014, 0.024],
+              [0.01, 0.013, 0.023],
+              [0.003, 0],
+            ]),
+            0,
+            -0.002,
+            -0.073,
+            1,
+            1,
+            1,
+            steel,
+            'white',
+            0,
+            0,
+            0,
+            'metal',
+          );
+        }
+      });
 }
 function towels(x, y, z, a, k) {
-  for(let j=0;j<3;j++)foldedCloth(x,y+j*.022,z,.2,.022,.14,[0xe9e2cf,0xc94f3f,0x6c8aa8][(j+k)%3]);
+  for (let j = 0; j < 3; j++)
+    foldedCloth(x, y + j * 0.022, z, 0.2, 0.022, 0.14, [0xe9e2cf, 0xc94f3f, 0x6c8aa8][(j + k) % 3]);
 }
 function candles(x, y, z, a, k) {
-  for(let j=0;j<4;j++)group(x,y+.01,z+(j-1.5)*.021,j%2?pi:0,()=>{
-    add(loft('taperCandle',[[0,0],[0,.01],[.04,.01],[.214,.008],[.226,.006],[.23,0]],14),-.115,0,0,1,1,1,white,'white',0,0,-half);
-    line(.114,0,0,.124,.002,0,.001,0x9c825f);
-  });
+  for (let j = 0; j < 4; j++)
+    group(x, y + 0.01, z + (j - 1.5) * 0.021, j % 2 ? pi : 0, () => {
+      add(
+        loft(
+          'taperCandle',
+          [
+            [0, 0],
+            [0, 0.01],
+            [0.04, 0.01],
+            [0.214, 0.008],
+            [0.226, 0.006],
+            [0.23, 0],
+          ],
+          14,
+        ),
+        -0.115,
+        0,
+        0,
+        1,
+        1,
+        1,
+        white,
+        'white',
+        0,
+        0,
+        -half,
+      );
+      line(0.114, 0, 0, 0.124, 0.002, 0, 0.001, 0x9c825f);
+    });
 }
 function twine(x, y, z) {
-  ball(x,y+.037,z,.073,.073,.073,0xc8ad7a);
-  for(let j=0;j<17;j++)ring(x,y+.037,z,.036+.00006*j,.00135,j%2?0xdac392:0xb89962,.2*j,1.21*Math.floor(j/4));
+  ball(x, y + 0.037, z, 0.073, 0.073, 0.073, 0xc8ad7a);
+  for (let j = 0; j < 17; j++)
+    ring(x, y + 0.037, z, 0.036 + 0.00006 * j, 0.00135, j % 2 ? 0xdac392 : 0xb89962, 0.2 * j, 1.21 * Math.floor(j / 4));
   line(x + 0.03, y + 0.02, z, x + 0.11, y + 0.002, z + 0.04, 0.0015, 0xc8ad7a);
 }
 function bands(x, y, z) {
-  ball(x,y+.026,z,.049,.048,.049,0x9c5a3a);
-  for(let j=0;j<17;j++)ring(x,y+.026,z,.024+.00008*j,.0014,[0xc47641,0x753123,0xb35528][j%3],j*.38,j*2.4);
+  ball(x, y + 0.026, z, 0.049, 0.048, 0.049, 0x9c5a3a);
+  for (let j = 0; j < 17; j++)
+    ring(x, y + 0.026, z, 0.024 + 0.00008 * j, 0.0014, [0xc47641, 0x753123, 0xb35528][j % 3], j * 0.38, j * 2.4);
 }
 function key(x, y, z, a, k) {
-  group(x,y+.002,z,.3,()=>{
-    ring(-.028,0,0,.011,.003,gold,half);
-    box(0,0,0,.037,.003,.008,gold);
-    box(.002,.001,0,.04,.002,.002,0x91602e);
-    for(let j=0;j<5;j++)box(j*.006-.011,0,.004,.003,.003,.004+(j%3)*.002,gold);
+  group(x, y + 0.002, z, 0.3, () => {
+    ring(-0.028, 0, 0, 0.011, 0.003, gold, half);
+    box(0, 0, 0, 0.037, 0.003, 0.008, gold);
+    box(0.002, 0.001, 0, 0.04, 0.002, 0.002, 0x91602e);
+    for (let j = 0; j < 5; j++) box(j * 0.006 - 0.011, 0, 0.004, 0.003, 0.003, 0.004 + (j % 3) * 0.002, gold);
   });
-  if(a)ticket('tape-'+a,x+.04,y+.002,z+.02,.05,white,.5,-half);
+  if (a) ticket('tape-' + a, x + 0.04, y + 0.002, z + 0.02, 0.05, white, 0.5, -half);
 }
 function cells(x, y, z) {
-  for(let j=0;j<4;j++)group(x,y+.0075,z-.025+j*.017,j%2?pi:0,()=>{
-    line(-.024,0,0,.024,0,0,.0075,0x292420);
-    line(.011,0,0,.024,0,0,.0077,0xc98943);
-    line(.024,0,0,.026,0,0,.0025,steel);
-    line(-.025,0,0,-.024,0,0,.006,steel);
-    box(.017,.0078,0,.005,.0004,.001,white);
-    box(.017,.0078,0,.001,.0004,.005,white);
-    box(-.019,.0076,0,.001,.0004,.005,white);
-  });
+  for (let j = 0; j < 4; j++)
+    group(x, y + 0.0075, z - 0.025 + j * 0.017, j % 2 ? pi : 0, () => {
+      line(-0.024, 0, 0, 0.024, 0, 0, 0.0075, 0x292420);
+      line(0.011, 0, 0, 0.024, 0, 0, 0.0077, 0xc98943);
+      line(0.024, 0, 0, 0.026, 0, 0, 0.0025, steel);
+      line(-0.025, 0, 0, -0.024, 0, 0, 0.006, steel);
+      box(0.017, 0.0078, 0, 0.005, 0.0004, 0.001, white);
+      box(0.017, 0.0078, 0, 0.001, 0.0004, 0.005, white);
+      box(-0.019, 0.0076, 0, 0.001, 0.0004, 0.005, white);
+    });
 }
 function torch(x, y, z, a, k) {
-  group(x,y+.024,z,.2,()=>{
-    line(-.089,0,0,.056,0,0,.02,a==='red'?0x8e2219:steel,'round');
-    add(loft('torchHead',[[0,.019],[.011,.022],[.018,.026],[.04,.026],[.04,.023],[.036,.023],[.02,.009],[.02,0]]),.053,0,0,1,1,1,0x433935,'white',0,0,-half);
-    line(.088,0,0,.089,0,0,.023,0xa3ccd2,'round','white','bottleglass');
-    ball(.078,0,0,.014,.016,.016,white);
-    eased(.02,.021,0,.022,.005,.014,0x292522);
-    for(let j=0;j<5;j++)ring(-.085+j*.008,0,0,.02,.0012,0x343534,0,half);
+  group(x, y + 0.024, z, 0.2, () => {
+    line(-0.089, 0, 0, 0.056, 0, 0, 0.02, a === 'red' ? 0x8e2219 : steel, 'round');
+    add(
+      loft('torchHead', [
+        [0, 0.019],
+        [0.011, 0.022],
+        [0.018, 0.026],
+        [0.04, 0.026],
+        [0.04, 0.023],
+        [0.036, 0.023],
+        [0.02, 0.009],
+        [0.02, 0],
+      ]),
+      0.053,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0x433935,
+      'white',
+      0,
+      0,
+      -half,
+    );
+    line(0.088, 0, 0, 0.089, 0, 0, 0.023, 0xa3ccd2, 'round', 'white', 'bottleglass');
+    ball(0.078, 0, 0, 0.014, 0.016, 0.016, white);
+    eased(0.02, 0.021, 0, 0.022, 0.005, 0.014, 0x292522);
+    for (let j = 0; j < 5; j++) ring(-0.085 + j * 0.008, 0, 0, 0.02, 0.0012, 0x343534, 0, half);
   });
 }
 function timer(x, y, z, a, k) {
   // The egg timer that still ticks if you hold it upside down.
   pole(x, y + 0.03, z, 0.04, 0.06, 0xf1e3b8);
   pole(x, y + 0.062, z, 0.036, 0.006, 0xd23a2a);
-  curvedTicket('tape-timer',x,y+.03,z,.0405,.06);
-  for(let j=0;j<30;j++)group(x,y+.0655,z,j*pi/15,()=>box(0,0,.03,.001,.001,j%5?.004:.011,white));
-  eased(x,y+.071,z,.011,.013,.05,white);
+  curvedTicket('tape-timer', x, y + 0.03, z, 0.0405, 0.06);
+  for (let j = 0; j < 30; j++)
+    group(x, y + 0.0655, z, (j * pi) / 15, () => box(0, 0, 0.03, 0.001, 0.001, j % 5 ? 0.004 : 0.011, white));
+  eased(x, y + 0.071, z, 0.011, 0.013, 0.05, white);
 }
 function card(x, y, z, a, k) {
   // A printed card or folder lying flat.
@@ -896,84 +1555,310 @@ function carton1(x, y, z, a, k) {
   ticket(a, x, y + 0.0325, z, 0.052, tint(c, 1.6), 0, -half, 0, 1.04);
 }
 function spool(x, y, z, a, k) {
-  add(loft('tapeReel',[[0,.012],[0,.035],[.024,.035],[.024,.012],[0,.012]],32),x,y,z,1,1,1,a==='tape'?0x282324:steel);
-  for(let i=0;i<6;i++)ring(x,y+.024,z,.013+i*.004,.00065,i?0x645b49:0xdebd7e,half);
+  add(
+    loft(
+      'tapeReel',
+      [
+        [0, 0.012],
+        [0, 0.035],
+        [0.024, 0.035],
+        [0.024, 0.012],
+        [0, 0.012],
+      ],
+      32,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    a === 'tape' ? 0x282324 : steel,
+  );
+  for (let i = 0; i < 6; i++) ring(x, y + 0.024, z, 0.013 + i * 0.004, 0.00065, i ? 0x645b49 : 0xdebd7e, half);
 }
 function pencil(x, y, z, a, k) {
-  pencilStub(x,y,z,(chance(k)-.5)*.8,a==='green'?0x3d7a4c:0xe6b33a);
+  pencilStub(x, y, z, (chance(k) - 0.5) * 0.8, a === 'green' ? 0x3d7a4c : 0xe6b33a);
 }
 function lens(x, y, z) {
-  add(loft('loupeBody',[[0,.014],[.002,.016],[.007,.016],[.032,.011],[.036,.012],[.036,.009],[.005,.013],[0,.014]]),x-.018,y+.016,z,1,1,1,0x282429,'white',0,0,-half);
-  ball(x+.014,y+.016,z,.005,.02,.02,0x9ebac3,'white','bottleglass');
-  ring(x+.011,y+.016,z,.011,.001,gold,0,half);
+  add(
+    loft('loupeBody', [
+      [0, 0.014],
+      [0.002, 0.016],
+      [0.007, 0.016],
+      [0.032, 0.011],
+      [0.036, 0.012],
+      [0.036, 0.009],
+      [0.005, 0.013],
+      [0, 0.014],
+    ]),
+    x - 0.018,
+    y + 0.016,
+    z,
+    1,
+    1,
+    1,
+    0x282429,
+    'white',
+    0,
+    0,
+    -half,
+  );
+  ball(x + 0.014, y + 0.016, z, 0.005, 0.02, 0.02, 0x9ebac3, 'white', 'bottleglass');
+  ring(x + 0.011, y + 0.016, z, 0.011, 0.001, gold, 0, half);
 }
 function divider(x, y, z) {
-  for(const s of [-1,1]){
-    line(x,y+.005,z,x+.122,y+.005,z+s*.016,.003,gold);
-    add(loft('dividerNeedle',[[0,.0026],[.03,0]],10),x+.12,y+.005,z+s*.016,1,1,1,steel,'white',0,-s*.132,-half);
+  for (const s of [-1, 1]) {
+    line(x, y + 0.005, z, x + 0.122, y + 0.005, z + s * 0.016, 0.003, gold);
+    add(
+      loft(
+        'dividerNeedle',
+        [
+          [0, 0.0026],
+          [0.03, 0],
+        ],
+        10,
+      ),
+      x + 0.12,
+      y + 0.005,
+      z + s * 0.016,
+      1,
+      1,
+      1,
+      steel,
+      'white',
+      0,
+      -s * 0.132,
+      -half,
+    );
   }
-  pole(x,y+.005,z,.007,.009,gold);
-  box(x,y+.01,z,.008,.001,.001,0x53452e);
+  pole(x, y + 0.005, z, 0.007, 0.009, gold);
+  box(x, y + 0.01, z, 0.008, 0.001, 0.001, 0x53452e);
 }
 function ticketPunch(x, y, z) {
-  for(const s of [-1,1]){
-    add(pipe('punchJaw'+s,[[-.018,.009,.003*s],[-.016,.009,.011*s],[.004,.009,.009*s],[.024,.009,0],[.069,.009,-.017*s],[.129,.009,-.024*s]],.0045),x,y,z,1,1,1,steel);
-    line(x+.06,y+.009,z+.015*s,x+.13,y+.009,z+.024*s,.007,0x2d3432);
+  for (const s of [-1, 1]) {
+    add(
+      pipe(
+        'punchJaw' + s,
+        [
+          [-0.018, 0.009, 0.003 * s],
+          [-0.016, 0.009, 0.011 * s],
+          [0.004, 0.009, 0.009 * s],
+          [0.024, 0.009, 0],
+          [0.069, 0.009, -0.017 * s],
+          [0.129, 0.009, -0.024 * s],
+        ],
+        0.0045,
+      ),
+      x,
+      y,
+      z,
+      1,
+      1,
+      1,
+      steel,
+    );
+    line(x + 0.06, y + 0.009, z + 0.015 * s, x + 0.13, y + 0.009, z + 0.024 * s, 0.007, 0x2d3432);
   }
-  pole(x+.024,y+.009,z,.008,.016,steel);
-  pole(x+.024,y+.018,z,.004,.002,0x77706a);
-  line(x-.009,y+.009,z-.01,x-.009,y+.009,z+.003,.0025,0x544b40);
+  pole(x + 0.024, y + 0.009, z, 0.008, 0.016, steel);
+  pole(x + 0.024, y + 0.018, z, 0.004, 0.002, 0x77706a);
+  line(x - 0.009, y + 0.009, z - 0.01, x - 0.009, y + 0.009, z + 0.003, 0.0025, 0x544b40);
 }
 function stock(x, y, z) {
   // Heavy cream card with a deckle round the edge.
   for (let j = 0; j < 4; j++) box(x + j * 0.003, y + 0.002 + j * 0.0012, z - j * 0.002, 0.14, 0.0011, 0.09, 0xf4ead2);
 }
 function type(x, y, z) {
-  for(let j=0;j<2;j++)group(x+j*.012,y,z,0,()=>{
-    box(0,.004,0,.009,.008,.024,0x8b8f92);
-    box(0,.0068,.0127,.007,.0015,.0014,steel);
-    box(0,.004,.0127,.0013,.006,.0014,steel,'white',0,0,.48);
-    box(0,.008,-.007,.009,.001,.001,0x43413e);
-  });
+  for (let j = 0; j < 2; j++)
+    group(x + j * 0.012, y, z, 0, () => {
+      box(0, 0.004, 0, 0.009, 0.008, 0.024, 0x8b8f92);
+      box(0, 0.0068, 0.0127, 0.007, 0.0015, 0.0014, steel);
+      box(0, 0.004, 0.0127, 0.0013, 0.006, 0.0014, steel, 'white', 0, 0, 0.48);
+      box(0, 0.008, -0.007, 0.009, 0.001, 0.001, 0x43413e);
+    });
 }
 function tips(x, y, z) {
-  for(let j=0;j<6;j++)add(loft('pastryNozzle',[[0,.009],[.031,.002],[.031,.0015],[0,.0085],[0,.009]],16),x-.034+(j%2)*.036,y+.009,z+(Math.floor(j/2)-1)*.02,1,1,1,steel,'white',0,0,-half,'metal');
+  for (let j = 0; j < 6; j++)
+    add(
+      loft(
+        'pastryNozzle',
+        [
+          [0, 0.009],
+          [0.031, 0.002],
+          [0.031, 0.0015],
+          [0, 0.0085],
+          [0, 0.009],
+        ],
+        16,
+      ),
+      x - 0.034 + (j % 2) * 0.036,
+      y + 0.009,
+      z + (Math.floor(j / 2) - 1) * 0.02,
+      1,
+      1,
+      1,
+      steel,
+      'white',
+      0,
+      0,
+      -half,
+      'metal',
+    );
 }
 function fittings(x, y, z) {
-  for(let j=0;j<5;j++)group(x+(j%3-1)*.027,y+.004,z+Math.floor(j/3)*.034,0,()=>{
-    add(pipe('shackle',[[-.009,0,.011],[-.009,0,-.006],[0,0,-.014],[.009,0,-.006],[.009,0,.011]],.0028),0,0,0,1,1,1,gold);
-    line(-.013,0,.01,.013,0,.01,.0028,steel);
-    line(-.013,0,.01,-.01,0,.01,.004,gold);
-  });
+  for (let j = 0; j < 5; j++)
+    group(x + ((j % 3) - 1) * 0.027, y + 0.004, z + Math.floor(j / 3) * 0.034, 0, () => {
+      add(
+        pipe(
+          'shackle',
+          [
+            [-0.009, 0, 0.011],
+            [-0.009, 0, -0.006],
+            [0, 0, -0.014],
+            [0.009, 0, -0.006],
+            [0.009, 0, 0.011],
+          ],
+          0.0028,
+        ),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        gold,
+      );
+      line(-0.013, 0, 0.01, 0.013, 0, 0.01, 0.0028, steel);
+      line(-0.013, 0, 0.01, -0.01, 0, 0.01, 0.004, gold);
+    });
 }
 function chopstick(x, y, z) {
-  add(loft('bambooStick',[[0,0],[0,.004],[.089,.0035],[.228,.0018],[.23,0]],12),x-.115,y+.004,z,1,1,1,0xc49969,'white',0,.1,-half);
+  add(
+    loft(
+      'bambooStick',
+      [
+        [0, 0],
+        [0, 0.004],
+        [0.089, 0.0035],
+        [0.228, 0.0018],
+        [0.23, 0],
+      ],
+      12,
+    ),
+    x - 0.115,
+    y + 0.004,
+    z,
+    1,
+    1,
+    1,
+    0xc49969,
+    'white',
+    0,
+    0.1,
+    -half,
+  );
 }
 function cones(x, y, z) {
-  add(loft('paperTwist',[[0,0],[0,.02],[.017,.032],[.034,.023],[.045,.006],[.056,.014]],9),x,y,z,1,1,1.24,white);
-  for(let j=0;j<3;j++)add(loft('cinnamon',[[0,.006],[.085,.006],[.085,.003],[0,.003],[0,.006]],14),x+.046,y+.006,z-.014+j*.014,1,1,1,0x8a4a22,'white',0,.13,-half);
+  add(
+    loft(
+      'paperTwist',
+      [
+        [0, 0],
+        [0, 0.02],
+        [0.017, 0.032],
+        [0.034, 0.023],
+        [0.045, 0.006],
+        [0.056, 0.014],
+      ],
+      9,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1.24,
+    white,
+  );
+  for (let j = 0; j < 3; j++)
+    add(
+      loft(
+        'cinnamon',
+        [
+          [0, 0.006],
+          [0.085, 0.006],
+          [0.085, 0.003],
+          [0, 0.003],
+          [0, 0.006],
+        ],
+        14,
+      ),
+      x + 0.046,
+      y + 0.006,
+      z - 0.014 + j * 0.014,
+      1,
+      1,
+      1,
+      0x8a4a22,
+      'white',
+      0,
+      0.13,
+      -half,
+    );
 }
 function socks(x, y, z, a, k) {
-  for(let j=0;j<6;j++){
-    const X=x-.08+(j%3)*.08,Z=z-.04+Math.floor(j/3)*.08,c=[0x2a2a33,0x6c5a48,0x9a3429,0xd9d2c0][(j+k)%4];
-    add(loft('rolledSock',[[0,0],[0,.019],[.006,.03],[.019,.036],[.042,.034],[.044,.037],[.057,.036],[.057,.031],[.049,.027],[.039,.026],[.057,.023],[.058,.015],[.048,.013],[.038,.011],[.031,0]],20),X,y,Z,1,1,1,c);
-    ring(X,y+.043,Z,.035,.003,tint(c,1.3),half);
-    ring(X,y+.057,Z,.021,.003,tint(c,1.25),half);
+  for (let j = 0; j < 6; j++) {
+    const X = x - 0.08 + (j % 3) * 0.08,
+      Z = z - 0.04 + Math.floor(j / 3) * 0.08,
+      c = [0x2a2a33, 0x6c5a48, 0x9a3429, 0xd9d2c0][(j + k) % 4];
+    add(
+      loft(
+        'rolledSock',
+        [
+          [0, 0],
+          [0, 0.019],
+          [0.006, 0.03],
+          [0.019, 0.036],
+          [0.042, 0.034],
+          [0.044, 0.037],
+          [0.057, 0.036],
+          [0.057, 0.031],
+          [0.049, 0.027],
+          [0.039, 0.026],
+          [0.057, 0.023],
+          [0.058, 0.015],
+          [0.048, 0.013],
+          [0.038, 0.011],
+          [0.031, 0],
+        ],
+        20,
+      ),
+      X,
+      y,
+      Z,
+      1,
+      1,
+      1,
+      c,
+    );
+    ring(X, y + 0.043, Z, 0.035, 0.003, tint(c, 1.3), half);
+    ring(X, y + 0.057, Z, 0.021, 0.003, tint(c, 1.25), half);
   }
 }
 function folded(x, y, z, a, k) {
   // Sweaters, or shirts, folded the way the shop folded them.
   const c = a ? +a : [0x5f6b4a, 0x8e2219, 0x2f3e57, 0xc9b28f][k % 4];
-  for(let j=0;j<3;j++)foldedCloth(x,y+j*.04,z,.3,.04,.24,j%2?tint(c,.85):c);
+  for (let j = 0; j < 3; j++) foldedCloth(x, y + j * 0.04, z, 0.3, 0.04, 0.24, j % 2 ? tint(c, 0.85) : c);
 }
 function linen(x, y, z, a, k) {
-  for(let j=0;j<4;j++)foldedCloth(x,y+j*.022,z,.34,.022,.24,j%2?white:0xe9dfc9);
+  for (let j = 0; j < 4; j++) foldedCloth(x, y + j * 0.022, z, 0.34, 0.022, 0.24, j % 2 ? white : 0xe9dfc9);
 }
 function letters(x, y, z, a, k) {
   group(x, y, z, (chance(k) - 0.5) * 0.4, () => {
-    for (let j = 0; j < 7; j++) box(0, 0.002 + j * 0.004, 0, 0.16, 0.004, 0.095, [0xf4ead2, 0xdfe6ee, 0xf1e3b8][j % 3], 'white', 0.012 * (j % 3));
-    tie(.16,.028,.095);
-    box(.057,.0285,-.031,.025,.001,.018,0x9d432e);
+    for (let j = 0; j < 7; j++)
+      box(0, 0.002 + j * 0.004, 0, 0.16, 0.004, 0.095, [0xf4ead2, 0xdfe6ee, 0xf1e3b8][j % 3], 'white', 0.012 * (j % 3));
+    tie(0.16, 0.028, 0.095);
+    box(0.057, 0.0285, -0.031, 0.025, 0.001, 0.018, 0x9d432e);
   });
 }
 function snaps(x, y, z, a, k) {
@@ -984,25 +1869,33 @@ function snaps(x, y, z, a, k) {
   }
 }
 function game(x, y, z, a, k) {
-  box(x,y+.004,z,.24,.008,.13,0x6b3a22,'wood');
-  for(const s of [-1,1]){
-    box(x+s*.117,y+.025,z,.006,.05,.13,0x6b3a22,'wood');
-    box(x,y+.025,z+s*.062,.228,.05,.006,0x6b3a22,'wood');
-    for(let j=0;j<8;j++)chessman(x+(j-3.5)*.028,y+.008,z+s*.017,s<0?white:0x282420,j===4?1:j===7||!j?2:0,.61);
+  box(x, y + 0.004, z, 0.24, 0.008, 0.13, 0x6b3a22, 'wood');
+  for (const s of [-1, 1]) {
+    box(x + s * 0.117, y + 0.025, z, 0.006, 0.05, 0.13, 0x6b3a22, 'wood');
+    box(x, y + 0.025, z + s * 0.062, 0.228, 0.05, 0.006, 0x6b3a22, 'wood');
+    for (let j = 0; j < 8; j++)
+      chessman(
+        x + (j - 3.5) * 0.028,
+        y + 0.008,
+        z + s * 0.017,
+        s < 0 ? white : 0x282420,
+        j === 4 ? 1 : j === 7 || !j ? 2 : 0,
+        0.61,
+      );
   }
 }
 function shoes(x, y, z, a, k) {
-  for(const s of [-1,1])group(x+s*.06,y,z,s*.073,()=>shoe(a?+a:0x2a2220));
+  for (const s of [-1, 1]) group(x + s * 0.06, y, z, s * 0.073, () => shoe(a ? +a : 0x2a2220));
 }
 function hat(x, y, z, a, k) {
   pole(x, y + 0.06, z, 0.19, 0.12, a ? +a : 0xd9c8a8);
   pole(x, y + 0.124, z, 0.192, 0.008, 0x8e2219);
 }
 function scorecard(x, y, z) {
-  group(x,y,z,.2,()=>{
-    box(0,.001,0,.2,.002,.13,white);
-    for(let j=0;j<6;j++)box(0,.0022,-.05+j*.02,.18,.0004,.0012,0x2f5d8c);
-    for(let j=0;j<10;j++)box(-.045+j*.015,.0022,0,.001,.0004,.1,0x2f5d8c);
+  group(x, y, z, 0.2, () => {
+    box(0, 0.001, 0, 0.2, 0.002, 0.13, white);
+    for (let j = 0; j < 6; j++) box(0, 0.0022, -0.05 + j * 0.02, 0.18, 0.0004, 0.0012, 0x2f5d8c);
+    for (let j = 0; j < 10; j++) box(-0.045 + j * 0.015, 0.0022, 0, 0.001, 0.0004, 0.1, 0x2f5d8c);
   });
 }
 Object.assign(kit, {

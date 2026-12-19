@@ -1,23 +1,11 @@
+import { ribbon } from './assets/minuscule.js';
+import { loft } from './assets/profiles.js';
 import { band } from './perches.js';
 import { point } from './render.js';
 // What the rain left on Hudson. Each find sits on its own unobstructed
 // end of a tree pit. The yaw is towards the broken section of stone.
 import * as T from 'three';
-import {
-  add,
-  shapes,
-  canvas,
-  box,
-  pole,
-  ball,
-  plane,
-  group,
-  line,
-  ring,
-  pi,
-  animateParts,
-  solid,
-} from './render.js';
+import { add, shapes, canvas, box, pole, ball, plane, group, line, ring, pi, animateParts, solid } from './render.js';
 import { label, iron, cream } from './block.js';
 import { variation } from './street-trees.js';
 import { sheet } from './paper.js';
@@ -158,7 +146,14 @@ export function pot() {
       0.0538,
       0.0288,
       0xffffff,
-      label('basilSign', 'GENOVESE  5/11|pick from the top', '#e9dcc6', '#594f40', 'hand:village coffee counter:felt', 1.84),
+      label(
+        'basilSign',
+        'GENOVESE  5/11|pick from the top',
+        '#e9dcc6',
+        '#594f40',
+        'hand:village coffee counter:felt',
+        1.84,
+      ),
     );
     box(-0.015, 0.075, 0.00142, 0.011, 0.00074, 0.0002, 0xe3d7b9, 'white', 0, 0, -0.218);
   });
@@ -210,15 +205,21 @@ export function bulbs() {
     for (let j = 0; j < 17; j++) {
       const a = j * 2.4;
       const l = rand(0.016, 0.034);
-      stitch(
-        [x, 0.00045, z],
-        [x + l * sin(a), 0.00042 + rand(0, 0.00031), z + l * cos(a)],
-        0.00047,
-        0xd7b779,
-      );
+      const wave = rand(0, 0.00031),
+        phase = j * 0.71 + s * 19;
+      const pt = (t) => {
+        const d = l * t + 0.0045,
+          b = a + 0.25 * sin(phase + 6 * t) + s;
+        return [x + d * sin(b), 0.00046 + wave + 0.0016 * (1 - t) ** 4, z + d * cos(b)];
+      };
+      for (let i = 0; i < 5; i++)
+        stitch(pt(i / 5), pt((i + 1) / 5), 0.00059 - i * 0.000077, j % 3 ? 0xd7b779 : 0xc7a46d);
+      if (!(j % 3)) {
+        const [u, v, w] = pt(0.6);
+        stitch([u, v, w], [u + 0.006 * sin(a + 0.42), v, w + 0.008 * cos(a + 0.42)], 0.00022, 0xc58d53);
+      }
     }
-    if (d === 0.049)
-      add('seed', x + 0.013, 0.063, z - 0.005, 0.005, 0.031, 0.011, 0xaabe63, 'meadow', 0, 0, -0.33);
+    if (d === 0.049) add('seed', x + 0.013, 0.063, z - 0.005, 0.005, 0.031, 0.011, 0xaabe63, 'meadow', 0, 0, -0.33);
   }
   group(-0.121, 0, -0.057, 0.26, () => {
     line(0, 0, 0.01, 0, 0.172, 0, 0.0036, 0xdba965, 'twig');
@@ -230,7 +231,14 @@ export function bulbs() {
       0.119,
       0.058,
       0xffffff,
-      label('planted', 'Daffodils in 10/28|Please curb your dog|R. Ellison, 44 Hudson', '#ece6c5', '#464028', 'hand:ruth:felt', 2),
+      label(
+        'planted',
+        'Daffodils in 10/28|Please curb your dog|R. Ellison, 44 Hudson',
+        '#ece6c5',
+        '#464028',
+        'hand:ruth:felt',
+        2,
+      ),
     );
     for (let z of [0.13, 0.168]) ball(0, z, 0.0076, 0.004, 0.003, 0.001, 0x8a7261, 'white', 'metal');
   });
@@ -311,22 +319,19 @@ export function straps() {
         r * cos(a) - 0.042 + s * 0.027,
       ]);
     }
-    for (let i = 0; i < 32; i++) {
-      const [x, y, z] = pts[i],
-        [u, v, w] = pts[i + 1];
-      box(
-        (x + u) / 2,
-        (v + y) / 2,
-        (w + z) / 2,
-        0.00273,
-        0.01,
-        Math.hypot(x - u, y - v, z - w) + 0.00054,
-        0xe7ac31,
-        'white',
-        Math.atan2(x - u, z - w),
-        Math.atan2(v - y, Math.hypot(x - u, z - w)),
-      );
-    }
+    const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(...p)));
+    ribbon(
+      'discardedBand' + s,
+      80,
+      (t, side) => {
+        const p = curve.getPoint(t),
+          dir = curve.getTangent(t);
+        const roll = (side - 0.5) * 0.0098,
+          q = 0.82 * sin(t * 8 + s);
+        return [p.x + dir.z * roll * sin(q), Math.max(0.00047, p.y + roll * cos(q)), p.z - dir.x * roll * sin(q)];
+      },
+      0xe7ac31,
+    );
   }
   for (let j = 0; j < 94; j++) {
     const x = rand(0.006, 0.125),
@@ -350,11 +355,7 @@ export function straps() {
   for (let i = 0; i < 3; i++) {
     const r = 0.021 + i * 0.007;
     band(point(-0.053, 0, 0.033), point(0.947, 0, 0.033), r, i);
-    const p = (a) => [
-      -0.053 + 0.83 * r * sin(a),
-      0.00109 + 0.00019 * cos(4 * a) + i * 0.00014,
-      0.033 + r * cos(a),
-    ];
+    const p = (a) => [-0.053 + 0.83 * r * sin(a), 0.00109 + 0.00019 * cos(4 * a) + i * 0.00014, 0.033 + r * cos(a)];
     for (let j = 0; j < 28; j++)
       stitch(p((tau * j) / 28), p((tau * (j + 1)) / 28), 0.00102, [0xb34a29, 0x863d22, 0xe07b54][i]);
   }
@@ -362,6 +363,44 @@ export function straps() {
 
 export function nest() {
   solid(0, 0.015, 0, 0.144, 0.032, 0.117);
+  const scatter = variation(3301);
+  add(
+    loft(
+      'nestPad',
+      [
+        [0, 0],
+        [0, 0.046],
+        [0.003, 0.058],
+        [0.006, 0.042],
+        [0.005, 0],
+      ],
+      23,
+    ),
+    0,
+    0,
+    0,
+    1,
+    1,
+    0.887,
+    0x775339,
+    'stone',
+    0,
+    0,
+    0,
+    'petal',
+  );
+  for (let i = 0; i < 51; i++) {
+    const a = scatter(0, tau),
+      z = scatter(-0.029, 0.029),
+      y = scatter(0.004, 0.008);
+    group(0, y, z, a, () => {
+      const u = scatter(0.024, 0.049);
+      const bend = [scatter(-0.014, 0.014), scatter(0, 0.002), scatter(-0.018, 0.018)];
+      const col = [0x926943, 0xa8845b, 0xcdac72][i % 3];
+      stitch([-u, 0, 0], bend, 0.00076, col);
+      stitch(bend, [u, 0, scatter(-0.014, 0.014)], 0.00062, col);
+    });
+  }
   // Build courses from the bottom out. Each grass zigzags over and under
   // the previous bundle, with a few torn ends sticking out of the bowl.
   for (let j = 0; j < 106; j++) {
@@ -379,8 +418,8 @@ export function nest() {
     for (let k = 0; k < 5; k++) stitch(pt(k), pt(k + 1), rand(0.00067, 0.00183), color);
   }
   for (let n = 0; n < 5; n++) {
-    const a = n * 2.4;
-    group(0.055 * sin(a), 0.016, 0.038 * cos(a), a, () => {
+    const a = n * 2.4 + scatter(-0.3, 0.3);
+    group(0.055 * sin(a), scatter(0.012, 0.029), 0.042 * cos(a), a + scatter(-0.61, 0.62), () => {
       add('pole', 0, 0, 0, 0.0079, 0.021, 0.0079, n % 2 ? 0xd5a778 : 0xcea464, 'white', 0, 0.017, 1.54);
       add('pole', 0.01, 0, 0, 0.008, 0.004, 0.008, 0x45382a, 'white', 0, 0.017, 1.54);
       add('pole', -0.008, 0, 0, 0.0082, 0.004, 0.0082, 0xede0b4, 'white', 0, 0.017, 1.54);
@@ -417,14 +456,14 @@ export function nest() {
   const uv = torn.attributes.uv;
   for (let i = 0; i < 4; i++) uv.setXY(i, 0.096 + uv.getX(i) * 0.38, 0.327 + uv.getY(i) * 0.32);
   add('fareScrap', -0.027, 0.039, 0.057, 1, 1, 1, 0xffffff, 'farecard', -0.88, -0.24, 0.13, 'paper');
-  for (let i = 0; i < 34; i++) {
-    const a = 2.4 * i;
-    stitch(
-      [0.008 * sin(a), 0.006, 0.011 * cos(a)],
-      [0.054 * sin(a + 1.08), 0.019, 0.045 * cos(a + 1.08)],
-      0.0012,
-      i % 3 ? 0xc0a270 : 0x815829,
-    );
+  for (let i = 0; i < 37; i++) {
+    const a = scatter(0, tau),
+      b = a + scatter(1.59, 3.29),
+      h = scatter(0.011, 0.023);
+    const color = i % 3 ? 0xc0a270 : 0x815829;
+    const mid = [scatter(-0.028, 0.028), scatter(0.006, 0.009), scatter(-0.026, 0.026)];
+    stitch([0.047 * sin(a), h, 0.034 * cos(a)], mid, 0.00087, color);
+    stitch(mid, [0.054 * sin(b), h + 0.005, 0.047 * cos(b)], 0.00066, color);
   }
 }
 function paperBoat() {
@@ -510,8 +549,35 @@ export function skiff() {
     6,
   );
   const roll = new T.Matrix4();
+  const debris = variation(3011);
+  const leaf = loft(
+    'pondRaft',
+    [
+      [0, 0],
+      [0.32, 0.28, 0.044],
+      [0.61, 0.34, 0.041],
+      [0.97, 0],
+    ],
+    7,
+  );
   for (let j = 0; j < 14; j++) {
-    const a = j * 2.4;
-    seed(0.135 * sin(a), 0.0021, 0.071 * cos(a), 0.012, 0.001, 0.022, j % 2 ? 0xa64912 : 0xcb9e21);
+    const x = debris(-0.144, 0.14),
+      z = j < 9 ? debris(0.041, 0.077) : debris(-0.086, -0.061),
+      size = debris(0.01, 0.024);
+    add(
+      leaf,
+      x,
+      0.0026,
+      z,
+      size,
+      size,
+      size,
+      j % 2 ? 0xa64912 : 0xcb9e21,
+      'white',
+      pi / 2,
+      debris(-2.3, 2.3),
+      0,
+      'petal',
+    );
   }
 }

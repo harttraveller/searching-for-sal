@@ -212,7 +212,7 @@ function faces() {
 function placard(x, z, yaw, face, build = true) {
   group(x, 0, z, yaw, () => {
     // The lath under the board, its end proud toward the stair.
-    box(0, 0.009, -0.25, 0.92, 0.018, 0.026, lath, 'wood',pi/2);
+    box(0, 0.009, -0.25, 0.92, 0.018, 0.026, lath, 'wood', pi / 2);
     if (!build) return;
     box(0, 0.024, 0, 0.56, 0.012, 0.42, ply, 'wood');
     plane(0, 0.0305, 0, 0.555, 0.415, 0xffffff, face, pi, -pi / 2, 0, 'sign');
@@ -261,11 +261,15 @@ function signs() {
   // The quart of red, open, the brush down on the paper beside it.
   const tx = -0.55,
     tz = -2.55;
-  vessel(tx,0,tz,.083,.19,tin,'tin','metal');
+  vessel(tx, 0, tz, 0.083, 0.19, tin, 'tin', 'metal');
   ring(tx, 0.19, tz, 0.083, 0.005, 0x9c9e98, pi / 2, 0, 'metal');
   pole(tx, 0.184, tz, 0.078, 0.004, red, 'white', 'glass');
   // Runs of paint down the side.
-  for (const [a, len] of [[0.4, 0.07], [0.9, 0.12], [2.6, 0.05]])
+  for (const [a, len] of [
+    [0.4, 0.07],
+    [0.9, 0.12],
+    [2.6, 0.05],
+  ])
     box(tx + 0.084 * sin(a), 0.19 - len / 2, tz + 0.084 * cos(a), 0.012, len, 0.003, red, 'white', a, 0, 0, 'glass');
   // The brush: handle, ferrule, red bristles.
   line(tx + 0.16, 0.011, tz - 0.12, tx + 0.36, 0.011, tz - 0.02, 0.0075, 0x7a5636, 'pole', 'wood');
@@ -365,7 +369,12 @@ function race() {
       reach: 1.8,
       hit: [gate[0], 0.03, gate[1], 0.32, 0.06, 0.32],
       then(lifted) {
-        if (lifted) egg('drain-stakes', 'The Drain Stakes', 'Lifted Hal’s yardstick and ran six pencils down the fall of the roof at 49 to the drain.');
+        if (lifted)
+          egg(
+            'drain-stakes',
+            'The Drain Stakes',
+            'Lifted Hal’s yardstick and ran six pencils down the fall of the roof at 49 to the drain.',
+          );
       },
     },
     () => {
@@ -385,9 +394,43 @@ function race() {
         b = [c[0] + perp[0] * half, c[1] + perp[1] * half];
       line(a[0], r, a[1], b[0], r, b[1], r, colour, 'pole', 'wood');
       const tipEnd = [b[0] + perp[0] * 0.016, b[1] + perp[1] * 0.016];
-      const joint=[b[0]+perp[0]*.012,b[1]+perp[1]*.012];
-      line(b[0],r,b[1],joint[0],r,joint[1],r,0xd8b88a,loft('racePencil',[[-.5,.5],[.5,.13]],12));
-      line(joint[0],r,joint[1],tipEnd[0],r,tipEnd[1],r,0x282322,loft('raceLead',[[-.5,.13],[.5,0]],10));
+      const joint = [b[0] + perp[0] * 0.012, b[1] + perp[1] * 0.012];
+      line(
+        b[0],
+        r,
+        b[1],
+        joint[0],
+        r,
+        joint[1],
+        r,
+        0xd8b88a,
+        loft(
+          'racePencil',
+          [
+            [-0.5, 0.5],
+            [0.5, 0.13],
+          ],
+          12,
+        ),
+      );
+      line(
+        joint[0],
+        r,
+        joint[1],
+        tipEnd[0],
+        r,
+        tipEnd[1],
+        r,
+        0x282322,
+        loft(
+          'raceLead',
+          [
+            [-0.5, 0.13],
+            [0.5, 0],
+          ],
+          10,
+        ),
+      );
       if (k !== 5) {
         const fe = [a[0] - perp[0] * 0.01, a[1] - perp[1] * 0.01],
           er = [a[0] - perp[0] * 0.018, a[1] - perp[1] * 0.018];
@@ -552,7 +595,7 @@ function rota() {
   });
   // The pail: a thimble with a wire bail, a thimble of grit beside it.
   group(x + 0.035, 0, z + 0.02, 0, () => {
-    thimbleCase(0,0,0,0xa8a496);
+    thimbleCase(0, 0, 0, 0xa8a496);
     ring(0, 0.018, 0, 0.0082, 0.0006, 0x8a8678, 0, 0, 'metal');
     ball(0, 0.017, 0, 0.012, 0.003, 0.012, 0x3b3631, 'white', 'stone');
   });
@@ -560,7 +603,8 @@ function rota() {
   group(x - 0.02, 0, z + 0.03, 0.8, () => {
     line(0, 0.0012, 0, 0, 0.0012, 0.05, 0.0011, 0xd9b77a, 'pole', 'wood');
     box(0, 0.0012, 0.052, 0.022, 0.0016, 0.004, 0x6a3a1e, 'white', 0, 0, 0, 'glass');
-    for (let k = 0; k < 6; k++) box(-0.009 + k * 0.0036, 0.0012, 0.058, 0.0012, 0.0012, 0.009, 0x6a3a1e, 'white', 0, 0, 0, 'glass');
+    for (let k = 0; k < 6; k++)
+      box(-0.009 + k * 0.0036, 0.0012, 0.058, 0.0012, 0.0012, 0.009, 0x6a3a1e, 'white', 0, 0, 0, 'glass');
   });
 }
 
@@ -574,7 +618,7 @@ function lichen() {
       size = 0.003 + r() * r() * 0.011;
     const orange = r() < 0.7;
     const c = orange ? (r() < 0.5 ? 0xd88a1e : 0xe6a22a) : 0xa9ab9a;
-    stain(x,top,z,size,size,c,k,'leaf',.0008);
+    stain(x, top, z, size, size, c, k, 'leaf', 0.0008);
     if (!orange) continue;
     // Lobed rim and a few fruiting cups.
     const lobes = 5 + Math.floor(r() * 4);
@@ -585,7 +629,21 @@ function lichen() {
     for (let j = 0; j < 1 + Math.floor(size * 160); j++) {
       const a = r() * 2 * pi,
         d = r() * size * 0.6;
-      add('cap', x + d * cos(a), top + 0.0012, z + d * sin(a), 0.0016, 0.001, 0.0016, 0xc0601a, 'white', pi, 0, 0, 'leaf');
+      add(
+        'cap',
+        x + d * cos(a),
+        top + 0.0012,
+        z + d * sin(a),
+        0.0016,
+        0.001,
+        0.0016,
+        0xc0601a,
+        'white',
+        pi,
+        0,
+        0,
+        'leaf',
+      );
     }
   }
 }

@@ -41,14 +41,31 @@ export function wicks47(x, z, yaw) {
   group(x, 0, z, yaw, () => {
     // The brick behind the casing, where the plaster has gone.
     box(0, 0.36, 0.003, W - 0.034, 0.7, 0.004, 0x8a4a34, 'brick');
-    for(let k=0;k<28;k++){
-      const d=.003+.006*Math.sin(k*2.6)**4;
-      add('pebble',.122*Math.sin(k*2.43+1.3),d*.25,.014+.022*Math.cos(k*3.76)**2,d,d*.6,d*1.32,k%3?0xd3c6a9:0xa99a88,'white',.18,k);
+    for (let k = 0; k < 28; k++) {
+      const d = 0.003 + 0.006 * Math.sin(k * 2.6) ** 4;
+      add(
+        'pebble',
+        0.122 * Math.sin(k * 2.43 + 1.3),
+        d * 0.25,
+        0.014 + 0.022 * Math.cos(k * 3.76) ** 2,
+        d,
+        d * 0.6,
+        d * 1.32,
+        k % 3 ? 0xd3c6a9 : 0xa99a88,
+        'white',
+        0.18,
+        k,
+      );
     }
     wallPool(0, 0.12, 0.0055, 0.26, 0.24, 0x5a2a10);
     // The lamp: a wick in a watch crystal on a domino.
     box(0.075, 0.004, 0.17, 0.024, 0.008, 0.012, 0xf2ede0);
-    for (const [dx, dz] of [[-0.006, -0.003], [0.006, 0.003], [-0.006, 0.003]]) pole(0.075 + dx, 0.0082, 0.17 + dz, 0.0012, 0.0004, 0x1a1a1a);
+    for (const [dx, dz] of [
+      [-0.006, -0.003],
+      [0.006, 0.003],
+      [-0.006, 0.003],
+    ])
+      pole(0.075 + dx, 0.0082, 0.17 + dz, 0.0012, 0.0004, 0x1a1a1a);
     pole(0.075, 0.0095, 0.17, 0.009, 0.003, 0xd0d8d8, 'white', 'glass');
     line(0.075, 0.009, 0.17, 0.075, 0.014, 0.17, 0.0006, 0xf4eedc);
     flame(0.075, 0.017, 0.17, 0.0018);
@@ -109,7 +126,12 @@ export function wicks47(x, z, yaw) {
         range: 2,
         then(on) {
           open = on ? 1 : 0;
-          if (on) egg('47-2-lid', 'The flue’s breath', 'You opened the sardine-tin lid on Luca’s flue and the lampmen’s wicks swung in the warm air.');
+          if (on)
+            egg(
+              '47-2-lid',
+              'The flue’s breath',
+              'You opened the sardine-tin lid on Luca’s flue and the lampmen’s wicks swung in the warm air.',
+            );
         },
       },
       () => {
@@ -120,13 +142,19 @@ export function wicks47(x, z, yaw) {
     );
     nail([-0.037, 0.074, 0.009], [-0.037, 0.074, 0.0]);
     // The skewer ladder, lashed in lengths, up the back corner to 47/3.
-    for (let s of [-1, 1]) line(0.115 + s * 0.012, 0, 0.03, 0.118 + s * 0.012, 2.98, 0.012, 0.0012, 0xd8b880, 'pole', 'wood');
+    for (let s of [-1, 1])
+      line(0.115 + s * 0.012, 0, 0.03, 0.118 + s * 0.012, 2.98, 0.012, 0.0012, 0xd8b880, 'pole', 'wood');
     for (let k = 1; k < 140; k++) {
       const yy = k * 0.021;
       line(0.103, yy, 0.03 - yy * 0.006, 0.127, yy, 0.03 - yy * 0.006, 0.0008, 0xe8d0a0, 'pole', 'wood');
     }
   });
-  found(region(at2(x, z, yaw, -0.13, 0.02), at2(x, z, yaw, 0.13, 0.22), [0.07, 0.008], 0.1), '47-2-wicks', 'The wick room', 'You walked in under the casing of Luca’s flue at 7 cm, where the lampmen dry their wicks.');
+  found(
+    region(at2(x, z, yaw, -0.13, 0.02), at2(x, z, yaw, 0.13, 0.22), [0.07, 0.008], 0.1),
+    '47-2-wicks',
+    'The wick room',
+    'You walked in under the casing of Luca’s flue at 7 cm, where the lampmen dry their wicks.',
+  );
 }
 cell('lidPrint47', 1.4, (c, w, h) => {
   rows(c, ['KING OSCAR'], w / 2, h * 0.45, 'bold #px Georgia', 34, 1, 'center');

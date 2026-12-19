@@ -1,3 +1,5 @@
+import { frock, clothesPin, stocking } from "./assets/yard-details.js";
+import { clothFold, bloom, vane, sweep, oval } from "./assets/wildlife.js";
 // Duck's wash day. Under Rosie's window box on the third floor of 49, the
 // south window, two brass cup hooks are screwed into the bottom of the box
 // and a piece of white crochet cotton about 44 cm long is strung between
@@ -83,18 +85,23 @@ const zero = new T.Vector3(),
 
 function paints() {
   // Blue gingham: two weights of blue where the stripes cross.
-  canvas("duetDollGingham", 64, 64, (c, w, h) => {
-    c.fillStyle = "#f4f1ea";
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = "rgba(58,96,170,0.55)";
-    for (let i = 0; i < 8; i++) {
-      c.fillRect(i * 8, 0, 4, h);
-      c.fillRect(0, i * 8, w, 4);
-    }
-    c.fillStyle = "rgba(40,70,140,0.5)";
-    for (let i = 0; i < 8; i++)
-      for (let j = 0; j < 8; j++) c.fillRect(i * 8, j * 8, 4, 4);
-  });
+  canvas(
+    "duetDollGingham",
+    64,
+    64,
+    (c, w, h) => {
+      c.fillStyle = "#f4f1ea";
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(58,96,170,0.55)";
+      for (let i = 0; i < 8; i++) {
+        c.fillRect(i * 8, 0, 4, h);
+        c.fillRect(0, i * 8, w, 4);
+      }
+      c.fillStyle = "rgba(40,70,140,0.5)";
+      for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) c.fillRect(i * 8, j * 8, 4, 4);
+    },
+    true,
+  );
   // Terry: pale aqua loops, two white bands near the hem, the lower half
   // darker where the water has run down and waits.
   canvas("duetDollTowel", 64, 72, (c, w, h) => {
@@ -141,26 +148,8 @@ function windowBox() {
     yc = BOX.y0 + BOX.h / 2;
   add("box", 0, yc, zc, BOX.w, BOX.h, d, 0xffffff, "duetDollBox");
   // A rim strip along the top, and the soil a little below it.
-  add(
-    "box",
-    0,
-    BOX.y0 + BOX.h + 0.006,
-    BOX.z1 - 0.008,
-    BOX.w + 0.01,
-    0.012,
-    0.022,
-    boxPaint,
-  );
-  add(
-    "box",
-    0,
-    BOX.y0 + BOX.h + 0.001,
-    zc - 0.006,
-    BOX.w - 0.03,
-    0.006,
-    d - 0.036,
-    0x3a2b20,
-  );
+  add("box", 0, BOX.y0 + BOX.h + 0.006, BOX.z1 - 0.008, BOX.w + 0.01, 0.012, 0.022, boxPaint);
+  add("box", 0, BOX.y0 + BOX.h + 0.001, zc - 0.006, BOX.w - 0.03, 0.006, d - 0.036, 0x3a2b20);
   // Late chrysanthemums, rust and gold, in low mounds.
   let s = 7;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -168,18 +157,20 @@ function windowBox() {
   const mounds = [-0.42, -0.25, -0.08, 0.09, 0.26, 0.43];
   mounds.forEach((x, i) => {
     const z = zc + (r() - 0.5) * 0.05;
-    ball(x, top + 0.045, z, 0.17, 0.1, 0.17, i % 2 ? 0x3f5b36 : 0x46613a);
-    for (let k = 0; k < 3; k++) {
-      const col = [0xb4532b, 0xd7a22a, 0x9e4a2e, 0xe0b44a][(i + k) % 4];
-      ball(
-        x + (r() - 0.5) * 0.11,
-        top + 0.085 + r() * 0.025,
-        z + (r() - 0.5) * 0.09,
-        0.042,
-        0.024,
-        0.042,
-        col,
+    for (let k = 0; k < 14; k++) {
+      const a = k * 2.4,
+        b = 0.3 + 0.85 * r(),
+        len = 0.075 + 0.043 * r();
+      group(x, top + 0.002, z, a, () =>
+        vane(0, len * 0.5 * sin(b), len * 0.5 * cos(b), 0.033, 0.018, len, k % 2 ? 0x547636 : 0x385b2c, -b),
       );
+    }
+    for (let k = 0; k < 3; k++) {
+      const u = x + (r() - 0.5) * 0.115,
+        v = z + (r() - 0.5) * 0.093,
+        yy = top + 0.074 + r() * 0.05;
+      line(x, top, z, u, yy, v, 0.0019, 0x466337);
+      bloom(u, yy, v, [0xb4532b, 0xd7a22a, 0x9e4a2e, 0xe0b44a][(i + k) % 4], 0.85 + r() * 0.41);
     }
   });
   // Ivy at both ends, trailing over the front but not below the box.
@@ -189,16 +180,7 @@ function windowBox() {
       [0.4, 0.09],
     ]) {
       const X = sx * x;
-      line(
-        X,
-        top + 0.01,
-        BOX.z1 + 0.003,
-        X + sx * 0.015,
-        top - len,
-        BOX.z1 + 0.007,
-        0.0022,
-        0x2d4a26,
-      );
+      line(X, top + 0.01, BOX.z1 + 0.003, X + sx * 0.015, top - len, BOX.z1 + 0.007, 0.0022, 0x2d4a26);
       for (let k = 1; k <= 3; k++) {
         const t = k / 3.4;
         ball(
@@ -248,250 +230,207 @@ function hooksAndLine() {
 // ---- The washing ------------------------------------------------------------
 // Each piece hangs in its own frame: origin on the line, -y down, +z out
 // towards the street.
-function peg(x) {
-  for (const s of [-1, 1])
-    add("box", x, -0.004, s * 0.0016, 0.0028, 0.018, 0.0022, pegWood);
-  add("box", x, -0.003, 0, 0.0034, 0.0022, 0.0055, 0x6d6a63);
+function peg(x = 0) {
+  clothesPin(x, 0.23);
 }
 
 function dress() {
-  const g = 0xffffff,
-    m = "velvet";
-  add(
-    "box",
-    0,
-    -0.019,
-    0,
-    0.05,
-    0.034,
-    0.006,
-    g,
-    "duetDollGingham",
-    0,
-    0,
-    0,
-    m,
+  const check = "duetDollGingham";
+  frock(
+    "dollDress",
+    [
+      [0, 26, 1],
+      [-4, 29, 1],
+      [-12, 27, 2],
+      [-20, 24, 1],
+      [-34, 22, 1.4],
+      [-39, 24, 2.7],
+      [-55, 30, 4],
+      [-70, 35, 4.4],
+      [-88, 38, 5],
+      [-103, 44, 5.4],
+      [-107, 45, 5.4],
+    ],
+    0xffffff,
+    check,
+    62,
   );
-  for (const s of [-1, 1])
-    add(
-      "ball",
-      s * 0.03,
-      -0.009,
-      0,
-      0.022,
-      0.017,
-      0.009,
-      g,
-      "duetDollGingham",
-      0,
-      0,
-      0,
-      m,
+  frock(
+    "dollHem",
+    [
+      [-103, 44, 5.4, 1],
+      [-107, 45, 5.4, 1],
+    ],
+    0xf6f3ec,
+  );
+  frock(
+    "dollBelt",
+    [
+      [-30, 23, 1, 1],
+      [-35, 23, 1, 1],
+    ],
+    0xa42d33,
+  );
+  for (const s of [-1, 1]) {
+    frock(
+      "dollPuff" + s,
+      [
+        [0, 7, 0.4, 0, 27 * s],
+        [-3, 11, 1, 0, 28 * s],
+        [-8, 12, 2, 0, 29 * s],
+        [-14, 10, 1.1, 0, 31 * s],
+        [-16, 8, 0.6, 0, 33 * s],
+        [-18, 9, 1, 0, 34 * s],
+      ],
+      0xffffff,
+      check,
+      62,
     );
-  add(
-    "box",
-    0,
-    -0.003,
-    0.0032,
-    0.026,
-    0.006,
-    0.0012,
-    0xf6f3ec,
-    "white",
-    0,
-    0,
-    0,
-    m,
-  );
-  add("cap", 0, -0.07, 0, 0.09, 0.075, 0.012, g, "duetDollGingham", 0, 0, 0, m);
-  add(
-    "pole",
-    0,
-    -0.1052,
-    0,
-    0.0915,
-    0.0046,
-    0.0128,
-    0xf6f3ec,
-    "white",
-    0,
-    0,
-    0,
-    m,
-  );
-  // A sash at the waist, tied at the back.
-  add(
-    "box",
-    0,
-    -0.034,
-    0,
-    0.0585,
-    0.005,
-    0.0085,
-    0xb33a3a,
-    "white",
-    0,
-    0,
-    0,
-    m,
-  );
-  peg(-0.03);
-  peg(0.03);
+    frock(
+      "dollCollar" + s,
+      [
+        [0, 9, 0.4, 1, 11 * s],
+        [-5, 8, 0.7, 2, 10 * s],
+        [-9, 4, 0.3, 3, 7 * s],
+        [-9.5, 0, 0.1, 3, 7 * s],
+      ],
+      0xf8f4ed,
+    );
+    peg(0.03 * s);
+  }
+  for (let j = 0; j < 3; j++) oval(0, -0.013 - j * 0.006, 0.0015, 0.0028, 0.0028, 0.0015, 0xb33a3a);
 }
-function sock(top, body, flip) {
-  const m = "velvet";
-  add("box", 0, -0.004, 0, 0.0165, 0.008, 0.0045, top, "white", 0, 0, 0, m);
-  add("box", 0, -0.022, 0, 0.016, 0.03, 0.004, body, "white", 0, 0, 0, m);
-  add("ball", 0, -0.038, 0, 0.017, 0.012, 0.0045, body, "white", 0, 0, 0, m);
-  add(
-    "box",
-    flip * 0.008,
-    -0.042,
-    0,
-    0.018,
-    0.011,
-    0.0042,
-    body,
-    "white",
-    0,
-    0,
-    0,
-    m,
+
+function sock(top = 0xc23b34, body = 0xf3efe6, flip = 1) {
+  stocking(
+    "dollCuff",
+    [
+      [0, 0, 8, 0.4],
+      [0, -2, 8.6, 1],
+      [0, -8, 8, 1.5],
+    ],
+    top,
   );
-  add(
-    "ball",
-    flip * 0.018,
-    -0.042,
-    0,
-    0.011,
-    0.011,
-    0.0045,
-    body,
-    "white",
-    0,
-    0,
-    0,
-    m,
+  group(0, 0, 0, flip === 1 ? 0 : pi, () =>
+    stocking(
+      "dollKnee",
+      [
+        [0, -7, 8, 1.3],
+        [1, -19, 7.8, 1.8],
+        [-1, -30, 7, 1.6],
+        [0, -37, 7, 1.7],
+        [4, -41, 6.5, 1.8],
+        [15, -42, 6.2, 1.8],
+        [20, -42, 5, 1.6],
+        [23, -42, 0, 0],
+      ],
+      body,
+    ),
   );
   peg(0);
 }
+
 function towel() {
-  add(
-    "box",
-    0,
-    -0.0375,
-    0,
+  clothFold(
+    "dollHanging",
+    [
+      [0, 0],
+      [-0.006, 0.0005],
+      [-0.021, -0.002],
+      [-0.047, 0.003],
+      [-0.063, 0.003],
+      [-0.075, 0],
+    ],
     0.065,
-    0.075,
-    0.003,
     0xffffff,
     "duetDollTowel",
-    0,
-    0,
-    0,
-    "velvet",
+    0.0015,
   );
   peg(-0.027);
   peg(0.027);
 }
+
 function bib() {
-  const m = "velvet";
-  add(
-    "ball",
-    0,
-    -0.031,
-    -0.0002,
-    0.051,
-    0.052,
-    0.0024,
-    0x5b8fc8,
-    "white",
-    0,
-    0,
-    0,
-    m,
-  );
-  add(
-    "ball",
-    0,
-    -0.031,
-    0.0002,
-    0.046,
-    0.047,
-    0.0032,
+  const blue = 0x5b8fc8;
+  const edge = [
+    [-7, 10, 0.7],
+    [-11, 17, 1],
+    [-20, 23, 0.6],
+    [-31, 25, 0.55],
+    [-42, 22, 1],
+    [-52, 16, 1],
+    [-57, 6, 1],
+    [-58, 0.1, 1],
+  ];
+  frock("duckPiping", edge, blue);
+  frock(
+    "duckBib",
+    edge.map(([y, w, d]) => [y * 0.9 - 3, w * 0.9, d, 0.8]),
     0xf7f5ef,
-    "white",
-    0,
-    0,
-    0,
-    m,
   );
-  // The ties, up over the line and pegged together.
   for (const s of [-1, 1])
-    line(s * 0.012, -0.01, 0, s * 0.002, 0.002, 0, 0.0012, 0x5b8fc8);
-  // Duck, appliquéd in yellow felt, with an orange beak and a black stitch eye.
-  add("ball", -0.002, -0.036, 0.0019, 0.019, 0.011, 0.0012, 0xe9c43a);
-  add("ball", 0.009, -0.027, 0.0019, 0.0095, 0.0095, 0.0012, 0xe9c43a);
-  add("box", 0.0148, -0.0275, 0.0022, 0.0045, 0.0022, 0.0008, 0xd9762a);
-  add("box", 0.0105, -0.0255, 0.0024, 0.0013, 0.0013, 0.0006, 0x1c1a18);
+    frock(
+      "duckTie" + s,
+      [
+        [2, 2, 0.4, 0, 0],
+        [0, 2, 0.4, 0, 4 * s],
+        [-5, 1.7, 0.8, 1, 11 * s],
+        [-12, 2, 0.4, 1, 14 * s],
+      ],
+      blue,
+    );
+  oval(-0.002, -0.036, 0.0019, 0.019, 0.011, 0.0012, 0xe9c43a);
+  oval(0.009, -0.027, 0.0019, 0.0095, 0.0095, 0.0012, 0xe9c43a);
+  oval(0.014, -0.0275, 0.0022, 0.0045, 0.0022, 0.0008, 0xd9762a);
+  oval(0.0105, -0.0255, 0.0024, 0.0013, 0.0013, 0.0006, 0x1c1a18);
   peg(0);
 }
+
 function bloomers() {
-  const c = 0xf4efe6,
-    m = "velvet";
-  add("box", 0, -0.009, 0, 0.05, 0.018, 0.0045, c, "white", 0, 0, 0, m);
-  add(
-    "box",
-    0,
-    -0.0015,
-    0.0003,
-    0.0505,
-    0.003,
-    0.005,
-    0xe6dccb,
-    "white",
-    0,
-    0,
-    0,
-    m,
+  const c = 0xf4efe6;
+  frock(
+    "dollBriefs",
+    [
+      [0, 25, 1],
+      [-5, 24, 1],
+      [-12, 29, 2.1],
+      [-20, 29, 2],
+      [-24, 27, 1],
+    ],
+    c,
+  );
+  frock(
+    "dollElastic",
+    [
+      [0, 25, 1, 1],
+      [-4, 25, 1, 1],
+    ],
+    0xe0cfb4,
   );
   for (const s of [-1, 1]) {
-    add(
-      "cap",
-      s * 0.0135,
-      -0.028,
-      0,
-      0.026,
-      0.024,
-      0.006,
+    frock(
+      "dollLeg" + s,
+      [
+        [-17, 14, 1, 1, 14 * s],
+        [-24, 15, 1.6, 0, 14 * s],
+        [-31, 14, 1.9, 0, 15 * s],
+        [-37, 10, 1, 0, 16 * s],
+        [-42, 13, 2, 0, 17 * s],
+      ],
       c,
-      "white",
-      0,
-      0,
-      s * 0.12,
-      m,
     );
-    add(
-      "pole",
-      s * 0.0152,
-      -0.0405,
-      0,
-      0.0265,
-      0.003,
-      0.0068,
-      0xfbf8f2,
-      "white",
-      0,
-      0,
-      s * 0.12,
-      m,
+    frock(
+      "dollFrill" + s,
+      [
+        [-37, 11, 1, 0.8, 16 * s],
+        [-42, 14, 2, 0.8, 17 * s],
+      ],
+      0xfdf9f2,
     );
+    peg(0.02 * s);
   }
-  peg(-0.02);
-  peg(0.02);
 }
 
-// [centre x on the line, build, phase, how light it is]
 const pieces = [
   [-0.15, dress, 0.0, 0.9],
   [-0.093, () => sock(0xc23b34, 0xf3efe6, 1), 0.7, 1.25],

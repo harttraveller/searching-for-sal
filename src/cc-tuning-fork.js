@@ -1,4 +1,4 @@
-import {sweep,oval} from './assets/wildlife.js';
+import { sweep, oval } from './assets/wildlife.js';
 // Joe Ferraro's tuning fork, left on the lid of the Night Owl's upright.
 // He touched the piano up this afternoon for the June Lee Trio at nine and
 // forgot the fork; his card under it says he will collect it Tuesday,
@@ -39,16 +39,32 @@ function fork() {
   add('ball', -0.062, 0.0042, 0, 0.0085, 0.0085, 0.0085, steel, 'white', 0, 0, 0, 'metal');
   // Forged shoulders curve back into the tines. A hammer mark is stamped
   // in the flat of the plinth.
-  sweep('forkBend',[[.005,.004, .0065,.0028],[-.005,.004,.0063,.0029],[-.011,.004,0,.0035],[-.005,.004,-.0063,.0029],[.005,.004,-.0065,.0028]],steel,'white',14,25);
-  for(const s of [-1,1]){
-    line(.004,.004,s*.0065,.095,.004,s*.0065,.00276,steel,'pole','white','metal');
-    oval(.095,.004,s*.0065,.002,.0055,.0055,steel);
+  sweep(
+    'forkBend',
+    [
+      [0.005, 0.004, 0.0065, 0.0028],
+      [-0.005, 0.004, 0.0063, 0.0029],
+      [-0.011, 0.004, 0, 0.0035],
+      [-0.005, 0.004, -0.0063, 0.0029],
+      [0.005, 0.004, -0.0065, 0.0028],
+    ],
+    steel,
+    'white',
+    14,
+    25,
+  );
+  for (const s of [-1, 1]) {
+    line(0.004, 0.004, s * 0.0065, 0.095, 0.004, s * 0.0065, 0.00276, steel, 'pole', 'white', 'metal');
+    oval(0.095, 0.004, s * 0.0065, 0.002, 0.0055, 0.0055, steel);
   }
-  canvas('a440',128,32,(c,w,h)=>{
-    c.fillStyle='#bcbdbf';c.fillRect(0,0,w,h);c.fillStyle='#313234';c.font='bold 27px Arial';c.fillText('A 440',20,26);
+  canvas('a440', 128, 32, (c, w, h) => {
+    c.fillStyle = '#bcbdbf';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#313234';
+    c.font = 'bold 27px Arial';
+    c.fillText('A 440', 20, 26);
   });
-  plane(-.026,.0068,0,.014,.0035,0xffffff,'a440',0,-pi/2);
-
+  plane(-0.026, 0.0068, 0, 0.014, 0.0035, 0xffffff, 'a440', 0, -pi / 2);
 }
 
 export function tuningFork() {

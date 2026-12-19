@@ -41,9 +41,9 @@ function pin(x, y, z, yaw = 0, len = 0.029) {
 function bundle(x, y, z, yaw) {
   group(x, y, z, yaw, () => {
     for (let k = 0; k < 6; k++) pin(((k % 3) - 1) * 0.0009, 0.0009 * Math.floor(k / 3), -0.0145, 0, 0.029);
-    for (const t of [-.006,.006]){
-      for(let k=-1;k<=1;k++) ring(0,.00078,t+k*.00028,.00135,.00016,red,0,0,'petal');
-      ball(.00126,.001,t,.00073,.00053,.00057,red,'white','petal');
+    for (const t of [-0.006, 0.006]) {
+      for (let k = -1; k <= 1; k++) ring(0, 0.00078, t + k * 0.00028, 0.00135, 0.00016, red, 0, 0, 'petal');
+      ball(0.00126, 0.001, t, 0.00073, 0.00053, 0.00057, red, 'white', 'petal');
     }
   });
 }

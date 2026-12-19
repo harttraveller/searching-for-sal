@@ -6,6 +6,7 @@
 // wheel carries the seconds round. At that size the street's time runs
 // slow, so each beat can be watched.
 import * as T from 'three';
+import {loft} from '../assets/profiles.js';
 import { add, box, ball, pole, line, ring as stockRing, group, point, shapes, animateParts, pi } from '../render.js';
 import { ledge } from '../perches.js';
 import { profiledSurface } from '../contact.js';
@@ -76,9 +77,9 @@ const step = (t) => {
 };
 function movement() {
   // The case, back off, and the pillar plate.
-  pole(0, 2.4, 0, 21.5, 4.8, gold, 'white', 'metal');
+  pole(0, 2.4, 0, 21.5, 4.8, gold);
   ring(0, 4.8, 0, 21.2, 0.5, 0xc89a48);
-  pole(0, 4.9, 0, 19.8, 0.25, plate, 'white', 'metal');
+  pole(0, 4.9, 0, 19.8, 0.25, plate);
   for (let k = 0; k < 9; k++) ring(0, 5.05, 0, 3 + k * 2, 0.08, 0xb8ae94);
   // Pendant and bow.
   pole(0, 2.4, -22.6, 2.4, 3.2, gold, 'white', 'metal');
@@ -86,7 +87,7 @@ function movement() {
   // Barrel: the mainspring's drum, turning once in seven hours.
   wheel(-6, 5.4, -6.5, 7.2, 80, (t) => -t * 2 * pi / 25200, 0xc29245);
   // Barrel bridge and train bridge, raised, with screws and jewels.
-  box(-6, 6.6, -6.5, 12, 0.8, 8, plate, 'white', 0.5, 0, 0, 'metal');
+  box(-6, 6.6, -6.5, 12, 0.8, 8, plate, 'white', 0.5);
   for (const [x, z] of [[-11, -9], [-1.5, -3.5], [-9, -1.5]]) {
     pole(x, 7.05, z, 0.9, 0.2, steel, 'white', 'metal');
     box(x, 7.16, z, 1.6, 0.05, 0.22, dark, 'white', x, 0, 0);
@@ -97,7 +98,7 @@ function movement() {
   wheel(6.5, 5.8, -5.5, 5, 75, (t) => (t * 2 * pi) / 450);
   wheel(9, 6.0, 4, 4.4, 70, (t) => -(step(t) / 300) * 2 * pi);
   wheel(4.5, 6.2, 9, 3.3, 15, (t) => (step(t) / 30) * 2 * pi, steel, true);
-  box(5.5, 7.2, 1, 6, 0.8, 16, plate, 'white', -0.35, 0, 0, 'metal');
+  box(5.5, 7.2, 1, 6, 0.8, 16, plate, 'white', -0.35);
   for (const [x, z] of [[6.5, -5.5], [9, 4]]) ball(x, 7.7, z, 1, 0.4, 1, ruby);
   // The pallet fork: it rocks between its banking pins with every beat.
   animateParts(
@@ -159,7 +160,31 @@ export function runningWatch(x, y, z) {
   // The loupe it is being looked at with, a little way off on the mat.
   profiledSurface(() =>
     group(x + 0.05, y, z + 0.03, 0, () => {
-      add('pole', 0, 0.011, 0, 0.034, 0.022, 0.034, 0x161414, 'white', 0, 0, 0, 'metal');
+      add(
+        loft(
+          'watchLoupe',
+          [
+            [0, 0.019],
+            [0.002, 0.02],
+            [0.006, 0.018],
+            [0.018, 0.015],
+            [0.022, 0.016],
+            [0.022, 0.013],
+            [0.018, 0.012],
+            [0, 0.016],
+            [0, 0.019],
+          ],
+          32,
+        ),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0x252322,
+      );
+      ball(0, 0.02, 0, 0.027, 0.004, 0.027, 0x9bbabc, 'white', 'vitrine');
       stockRing(0, 0.022, 0, 0.016, 0.0016, 0x3a3a3a, pi / 2, 0, 'metal');
     }),
   );

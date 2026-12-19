@@ -2,6 +2,7 @@
 // The four corner signal poles (skyline.js) each carry a pedestrian push
 // button, the city's kind: a yellow box, a steel disc, the printed plate
 // above it. It clicks in and out. The walk signal does not change for it.
+import { spring, loft } from '../assets/profiles.js';
 import { add, ball, box, group, line, plane, ring } from '../render.js';
 import { label } from '../block.js';
 import { flicked, posed } from './kit.js';
@@ -10,6 +11,11 @@ const steel = 0x8d8f8a,
   yellow = 0xd59129;
 function button(x, z, face) {
   group(x, 1.06, z, face, () => {
+    box(0, 0.123, 0.112, 0.032, 0.183, 0.035, steel);
+    for (const s of [-1, 1]) {
+      line(0, 0.16 + 0.047 * s, 0.051, 0, 0.16 + 0.047 * s, 0.127, 0.008, steel);
+      for (const t of [-1, 1]) ball(0.047 * t, 0.16 + 0.067 * s, 0.135, 0.007, 0.007, 0.004, steel);
+    }
     // Clamped round the pole, its face toward the crossing's pavement.
     box(0, 0, 0.1, 0.1, 0.17, 0.065, yellow, 'white', 0, 0, 0, 'metal');
     box(0, 0, 0.074, 0.11, 0.05, 0.03, steel, 'white', 0, 0, 0, 'metal');
@@ -32,7 +38,14 @@ function button(x, z, face) {
       0,
       -0.03,
       0.14,
-      { title: ['Press the button', 'Press it again'], reach: 2.8, time: 0.22, sound: 'button', kind: 'street-pose', hit: [0, -0.01, 0.14, 0.12, 0.2, 0.05] },
+      {
+        title: ['Press the button', 'Press it again'],
+        reach: 2.8,
+        time: 0.22,
+        sound: 'button',
+        kind: 'street-pose',
+        hit: [0, -0.01, 0.14, 0.12, 0.2, 0.05],
+      },
       (m, t) => m.makeTranslation(0, 0, -0.006 * Math.sin(t * Math.PI)),
       () => add('pole', 0, -0.03, 0.141, 0.045, 0.01, 0.045, 0xb9bbb5, 'white', Math.PI / 2, 0, 0, 'alloy'),
     );
@@ -58,11 +71,44 @@ function doorBell(x, y, z) {
     x,
     y - 0.012,
     z - 0.07,
-    { title: ['Flick the shop bell', 'Flick the bell again'], axis: 'x', amp: 0.55, swings: 5, time: 1.8, reach: 1.9, sound: 'bell', kind: 'street-flick', hit: [0, y - 0.1, z - 0.07, 0.12, 0.18, 0.12].map((v, k) => (k === 0 ? x : v)) },
+    {
+      title: ['Flick the shop bell', 'Flick the bell again'],
+      axis: 'x',
+      amp: 0.55,
+      swings: 5,
+      time: 1.8,
+      reach: 1.9,
+      sound: 'bell',
+      kind: 'street-flick',
+      hit: [0, y - 0.1, z - 0.07, 0.12, 0.18, 0.12].map((v, k) => (k === 0 ? x : v)),
+    },
     () => {
-      for (let k = 0; k < 6; k++) ring(x, y - 0.02 - k * 0.011, z - 0.07, 0.011, 0.0022, 0x6d6252, Math.PI / 2, 0, 'metal');
-      ball(x, y - 0.11, z - 0.07, 0.07, 0.06, 0.07, brassBell, 'white', 'metal');
-      add('pole', x, y - 0.14, z - 0.07, 0.072, 0.008, 0.072, brassBell, 'white', 0, 0, 0, 'metal');
+      add(spring('doorbellSpring', 6, 0.011, 0.0022, 0.066), x, y - 0.08, z - 0.07, 1, 1, 1, 0x6d6252);
+      line(x, y - 0.009, z - 0.07, x, y - 0.154, z - 0.07, 0.0024, 0x57433b);
+      add(
+        loft('doorChime', [
+          [0, 0.032],
+          [0.002, 0.036],
+          [0.006, 0.036],
+          [0.013, 0.031],
+          [0.038, 0.025],
+          [0.051, 0.019],
+          [0.059, 0.007],
+          [0.067, 0.006],
+          [0.067, 0],
+          [0.053, 0],
+          [0.042, 0.017],
+          [0.01, 0.027],
+          [0, 0.032],
+        ]),
+        x,
+        y - 0.144,
+        z - 0.07,
+        1,
+        1,
+        1,
+        brassBell,
+      );
       ball(x, y - 0.155, z - 0.07, 0.016, 0.016, 0.016, 0x4a3d28, 'white', 'metal');
     },
   );

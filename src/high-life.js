@@ -33,26 +33,58 @@ const silver = 0x918d80,
 // Only a visitor below the basket can read the owner's stitched name.
 function washday() {
   // Whole folded garments, with round turns and a pair of overlapping hems.
-  const roll = loft('foldedLinen', [
-    [-.53,0],[-.5,.74],[-.38,.95],[-.17,1],[.06,.99],[.22,.96],
-    [.22,.88],[.25,.91],[.28,.95],[.39,.92],[.52,.69],[.58,0],
-  ],32);
+  const roll = loft(
+    'foldedLinen',
+    [
+      [-0.53, 0],
+      [-0.5, 0.74],
+      [-0.38, 0.95],
+      [-0.17, 1],
+      [0.06, 0.99],
+      [0.22, 0.96],
+      [0.22, 0.88],
+      [0.25, 0.91],
+      [0.28, 0.95],
+      [0.39, 0.92],
+      [0.52, 0.69],
+      [0.58, 0],
+    ],
+    32,
+  );
   const g = shapes[roll];
   if (!g.userData.hem) {
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
-      const crease=.103*sin(x*12+z*2)+.07*sin(z*9-3*x)+.09*x*z;
-      p.setXYZ(i,Math.sign(x)*Math.sqrt(Math.abs(x))+.03*sin(z*7),y+crease,
-        Math.sign(z)*Math.sqrt(Math.abs(z))+.049*sin(11*x+y));
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i),
+        z = p.getZ(i);
+      const crease = 0.103 * sin(x * 12 + z * 2) + 0.07 * sin(z * 9 - 3 * x) + 0.09 * x * z;
+      p.setXYZ(
+        i,
+        Math.sign(x) * Math.sqrt(Math.abs(x)) + 0.03 * sin(z * 7),
+        y + crease,
+        Math.sign(z) * Math.sqrt(Math.abs(z)) + 0.049 * sin(11 * x + y),
+      );
     }
     g.computeVertexNormals();
-    g.userData.hem=true;
+    g.userData.hem = true;
   }
-  for(let j=0;j<7;j++){
-    const col=[0x748fa7,0xc09b70,0xabbca8,0xaaa397,0x943627,0x567772,0xeddccc][j];
-    add(roll,j%2?.131:-.125,.084+Math.floor(j/2)*.064,.01*cos(j),
-      .146,.077,.158,col,'clothtowel',.057*cos(j),.12*sin(j),.046*cos(j));
+  for (let j = 0; j < 7; j++) {
+    const col = [0x748fa7, 0xc09b70, 0xabbca8, 0xaaa397, 0x943627, 0x567772, 0xeddccc][j];
+    add(
+      roll,
+      j % 2 ? 0.131 : -0.125,
+      0.084 + Math.floor(j / 2) * 0.064,
+      0.01 * cos(j),
+      0.146,
+      0.077,
+      0.158,
+      col,
+      'clothtowel',
+      0.057 * cos(j),
+      0.12 * sin(j),
+      0.046 * cos(j),
+    );
   }
   canvas(
     'hemByrne',
@@ -100,8 +132,7 @@ function washday() {
       t = path.getTangent(v),
       q = path.getPoint(v);
     const amp =
-      (0.24 + 0.71 * v * v) *
-      (0.015 * sin(27 * u + 3 * v) + 0.011 * cos(16 * u - 2 * v) + 0.004 * sin(42 * u - 4 * v));
+      (0.24 + 0.71 * v * v) * (0.015 * sin(27 * u + 3 * v) + 0.011 * cos(16 * u - 2 * v) + 0.004 * sin(42 * u - 4 * v));
     a.setXYZ(
       j,
       u * 0.287 - 0.089 + 0.035 * sin(v * 3) + 0.021 * v,
@@ -114,7 +145,7 @@ function washday() {
 }
 function springPin(x, z, a) {
   group(x, 0, z, a, () => {
-    group(0,.0087,0,0,clothesClip,.88,0,-pi/2);
+    group(0, 0.0087, 0, 0, clothesClip, 0.88, 0, -pi / 2);
   });
 }
 function basket() {
@@ -189,18 +220,22 @@ function oldChair() {
       line(s * 0.297, 0.024, 0.146, s * 0.297, 0.983, -0.135, 0.019, silver);
       line(s * 0.265, 0.023, 0.009, s * 0.265, 0.651, 0.143, 0.019, silver);
     }
-    for(const s of [-1,1]){
+    for (const s of [-1, 1]) {
       // Offset inner legs ride on a transverse pin through the crossing.
-      line(s*.246,.291,.066,s*.32,.291,.066,.011,iron);
-      for(const x of [.281,.317,.321]) line(s*x,.291,.066,s*(x+.004),.291,.066,x>.32?.012:.023,brass);
-      line(s*.265,.65,.143,s*.297,.715,-.057,.011,silver);
-      for (const [u,y,z] of [[.265,.65,.143],[.297,.715,-.057]])
-        line(s*(u-.023),y,z,s*(u+.024),y,z,.009,brass);
-      ball(s*.265,.022,.009,.043,.043,.043,iron);
+      line(s * 0.246, 0.291, 0.066, s * 0.32, 0.291, 0.066, 0.011, iron);
+      for (const x of [0.281, 0.317, 0.321])
+        line(s * x, 0.291, 0.066, s * (x + 0.004), 0.291, 0.066, x > 0.32 ? 0.012 : 0.023, brass);
+      line(s * 0.265, 0.65, 0.143, s * 0.297, 0.715, -0.057, 0.011, silver);
+      for (const [u, y, z] of [
+        [0.265, 0.65, 0.143],
+        [0.297, 0.715, -0.057],
+      ])
+        line(s * (u - 0.023), y, z, s * (u + 0.024), y, z, 0.009, brass);
+      ball(s * 0.265, 0.022, 0.009, 0.043, 0.043, 0.043, iron);
     }
-    line(-.265,.65,.143,.265,.65,.143,.019,silver);
-    for(let i=0;i<5;i++)
-      box(0,.318+i*.069,.069+i*.015,.516,.061,.019,i===2?cream:0x426858,'white',0,.21);
+    line(-0.265, 0.65, 0.143, 0.265, 0.65, 0.143, 0.019, silver);
+    for (let i = 0; i < 5; i++)
+      box(0, 0.318 + i * 0.069, 0.069 + i * 0.015, 0.516, 0.061, 0.019, i === 2 ? cream : 0x426858, 'white', 0, 0.21);
     for (let k of [0.039, 0.197, 0.517, 0.913]) {
       line(-0.308, k + 0.051, 0.146 - k * 0.28, 0.309, k + 0.051, 0.146 - k * 0.28, 0.021, silver);
       box(0, k, 0.141 - k * 0.28, 0.597, 0.087, 0.035, k < 0.5 ? 0x35493d : 0x426858, 'white', 0, -0.263);
@@ -216,9 +251,8 @@ function receiver() {
     for (let s of [-1, 1])
       for (let k = 0; k < 2; k++) box(0.359 * s, 0.05 + k * 0.248, 0.267, 0.045, 0.051, 0.029, brass);
     eased(-0.142, 0.473, -0.067, 0.337, 0.241, 0.149, 0x6b452c, 0, 0, 0, 'lit', 'wood');
-    group(-.142,.473,.01,0,()=>radioFace(0xd7b277),1.11);
-    for(const x of [-.278,-.006]) for(const z of [-.11,-.028])
-      pole(x,.349,z,.012,.014,iron);
+    group(-0.142, 0.473, 0.01, 0, () => radioFace(0xd7b277), 1.11);
+    for (const x of [-0.278, -0.006]) for (const z of [-0.11, -0.028]) pole(x, 0.349, z, 0.012, 0.014, iron);
     line(-0.248, 0.578, -0.106, -0.471, 1.205, -0.236, 0.005, silver, 'twig');
     plane(
       0.15,
@@ -240,7 +274,7 @@ function receiver() {
       -0.076,
       'sign',
     );
-    group(.258,.351,.012,.225,()=>leadPencil(0xe0a21b),1,pi/2);
+    group(0.258, 0.351, 0.012, 0.225, () => leadPencil(0xe0a21b), 1, pi / 2);
   });
 }
 export function roofLife(id) {

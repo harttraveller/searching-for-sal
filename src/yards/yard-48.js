@@ -170,11 +170,12 @@ function web() {
     [-4.2, 1.75],
   ])
     line(cx, cy + R, z, a, b, z, 0.0003, 0xdfe4e4, 'twig', 'white', 'dew');
-  for(const s of [-1,1])for(let k=0;k<4;k++){
-    const knee=[cx+.02+s*.009,cy-.011+k*.005,z-.007];
-    line(cx+.02,cy-.004,z-.004,...knee,.0009,0x6a4229);
-    line(...knee,cx+.02+s*.015,cy-.017+k*.008,z,.00055,0x4b301e);
-  }
+  for (const s of [-1, 1])
+    for (let k = 0; k < 4; k++) {
+      const knee = [cx + 0.02 + s * 0.009, cy - 0.011 + k * 0.005, z - 0.007];
+      line(cx + 0.02, cy - 0.004, z - 0.004, ...knee, 0.0009, 0x6a4229);
+      line(...knee, cx + 0.02 + s * 0.015, cy - 0.017 + k * 0.008, z, 0.00055, 0x4b301e);
+    }
   ball(cx + 0.02, cy - 0.01, z - 0.004, 0.012, 0.014, 0.008, 0x6a5232, 'white', 'porcelain');
   ball(cx + 0.02, cy - 0.001, z - 0.004, 0.008, 0.008, 0.006, 0x4a3a22, 'white', 'porcelain');
 }
@@ -185,7 +186,8 @@ function lamp() {
   const { x, y } = bulkhead;
   group(x, y, face, 0, () => {
     box(0, 0, -0.07, 0.22, 0.16, 0.14, 0x2a2e2a, 'white', 0, 0, 0, 'metal');
-    for (let k = 0; k < 3; k++) box(0, -0.05 + k * 0.05, -0.173, 0.2, 0.008, 0.008, 0x1f221f, 'white', 0, 0, 0, 'metal');
+    for (let k = 0; k < 3; k++)
+      box(0, -0.05 + k * 0.05, -0.173, 0.2, 0.008, 0.008, 0x1f221f, 'white', 0, 0, 0, 'metal');
     line(0.11, 0, -0.02, 0.4, 0, -0.02, 0.012, 0x6a6a62, 'pole', 'white', 'metal');
     line(0.4, 0, -0.02, 0.4, -0.25, -0.02, 0.012, 0x6a6a62, 'pole', 'white', 'metal');
   });
@@ -197,14 +199,22 @@ function lamp() {
   });
   // The pull cord, a bootlace with a cotton reel on the end.
   line(x + 0.08, y - 0.08, face - 0.07, x + 0.08, y - 0.72, face - 0.07, 0.0015, 0x2a2622, 'twig');
-  for(const v of [.707,.733])pole(x+.08,y-v,face-.07,.015,.004,0x966c40,'wood');
+  for (const v of [0.707, 0.733]) pole(x + 0.08, y - v, face - 0.07, 0.015, 0.004, 0x966c40, 'wood');
   pole(x + 0.08, y - 0.72, face - 0.07, 0.012, 0.025, 0xc8a26a, 'wood');
-  touch(x + 0.08, y - 0.7, face - 0.07, 0.06, 1.8, () => (on ? 'Pull the cord' : 'Pull the cord'), (audio) => {
-    on = !on;
-    for (const p of bulb) tintPart(p, on ? 1 : 0.11);
-    audio.hand('switch', on);
-    worked.listen?.('lamp', { yard: 48, on });
-  });
+  touch(
+    x + 0.08,
+    y - 0.7,
+    face - 0.07,
+    0.06,
+    1.8,
+    () => (on ? 'Pull the cord' : 'Pull the cord'),
+    (audio) => {
+      on = !on;
+      for (const p of bulb) tintPart(p, on ? 1 : 0.11);
+      audio.hand('switch', on);
+      worked.listen?.('lamp', { yard: 48, on });
+    },
+  );
 }
 
 // The short lease's lift: a cotton reel turned by a sardine key on hairpin
@@ -223,7 +233,7 @@ function lift() {
     add('pole', 0, 0.033, 0, 0.034, 0.03, 0.014, 0xc8a26a, 'wood', 0, 0, pi / 2);
     add('pole', 0, 0.033, 0, 0.026, 0.024, 0.012, 0x2f6a3a, 'white', 0, 0, pi / 2);
     // The key, with its slot and its loop: the crank.
-    line(-.021,.033,0,.036,.033,0,.002,0x878681,'pole','white','metal');
+    line(-0.021, 0.033, 0, 0.036, 0.033, 0, 0.002, 0x878681, 'pole', 'white', 'metal');
     box(0.034, 0.033, 0, 0.004, 0.006, 0.045, 0x9a9a92, 'white', 0, 0, 0, 'metal');
     ring(0.036, 0.033, 0.028, 0.008, 0.0012, 0x9a9a92, 0, pi / 2, 'metal');
     // Mended: a wrap of electrician's tape on one cheek.
@@ -272,12 +282,23 @@ function tap() {
     z = -11.1;
   box(x, y, z - 0.03, 0.05, 0.05, 0.06, 0x8c7a4a, 'white', 0, 0, 0, 'metal');
   line(x, y, z - 0.06, x, y - 0.05, z - 0.11, 0.011, 0x9c8655, 'pole', 'white', 'metal');
-  const trail=pipe('tealHose',[[0,-.05,-.11],[-.02,-.32,-.17],[-.15,-.53,-.4],[-.3,-.538,-1.2],[.18,-.532,-1.844]],.011,64);
-  add(trail,x,y,z,1,1,1,0x2f5a6a);
-  line(x,y-.05,z-.11,x-.003,y-.087,z-.119,.017,0xb49550,'pole','white','metal');
+  const trail = pipe(
+    'tealHose',
+    [
+      [0, -0.05, -0.11],
+      [-0.02, -0.32, -0.17],
+      [-0.15, -0.53, -0.4],
+      [-0.3, -0.538, -1.2],
+      [0.18, -0.532, -1.844],
+    ],
+    0.011,
+    64,
+  );
+  add(trail, x, y, z, 1, 1, 1, 0x2f5a6a);
+  line(x, y - 0.05, z - 0.11, x - 0.003, y - 0.087, z - 0.119, 0.017, 0xb49550, 'pole', 'white', 'metal');
   // The rose, a puddle, and one drop forming and falling.
   add('cap', -3.85, 0.02, -12.97, 0.035, 0.07, 0.035, 0x3a6a3a, 'white', pi / 2, -0.6, 0, 'metal');
-  stain(-3.82,.0015,-13.08,.16,.113,0x3a3a38,.4,'dew');
+  stain(-3.82, 0.0015, -13.08, 0.16, 0.113, 0x3a3a38, 0.4, 'dew');
   animateParts(
     -3.83,
     0.03,
@@ -310,7 +331,7 @@ function tap() {
 function crates() {
   const crate = (cx, cz, yaw, c) =>
     group(cx, 0, cz, yaw, () => {
-      milkCrate(0,0,0,.33,.3,.33,c);
+      milkCrate(0, 0, 0, 0.33, 0.3, 0.33, c);
     });
   crate(4.45, -12.45, 0.2, 0x2a5a9a);
   crate(4.2, -13.05, -0.35, 0xb8302a);
@@ -322,7 +343,7 @@ function crates() {
   // On the red one: cup and saucer, the bun on a napkin, a phone face down.
   group(4.2, 0.302, -13.05, -0.35, () => {
     pole(-0.06, 0.004, 0.03, 0.05, 0.006, 0xf2efe8, 'white', 'porcelain');
-    vessel(-.06,.007,.03,.03,.048,0xf2efe8,'mug','porcelain');
+    vessel(-0.06, 0.007, 0.03, 0.03, 0.048, 0xf2efe8, 'mug', 'porcelain');
     pole(-0.06, 0.046, 0.03, 0.026, 0.001, 0x3a2418, 'white', 'dew');
     ring(-0.03, 0.032, 0.03, 0.012, 0.003, 0xf2efe8, 0, 0, 'porcelain');
     plane(0.07, 0.002, -0.04, 0.12, 0.12, 0xf0ece0, 'white', 0.3, -pi / 2, 0, 'porcelain');
@@ -336,16 +357,39 @@ function crates() {
 function grounds() {
   const x = 4.58,
     z = -11.55;
-  vessel(x,0,z,.151,.38,0xe8e6e0,'tin','porcelain');
+  vessel(x, 0, z, 0.151, 0.38, 0xe8e6e0, 'tin', 'porcelain');
   ring(x, 0.375, z, 0.15, 0.008, 0xd8d6d0, pi / 2, 0, 'porcelain');
   pole(x, 0.34, z, 0.14, 0.002, 0x2a1c14, 'white', 'stone');
-  for (let k = 0; k < 9; k++) ball(x + 0.09 * cos(k * 2.3) * (k / 9), 0.343, z + 0.09 * sin(k * 2.3) * (k / 9), 0.05, 0.015, 0.05, 0x2f2018, 'white', 'stone');
+  for (let k = 0; k < 9; k++)
+    ball(
+      x + 0.09 * cos(k * 2.3) * (k / 9),
+      0.343,
+      z + 0.09 * sin(k * 2.3) * (k / 9),
+      0.05,
+      0.015,
+      0.05,
+      0x2f2018,
+      'white',
+      'stone',
+    );
   solid(x, 0.19, z, 0.3, 0.38, 0.3);
   // The handle and Teo's tag.
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * pi,
       b = ((k + 1) / 8) * pi;
-    line(x + 0.15 * cos(a), 0.38 + 0.12 * sin(a), z, x + 0.15 * cos(b), 0.38 + 0.12 * sin(b), z, 0.002, 0x8a8a84, 'twig', 'white', 'metal');
+    line(
+      x + 0.15 * cos(a),
+      0.38 + 0.12 * sin(a),
+      z,
+      x + 0.15 * cos(b),
+      0.38 + 0.12 * sin(b),
+      z,
+      0.002,
+      0x8a8a84,
+      'twig',
+      'white',
+      'metal',
+    );
   }
   line(x + 0.02, 0.5, z, x + 0.04, 0.42, z + 0.002, 0.0008, 0xd8cfb0, 'twig');
   plane(x + 0.05, 0.36, z + 0.155, 0.07, 0.11, 0xffffff, 'y48ruth', 0, 0, 0.08, 'sign');
@@ -366,11 +410,33 @@ function grounds() {
       s = k % 2 ? 1 : -1;
     const px = 4.5 + t * 0.3 + s * 0.03,
       pz = -11.85 - t * 1.85;
-    for (let j = 0; j < 4; j++) ball(px + 0.012 * cos(j * 1.2 - 0.6), 0.0008, pz - 0.014 + 0.006 * sin(j * 1.2), 0.008, 0.001, 0.008, 0x2a1c14, 'white', 'petal');
+    for (let j = 0; j < 4; j++)
+      ball(
+        px + 0.012 * cos(j * 1.2 - 0.6),
+        0.0008,
+        pz - 0.014 + 0.006 * sin(j * 1.2),
+        0.008,
+        0.001,
+        0.008,
+        0x2a1c14,
+        'white',
+        'petal',
+      );
     ball(px, 0.0008, pz, 0.018, 0.001, 0.016, 0x2a1c14, 'white', 'petal');
   }
   // A spill of grounds by the bucket foot.
-  for (let k = 0; k < 14; k++) ball(x - 0.12 + 0.1 * cos(k), 0.002, z - 0.12 + 0.08 * sin(k * 1.7), 0.03, 0.004, 0.025, 0x2f2018, 'white', 'petal');
+  for (let k = 0; k < 14; k++)
+    ball(
+      x - 0.12 + 0.1 * cos(k),
+      0.002,
+      z - 0.12 + 0.08 * sin(k * 1.7),
+      0.03,
+      0.004,
+      0.025,
+      0x2f2018,
+      'white',
+      'petal',
+    );
 }
 
 // Pots along the 46 fence, two and three deep, and café tins of herbs.
@@ -405,17 +471,38 @@ function smallWorlds() {
     const a = r(0, pi / 2),
       d = r(0, 0.45) ** 1.4;
     const s = r(0.008, 0.03);
-    silver(4.92 - d * cos(a), 0.001, -17.84 + d * sin(a), s, s * r(0.6, 1), s * 0.5, [0x5d7a2a, 0x6f8a36, 0x4d6420][k % 3]);
+    silver(
+      4.92 - d * cos(a),
+      0.001,
+      -17.84 + d * sin(a),
+      s,
+      s * r(0.6, 1),
+      s * 0.5,
+      [0x5d7a2a, 0x6f8a36, 0x4d6420][k % 3],
+    );
   }
-  stain(4.6,.002,-13.55,.12,.097,0x7a8a8e,.28,'dew');
+  stain(4.6, 0.002, -13.55, 0.12, 0.097, 0x7a8a8e, 0.28, 'dew');
   // Fur on the board end over the gap to 50.
-  for (let k = 0; k < 6; k++) line(4.96, 0.152, -14.3 + k * 0.004, 4.94 + r(-0.01, 0.01), 0.13 + r(0, 0.02), -14.3 + k * 0.005, 0.0006, 0x9a948a, 'twig', 'white', 'fur');
+  for (let k = 0; k < 6; k++)
+    line(
+      4.96,
+      0.152,
+      -14.3 + k * 0.004,
+      4.94 + r(-0.01, 0.01),
+      0.13 + r(0, 0.02),
+      -14.3 + k * 0.005,
+      0.0006,
+      0x9a948a,
+      'twig',
+      'white',
+      'fur',
+    );
   group(0.4, 0, face - 0.002, pi, () => {
     for (let k = 0; k < 26; k++) {
       const t = k / 26;
       plane(0.15 * sin(t * 3), 0.05 + t * 0.5, 0.002, 0.008, 0.02, 0xc8d2d4, 'white', 0, 0, 0.6 * cos(t * 3), 'dew');
     }
-    group(.15*sin(3),.55,.001,0,()=>gardenSnail(0,0,0),1,pi/2);
+    group(0.15 * sin(3), 0.55, 0.001, 0, () => gardenSnail(0, 0, 0), 1, pi / 2);
   });
 }
 
@@ -479,9 +566,20 @@ function ground() {
   }
   // Pea gravel along the fence foot, the pots on it.
   plane(-4.6, 0.0015, -12.4, 0.75, 1.6, 0x9a907e, 'stone', 0, -pi / 2, 0, 'petal');
-  for (let k = 0; k < 90; k++) ball(r(-4.95, -4.25), 0.003, r(-13.2, -11.6), 0.014, 0.008, 0.012, [0x8a8070, 0xb0a690, 0x6a6458][k % 3], 'white', 'petal');
+  for (let k = 0; k < 90; k++)
+    ball(
+      r(-4.95, -4.25),
+      0.003,
+      r(-13.2, -11.6),
+      0.014,
+      0.008,
+      0.012,
+      [0x8a8070, 0xb0a690, 0x6a6458][k % 3],
+      'white',
+      'petal',
+    );
   // The puddle that holds the sky, where the flags have sunk.
-  stain(.15,.001,-12.75,.5,.31,0x5a6a78,.39,'dew');
+  stain(0.15, 0.001, -12.75, 0.5, 0.31, 0x5a6a78, 0.39, 'dew');
   // The warm centre: the bulb strings over the crates and the walk.
   floorPool(0.2, 0, -13.5, 8.4, 2.6, 0x5a3a14);
   floorPool(0.0, 0, -15.6, 7.4, 3.6, 0x3a2610);

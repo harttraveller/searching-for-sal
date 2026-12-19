@@ -21,7 +21,7 @@ export const interiors = [
   [0x7d6a51, 0xab9874, 0x494037, 0x66462f],
 ];
 const leather = (x, y, z, w, h, d, c, a = 0) => eased(x, y, z, w, h, d, c, 0, a, 0, 'vinyl', 'white', 0.216);
-const trim = (x, y, z, w, h, d, c, a = 0) => eased(x,y,z,w,h,d,c,0,a,0,'metal','white',.19);
+const trim = (x, y, z, w, h, d, c, a = 0) => eased(x, y, z, w, h, d, c, 0, a, 0, 'metal', 'white', 0.19);
 function seats(i, type, taxi) {
   const [cover, insert, dash, walnut] = interiors[i];
   const coupe = type === 2;
@@ -51,10 +51,22 @@ function seats(i, type, taxi) {
     padded(x, 0.871, z - 0.078, 0.542, 0.603, 0.166, cover, -0.125);
     padded(x, 0.841, z - 0.013, 0.374, 0.521, 0.084, insert, -0.114);
     for (const e of [-1, 1]) {
-      const wing=loft('seatBolster',[[-.265,0],[-.242,.049,.046],[-.178,.06,.07],
-        [-.1,.061,.093],[.012,.057,.08],[.109,.064,.072],[.222,.049,.054],[.266,0]],14);
-      add(wing,x+.214*e,.838+low,z-.016,1,1,1,cover,'white',-.105,0,0,'vinyl');
-      line(x+.175*e,.629+low,z+.047,x+.175*e,1.065+low,z-.008,.0035,insert);
+      const wing = loft(
+        'seatBolster',
+        [
+          [-0.265, 0],
+          [-0.242, 0.049, 0.046],
+          [-0.178, 0.06, 0.07],
+          [-0.1, 0.061, 0.093],
+          [0.012, 0.057, 0.08],
+          [0.109, 0.064, 0.072],
+          [0.222, 0.049, 0.054],
+          [0.266, 0],
+        ],
+        14,
+      );
+      add(wing, x + 0.214 * e, 0.838 + low, z - 0.016, 1, 1, 1, cover, 'white', -0.105, 0, 0, 'vinyl');
+      line(x + 0.175 * e, 0.629 + low, z + 0.047, x + 0.175 * e, 1.065 + low, z - 0.008, 0.0035, insert);
       trim(x + 0.077 * e, 1.172 + low, z - 0.123, 0.014, 0.204, 0.014, ash, -0.121);
       padded(x + 0.11 * e, 0.821, -1.136, 0.205, 0.439, 0.064, insert, -0.204);
     }
@@ -119,11 +131,11 @@ function dash(i, type) {
     y = type === 2 ? 0.826 : 0.891,
     z = 0.425;
   // The cowl follows the windscreen all the way around the corners.
-  leather(0,.785,.935,1.63,.218,.529,base);
-  eased(0,.873,.746,1.632,.068,.214,base,0,-.07,0,'vinyl','white',.42);
-  for(const s of [-1,1]){
-    eased(s*.756,.806,.789,.13,.155,.267,base,0,0,0,'vinyl','white',.38);
-    for(let i=0;i<11;i++) box(s*(.181+i*.039),.896,1.037,.024,.004,.059,ebony);
+  leather(0, 0.785, 0.935, 1.63, 0.218, 0.529, base);
+  eased(0, 0.873, 0.746, 1.632, 0.068, 0.214, base, 0, -0.07, 0, 'vinyl', 'white', 0.42);
+  for (const s of [-1, 1]) {
+    eased(s * 0.756, 0.806, 0.789, 0.13, 0.155, 0.267, base, 0, 0, 0, 'vinyl', 'white', 0.38);
+    for (let i = 0; i < 11; i++) box(s * (0.181 + i * 0.039), 0.896, 1.037, 0.024, 0.004, 0.059, ebony);
   }
   // Sal's glovebox opens (cars/sal-cab.js).
   if (i) {
@@ -133,8 +145,8 @@ function dash(i, type) {
   box(0, 0.819, 0.65, 1.413, 0.047, 0.023, trimColor);
   trim(0, 0.797, 0.637, 1.421, 0.007, 0.011, ash);
   for (const u of [-0.681, -0.087, 0.087, 0.681]) {
-    eased(u,.859,.638,.149,.079,.055,ash);
-    eased(u,.859,.632,.138,.071,.045,ebony);
+    eased(u, 0.859, 0.638, 0.149, 0.079, 0.055, ash);
+    eased(u, 0.859, 0.632, 0.138, 0.071, 0.045, ebony);
     for (let k = -1; k <= 1; k++) trim(u, 0.859 + k * 0.018, 0.608, 0.127, 0.004, 0.007, 0x6e6a63);
   }
   eased(x, 0.878, 0.73, 0.438, 0.154, 0.31, base, 0, -0.12);
@@ -162,17 +174,7 @@ function dash(i, type) {
   for (const s of i ? [-1, 1] : [-1]) {
     const down = s === 1 && i === 5;
     const vis = down ? -0.234 : -1.409;
-    eased(
-      0.387 * s,
-      high - (down ? 0.133 : 0.04),
-      front - (down ? 0.007 : 0.074),
-      0.421,
-      0.157,
-      0.034,
-      cover,
-      0,
-      vis,
-    );
+    eased(0.387 * s, high - (down ? 0.133 : 0.04), front - (down ? 0.007 : 0.074), 0.421, 0.157, 0.034, cover, 0, vis);
     trim(0.231 * s, high - 0.029, front, 0.086, 0.014, 0.011, ash);
   }
   const mirror = high - 0.108;

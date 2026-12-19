@@ -195,6 +195,8 @@ function signalShelf() {
   }
   for (let j = 0; j < 9; j++) {
     box(9.848, -0.061 - j * 0.114, z - 0.037, 0.041, 0.008, 0.015, brass);
+    for (const u of [9.829, 9.862])
+      line(u, -0.061 - j * 0.114, z - 0.069, u, -0.061 - j * 0.114, z - 0.037, 0.004, brass);
     line(9.829, -0.061 - j * 0.114, z - 0.069, 9.862, -0.061 - j * 0.114, z - 0.069, 0.005, brass);
   }
   // A blown signal fuse, the old ID and the initials on the replacement.
@@ -218,8 +220,7 @@ function signalShelf() {
   for (let s of [-1, 1]) {
     line(9.878, -1.009, fz - 0.041 + s * 0.018, 9.878, -1.009, fz - 0.041 + s * 0.013, 0.0043, brass);
     box(9.905, -0.974, z + s * 0.625, 0.156, 0.076, 0.024, green);
-    for (let k of [-1, 1])
-      line(9.948, -1.033, z + s * 0.564, 9.833, -1.165, z + s * 0.534 + k * 0.029, 0.008, iron);
+    for (let k of [-1, 1]) line(9.948, -1.033, z + s * 0.564, 9.833, -1.165, z + s * 0.534 + k * 0.029, 0.008, iron);
   }
   for (let j = -1; j <= 1; j++) {
     const y = -0.917 + j * 0.023;

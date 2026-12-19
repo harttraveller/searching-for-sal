@@ -70,12 +70,30 @@ function plate() {
   add('cap', 0, 0.018, 0, 0.305, 0.029, 0.305, 0xf9f4e8, 'white', pi, 0, 0, 'porcelain');
   ring(0, 0.036, 0, 0.15, 0.005, 0x3b6c9b, half);
   pole(0, 0.033, 0, 0.138, 0.004, 0xfbf2d4);
-  shapes.halfTart??=new T.CylinderGeometry(.122,.121,.032,48,1,false,pi/2,pi);
-  box(0,.051,0,.242,.032,.001,0xd99649);
-  box(0,.067,0,.242,.008,.001,0xf4d9a3);
-  add('halfTart',0,.051,0,1,1,1,0xefbd78);
-  add('halfTart',0,.067,0,.998,.236,.998,0xf7e3be);
-  add(pipe('crimpedCrust',Array.from({length:45},(_,j)=>[.12*cos(j*pi/44),.056+.002*cos(j*pi),-.12*sin(j*pi/44)]),.013,92),0,0,0,1,1.1,1,0xc77c38);
+  shapes.halfTart ??= new T.CylinderGeometry(0.122, 0.121, 0.032, 48, 1, false, pi / 2, pi);
+  box(0, 0.051, 0, 0.242, 0.032, 0.001, 0xd99649);
+  box(0, 0.067, 0, 0.242, 0.008, 0.001, 0xf4d9a3);
+  add('halfTart', 0, 0.051, 0, 1, 1, 1, 0xefbd78);
+  add('halfTart', 0, 0.067, 0, 0.998, 0.236, 0.998, 0xf7e3be);
+  add(
+    pipe(
+      'crimpedCrust',
+      Array.from({ length: 45 }, (_, j) => [
+        0.12 * cos((j * pi) / 44),
+        0.056 + 0.002 * cos(j * pi),
+        -0.12 * sin((j * pi) / 44),
+      ]),
+      0.013,
+      92,
+    ),
+    0,
+    0,
+    0,
+    1,
+    1.1,
+    1,
+    0xc77c38,
+  );
   // Two quarters gone. The two cut ends have a darker pastry base.
   for (let j = 0; j < 17; j++) {
     const a = ((0.5 + j) * pi) / 17,
@@ -113,19 +131,7 @@ function plate() {
       ball(-0.11, y, 0, 0.047, 0.003, 0.012, steel, 'white', 'metal');
       eased(0.032, y, 0, 0.032, 0.004, 0.016, steel, 0, 0, 0, 'metal');
       for (let k = 0; k < 4; k++)
-        line(
-          0.041,
-          y,
-          0.004 * k - 0.006,
-          0.077,
-          y + 0.005,
-          0.004 * k - 0.006,
-          0.0011,
-          steel,
-          'twig',
-          'white',
-          'metal',
-        );
+        line(0.041, y, 0.004 * k - 0.006, 0.077, y + 0.005, 0.004 * k - 0.006, 0.0011, steel, 'twig', 'white', 'metal');
     });
 }
 function tea() {
@@ -241,12 +247,44 @@ export function supper() {
     pole(0, 0.167, 0, 0.073, 0.013, bronze);
     ball(0, 0.19, 0, 0.049, 0.037, 0.049, dark);
     ring(0, 0.151, 0, 0.114, 0.009, dark);
-    add(loft('bronzeSpout',[[0,.031],[.09,.022],[.132,.016],[.143,.019],[.143,.015],[.128,.012],[.023,.024]]),.076,.059,0,1,1,1,bronze,'white',0,0,-.61);
+    add(
+      loft('bronzeSpout', [
+        [0, 0.031],
+        [0.09, 0.022],
+        [0.132, 0.016],
+        [0.143, 0.019],
+        [0.143, 0.015],
+        [0.128, 0.012],
+        [0.023, 0.024],
+      ]),
+      0.076,
+      0.059,
+      0,
+      1,
+      1,
+      1,
+      bronze,
+      'white',
+      0,
+      0,
+      -0.61,
+    );
   });
 }
 export function gouge() {
-  for(let j=0;j<6;j++){
-    const w=.064-.005*j;
-    add('ball',.492+.001*j,.0002,-.013+j*.005,w,.0005,.009,j%2?0x956137:0x784327,'white',.04*Math.sin(j));
+  for (let j = 0; j < 6; j++) {
+    const w = 0.064 - 0.005 * j;
+    add(
+      'ball',
+      0.492 + 0.001 * j,
+      0.0002,
+      -0.013 + j * 0.005,
+      w,
+      0.0005,
+      0.009,
+      j % 2 ? 0x956137 : 0x784327,
+      'white',
+      0.04 * Math.sin(j),
+    );
   }
 }

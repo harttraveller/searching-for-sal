@@ -32,7 +32,18 @@ export function timeTaken() {
   group(4.09, 0, -3.63, -pi / 2, () =>
     profiledSurface(() =>
       group(0.27, 0.0011, -0.19, 0.3, () => {
-        box(0, 0.0075, 0, 0.052, 0.015, 0.036, 0x9a3b2a);
+        box(0, 0.0007, 0, 0.052, 0.0014, 0.036, 0x9a3b2a);
+        box(-0.025, 0.0075, 0, 0.002, 0.015, 0.036, 0x812f1e);
+        for (let k = 0; k < 8; k++)
+          box(
+            0,
+            0.00225 + 0.0017 * k,
+            0.00012 * (k % 3),
+            0.049 + (k % 3) * 0.0003,
+            0.0017,
+            0.034,
+            k % 2 ? 0xd5ba82 : 0xf4e2b5,
+          );
         box(0, 0.0152, 0, 0.05, 0.0006, 0.034, 0xd7c49a);
         plane(0, 0.0157, 0, 0.044, 0.034, 0xffffff, 'bbTimeTaken', 0, -pi / 2, 0);
         // A stub of pencil and a pin as a pointer, both at true size.

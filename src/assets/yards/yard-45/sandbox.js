@@ -29,7 +29,8 @@ export function sandbox() {
       box(-0.02, 0.095, 0, 0.06, 0.035, 0.072, 0x2b3a44, 'white');
       line(0.05, 0.07, 0, 0.15, 0.03, 0, 0.012, 0xe0b021);
       box(0.16, 0.015, 0, 0.05, 0.03, 0.08, 0x777777, 'white', 0, 0, 0, 'metal');
-      for (const s of [-1, 1]) for (const x of [-0.05, 0.05]) add('pole', x, 0.02, s * 0.05, 0.04, 0.015, 0.04, 0x222222, 'white', pi / 2);
+      for (const s of [-1, 1])
+        for (const x of [-0.05, 0.05]) add('pole', x, 0.02, s * 0.05, 0.04, 0.015, 0.04, 0x222222, 'white', pi / 2);
     });
     group(-0.35, 0.21, 0.22, 0, () => {
       box(0, 0.012, 0, 0.012, 0.024, 0.008, 0x2a5a2a, 'white');
@@ -39,16 +40,24 @@ export function sandbox() {
     line(0.05, 0.21, 0.25, 0.1, 0.36, 0.33, 0.012, 0xd23c2a);
     box(0.04, 0.215, 0.23, 0.07, 0.008, 0.06, 0xd23c2a, 'white', 0.6);
     // The lid: two boards on a batten, hinged at the back.
-    for(const x of [-.45,.45]) box(x,.296,-.474,.068,.078,.009,0x504534,'white',0,0,0,'metal');
-    hinge(0, 0.335, -0.47, -1.9, { axis: 'x', title: ['Lift the lid', 'Shut the lid'], sound: 'lid', time: 0.7 }, () => {
-      for(let k=0;k<5;k++)box(0,0,.086+k*.192,1.26,.022,.19,[0x967c5b,0x9b8160,0xa48b68][k%3],'wood');
-      for(const x of [-.45,.45]){
-        line(x-.045,0,0,x+.045,0,0,.014,0x554635,'pole','white','metal');
-        box(x,.012,.061,.05,.005,.123,0x504534,'white',0,0,0,'metal');
-        for(const z of [.031,.099])pole(x,.015,z,.004,.002,0x88745e,'white','metal');
-      }
-      for (const x of [-0.45, 0.45]) box(x, -0.022, 0.47, 0.05, 0.022, 0.86, 0x8a7052, 'wood');
-      box(0, 0.016, 0.92, 0.12, 0.012, 0.02, 0x2d2b28, 'white', 0, 0, 0, 'metal');
-    });
+    for (const x of [-0.45, 0.45]) box(x, 0.296, -0.474, 0.068, 0.078, 0.009, 0x504534, 'white', 0, 0, 0, 'metal');
+    hinge(
+      0,
+      0.335,
+      -0.47,
+      -1.9,
+      { axis: 'x', title: ['Lift the lid', 'Shut the lid'], sound: 'lid', time: 0.7 },
+      () => {
+        for (let k = 0; k < 5; k++)
+          box(0, 0, 0.086 + k * 0.192, 1.26, 0.022, 0.19, [0x967c5b, 0x9b8160, 0xa48b68][k % 3], 'wood');
+        for (const x of [-0.45, 0.45]) {
+          line(x - 0.045, 0, 0, x + 0.045, 0, 0, 0.014, 0x554635, 'pole', 'white', 'metal');
+          box(x, 0.012, 0.061, 0.05, 0.005, 0.123, 0x504534, 'white', 0, 0, 0, 'metal');
+          for (const z of [0.031, 0.099]) pole(x, 0.015, z, 0.004, 0.002, 0x88745e, 'white', 'metal');
+        }
+        for (const x of [-0.45, 0.45]) box(x, -0.022, 0.47, 0.05, 0.022, 0.86, 0x8a7052, 'wood');
+        box(0, 0.016, 0.92, 0.12, 0.012, 0.02, 0x2d2b28, 'white', 0, 0, 0, 'metal');
+      },
+    );
   });
 }

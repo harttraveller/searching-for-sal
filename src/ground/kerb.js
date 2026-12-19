@@ -28,7 +28,8 @@ export function kerbAndGutter() {
     for (const k of [-11, 8]) {
       const x = side ? 9.646 : 1.654;
       box(x, -0.004, k * 1.91, 0.012, 0.012, 1.9, 0x4c4a48, 'white', 0, 0, 0, 'metal');
-      for (let j = -2; j <= 2; j++) box(x, -0.004, k * 1.91 + j * 0.4, 0.016, 0.004, 0.016, 0x6a4a34, 'white', 0, 0, 0, 'metal');
+      for (let j = -2; j <= 2; j++)
+        box(x, -0.004, k * 1.91 + j * 0.4, 0.016, 0.004, 0.016, 0x6a4a34, 'white', 0, 0, 0, 'metal');
     }
   // Silt against the kerb, in overlapping soft-edged lenses.
   for (const side of [0, 1]) {
@@ -37,7 +38,17 @@ export function kerbAndGutter() {
     for (let z = -21.6; z < 16.4; z += r(0.16, 0.3)) {
       const w = r(0.035, 0.1),
         l = r(0.25, 0.6);
-      plane(face + out * (w * 0.4 + r(0, 0.02)), gutterTop + 0.0004, z, w, l, [0x5f574c, 0x6e6455, 0x565049, 0x77695a][Math.floor(r(0, 4))], 'pool', r(-0.08, 0.08), -PI / 2);
+      plane(
+        face + out * (w * 0.4 + r(0, 0.02)),
+        gutterTop + 0.0004,
+        z,
+        w,
+        l,
+        [0x5f574c, 0x6e6455, 0x565049, 0x77695a][Math.floor(r(0, 4))],
+        'pool',
+        r(-0.08, 0.08),
+        -PI / 2,
+      );
     }
   }
   // Tar splashed on the kerb's road face, and the bike lane's green.
@@ -58,7 +69,16 @@ export function kerbAndGutter() {
   for (let z = 12.4, x = 1.712; z > 6.42; ) {
     const l = r(0.22, 0.42),
       w = r(0.03, 0.055);
-    stain(x+w*.35,gutterTop+.00065+.00005*Math.sin(z),z-l/2,w*.58,l*.72,0x47505a,r(-.03,.03),'rainpool');
+    stain(
+      x + w * 0.35,
+      gutterTop + 0.00065 + 0.00005 * Math.sin(z),
+      z - l / 2,
+      w * 0.58,
+      l * 0.72,
+      0x47505a,
+      r(-0.03, 0.03),
+      'rainpool',
+    );
     z -= l * 0.92;
     x = 1.7 + 0.012 * sin(z * 3.1);
   }

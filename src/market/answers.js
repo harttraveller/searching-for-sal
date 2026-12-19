@@ -66,9 +66,18 @@ function produce() {
   });
   // A Seckel pear, small and russet, lying on its side.
   held(-5.2, 0.335, 1.24, ['Take a pear', 'Put the pear back'], () => {
-    const pear=loft('seckel',[[-.034,0],[-.031,.019],[-.022,.03],[-.005,.035],[.009,.034],
-      [.028,.024,.024,.002],[.049,.017,.017,.003],[.061,.012],[.064,0]]);
-    add(pear,-5.2,.335,1.24,1,1,1,0x9c8538,'white',0,0,-1.49);
+    const pear = loft('seckel', [
+      [-0.034, 0],
+      [-0.031, 0.019],
+      [-0.022, 0.03],
+      [-0.005, 0.035],
+      [0.009, 0.034],
+      [0.028, 0.024, 0.024, 0.002],
+      [0.049, 0.017, 0.017, 0.003],
+      [0.061, 0.012],
+      [0.064, 0],
+    ]);
+    add(pear, -5.2, 0.335, 1.24, 1, 1, 1, 0x9c8538, 'white', 0, 0, -1.49);
     line(-5.137, 0.34, 1.24, -5.112, 0.345, 1.244, 0.003, 0x4a3a1c);
   });
   // A sugar pie pumpkin on the top of its two, ribbed, its stem cut.
@@ -79,9 +88,17 @@ function produce() {
     ['Lift the pumpkin', 'Set the pumpkin down'],
     () => {
       for (let j = 0; j < 9; j++)
-        ball(-4.98 + 0.06 * Math.cos(j * 0.698), 0.43, 0.3 + 0.06 * Math.sin(j * 0.698), 0.085, 0.15, 0.085, j % 2 ? 0xe2701a : 0xd8661a);
-      ball(-4.98,.43,.3,.156,.136,.156,0xd8661a);
-      pole(-4.98,.493,.3,.019,.017,0x71682c);
+        ball(
+          -4.98 + 0.06 * Math.cos(j * 0.698),
+          0.43,
+          0.3 + 0.06 * Math.sin(j * 0.698),
+          0.085,
+          0.15,
+          0.085,
+          j % 2 ? 0xe2701a : 0xd8661a,
+        );
+      ball(-4.98, 0.43, 0.3, 0.156, 0.136, 0.156, 0xd8661a);
+      pole(-4.98, 0.493, 0.3, 0.019, 0.017, 0x71682c);
       line(-4.98, 0.5, 0.3, -4.99, 0.545, 0.305, 0.012, 0x5d5428);
     },
     { sound: 'pumpkin', time: 0.7 },
@@ -200,8 +217,8 @@ export function pantryDrawer(x, k) {
     },
     () =>
       group(x, y, 0, 0, () => {
-        eased(0,0,.018,.24,.342,.055,0xb58250,0,0,0,'lit','wood');
-        add('round',0,0,.046,.071,.007,.071,0x66371c,'white',pi/2);
+        eased(0, 0, 0.018, 0.24, 0.342, 0.055, 0xb58250, 0, 0, 0, 'lit', 'wood');
+        add('round', 0, 0, 0.046, 0.071, 0.007, 0.071, 0x66371c, 'white', pi / 2);
         ball(0, 0, 0.062, 0.045, 0.046, 0.058, brass);
         // The drawer behind its front, in the column until it runs out.
         box(0, -0.125, -0.15, 0.21, 0.012, 0.3, 0x9a6a3e, 'wood');

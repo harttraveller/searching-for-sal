@@ -1,3 +1,7 @@
+import { capBody } from './ground/finds.js';
+import { wrap } from './assets/minuscule.js';
+import { loft } from './assets/profiles.js';
+import { cutout } from './assets/miniatures.js';
 // The problem Manny is holding and the board by his feet use the same
 // position. The missing b1 knight is a cap from his game on the pier.
 import {
@@ -32,24 +36,7 @@ const file = 0.044,
   surface = 0.0052;
 function token() {
   const ochre = 0xd5a338;
-  pole(0, 0.004, 0, 0.014, 0.008, ochre, 'white', 'alloy');
-  for (let j = 0; j < 21; j++) {
-    const a = (j * 2 * pi) / 21;
-    box(
-      0.0146 * sin(a),
-      0.0034,
-      0.0146 * cos(a),
-      0.003,
-      0.0067,
-      0.0018,
-      brass,
-      'white',
-      a,
-      -0.322,
-      0,
-      'alloy',
-    );
-  }
+  group(0, 0, 0, 0, () => capBody(0, 0, 0, ochre), 1.12);
   canvas('ginger', 177, 177, (c, w, h) => {
     c.fillStyle = '#284832';
     c.beginPath();
@@ -64,7 +51,7 @@ function token() {
     c.font = 'bold 25px Georgia';
     c.fillText('A L E', 88, 140);
   });
-  plane(0, 0.0081, 0, 0.0276, 0.0276, 0xffffff, 'ginger', -0.29, -pi / 2, 0, 'sign');
+  plane(0, 0.00684, 0, 0.026, 0.026, 0xffffff, 'ginger', -0.29, -pi / 2, 0, 'sign');
 }
 export function chessman(kind, c) {
   pole(0, 0.003, 0, 0.015, 0.006, c);
@@ -75,11 +62,36 @@ export function chessman(kind, c) {
   ring(0, h - 0.002, 0, 0.011, 0.0013, c, pi / 2);
   if (kind === 'pawn') ball(0, h + 0.009, 0, 0.019, 0.019, 0.019, c);
   else if (kind === 'rook') {
-    pole(0, h + 0.005, 0, 0.0138, 0.009, c);
-    for (let j = 0; j < 6; j++) {
-      const a = (pi * j) / 3;
-      box(0.011 * sin(a), h + 0.012, 0.011 * cos(a), 0.006, 0.006, 0.0054, c, 'white', a);
-    }
+    add(
+      loft(
+        'rookCrown',
+        [
+          [0.001, 0.009],
+          [0.003, 0.0134],
+          [0.004, 0.0136],
+          [0.009, 0.0136],
+          [0.009, 0.0083],
+          [0.004, 0.0083],
+          [0.004, 0],
+        ],
+        36,
+      ),
+      0,
+      h,
+      0,
+      1,
+      1,
+      1,
+      c,
+    );
+    const tooth = [];
+    for (const r of [0.0136, 0.0083])
+      for (let i = -3; i <= 3; i++) {
+        const a = (r > 0.01 ? 1 : -1) * i * 0.113;
+        tooth.push([r * sin(a), r * cos(a)]);
+      }
+    for (let i = 0; i < 6; i++)
+      add(cutout('rookTooth', tooth, 0.006), 0, h + 0.00897, 0, 1, 1, 1, c, 'white', 0, (i * pi) / 3);
   } else {
     ball(0, h + 0.011, 0, 0.023, 0.025, 0.023, c);
     ring(0, h + 0.016, 0, 0.011, 0.001, c, pi / 2);
@@ -247,8 +259,51 @@ function board() {
 }
 function coffee() {
   const white = 0xf9efd4;
-  add('cap', 0, 0.059, 0, 0.082, 0.116, 0.082, white, 'white', pi);
-  add('cap', 0, 0.055, 0, 0.078, 0.063, 0.078, sage, 'white', pi);
+  add(
+    loft(
+      'villageCup',
+      [
+        [0, 0],
+        [0, 0.027],
+        [0.004, 0.028],
+        [0.111, 0.041],
+        [0.116, 0.041],
+        [0.116, 0.0395],
+        [0.005, 0.026],
+        [0.005, 0],
+      ],
+      40,
+    ),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    white,
+  );
+  add(
+    loft(
+      'cupJacket',
+      [
+        [0.024, 0.029],
+        [0.024, 0.039],
+        [0.026, 0.04],
+        [0.084, 0.04],
+        [0.086, 0.039],
+        [0.086, 0.037],
+        [0.024, 0.029],
+      ],
+      48,
+    ),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    sage,
+  );
   ring(0, 0.115, 0, 0.041, 0.0025, white, pi / 2);
   pole(0, 0.114, 0, 0.0395, 0.001, 0x442214);
   ring(0, 0.115, 0, 0.036, 0.0008, 0xbf7933, pi / 2);
@@ -259,7 +314,7 @@ function coffee() {
     c.font = 'italic 31px Georgia';
     c.fillText('on the house', 11, 166, 185);
   });
-  plane(0, 0.055, 0.0366, 0.051, 0.048, 0xffffff, 'houseCup', 0, -0.195, 0, 'label');
+  add(wrap('villageRoundel', 1.37), 0, 0.055, 0, 0.04034, 0.048, 0.04034, 0xffffff, 'houseCup', 0, 0, 0, 'label');
   steam.push([point(0, 0.115, 0), 0.077]);
   solid(0, 0.058, 0, 0.062, 0.115, 0.062);
 }

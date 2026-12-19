@@ -1,4 +1,5 @@
-import {
+import * as T from 'three';
+import { shapes,
   box,
   add,
   solid,
@@ -262,7 +263,22 @@ function prism(id, x, w) {
   // A row of saw-tooth vault lights cast before the shop had electric light.
   const n = Math.max(1, Math.round(w / 0.141)),
     u = w / n;
-  box(x, 2.903, 0.032, w, 0.66, 0.082, 0x4c473c);
+  if (!shapes.pressedPrism) {
+    const profile = new T.Shape();
+    profile.moveTo(-0.07, 0);
+    profile.lineTo(0.07, 0);
+    for (let k = 0; k < 4; k++) {
+      profile.lineTo(0.07 - 0.035 * k, 0.027);
+      profile.lineTo(0.035 - 0.035 * k, 0.014);
+    }
+    profile.closePath();
+    shapes.pressedPrism = new T.ExtrudeGeometry(profile, { depth: 1, bevelEnabled: false })
+      .translate(0, 0, -0.5)
+      .rotateX(pi / 2)
+      .rotateZ(pi / 2);
+  }
+  for (let i = 0; i <= n; i++) box(x - w / 2 + i * u, 2.907, 0.079, 0.009, 0.61, 0.037, 0x544e45);
+  for (let j = 0; j <= 4; j++) box(x, 2.6045 + j * 0.151, 0.081, w, 0.011, 0.038, 0x544e45);
   for (let i = 0; i < n; i++)
     for (let j = 0; j < 4; j++) {
       const a = x - w * 0.5 + u * (i + 0.5);
@@ -270,9 +286,7 @@ function prism(id, x, w) {
       const tone = [0xd1d2b4, 0x8ea292, 0xdeb890, 0xaba0b2, 0xe5dcbe, 0x91ac9d, 0x8c777e, 0xe4d2aa][
         (i * 11 + j * 3 + Math.floor(a * 66)) & 7
       ];
-      box(a, b, 0.089, u - 0.008, 0.144, 0.039, tone);
-      box(a, b, 0.111, u * 0.541, 0.087, 0.021, tone, 'white', 0, 0, pi * 0.25);
-      box(a, b - 0.063, 0.109, u - 0.009, 0.009, 0.012, 0xfde5b5);
+      add('pressedPrism', a, b, 0.079, u - 0.006, 1, 1, tone, 'white', 0, 0, 0, 'bottleglass');
     }
 }
 function bay(id, a, b, side) {
@@ -420,7 +434,7 @@ function entrance(id, x) {
   wall(x, (y + 3.352) / 2, -setBack, 1.672, 3.352 - y, 0.219, c);
   box(x, y + 0.044, 0.055 - setBack / 2, 1.839, 0.084, setBack + 0.235, metal);
   if (id === 1) prism(id, x, 1.554);
-  const a = id === 5 ? 2.873 : id === 6 ? 2.956 : y + 0.195;
+  const a = id === 5 ? 2.873 : id === 6 ? 2.956 : y + 0.287;
   box(x, a, 0.114, 1.133, 0.287, 0.061, c);
   for (let i of [-1, 1]) box(x, a + i * 0.136, 0.151, 1.14, 0.009, 0.017, metal);
   letters(
@@ -448,7 +462,7 @@ function valance(x, y, z, w, h, c, lined = true) {
   const n = Math.ceil(w / 0.221);
   for (let i = 0; i < n; i++) {
     const u = x + w * ((i + 0.5) / n - 0.5);
-    const color = lined && i % 2 ? frost : c;
+    const color = lined && i % 2 === 0 ? frost : c;
     box(u, y, z, w / n + 0.001, h, 0.027, color);
     add('pole', u, y - h / 2, z, (0.996 * w) / n, 0.027, 0.135, color, 'white', pi * 0.5);
     box(u, y - 0.029 - h / 4, z + 0.016, w / n, 0.01, 0.012, lined ? c : cream);
@@ -465,6 +479,11 @@ function owl(x, y, z) {
       ring(0, 0, 0.121, 0.575, 0.019, 0xe1933a);
       for (let n of [-1, 1]) {
         const u = n * 0.231;
+        line(u, 0.062, 0.095, u, 0.062, 0.14, 0.12, iron);
+        for (const t of [-1, 1]) {
+          line(u, 0.062 + t * 0.202, 0.096, u, 0.062 + t * 0.202, 0.155, 0.019, gilt);
+          ring(u, 0.062 + t * 0.202, 0.154, 0.028, 0.005, gilt, 0, pi / 2);
+        }
         ring(u, 0.062, 0.154, 0.202, 0.026, mint);
         add('pole', u, 0.062, 0.152, 0.339, 0.036, 0.339, 0x342035, 'white', pi * 0.5);
         animateParts(
@@ -503,7 +522,7 @@ function blade(id, x, y, z, w, h) {
   for (let delta of [-1, 1]) {
     const v = y + delta * (h * 0.38);
     box(x, v, 0.284, 0.263, 0.235, 0.177, iron);
-    line(x, v, 0.165, x, v, z + w * 0.392, 0.028, ebony);
+    line(x, v, 0.165, x, v, id===5 ? z-w*.22 : z + w * 0.392, 0.028, ebony);
     line(x, v + 0.154, 0.145, x, v, z - w * 0.357, 0.016, ebony);
   }
   group(x, y, z, pi / 2, () => {
@@ -727,7 +746,7 @@ function fascia(id) {
       for (const s of [-1, 1]) box(0, 3.57 + s * 0.413, 0.413, 8.899, 0.046, 0.076, red);
       for (let i = -19; i <= 19; i++)
         box(i * 0.219, 2.997, 0.711, 0.2195, 0.057, 1.23, i % 2 ? frost : coral, 'white', 0, 0.221);
-      valance(0, 2.735, 1.304, 8.541, 0.235, red);
+      valance(0, 2.735, 1.304, 8.541, 0.235, coral);
       for (const x of [-4.04, -0.739, 1.251, 4.065]) line(x, 2.562, 0.021, x, 2.819, 1.288, 0.021, iron);
       letters(
         'pizzagold',

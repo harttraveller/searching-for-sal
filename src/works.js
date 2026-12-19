@@ -6,6 +6,7 @@
 // other piece. A worked piece keeps the whole face of its moving parts as
 // the place to aim at, so a door opens from wherever it is pushed.
 import * as T from 'three';
+import { eased } from './edges.js';
 import { animateParts, boundsOf, box, capture, eye, group, point, solid, tintPart } from './render.js';
 import { lamps, switchLamp } from './illumination.js';
 import { address, building, floors } from './geography.js';
@@ -184,9 +185,15 @@ export function slide(x, y, z, by, options, build) {
 export function lightSwitch(x, y, z, yaw = 0, options = {}) {
   const { plate = 0xe9e2d0, rocker = 0xfbf6e8, into = 1.5, within = 2.9, hall = false } = options;
   group(x, y, z, yaw, () => {
-    box(0, 0, 0.004, 0.076, 0.118, 0.008, plate);
-    box(0, 0, 0.0085, 0.036, 0.062, 0.003, 0xcfc7b2);
-    for (const s of [-1, 1]) box(0, 0.046 * s, 0.009, 0.007, 0.007, 0.002, 0x8d8676);
+    box(0, 0, 0.001, 0.068, 0.106, 0.002, 0x372e28);
+    for (const s of [-1, 1]) {
+      box(s * 0.026, 0, 0.005, 0.024, 0.118, 0.008, plate);
+      box(0, s * 0.043, 0.005, 0.028, 0.032, 0.008, plate);
+      box(s * 0.016, 0, 0.01, 0.004, 0.061, 0.003, 0xb4aa92);
+      box(0, s * 0.029, 0.01, 0.032, 0.004, 0.003, 0xb4aa92);
+      eased(0, 0.046 * s, 0.009, 0.007, 0.007, 0.002, 0x8d8676);
+      box(0, 0.046 * s, 0.0101, 0.005, 0.0008, 0.0002, 0x4c423c, 'white', 0, 0, 0.21 * s);
+    }
     const item = swing(
       0,
       0,
@@ -204,7 +211,7 @@ export function lightSwitch(x, y, z, yaw = 0, options = {}) {
         range: 9,
         then: (on, audio) => light(item.lamps, on, audio),
       },
-      () => box(0, 0, 0.006, 0.024, 0.048, 0.012, rocker, 'white', 0, -0.21),
+      () => eased(0, 0, 0.011, 0.024, 0.048, 0.012, rocker, 0, -0.21),
     );
     item.lamps = [];
     plates.push({ item, at: point(0, 0, 0), aim: point(0, 0, into), within, hall });

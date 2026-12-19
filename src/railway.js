@@ -133,9 +133,22 @@ function track() {
     at(s, a);
     at(e, b);
     // Both adjacent rail ends use the tangent at the shared sleeper.
-    const [start]=frame(s),[finish]=frame(e);
-    for(const k of [-.045,.045])
-      line(a[0]+k*sin(start),a[1]-.006,a[2]+k*cos(start),b[0]+k*sin(finish),b[1]-.006,b[2]+k*cos(finish),.0042,steel,'box','white','alloy');
+    const [start] = frame(s),
+      [finish] = frame(e);
+    for (const k of [-0.045, 0.045])
+      line(
+        a[0] + k * sin(start),
+        a[1] - 0.006,
+        a[2] + k * cos(start),
+        b[0] + k * sin(finish),
+        b[1] - 0.006,
+        b[2] + k * cos(finish),
+        0.0042,
+        steel,
+        'box',
+        'white',
+        'alloy',
+      );
   }
   // Iron brackets under the plank along the walls where no shelf carries it.
   const bracket = (x, z, dx, dz) => {
@@ -153,7 +166,8 @@ function track() {
   ]) {
     for (let k = 0; k < 4; k++) {
       const a = (k + 0.5) * (pi / 2);
-      for (const rr of [r - 0.13, r + 0.13]) pole(cx + rr * cos(a), H / 2, cz + rr * sin(a), 0.011, H - 0.02, 0x7a5232, 'wood');
+      for (const rr of [r - 0.13, r + 0.13])
+        pole(cx + rr * cos(a), H / 2, cz + rr * sin(a), 0.011, H - 0.02, 0x7a5232, 'wood');
     }
     pole(cx, H / 2 + 0.05, cz, 0.03, H + 0.1, 0x5c3b25, 'wood');
     ball(cx, H + 0.12, cz, 0.05, 0.05, 0.05, 0xffd890, 'white', 'glow');
@@ -257,7 +271,7 @@ function place(m, i, ox = 0, oy = 0) {
   );
 }
 function wheels(len, r = 0.022) {
-  for (const x of [-(len/2-.05),len/2-.05]) line(x,r,-.052,x,r,.052,.004,steel);
+  for (const x of [-(len / 2 - 0.05), len / 2 - 0.05]) line(x, r, -0.052, x, r, 0.052, 0.004, steel);
   for (const x of [-(len / 2 - 0.05), len / 2 - 0.05])
     for (const s of [-1, 1]) {
       add('pole', x, r, 0.045 * s, 2 * r, 0.008, 2 * r, iron, 'white', pi / 2);
@@ -287,7 +301,7 @@ function engine() {
   // Three coupled wheels a side and a pony truck.
   for (const x of [-0.06, 0.0, 0.06])
     for (const s of [-1, 1]) {
-      if(s>0)line(x,.026,-.052,x,.026,.052,.004,steel);
+      if (s > 0) line(x, 0.026, -0.052, x, 0.026, 0.052, 0.004, steel);
       add('round', x, 0.026, 0.045 * s, 0.052, 0.008, 0.052, 0xa32c22, 'white', pi / 2);
       add('pole', x, 0.026, 0.05 * s, 0.014, 0.004, 0.014, steel, 'white', pi / 2, 0, 0, 'alloy');
     }
@@ -310,8 +324,7 @@ function car(c) {
   }
   if (kind === 'flat') {
     box(0, 0.042, 0, len, 0.006, 0.118, body, 'wood');
-    for (const s of [-1, 1])
-      for (const x of [-0.1, -0.035, 0.035, 0.1]) pole(x, 0.055, 0.056 * s, 0.002, 0.022, iron);
+    for (const s of [-1, 1]) for (const x of [-0.1, -0.035, 0.035, 0.1]) pole(x, 0.055, 0.056 * s, 0.002, 0.022, iron);
   } else if (kind === 'open') {
     box(0, 0.028, 0, len, 0.006, 0.1, body, 'wood');
     for (const s of [-1, 1]) box(0, 0.06, 0.05 * s, len, 0.06, 0.006, body, 'wood');
@@ -323,10 +336,15 @@ function car(c) {
   } else {
     const h = kind === 'coach' ? 0.1 : 0.09;
     box(0, 0.04 + h / 2, 0, len - 0.012, h, 0.104, body);
-    eased(0,.049+h,0,len,.018,.113,0x2a2622,0,0,0,'lit','white',.46);
+    eased(0, 0.049 + h, 0, len, 0.018, 0.113, 0x2a2622, 0, 0, 0, 'lit', 'white', 0.46);
     if (kind === 'coach')
       for (let k = -2; k <= 2; k++)
-        for (const s of [-1, 1]) windows.push(...capture(() => box(0.048 * k, 0.098, 0.0525 * s, 0.032, 0.036, 0.002, 0xffd27c, 'white', 0, 0, 0, 'glow')));
+        for (const s of [-1, 1])
+          windows.push(
+            ...capture(() =>
+              box(0.048 * k, 0.098, 0.0525 * s, 0.032, 0.036, 0.002, 0xffd27c, 'white', 0, 0, 0, 'glow'),
+            ),
+          );
     else {
       box(-0.06, 0.1, 0.053, 0.025, 0.024, 0.002, 0xffd27c, 'white', 0, 0, 0, 'glow');
       ball(-len / 2 - 0.002, 0.08, 0, 0.012, 0.012, 0.008, 0xd03020, 'white', 'glow');
@@ -616,8 +634,18 @@ function scenery() {
   for (let k = 0; k < 9; k++) {
     const z = za + 0.15 + k * 0.29,
       h = 0.18 + 0.12 * abs(sin(k * 1.7));
-    const ridge=loft('railHill',[[0,.196,.241],[.29,.175,.219,.004,.017],[.52,.127,.162,.007,-.02],[.83,.061,.09,-.01],[1,0,0,-.02,.027]],7);
-    add(ridge,tx+.03*sin(k*2.3),.313,z,1,h,1,k%3?0x6b6458:0x7a7466,'stone',0,.3*cos(k));
+    const ridge = loft(
+      'railHill',
+      [
+        [0, 0.196, 0.241],
+        [0.29, 0.175, 0.219, 0.004, 0.017],
+        [0.52, 0.127, 0.162, 0.007, -0.02],
+        [0.83, 0.061, 0.09, -0.01],
+        [1, 0, 0, -0.02, 0.027],
+      ],
+      7,
+    );
+    add(ridge, tx + 0.03 * sin(k * 2.3), 0.313, z, 1, h, 1, k % 3 ? 0x6b6458 : 0x7a7466, 'stone', 0, 0.3 * cos(k));
     if (k % 3 === 1) ball(tx, 0.32 + h * 0.92, z, 0.12, 0.05, 0.13, 0xf2efe8);
     else add('twig', tx + 0.14 * (k % 2 ? 1 : -1), 0.38, z + 0.1, 0.05, 0.12, 0.05, 0x31553a);
   }
@@ -627,22 +655,60 @@ function scenery() {
   box(tx - 0.125, 0.09, nz, 0.012, 0.12, 0.07, 0x1c1a18);
   ball(tx - 0.112, 0.06, nz, 0.012, 0.016, 0.012, 0xffb860, 'white', 'glow');
   pole(tx - 0.112, 0.046, nz, 0.006, 0.012, 0x2a2826, 'white', 'metal');
-  for (let k = 0; k < 7; k++) box(tx - 0.118, 0.1 + 0.008 * (k % 2), nz - 0.03 + k * 0.009, 0.001, 0.012, 0.002, 0xe8dcc0);
+  for (let k = 0; k < 7; k++)
+    box(tx - 0.118, 0.1 + 0.008 * (k % 2), nz - 0.03 + k * 0.009, 0.001, 0.012, 0.002, 0xe8dcc0);
   for (let k = 0; k < 9; k++) {
     const a = (k * pi) / 16;
-    line(tx - 0.12, 0.148, nz + 0.034, tx - 0.12 + 0, 0.148 - 0.04 * cos(a), nz + 0.034 - 0.04 * sin(a), 0.00012, 0xf2e8d0, 'rod', 'white', 'gossamer');
+    line(
+      tx - 0.12,
+      0.148,
+      nz + 0.034,
+      tx - 0.12 + 0,
+      0.148 - 0.04 * cos(a),
+      nz + 0.034 - 0.04 * sin(a),
+      0.00012,
+      0xf2e8d0,
+      'rod',
+      'white',
+      'gossamer',
+    );
   }
   for (let r = 0.01; r < 0.04; r += 0.007)
     for (let k = 0; k < 8; k++) {
       const a = (k * pi) / 16,
         b = ((k + 1) * pi) / 16;
-      line(tx - 0.12, 0.148 - r * cos(a), nz + 0.034 - r * sin(a), tx - 0.12, 0.148 - r * cos(b), nz + 0.034 - r * sin(b), 0.0001, 0xf2e8d0, 'rod', 'white', 'gossamer');
+      line(
+        tx - 0.12,
+        0.148 - r * cos(a),
+        nz + 0.034 - r * sin(a),
+        tx - 0.12,
+        0.148 - r * cos(b),
+        nz + 0.034 - r * sin(b),
+        0.0001,
+        0xf2e8d0,
+        'rod',
+        'white',
+        'gossamer',
+      );
     }
 
   // The low girder bridge behind the table, stepped over at full size.
   for (const s of [-1, 1]) {
     box(-0.58, 0.016, -4.15 + s * 0.085, 0.66, 0.03, 0.008, 0x5d6a6e, 'white', 0, 0, 0, 'metal');
-    for (let k = 0; k < 6; k++) line(-0.88 + k * 0.12, 0.003, -4.15 + s * 0.085, -0.82 + k * 0.12, 0.029, -4.15 + s * 0.085, 0.002, 0x5d6a6e, 'pole', 'white', 'metal');
+    for (let k = 0; k < 6; k++)
+      line(
+        -0.88 + k * 0.12,
+        0.003,
+        -4.15 + s * 0.085,
+        -0.82 + k * 0.12,
+        0.029,
+        -4.15 + s * 0.085,
+        0.002,
+        0x5d6a6e,
+        'pole',
+        'white',
+        'metal',
+      );
   }
 
   // The siding behind the table, with a goods van waiting at the stops.
@@ -668,7 +734,19 @@ function scenery() {
     add('cap', x, 0.12, z, 0.21, 0.02, 0.11, 0x2a2622, 'white', 0, syaw);
     for (const u of [-0.06, 0.06])
       for (const v of [-1, 1])
-        add('pole', x + u * cos(syaw) + v * 0.045 * sin(syaw), 0.022, z - u * sin(syaw) + v * 0.045 * cos(syaw), 0.044, 0.008, 0.044, iron, 'white', pi / 2, syaw);
+        add(
+          'pole',
+          x + u * cos(syaw) + v * 0.045 * sin(syaw),
+          0.022,
+          z - u * sin(syaw) + v * 0.045 * cos(syaw),
+          0.044,
+          0.008,
+          0.044,
+          iron,
+          'white',
+          pi / 2,
+          syaw,
+        );
   }
   // The point blades swing over with the RETURN toggle.
   let blade = 0;
@@ -681,7 +759,20 @@ function scenery() {
       m.makeRotationY(-0.12 * blade);
     },
     () => {
-      for (const k of [-1, 1]) line(sa[0], 0.012, sa[1] + 0.04 * k, sa[0] - 0.3, 0.012, sa[1] + 0.04 * k, 0.003, 0xb8bec4, 'box', 'white', 'alloy');
+      for (const k of [-1, 1])
+        line(
+          sa[0],
+          0.012,
+          sa[1] + 0.04 * k,
+          sa[0] - 0.3,
+          0.012,
+          sa[1] + 0.04 * k,
+          0.003,
+          0xb8bec4,
+          'box',
+          'white',
+          'alloy',
+        );
     },
     6,
   );

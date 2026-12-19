@@ -90,18 +90,57 @@ export function underside(index, type, taxi) {
 function hubcap() {
   const x = -0.3,
     z = -0.5;
-  const dish=loft('lostWheel',[[0,0],[0,.067],[.014,.14],[.017,.189],[.025,.19],[.03,.182],[.022,.163],[.015,.084],[.032,.056],[.032,0]],44);
-  add(dish,x,0,z,1,1,1,0xbcbcb6,'white',0,0,0,'alloy');
-  for(let j=0;j<16;j++){
-    const a=j*pi/8;
-    add('ball',x+.117*Math.cos(a),.02,z+.117*Math.sin(a),.094,.016,.023,0xd3d2cd,'white',0,-a,.093,'alloy');
+  const dish = loft(
+    'lostWheel',
+    [
+      [0, 0],
+      [0, 0.067],
+      [0.014, 0.14],
+      [0.017, 0.189],
+      [0.025, 0.19],
+      [0.03, 0.182],
+      [0.022, 0.163],
+      [0.015, 0.084],
+      [0.032, 0.056],
+      [0.032, 0],
+    ],
+    44,
+  );
+  add(dish, x, 0, z, 1, 1, 1, 0xbcbcb6, 'white', 0, 0, 0, 'alloy');
+  for (let j = 0; j < 16; j++) {
+    const a = (j * pi) / 8;
+    add(
+      'ball',
+      x + 0.117 * Math.cos(a),
+      0.02,
+      z + 0.117 * Math.sin(a),
+      0.094,
+      0.016,
+      0.023,
+      0xd3d2cd,
+      'white',
+      0,
+      -a,
+      0.093,
+      'alloy',
+    );
   }
-  for(let j=0;j<5;j++)add('hub',x+.04*Math.sin(2*pi*j/5),.032,z+.04*Math.cos(2*pi*j/5),.014,.007,.014,0x3b3836);
-  ring(x,.033,z,.024,.003,0x999783,pi/2);
+  for (let j = 0; j < 5; j++)
+    add(
+      'hub',
+      x + 0.04 * Math.sin((2 * pi * j) / 5),
+      0.032,
+      z + 0.04 * Math.cos((2 * pi * j) / 5),
+      0.014,
+      0.007,
+      0.014,
+      0x3b3836,
+    );
+  ring(x, 0.033, z, 0.024, 0.003, 0x999783, pi / 2);
 }
 // A pink rubber ball, the kind a stickball game loses under a car.
 function spaldeen() {
-  shapes.pinkRubber??=new T.SphereGeometry(.031,40,26);
-  add('pinkRubber',.42,.031,.9,1,1,1,0xe4879d,'white',0,0,0,'vinyl');
-  ring(.42,.031,.9,.031,.00037,0xb86778,1.02,.23);
+  shapes.pinkRubber ??= new T.SphereGeometry(0.031, 40, 26);
+  add('pinkRubber', 0.42, 0.031, 0.9, 1, 1, 1, 0xe4879d, 'white', 0, 0, 0, 'vinyl');
+  ring(0.42, 0.031, 0.9, 0.031, 0.00037, 0xb86778, 1.02, 0.23);
 }

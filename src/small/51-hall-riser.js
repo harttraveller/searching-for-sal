@@ -29,7 +29,7 @@ export function riser() {
   pole(x, top / 2, z, 0.021, top, paint);
   for (const y of [0.014, top - 0.03]) pole(x, y, z, 0.029, 0.028, 0xc4b89e);
   // The gap round it in the boards: dark, the lath and the bay below.
-  stain(x,.0006,z,.035,.035,0x070504);
+  stain(x, 0.0006, z, 0.035, 0.035, 0x070504);
   hoop(x, 0.0008, z, 0.034, 0x6a5440, -pi / 2, 0, 'petal');
   // The ladder, up the corridor side of the pipe: two threads, a rung of
   // matchstick every 15 mm, as far as a hand of 6 cm can see.
@@ -41,7 +41,8 @@ export function riser() {
     add('box', lx, y, z, 0.0022, 0.0022, 0.024, worn ? 0x8a6a42 : 0xd8b878, 'white', 0, 0, 0, 'petal');
   }
   // The heads of the matches at one end of each rung, red.
-  for (let k = 0; k < 40; k += 3) ball(lx, 0.012 + k * 0.015, z - 0.013, 0.004, 0.003, 0.004, 0x9a2a1a, 'white', 'petal');
+  for (let k = 0; k < 40; k += 3)
+    ball(lx, 0.012 + k * 0.015, z - 0.013, 0.004, 0.003, 0.004, 0x9a2a1a, 'white', 'petal');
   // The packet at the foot, in brown paper, its waybill tied on.
   group(x - 0.07, 0, z - 0.03, 0.4, () => {
     add('box', 0, 0.006, 0, 0.034, 0.012, 0.026, 0xa8865a, 'white', 0, 0, 0, 'petal');
@@ -52,5 +53,14 @@ export function riser() {
   lamp(x - 0.09, 0, z - 0.09);
   pool(x - 0.08, z - 0.07, 0.15);
   wash(x - 0.09, 0.07, -8.003, 0.1, undefined, pi);
-  found(x - 0.06, 0, z - 0.04, 0.2, 0.071, 'small-51-hall-riser', 'The riser', 'Found the matchstick ladder the short lease climb from Stop 8 up the old steam riser on the landing at 51 Hudson, and the packet waiting at its foot.');
+  found(
+    x - 0.06,
+    0,
+    z - 0.04,
+    0.2,
+    0.071,
+    'small-51-hall-riser',
+    'The riser',
+    'Found the matchstick ladder the short lease climb from Stop 8 up the old steam riser on the landing at 51 Hudson, and the packet waiting at its foot.',
+  );
 }

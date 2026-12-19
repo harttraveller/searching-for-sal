@@ -51,11 +51,11 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0, ink = 0x221c1a) {
   add('plane', x, y, z, w, w / entry[1], 1, entry[0], 'lucaSheet', rx, yaw, rz, 'edition');
 }
 // Screened directly onto a tin, centered on the face turned to the aisle.
-export function canLabel(key,x,y,z,r,yaw) {
+export function canLabel(key, x, y, z, r, yaw) {
   sheet();
-  const [i,aspect] = cells.get(key);
-  shapes.lucaWrap ??= new T.CylinderGeometry(1,1,1,20,1,true,-1.45,2.9);
-  add('lucaWrap',x,y,z,r,2.9*r/aspect,r,i,'lucaSheet',0,yaw,0,'edition');
+  const [i, aspect] = cells.get(key);
+  shapes.lucaWrap ??= new T.CylinderGeometry(1, 1, 1, 20, 1, true, -1.45, 2.9);
+  add('lucaWrap', x, y, z, r, (2.9 * r) / aspect, r, i, 'lucaSheet', 0, yaw, 0, 'edition');
 }
 // The same on a patch of paper.
 export function slip(key, x, y, z, w, paper = 0xf3e6c8, yaw = 0, rx = 0, rz = 0, margin = 1.08) {

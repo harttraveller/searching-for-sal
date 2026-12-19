@@ -330,8 +330,8 @@ function legs(x, z, w, d, h, c = walnut, t = 0.074) {
       const X = x + a * (w / 2 - t * 1.1),
         Z = z + b * (d / 2 - t * 1.1);
       wall(X, h * 0.5, Z, t, h, t, c, 'wood');
-      metal(X, .018, Z, t+.003,.036,t+.003);
-      metal(X, .041, Z, t+.004,.003,t+.004);
+      metal(X, 0.018, Z, t + 0.003, 0.036, t + 0.003);
+      metal(X, 0.041, Z, t + 0.004, 0.003, t + 0.004);
     }
 }
 function table(x, z, w, d, h, c = oak) {
@@ -344,8 +344,8 @@ function rail(x, y, z, w, d, c = oak) {
   metal(x, y - 0.004, z + d / 2, w, 0.022, 0.014);
 }
 function cup(x, y, z, c = porcelain) {
-  saucer(x,y,z,.099,.019,c);
-  mug(x,y+.009,z,.061,.104,c,0x5b2c12);
+  saucer(x, y, z, 0.099, 0.019, c);
+  mug(x, y + 0.009, z, 0.061, 0.104, c, 0x5b2c12);
 }
 function wallArt(x, y, z, w, h, tex, rot = 0) {
   group(x, y, z, rot, () => {
@@ -477,7 +477,7 @@ import { loft as turnProfile } from './assets/profiles.js';
 function lamp(x, y, z, c = 0xac5f24) {
   rod(x, y + 0.18, z, 0.017, 0.36, gilt);
   cylinder(x, y + 0.019, z, 0.105, 0.038, gilt);
-  shade(x,y+.308,z,.1745,.228,c);
+  shade(x, y + 0.308, z, 0.1745, 0.228, c);
   bulb(x, y + 0.372, z, 0.09);
   glow(x, y + 0.31, z, 0.54);
 }
@@ -495,12 +495,42 @@ function speaker(x, y, z, s = 1) {
         [0.878, 0.15],
         [1.14, 0.065],
       ]) {
-        const surround=turnProfile('woofer',[[0,1],[.1,1],[.13,.96],[.13,.88],[.05,.86],[0,.86]],36);
-        const diaphragm=turnProfile('diaphragm',[[.06,.91],[.16,.86],[.18,.77],[.13,.71],[.03,.33],[.03,0]],36);
-        add(surround,0,h,.282,r,r,r,0x836b4c,'white',pi/2);
-        add(diaphragm,0,h,.282,r,r,r,0x332d29,'white',pi/2);
-        add('ball',0,h,.282+r*.04,r*.56,r*.56,r*.26,0x181515);
-        for(let j=0;j<8;j++) disc(r*.938*Math.cos(j*pi/4),h+r*.938*Math.sin(j*pi/4),.282+r*.132,.025*r,.002,ink);
+        const surround = turnProfile(
+          'woofer',
+          [
+            [0, 1],
+            [0.1, 1],
+            [0.13, 0.96],
+            [0.13, 0.88],
+            [0.05, 0.86],
+            [0, 0.86],
+          ],
+          36,
+        );
+        const diaphragm = turnProfile(
+          'diaphragm',
+          [
+            [0.06, 0.91],
+            [0.16, 0.86],
+            [0.18, 0.77],
+            [0.13, 0.71],
+            [0.03, 0.33],
+            [0.03, 0],
+          ],
+          36,
+        );
+        add(surround, 0, h, 0.282, r, r, r, 0x836b4c, 'white', pi / 2);
+        add(diaphragm, 0, h, 0.282, r, r, r, 0x332d29, 'white', pi / 2);
+        add('ball', 0, h, 0.282 + r * 0.04, r * 0.56, r * 0.56, r * 0.26, 0x181515);
+        for (let j = 0; j < 8; j++)
+          disc(
+            r * 0.938 * Math.cos((j * pi) / 4),
+            h + r * 0.938 * Math.sin((j * pi) / 4),
+            0.282 + r * 0.132,
+            0.025 * r,
+            0.002,
+            ink,
+          );
       }
     },
     s,
@@ -572,10 +602,54 @@ function bottle(x, y, z, s = 1, c = pine) {
     z,
     0,
     () => {
-      add(turnProfile('pizzaBottle',[[0,0],[0,.038],[.006,.045],[.015,.046],[.177,.046],[.192,.043],[.205,.035],[.219,.023],[.23,.018],[.302,.017],[.302,0]],28),0,0,0,1,1,1,c,'white',0,0,0,'dew');
-      cylinder(0,.296,0,.021,.033,gilt);
-      shapes.cellarLabel??=new T.CylinderGeometry(.047,.047,.091,22,1,true,-1.26,2.52);
-      add('cellarLabel',0,.115,0,1,1,1,0xffffff,type('CASA|FIORE|1928','#f4e2b7','#842b26',1.29),0,0,0,'sign');
+      add(
+        turnProfile(
+          'pizzaBottle',
+          [
+            [0, 0],
+            [0, 0.038],
+            [0.006, 0.045],
+            [0.015, 0.046],
+            [0.177, 0.046],
+            [0.192, 0.043],
+            [0.205, 0.035],
+            [0.219, 0.023],
+            [0.23, 0.018],
+            [0.302, 0.017],
+            [0.302, 0],
+          ],
+          28,
+        ),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        c,
+        'white',
+        0,
+        0,
+        0,
+        'dew',
+      );
+      cylinder(0, 0.296, 0, 0.021, 0.033, gilt);
+      shapes.cellarLabel ??= new T.CylinderGeometry(0.047, 0.047, 0.091, 22, 1, true, -1.26, 2.52);
+      add(
+        'cellarLabel',
+        0,
+        0.115,
+        0,
+        1,
+        1,
+        1,
+        0xffffff,
+        type('CASA|FIORE|1928', '#f4e2b7', '#842b26', 1.29),
+        0,
+        0,
+        0,
+        'sign',
+      );
     },
     s,
   );
@@ -627,7 +701,7 @@ function coffee() {
 function stacks(x, y, z, count) {
   for (let j = 0; j < count; j++) {
     const a = rand(-0.125, 0.125);
-    folio(x,y+.0335+j*.067,z,.316,.067,.221,pick(colors),a);
+    folio(x, y + 0.0335 + j * 0.067, z, 0.316, 0.067, 0.221, pick(colors), a);
   }
 }
 function books() {
@@ -735,15 +809,15 @@ function roof(x, y, z, w, c) {
 }
 function house(x, z, w, y, color, roofColor) {
   box(x, y + w * 0.53, z, w, w * 1.06, w * 0.862, color);
-  if(!shapes.toyGable) {
-    const gable=new T.Shape();
-    gable.moveTo(-.48,0);
-    gable.lineTo(0,.349);
-    gable.lineTo(.48,0);
+  if (!shapes.toyGable) {
+    const gable = new T.Shape();
+    gable.moveTo(-0.48, 0);
+    gable.lineTo(0, 0.349);
+    gable.lineTo(0.48, 0);
     gable.closePath();
-    shapes.toyGable=new T.ExtrudeGeometry(gable,{depth:.86,bevelEnabled:false});
+    shapes.toyGable = new T.ExtrudeGeometry(gable, { depth: 0.86, bevelEnabled: false });
   }
-  add('toyGable',x,y+w*1.053,z-.43*w,w,w,w,color);
+  add('toyGable', x, y + w * 1.053, z - 0.43 * w, w, w, w, color);
   roof(x, y + w * 1.236, z, w, roofColor);
   box(x, y + w * 0.221, z + w * 0.435, 0.26 * w, 0.44 * w, w * 0.021, walnut);
   for (const dx of [-1, 1])

@@ -61,7 +61,8 @@ export function muster47(x, z, yaw) {
     });
     // The ladder, up through a hole in the boards from 47/3.
     box(0.115, 0.0004, 0.025, 0.04, 0.0008, 0.03, 0x0c0806);
-    for (const s of [-1, 1]) line(0.115 + s * 0.012, -0.3, 0.03, 0.115 + s * 0.012, 0.09, 0.03, 0.0012, 0xd8b880, 'pole', 'wood');
+    for (const s of [-1, 1])
+      line(0.115 + s * 0.012, -0.3, 0.03, 0.115 + s * 0.012, 0.09, 0.03, 0.0012, 0xd8b880, 'pole', 'wood');
     for (let k = 1; k < 5; k++) line(0.103, k * 0.021, 0.03, 0.127, k * 0.021, 0.03, 0.0008, 0xe8d0a0, 'pole', 'wood');
     // The bell, on its thread down the chase, through the same hole.
     nail([0.06, 0.16, 0.016], [0.06, 0.16, 0.003]);
@@ -77,13 +78,24 @@ export function muster47(x, z, yaw) {
       },
       () => {
         line(0.06, 0.16, 0.012, 0.06, 0.142, 0.012, 0.0003, 0xe8dcc0);
-        eyelet(.06,.141,.012,.00142,.00033,0xc9a14c,0,0,'metal');
-        const bell=loft('catJingle',[[0,.8],[.22,2],[1,3.2],[3.4,4.45],[4.4,4.71],[5,4.29],[7.3,3.45],[8.1,2.34],[8.54,1.17],[8.7,0]]);
-        add(bell,.06,.1314,.012,.001,.001,.001,0xd0a840,'white',0,0,0,'metal');
-        eyelet(.06,.136,.012,.00461,.00019,0x986a2e,pi/2,0,'metal');
-        for(const s of [-1,1]){
-          ball(.06+s*.0036,.1336,.0131,.00126,.00113,.0012,0x3f2812);
-          line(.06,.13161,.012,.06+s*.0036,.1336,.0131,.00022,0x4f3720);
+        eyelet(0.06, 0.141, 0.012, 0.00142, 0.00033, 0xc9a14c, 0, 0, 'metal');
+        const bell = loft('catJingle', [
+          [0, 0.8],
+          [0.22, 2],
+          [1, 3.2],
+          [3.4, 4.45],
+          [4.4, 4.71],
+          [5, 4.29],
+          [7.3, 3.45],
+          [8.1, 2.34],
+          [8.54, 1.17],
+          [8.7, 0],
+        ]);
+        add(bell, 0.06, 0.1314, 0.012, 0.001, 0.001, 0.001, 0xd0a840, 'white', 0, 0, 0, 'metal');
+        eyelet(0.06, 0.136, 0.012, 0.00461, 0.00019, 0x986a2e, pi / 2, 0, 'metal');
+        for (const s of [-1, 1]) {
+          ball(0.06 + s * 0.0036, 0.1336, 0.0131, 0.00126, 0.00113, 0.0012, 0x3f2812);
+          line(0.06, 0.13161, 0.012, 0.06 + s * 0.0036, 0.1336, 0.0131, 0.00022, 0x4f3720);
         }
       },
       0.7,
@@ -93,7 +105,16 @@ export function muster47(x, z, yaw) {
   touch(bx, 0.136, bz, 0.012, 0.25, 'Ring down the chase', (audio) => {
     ring = 1;
     audio.hand('ding', true);
-    egg('47-4-bell', 'Down the chase', 'You rang the lampmen’s bell at the top of Luca’s flue at 47, and it rang in the wick room two floors down.');
+    egg(
+      '47-4-bell',
+      'Down the chase',
+      'You rang the lampmen’s bell at the top of Luca’s flue at 47, and it rang in the wick room two floors down.',
+    );
   });
-  found(region(at2(x, z, yaw, -0.13, 0.02), at2(x, z, yaw, 0.13, 0.22), [0.07, 0.008], 0.1), '47-4-muster', 'The top of the flue', 'You walked in under the casing of Luca’s flue at the top of 47, where the east lampmen meet before dusk.');
+  found(
+    region(at2(x, z, yaw, -0.13, 0.02), at2(x, z, yaw, 0.13, 0.22), [0.07, 0.008], 0.1),
+    '47-4-muster',
+    'The top of the flue',
+    'You walked in under the casing of Luca’s flue at the top of 47, where the east lampmen meet before dusk.',
+  );
 }

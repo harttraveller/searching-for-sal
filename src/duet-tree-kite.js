@@ -319,53 +319,33 @@ function spool() {
   const y = spoolY,
     len = 0.075;
   // Axis level, along x; the line is tied round the middle.
-  add(
-    "pole",
-    D.x,
-    y,
-    D.z,
-    0.022,
-    len * 0.86,
-    0.022,
-    0xa8794a,
-    "wood",
-    0,
-    0,
-    pi / 2,
-  );
-  add(
-    "pole",
-    D.x,
-    y,
-    D.z,
-    0.042,
-    len * 0.7,
-    0.042,
-    twine,
-    "white",
-    0,
-    0,
-    pi / 2,
-  );
+  add("pole", D.x, y, D.z, 0.022, len * 0.86, 0.022, 0xa8794a, "wood", 0, 0, pi / 2);
+  add("pole", D.x, y, D.z, 0.042, len * 0.7, 0.042, twine, "white", 0, 0, pi / 2);
   for (const s of [-1, 1])
-    add(
-      "pole",
-      D.x + s * len * 0.42,
-      y,
-      D.z,
-      0.064,
-      0.008,
-      0.064,
-      0xb88a56,
-      "wood",
-      0,
-      0,
-      pi / 2,
-    );
-  group(D.x,y,D.z,0,()=>{
-    coil('kiteLine',0,-.026,0,.021,.052,25,.0011,twine);
-    sweep('kiteTie',[[0,0,-.021,.0012],[.004,.004,-.022,.0012],[0,.005,-.023,.0012],[-.004,0,-.022,.0012],[0,0,-.022,.0012]],twine);
-  },1,0,pi/2);
+    add("pole", D.x + s * len * 0.42, y, D.z, 0.064, 0.008, 0.064, 0xb88a56, "wood", 0, 0, pi / 2);
+  group(
+    D.x,
+    y,
+    D.z,
+    0,
+    () => {
+      coil("kiteLine", 0, -0.026, 0, 0.021, 0.052, 25, 0.0011, twine);
+      sweep(
+        "kiteTie",
+        [
+          [0, 0, -0.021, 0.0012],
+          [0.004, 0.004, -0.022, 0.0012],
+          [0, 0.005, -0.023, 0.0012],
+          [-0.004, 0, -0.022, 0.0012],
+          [0, 0, -0.022, 0.0012],
+        ],
+        twine,
+      );
+    },
+    1,
+    0,
+    pi / 2,
+  );
 }
 
 export function treeKite() {

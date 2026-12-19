@@ -38,16 +38,25 @@ const { sin, cos } = Math;
 function bent(points, r, c, kind = 'twig', map) {
   // Approach each bend along its tangent without looping past a tight corner.
   const path = [points[0]];
-  for(let i=1;i<points.length-1;i++){
-    const p=points[i];
-    for(const k of [-1,0,1]){
-      const q=points[i+k];
-      path.push(p.map((x,j)=>x+(q[j]-x)*.22));
+  for (let i = 1; i < points.length - 1; i++) {
+    const p = points[i];
+    for (const k of [-1, 0, 1]) {
+      const q = points[i + k];
+      path.push(p.map((x, j) => x + (q[j] - x) * 0.22));
     }
   }
   path.push(points.at(-1));
-  add(pipe('courtTube'+r+'_'+points.flat().join('_'),path,r,path.length*3,kind==='twig'?7:10),
-    0,0,0,1,1,1,c,map);
+  add(
+    pipe('courtTube' + r + '_' + points.flat().join('_'), path, r, path.length * 3, kind === 'twig' ? 7 : 10),
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    c,
+    map,
+  );
 }
 function chalk(x, z, x1, z1, c, width = 0.046) {
   if (!textures.chalkDust)
@@ -152,14 +161,17 @@ function littleBike() {
       line(bb[0], 0.183, s * 0.061, k, 0.146, s * 0.061, 0.012, steel);
       box(k, 0.146, s * 0.096, 0.049, 0.023, 0.076, iron);
     }
-    for(const [x,y] of [[-.335,.203],[-.043,.179]]){
-      const radius=x<-.2?.027:.053;
-      line(x,y,.035,x,y,.05,radius,steel);
-      ring(x,y,.051,radius,.004,iron);
-      for(let s of [-1,1])line(x,y,.049*s,x,y,.057*s,.013,brass);
+    for (const [x, y] of [
+      [-0.335, 0.203],
+      [-0.043, 0.179],
+    ]) {
+      const radius = x < -0.2 ? 0.027 : 0.053;
+      line(x, y, 0.035, x, y, 0.05, radius, steel);
+      ring(x, y, 0.051, radius, 0.004, iron);
+      for (let s of [-1, 1]) line(x, y, 0.049 * s, x, y, 0.057 * s, 0.013, brass);
     }
-    for(const t of [-1,1])line(-.335,.203+t*.027,.051,-.043,.179+t*.053,.051,.004,iron);
-    for(const anchor of [head,post,bb])ball(...anchor,.05,.05,.05,red);
+    for (const t of [-1, 1]) line(-0.335, 0.203 + t * 0.027, 0.051, -0.043, 0.179 + t * 0.053, 0.051, 0.004, iron);
+    for (const anchor of [head, post, bb]) ball(...anchor, 0.05, 0.05, 0.05, red);
     bent([bb, post, [0.158, 0.371, 0], head, bb], 0.021, red);
     line(-0.043, 0.179, 0.095, -0.043, 0.179, -0.096, 0.023, steel);
     line(0.223, 0.461, 0, 0.179, 0.602, 0, 0.018, steel);
@@ -230,34 +242,27 @@ function foldingChair(x, z, yaw, paint, closed = false) {
         paint,
       );
       line(u, 0.018, b, u, 0.471, -b, 0.019, paint);
-      for(const [y,z] of [[.239,0],[.475,b],[.475,-b]]){
-        line(u-s*.035,y,z,u+s*.034,y,z,.01,brass);
-        line(u+s*.018,y,z,u+s*.024,y,z,.021,steel);
+      for (const [y, z] of [
+        [0.239, 0],
+        [0.475, b],
+        [0.475, -b],
+      ]) {
+        line(u - s * 0.035, y, z, u + s * 0.034, y, z, 0.01, brass);
+        line(u + s * 0.018, y, z, u + s * 0.024, y, z, 0.021, steel);
       }
-      if(closed) line(u,.271,.097,u,.672,.033,.013,paint);
-      else line(u,.467,-b,u,.467,b,.013,paint);
+      if (closed) line(u, 0.271, 0.097, u, 0.672, 0.033, 0.013, paint);
+      else line(u, 0.467, -b, u, 0.467, b, 0.013, paint);
     }
     line(-0.249, 0.132, closed ? 0.037 : 0.124, 0.249, 0.132, closed ? 0.037 : 0.124, 0.016, paint);
     for (let k = 0; k < 4; k++) {
       const y = 0.68 + k * 0.066;
-      box(
-        0,
-        y,
-        closed ? -0.065 - k * 0.023 : -0.177 - k * 0.025,
-        0.492,
-        0.058,
-        0.023,
-        honey,
-        'wood',
-        0,
-        -0.29,
-      );
+      box(0, y, closed ? -0.065 - k * 0.023 : -0.177 - k * 0.025, 0.492, 0.058, 0.023, honey, 'wood', 0, -0.29);
     }
     for (let k = -3; k <= 3; k++)
       box(
         0,
         0.475 + (closed ? k * 0.065 : 0),
-        closed ? 0.064-k*.01 : k * 0.064,
+        closed ? 0.064 - k * 0.01 : k * 0.064,
         0.464,
         0.022,
         0.051,
@@ -381,21 +386,52 @@ export function wrappedFig() {
           u = 0.541 * sin(k * 4.79 + a),
           b = 0.514 * cos(k * 4.79 + a);
         line(x, y, z, u, y + h, b, 0.016, 0x795339, 'twig');
-        if (k % 2 === 0)
-          blade(u, y + h, b, d * 0.573, 0.217, a + k, 0.132, 0.5 < r() ? 0x749944 : 0xb39925, 'figLeaf');
+        if (k % 2 === 0) blade(u, y + h, b, d * 0.573, 0.217, a + k, 0.132, 0.5 < r() ? 0x749944 : 0xb39925, 'figLeaf');
       }
     }
     // A blue rug folds back just before the last (unbound) fork.
     sisal();
-    add(loft('boundRug',[
-      [.52,.208],[.58,.254],[.68,.283],[.811,.269],[1,.347],
-      [1.32,.388],[1.54,.382],[1.66,.39],[1.733,.366],[1.82,.407],
-      [2,.415],[2.13,.393],[2.18,.379],[2.31,.39],[2.39,.316],[2.39,.3],[2.25,.34]
-    ],32),0,0,0,1,1,1,0xffedca,'sisal');
-    for(const [y,radius] of [[.81,.27],[1.73,.37],[2.18,.38]]) {
-      for(const k of [-1,1]) ring(0,y+k*.013,0,radius+.005,.009,0x936735,pi/2);
-      ball(0,y,radius+.008,.046,.048,.039,0x815630);
-      line(0,y,radius+.012,.054,y-.132,radius+.046,.006,0x926a3a,'twig');
+    add(
+      loft(
+        'boundRug',
+        [
+          [0.52, 0.208],
+          [0.58, 0.254],
+          [0.68, 0.283],
+          [0.811, 0.269],
+          [1, 0.347],
+          [1.32, 0.388],
+          [1.54, 0.382],
+          [1.66, 0.39],
+          [1.733, 0.366],
+          [1.82, 0.407],
+          [2, 0.415],
+          [2.13, 0.393],
+          [2.18, 0.379],
+          [2.31, 0.39],
+          [2.39, 0.316],
+          [2.39, 0.3],
+          [2.25, 0.34],
+        ],
+        32,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xffedca,
+      'sisal',
+    );
+    for (const [y, radius] of [
+      [0.81, 0.27],
+      [1.73, 0.37],
+      [2.18, 0.38],
+    ]) {
+      for (const k of [-1, 1]) ring(0, y + k * 0.013, 0, radius + 0.005, 0.009, 0x936735, pi / 2);
+      ball(0, y, radius + 0.008, 0.046, 0.048, 0.039, 0x815630);
+      line(0, y, radius + 0.012, 0.054, y - 0.132, radius + 0.046, 0.006, 0x926a3a, 'twig');
     }
     for (let i = 0; i < 19; i++) {
       const a = (i * pi * 2) / 19 - 0.782;
@@ -446,16 +482,13 @@ export function wrappedFig() {
   });
   group(0.563, 0, -16.147, 0.379, () => {
     for (let s of [-1, 1])
-      for (let t of [-1, 1])
-        line(0.323 * s, 0.026, 0.542 * t, 0.231 * s, 1.9, 0.064 * t, 0.047, honey, 'twig', 'wood');
-    for (let i = 1; i < 6; i++)
-      box(0, i * 0.306, 0.539 - i * 0.077, 0.695 - i * 0.03, 0.05, 0.14, wood, 'wood');
+      for (let t of [-1, 1]) line(0.323 * s, 0.026, 0.542 * t, 0.231 * s, 1.9, 0.064 * t, 0.047, honey, 'twig', 'wood');
+    for (let i = 1; i < 6; i++) box(0, i * 0.306, 0.539 - i * 0.077, 0.695 - i * 0.03, 0.05, 0.14, wood, 'wood');
     box(0, 1.909, 0, 0.634, 0.071, 0.314, cedar, 'wood');
     solid(0, 0.911, 0, 0.537, 1.861, 0.975);
     // A ball of garden twine, not quite enough to finish.
     ball(0.157, 2.018, 0.019, 0.172, 0.153, 0.169, 0xc29963, 'sisal');
-    for (let k = -5; k <= 5; k++)
-      ring(0.157, 2.018, 0.019, 0.079, 0.004, 0xb38753, 0.098 * k, 0.71 + 0.236 * k);
+    for (let k = -5; k <= 5; k++) ring(0.157, 2.018, 0.019, 0.079, 0.004, 0xb38753, 0.098 * k, 0.71 + 0.236 * k);
     bent(
       [
         [0.181, 2.084, 0.085],
@@ -551,7 +584,7 @@ function shelter() {
   group(2.13, 0, -17.512, -0.112, () => {
     for (let s of [-1, 1]) {
       wall(0.531 * s, 0.196, 0, 0.068, 0.397, 0.615, wood, 'wood');
-      vessel(.19*s,0,0,.129,.086,s<0?0xe0d8b6:green,'bowl');
+      vessel(0.19 * s, 0, 0, 0.129, 0.086, s < 0 ? 0xe0d8b6 : green, 'bowl');
       pole(0.19 * s, 0.081, 0, 0.12, 0.004, s < 0 ? 0x5a3926 : 0x577778, 'white', 'metal');
       if (s < 0)
         for (let i = 0; i < 35; i++) {
@@ -581,14 +614,7 @@ function shelter() {
         0.342,
         0.193,
         cream,
-        label(
-          'fed',
-          'Thurs. 4.30|Dutch fed, water changed.|Back at 8.   Asha',
-          '#e4d3ad',
-          '#313633',
-          'Georgia',
-          1.81,
-        ),
+        label('fed', 'Thurs. 4.30|Dutch fed, water changed.|Back at 8.   Asha', '#e4d3ad', '#313633', 'Georgia', 1.81),
         0,
         -pi / 2,
         0,
@@ -613,8 +639,7 @@ function marketBeds() {
   group(0.331, 0, -16.952, 0, () => {
     wall(0, 0.239, 0, 3.036, 0.473, 0.942, 0x8c6140, 'wood');
     box(0, 0.482, 0, 2.937, 0.017, 0.864, 0x412b1a, 'stone');
-    for (let s of [-1, 1])
-      for (let v of [-1, 1]) box(1.474 * s, 0.293, 0.462 * v, 0.101, 0.585, 0.107, wood, 'wood');
+    for (let s of [-1, 1]) for (let v of [-1, 1]) box(1.474 * s, 0.293, 0.462 * v, 0.101, 0.585, 0.107, wood, 'wood');
     for (let j = -2; j <= 2; j++) {
       const X = j * 0.542;
       for (let k of [0.691, 1.034, 1.398]) ring(X, k, 0.009, 0.21, 0.006, steel, pi / 2);
@@ -630,26 +655,42 @@ function marketBeds() {
           steel,
           'twig',
         );
-      const rand=variation(481+j),h=rand(.42,.89);
-      let p=[X,.482,.044];
-      for(let i=0;i<10;i++){
-        const a=2.4*i+j;
-        const q=[X+.031*sin(a),.49+h*(i+1)/10,.06*cos(a*.51)];
-        line(...p,...q,.007-i*.00041,0x627138,'twig');
-        const length=rand(.12,.216);
-        const side=[q[0]+length*sin(a),q[1]+rand(-.04,.072),q[2]+length*cos(a)];
-        line(...q,...side,.0038,0x78803a,'twig');
-        for(let k=0;k<5;k++){
-          const l=rand(.069,.114);
-          blade(...q.map((x,n)=>x+(side[n]-x)*(.35+.16*k)),l,l*.53,
-            k===4?a:a+.98*(k%2?1:-1),rand(-.61,.57),k%2?0x718538:0x56652b,'figLeaf');
+      const rand = variation(481 + j),
+        h = rand(0.42, 0.89);
+      let p = [X, 0.482, 0.044];
+      for (let i = 0; i < 10; i++) {
+        const a = 2.4 * i + j;
+        const q = [X + 0.031 * sin(a), 0.49 + (h * (i + 1)) / 10, 0.06 * cos(a * 0.51)];
+        line(...p, ...q, 0.007 - i * 0.00041, 0x627138, 'twig');
+        const length = rand(0.12, 0.216);
+        const side = [q[0] + length * sin(a), q[1] + rand(-0.04, 0.072), q[2] + length * cos(a)];
+        line(...q, ...side, 0.0038, 0x78803a, 'twig');
+        for (let k = 0; k < 5; k++) {
+          const l = rand(0.069, 0.114);
+          blade(
+            ...q.map((x, n) => x + (side[n] - x) * (0.35 + 0.16 * k)),
+            l,
+            l * 0.53,
+            k === 4 ? a : a + 0.98 * (k % 2 ? 1 : -1),
+            rand(-0.61, 0.57),
+            k % 2 ? 0x718538 : 0x56652b,
+            'figLeaf',
+          );
         }
-        if(i===4||i===6){
-          const d=rand(.047,.081);
-          line(...side,side[0],side[1]-.04,side[2],.002,0x546826,'twig');
-          ball(side[0],side[1]-.04,side[2],d,d*(j===2?1.24:.91),d,[0x903524,0xb23c1f,0xd99920,0x9e2d17,0xb22917][j+2]);
+        if (i === 4 || i === 6) {
+          const d = rand(0.047, 0.081);
+          line(...side, side[0], side[1] - 0.04, side[2], 0.002, 0x546826, 'twig');
+          ball(
+            side[0],
+            side[1] - 0.04,
+            side[2],
+            d,
+            d * (j === 2 ? 1.24 : 0.91),
+            d,
+            [0x903524, 0xb23c1f, 0xd99920, 0x9e2d17, 0xb22917][j + 2],
+          );
         }
-        p=q;
+        p = q;
       }
       box(X, 0.567, 0.399, 0.056, 0.177, 0.007, cream, 'wood', 0, 0.16, -0.045);
       plane(
@@ -698,30 +739,61 @@ function cookout() {
   // 49's yard (yards/yard-49.js) keeps the grill by the bins, its chairs gone.
   group(-1.35, 0, -12.0, -0.186, () => {
     for (let s of [-1, 1]) {
-      for (let t of [-1, 1]) line(0.274 * s, 0, 0.29 * t, 0.194 * s, 0.694, 0.187 * t, 0.023, steel);
-      line(.235*s,.083,-.285,.285*s,.083,-.285,.021,steel);
-      line(.278*s,.083,-.285,.288*s,.083,-.285,.012,brass);
-      for(let i=0;i<7;i++)line(.25*s,.083,-.285,.25*s,.083+.064*sin(i*2*pi/7),-.285+.064*cos(i*2*pi/7),.005,steel);
+      for (let t of [-1, 1]) line(0.236 * s, 0, 0.254 * t, 0.17 * s, 0.694, 0.159 * t, 0.023, steel);
+      line(0.213 * s, 0.083, -0.285, 0.285 * s, 0.083, -0.285, 0.021, steel);
+      line(0.224 * s, 0.083, -0.285, 0.224 * s, 0.083, -0.235, 0.012, steel);
+      line(0.278 * s, 0.083, -0.285, 0.288 * s, 0.083, -0.285, 0.012, brass);
+      for (let i = 0; i < 7; i++)
+        line(
+          0.25 * s,
+          0.083,
+          -0.285,
+          0.25 * s,
+          0.083 + 0.064 * sin((i * 2 * pi) / 7),
+          -0.285 + 0.064 * cos((i * 2 * pi) / 7),
+          0.005,
+          steel,
+        );
       ring(s * 0.25, 0.083, -0.285, 0.068, 0.017, iron, 0, pi / 2);
     }
     solid(0, 0.527, 0, 0.712, 1.079, 0.689);
     // Cover cinched beneath the bowl and creased over the handle.
-    const cover=loft('grillCover',[
-      [.139,.345],[.151,.348],[.18,.341],[.343,.337],[.462,.334],[.509,.338],
-      [.526,.326],[.56,.334],[.629,.379],[.744,.407],[.834,.412],[.893,.397],
-      [.96,.35],[1.044,.208],[1.066,.155],[1.112,.088],[1.117,0]
-    ],64);
-    const g=shapes[cover], p=g.attributes.position;
-    if(!g.userData.creased){
-      for(let i=0;i<p.count;i++){
-        const a=(i%64)*pi/32, y=p.getY(i);
-        const f=1+(1-y*.83)*(.058*cos(a*8+y*4)+.031*cos(13*a-3*y)+.02*sin(6*a));
-        p.setXYZ(i,p.getX(i)*f,y+.017*sin(8*a)*(1-Math.min(1,y)),p.getZ(i)*f);
+    const cover = loft(
+      'grillCover',
+      [
+        [0.139, 0.345],
+        [0.151, 0.348],
+        [0.18, 0.341],
+        [0.343, 0.337],
+        [0.462, 0.334],
+        [0.509, 0.338],
+        [0.526, 0.326],
+        [0.56, 0.334],
+        [0.629, 0.379],
+        [0.744, 0.407],
+        [0.834, 0.412],
+        [0.893, 0.397],
+        [0.96, 0.35],
+        [1.044, 0.208],
+        [1.066, 0.155],
+        [1.112, 0.088],
+        [1.117, 0],
+      ],
+      64,
+    );
+    const g = shapes[cover],
+      p = g.attributes.position;
+    if (!g.userData.creased) {
+      for (let i = 0; i < p.count; i++) {
+        const a = ((i % 64) * pi) / 32,
+          y = p.getY(i);
+        const f = 1 + (1 - y * 0.83) * (0.058 * cos(a * 8 + y * 4) + 0.031 * cos(13 * a - 3 * y) + 0.02 * sin(6 * a));
+        p.setXYZ(i, p.getX(i) * f, y + 0.017 * sin(8 * a) * (1 - Math.min(1, y)), p.getZ(i) * f);
       }
       g.computeVertexNormals();
-      g.userData.creased=true;
+      g.userData.creased = true;
     }
-    add(cover,0,0,0,1,1,1,0x415864,'white',0,0,0,'petal');
+    add(cover, 0, 0, 0, 1, 1, 1, 0x415864, 'white', 0, 0, 0, 'petal');
     ring(0, 0.527, 0, 0.341, 0.008, 0x878276, pi / 2);
   });
 }
@@ -733,16 +805,27 @@ function shaft() {
     wall(-0.872, 6.732, -1.731, 0.184, 13.484, 3.467, 0xcc9773, 'fieldRed');
     for (const s of [-1, 1]) {
       // Parapet, floor bands, downpipe, straps and relieving arches.
-      for(const h of [3.389,6.953,10.01,13.397]){
-        box(.764*s,h,-1.73,.113,.126,3.46,0xb59777,'stone');
-        box(.722*s,h+.073,-1.73,.083,.036,3.46,0x8c7159,'stone');
-        box(.716*s,h-.694,-1.23,.178,.166,1.454,0xb6936e,'stone');
-        for(let i=-4;i<=4;i++)
-          box(.63*s,h-.68,-1.23+i*.146,.028,.174,.129,i%2?0x92573e:0x784c3b,'stone',0,i*.033);
-        box(.637*s,h-.41,-2.87,.301,.046,.059,iron);
-        pole(.563*s,h-.41,-2.87,.081,.079,iron);
+      for (const h of [3.389, 6.953, 10.01, 13.397]) {
+        box(0.764 * s, h, -1.73, 0.113, 0.126, 3.46, 0xb59777, 'stone');
+        box(0.722 * s, h + 0.073, -1.73, 0.083, 0.036, 3.46, 0x8c7159, 'stone');
+        box(0.716 * s, h - 0.694, -1.23, 0.178, 0.166, 1.454, 0xb6936e, 'stone');
+        for (let i = -4; i <= 4; i++)
+          box(
+            0.63 * s,
+            h - 0.68,
+            -1.23 + i * 0.146,
+            0.028,
+            0.174,
+            0.129,
+            i % 2 ? 0x92573e : 0x784c3b,
+            'stone',
+            0,
+            i * 0.033,
+          );
+        box(0.637 * s, h - 0.41, -2.87, 0.301, 0.046, 0.059, iron);
+        pole(0.563 * s, h - 0.41, -2.87, 0.081, 0.079, iron);
       }
-      pole(.563*s,6.7,-2.87,.063,13.4,0x485354);
+      pole(0.563 * s, 6.7, -2.87, 0.063, 13.4, 0x485354);
       const c = s < 0 ? 0x985033 : 0x4b564a;
       for (const y of [1.778, 5.427, 8.461, 11.572]) {
         box(0.774 * s, y, -1.23, 0.063, 1.836, 1.279, iron);
@@ -788,8 +871,7 @@ function shaft() {
       ball(0, 0, 0, 0.282, 0.021, 0.104, 0x4b575c);
       ball(0.086, 0.002, 0.034, 0.124, 0.023, 0.11, 0x566569);
       for (let j = 0; j < 3; j++) box(-0.098 + j * 0.014, 0.011, 0, 0.007, 0.003, 0.06, 0xebcbad);
-      for (let k of [-1, 1])
-        box(0.114, 0.008, 0.13 + k * 0.008, 0.099, 0.018, 0.012, honey, 'wood', 0.16 * k);
+      for (let k of [-1, 1]) box(0.114, 0.008, 0.13 + k * 0.008, 0.099, 0.018, 0.012, honey, 'wood', 0.16 * k);
     });
   });
 }

@@ -150,20 +150,8 @@ function head(s, type, on) {
     // Painted surround above the fog lamps. Keep the soft bumper behind
     // the reflector rather than pushing a luminous box through the fascia.
     eased(-0.031 * s, -0.201, -0.011, 0.294, 0.089, 0.114, black, yaw * 0.11);
-    eased(
-      -0.031 * s,
-      -0.203,
-      0.041,
-      0.231,
-      0.039,
-      0.027,
-      on ? 0xffd79f : 0x898177,
-      0,
-      0,
-      0,
-      on ? 'glow' : 'metal',
-    );
-    line(-.031*s-.116,-.232,.045,-.031*s+.116, -0.232, 0.045, 0.0032, steel, 'rod');
+    eased(-0.031 * s, -0.203, 0.041, 0.231, 0.039, 0.027, on ? 0xffd79f : 0x898177, 0, 0, 0, on ? 'glow' : 'metal');
+    line(-0.031 * s - 0.116, -0.232, 0.045, -0.031 * s + 0.116, -0.232, 0.045, 0.0032, steel, 'rod');
   });
 }
 function rear(s, type, colour) {

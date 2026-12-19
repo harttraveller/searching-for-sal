@@ -59,20 +59,33 @@ function holes() {
 }
 
 function peel() {
-  for(const sign of [-1,1]){
-    const key='rind'+sign;
-    if(!shapes[key]){
-      const g=shapes[key]=new T.PlaneGeometry(1,1,136,6);
-      const {position:p,uv}=g.attributes;
-      for(let j=0;j<p.count;j++){
-        const t=uv.getX(j),v=uv.getY(j)-.5,a=t*14.5+.19*Math.sin(11*t);
-        const width=Math.min(1,9*t,13*(1-t))*(.018+.004*Math.sin(53*t));
-        const r=.036-.012*t+.006*Math.sin(t*8)+.003*Math.cos(a*3)+v*.007*Math.sin(a)+sign*.001;
-        p.setXYZ(j,r*Math.cos(a)+.009*t,.004+.082*t*t+.009*t*Math.sin(12*t)+width*v,-r*Math.sin(a));
+  for (const sign of [-1, 1]) {
+    const key = 'rind' + sign;
+    if (!shapes[key]) {
+      const g = (shapes[key] = new T.PlaneGeometry(1, 1, 136, 6));
+      const { position: p, uv } = g.attributes;
+      for (let j = 0; j < p.count; j++) {
+        const t = uv.getX(j),
+          v = uv.getY(j) - 0.5,
+          a = t * 14.5 + 0.19 * Math.sin(11 * t);
+        const width = Math.min(1, 9 * t, 13 * (1 - t)) * (0.018 + 0.004 * Math.sin(53 * t));
+        const r =
+          0.036 -
+          0.012 * t +
+          0.006 * Math.sin(t * 8) +
+          0.003 * Math.cos(a * 3) +
+          v * 0.007 * Math.sin(a) +
+          sign * 0.001;
+        p.setXYZ(
+          j,
+          r * Math.cos(a) + 0.009 * t,
+          0.004 + 0.082 * t * t + 0.009 * t * Math.sin(12 * t) + width * v,
+          -r * Math.sin(a),
+        );
       }
       g.computeVertexNormals();
     }
-    add(key,0,0,0,1,1,1,sign>0?0xe9841a:0xf3d6ac,'stone');
+    add(key, 0, 0, 0, 1, 1, 1, sign > 0 ? 0xe9841a : 0xf3d6ac, 'stone');
   }
 }
 

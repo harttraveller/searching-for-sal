@@ -26,6 +26,11 @@ export function baseCourse() {
 export function vaultLights(hue) {
   const { x, z, dx, dz, step, y } = bakeLight;
   const salt = 0x4d474a;
+  for (const s of [-1, 1]) {
+    box(x + s * (dx + 0.023), -0.097, z, 0.047, 0.142, 2 * dz + 0.18, iron);
+    for (const t of [-1, 1]) box(x + s * (dx + 0.023), -0.159, z + t * dz, 0.119, 0.031, 0.167, salt);
+    box(x, -0.107, z + s * (dz + 0.026), 2 * dx, 0.123, 0.057, iron);
+  }
   around(x, -0.053, z, 1.9, 1.9, 0.106, dx, dz, hue, 'stone', 'ground');
   profiledSurface(() => {
     around(x, -0.026, z, 2 * dx + 0.128, 2 * dz + 0.128, 0.052 + 2 * y, dx, dz, 0x343035, 'white', 'metal');
@@ -110,17 +115,7 @@ export function vaultLights(hue) {
     for (let s of [-1, 1])
       line(a + s * 0.026, -0.035, b + 0.043, a + s * 0.026, cellarFloor, b + 0.043, 0.0029, 0x593623, 'rod');
     for (let j = 0; j < 55; j++)
-      line(
-        a - 0.026,
-        -0.039 - j * 0.048,
-        b + 0.043,
-        a + 0.026,
-        -0.039 - j * 0.048,
-        b + 0.043,
-        0.002,
-        0x69503d,
-        'rod',
-      );
+      line(a - 0.026, -0.039 - j * 0.048, b + 0.043, a + 0.026, -0.039 - j * 0.048, b + 0.043, 0.002, 0x69503d, 'rod');
   });
   section(-1, false, 'below', () => {
     bakehouse();
@@ -130,6 +125,21 @@ export function vaultLights(hue) {
 export function bakehouse() {
   const { x, z } = bakeLight;
   wall(15.39, -1.416, 12, 0.136, 2.55, 9.666, 0x80645a, 'brick');
+  for (const s of [-1, 1])
+    for (let j = 0; j < 17; j++) {
+      const y = -2.608 + j * 0.141;
+      box(
+        15.313,
+        y,
+        13.779 + s * (0.82 + 0.025 * (j % 2)),
+        0.066,
+        0.134,
+        0.232 + 0.05 * (j % 2),
+        j % 3 ? 0x906553 : 0x875a49,
+        'brick',
+      );
+    }
+  box(15.295, -0.484, 13.779, 0.147, 0.171, 1.963, 0x948173, 'stone');
   wall(15.306, -1.633, 13.779, 0.065, 2.049, 1.315, 0x5c4435, 'wood');
   for (const s of [-1, 1]) solid(15.262, -1.644, 13.779 + 0.666 * s, 0.117, 2.15, 0.083);
   for (let s of [-1, 1]) box(15.262, -1.644, 13.779 + 0.666 * s, 0.117, 2.15, 0.083, iron);
@@ -249,16 +259,7 @@ export function bakehouse() {
         j % 3 ? 0x332727 : 0x9c887b,
       );
     for (let k = 0; k < 68; k++)
-      add(
-        'pebble',
-        0.759 * cos(k * 2.4),
-        0.842,
-        0.206 + 0.206 * sin(3.21 * k),
-        0.014,
-        0.006,
-        0.016,
-        0xddbe95,
-      );
+      add('pebble', 0.759 * cos(k * 2.4), 0.842, 0.206 + 0.206 * sin(3.21 * k), 0.014, 0.006, 0.016, 0xddbe95);
     peel();
     line(-0.788, 2.421, 0.19, -0.788, 1.886, 0.19, 0.006, iron);
     pole(-0.788, 1.871, 0.19, 0.046, 0.091, iron);

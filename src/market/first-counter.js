@@ -125,23 +125,65 @@ function pickles() {
     const r = 0.085,
       h = 0.24;
     // The pickles standing in the brine, and the dill and garlic among them.
-    const pickle=loft('halfSour',[[0,0],[.003,.009],[.013,.015],[.04,.016,.016,.002],
-      [.079,.015,.016,.006],[.11,.014,.015,.003],[.134,.014,.014,-.004],[.144,.008,.008,-.007],[.146,0,0,-.008]],14);
-    for (let k=0;k<13;k++){
-      const a=k*2.4,d=.061*Math.sqrt((k+.5)/13);
-      group(d*Math.cos(a),.006,d*Math.sin(a),a+.25,()=>{
-        const scale=.86+.105*(k%5);
-        add(pickle,0,0,0,1,scale,1,k%3?0x516224:0x79823a);
-        for(let j=0;j<16;j++){
-          const t=j/16,angle=j*2.4;
-          ball(.014*Math.cos(angle),(.016+t*.11)*scale,.014*Math.sin(angle)+.005*Math.sin(t*4),.004,.005,.004,0x81964c);
+    const pickle = loft(
+      'halfSour',
+      [
+        [0, 0],
+        [0.003, 0.009],
+        [0.013, 0.015],
+        [0.04, 0.016, 0.016, 0.002],
+        [0.079, 0.015, 0.016, 0.006],
+        [0.11, 0.014, 0.015, 0.003],
+        [0.134, 0.014, 0.014, -0.004],
+        [0.144, 0.008, 0.008, -0.007],
+        [0.146, 0, 0, -0.008],
+      ],
+      14,
+    );
+    for (let k = 0; k < 13; k++) {
+      const a = k * 2.4,
+        d = 0.061 * Math.sqrt((k + 0.5) / 13);
+      group(d * Math.cos(a), 0.006, d * Math.sin(a), a + 0.25, () => {
+        const scale = 0.86 + 0.105 * (k % 5);
+        add(pickle, 0, 0, 0, 1, scale, 1, k % 3 ? 0x516224 : 0x79823a);
+        for (let j = 0; j < 16; j++) {
+          const t = j / 16,
+            angle = j * 2.4;
+          ball(
+            0.014 * Math.cos(angle),
+            (0.016 + t * 0.11) * scale,
+            0.014 * Math.sin(angle) + 0.005 * Math.sin(t * 4),
+            0.004,
+            0.005,
+            0.004,
+            0x81964c,
+          );
         }
       });
     }
-    for (let k = 0; k < 4; k++) line(0.02 * Math.cos(k * 1.6), 0.03, 0.02 * Math.sin(k * 1.6), 0.05 * Math.cos(k * 1.6 + 0.4), 0.19, 0.05 * Math.sin(k * 1.6 + 0.4), 0.0018, 0x5e6a2a);
-    for (let k = 0; k < 3; k++) ball(0.055 * Math.cos(k * 2.1 + 1), 0.025 + k * 0.05, 0.055 * Math.sin(k * 2.1 + 1), 0.016, 0.014, 0.016, 0xece4cc);
+    for (let k = 0; k < 4; k++)
+      line(
+        0.02 * Math.cos(k * 1.6),
+        0.03,
+        0.02 * Math.sin(k * 1.6),
+        0.05 * Math.cos(k * 1.6 + 0.4),
+        0.19,
+        0.05 * Math.sin(k * 1.6 + 0.4),
+        0.0018,
+        0x5e6a2a,
+      );
+    for (let k = 0; k < 3; k++)
+      ball(
+        0.055 * Math.cos(k * 2.1 + 1),
+        0.025 + k * 0.05,
+        0.055 * Math.sin(k * 2.1 + 1),
+        0.016,
+        0.014,
+        0.016,
+        0xece4cc,
+      );
     // The brine's top, cloudy, and the glass round it.
-    pole(0, 0.2, 0, r - 0.006, 0.002, 0xb7b06a, "white","bottleglass");
+    pole(0, 0.2, 0, r - 0.006, 0.002, 0xb7b06a, 'white', 'bottleglass');
     pole(0, h / 2, 0, r, h, glass, 'white', 'bottleglass');
     pole(0, h + 0.004, 0, r - 0.004, 0.008, glass, 'white', 'bottleglass');
     // The tin lid lifts on its hinge of habit: set back crooked.
@@ -170,9 +212,35 @@ function pickles() {
 function spike() {
   group(-0.08, top, -0.24, -0.2, () => {
     pole(0, 0.006, 0, 0.07, 0.012, iron, 'white', 'metal');
-    add(loft('ticketSpike',[[0,.009],[.016,.006],[.02,.0025],[.138,.0025],[.165,0]],16),0,.012,0,1,1,1,0xa39e93,'white',0,0,0,'metal');
+    add(
+      loft(
+        'ticketSpike',
+        [
+          [0, 0.009],
+          [0.016, 0.006],
+          [0.02, 0.0025],
+          [0.138, 0.0025],
+          [0.165, 0],
+        ],
+        16,
+      ),
+      0,
+      0.012,
+      0,
+      1,
+      1,
+      1,
+      0xa39e93,
+      'white',
+      0,
+      0,
+      0,
+      'metal',
+    );
     spiked.forEach((_, i) => {
-      group(0.004 * Math.sin(i * 3), 0.03 + i * 0.012, 0, 0.6 * i - 0.4, () => slip('mkFirstSpike' + i, 0, 0, 0, 0.075, 0xfbf6e6, 0, -pi / 2, 0.08 * (i - 1)));
+      group(0.004 * Math.sin(i * 3), 0.03 + i * 0.012, 0, 0.6 * i - 0.4, () =>
+        slip('mkFirstSpike' + i, 0, 0, 0, 0.075, 0xfbf6e6, 0, -pi / 2, 0.08 * (i - 1)),
+      );
     });
   });
 }

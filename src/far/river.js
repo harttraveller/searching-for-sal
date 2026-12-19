@@ -76,14 +76,23 @@ function shore() {
 
 // Three glass towers on West Street between Perry and Charles.
 export function glassTowers() {
-  for (const [z, h] of [
-    [-12, 52.3],
-    [7, 52.3],
-    [-35, 52.3],
+  // A different glass tint per tower also changes the lamp selection
+  // threshold in the curtain wall shader.
+  for (const [z, c, offset] of [
+    [-12, 0x8a959c, -2],
+    [7, 0x81959f, 2],
+    [-35, 0x969da1, 0],
   ]) {
-    body(C - 306, z, 16, 14, -0.3, h, 0x8a959c, 'curtainwall');
-    crown(C - 306, z, 16.4, 14.4, h, 0.6, 0xd9dcd8);
-    crown(C - 306, z, 6, 5, h + 0.6, 3, 0x9a9c98);
+    const h = 52.3,
+      x = C - 306;
+    body(x, z, 16, 14, -0.3, h + 0.3, c, 'curtainwall');
+    crown(x, z, 16.4, 14.4, h, 0.6, 0xd9dcd8);
+    crown(x + offset, z, 6, 5, h + 0.6, 3, 0x9a9c98);
+    crown(x + offset, z, 6.276, 5.322, h + 3.6, 0.344, 0x636b70);
+    for (const side of [-1, 1]) {
+      for (const d of [-1, 1]) crown(x + 7.872 * side, z + d * 6.917, 0.365, 0.339, 0, h, 0xb9c5c9);
+      crown(x - 4 * side, z + 4.218, 2.4, 1.629, h + 0.6, 1.184, 0x777f83);
+    }
   }
 }
 

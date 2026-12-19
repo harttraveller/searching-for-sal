@@ -35,32 +35,53 @@ function stack(x, y, z, id, n) {
       box(0, 0.022, 0, 0.214, 0.032, 0.282, paper);
       for (let a of [0.003, 0.038]) box(0, a, 0, 0.229, 0.005, 0.288, col);
       box(-0.106, 0.021, 0, 0.022, 0.033, 0.29, col);
-      const t=(id+j)%8;
-      const titles=['NIGHT TRAIN','THE RIVER','TIDELINES','HARBOUR','SALT AIR','DUSK','HUDSON ST.','THE CROSSING'];
-      spine('flatSpine'+t,titles[t],-.1174,.021,0,.14,.019,'#473326','#ffdc91','Georgia',-pi/2);
+      const t = (id + j) % 8;
+      const titles = [
+        'NIGHT TRAIN',
+        'THE RIVER',
+        'TIDELINES',
+        'HARBOUR',
+        'SALT AIR',
+        'DUSK',
+        'HUDSON ST.',
+        'THE CROSSING',
+      ];
+      spine('flatSpine' + t, titles[t], -0.1174, 0.021, 0, 0.14, 0.019, '#473326', '#ffdc91', 'Georgia', -pi / 2);
       for (let s of [-1, 1]) box(-0.118, 0.021, s * 0.087, 0.003, 0.024, 0.008, brass);
     });
 }
 function trunk(x, y, z, w, col) {
-  eased(x,y+.096,z,w,.185,.413,col);
-  eased(x,y+.237,z,w,.099,.413,col,0,0,0,'lit','white',.26);
-  box(x,y+.19,z,w+.009,.01,.42,ink);
-  for (const s of [-1,1]){
-    const a=x+w*.31*s;
-    eased(a,y+.148,z,.035,.295,.426,mahogany);
-    eased(a,y+.18,z+.218,.058,.073,.009,brass);
-    box(a,y+.18,z+.223,.033,.044,.004,ink);
-    eased(a,y+.193,z+.227,.023,.039,.006,brass);
-    face(a,y+.171,z+.229,.008,.006,brass);
-    face(a,y+.17,z+.233,.003,.002,ink);
-    box(a,y+.19,z-.218,.067,.061,.008,brass);
-    line(a-.036,y+.19,z-.225,a+.036,y+.19,z-.225,.006,brass);
-    for(const q of [-1,1]) face(a+q*.022,y+.18,z+.224,.003,.004,ink);
-    eased(x+s*.089,y+.135,z+.213,.037,.045,.014,brass);
-    face(x+s*.089,y+.135,z+.222,.009,.008,ink);
+  eased(x, y + 0.096, z, w, 0.185, 0.413, col);
+  eased(x, y + 0.237, z, w, 0.099, 0.413, col, 0, 0, 0, 'lit', 'white', 0.26);
+  box(x, y + 0.19, z, w + 0.009, 0.01, 0.42, ink);
+  for (const s of [-1, 1]) {
+    const a = x + w * 0.31 * s;
+    eased(a, y + 0.148, z, 0.035, 0.295, 0.426, mahogany);
+    eased(a, y + 0.18, z + 0.218, 0.058, 0.073, 0.009, brass);
+    box(a, y + 0.18, z + 0.223, 0.033, 0.044, 0.004, ink);
+    eased(a, y + 0.193, z + 0.227, 0.023, 0.039, 0.006, brass);
+    face(a, y + 0.171, z + 0.229, 0.008, 0.006, brass);
+    face(a, y + 0.17, z + 0.233, 0.003, 0.002, ink);
+    box(a, y + 0.19, z - 0.218, 0.067, 0.061, 0.008, brass);
+    line(a - 0.036, y + 0.19, z - 0.225, a + 0.036, y + 0.19, z - 0.225, 0.006, brass);
+    for (const q of [-1, 1]) face(a + q * 0.022, y + 0.18, z + 0.224, 0.003, 0.004, ink);
+    eased(x + s * 0.089, y + 0.135, z + 0.213, 0.037, 0.045, 0.014, brass);
+    face(x + s * 0.089, y + 0.135, z + 0.222, 0.009, 0.008, ink);
   }
-  const grip=pipe('caseGrip',[[-.089,0,0],[-.084,0,.024],[-.066,0,.041],[0,0,.053],[.066,0,.041],[.084,0,.024],[.089,0,0]],.011);
-  add(grip,x,y+.135,z+.218,1,1,1,ink);
+  const grip = pipe(
+    'caseGrip',
+    [
+      [-0.089, 0, 0],
+      [-0.084, 0, 0.024],
+      [-0.066, 0, 0.041],
+      [0, 0, 0.053],
+      [0.066, 0, 0.041],
+      [0.084, 0, 0.024],
+      [0.089, 0, 0],
+    ],
+    0.011,
+  );
+  add(grip, x, y + 0.135, z + 0.218, 1, 1, 1, ink);
 }
 function face(x, y, z, r, d, c) {
   add('pole', x, y, z, 2 * r, d, 2 * r, c, 'white', pi / 2);

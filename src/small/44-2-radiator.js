@@ -38,9 +38,34 @@ export function radiator44() {
     // The grazed edge: bites through to the boards.
     const r = seeded(4471);
     for (let k = 0; k < 11; k++)
-      add('pebble', -0.024 + k * 0.0048, 0.0004, -0.0118 + 0.0015 * r(), 0.004 + 0.002 * r(), 0.0003, 0.0035 + 0.002 * r(), 0x4a3424, 'white', 0, r() * 3, 0, 'petal');
+      add(
+        'pebble',
+        -0.024 + k * 0.0048,
+        0.0004,
+        -0.0118 + 0.0015 * r(),
+        0.004 + 0.002 * r(),
+        0.0003,
+        0.0035 + 0.002 * r(),
+        0x4a3424,
+        'white',
+        0,
+        r() * 3,
+        0,
+        'petal',
+      );
     // Silverfish droppings, pepper on the card.
-    for (let k = 0; k < 9; k++) ball(-0.015 + 0.004 * k, 0.0005, -0.004 + 0.003 * Math.sin(k * 2.3), 0.0005, 0.0004, 0.0005, 0x1c1814, 'white', 'petal');
+    for (let k = 0; k < 9; k++)
+      ball(
+        -0.015 + 0.004 * k,
+        0.0005,
+        -0.004 + 0.003 * Math.sin(k * 2.3),
+        0.0005,
+        0.0004,
+        0.0005,
+        0x1c1814,
+        'white',
+        'petal',
+      );
   });
   // The grazer, at the torn edge, swinging its head along it.
   animateParts(
@@ -54,11 +79,36 @@ export function radiator44() {
   // The dust of the heater's dry corner: fluff, a hair, grit, a cast skin.
   const r = seeded(812);
   for (let k = 0; k < 7; k++)
-    fluff(x-.25+r()*.4,z-.04+r()*.08,.006+r()*.006+r()*.003,0x9a948a);
-  for (let k = 0; k < 18; k++) add('pebble', x - 0.2 + r() * 0.3, 0.0004, z - 0.03 + r() * 0.07, 0.0008, 0.0006, 0.0009, r() < 0.5 ? 0x5a5048 : 0x8a7a66, 'white', 0, r() * 3, 0, 'petal');
+    fluff(x - 0.25 + r() * 0.4, z - 0.04 + r() * 0.08, 0.006 + r() * 0.006 + r() * 0.003, 0x9a948a);
+  for (let k = 0; k < 18; k++)
+    add(
+      'pebble',
+      x - 0.2 + r() * 0.3,
+      0.0004,
+      z - 0.03 + r() * 0.07,
+      0.0008,
+      0.0006,
+      0.0009,
+      r() < 0.5 ? 0x5a5048 : 0x8a7a66,
+      'white',
+      0,
+      r() * 3,
+      0,
+      'petal',
+    );
   line(x - 0.22, 0.0003, z + 0.01, x - 0.04, 0.0003, z - 0.02, 0.00005, 0x2a1a12, 'pole', 'white', 'petal');
   group(x - 0.07, 0.0006, z + 0.045, 2.1, () => {
-    for (let k = 0; k < 6; k++) add('ball', 0.003 - k * 0.0012, 0, 0, 0.0011, 0.0005, 0.0024 - k * 0.0003, 0xe4e0d6, 'white', 0, 0, 0, 'petal');
+    for (let k = 0; k < 6; k++)
+      add('ball', 0.003 - k * 0.0012, 0, 0, 0.0011, 0.0005, 0.0024 - k * 0.0003, 0xe4e0d6, 'white', 0, 0, 0, 'petal');
   });
-  found('44-2-radiator', 'Lace', 'Walked under Ruth Ellison’s radiator at 8 mm and watched a silverfish eat a Bijou ticket.', x - 0.12, 0, z + 0.02, 0.05, 0.009);
+  found(
+    '44-2-radiator',
+    'Lace',
+    'Walked under Ruth Ellison’s radiator at 8 mm and watched a silverfish eat a Bijou ticket.',
+    x - 0.12,
+    0,
+    z + 0.02,
+    0.05,
+    0.009,
+  );
 }

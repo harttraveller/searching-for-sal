@@ -15,15 +15,23 @@ const red = 0xc0222e,
   hook = 0x8a7a5a,
   rope = 0xd9ceb0;
 
-// A right-angled triangle of cloth, legs along +x and +y from the origin.
-function wedgeShape() {
-  if (shapes.secondWedge) return;
-  const s = new T.Shape();
-  s.moveTo(0, 0);
-  s.lineTo(1, 0);
-  s.lineTo(0, 1);
-  s.closePath();
-  shapes.secondWedge = new T.ExtrudeGeometry(s, { depth: 1, bevelEnabled: false }).translate(0, 0, -0.5);
+// Follow the same folds across neighbouring colour fields. All fields
+// include the same grid lines, including the diagonal seam of O.
+function panel(name, a, b, c, d, diagonal, phase, thickness) {
+  if (shapes[name]) return name;
+  const xs = [a, ...Array.from({ length: 23 }, (_, k) => (k + 1) / 24).filter((x) => a < x && x < c), c];
+  const cloth = new T.BoxGeometry(1, 1, 1, xs.length - 1, 4, 1);
+  const p = cloth.attributes.position;
+  for (let j = 0; j < p.count; j++) {
+    const u = xs[Math.round((p.getX(j) + 0.5) * (xs.length - 1))];
+    const t = 0.5 - p.getY(j);
+    const v = diagonal === 1 ? t * (1 - u) : diagonal === -1 ? 1 - u + t * u : b + (d - b) * t;
+    const ripple = 0.017 * Math.sin(u * 14 + phase) + 0.005 * Math.sin(u * 31 + phase);
+    p.setXYZ(j, u, -v, p.getZ(j) * thickness + ripple * (0.2 + v));
+  }
+  cloth.computeVertexNormals();
+  shapes[name] = cloth;
+  return name;
 }
 
 // Each flag is drawn in a W × H rectangle centred on (0, 0), hoist at -x.
@@ -59,7 +67,6 @@ const designs = {
 };
 
 export function veraFlags() {
-  wedgeShape();
   const r = rng('vera-flags');
   const word = 'STGEORGE';
   const W = 0.62,
@@ -90,39 +97,27 @@ export function veraFlags() {
     // Toggle and becket at the hoist: a wooden peg and a loop of line.
     line(hx, yAt(hx), z, hx, yTop, z, 0.003, rope);
     box(hx - 0.012, yTop + 0.012, z, 0.05, 0.011, 0.011, 0x7b5a36, 'wood', 0, 0, 0.3);
-    line(hx, yTop - H, z, hx, yTop - H - 0.06, z, 0.003, rope);
-    // The cloth sways about the hoist's top corner; blocks are placed from
-    // it so the pattern stays together.
-    designs[word[i]](
-      (a, b, c, d, colour) => {
-        const mx = (a + c) / 2,
-          my = (b + d) / 2;
-        const dx = mx * W,
-          dy = -my * H;
-        const cs = Math.cos(sway),
-          sn = Math.sin(sway);
-        add(
-          'box',
-          hx + dx * cs - dy * sn,
-          yTop + dx * sn + dy * cs,
-          z + Math.sin(lean) * dy,
-          (c - a) * W,
-          (d - b) * H,
-          0.004 + (colour === white ? 0 : 0.0006),
-          colour,
-          'white',
-          lean,
-          0,
-          sway,
-        );
-      },
-      (u, v, colour) => {
-        const dx = u * W,
-          dy = -v * H;
-        const cs = Math.cos(sway),
-          sn = Math.sin(sway);
-        add('secondWedge', hx + dx * cs - dy * sn, yTop + dx * sn + dy * cs, z + Math.sin(lean) * dy, W, H, 0.0046, colour, 'white', lean, 0, sway + (u ? Math.PI : 0));
-      },
-    );
+    const end = hx + W * Math.cos(sway);
+    line(end, yAt(end), z, end, yTop + W * Math.sin(sway), z, 0.003, rope);
+    for (const u of [0, W]) ball(hx + u * Math.cos(sway), yTop + u * Math.sin(sway), z, 0.015, 0.015, 0.012, hook);
+    let field = 0;
+    const piece = (a, b, c, d, colour, diagonal = 0) => {
+      const name = 'flagCloth' + i + '-' + field++;
+      add(
+        panel(name, a, b, c, d, diagonal, i, 0.004 + field * 0.0007),
+        hx,
+        yTop,
+        z,
+        W,
+        H,
+        1,
+        colour,
+        'white',
+        lean,
+        0,
+        sway,
+      );
+    };
+    designs[word[i]](piece, (u, v, colour) => piece(0, 0, 1, 1, colour, u ? -1 : 1));
   }
 }

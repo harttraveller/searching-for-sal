@@ -86,27 +86,14 @@ export function mechanics(i) {
   const corrosion = i === 1 || i === 6 ? oxide : steel;
   // Gear case and axle tubes. The stepped rear cover bolts to a flange.
   for (const s of [-1, 1]) {
-    for(const x of [.13,.532,.64]){
-      add('round',x*s,.201,-1.465,.122,.031,.122,corrosion,'white',0,0,pi/2);
-      if(x>.5) line(x*s,.232,-1.465,x*s,.317,-1.39,.02,steel);
+    for (const x of [0.13, 0.532, 0.64]) {
+      add('round', x * s, 0.201, -1.465, 0.122, 0.031, 0.122, corrosion, 'white', 0, 0, pi / 2);
+      if (x > 0.5) line(x * s, 0.232, -1.465, x * s, 0.317, -1.39, 0.02, steel);
     }
     line(0.12 * s, 0.192, -1.466, 0.659 * s, 0.205, -1.464, 0.047, soot, 'pole');
     for (let k = 0; k < 4; k++) {
       const x = (0.188 + 0.027 * k) * s;
-      add(
-        'cap',
-        x,
-        0.194,
-        -1.466,
-        0.133 - k * 0.006,
-        0.025,
-        0.133 - k * 0.006,
-        black,
-        'white',
-        0,
-        0,
-        (-s * pi) / 2,
-      );
+      add('cap', x, 0.194, -1.466, 0.133 - k * 0.006, 0.025, 0.133 - k * 0.006, black, 'white', 0, 0, (-s * pi) / 2);
     }
     for (const sign of [-1, 1]) {
       const x = 0.596 * s,
@@ -141,8 +128,7 @@ export function mechanics(i) {
     bolt(0.178 * s, 0.173, -0.31, 0.024);
   }
   add('hub', 0, 0.13, 0.537, 0.079, 0.195, 0.079, nickel, 'meshFlex', pi / 2, 0, 0, 'metal');
-  for (const z of [0.44, 0.632])
-    add('hub', 0, 0.13, z, 0.084, 0.027, 0.084, steel, 'white', pi / 2, 0, 0, 'metal');
+  for (const z of [0.44, 0.632]) add('hub', 0, 0.13, z, 0.084, 0.027, 0.084, steel, 'white', pi / 2, 0, 0, 'metal');
   // A drain with a sealing washer, safety wire, and the garage's sticker.
   add('hub', -0.034, 0.093, 1.581, 0.058, 0.009, 0.058, 0x8f522e, 'white', 0, 0, 0, 'metal');
   ring(-0.034, 0.087, 1.581, 0.019, 0.0027, 0xbd793e, pi / 2, 0, 'metal');

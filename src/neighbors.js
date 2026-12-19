@@ -78,7 +78,13 @@ function rowhouse(key, corner) {
   const y = key % 3 ? 1.655 : 1.253,
     h = y + stories * 3.152 + 0.136;
   const flip = key % 5 === 2 ? -1 : 1;
-  box(0, h * 0.5 - 0.036, -5.449, 6.921, h + 0.073, 10.92, wall, key % 3 === 1 ? 'ashlar' : 'fieldRed');
+  box(0, h * 0.5 - 0.036, -5.449, 6.921, h + 0.073, 10.92, wall, key % 3 === 1 ? 'flemish' : 'fieldRed');
+  for (const s of [-1, 1]) {
+    trim(3.318 * s, h + 0.32, -5.49, 0.273, 0.46, 10.98, wall);
+    trim(3.318 * s, h + 0.564, -5.49, 0.327, 0.072, 11, stone);
+    trim(3.452 * s, h / 2, -10.56, 0.119, h, 0.124, iron);
+    for (let i = 0; i < stories; i++) trim(3.462 * s, y + i * 3.152, -5.48, 0.09, 0.079, 10.89, paint);
+  }
   trim(0, h + 0.029, -5.497, 7.032, 0.32, 11.319, cornice);
   trim(0, h - 0.166, 0.208, 6.939, 0.114, 0.524, iron);
   trim(0, h + 0.286, 0.13, 7.046, 0.138, 0.587, paint);
@@ -97,9 +103,16 @@ function rowhouse(key, corner) {
       // Every other pane is switched: dark glass by day, lit once the
       // shared lampPower passes its own point (the convention of city/near.js).
       const lit = (i + 3 * k + key) % 2 === 0,
-        glass = lit ? 0xff0000 | (12 + ((37 + 71 * (i + 2) + 29 * k + 13 * key) % 236)) : i + k === 0 ? 0x475063 : 0x454249;
+        glass = lit
+          ? 0xff0000 | (12 + ((37 + 71 * (i + 2) + 29 * k + 13 * key) % 236))
+          : i + k === 0
+            ? 0x475063
+            : 0x454249;
       trim(x, v, 0.043, 1.237, 1.948, 0.072, iron);
       trim(x, v, 0.089, 1.066, 1.789, 0.032, glass);
+      for (const s of [-1, 1]) trim(x + s * 0.551, v, 0.119, 0.069, 1.838, 0.062, paint);
+      trim(x, v, 0.113, 0.035, 1.773, 0.034, cornice);
+      if ((k + key + i) % 3 === 0) trim(x, v + 0.671, 0.109, 1.075, 0.4, 0.008, 0xb5a389);
       trim(x, v - 0.136, 0.119, 1.139, 0.07, 0.061, iron);
       trim(x, v - 1.006, 0.131, 1.404, 0.14, 0.284, paint);
       if (k === 0 || key % 3 === 1) crown(x, v + 0.995, 0.119, 1.465, paint);
@@ -203,6 +216,14 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1, wall = false) {
   const bark = 0x3e3127,
     season = n % 4 === 3 ? null : seasons[n % 3],
     H = (5.2 + 1.6 * r()) * size;
+  boughArt();
+  // Billows of forked twigs on crossing planes at the branch tips.
+  function spray(x, y, z, w, h, c, turn) {
+    for (let j = 0; j < 3; j++) {
+      plane(x, y, z, w, h, c, 'bough', turn + (j * pi) / 3, j === 2 ? -1.06 : 0.09, 0.27 * Math.sin(turn + j), 'leaf');
+    }
+  }
+  line(X, 2.58 * size, Z, X, H - 0.56 * size, Z, 0.089 * size, bark, 'twig', 'white', 'ledge');
   add('twig', X, 1.3 * size, Z, 0.32 * size, 2.6 * size, 0.32 * size, bark, 'white', 0, 0, 0, 'ledge');
   const limbs = 5;
   for (let j = 0; j < limbs; j++) {
@@ -244,7 +265,11 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1, wall = false) {
           leaf = season[Math.floor(r() * 4)],
           turn = r() * 3,
           v = branch ? fits(x3, z3, w) : 0;
-        if (v) add(lump, x3, y2 + (0.15 + 0.35 * (k % 2) - 0.2 * (k > 1)) * size, z3, v, v * tall, v, leaf, 'white', 0, turn, 0, 'ledge');
+        if (v) {
+          const h = y2 + (0.12 + 0.32 * (k % 2) - 0.23 * (k > 1)) * size;
+          line(x2, y2, z2, x3, h + 0.09 * size, z3, 0.024 * size, bark, 'twig', 'white', 'ledge');
+          spray(x3, h + v * 0.24, z3, v * 1.24, v * tall * 1.36, leaf, turn);
+        }
       }
     }
   }
@@ -254,9 +279,9 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1, wall = false) {
       turn = r() * 3,
       top = fits(X, Z, 2.6 * size),
       heart = fits(X + 0.3 * size, Z - 0.2 * size, 3.4 * size);
-    if (top) add(lump, X, H + 0.6 * size, Z, top, (1.9 / 2.6) * top, top, leaf, 'white', 0, turn, 0, 'ledge');
+    if (top) spray(X, H + 0.2 * size, Z, top, top * 0.91, leaf, turn);
     if (heart)
-      add(lump, X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, heart, (2 / 3.4) * heart, heart, season[1] - 0x0a0a04, 'white', 0, 0, 0, 'ledge');
+      spray(X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, heart, heart * 0.77, season[1] - 0x0a0a04, turn + 0.72);
   }
 }
 
@@ -294,6 +319,27 @@ function court() {
   // 121 Charles. The white clapboards and a bank of glazed porch windows
   // are almost hidden behind the ivy and the locked gate.
   trim(0, 2.823, -3.272, 7.02, 5.699, 6.57, 0xf7f4e7);
+  for (const s of [-1, 1]) {
+    group(s * 3.51, 0, -3.272, (s * pi) / 2, () => {
+      for (let j = 0; j < 24; j++) trim(0, 0.16 + j * 0.231, 0.014, 6.576, 0.027, 0.03, 0xb9b7ae);
+      for (const x of [-2, 0, 2])
+        for (const y of [1.46, 4.08]) {
+          trim(x, y, 0.062, 1.04, 1.62, 0.109, 0x364c51);
+          for (const u of [-1, 1]) trim(x + 0.541 * u, y, 0.126, 0.08, 1.795, 0.092, 0xf1eddd);
+          trim(x, y, 0.136, 0.046, 1.56, 0.05, 0xdacbac);
+          for (const v of [-0.83, 0, 0.83]) trim(x, y + v, 0.133, 1.18, 0.074, 0.112, 0xdacbac);
+        }
+    });
+    trim(0, 5.701, -3.272 + s * 3.382, 7.572, 0.184, 0.178, 0xd7d3c8);
+    trim(s * 3.666, 5.701, -3.272, 0.16, 0.178, 6.74, 0xd7d3c8);
+  }
+  trim(0, 5.765, -3.272, 7.51, 0.121, 6.941, 0x554d48);
+  for (let j = 0; j < 10; j++) trim(-3.42 + j * 0.76, 5.834, -3.272, 0.043, 0.037, 6.928, iron);
+  trim(-2.07, 6.352, -1.22, 0.806, 0.085, 1.012, stone);
+  for (const s of [-1, 1]) stile(-2.07, 6.525, -1.22 + 0.218 * s, 0.241, 0.33, 0x9f5641);
+  trim(1.516, 6.036, -3.014, 1.12, 0.48, 1.533, 0x435051);
+  trim(1.516, 6.29, -3.014, 1.21, 0.058, 1.61, 0x8f9e9c);
+  for (let j = 0; j < 5; j++) trim(1.516, 6.328, -3.72 + j * 0.357, 1.24, 0.058, 0.052, iron);
   for (let j = 0; j < 24; j++) trim(0, 0.16 + j * 0.231, 0.038, 7.029, 0.027, 0.055, 0xb9b7ae);
   for (let x of [-2.4, 0.67, 2.17]) {
     trim(x, 4.111, 0.13, 0.971, 1.53, 0.127, 0x2e4549);
@@ -312,19 +358,7 @@ function court() {
   for (let s of [-1, 1]) {
     trim(s * 6.865, 1, 5.875, 10.09, 2.24, 0.53, 0x88604c);
     for (let j = 0; j < 9; j++)
-      plane(
-        s * (2.513 + j),
-        1.56,
-        6.246,
-        2.264,
-        3.377,
-        0x569950,
-        'bough',
-        0.16 * j - 0.638,
-        -0.158,
-        pi,
-        'leaf',
-      );
+      plane(s * (2.513 + j), 1.56, 6.246, 2.264, 3.377, 0x569950, 'bough', 0.16 * j - 0.638, -0.158, pi, 'leaf');
   }
 }
 export function neighbors(center, lane) {
@@ -404,6 +438,11 @@ export function whiteHorse(edge, z) {
       0,
       'sign',
     );
+    for (const a of [0.193, 1.406]) {
+      trim(4.021, 3.484, a, 0.119, 0.119, 1.71, iron);
+      line(4.021, 2.849, 0.136, 4.021, 3.486, a, 0.058, iron);
+    }
+    trim(4.021, 3.351, 0.054, 0.215, 0.721, 0.172, iron);
     trim(4.021, 4.714, 1.242, 0.126, 2.41, 2.479, 0x163e34);
     plane(
       3.946,

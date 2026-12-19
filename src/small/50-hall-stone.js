@@ -19,16 +19,75 @@ const calcite = 0xe4dccb,
   lumen = 0x5a5448;
 
 function plate(x, z, r) {
-  add(loft('calcitePlate',[[0,1],[.01,.92],[.01,0]]),x,.00017,z,r,.001,r,calcite,'white',0,0,0,'porcelain');
-  add(loft('calciteBorder',[[0,1],[0,.93]]),x,.0002,z,r,.001,r,edge,'white',0,0,0,'porcelain');
+  add(
+    loft('calcitePlate', [
+      [0, 1],
+      [0.01, 0.92],
+      [0.01, 0],
+    ]),
+    x,
+    0.00017,
+    z,
+    r,
+    0.001,
+    r,
+    calcite,
+    'white',
+    0,
+    0,
+    0,
+    'porcelain',
+  );
+  add(
+    loft('calciteBorder', [
+      [0, 1],
+      [0, 0.93],
+    ]),
+    x,
+    0.0002,
+    z,
+    r,
+    0.001,
+    r,
+    edge,
+    'white',
+    0,
+    0,
+    0,
+    'porcelain',
+  );
   for (let k = 0; k < 18; k++) {
     const a = (k / 18) * 2 * pi;
-    line(x + Math.cos(a) * r * 0.55, 0.00024, z + Math.sin(a) * r * 0.55, x + Math.cos(a) * r * 0.92, 0.00024, z + Math.sin(a) * r * 0.92, r * 0.015, 0xbab09e, 'pole', 'white', 'porcelain');
+    line(
+      x + Math.cos(a) * r * 0.55,
+      0.00024,
+      z + Math.sin(a) * r * 0.55,
+      x + Math.cos(a) * r * 0.92,
+      0.00024,
+      z + Math.sin(a) * r * 0.92,
+      r * 0.015,
+      0xbab09e,
+      'pole',
+      'white',
+      'porcelain',
+    );
   }
   // The lumen, five-rayed in this kind.
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * 2 * pi;
-    line(x, 0.00026, z, x + Math.cos(a) * r * 0.22, 0.00026, z + Math.sin(a) * r * 0.22, r * 0.027, lumen, 'pole', 'white', 'porcelain');
+    line(
+      x,
+      0.00026,
+      z,
+      x + Math.cos(a) * r * 0.22,
+      0.00026,
+      z + Math.sin(a) * r * 0.22,
+      r * 0.027,
+      lumen,
+      'pole',
+      'white',
+      'porcelain',
+    );
   }
 }
 

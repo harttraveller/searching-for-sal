@@ -66,7 +66,9 @@ export function shipping(x, z, yaw, w = 0.448, d = 0.411, h = 0.359, tint = 0xad
     solid(0, h / 2, 0, w, h, d);
     for (let s of [-1, 1]) {
       box(s * (w / 2 - 0.005), h / 2, 0, 0.01, h, d, tint);
-      box(0, h / 2, (d / 2 - 0.004) * s, w - 0.012, h, 0.009, tint);
+      box(0, h / 2, (d / 2 - 0.0045) * s, w - 0.02, h, 0.009, tint);
+      // A return tab glued to the inside of the adjoining wall.
+      box(s * (w / 2 - 0.024), h / 2, s * (d / 2 - 0.011), 0.028, h - 0.006, 0.004, 0x967046);
       if (!closed) {
         box((w / 2 + 0.027) * s, h + 0.049, 0, 0.116, 0.007, d, tint, 'white', 0, 0, s * 1.09);
         box(0, h + 0.051, (d / 2 + 0.053) * s, w - 0.012, 0.007, 0.151, tint, 'white', 0, -s * 0.774);

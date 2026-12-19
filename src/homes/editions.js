@@ -389,8 +389,7 @@ function object(kind, tint, key) {
     for (let k = 0; k < 14; k++) box(-0.108 + k * 0.009, 0.081, 0.048, 0.005, 0.116, 0.006, brass);
     box(0.071, 0.113, 0.048, 0.079, 0.044, 0.005, cream);
     for (let i = 0; i < 12; i++) box(0.04 + 0.0055 * i, 0.113, 0.052, 0.001, 0.021, 0.004, ink);
-    for (const s of [-1, 1])
-      add('pole', 0.071 + s * 0.023, 0.049, 0.054, 0.036, 0.022, 0.036, ink, 'white', pi / 2);
+    for (const s of [-1, 1]) add('pole', 0.071 + s * 0.023, 0.049, 0.054, 0.036, 0.022, 0.036, ink, 'white', pi / 2);
     line(-0.089, 0.164, 0, 0.081, 0.39, 0, 0.0027, brass);
   } else if (kind === 'film') {
     for (let j = 0; j < 2; j++) {
@@ -402,14 +401,47 @@ function object(kind, tint, key) {
       for (let k = 0; k < 3; k++) box(x, 0.018 + k * 0.012, 0.032, 0.031, 0.004, 0.003, ink);
     }
     box(0.013, 0.002, 0.048, 0.16, 0.002, 0.031, 0x572e22, 'white', 0.085);
-    for (let i = 0; i < 5; i++)
-      box(-0.051 + 0.032 * i, 0.003, 0.053 - 0.0027 * i, 0.027, 0.001, 0.021, 0x241b18);
+    for (let i = 0; i < 5; i++) box(-0.051 + 0.032 * i, 0.003, 0.053 - 0.0027 * i, 0.027, 0.001, 0.021, 0x241b18);
   } else if (kind === 'spools') {
     for (let j = -1; j <= 1; j++) {
-      const x=j*.083,c=[tint,0xd59724,0x663638][j+1];
-      add(loft('sewingBobbin',[[0,.011],[0,.039],[.01,.039],[.01,.018],[.108,.018],[.108,.039],[.119,.039],[.119,.011],[0,.011]]),x,0,0,1,1,1,cream);
-      add(loft('silk',[[.011,.015],[.011,.033],[.107,.033],[.107,.015]]),x,0,0,1,1,1,c);
-      for(let i=0;i<21;i++)ring(x,.014+i*.0045,0,.033,.0022,c,pi/2+.026*Math.sin(i));
+      const x = j * 0.083,
+        c = [tint, 0xd59724, 0x663638][j + 1];
+      add(
+        loft('sewingBobbin', [
+          [0, 0.011],
+          [0, 0.039],
+          [0.01, 0.039],
+          [0.01, 0.018],
+          [0.108, 0.018],
+          [0.108, 0.039],
+          [0.119, 0.039],
+          [0.119, 0.011],
+          [0, 0.011],
+        ]),
+        x,
+        0,
+        0,
+        1,
+        1,
+        1,
+        cream,
+      );
+      add(
+        loft('silk', [
+          [0.011, 0.015],
+          [0.011, 0.033],
+          [0.107, 0.033],
+          [0.107, 0.015],
+        ]),
+        x,
+        0,
+        0,
+        1,
+        1,
+        1,
+        c,
+      );
+      for (let i = 0; i < 21; i++) ring(x, 0.014 + i * 0.0045, 0, 0.033, 0.0022, c, pi / 2 + 0.026 * Math.sin(i));
     }
   } else if (kind === 'teapot') {
     ball(0, 0.069, 0, 0.159, 0.145, 0.156, tint);
@@ -440,11 +472,16 @@ function object(kind, tint, key) {
   } else {
     for (let i = 0; i < 5; i++) box(0, 0.002 + 0.004 * i, 0, 0.157, 0.003, 0.091, cream, 'white', 0.073 * i);
     if (kind === 'ticket') {
-      const [print] = sheet('stub-' + key, 'plain', stubs[key] ?? '#ADMIT ONE|=Bijou Theatre|=No. 0' + (key?.length ?? 4) + '17', {
-        paper: '#fbf0d8',
-        print: '#2b2424',
-        px: 44,
-      });
+      const [print] = sheet(
+        'stub-' + key,
+        'plain',
+        stubs[key] ?? '#ADMIT ONE|=Bijou Theatre|=No. 0' + (key?.length ?? 4) + '17',
+        {
+          paper: '#fbf0d8',
+          print: '#2b2424',
+          px: 44,
+        },
+      );
       group(0, 0.0196, 0, 0.292, () => plane(0, 0, 0, 0.146, 0.0905, 0xffffff, print, 0, -pi / 2, 0, 'sign'));
     } else pole(0.029, 0.023, -0.014, 0.017, 0.007, 0xb02b24);
   }

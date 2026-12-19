@@ -1,4 +1,4 @@
-import {mm,sweep,sectioned,coat,oval} from './assets/wildlife.js';
+import { mm, sweep, sectioned, coat, oval } from "./assets/wildlife.js";
 // Gerald. Dee Ruiz on the fourth floor of 50 has put up a poster on the
 // street tree outside the café: LOST TORTOISE, answers to Gerald (slowly),
 // last seen Tuesday, he is 61 and likes dandelions, probably still nearby.
@@ -618,8 +618,7 @@ export function lostTortoise() {
         m.makeRotationZ(0.06 * (1 - k)).scale(new T.Vector3(k, k, k));
         return k >= 1;
       },
-      () =>
-        add("duetGeraldNote", ...noteMid, 1, 1, 1, 0xffffff, "duetGeraldNote"),
+      () => add("duetGeraldNote", ...noteMid, 1, 1, 1, 0xffffff, "duetGeraldNote"),
       400,
     );
   });
@@ -641,8 +640,7 @@ export function lostTortoise() {
     else if (t < 20) {
       e = 1;
       const u = ((t - 8) % 4) / 4;
-      dip =
-        u < 0.35 ? ease(u / 0.35) : u < 0.55 ? 1 : 1 - ease((u - 0.55) / 0.45);
+      dip = u < 0.35 ? ease(u / 0.35) : u < 0.55 ? 1 : 1 - ease((u - 0.55) / 0.45);
     } else if (t < 26) {
       e = 0.95;
       chew = sin((t - 20) * 6);
@@ -651,17 +649,7 @@ export function lostTortoise() {
   }
   group(G.x, ground, G.z, pi / 2, () => {
     // The carapace, the plastron under it and the bridge between.
-    add(
-      "duetGeraldShell",
-      0,
-      0.02,
-      0,
-      0.152,
-      0.17,
-      0.198,
-      0xffffff,
-      "duetGeraldShell",
-    );
+    add("duetGeraldShell", 0, 0.02, 0, 0.152, 0.17, 0.198, 0xffffff, "duetGeraldShell");
     add("ball", 0, 0.018, 0, 0.142, 0.026, 0.186, 0xd8c78f, "white");
     // A tail, tucked.
     add("ball", 0, 0.02, 0.1, 0.014, 0.012, 0.024, skin, "white", -0.3);
@@ -680,27 +668,59 @@ export function lostTortoise() {
         (m, time) => {
           const { t } = head(time);
           // Rest: inch the feet; leaning in: brace them.
-          const step =
-            t >= 34 ? sin(((t - 34) / 6) * pi) * (x < 0 ? 1 : -1) : 0;
-          m.makeRotationX((front ? -0.25 : 0.15) * step).setPosition(
-            0,
-            0,
-            (front ? -0.006 : 0.004) * step,
-          );
+          const step = t >= 34 ? sin(((t - 34) / 6) * pi) * (x < 0 ? 1 : -1) : 0;
+          m.makeRotationX((front ? -0.25 : 0.15) * step).setPosition(0, 0, (front ? -0.006 : 0.004) * step);
           return false;
         },
         () => {
-          mm(()=>{
-            const s=Math.sign(x)*(front?-1:1);
-            const scales=coat('geraldScales',['#5e4c29','#96835a','#b49761'],(c,w,h)=>{
-              for(let j=0;j<9;j++)for(let i=0;i<13;i++){
-                c.strokeStyle='#493b29';c.lineWidth=3;c.beginPath();
-                c.ellipse((i+j%2*.5)*40,j*51,19,25,.22,0,pi*2);c.stroke();
-              }
-            });
-            sectioned('geraldLeg'+s+front,[[0,0,0,2],[1,17,19,4],[9,19,21,4],[18,17,18,0],[30,19,21,-8,-5*s],[38,17,19,-16,-15*s],[44,0,0,-20,-24*s]],0xffffff,scales,22);
-            for(let j=-2;j<=2;j++)group(6.5*j,3.2,18-1.6*Math.abs(j),.18*j,()=>sweep('tortoiseClaw',[[0,2,0,3.4],[0,.4,5,3],[0,-2,11,0]],0x69593e,'white',7));
-          },x,0,z,front?pi:0);
+          mm(
+            () => {
+              const s = Math.sign(x) * (front ? -1 : 1);
+              const scales = coat("geraldScales", ["#5e4c29", "#96835a", "#b49761"], (c, w, h) => {
+                for (let j = 0; j < 9; j++)
+                  for (let i = 0; i < 13; i++) {
+                    c.strokeStyle = "#493b29";
+                    c.lineWidth = 3;
+                    c.beginPath();
+                    c.ellipse((i + (j % 2) * 0.5) * 40, j * 51, 19, 25, 0.22, 0, pi * 2);
+                    c.stroke();
+                  }
+              });
+              sectioned(
+                "geraldLeg" + s + front,
+                [
+                  [0, 0, 0, 2],
+                  [1, 17, 19, 4],
+                  [9, 19, 21, 4],
+                  [18, 17, 18, 0],
+                  [30, 19, 21, -8, -5 * s],
+                  [38, 17, 19, -16, -15 * s],
+                  [44, 0, 0, -20, -24 * s],
+                ],
+                0xffffff,
+                scales,
+                22,
+              );
+              for (let j = -2; j <= 2; j++)
+                group(6.5 * j, 3.2, 18 - 1.6 * Math.abs(j), 0.18 * j, () =>
+                  sweep(
+                    "tortoiseClaw",
+                    [
+                      [0, 2, 0, 3.4],
+                      [0, 0.4, 5, 3],
+                      [0, -2, 11, 0],
+                    ],
+                    0x69593e,
+                    "white",
+                    7,
+                  ),
+                );
+            },
+            x,
+            0,
+            z,
+            front ? pi : 0,
+          );
         },
         10,
       );
@@ -718,36 +738,39 @@ export function lostTortoise() {
         return false;
       },
       () => {
-        mm(()=>{
-          sweep('geraldNeck',[[0,31,-35,15],[0,31,-83,16],[0,34,-113,13],[0,38,-136,16]],skin,'white',16);
-          sectioned('geraldHead',[[22,0,0,-141],[24,12,17,-143],[32,17,24,-141],[40,18,24,-140],[49,14,18,-140],[54,7,10,-139],[55,0,0,-139]],skin);
-          oval(0,36,-162,19,14,14,dark);
-          oval(0,32,-168,14,1.4,3,0x20160e);
-          for(const s of [-1,1])oval(4*s,40,-167,2.5,2,2,0x24160b);
-        });
-        for (const s of [-1, 1]) {
-          add(
-            "ball",
-            s * 0.015,
-            0.045,
-            -0.148,
-            0.008,
-            0.008,
-            0.008,
-            0x0d0c0a,
-            "white",
-          );
-          add(
-            "ball",
-            s * 0.0148,
-            0.0505,
-            -0.147,
-            0.011,
-            0.004,
-            0.01,
+        mm(() => {
+          sweep(
+            "geraldNeck",
+            [
+              [0, 31, -35, 15],
+              [0, 31, -83, 16],
+              [0, 34, -113, 13],
+              [0, 38, -136, 16],
+            ],
             skin,
             "white",
+            16,
           );
+          sectioned(
+            "geraldHead",
+            [
+              [22, 0, 0, -141],
+              [24, 12, 17, -143],
+              [32, 17, 24, -141],
+              [40, 18, 24, -140],
+              [49, 14, 18, -140],
+              [54, 7, 10, -139],
+              [55, 0, 0, -139],
+            ],
+            skin,
+          );
+          oval(0, 36, -162, 19, 14, 14, dark);
+          oval(0, 32, -168, 14, 1.4, 3, 0x20160e);
+          for (const s of [-1, 1]) oval(4 * s, 40, -167, 2.5, 2, 2, 0x24160b);
+        });
+        for (const s of [-1, 1]) {
+          add("ball", s * 0.015, 0.045, -0.148, 0.008, 0.008, 0.008, 0x0d0c0a, "white");
+          add("ball", s * 0.0148, 0.0505, -0.147, 0.011, 0.004, 0.01, skin, "white");
         }
       },
       10,
@@ -773,35 +796,8 @@ export function lostTortoise() {
       );
     }
     add("pole", 0.03, 0.006, -0.225, 0.006, 0.012, 0.006, 0x9fb070, "white");
-    add(
-      "pole",
-      0.0,
-      0.11,
-      -0.245,
-      0.005,
-      0.22,
-      0.005,
-      0xa5b578,
-      "white",
-      0,
-      0,
-      0.1,
-    );
-    add(
-      "ball",
-      -0.011,
-      0.219,
-      -0.245,
-      0.032,
-      0.032,
-      0.032,
-      0xf2eee2,
-      "white",
-      0,
-      0,
-      0,
-      "fur",
-    );
+    add("pole", 0.0, 0.11, -0.245, 0.005, 0.22, 0.005, 0xa5b578, "white", 0, 0, 0.1);
+    add("ball", -0.011, 0.219, -0.245, 0.032, 0.032, 0.032, 0xf2eee2, "white", 0, 0, 0, "fur");
     animateParts(
       0.005,
       0.0,
@@ -814,48 +810,9 @@ export function lostTortoise() {
         return false;
       },
       () => {
-        add(
-          "pole",
-          0.005,
-          0.016,
-          -0.209,
-          0.005,
-          0.034,
-          0.005,
-          0x9fb070,
-          "white",
-          0.35,
-          0,
-          0,
-        );
-        add(
-          "ball",
-          0.005,
-          0.032,
-          -0.203,
-          0.032,
-          0.014,
-          0.032,
-          0xf3c11a,
-          "white",
-          0.35,
-          0,
-          0,
-        );
-        add(
-          "ball",
-          0.005,
-          0.035,
-          -0.202,
-          0.016,
-          0.008,
-          0.016,
-          0xe89c12,
-          "white",
-          0.35,
-          0,
-          0,
-        );
+        add("pole", 0.005, 0.016, -0.209, 0.005, 0.034, 0.005, 0x9fb070, "white", 0.35, 0, 0);
+        add("ball", 0.005, 0.032, -0.203, 0.032, 0.014, 0.032, 0xf3c11a, "white", 0.35, 0, 0);
+        add("ball", 0.005, 0.035, -0.202, 0.016, 0.008, 0.016, 0xe89c12, "white", 0.35, 0, 0);
       },
       10,
     );

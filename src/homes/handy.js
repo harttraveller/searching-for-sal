@@ -115,14 +115,14 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0) {
   add(lot(x, y, z), x, y, z, w, w / entry[1], 1, entry[0], 'handy', rx, yaw, rz, 'edition');
 }
 // Ink and paper share the same arc around the jar, centered on +Z.
-export function curvedTicket(key,x,y,z,r,w,c=tape) {
-  const [index,aspect]=cells.get(key);
+export function curvedTicket(key, x, y, z, r, w, c = tape) {
+  const [index, aspect] = cells.get(key);
   sheet();
-  const arc=Math.round(w/r*20)/20;
-  const id='labelArc'+arc;
-  shapes[id]??=new T.CylinderGeometry(1,1,1,20,1,true,-arc/2,arc);
-  add(id,x,y,z,r,w/aspect,r,c);
-  add(id,x,y,z,r+.00045,w/aspect,r+.00045,index,'handy',0,0,0,'edition');
+  const arc = Math.round((w / r) * 20) / 20;
+  const id = 'labelArc' + arc;
+  shapes[id] ??= new T.CylinderGeometry(1, 1, 1, 20, 1, true, -arc / 2, arc);
+  add(id, x, y, z, r, w / aspect, r, c);
+  add(id, x, y, z, r + 0.00045, w / aspect, r + 0.00045, index, 'handy', 0, 0, 0, 'edition');
 }
 // The same on a patch of paper, tape or enamel.
 export function ticket(key, x, y, z, w, paper = tape, yaw = 0, rx = 0, rz = 0, margin = 1.1) {
@@ -320,15 +320,29 @@ const strays = [
   // a marble
   (x, z) => ball(x, 0.008, z, 0.016, 0.016, 0.016, 0x3e7fb0, 'white', 'glass'),
   // a sock, balled
-  (x, z, a) => add('cushion', x, 0.018, z, 0.11, 0.036, 0.08, [0x8c3b32, 0x5b6f8a, 0xd6d0c2][Math.floor(a * 3) % 3], 'velvet', 0, a),
+  (x, z, a) =>
+    add(
+      'cushion',
+      x,
+      0.018,
+      z,
+      0.11,
+      0.036,
+      0.08,
+      [0x8c3b32, 0x5b6f8a, 0xd6d0c2][Math.floor(a * 3) % 3],
+      'velvet',
+      0,
+      a,
+    ),
   // a playing card, face up: the seven of hearts
   (x, z, a) =>
     group(x, 0.0006, z, a, () => {
       box(0, 0, 0, 0.063, 0.0012, 0.088, 0xf4f0e6);
-      for (let k = 0; k < 7; k++) box(((k % 2) - 0.5) * 0.024, 0.0007, (Math.floor(k / 2) - 1.5) * 0.019, 0.008, 0.0004, 0.008, 0xb3261c);
+      for (let k = 0; k < 7; k++)
+        box(((k % 2) - 0.5) * 0.024, 0.0007, (Math.floor(k / 2) - 1.5) * 0.019, 0.008, 0.0004, 0.008, 0xb3261c);
     }),
   // a pencil stub
-  (x, z, a) => pencilStub(x,.0001,z,-a,0xd9a72f,.09),
+  (x, z, a) => pencilStub(x, 0.0001, z, -a, 0xd9a72f, 0.09),
   // grey fluff
   (x, z, a) => {
     add('cushion', x, 0.014, z, 0.07, 0.028, 0.05, 0x8d8780, 'velvet', 0, a);
@@ -336,12 +350,38 @@ const strays = [
   },
   // somebody's larder: seeds and a crust heaped by a bottle cap
   (x, z) => {
-    add(loft('lostCap',[[0,0],[0,.014],[.006,.015],[.006,.014],[.001,.013],[.001,0]]),x,0,z,1,1,1,0xb3261c);
-    for(let j=0;j<20;j++)pole(x+.0145*Math.cos(j*pi/10),.003,z+.0145*Math.sin(j*pi/10),.001,.005,0xb3261c);
-    for (let k = 0; k < 9; k++) ball(x + 0.03 + 0.012 * Math.cos(k * 2.4), 0.003, z + 0.012 * Math.sin(k * 2.4), 0.007, 0.005, 0.005, k % 3 ? 0xcaa36a : 0x6a4a2a);
-    for(let j=-2;j<=2;j++){
-      ball(x+.065+j*.005,.006,z-.01,.012,.012,.018-.001*j,0xc58c4a);
-      ball(x+.065+j*.005,.006,z-.004,.011,.009,.012,j%2?0xecd198:0xe4c799);
+    add(
+      loft('lostCap', [
+        [0, 0],
+        [0, 0.014],
+        [0.006, 0.015],
+        [0.006, 0.014],
+        [0.001, 0.013],
+        [0.001, 0],
+      ]),
+      x,
+      0,
+      z,
+      1,
+      1,
+      1,
+      0xb3261c,
+    );
+    for (let j = 0; j < 20; j++)
+      pole(x + 0.0145 * Math.cos((j * pi) / 10), 0.003, z + 0.0145 * Math.sin((j * pi) / 10), 0.001, 0.005, 0xb3261c);
+    for (let k = 0; k < 9; k++)
+      ball(
+        x + 0.03 + 0.012 * Math.cos(k * 2.4),
+        0.003,
+        z + 0.012 * Math.sin(k * 2.4),
+        0.007,
+        0.005,
+        0.005,
+        k % 3 ? 0xcaa36a : 0x6a4a2a,
+      );
+    for (let j = -2; j <= 2; j++) {
+      ball(x + 0.065 + j * 0.005, 0.006, z - 0.01, 0.012, 0.012, 0.018 - 0.001 * j, 0xc58c4a);
+      ball(x + 0.065 + j * 0.005, 0.006, z - 0.004, 0.011, 0.009, 0.012, j % 2 ? 0xecd198 : 0xe4c799);
     }
   },
   // a paper clip

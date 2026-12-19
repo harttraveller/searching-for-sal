@@ -1,3 +1,4 @@
+import {loft} from './assets/profiles.js';
 import { hand } from './handwriting.js';
 import { bluestone } from './sweepings.js';
 import { flag, kerbTone } from './ground/pavement.js';
@@ -96,7 +97,35 @@ export function prepare() {
 }
 export function pendant(x, y, z) {
   line(x, 3.81, z, x, y, z, 0.018, iron);
-  add('cap', x, y + 0.135, z, 0.54, 0.25, 0.54, 0x494239);
+  add(
+    loft(
+      'enamelPendant',
+      [
+        [0.011, 0.261],
+        [0.01, 0.275],
+        [0.024, 0.276],
+        [0.036, 0.245],
+        [0.102, 0.145],
+        [0.15, 0.105],
+        [0.188, 0.084],
+        [0.19, 0.051],
+        [0.18, 0.049],
+        [0.094, 0.134],
+        [0.022, 0.25],
+        [0.011, 0.261],
+      ],
+      36,
+    ),
+    x,
+    y,
+    z,
+    1,
+    1,
+    1,
+    0x494239,
+  );
+  ring(x, y + 0.016, z, 0.27, 0.008, brass, pi / 2);
+  pole(x, y + 0.18, z, 0.054, 0.206, brass);
   ball(x, y, z, 0.27, 0.19, 0.27, 0xffe689, 'white', 'glow');
   glow(x, y - 0.04, z, 1.18);
 }
@@ -169,7 +198,9 @@ function fitLights(id) {
       id === 1
         ? 3.03
         : id === 5
-          ? (i < 2 ? 2.97 : 2.427) // Raise the two stage shades above the house rules.
+          ? i < 2
+            ? 2.97
+            : 2.427 // Raise the two stage shades above the house rules.
           : id === 6
             ? 2.745
             : id === 4 && i === 2
@@ -187,23 +218,33 @@ function fitLights(id) {
         line(x, y, z, u, y, v, 0.019, brass);
         if (j % 2) line(x, y + 0.607, z, u, y, v, 0.009, brass);
         pole(u, y - 0.061, v, 0.052, 0.134, j % 2 ? green : red);
+        add(
+          loft('opalCup', [
+            [0, 0.091],
+            [0.01, 0.094],
+            [0.017, 0.08],
+            [0.056, 0.049],
+            [0.064, 0.049],
+            [0.064, 0.04],
+            [0.01, 0.075],
+            [0, 0.091],
+          ]),
+          u,
+          y - 0.163,
+          v,
+          1,
+          1,
+          1,
+          brass,
+        );
+        ring(u, y - 0.047, v, 0.051, 0.007, brass, pi / 2);
         ball(u, y - 0.201, v, 0.164, 0.172, 0.164, 0xffebaf, 'white', 'glow');
         glow(u, y - 0.225, v, 0.527);
       }
     } else if (id === 1 || id === 4 || id === 6) {
       const tint = id === 4 ? 0xffc88c : 0xffebc1;
       pole(x, y + 0.181, z, 0.087, 0.107, brass);
-      ball(
-        x,
-        y,
-        z,
-        id === 1 ? 0.22 : 0.357,
-        id === 6 ? 0.414 : 0.297,
-        id === 1 ? 0.22 : 0.357,
-        tint,
-        'white',
-        'glow',
-      );
+      ball(x, y, z, id === 1 ? 0.22 : 0.357, id === 6 ? 0.414 : 0.297, id === 1 ? 0.22 : 0.357, tint, 'white', 'glow');
       if (id === 6) ring(x, y + 0.041, z, 0.177, 0.008, brass, pi / 2);
       glow(x, y, z, 0.841);
     } else {
@@ -315,7 +356,10 @@ function paving() {
   // Crosswalks belong to the two intersections in skyline(). The
   // lane paint is part of the asphalt. The gutter has a shallow joint.
   for (const x of [1.78, 9.52]) {
-    box(x, -0.119, -2.92, 0.23, 0.003, 41.73, 0x8c8780, 'stone');
+    for (let k = 0; k < 28; k++) {
+      const shade = [0x928d85, 0x86837f, 0x908881, 0x8c8780, 0x89877f][(k * 17) % 5];
+      box(x, -0.119, -23.785 + ((k + 0.5) * 41.73) / 28, 0.23, 0.003, 41.73 / 28 - 0.006, shade, 'stone');
+    }
     box(x + Math.sign(5.6 - x) * 0.118, -0.118, -2.92, 0.017, 0.003, 41.73, 0x383431);
   }
   for (const side of [0, 1]) {

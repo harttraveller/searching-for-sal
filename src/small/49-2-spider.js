@@ -29,11 +29,23 @@ function leg(x, y, z, a, reach, col) {
   const fx = x + Math.cos(a) * reach,
     fz = z + Math.sin(a) * reach * 0.7,
     fy = y - reach * 0.12;
-  const ankle=[fx+(kx-fx)*.13,fy+(ky-fy)*.19,fz+(kz-fz)*.16];
-  line(kx,ky,kz,...ankle,.00019,col,'pole','white','porcelain');
-  line(...ankle,fx,fy,fz,.00013,0x634739,'pole','white','porcelain');
-  line(fx,fy,fz,fx+.0012*Math.cos(a),fy+.0002,fz+.0012*Math.sin(a),.000085,col,'pole','white','porcelain');
-  ball(kx, ky, kz, .00052,.00068,.00053,0x594434, 'white', 'porcelain');
+  const ankle = [fx + (kx - fx) * 0.13, fy + (ky - fy) * 0.19, fz + (kz - fz) * 0.16];
+  line(kx, ky, kz, ...ankle, 0.00019, col, 'pole', 'white', 'porcelain');
+  line(...ankle, fx, fy, fz, 0.00013, 0x634739, 'pole', 'white', 'porcelain');
+  line(
+    fx,
+    fy,
+    fz,
+    fx + 0.0012 * Math.cos(a),
+    fy + 0.0002,
+    fz + 0.0012 * Math.sin(a),
+    0.000085,
+    col,
+    'pole',
+    'white',
+    'porcelain',
+  );
+  ball(kx, ky, kz, 0.00052, 0.00068, 0.00053, 0x594434, 'white', 'porcelain');
 }
 
 export function cellarSpider() {
@@ -50,11 +62,31 @@ export function cellarSpider() {
       y1 = k % 3 ? 0.0006 : 0.02 + h(k + 130) * 0.16;
     const old = k % 4 === 0;
     const [za, zc] = k % 2 ? [zw, zb] : [zb + h(k + 7) * 0.06, zw];
-    thread(x0, y0, za, x1, y1, k % 3 ? zw - 0.01 - h(k + 3) * 0.09 : zc, old ? dusty : silk, old ? 0.00022 : 0.00012, 'gossamer');
+    thread(
+      x0,
+      y0,
+      za,
+      x1,
+      y1,
+      k % 3 ? zw - 0.01 - h(k + 3) * 0.09 : zc,
+      old ? dusty : silk,
+      old ? 0.00022 : 0.00012,
+      'gossamer',
+    );
     if (old)
       for (let j = 1; j < 4; j++) {
         const t = j / 4;
-        ball(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, za + ((k % 3 ? zw - 0.05 : zc) - za) * t, 0.0016, 0.0012, 0.0016, 0x9c958a, 'white', 'petal');
+        ball(
+          x0 + (x1 - x0) * t,
+          y0 + (y1 - y0) * t,
+          za + ((k % 3 ? zw - 0.05 : zc) - za) * t,
+          0.0016,
+          0.0012,
+          0.0016,
+          0x9c958a,
+          'white',
+          'petal',
+        );
       }
   }
   // The larder: a gnat wrapped near the hub, and her own shed skin.
@@ -63,9 +95,19 @@ export function cellarSpider() {
     ball(0, 0, 0, 0.0055, 0.0022, 0.0022, 0xd6c9a8, 'white', 'petal');
     for (let j = 0; j < 8; j++) {
       const a = (j / 8) * 2 * pi + 0.2;
-      const knee=[Math.cos(a)*.009,-.003-.002*(j%2),Math.sin(a)*.007];
-      line(0,0,0,...knee,.00014,0xd6c9a8,'pole','white','petal');
-      line(...knee,Math.cos(a+.51)*.006,-.011,Math.sin(a+.51)*.005,.00011,0xd6c9a8,'pole','white','petal');
+      const knee = [Math.cos(a) * 0.009, -0.003 - 0.002 * (j % 2), Math.sin(a) * 0.007];
+      line(0, 0, 0, ...knee, 0.00014, 0xd6c9a8, 'pole', 'white', 'petal');
+      line(
+        ...knee,
+        Math.cos(a + 0.51) * 0.006,
+        -0.011,
+        Math.sin(a + 0.51) * 0.005,
+        0.00011,
+        0xd6c9a8,
+        'pole',
+        'white',
+        'petal',
+      );
     }
   });
   // Her, hanging under the hub, and the whirl when the web is touched.
@@ -95,5 +137,14 @@ export function cellarSpider() {
       add('pole', sx, sy + 0.04, sz, 0.00024, 0.08, 0.00024, silk, 'white', 0, 0, 0, 'gossamer');
     },
   );
-  found(rx, 0, -0.19, 0.16, 0.009, 'small-49-2-spider', 'Behind June’s radiator', 'Walked in behind June Lee’s radiator at eight millimetres, under a cellar spider whose legs were longer than you were tall.');
+  found(
+    rx,
+    0,
+    -0.19,
+    0.16,
+    0.009,
+    'small-49-2-spider',
+    'Behind June’s radiator',
+    'Walked in behind June Lee’s radiator at eight millimetres, under a cellar spider whose legs were longer than you were tall.',
+  );
 }

@@ -1,3 +1,5 @@
+import {frock} from './assets/yard-details.js';
+import {clothFold} from './assets/wildlife.js';
 // Miss Alma's corner, between shifts. Miss Alma has crossed the children of
 // P.S. 3 at Hudson and Grove for longer than Fern Dalton can remember, but
 // Grove is dug up for the water main this week, so she is working Perry,
@@ -611,105 +613,106 @@ function paddle() {
 
 // Vest frame: the strap top it hangs from at the origin.
 function vest() {
-  group(0.085, -0.55, 0, 0, () => {
-    add(
-      "duetGuardVest",
-      0,
-      0,
-      0,
-      1,
-      1,
-      1,
+  group(0.085, 0, 0, 0, () => {
+    const lower = [
+      [-200, 211, 14, 24],
+      [-257, 224, 19, 33],
+      [-332, 226, 21, 24],
+      [-367, 232, 21, 23],
+      [-421, 229, 20, 26],
+      [-457, 235, 20, 26],
+      [-497, 239, 24, 31],
+      [-533, 245, 24, 30],
+      [-549, 245, 24, 30],
+    ];
+    frock("guardFront", lower, vestYellow);
+    frock(
+      "guardBack",
+      lower.map(([y, w, d, z]) => [y, w, d, -z]),
       vestYellow,
-      "white",
-      0,
-      0,
-      0,
-      "porcelain",
     );
-    // Reflective bands round the body, and up each strap.
-    for (const y of [0.09, 0.2])
-      add(
-        "box",
-        0,
-        y,
-        0.0072,
-        0.5,
-        0.035,
-        0.0018,
-        silver,
-        "white",
-        0,
-        0,
-        0,
-        "metal",
+    for (const i of [2, 4, 7])
+      frock(
+        "guardBelt" + i,
+        lower.slice(i, i + 2).map(([y, w, d, z]) => [y, w, d, z + 1]),
+        i === 7 ? 0xf07f22 : silver,
       );
-    for (const s of [-1, 1])
-      add(
-        "box",
-        s * 0.1,
-        0.41,
-        0.0072,
-        0.032,
-        0.27,
-        0.0018,
-        silver,
-        "white",
-        0,
-        0,
-        s * 0.16,
-        "metal",
+    for (const s of [-1, 1]) {
+      const strap = [
+        [0, 35, 0.6, 3, 85 * s],
+        [-32, 43, 4, 14, 85 * s],
+        [-114, 62, 8, 22, 87 * s],
+        [-160, 76, 11, 25, 90 * s],
+        [-204, 107, 12, 24, 105 * s],
+        [-239, 106, 12, 24, 106 * s],
+      ];
+      frock("guardStrap" + s, strap, vestYellow);
+      frock(
+        "guardLining" + s,
+        strap.map(([y, w, d, z, x]) => [y, w, d, -z, x]),
+        vestYellow,
       );
-    // A hem of orange binding along the bottom.
-    add(
-      "box",
-      0,
-      0.008,
-      0.0035,
-      0.5,
-      0.016,
-      0.0075,
-      0xf07f22,
-      "white",
-      0,
-      0,
-      0,
-      "porcelain",
-    );
-    // The little round mirror, pinned on the left breast.
-    ball(-0.155, 0.3, 0.0085, 0.038, 0.038, 0.004, 0xeef2f4, "white", "metal");
-    ring(-0.155, 0.3, 0.0085, 0.0195, 0.0022, 0xb89a4a, 0, 0, "metal");
-    line(-0.17, 0.322, 0.0105, -0.14, 0.322, 0.0105, 0.0011, 0xc9ccce);
+      frock(
+        "guardFlash" + s,
+        strap.map(([y, w, d, z, x]) => [y, 16, d * 0.32, z + d + 2, x]),
+        silver,
+      );
+      group(0.085 * s, 0, 0, 0, () =>
+        clothFold(
+          "guardShoulder",
+          [
+            [-0.008, -0.01],
+            [0, -0.006],
+            [0.003, 0],
+            [0, 0.006],
+            [-0.008, 0.01],
+          ],
+          0.07,
+          vestYellow,
+        ),
+      );
+    }
+    ball(-0.155, -0.25, 0.048, 0.038, 0.038, 0.006, 0xeef2f4, "white", "metal");
+    ring(-0.155, -0.25, 0.051, 0.0195, 0.0022, 0xb89a4a, 0, 0, "metal");
+    line(-0.17, -0.228, 0.05, -0.14, -0.228, 0.05, 0.0011, 0xc9ccce);
   });
 }
 
 function stool() {
   // Seat bars along x at z +-0.14, 0.44 up; the X legs in the planes at
   // x +-0.16, pivoting on a bolt at mid height.
-  for (const z of [-0.14, 0.14])
-    line(-0.18, 0.44, z, 0.18, 0.44, z, 0.0095, alu, "pole", "white", "metal");
+  for (const z of [-0.14, 0.14]) line(-0.18, 0.44, z, 0.18, 0.44, z, 0.0095, alu, "pole", "white", "metal");
   for (const x of [-0.16, 0.16]) {
     line(x, 0.44, -0.14, x, 0, 0.16, 0.009, alu, "pole", "white", "metal");
     line(x, 0.44, 0.14, x, 0, -0.16, 0.009, alu, "pole", "white", "metal");
-    ball(x, 0.2, 0, 0.018, 0.018, 0.018, 0x6f7477, "white", "metal");
-    for (const z of [-0.16, 0.16])
-      ball(x, 0.006, z, 0.022, 0.012, 0.022, 0x242424);
+    add("round", x, 0.235, 0, 0.039, 0.038, 0.039, 0x41494d, "white", 0, 0, pi / 2);
+    add("round", x, 0.235, 0, 0.021, 0.046, 0.021, alu, "white", 0, 0, pi / 2);
+    for (const z of [-0.16, 0.16]) ball(x, 0.006, z, 0.022, 0.012, 0.022, 0x242424);
   }
   // The canvas sling, sagging a little in the middle.
-  add(
-    "box",
-    0,
-    0.432,
-    0,
-    0.33,
-    0.006,
-    0.28,
+  clothFold(
+    "guardSling",
+    [
+      [0.427, -0.121],
+      [0.429, -0.14],
+      [0.435, -0.152],
+      [0.445, -0.152],
+      [0.452, -0.14],
+      [0.451, -0.125],
+      [0.433, -0.063],
+      [0.426, 0],
+      [0.433, 0.063],
+      [0.451, 0.125],
+      [0.452, 0.14],
+      [0.445, 0.152],
+      [0.435, 0.152],
+      [0.429, 0.14],
+      [0.427, 0.121],
+    ],
+    0.3,
     canvasBlue,
     "white",
-    0,
-    0,
-    0,
-    "porcelain",
+    0.0015,
   );
 }
 

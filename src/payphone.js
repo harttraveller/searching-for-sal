@@ -1,3 +1,4 @@
+import {perforated} from './assets/perforated.js';
 import { change } from './change.js';
 // A prop on loan for tonight's location shoot. When a familiar exchange
 // is dialled, the loop of audio tape inside plays one of the old messages.
@@ -132,9 +133,10 @@ function armored() {
       [-0.086, 1.238, 0.168],
       [-0.092, 1.108, 0.287],
       [-0.169, 0.856, 0.286],
-      [-0.267, 0.812, 0.211],
-      [-0.289, 0.915, 0.104],
-      [-0.258, 1.115, 0.02],
+      [-0.218, 0.823, 0.277],
+      [-0.229, 0.913, 0.273],
+      [-0.211, 1.112, 0.233],
+      [-0.186, 1.201, 0.099],
       [-0.111, 1.219, 0.008],
     ].map((q) => new T.Vector3(...q)),
   );
@@ -172,6 +174,11 @@ function armored() {
         const y = 1.385 + s * 0.093;
         add('cap', -0.085, y, 0.124, 0.074, 0.041, 0.074, orange, 'white', pi / 2);
         ball(-0.085, y, 0.148, 0.071, 0.069, 0.057, orange);
+        const holes = [[0, 0, 0.0023]];
+        for (let j = 0; j < 12; j++)
+          holes.push([0.017 * Math.cos((j * pi) / 6), 0.017 * Math.sin((j * pi) / 6), 0.0021]);
+        add('pole', -0.085, y, 0.098, 0.059, 0.002, 0.059, black, 'white', pi / 2);
+        add(perforated('payphoneMouth', 0.063, 0, 0.004, holes), -0.085, y, 0.097, 1, 1, 1, orange, 'white', -pi / 2);
         for (let k = 0; k < 2; k++) ring(-0.085, y, 0.1 + 0.004 * k, 0.035, 0.0013, 0x754622);
       }
       eased(-0.085, 1.388, 0.147, 0.043, 0.192, 0.043, orange, 0, 0, 0, 'lit', 'white', 0.38);

@@ -15,7 +15,8 @@ function moving(x, y, z, pose, build, radius) {
   group(x, y, z, 0, () => animateParts(0, 0, 0, pose, build, radius));
 }
 function wheel(x, y, r, teeth, col, central = false) {
-  const z = 0.05, angle = atan2(y - 0.668, x + 0.002);
+  const z = 0.05,
+    angle = atan2(y - 0.668, x + 0.002);
   const phase = central ? 0 : angle + pi + (pi + 26 * angle) / teeth;
   const speed = (central ? -4.5 : 4.5) / teeth;
   line(x, y, 0.005, x, y, z + 0.006, 0.004, paint.steel, 'pole', 'white', 'metal');
@@ -25,9 +26,19 @@ function wheel(x, y, r, teeth, col, central = false) {
     z,
     (m, t) => m.makeRotationZ(phase + speed * t),
     () => {
-      const rim=loft('robotWheel',[[-.002,.82],[-.002,1],[.002,1],[.002,.82],[-.002,.82]],48);
-      add(rim,0,0,0,r+.0015,1,r+.0015,col,'white',pi/2,0,0,'metal');
-      add('round',0,0,0,.014,.008,.014,col,'white',pi/2);
+      const rim = loft(
+        'robotWheel',
+        [
+          [-0.002, 0.82],
+          [-0.002, 1],
+          [0.002, 1],
+          [0.002, 0.82],
+          [-0.002, 0.82],
+        ],
+        48,
+      );
+      add(rim, 0, 0, 0, r + 0.0015, 1, r + 0.0015, col, 'white', pi / 2, 0, 0, 'metal');
+      add('round', 0, 0, 0, 0.014, 0.008, 0.014, col, 'white', pi / 2);
       for (let k = 0; k < 4; k++) box(0, 0, 0, 2 * r * 0.95, 0.004, 0.003, col, 'white', 0, 0, (k * pi) / 4, 'metal');
       for (let k = 0; k < teeth; k++) {
         const a = (2 * pi * k) / teeth;

@@ -14,9 +14,30 @@ const ivory = 0xffebc7,
   blue = 0x1d466a;
 const pair = [-1, 1];
 const soft = (x, y, z, w, h, d, c, angle = 0) => add('quilt', x, y, z, w, h, d, c, 'velvet', 0, angle);
-const oval=(x,y,z,w,h,d,c)=>{
-  add(loft('citrus',[[-.473,0],[-.493,.126],[-.429,.267],[-.277,.43],[-.128,.489],[0,.5],[.17,.472],[.31,.397],[.427,.279],[.49,.139],[.477,0]]),x,y,z,w,h,d,c);
-  if(c===0xe67824)add('round',x,y+.477*h,z,w*.084,.002,d*.085,0x795630);
+const oval = (x, y, z, w, h, d, c) => {
+  add(
+    loft('citrus', [
+      [-0.473, 0],
+      [-0.493, 0.126],
+      [-0.429, 0.267],
+      [-0.277, 0.43],
+      [-0.128, 0.489],
+      [0, 0.5],
+      [0.17, 0.472],
+      [0.31, 0.397],
+      [0.427, 0.279],
+      [0.49, 0.139],
+      [0.477, 0],
+    ]),
+    x,
+    y,
+    z,
+    w,
+    h,
+    d,
+    c,
+  );
+  if (c === 0xe67824) add('round', x, y + 0.477 * h, z, w * 0.084, 0.002, d * 0.085, 0x795630);
 };
 const disk = (x, y, z, r, h, c) => add('round', x, y, z, 2 * r, h, 2 * r, c);
 
@@ -44,19 +65,24 @@ const trim = [
 function bunkFort(w) {
   // Mrs Park's quilt folds over the rail. The foot stays open to the ladder.
   const edge = -w / 2 - 0.047;
-  if(!shapes.fortQuilt){
-    const g=shapes.fortQuilt=new T.PlaneGeometry(1,1,32,36);
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const z=p.getX(i)*1.22,t=(.5-p.getY(i))*1.64,
-        a=Math.min(pi/2,Math.max(0,t-.343)*19),
-        fold=.015*Math.sin(z*23+2*t)+.008*Math.sin(z*39);
-      p.setXYZ(i,.043+Math.max(0,.343-t)-(.05+fold)*Math.sin(a),
-        1.99+(.05+fold)*Math.cos(a)-Math.max(0,t-.427),z-.19);
+  if (!shapes.fortQuilt) {
+    const g = (shapes.fortQuilt = new T.PlaneGeometry(1, 1, 32, 36));
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getX(i) * 1.22,
+        t = (0.5 - p.getY(i)) * 1.64,
+        a = Math.min(pi / 2, Math.max(0, t - 0.343) * 19),
+        fold = 0.015 * Math.sin(z * 23 + 2 * t) + 0.008 * Math.sin(z * 39);
+      p.setXYZ(
+        i,
+        0.043 + Math.max(0, 0.343 - t) - (0.05 + fold) * Math.sin(a),
+        1.99 + (0.05 + fold) * Math.cos(a) - Math.max(0, t - 0.427),
+        z - 0.19,
+      );
     }
     g.computeVertexNormals();
   }
-  add('fortQuilt',edge,0,0,1,1,1,red,'pinetwill',0,0,0,'linen');
+  add('fortQuilt', edge, 0, 0, 1, 1, 1, red, 'pinetwill', 0, 0, 0, 'linen');
   // An airmail letter from the cousin in Daegu, and its envelope.
   envelope(0.15, 0.666, 0.073, -0.26, 'Robin & Lou Park|45 Hudson Street, Apt 3|New York NY 10014|U.S.A.', 0xe9eef2, {
     who: 'min-ji, cousin aged 12',
@@ -143,20 +169,34 @@ function grid(c, w, h, writing) {
 }
 
 function pencil(x, y, z, angle, c) {
-  pencilStub(x,y,z,angle+pi,c,.185);
+  pencilStub(x, y, z, angle + pi, c, 0.185);
 }
 
 function shoes(c) {
-  for(const t of pair) group(.094*t,0,.846+.043*t,.23*t+pi,()=>shoe(c));
+  for (const t of pair) group(0.094 * t, 0, 0.846 + 0.043 * t, 0.23 * t + pi, () => shoe(c));
 }
 
 function album(c) {
   box(0, 0.019, 0, 0.32, 0.038, 0.286, c);
   for (const a of pair) {
     box(0.078 * a, 0.042, 0, 0.144, 0.012, 0.257, ivory);
-    for(const b of pair){
-      box(.078*a,.049,b*.06,.104,.002,.083,0xfff7e2);
-      add('plane',.078*a,.0503,b*.06,.092,.074,1,6+a*3+b,'neighbours',-pi/2,0,0,'silverprint');
+    for (const b of pair) {
+      box(0.078 * a, 0.049, b * 0.06, 0.104, 0.002, 0.083, 0xfff7e2);
+      add(
+        'plane',
+        0.078 * a,
+        0.0503,
+        b * 0.06,
+        0.092,
+        0.074,
+        1,
+        6 + a * 3 + b,
+        'neighbours',
+        -pi / 2,
+        0,
+        0,
+        'silverprint',
+      );
     }
   }
 }

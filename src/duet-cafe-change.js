@@ -1,3 +1,4 @@
+import { clothFold, oval } from './assets/wildlife.js';
 // Behind the espresso bar at Village Coffee, on the clerk's side, where the
 // mop doesn't quite reach the foot of the counter. Somebody paid three
 // dollars and a quarter for a drip at 16:52, the quarter of change missed
@@ -13,7 +14,7 @@
 // the rate of its wobble climbs without limit in the last moments; that is
 // why the sound rises and cuts off.)
 import * as T from 'three';
-import { add, animateParts, ball, box, canvas, group, line, pi, plane, section, shapes } from './render.js';
+import { add, animateParts, ball, box, ring, canvas, group, line, pi, plane, section, shapes } from './render.js';
 import { touch } from './touch.js';
 import { worked } from './works.js';
 import { lens } from './lens.js';
@@ -80,11 +81,30 @@ function profile(c, s, dx = 0) {
   c.bezierCurveTo(36, -2, 34, -12, 30, -18);
   c.bezierCurveTo(28, -32, 18, -38, 6, -38);
   // Struck in relief: a shadow on the low side, the metal itself on top.
+  c.lineWidth = 2.4;
+  c.stroke();
   c.translate(1.6, 1.8);
   c.fill();
   c.translate(-1.6, -1.8);
-  c.fillStyle = tone;
+  const relief = c.createLinearGradient(-22, -25, 34, 23);
+  relief.addColorStop(0, tone);
+  relief.addColorStop(1, '#76736c');
+  c.fillStyle = relief;
   c.fill();
+  c.lineWidth = 1.4;
+  c.strokeStyle = '#6d6863';
+  for (let i = 0; i < 7; i++) {
+    c.beginPath();
+    c.moveTo(-15 + i * 4, -26 - i * 0.3);
+    c.bezierCurveTo(7, -40, 20, 12, 29 - i, 13 + i * 2);
+    c.stroke();
+  }
+  c.beginPath();
+  c.arc(7, 0, 5, 0, 6);
+  c.stroke();
+  c.fillStyle = '#69665f';
+  c.fillRect(-18, -12, 9, 2);
+  c.fillRect(-22, 6, 8, 1.5);
   c.restore();
 }
 function faces() {
@@ -126,6 +146,27 @@ function faces() {
     c.font = 'bold 9px Arial';
     c.fillText('2023', 34, 92);
   });
+  coinFace('duetDimeBack', silver, '#606668', (c) => {
+    around(c, 'UNITED STATES OF AMERICA', 48, -2.83, -0.29, 9);
+    around(c, 'ONE DIME', 47, 2.57, 0.59, 11, true);
+    c.fillRect(60, 48, 8, 44);
+    c.beginPath();
+    c.moveTo(56, 48);
+    c.lineTo(64, 25);
+    c.lineTo(73, 48);
+    c.fill();
+    for (const s of [-1, 1])
+      for (let i = 0; i < 7; i++) {
+        c.beginPath();
+        c.ellipse(64 + s * (13 + i * 2), 85 - i * 7, 3, 7, -s * 0.52, 0, tau);
+        c.fill();
+      }
+  });
+  coinFace('duetPennyFront', copper, '#7c4128', (c) => {
+    around(c, 'IN GOD WE TRUST', 47, -2.72, -0.4, 10);
+    profile(c, 0.9);
+    around(c, '2009', 47, 2.1, 1.05, 10, true);
+  });
   coinFace('duetPennyTails', copper, '#7a3a20', (c) => {
     around(c, 'UNITED STATES OF AMERICA', 49, -2.75, -0.39, 10);
     // The union shield, with ONE CENT across a scroll.
@@ -150,6 +191,12 @@ function faces() {
 // A coin lying at rest, centre on the floor. 'up' is the face that shows.
 function coin(x, z, r, t, rim, up, down, turn, mode = 'alloy') {
   group(x, 0, z, turn, () => {
+    for (const y of [0, t]) ring(0, y, 0, r * 0.97, r * 0.025, rim, pi / 2, 0, mode);
+    if (up !== 'duetPennyTails')
+      for (let i = 0; i < 68; i++) {
+        const a = (tau * i) / 68;
+        add('box', r * sin(a), t / 2, r * cos(a), r * 0.035, t * 0.86, r * 0.025, 0x858888, 'white', 0, a, 0, mode);
+      }
     add('duetCoin', 0, t / 2, 0, 2 * r, t, 2 * r, rim, 'white', 0, 0, 0, mode);
     add('duetDisc', 0, t + 0.00004, 0, 2 * r, 2 * r, 1, 0xffffff, up, -pi / 2, 0, 0, 'metal');
     add('duetDisc', 0, -0.00004, 0, 2 * r, 2 * r, 1, 0xffffff, down, pi / 2, 0, 0, 'metal');
@@ -163,7 +210,7 @@ function receipt() {
     c.fillRect(0, 0, w, h);
     c.fillStyle = '#4b4a4f';
     c.textAlign = 'center';
-    c.font = 'bold 10px monospace';
+    c.font = 'bold 8px monospace';
     c.fillText('VILLAGE COFFEE CO.', 48, 18);
     c.font = '9px monospace';
     c.fillText('48 HUDSON ST.', 48, 31);
@@ -190,30 +237,18 @@ function receipt() {
   });
   // Panels round a curl: flat at the printed end, rolling up toward the
   // torn end, as thermal paper does. The strip runs along local z.
-  const L = 0.118,
-    W = 0.057,
-    n = 8;
   group(-3.2, 0, -4.86, 2.0, () => {
-    let z = 0,
-      y = 0.0004,
+    const points = [];
+    let y = 0.00055,
+      z = 0,
       a = 0;
-    for (let i = 0; i < n; i++) {
-      const s = L / n;
-      const bend = i < 3 ? 0.03 : 0.34 + 0.06 * i;
-      const th = a + bend / 2;
-      const name = 'duetReceipt' + i;
-      if (!shapes[name]) {
-        // Each panel shows its own slice of the canvas, header first.
-        const g = new T.PlaneGeometry(1, 1);
-        const uv = g.attributes.uv;
-        for (let k = 0; k < uv.count; k++) uv.setY(k, 1 - (i + uv.getY(k)) / n);
-        shapes[name] = g;
-      }
-      add(name, 0, y + (s / 2) * sin(th), z + (s / 2) * cos(th), W, s * 1.03, 1, 0xffffff, 'duetReceipt', th - pi / 2, pi, 0, 'label');
-      z += s * cos(th);
-      y += s * sin(th);
-      a += bend;
+    for (let j = 0; j <= 44; j++) {
+      points.push([y, z]);
+      z += (0.118 / 44) * cos(a);
+      y += (0.118 / 44) * sin(a);
+      a += 0.003 + 0.13 * Math.max(0, (j - 12) / 32);
     }
+    clothFold('curledReceipt', points, 0.057, 0xffffff, 'duetReceipt', 0.00026);
   });
 }
 
@@ -375,8 +410,8 @@ export function cafeChange() {
   group(-4, 0, -8, pi / 2, () =>
     section(1, true, 'shop', () => {
       spinner(-3.065, -4.36);
-      coin(-3.226, -4.555, 0.00896, 0.00135, 0xc8cbcc, 'duetDimeHeads', 'duetDimeHeads', 1.1);
-      coin(-3.043, -4.705, 0.009525, 0.00152, 0xb46a43, 'duetPennyTails', 'duetPennyTails', 2.5);
+      coin(-3.226, -4.555, 0.00896, 0.00135, 0xc8cbcc, 'duetDimeHeads', 'duetDimeBack', 1.1);
+      coin(-3.043, -4.705, 0.009525, 0.00152, 0xb46a43, 'duetPennyTails', 'duetPennyFront', 2.5);
       receipt();
       dust();
     }),

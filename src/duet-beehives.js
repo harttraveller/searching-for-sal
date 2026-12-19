@@ -1,5 +1,5 @@
 import {loft} from './assets/profiles.js';
-import {mm,sectioned,coat,oval,sweep} from './assets/wildlife.js';
+import { mm, sectioned, coat, oval, sweep } from "./assets/wildlife.js";
 // Celeste's bees. On the flat back deck of 48, behind the slate ridge where
 // nobody on the sidewalk can see, Celeste from the fourth floor keeps two
 // hives on cinder blocks: a pale yellow one with a little sun on its front
@@ -130,12 +130,7 @@ function paint() {
         long = 44 + r(-4, 5);
       c.beginPath();
       c.moveTo(cx + 22 * cos(a - 0.17), cy + 22 * sin(a - 0.17));
-      c.quadraticCurveTo(
-        cx + 36 * cos(a + 0.12),
-        cy + 36 * sin(a + 0.12),
-        cx + long * cos(a),
-        cy + long * sin(a),
-      );
+      c.quadraticCurveTo(cx + 36 * cos(a + 0.12), cy + 36 * sin(a + 0.12), cx + long * cos(a), cy + long * sin(a));
       c.lineTo(cx + 22 * cos(a + 0.17), cy + 22 * sin(a + 0.17));
       c.fill();
     }
@@ -344,15 +339,68 @@ function paint() {
     });
   });
 
-  canvas("duetBeeWing",272,136,(c,w,h)=>{
-    c.beginPath();c.moveTo(6,62);
-    c.bezierCurveTo(113,1,255,1,263,52);
-    c.bezierCurveTo(268,109,203,108,144,98);
-    c.quadraticCurveTo(51,82,6,62);c.closePath();
-    c.fillStyle='#bdd4d8cb';c.fill();c.strokeStyle='#6d5533';c.lineWidth=4;c.stroke();c.clip();
-    c.lineWidth=2.2;
-    for(const path of [[[7,62],[103,39],[193,34],[264,53]],[[7,62],[97,59],[172,70],[225,59],[267,68]],[[11,62],[112,80],[167,93],[253,90]],[[94,38],[103,59],[105,78]],[[155,70],[167,47],[191,34],[205,12]],[[170,70],[176,90]],[[195,36],[212,61],[232,87]],[[98,56],[122,19]]]){
-      c.beginPath();for(const p of path)c.lineTo(...p);c.stroke();
+  canvas("duetBeeWing", 272, 136, (c, w, h) => {
+    c.beginPath();
+    c.moveTo(6, 62);
+    c.bezierCurveTo(113, 1, 255, 1, 263, 52);
+    c.bezierCurveTo(268, 109, 203, 108, 144, 98);
+    c.quadraticCurveTo(51, 82, 6, 62);
+    c.closePath();
+    c.fillStyle = "#bdd4d8cb";
+    c.fill();
+    c.strokeStyle = "#6d5533";
+    c.lineWidth = 4;
+    c.stroke();
+    c.clip();
+    c.lineWidth = 2.2;
+    for (const path of [
+      [
+        [7, 62],
+        [103, 39],
+        [193, 34],
+        [264, 53],
+      ],
+      [
+        [7, 62],
+        [97, 59],
+        [172, 70],
+        [225, 59],
+        [267, 68],
+      ],
+      [
+        [11, 62],
+        [112, 80],
+        [167, 93],
+        [253, 90],
+      ],
+      [
+        [94, 38],
+        [103, 59],
+        [105, 78],
+      ],
+      [
+        [155, 70],
+        [167, 47],
+        [191, 34],
+        [205, 12],
+      ],
+      [
+        [170, 70],
+        [176, 90],
+      ],
+      [
+        [195, 36],
+        [212, 61],
+        [232, 87],
+      ],
+      [
+        [98, 56],
+        [122, 19],
+      ],
+    ]) {
+      c.beginPath();
+      for (const p of path) c.lineTo(...p);
+      c.stroke();
     }
   });
 }
@@ -360,11 +408,11 @@ function paint() {
 // ---- The hives -------------------------------------------------------------
 
 function cinder(x, z) {
-  for(const s of [-1,1]){
-    box(x,H.block/2+s*.078,z,.19,.034,.39,0x96928b,'stone');
-    box(x,H.block/2,z+s*.176,.19,.122,.038,0x8f8b84,'stone');
+  for (const s of [-1, 1]) {
+    box(x, H.block / 2 + s * 0.078, z, 0.19, 0.034, 0.39, 0x96928b, "stone");
+    box(x, H.block / 2, z + s * 0.176, 0.19, 0.122, 0.038, 0x8f8b84, "stone");
   }
-  box(x,H.block/2,z,.19,.122,.038,0x8f8b84,'stone');
+  box(x, H.block / 2, z, 0.19, 0.122, 0.038, 0x8f8b84, "stone");
 }
 
 function hive(h) {
@@ -394,41 +442,31 @@ function hive(h) {
       [deepY + 0.04, 0.03],
       [supY + 0.02, 0.025],
     ])
+      for (const s of [-1, 1]) box(s * 0.2105, y, 0, 0.004, ht, 0.12, 0x5d4632, "wood");
+    for (const [h0, ht] of [
+      [H.deep0, deepH],
+      [H.deep1 + 0.002, supH],
+    ])
       for (const s of [-1, 1])
-        box(s * 0.2105, y, 0, 0.004, ht, 0.12, 0x5d4632, "wood");
-    for(const [h0,ht] of [[H.deep0,deepH],[H.deep1+.002,supH]])for(const s of [-1,1])for(const dir of [-1,1]){
-      for(let j=0;j<7;j++){
-        const end=j%2===0;
-        box(s*.201,h0+(j+.5)*ht/7,dir*.246,end?.020:.019,ht/7-.0009,end?.019:.021,end?0xa87643:0xb08f6d,'wood');
-      }
-      for(const y of [h0+.015,h0+ht-.015])oval(s*.202,y,.256, .004,.004,.002,0x59564e);
-    }
+        for (const dir of [-1, 1]) {
+          for (let j = 0; j < 7; j++) {
+            const end = j % 2 === 0;
+            box(
+              s * 0.201,
+              h0 + ((j + 0.5) * ht) / 7,
+              dir * 0.246,
+              end ? 0.02 : 0.019,
+              ht / 7 - 0.0009,
+              end ? 0.019 : 0.021,
+              end ? 0xa87643 : 0xb08f6d,
+              "wood",
+            );
+          }
+          for (const y of [h0 + 0.015, h0 + ht - 0.015]) oval(s * 0.202, y, 0.256, 0.004, 0.004, 0.002, 0x59564e);
+        }
     // Telescoping cover in galvanised tin, and a brick for the wind.
-    box(
-      0,
-      (H.sup1 + H.lid) / 2,
-      0,
-      0.47,
-      H.lid - H.sup1,
-      0.56,
-      0x9c9d9b,
-      "stone",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    box(
-      0.04,
-      H.lid + 0.0285,
-      -0.05,
-      0.2,
-      0.057,
-      0.095,
-      0x9c4a35,
-      "stone",
-      0.35,
-    );
+    box(0, (H.sup1 + H.lid) / 2, 0, 0.47, H.lid - H.sup1, 0.56, 0x9c9d9b, "stone", 0, 0, 0, "metal");
+    box(0.04, H.lid + 0.0285, -0.05, 0.2, 0.057, 0.095, 0x9c4a35, "stone", 0.35);
     solid(0, H.lid / 2, 0.02, 0.48, H.lid, 0.6);
   });
 }
@@ -439,57 +477,82 @@ function kit() {
   const x = 3.74,
     z = -5.55;
   group(x, 0, z, 0.4, () => {
-    mm(()=>sectioned('hivePail',[[0,0],[0,143],[8,149],[342,156],[352,160],[360,160],[360,0]],0xded9cc,'white',40));
-    for(const y of [.18,.196,.318,.342])ring(0,y,0,.154,.003,0xadaca1,pi/2);
-    for(const s of [-1,1])oval(s*.155,.305,0,.013,.032,.032,0x756d59);
-    sweep('pailHandle',[[-.158,.305,0,.003],[-.139,.23,.056,.003],[0,.174,.101,.003],[.139,.23,.056,.003],[.158,.305,0,.003]],0x807966);
+    mm(() =>
+      sectioned(
+        "hivePail",
+        [
+          [0, 0],
+          [0, 143],
+          [8, 149],
+          [342, 156],
+          [352, 160],
+          [360, 160],
+          [360, 0],
+        ],
+        0xded9cc,
+        "white",
+        40,
+      ),
+    );
+    for (const y of [0.18, 0.196, 0.318, 0.342]) ring(0, y, 0, 0.154, 0.003, 0xadaca1, pi / 2);
+    for (const s of [-1, 1]) oval(s * 0.155, 0.305, 0, 0.013, 0.032, 0.032, 0x756d59);
+    sweep(
+      "pailHandle",
+      [
+        [-0.158, 0.305, 0, 0.003],
+        [-0.139, 0.23, 0.056, 0.003],
+        [0, 0.174, 0.101, 0.003],
+        [0.139, 0.23, 0.056, 0.003],
+        [0.158, 0.305, 0, 0.003],
+      ],
+      0x807966,
+    );
     ring(0, 0.012, 0, 0.152, 0.012, 0xd6d1c3, pi / 2);
     ring(0, 0.09, 0, 0.148, 0.007, 0xd6d1c3, pi / 2);
     solid(0, 0.18, 0, 0.3, 0.36, 0.3);
     const top = 0.36;
     // Smoker.
     pole(-0.03, top + 0.085, 0, 0.048, 0.17, 0xb2b0a8, "white", "metal");
-    for (const y of [top + 0.04, top + 0.13])
-      ring(-0.03, y, 0, 0.058, 0.0025, 0x8c8a84, pi / 2);
-    const spout=loft('beeSmoke',[[168,48],[171,52],[179,51],[198,39,38,3,4],[221,21,20,9,13],[247,11,12,17,27],[262,10,11,23,35],[263,8,9,23,35],[246,9,10,17,27],[219,16,17,9,13],[199,0,0,3,4]],32);
-    add(spout,-.03,top,0,.001,.001,.001,0xa9a7a0,'white',0,0,0,'metal');
-    for(let j=0;j<16;j++){
-      const a=j*pi/8;
-      line(-.03+.058*cos(a),top+.04,.058*sin(a),-.03+.058*cos(a),top+.13,.058*sin(a),.001,0x797466);
+    for (const y of [top + 0.04, top + 0.13]) ring(-0.03, y, 0, 0.058, 0.0025, 0x8c8a84, pi / 2);
+    const spout = loft(
+      "beeSmoke",
+      [
+        [168, 48],
+        [171, 52],
+        [179, 51],
+        [198, 39, 38, 3, 4],
+        [221, 21, 20, 9, 13],
+        [247, 11, 12, 17, 27],
+        [262, 10, 11, 23, 35],
+        [263, 8, 9, 23, 35],
+        [246, 9, 10, 17, 27],
+        [219, 16, 17, 9, 13],
+        [199, 0, 0, 3, 4],
+      ],
+      32,
+    );
+    add(spout, -0.03, top, 0, 0.001, 0.001, 0.001, 0xa9a7a0, "white", 0, 0, 0, "metal");
+    for (let j = 0; j < 16; j++) {
+      const a = (j * pi) / 8;
+      line(
+        -0.03 + 0.058 * cos(a),
+        top + 0.04,
+        0.058 * sin(a),
+        -0.03 + 0.058 * cos(a),
+        top + 0.13,
+        0.058 * sin(a),
+        0.001,
+        0x797466,
+      );
     }
     for (const s of [0, 1])
-      box(
-        0.04 + s * 0.022,
-        top + 0.09,
-        0,
-        0.006,
-        0.13,
-        0.075,
-        0x7a5638,
-        "wood",
-        0,
-        0,
-        s ? -0.25 : 0,
-      );
+      box(0.04 + s * 0.022, top + 0.09, 0, 0.006, 0.13, 0.075, 0x7a5638, "wood", 0, 0, s ? -0.25 : 0);
     box(0.051, top + 0.09, 0, 0.018, 0.1, 0.06, 0x5e3f2a, "white", 0, 0, -0.12);
     // Hive tool.
     group(0.07, top + 0.003, 0.09, 0.9, () => {
       box(0, 0, 0, 0.2, 0.004, 0.032, 0x8d8f91, "white", 0, 0, 0, "metal");
       box(-0.055, 0.0004, 0, 0.09, 0.0044, 0.0325, 0xa8372b, "white");
-      box(
-        0.1,
-        0.008,
-        0,
-        0.012,
-        0.004,
-        0.032,
-        0x8d8f91,
-        "white",
-        0,
-        0,
-        -0.9,
-        "metal",
-      );
+      box(0.1, 0.008, 0, 0.012, 0.004, 0.032, 0x8d8f91, "white", 0, 0, -0.9, "metal");
     });
   });
 }
@@ -498,7 +561,27 @@ function kit() {
 function saucer() {
   const r = variation(4810);
   group(SAUCER.x, 0, SAUCER.z, 0, () => {
-    mm(()=>sectioned('beeSaucer',[[0,0],[0,94],[4,101],[23,118],[28,120],[32,117],[32,112],[26,110],[13,99],[11,94],[11,0]],0xb2623f,'stone',44));
+    mm(() =>
+      sectioned(
+        "beeSaucer",
+        [
+          [0, 0],
+          [0, 94],
+          [4, 101],
+          [23, 118],
+          [28, 120],
+          [32, 117],
+          [32, 112],
+          [26, 110],
+          [13, 99],
+          [11, 94],
+          [11, 0],
+        ],
+        0xb2623f,
+        "stone",
+        44,
+      ),
+    );
     pole(0, 0.022, 0, 0.105, 0.002, 0x56646b, "white", "glaze");
     for (let i = 0; i < 9; i++) {
       const a = i * 2.4,
@@ -525,23 +608,70 @@ function jar() {
   const { x, y, z } = JAR;
   group(x, y, z, 0, () => {
     // Six flat faces with rounded arrises, a separate meniscus and gathered cotton.
-    if(!shapes.honeySkirt){
-      for(const [key,profile] of [['honeyGlass',[[0,0],[0,30],[2,33],[5,34],[77,34],[82,33],[86,30],[93,30],[93,27],[87,27],[81,31],[6,31],[4,28],[4,0]]],['honeyFill',[[4,0],[4,29],[7,31],[74,31],[73,28],[73,0]]],['honeySkirt',[[75,43],[85,37],[90,33],[96,34],[104,31],[106,27],[106,0]]]]){
-        const n=72,g=shapes[loft(key,profile,n)],p=g.attributes.position;
-        for(let i=0;i<p.count;i++){
-          const a=(i%n)*2*pi/n;
-          const fold=key==='honeySkirt';
-          const k=fold?1+.06*sin(11*a)*Math.min(1,Math.abs(92-p.getY(i))/14):.866/Math.cos((i%12-6)*pi/36);
-          p.setXYZ(i,p.getX(i)*k,p.getY(i)+(fold&&p.getY(i)<89?sin(7*a)*3:0),p.getZ(i)*k);
+    if (!shapes.honeySkirt) {
+      for (const [key, profile] of [
+        [
+          "honeyGlass",
+          [
+            [0, 0],
+            [0, 30],
+            [2, 33],
+            [5, 34],
+            [77, 34],
+            [82, 33],
+            [86, 30],
+            [93, 30],
+            [93, 27],
+            [87, 27],
+            [81, 31],
+            [6, 31],
+            [4, 28],
+            [4, 0],
+          ],
+        ],
+        [
+          "honeyFill",
+          [
+            [4, 0],
+            [4, 29],
+            [7, 31],
+            [74, 31],
+            [73, 28],
+            [73, 0],
+          ],
+        ],
+        [
+          "honeySkirt",
+          [
+            [75, 43],
+            [85, 37],
+            [90, 33],
+            [96, 34],
+            [104, 31],
+            [106, 27],
+            [106, 0],
+          ],
+        ],
+      ]) {
+        const n = 72,
+          g = shapes[loft(key, profile, n)],
+          p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const a = ((i % n) * 2 * pi) / n;
+          const fold = key === "honeySkirt";
+          const k = fold
+            ? 1 + 0.06 * sin(11 * a) * Math.min(1, Math.abs(92 - p.getY(i)) / 14)
+            : 0.866 / Math.cos((((i % 12) - 6) * pi) / 36);
+          p.setXYZ(i, p.getX(i) * k, p.getY(i) + (fold && p.getY(i) < 89 ? sin(7 * a) * 3 : 0), p.getZ(i) * k);
         }
         g.computeVertexNormals();
       }
     }
-    add('honeyGlass',0,0,0,.001,.001,.001,0xffebc2,'white',0,0,0,'glass');
-    add('honeyFill',0,0,0,.001,.001,.001,0xc87919);
-    pole(0,.095,0,.03,.012,0xc9a24a,'white','metal');
-    add('honeySkirt',0,0,0,.001,.001,.001,0xffffff,'duetGingham');
-    ring(0,.091,0,.034,.00165,0xeadbba,pi/2);
+    add("honeyGlass", 0, 0, 0, 0.001, 0.001, 0.001, 0xffebc2, "white", 0, 0, 0, "glass");
+    add("honeyFill", 0, 0, 0, 0.001, 0.001, 0.001, 0xc87919);
+    pole(0, 0.095, 0, 0.03, 0.012, 0xc9a24a, "white", "metal");
+    add("honeySkirt", 0, 0, 0, 0.001, 0.001, 0.001, 0xffffff, "duetGingham");
+    ring(0, 0.091, 0, 0.034, 0.00165, 0xeadbba, pi / 2);
     // The flat face toward the deck carries the label.
     plane(-0.0297, 0.04, 0, 0.03, 0.038, 0xffffff, "duetHoneyLabel", -pi / 2);
   });
@@ -550,21 +680,88 @@ function jar() {
 // ---- A bee, built with its wing hinge at the origin, nose +z ---------------
 
 const FEET = 0.0062; // hinge height above whatever it stands on
-function beeBody(){
-  mm(()=>{
-    sweep('honeyAbdomen',[[0,-3.6,-8.9,0],[0,-3.5,-7.9,1.3],[0,-3,-6,2.17],[0,-2.6,-3.6,2.03],[0,-2.5,-1,.96]],0xffffff,'duetBeeBands',10,12);
-    sweep('honeyThorax',[[0,-2.3,-2,1.1],[0,-2.2,-.6,2.14],[0,-2.3,.86,2],[0,-2.4,2.5,1.2],[0,-2.9,3.48,1.59],[0,-3.6,4.8,0]],0xffffff,coat('beeVelvet',['#33211b','#30231a','#ad752e','#896432'],undefined,true),10,12);
-    for(const s of [-1,1]){
-      sweep('beeEye'+s,[[s*.84,-4.1,3.6,0],[s*1.2,-3.3,3.76,.71],[s*1.19,-2.6,3.6,.69],[s*.88,-1.9,3.41,0]],0x191210,'white',7,6);
-      sweep('beeFeel'+s,[[s*.53,-2,4.32,.16],[s*1.24,.12,5.15,.14],[s*1.54,.17,5.4,.13],[s*2,-.31,7.25,.21],[s*2,-.35,7.5,0]],0x261a0e,'white',5,9);
-      for(let j=-1;j<=1;j++)sweep('beeFoot'+s+j,[[s*1,-3,1.19*j,.28],[s*2.6,-3.4,2*j,.31],[s*3,-3.3,2.35*j,.22],[s*3.55,-5.7,3*j,j<0?.42:.19],[s*4.2,-6.1,3.3*j,.13],[s*4.74,-6.14,3.5*j,0]],0x261c10,'white',5,9);
+function beeBody() {
+  mm(() => {
+    sweep(
+      "honeyAbdomen",
+      [
+        [0, -3.6, -8.9, 0],
+        [0, -3.5, -7.9, 1.3],
+        [0, -3, -6, 2.17],
+        [0, -2.6, -3.6, 2.03],
+        [0, -2.5, -1, 0.96],
+      ],
+      0xffffff,
+      "duetBeeBands",
+      10,
+      12,
+    );
+    sweep(
+      "honeyThorax",
+      [
+        [0, -2.3, -2, 1.1],
+        [0, -2.2, -0.6, 2.14],
+        [0, -2.3, 0.86, 2],
+        [0, -2.4, 2.5, 1.2],
+        [0, -2.9, 3.48, 1.59],
+        [0, -3.6, 4.8, 0],
+      ],
+      0xffffff,
+      coat("beeVelvet", ["#33211b", "#30231a", "#ad752e", "#896432"], undefined, true),
+      10,
+      12,
+    );
+    for (const s of [-1, 1]) {
+      sweep(
+        "beeEye" + s,
+        [
+          [s * 0.84, -4.1, 3.6, 0],
+          [s * 1.2, -3.3, 3.76, 0.71],
+          [s * 1.19, -2.6, 3.6, 0.69],
+          [s * 0.88, -1.9, 3.41, 0],
+        ],
+        0x191210,
+        "white",
+        7,
+        6,
+      );
+      sweep(
+        "beeFeel" + s,
+        [
+          [s * 0.53, -2, 4.32, 0.16],
+          [s * 1.24, 0.12, 5.15, 0.14],
+          [s * 1.54, 0.17, 5.4, 0.13],
+          [s * 2, -0.31, 7.25, 0.21],
+          [s * 2, -0.35, 7.5, 0],
+        ],
+        0x261a0e,
+        "white",
+        5,
+        9,
+      );
+      for (let j = -1; j <= 1; j++)
+        sweep(
+          "beeFoot" + s + j,
+          [
+            [s * 1, -3, 1.19 * j, 0.28],
+            [s * 2.6, -3.4, 2 * j, 0.31],
+            [s * 3, -3.3, 2.35 * j, 0.22],
+            [s * 3.55, -5.7, 3 * j, j < 0 ? 0.42 : 0.19],
+            [s * 4.2, -6.1, 3.3 * j, 0.13],
+            [s * 4.74, -6.14, 3.5 * j, 0],
+          ],
+          0x261c10,
+          "white",
+          5,
+          9,
+        );
     }
   });
 }
 function beeWing(s) {
   // The narrower hind wing hooks under the forewing along the trailing vein.
-  plane(s*.0036,0,-.0023,.0067,.0029,0xe4e5d7,'duetBeeWing',s*.43,-pi/2);
-  plane(s*.0044,.0002,-.0012,.0085,.0042,0xffffff,'duetBeeWing',s*.16,-pi/2);
+  plane(s * 0.0036, 0, -0.0023, 0.0067, 0.0029, 0xe4e5d7, "duetBeeWing", s * 0.43, -pi / 2);
+  plane(s * 0.0044, 0.0002, -0.0012, 0.0085, 0.0042, 0xffffff, "duetBeeWing", s * 0.16, -pi / 2);
 }
 function beePollen() {
   for (const s of [-1, 1])

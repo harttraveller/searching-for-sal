@@ -83,13 +83,15 @@ const PW = 0.4,
   MW = 0.03,
   PD = 0.024,
   PY = 1.57,
-  PZ = 0.006 + PD / 2;
+  // The safe knob stands 26 mm proud of the wall. Leave room for
+  // the backing board to clear it through the entire swing.
+  PZ = .031 + PD / 2;
 // It hangs on a pin near the middle of its top edge, crooked by this much
 // (right side low), and swings aside about a hinge at its left edge.
 const NAIL = { x: 0, y: PY + PH / 2 - 0.03 };
 const CROOKED = -0.12;
 const OVER = 0.032;
-const HINGE = { x: -PW / 2 - 0.002, z: 0.006 };
+const HINGE = { x: -PW / 2 - 0.002, z: .031 };
 const SWUNG = -1.78;
 // The safe: opening, depth, bezel, door.
 const SY = 1.555,
@@ -710,12 +712,13 @@ export function crookedPicture() {
       "metal",
     );
     // The hinge: two brass knuckles on the wall at the frame's left edge.
-    for (const y of [PY - 0.1, PY + 0.1])
+    for (const y of [PY - 0.1, PY + 0.1]){
+      add("box",HINGE.x,y,.015,.006,.017,.031,0xb48a45,"white",0,0,0,"metal");
       add(
         "pole",
         HINGE.x,
         y,
-        0.005,
+        HINGE.z,
         0.008,
         0.03,
         0.008,
@@ -726,6 +729,7 @@ export function crookedPicture() {
         0,
         "metal",
       );
+    }
   });
 
   // ---- The mask over the opening.

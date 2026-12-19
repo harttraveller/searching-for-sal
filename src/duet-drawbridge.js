@@ -193,6 +193,14 @@ export function drawbridge() {
     // The gatehouse: the bottom of a juice carton, open side down.
     box(0, 0.035, -0.075, 0.108, 0.07, 0.078, carton, 'white');
     plane(0, 0.035, -0.0355, 0.108, 0.07, 0xffffff, 'duetCastleWall');
+    for (const s of [-1, 1]) {
+      plane(s * 0.0545, 0.035, -0.075, 0.077, 0.069, 0xffffff, 'duetCastleTube', (s * pi) / 2);
+      for (let j = 0; j < 3; j++) box(s * 0.05, 0.076, -0.065 - 0.022 * j, 0.008, 0.012, 0.012, carton);
+      add('round', s * 0.022, hinge.y + 0.001, hinge.z, 0.007, 0.009, 0.007, 0x8d8671, 'white', 0, 0, pi / 2);
+      ring(s * 0.025, hinge.y + 0.001, hinge.z, 0.0034, 0.00078, 0xcdbe84, 0, pi / 2);
+    }
+    add('round', 0, hinge.y + 0.001, hinge.z, 0.0033, 0.055, 0.0033, 0x685942, 'white', 0, 0, pi / 2);
+    plane(0, 0.035, -0.1145, 0.108, 0.07, 0xffffff, 'duetCastleWall', pi);
     for (let k = -2; k <= 2; k++) box(k * 0.023, 0.0765, -0.04, 0.012, 0.013, 0.007, carton, 'white');
     // The towers, with their red paper roofs, and a flag on the taller.
     for (const [x, h] of [
@@ -223,7 +231,20 @@ export function drawbridge() {
       const a = r(0, 2 * pi),
         d = r(0, 0.011),
         s = r(0.0015, 0.0035);
-      add('pebble', -0.03 + d * cos(a), s * 0.3, 0.083 + d * sin(a), s, s * 0.7, s * 1.1, k % 3 ? 0xd9b98a : 0xa8743f, 'white', r(-1, 1), r(0, pi), 0);
+      add(
+        'pebble',
+        -0.03 + d * cos(a),
+        s * 0.3,
+        0.083 + d * sin(a),
+        s,
+        s * 0.7,
+        s * 1.1,
+        k % 3 ? 0xd9b98a : 0xa8743f,
+        'white',
+        r(-1, 1),
+        r(0, pi),
+        0,
+      );
     }
 
     // The bridge itself: two lolly sticks side by side, lifting on its hinge.
@@ -240,6 +261,8 @@ export function drawbridge() {
         () => {
           for (const x of [-0.0095, 0.0095]) {
             box(x, hinge.y + 0.0012, hinge.z + span / 2, 0.0185, 0.0022, span, stick, 'white', 0, 0, 0);
+            box(x, hinge.y + 0.0026, hinge.z + 0.008, 0.005, 0.0007, 0.018, 0xa69a83);
+            for (const n of [0.004, 0.014]) ball(x, hinge.y + 0.0032, hinge.z + n, 0.002, 0.001, 0.002, 0x655c50);
             ball(x, hinge.y + 0.0012, hinge.z + span - 0.001, 0.0185, 0.0022, 0.009, stick);
           }
         },

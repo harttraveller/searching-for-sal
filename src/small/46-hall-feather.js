@@ -42,13 +42,32 @@ export function feather46() {
         const a = r() * 2 * pi,
           h = fy + 0.002 - 0.014 * r(),
           l = 0.008 + 0.01 * r();
-        const barb=pipe('downQuill',[[0,0,0],[.42,-.1,.05],[.81,-.42,.06],[1,-.83,.11]],.008,7,4);
-        add(barb,fx,h,fz,l,l,l,k%3?0xd8d6d2:0xb8b6b4,'white',0,a,r()*.61,'petal');
+        const barb = pipe(
+          'downQuill',
+          [
+            [0, 0, 0],
+            [0.42, -0.1, 0.05],
+            [0.81, -0.42, 0.06],
+            [1, -0.83, 0.11],
+          ],
+          0.008,
+          7,
+          4,
+        );
+        add(barb, fx, h, fz, l, l, l, k % 3 ? 0xd8d6d2 : 0xb8b6b4, 'white', 0, a, r() * 0.61, 'petal');
       }
     },
     0.2,
   );
   // The card, on the same pin's neighbour.
   slip('h46draught', x - 0.075, 0.07, z - 0.002, 0.06, 0xe6dcc4, pi);
-  found('46-hall-feather', 'The bulkhead', 'Read the lampmen’s draught feather on the top landing of 46 Hudson.', x, 0, z - 0.05, 0.12);
+  found(
+    '46-hall-feather',
+    'The bulkhead',
+    'Read the lampmen’s draught feather on the top landing of 46 Hudson.',
+    x,
+    0,
+    z - 0.05,
+    0.12,
+  );
 }

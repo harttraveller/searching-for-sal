@@ -1,3 +1,5 @@
+import {milkCrate} from './assets/yard-details.js';
+import { mm, sectioned, sweep, clothFold } from "./assets/wildlife.js";
 // Dario and Nina's balcony. On the third-floor landing of the fire escape
 // at 51, outside the dancers' windows, a string of little bulbs on green
 // wire is wound round and round the top rail from one end to the other.
@@ -16,7 +18,7 @@
 // steady, for a while.
 import * as T from "three";
 import {
-  add,
+  add, ring, shapes,
   ball,
   box,
   line,
@@ -184,25 +186,48 @@ function wire() {
 
 function afghan() {
   const { x, w } = blanket;
-  const col = 0xffffff;
-  box(x, Y + 1.068, rail.z, w, 0.026, 0.11, col, "duetViAfghan");
-  box(x, Y + 0.8, rail.z + 0.05, w, 0.54, 0.014, col, "duetViAfghan");
-  box(x, Y + 0.89, rail.z - 0.05, w, 0.36, 0.014, col, "duetViAfghan");
-  // A black edging row and a few tassels along the outer hem.
-  box(x, Y + 0.528, rail.z + 0.05, w, 0.014, 0.018, 0x1d1b1c);
-  for (let k = 0; k < 7; k++) {
-    const tx = x - w / 2 + 0.04 + k * ((w - 0.08) / 6);
-    line(
-      tx,
-      Y + 0.522,
-      rail.z + 0.052,
-      tx + 0.004,
-      Y + 0.48,
-      rail.z + 0.055,
-      0.004,
-      k % 2 ? 0xc0392b : 0xe2a33b,
+  group(x, Y, rail.z, 0, () => {
+    clothFold(
+      "wrapRail",
+      [
+        [0.71, -0.058],
+        [0.85, -0.049],
+        [0.98, -0.058],
+        [1.049, -0.052],
+        [1.069, -0.031],
+        [1.076, 0],
+        [1.07, 0.033],
+        [1.054, 0.05],
+        [1.009, 0.055],
+        [0.93, 0.064],
+        [0.83, 0.05],
+        [0.74, 0.051],
+        [0.63, 0.046],
+        [0.53, 0.063],
+      ],
+      w,
+      0xffffff,
+      "duetViAfghan",
+      0.011,
     );
-  }
+    for (let k = 0; k < 17; k++) {
+      const u = k / 16 - 0.5,
+        tx = w * u;
+      const f = 0.011 * (0.56 * sin(14 * u) + 0.44 * cos(43 * u + 0.65 * 13));
+      group(tx, 0.53 + f, 0.063 + f * 1.2, 0, () =>
+        sweep(
+          "fringe" + (k % 3),
+          [
+            [0, 0.003, -0.001, 0.0025],
+            [0.002, -0.006, 0, 0.004],
+            [0.002, -0.012, 0.002, 0.0025],
+            [((k % 3) - 1) * 0.006, -0.043, 0.004, 0.005],
+          ],
+          k % 2 ? 0xc0392b : 0xe2a33b,
+        ),
+      );
+    }
+  });
 }
 
 function chair() {
@@ -213,28 +238,54 @@ function chair() {
   const lean = Math.atan2(foot - head, tall);
   // A point up the folded chair, t from the feet (0) to the top (1), and
   // the outward normal of its canvas.
-  const at = (t, out = 0) => [
+  const at = (t, out = 0) => [0, deckTop + t * tall + out * sin(lean), foot - t * (foot - head) + out * cos(lean)];
+  group(
+    ...at(0.48),
     0,
-    deckTop + t * tall + out * sin(lean),
-    foot - t * (foot - head) + out * cos(lean),
-  ];
-  box(...at(0.48), 0.4, 0.76, 0.03, 0x3b5a3f, "white", 0, -lean);
-  // The painted back faces out across the deck.
-  plane(...at(0.62, 0.0175), 0.34, 0.17, 0xffffff, "duetRowK", 0, -lean);
+    () => {
+      clothFold(
+        "campSeat",
+        [
+          [0.38, 0],
+          [0.32, 0.006],
+          [0.19, -0.004],
+          [0.08, 0.004],
+          [0, -0.005],
+          [-0.09, 0.011],
+          [-0.16, 0.004],
+          [-0.27, -0.007],
+          [-0.38, 0.003],
+        ],
+        0.43,
+        0x3b5a3f,
+        "white",
+        0.006,
+      );
+      for (const s of [-1, 1]) {
+        pole(0.213 * s, 0, 0, 0.012, 0.76, 0x293e2c);
+        for (const h of [-0.35, -0.057, 0.28, 0.35]) ring(0.213 * s, h, 0, 0.012, 0.003, 0x496345, pi / 2);
+        add("round", 0.222 * s, 0, 0, 0.043, 0.044, 0.043, 0x252929, "white", 0, 0, pi / 2);
+        add("round", 0.246 * s, 0, 0, 0.023, 0.005, 0.023, 0xb7bbbc, "white", 0, 0, pi / 2);
+      }
+      clothFold(
+        "campBack",
+        [
+          [0.21, 0.015],
+          [0.155, 0.017],
+          [0.104, 0.013],
+          [0.04, 0.016],
+        ],
+        0.34,
+        0xffffff,
+        "duetRowK",
+        0.003,
+      );
+    },
+    1,
+    -lean,
+  );
   for (const s of [-1, 1]) {
-    line(
-      s * 0.215,
-      deckTop + 0.01,
-      foot,
-      s * 0.215,
-      deckTop + tall,
-      head,
-      0.009,
-      0xb9bdc2,
-      "pole",
-      "white",
-      "metal",
-    );
+    line(s * 0.215, deckTop + 0.01, foot, s * 0.215, deckTop + tall, head, 0.009, 0xb9bdc2, "pole", "white", "metal");
     line(
       s * 0.235,
       deckTop + 0.01,
@@ -253,61 +304,60 @@ function chair() {
   }
   // The cup holder ring on one arm, and the carry strap.
   pole(0.235, deckTop + 0.55, 0.3, 0.034, 0.05, 0x2e4a33);
-  line(
-    -0.19,
-    deckTop + 0.74,
-    head + 0.04,
-    0.19,
-    deckTop + 0.74,
-    head + 0.04,
-    0.007,
-    0x1f2a22,
-  );
+  line(-0.19, deckTop + 0.74, head + 0.04, 0.19, deckTop + 0.74, head + 0.04, 0.007, 0x1f2a22);
 }
 
 function table() {
   const top = deckTop + crate.h;
-  box(
-    crate.x,
-    deckTop + crate.h / 2,
-    crate.z,
-    crate.w,
-    crate.h,
-    crate.w,
-    0xffffff,
-    "duetCrateSide",
-    0.12,
-  );
-  // The candle in its jar, and a book of matches.
-  pole(jar.x, top + jar.h / 2, jar.z, jar.r, jar.h, 0xd5e2da, "white", "glass");
+  group(crate.x, top, crate.z, 0.12, () => milkCrate(crate.w, crate.h, 0x255b86));
+  shapes.wickJar ??= new T.CylinderGeometry(jar.r, jar.r, jar.h, 36, 1, true);
+  add("wickJar", jar.x, top + jar.h / 2, jar.z, 1, 1, 1, 0xd5e2da, "white", 0, 0, 0, "vitrine");
+  for (const h of [0.004, 0.079, 0.086, 0.09]) ring(jar.x, top + h, jar.z, jar.r, 0.0016, 0xc4d1ca, pi / 2);
   pole(jar.x, top + 0.032, jar.z, jar.r - 0.005, 0.064, 0xf0e3c8);
   ball(jar.x, top + 0.064, jar.z, 0.05, 0.006, 0.05, 0x8a6a3a);
   line(jar.x, top + 0.064, jar.z, jar.x, top + 0.074, jar.z, 0.0012, 0x1a1715);
-  box(
-    crate.x + 0.09,
-    top + 0.004,
-    crate.z + 0.08,
-    0.045,
-    0.006,
-    0.03,
-    0xb2332b,
-    "white",
-    0.4,
-  );
-  box(
-    crate.x + 0.09,
-    top + 0.0072,
-    crate.z + 0.08,
-    0.04,
-    0.0006,
-    0.026,
-    0xf1e8d8,
-    "white",
-    0.4,
-  );
+  box(crate.x + 0.09, top + 0.004, crate.z + 0.08, 0.045, 0.006, 0.03, 0xb2332b, "white", 0.4);
+  box(crate.x + 0.09, top + 0.0072, crate.z + 0.08, 0.04, 0.0006, 0.026, 0xf1e8d8, "white", 0.4);
   // A mug, left out.
-  pole(crate.x - 0.06, top + 0.045, crate.z + 0.1, 0.038, 0.09, 0xe9dccb);
-  pole(crate.x - 0.06, top + 0.085, crate.z + 0.1, 0.033, 0.006, 0x4a2e1e);
+  mm(
+    () => {
+      sectioned(
+        "balconyMug",
+        [
+          [0, 0],
+          [0, 31],
+          [2, 33],
+          [5, 33],
+          [7, 36],
+          [11, 38],
+          [85, 39],
+          [89, 38],
+          [90, 36],
+          [89, 34],
+          [15, 33],
+          [12, 30],
+          [12, 0],
+        ],
+        0xe9dccb,
+      );
+      add("round", 0, 68, 0, 68, 3, 68, 0x4a2e1e);
+      sweep(
+        "balconyHandle",
+        [
+          [35, 73, 0, 6],
+          [52, 72, 0, 5],
+          [62, 60, 0, 4],
+          [55, 35, 0, 4],
+          [35, 23, 0, 5],
+        ],
+        0xe9dccb,
+      );
+      ring(0, 84, 0, 39, 0.9, 0x3f657b, pi / 2);
+    },
+    crate.x - 0.06,
+    top,
+    crate.z + 0.1,
+  );
 }
 
 export function fairyLights() {

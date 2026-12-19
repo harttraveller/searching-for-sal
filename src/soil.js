@@ -133,6 +133,24 @@ function cushion(x, y, z, r, n) {
   }
 }
 function clover(x, z, s) {
+  if (!shapes.cloverHeart) {
+    const p = [],
+      uv = [],
+      ix = [];
+    // Each half lifts off the midrib. Two lobes dip into a central notch.
+    for (let j = 0; j <= 5; j++)
+      for (let i = 0; i <= 4; i++) {
+        const t = j / 5,
+          u = (i - 2) / 2,
+          v = Math.abs(u);
+        const w = Math.sin(t * pi * 0.87) ** 0.72;
+        p.push(0.57 * u * w, 0.14 * v * w + 0.11 * t * t, t - 0.17 * t ** 4 * (1 - v) ** 2);
+        uv.push(i / 4, t);
+        const k = p.length / 3 - 1;
+        if (i && j) ix.push(k - 6, k - 1, k, k - 6, k, k - 5);
+      }
+    shape('cloverHeart', p, uv, ix);
+  }
   const y = loam(x, z) - 0.001;
   for (let i = 0; i < 5; i++) {
     const a = 2.4 * i,
@@ -143,12 +161,12 @@ function clover(x, z, s) {
     for (let j = 0; j < 3; j++) {
       const b = a + (TAU * j) / 3;
       add(
-        'seed',
-        u + 0.0054 * s * sin(b),
-        y + h + 0.0015 * s,
-        v + 0.0054 * s * cos(b),
-        0.012 * s,
-        0.00125 * s,
+        'cloverHeart',
+        u,
+        y + h,
+        v,
+        0.011 * s,
+        0.01 * s,
         0.013 * s,
         i % 3 ? 0x78af42 : 0x566f2a,
         'meadow',
@@ -243,7 +261,12 @@ export function bed(i) {
     }
     // Grit, wood chips, flaked plane bark and the occasional acorn cup.
     const chip = j % 3 === 0 && y > 0.003;
-    lying.stones.push([x, z, (chip ? d * 2.6 : Math.max(d, d * 0.73)) * 0.5, y - 0.00026 + (chip ? d * 0.45 : d * 0.68) * 0.5]);
+    lying.stones.push([
+      x,
+      z,
+      (chip ? d * 2.6 : Math.max(d, d * 0.73)) * 0.5,
+      y - 0.00026 + (chip ? d * 0.45 : d * 0.68) * 0.5,
+    ]);
     add(
       'pebble',
       x,

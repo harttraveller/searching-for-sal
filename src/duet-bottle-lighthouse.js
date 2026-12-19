@@ -1,3 +1,5 @@
+import {cutout} from './assets/yard-details.js';
+import { sweep, sectioned, coat } from "./assets/wildlife.js";
 // A ship in a bottle on Vera Low's window sill, fourth floor of 47 (The
 // Ferrara). Vera crewed the harbour ferries for thirty-odd years (see
 // docs/people/vera.md: she trained the boy, she buys up whole oceans of old
@@ -125,7 +127,7 @@ function shapesOnce() {
       [0.0118, 0.25],
       [0.0112, 0.245],
     ].map(([r, y]) => new T.Vector2(r, y)),
-    28,
+    56,
   );
   // The putty sea: the part of the inside below SEA, as one block. Drawn in
   // the shape's own (x, y), extruded along its z, turned to run along x.
@@ -330,110 +332,67 @@ function cradle() {
   const by = SILL - AXIS; // the sill, in the bottle's frame
   add("box", -0.016, by + 0.006, 0, 0.152, 0.012, 0.06, cherry, "wood");
   add("box", -0.016, by + 0.0118, 0.0298, 0.152, 0.0012, 0.0012, 0x5e3820);
-  plane(
-    -0.016,
-    by + 0.006,
-    0.0302,
-    0.036,
-    0.0075,
-    0xffffff,
-    "duetBottlePlate",
-    0,
-    0,
-    0,
-    "metal",
-  );
+  plane(-0.016, by + 0.006, 0.0302, 0.036, 0.0075, 0xffffff, "duetBottlePlate", 0, 0, 0, "metal");
+  const edge = [
+    [-0.039, by + 0.012],
+    [0.039, by + 0.012],
+    [0.039, -0.023],
+    [0.034, -0.023],
+  ];
+  for (let j = 0; j <= 24; j++) {
+    const a = 0.94 - (j * 1.88) / 24;
+    edge.push([0.0405 * sin(a), -0.0405 * cos(a)]);
+  }
+  edge.push([-0.034, -0.023], [-0.039, -0.023]);
   for (const x of [-0.072, 0.024]) {
-    add("box", x, by + 0.012 + 0.004, 0, 0.012, 0.008, 0.04, cherry, "wood");
-    for (const s of [-1, 1])
-      add(
-        "box",
-        x,
-        (by + 0.012 - R + 0.009) / 2,
-        s * 0.033,
-        0.012,
-        -R + 0.009 - by - 0.012,
-        0.014,
-        cherry,
-        "wood",
-      );
+    add(cutout("shipCradle", edge, [], 0.012), x, 0, 0, 1, 1, 1, cherry, "white", 0, pi / 2);
+    for (const s of [-1, 1]) add("round", x, by + 0.019, 0.039 * s, 0.003, 0.0015, 0.003, 0x976c34, "white", pi / 2);
   }
 }
 
 function sea(r) {
-  add(
-    "duetBottleSea",
-    BODY[0] + 0.004,
-    0,
-    0,
-    1,
-    1,
-    BODY[1] - BODY[0] - 0.002,
-    putty,
-    "white",
-    0,
-    pi / 2,
-  );
+  add("duetBottleSea", BODY[0] + 0.004, 0, 0, 1, 1, BODY[1] - BODY[0] - 0.002, putty, "white", 0, pi / 2);
   // The swell, worked up in the putty with the hook, and the caps on it.
-  const blues = [0x2a5f93, 0x3577b0, 0x2f6aa0, 0x3f84bb];
-  for (let i = 0; i < 46; i++) {
-    const x = r(BODY[0] + 0.01, BODY[1] - 0.004),
-      z = r(-0.025, 0.025),
-      w = r(0.01, 0.019),
-      h = r(0.003, 0.0055),
-      d = r(0.006, 0.01),
-      yaw = r(-0.5, 0.5) + 0.25;
-    // Keep the swell off the glass: the putty meets it 0.0347 out.
-    if (abs(z) + (w / 2) * abs(sin(yaw)) + (d / 2) * abs(cos(yaw)) > 0.032)
-      continue;
-    add("ball", x, SEA, z, w, h, d, blues[i % 4], "white", 0, yaw);
-    if (r() < 0.55)
-      add(
-        "ball",
-        x + r(-0.002, 0.002),
-        SEA + h * 0.42,
-        z,
-        w * r(0.3, 0.55),
-        0.0014,
-        d * 0.4,
-        foam,
-        "white",
-        0,
-        yaw,
-      );
+  const depth = Math.sqrt(RI * RI - SEA * SEA);
+  if (!shapes.bottleWaves) {
+    const g = (shapes.bottleWaves = new T.PlaneGeometry(1, 1, 56, 24));
+    const p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) {
+      const x = p.getX(j) * 0.151 - 0.037,
+        z = p.getY(j) * 2 * depth;
+      const a = sin(x * 318 + z * 135),
+        b = sin(x * 164 - z * 507),
+        c = sin(x * 540 + z * 630);
+      p.setXYZ(j, x, SEA + 0.0016 + (0.0009 * a + 0.00052 * b + 0.00032 * c) * (1 - (z / depth) ** 6), -z);
+    }
+    g.computeVertexNormals();
   }
-  // The wake astern of the ship and the bone in her teeth.
-  for (let i = 0; i < 5; i++) {
-    const back = SHIP.x - 0.04 - i * 0.005;
-    for (const s of [-1, 1])
-      add(
-        "ball",
-        back,
-        SEA + 0.0012,
-        s * (0.004 + i * 0.0025),
-        0.007,
-        0.0016,
-        0.0028,
-        foam,
-        "white",
-        0,
-        s * 0.35,
-      );
+  add("bottleWaves", 0, 0, 0, 1, 1, 1, 0x337da0, "white", 0, 0, 0, "porcelain");
+  for (const s of [-1, 1]) {
+    const pts = Array.from({ length: 12 }, (_, j) => [
+      SHIP.x + 0.033 - 0.009 * j,
+      SEA + 0.0026 + 0.00067 * sin(j * 2),
+      s * (0.004 + j * 0.0016),
+      0.00072 + 0.00032 * cos(j * 2),
+    ]);
+    sweep("sailWake" + s, pts, foam);
   }
-  for (const s of [-1, 1])
-    add(
-      "ball",
-      SHIP.x + 0.034,
-      SEA + 0.0015,
-      s * 0.006,
-      0.008,
-      0.002,
-      0.004,
+  for (let i = 0; i < 18; i++) {
+    const x = r(BODY[0] + 0.02, BODY[1] - 0.01),
+      z = r(-0.026, 0.026);
+    sweep(
+      "bottleFoam" + i,
+      [
+        [x, SEA + 0.0017, z, 0.0001],
+        [x + 0.002, SEA + 0.0028, z + 0.002, 0.00041],
+        [x + 0.005, SEA + 0.0016, z + 0.007, 0.0001],
+      ],
       foam,
       "white",
-      0,
-      -s * 0.5,
+      5,
+      6,
     );
+  }
 }
 
 function lighthouse(r) {
@@ -678,84 +637,50 @@ function sails(m) {
 }
 
 function bottle() {
-  add(
-    "duetBottleLight",
-    BASE,
+  add("duetBottleLight", BASE, 0, 0, 1, 1, 1, glass, "white", 0, 0, -pi / 2, "vitrine");
+  // The cork, pushed home and dipped in red wax.
+  const cork = coat("sailCork", ["#866342", "#cba16e", "#a3754b"], (c, w, h) => {
+    for (let i = 0; i < 480; i++) {
+      c.fillStyle = i % 3 ? "#43241386" : "#ffe2b789";
+      c.fillRect((i * 619) % w, (i * 215) % h, 2 + (i % 14), 2 + (i % 8));
+    }
+  });
+  group(
     0,
     0,
-    1,
-    1,
-    1,
-    glass,
-    "white",
     0,
+    0,
+    () =>
+      sectioned(
+        "shipStop",
+        [
+          [0.105, 0],
+          [0.105, 0.01],
+          [0.108, 0.0109],
+          [0.121, 0.0112],
+          [0.126, 0.0122],
+          [0.132, 0.0122],
+          [0.133, 0.011],
+          [0.133, 0],
+        ],
+        0xffffff,
+        cork,
+      ),
+    1,
     0,
     -pi / 2,
-    "bottleglass",
-  );
-  // The cork, pushed home and dipped in red wax.
-  add(
-    "pole",
-    0.116,
-    0,
-    0,
-    0.0222,
-    0.02,
-    0.0222,
-    0xb68a58,
-    "white",
-    0,
-    0,
-    pi / 2,
-  );
-  add(
-    "pole",
-    0.129,
-    0,
-    0,
-    0.0244,
-    0.008,
-    0.0244,
-    0xb68a58,
-    "white",
-    0,
-    0,
-    pi / 2,
   );
   add("ball", 0.1335, 0, 0, 0.007, 0.028, 0.028, 0x9c1f1c, "white");
   for (let k = 0; k < 5; k++) {
     const a = (k / 5) * tau + 0.4;
-    add(
-      "ball",
-      0.1275,
-      0.0118 * sin(a),
-      0.0118 * cos(a),
-      0.004,
-      0.006,
-      0.0045,
-      0x9c1f1c,
-      "white",
-      a,
-    );
+    add("ball", 0.1275, 0.0118 * sin(a), 0.0118 * cos(a), 0.004, 0.006, 0.0045, 0x9c1f1c, "white", a);
   }
   // The neck string and the tag, lying on the stone beside the cork.
   const by = SILL - AXIS;
   ring(0.098, 0, 0, 0.0136, 0.0006, string, 0, pi / 2);
   line(0.098, -0.0128, 0.004, 0.106, -0.034, 0.018, 0.0005, string);
   line(0.106, -0.034, 0.018, 0.11, by + 0.0008, 0.03, 0.0005, string);
-  plane(
-    0.128,
-    by + 0.0006,
-    0.034,
-    0.036,
-    0.02,
-    0xffffff,
-    "duetBottleTag",
-    -0.22,
-    -pi / 2,
-    0,
-    "label",
-  );
+  plane(0.128, by + 0.0006, 0.034, 0.036, 0.02, 0xffffff, "duetBottleTag", -0.22, -pi / 2, 0, "label");
 }
 
 // ---- Putting it together -------------------------------------------------

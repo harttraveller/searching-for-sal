@@ -40,7 +40,7 @@ function sheets() {
     const r = variation(7733);
     c.clearRect(0, 0, w, h);
     for (let k = 0; k < 26; k++) {
-      const y = h * (.91 - k / 36),
+      const y = h * (0.91 - k / 36),
         x = w / 2 + Math.sin(k * 0.55) * w * 0.12 + r(-3, 3),
         s = 7 + k * 0.49,
         a = 0.2 * (1 - k / 30);
@@ -121,11 +121,22 @@ export function steppers(points, seed) {
 export function bed(x, z, w, d) {
   plane(x, 0.003, z, w, d, 0x3a2b20, 'humus', 0, -pi / 2);
   for (const s of [-1, 1]) {
-    for(const side of [0,1]){
-      const len=side?w:d+.22, n=Math.round(len/.216), pitch=len/n;
-      for(let i=0;i<n;i++){
-        const a=pitch*(i+.5)-len/2;
-        box(x+(side?a:s*(w+.11)/2),.003,z+(side?s*(d+.11)/2:a),side?pitch-.004:.107,.006,side?.107:pitch-.004,[0x874638,0x954936,0x985844][i%3],'stone');
+    for (const side of [0, 1]) {
+      const len = side ? w : d + 0.22,
+        n = Math.round(len / 0.216),
+        pitch = len / n;
+      for (let i = 0; i < n; i++) {
+        const a = pitch * (i + 0.5) - len / 2;
+        box(
+          x + (side ? a : (s * (w + 0.11)) / 2),
+          0.003,
+          z + (side ? (s * (d + 0.11)) / 2 : a),
+          side ? pitch - 0.004 : 0.107,
+          0.006,
+          side ? 0.107 : pitch - 0.004,
+          [0x874638, 0x954936, 0x985844][i % 3],
+          'stone',
+        );
       }
     }
   }
@@ -170,10 +181,10 @@ export function drift(x, z, rx, rz, n, seed, colours = [0xb8261b, 0xc65a27, 0x9a
 // A rain puddle that holds the sky: overlapping discs in mode rainpool.
 export function puddle(x, z, size, seed) {
   const r = variation(seed);
-  stain(x,.002,z,size*.93,size*.78,0x596a71,r(-.5,.5),'dew',.001);
-  for (let k=0;k<5;k++){
-    const a=k*1.6,s=size*r(.02,.09);
-    stain(x+size*Math.cos(a),.002,z+size*.79*Math.sin(a),s,s*.7,0x607076,a,'dew');
+  stain(x, 0.002, z, size * 0.93, size * 0.78, 0x596a71, r(-0.5, 0.5), 'dew', 0.001);
+  for (let k = 0; k < 5; k++) {
+    const a = k * 1.6,
+      s = size * r(0.02, 0.09);
+    stain(x + size * Math.cos(a), 0.002, z + size * 0.79 * Math.sin(a), s, s * 0.7, 0x607076, a, 'dew');
   }
-
 }

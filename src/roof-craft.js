@@ -24,23 +24,45 @@ export function slates(x, w, a, b) {
 function birdie(x, d, tilt) {
   // A nylon shuttle with one of the vanes split and sticking out.
   group(x, roofProfile(4, x, d) + 0.016, -d, 0, () => {
-    group(0,0,0,0,()=>{
-      ball(0,0,0,.026,.026,.029,0xddcdaa);
-      line(0,0,0,0,0,-.009,.013,0xddcdaa);
-      line(0,0,-.005,0,0,-.012,.0135,0x20579c);
-      for(let i=0;i<16;i++){
-        const split=i===3;
-        group(0,0,0,0,()=>{
-          const pt=(t)=>[.012+.02*t+(split?.014*t*t:0),0,-.011-.052*t];
-          line(...pt(0),...pt(.93),.00063,0xdbe4a2,'twig');
-          ribbon('birdieLeaf'+split,8,(t,s)=>{
-            const [x,,z]=pt(.31+.69*t);
-            return [x-.0006*Math.sin(t*pi),(2*s-1)*(.001+.005*Math.sin(1.95*t)),z];
-          },0xe5efb8);
-        },1,0,i*pi/8);
-      }
-      for (const t of [.25,.69,.965]) ring(0,0,-.011-.052*t,.012+.02*t,.00086,0xd8e498);
-    },1,tilt);
+    group(
+      0,
+      0,
+      0,
+      0,
+      () => {
+        ball(0, 0, 0, 0.026, 0.026, 0.029, 0xddcdaa);
+        line(0, 0, 0, 0, 0, -0.009, 0.013, 0xddcdaa);
+        line(0, 0, -0.005, 0, 0, -0.012, 0.0135, 0x20579c);
+        for (let i = 0; i < 16; i++) {
+          const split = i === 3;
+          group(
+            0,
+            0,
+            0,
+            0,
+            () => {
+              const pt = (t) => [0.012 + 0.02 * t + (split ? 0.014 * t * t : 0), 0, -0.011 - 0.052 * t];
+              line(...pt(0), ...pt(0.93), 0.00063, 0xdbe4a2, 'twig');
+              ribbon(
+                'birdieLeaf' + split,
+                8,
+                (t, s) => {
+                  const [x, , z] = pt(0.31 + 0.69 * t);
+                  return [x - 0.0006 * Math.sin(t * pi), (2 * s - 1) * (0.001 + 0.005 * Math.sin(1.95 * t)), z];
+                },
+                0xe5efb8,
+              );
+            },
+            1,
+            0,
+            (i * pi) / 8,
+          );
+        }
+        for (const t of [0.25, 0.69, 0.965]) ring(0, 0, -0.011 - 0.052 * t, 0.012 + 0.02 * t, 0.00086, 0xd8e498);
+      },
+      1,
+      tilt,
+    );
     solid(0, 0.009, -0.012, 0.044, 0.056, 0.059);
   });
 }

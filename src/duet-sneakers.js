@@ -1,3 +1,4 @@
+import { mm, sectioned, sweep, oval, coat } from "./assets/wildlife.js";
 // Sneakers on the drop ladder at 49. Some kid on the block tied an old
 // pair of red canvas high-tops together by the laces and slung them up at
 // the Night Owl's fire escape until they caught on the bottom rung of the
@@ -12,7 +13,7 @@ import * as T from "three";
 import {
   add,
   line,
-  plane,
+  plane, ring,
   group,
   canvas,
   shapes,
@@ -92,59 +93,165 @@ function sides() {
 
 // One high-top in its own frame: sole on y = 0, toe towards +x, heel at
 // -x, the outer side towards +z. 'i' says which name it carries.
-function shoe(i, hole) {
+function shoe(i = 0, hole = true) {
   const outer = i === 0 ? 1 : -1;
-  // Sole and the stripe round it.
-  add("box", 0.005, 0.014, 0, 0.27, 0.028, 0.098, rubber);
-  add("ball", 0.115, 0.014, 0, 0.07, 0.028, 0.098, rubber);
-  add("ball", -0.13, 0.014, 0, 0.05, 0.028, 0.09, rubber);
-  add("box", 0.005, 0.03, 0, 0.272, 0.006, 0.1, stripe);
-  // Upper: the vamp rounds down onto the toe cap; the shaft rises behind.
-  add("ball", 0.03, 0.052, 0, 0.2, 0.07, 0.092, red);
-  add("box", -0.05, 0.06, 0, 0.17, 0.06, 0.092, red);
-  add("box", -0.085, 0.118, 0, 0.11, 0.11, 0.088, red, "white", 0, 0, 0.07);
-  // Rubber toe cap, scuffed grey across the front.
-  add("ball", 0.1, 0.038, 0, 0.105, 0.052, 0.098, rubber);
-  add("ball", 0.137, 0.042, 0, 0.035, 0.04, 0.085, scuff);
-  // The collar opening and the tongue standing out of it.
-  add("box", -0.088, 0.174, 0, 0.09, 0.004, 0.066, inside, "white", 0, 0, 0.07);
-  add("box", -0.035, 0.14, 0, 0.03, 0.07, 0.066, red, "white", 0, 0, -0.45);
-  // Laces, crossed up the vamp from the toe to the collar.
-  for (let k = 0; k < 5; k++) {
-    const x0 = 0.03 - k * 0.022,
-      y0 = 0.084 + k * 0.016;
-    line(x0, y0, -0.03, x0 - 0.02, y0 + 0.015, 0.03, 0.0035, lace);
-    line(x0, y0, 0.03, x0 - 0.02, y0 + 0.015, -0.03, 0.0035, lace);
-  }
-  // The heel tab.
-  add("box", -0.142, 0.05, 0, 0.006, 0.05, 0.04, rubber);
-  // Worn through at the toe: a dark gap where the canvas met the cap.
-  if (hole)
-    add(
-      "duetSneakerDisc",
-      0.07,
-      0.0855,
-      0.016,
-      0.034,
-      0.022,
+  mm(() => {
+    const canvas = coat("canvasHigh", ["#b64e35", "#a4402d", "#8c2e20"]);
+    const base = [
+      [-154, 3, 1, 13],
+      [-148, 9, 26, 13],
+      [-140, 14, 38, 13],
+      [-115, 15, 44, 13],
+      [-73, 15, 48, 13],
+      [-32, 15, 48, 14],
+      [0, 15, 48, 13],
+      [45, 16, 51, 12],
+      [93, 16, 50, 13],
+      [122, 16, 47, 16],
+      [142, 14, 33, 22],
+      [152, 8, 14, 24],
+      [154, 0, 0, 24],
+    ];
+    // Lengthwise profiles carry the toe spring through the foxing and sole.
+    group(
+      0,
+      0,
+      0,
+      0,
+      () => {
+        sectioned(
+          "highSole",
+          base.map(([x, h, w, y]) => [x, h, w, 0, -y]),
+          rubber,
+        );
+        sectioned(
+          "highTrim",
+          base.map(([x, h, w, y]) => [x, 2, w * 0.935, 0, -y - 6]),
+          stripe,
+        );
+        for (let j = 0; j < 18; j++) {
+          const x = -128 + j * 14;
+          add("box", 1, x, 0, 2.3, 9, 58, j % 2 ? 0x9b7551 : 0x8e6745);
+        }
+      },
       1,
-      inside,
-      "white",
-      -pi / 2 - 0.42,
       0,
-      0,
+      -pi / 2,
     );
-  // The name, in marker on the outer side of the sole.
-  plane(
-    0.0,
-    0.03,
-    outer * 0.0505,
-    0.2,
-    0.026,
-    0xffffff,
-    "duetSneakerName" + i,
-    outer > 0 ? 0 : pi,
-  );
+    sectioned(
+      "highRise",
+      [
+        [22, 142, 43, 0, -3],
+        [27, 142, 47, 0, -2],
+        [48, 133, 46, 0, -6],
+        [65, 118, 45, 0, -19],
+        [79, 97, 44, 0, -40],
+        [93, 78, 43, 0, -58],
+        [109, 66, 42, 0, -69],
+        [129, 60, 41, 0, -76],
+        [150, 58, 41, 0, -80],
+        [167, 59, 43, 0, -82],
+        [174, 59, 43, 0, -82],
+        [177, 56, 40, 0, -82],
+        [175, 51, 36, 0, -82],
+        [153, 50, 35, 0, -82],
+        [111, 50, 35, 0, -78],
+        [86, 0, 0, 0, -74],
+      ],
+      0xffffff,
+      canvas,
+      42,
+    );
+    sectioned(
+      "highLining",
+      [
+        [104, 0, 0, 0, -78],
+        [108, 49, 34, 0, -78],
+        [144, 50, 35, 0, -82],
+        [163, 49.5, 34.5, 0, -82],
+      ],
+      inside,
+    );
+    sectioned(
+      "highToe",
+      [
+        [22, 51, 46, 0, 91],
+        [32, 57, 48, 0, 92],
+        [42, 53, 47, 0, 94],
+        [55, 40, 42, 0, 97],
+        [64, 24, 32, 0, 90],
+        [69, 12, 23, 0, 81],
+        [70, 0, 0, 0, 78],
+      ],
+      rubber,
+    );
+    oval(134, 46, 0, 24, 20, 38, scuff, 0, 0, -0.58);
+    if (hole) oval(106, 63, 12, 24, 5, 17, inside, 0, 0.1, -0.35);
+    const eyelets = [
+      [48, 70, 77],
+      [24, 81, 90],
+      [4, 93, 101],
+      [-11, 109, 118],
+      [-21, 130, 136],
+      [-27, 151, 155],
+      [-29, 167, 171],
+    ];
+    for (const s of [-1, 1]) {
+      for (const [j, [x, y, m]] of eyelets.entries()) {
+        ring(x, y, s * 21, 4, 1.2, 0xd3cbc0, -pi / 2, 0, "metal");
+        if (j > 0) {
+          const [a, b, h] = eyelets[j - 1];
+          sweep(
+            "highLace" + s + j,
+            [
+              [a, b - 4, s * 21, 2.4],
+              [a + 4, b + 3, s * 20, 2.7],
+              [(a + x) / 2 + 6, (m + h) / 2 + 1.8 * s, 0, 2.7],
+              [x + 4, y + 4, -s * 20, 2.7],
+              [x, y - 3, -s * 21, 2.4],
+            ],
+            lace,
+          );
+        }
+      }
+      sweep(
+        "highTie" + s,
+        [
+          [-32, 167, s * 21, 2.6],
+          [-57, 186, s * 15, 2.7],
+          [-88, 176, 0, 2.8],
+        ],
+        lace,
+      );
+      sweep(
+        "highPanel" + s,
+        [
+          [-134, 26, s * 23, 1.3],
+          [-126, 67, s * 26, 1.5],
+          [-130, 130, s * 20, 1.5],
+          [-133, 172, s * 22, 1.5],
+        ],
+        0xe7d3ad,
+      );
+    }
+    const key = "highText" + i;
+    if (!shapes[key]) {
+      const g = (shapes[key] = new T.PlaneGeometry(1, 1, 24, 4)),
+        p = g.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const x = p.getX(j) * 165 * outer,
+          y = p.getY(j) * 15;
+        const k = base.findIndex((row) => row[0] >= x),
+          [a, b, w, h] = base[k - 1],
+          [f, l, r, t] = base[k],
+          v = (x - a) / (f - a);
+        const dz = (w + (r - w) * v) * Math.sqrt(1 - (y / (b + (l - b) * v)) ** 2) + 0.65;
+        p.setXYZ(j, x, y + h + (t - h) * v, outer * dz);
+      }
+      g.computeVertexNormals();
+    }
+    add(key, 0, 0, 0, 1, 1, 1, 0xffffff, "duetSneakerName" + i, 0, 0, 0, "label");
+  });
 }
 
 export function sneakers() {

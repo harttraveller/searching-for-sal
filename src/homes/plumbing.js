@@ -243,10 +243,15 @@ function flush(i, type, h, china, metal, s) {
   if (type === 'inwall') {
     eased(0, 0.633, z, 0.429, 1.257, 0.123, china);
     box(0, 0.96, z + 0.068, 0.223, 0.154, 0.014, metal, 'white', 0, 0, 0, 'alloy');
-    flusher(0, 0.96, z + 0.074, (m, k) => m.makeTranslation(0, 0, -0.008 * k), () => {
-      for (let j of [-1, 1])
-        line(0.054 * j, 0.96, z + 0.074, 0.054 * j, 0.96, z + 0.093, j < 0 ? 0.04 : 0.029, ink);
-    });
+    flusher(
+      0,
+      0.96,
+      z + 0.074,
+      (m, k) => m.makeTranslation(0, 0, -0.008 * k),
+      () => {
+        for (let j of [-1, 1]) line(0.054 * j, 0.96, z + 0.074, 0.054 * j, 0.96, z + 0.093, j < 0 ? 0.04 : 0.029, ink);
+      },
+    );
     return;
   }
   if (type === 'pressure') {
@@ -254,8 +259,12 @@ function flush(i, type, h, china, metal, s) {
     for (let y of [0.531, 0.761, 0.827, 0.945]) pole(0, y, -0.335, 0.041, 0.019, metal, 'white', 'alloy');
     pole(0, 0.879, -0.335, 0.065, 0.128, metal, 'white', 'alloy');
     line(0, 1.042, -0.335, 0, 1.042, -0.449, 0.033, chrome);
-    flusher(0, 0.87, -0.331, (m, k) => m.makeRotationZ(-0.45 * s * k), () =>
-      line(0, 0.87, -0.331, s * 0.168, 0.891, -0.331, 0.018, chrome),
+    flusher(
+      0,
+      0.87,
+      -0.331,
+      (m, k) => m.makeRotationZ(-0.45 * s * k),
+      () => line(0, 0.87, -0.331, s * 0.168, 0.891, -0.331, 0.018, chrome),
     );
     ball(0, 0.955, -0.335, 0.122, 0.053, 0.122, metal);
     return;
@@ -288,7 +297,7 @@ function flush(i, type, h, china, metal, s) {
   if (step)
     for (let j = 0; j < 3; j++)
       eased(x, top - 0.042 - 0.032 * j, z, w + 0.014 - 0.006 * j, 0.051, d + 0.019 - 0.006 * j, china);
-  box(0,top-.004,z,w-.012,.016,d-.012,china);
+  box(0, top - 0.004, z, w - 0.012, 0.016, d - 0.012, china);
   eased(0, top + 0.017, z, w + 0.025, 0.043, d + 0.029, china, 0, 0, 0, 'porcelain');
   if (high) {
     line(-s * 0.166, top - 0.112, z, -s * 0.296, top - 0.062, z, 0.011, metal);
@@ -305,28 +314,42 @@ function flush(i, type, h, china, metal, s) {
       [-s * 0.283, top - 0.915, z, 0.12, 0.2, 0.12],
     );
   } else if (i % 3 === 2) {
-    flusher(0, top + 0.047, z, (m, k) => m.makeTranslation(0, -0.006 * k, 0), () => {
-      for (let t of [-1, 1]) pole(t * 0.017, top + 0.047, z, 0.016, 0.012, metal);
-    });
+    flusher(
+      0,
+      top + 0.047,
+      z,
+      (m, k) => m.makeTranslation(0, -0.006 * k, 0),
+      () => {
+        for (let t of [-1, 1]) pole(t * 0.017, top + 0.047, z, 0.016, 0.012, metal);
+      },
+    );
   } else {
     line(-0.151 * s, top - 0.053, z + d * 0.5, -0.151 * s, top - 0.053, z + d * 0.5 + 0.022, 0.017, metal);
-    flusher(-0.151 * s, top - 0.053, z + d * 0.5 + 0.019, (m, k) => m.makeRotationZ(-0.5 * s * k), () =>
-      box(-0.118 * s, top - 0.054, z + d * 0.5 + 0.019, 0.082, 0.017, 0.014, metal, 'white', 0, 0, 0.104 * s, 'alloy'),
+    flusher(
+      -0.151 * s,
+      top - 0.053,
+      z + d * 0.5 + 0.019,
+      (m, k) => m.makeRotationZ(-0.5 * s * k),
+      () =>
+        box(
+          -0.118 * s,
+          top - 0.054,
+          z + d * 0.5 + 0.019,
+          0.082,
+          0.017,
+          0.014,
+          metal,
+          'white',
+          0,
+          0,
+          0.104 * s,
+          'alloy',
+        ),
     );
   }
   if (!high && (type === 'low' || step) && i % 3 !== 2) {
     for (let j = 0; j < 2; j++)
-      add(
-        'cushion',
-        s * 0.044,
-        top + 0.071 + 0.054 * j,
-        z,
-        0.209,
-        0.052,
-        0.171,
-        j ? 0xe8ceb0 : 0x8caaa1,
-        'velvet',
-      );
+      add('cushion', s * 0.044, top + 0.071 + 0.054 * j, z, 0.209, 0.052, 0.171, j ? 0xe8ceb0 : 0x8caaa1, 'velvet');
   }
 }
 // What stands on the shelves of a medicine cabinet: each tenant keeps a
@@ -337,8 +360,8 @@ const shelfThings = {
   brown: (x, s) => {
     pole(x, 0.045 * s, 0, 0.019 * s, 0.09 * s, pharmacy, 'white', 'glass');
     pole(x, 0.093 * s, 0, 0.011, 0.014, ink);
-    shapes.pharmacyBand??=new T.CylinderGeometry(.0196,.0196,.035,18,1,true,-.84,1.68);
-    add('pharmacyBand',x,.04*s,0,s,s,s,label);
+    shapes.pharmacyBand ??= new T.CylinderGeometry(0.0196, 0.0196, 0.035, 18, 1, true, -0.84, 1.68);
+    add('pharmacyBand', x, 0.04 * s, 0, s, s, s, label);
   },
   blue: (x) => {
     pole(x, 0.04, 0, 0.018, 0.08, 0x2c4f8a, 'white', 'glass');
@@ -354,12 +377,33 @@ const shelfThings = {
     pole(x + 0.06, 0.012, -0.015, 0.008, 0.012, 0x2f5d8c);
   },
   glass: (x) => {
-    add(loft('smallGlass',[[0,0],[0,.022],[.09,.024],[.09,.022],[.006,.02],[.006,0]]),x,0,0,1,1,1,0xd8e6e8,'white',0,0,0,'glass');
+    add(
+      loft('smallGlass', [
+        [0, 0],
+        [0, 0.022],
+        [0.09, 0.024],
+        [0.09, 0.022],
+        [0.006, 0.02],
+        [0.006, 0],
+      ]),
+      x,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0xd8e6e8,
+      'white',
+      0,
+      0,
+      0,
+      'glass',
+    );
     for (const [a, c] of [
       [-0.006, 0xc23b2e],
       [0.007, 0x2f6e9c],
     ])
-      toothbrush(x+a,.006,0,x+a*2.8,.143,c);
+      toothbrush(x + a, 0.006, 0, x + a * 2.8, 0.143, c);
   },
   razor: (x) => {
     box(x, 0.006, 0, 0.1, 0.01, 0.014, 0x2a2a2a);
@@ -464,17 +508,7 @@ function vanity(x, kind, metal, color, tile, i, flat) {
       pole(0, -0.274, 0, 0.031, 0.33, metal);
       line(0, -0.431, 0, 0, -0.431, -0.281, 0.026, metal);
       for (let k = 0; k < 3; k++)
-        add(
-          'cushion',
-          0.126,
-          -0.543 + k * 0.058,
-          0.102,
-          0.267,
-          0.057,
-          0.216,
-          k === 2 ? tile : cream,
-          'velvet',
-        );
+        add('cushion', 0.126, -0.543 + k * 0.058, 0.102, 0.267, 0.057, 0.216, k === 2 ? tile : cream, 'velvet');
     } else if (kind === 'column' || kind === 'pedestal') {
       pole(0, -h / 2 - 0.079, 0, 0.114, h - 0.161, color, 'white', 'lit');
       pole(0, -h + 0.031, 0, 0.154, 0.048, color);
@@ -553,9 +587,36 @@ function vanity(x, kind, metal, color, tile, i, flat) {
     );
     surface(under, 0, 0, 0.052, color);
     // Basin insert is cut out of the vanity top by the same profile.
-    add(pipe('lavatoryTap',[[0,0,-.182],[0,.145,-.182],[0,.187,-.161],[0,.194,-.089],[0,.184,-.042],[0,.154,-.032]],.016,24,16),0,0,0,1,1,1,metal,'white',0,0,0,'alloy');
-    ring(0,.154,-.032,.015,.003,metal,pi/2);
-    pole(0,.157,-.032,.014,.001,ink);
+    add(
+      pipe(
+        'lavatoryTap',
+        [
+          [0, 0, -0.182],
+          [0, 0.145, -0.182],
+          [0, 0.187, -0.161],
+          [0, 0.194, -0.089],
+          [0, 0.184, -0.042],
+          [0, 0.154, -0.032],
+        ],
+        0.016,
+        24,
+        16,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      metal,
+      'white',
+      0,
+      0,
+      0,
+      'alloy',
+    );
+    ring(0, 0.154, -0.032, 0.015, 0.003, metal, pi / 2);
+    pole(0, 0.157, -0.032, 0.014, 0.001, ink);
     for (let t of [-1, 1]) pole(t * 0.133, 0.044, -0.183, 0.022, 0.09, metal);
     taps(
       0,
@@ -567,8 +628,7 @@ function vanity(x, kind, metal, color, tile, i, flat) {
         0.086,
         -0.183,
         () => {
-          for (let j = 0; j < 2; j++)
-            box(t * 0.133, 0.086, -0.183, j ? 0.017 : 0.093, 0.017, j ? 0.093 : 0.017, metal);
+          for (let j = 0; j < 2; j++) box(t * 0.133, 0.086, -0.183, j ? 0.017 : 0.093, 0.017, j ? 0.093 : 0.017, metal);
           pole(t * 0.133, 0.098, -0.183, 0.011, 0.007, t < 0 ? 0xb54421 : 0x225684);
         },
         t < 0 ? 'hot tap' : 'cold tap',
@@ -686,10 +746,10 @@ export function bathroom(key, s, sink, seat, tub, x, z, w, d, flat = false) {
     if (type !== 'inwall') {
       const X = -0.187 * s;
       line(X, 0.186, -0.449, X, 0.186, -0.264, 0.016, metal);
-      const feed=type==='high'?1.89:type==='pipe'?.93:type==='pressure'?.747:.545;
-      line(X,.186,-.27,X,feed,-.27,.008,metal);
-      line(X,feed,-.27,0,feed,-.33,.008,metal);
-      ball(X,feed,-.27,.021,.021,.021,metal);
+      const feed = type === 'high' ? 1.89 : type === 'pipe' ? 0.93 : type === 'pressure' ? 0.747 : 0.545;
+      line(X, 0.186, -0.27, X, feed, -0.27, 0.008, metal);
+      line(X, feed, -0.27, 0, feed, -0.33, 0.008, metal);
+      ball(X, feed, -0.27, 0.021, 0.021, 0.021, metal);
       ring(X, 0.186, -0.239, 0.028, 0.005, metal);
       line(X, 0.186, -0.27, X, 0.186, -0.237, 0.006, metal);
     }
@@ -753,14 +813,7 @@ export function bathtub(x, z, s, length, story, variant) {
   const drain = z - 0.29 * length;
   pole(x, y + 0.003, drain, 0.044, 0.008, brass, 'white', 'metal');
   for (let k = 0; k < 7; k++)
-    pole(
-      x + sin((k * 2 * pi) / 7) * 0.021,
-      y + 0.0074,
-      drain + cos((k * 2 * pi) / 7) * 0.021,
-      0.006,
-      0.001,
-      0x2a261f,
-    );
+    pole(x + sin((k * 2 * pi) / 7) * 0.021, y + 0.0074, drain + cos((k * 2 * pi) / 7) * 0.021, 0.006, 0.001, 0x2a261f);
   pole(x, y * 0.5, drain, 0.031, y, brass);
   pole(x, 0.006, drain, 0.046, 0.012, brass, 'white', 'metal');
   ring(x, 0.009, drain, 0.043, 0.004, brass, pi / 2);
@@ -777,11 +830,7 @@ export function bathtub(x, z, s, length, story, variant) {
       () =>
         flat(
           mark,
-          brand +
-            '  •   USA|' +
-            (1902 + ((variant * 7 + story * 12) % 47)) +
-            '    No. ' +
-            (1808 + variant * 73),
+          brand + '  •   USA|' + (1902 + ((variant * 7 + story * 12) % 47)) + '    No. ' + (1808 + variant * 73),
           0,
           0,
           0,
@@ -800,8 +849,14 @@ export function bathtub(x, z, s, length, story, variant) {
   for (let a of [-1, 1]) solid(x + a * w * 0.427, h - 0.055, z, 0.088, 0.11, length * 0.811);
   if (story === 1) {
     // A corner shelf with little drain holes spans the old soap ledge.
-    const grate=perforated('tubShelf',.28,.491,.014,Array.from({length:7},(_,j)=>[.059,(j-3)*.05,.008]));
-    add(grate,x+s*.297,h-.009,z+length*.286,1,1,1,col,'white',0,s>0?0:pi,0,'porcelain');
+    const grate = perforated(
+      'tubShelf',
+      0.28,
+      0.491,
+      0.014,
+      Array.from({ length: 7 }, (_, j) => [0.059, (j - 3) * 0.05, 0.008]),
+    );
+    add(grate, x + s * 0.297, h - 0.009, z + length * 0.286, 1, 1, 1, col, 'white', 0, s > 0 ? 0 : pi, 0, 'porcelain');
     box(x + 0.415 * s, 0.417, -7.232, 0.139, 0.014, 0.194, brass);
   }
   // Just inside the sloping end, on the profile ring at y + 36 mm.

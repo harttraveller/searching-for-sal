@@ -197,9 +197,9 @@ function dumplingMenu(vintage = false) {
   return key;
 }
 function wear(hinge, n) {
-  for (let k = 0; k < 33; k++) {
-    const t = (k + 0.5) * 0.045,
-      r = 0.89 - 0.007 * sin(k * 3.17);
+  for (let k = 0; k < 49; k++) {
+    const t = 0.024 + k * 0.029 + 0.021 * sin(k * 11.26 + n),
+      r = 0.89 + 0.009 * sin(k * 3.17 + n) + 0.004 * cos(k * 5.1);
     const tint = n % 2 ? 0xe4bb8a : 0xf1cd95;
     box(
       hinge * (0.476 - r * cos(t)),
@@ -207,10 +207,10 @@ function wear(hinge, n) {
       r * sin(t),
       0.0023 + 0.004 * sin(k) ** 2,
       0.00017,
-      0.035,
+      0.014 + 0.033 * cos(k * 1.76) ** 2,
       tint,
       'white',
-      hinge * t,
+      hinge * t + 0.07 * cos(k * 2.44),
     );
   }
 }

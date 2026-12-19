@@ -22,9 +22,9 @@ function axle(x, y, z, diam, len, color, rz = pi / 2, map = 'white', kind = 'hub
   add(kind, x, y, z, diam, len, diam, color, map, 0, 0, rz, 'metal');
 }
 function pipe(path, r, c) {
-  if(path.length===2) return line(...path[0],...path[1],r,c,'rod');
-  const key='autoTube:'+r+':'+path.join('/');
-  add(curvedTube(key,path,r,path.length*4),0,0,0,1,1,1,c);
+  if (path.length === 2) return line(...path[0], ...path[1], r, c, 'rod');
+  const key = 'autoTube:' + r + ':' + path.join('/');
+  add(curvedTube(key, path, r, path.length * 4), 0, 0, 0, 1, 1, 1, c);
 }
 function surface(name, rows, paired = false) {
   const pos = [],
@@ -608,11 +608,11 @@ function negativeCase() {
           ball(0.413 * s, h, 0.587 * a, 0.014, 0.014, 0.008, 0xc4ab72);
         }
       }
-      const z = s*.515+.005;
+      const z = s * 0.515 + 0.005;
       // The strap passes under the roof rack crossbar.
-      for(const side of [-1,1]){
-        bits(side*.462,-.021,z,.012,.058,.057,0x392014);
-        eased(side*.463,-.05,z,.032,.014,.067,0x754a2a);
+      for (const side of [-1, 1]) {
+        bits(side * 0.462, -0.021, z, 0.012, 0.058, 0.057, 0x392014);
+        eased(side * 0.463, -0.05, z, 0.032, 0.014, 0.067, 0x754a2a);
       }
       for (const a of [-1, 1]) {
         bits(a * 0.463, 0.159, z, 0.012, 0.307, 0.056, 0x362116);
@@ -622,7 +622,7 @@ function negativeCase() {
         for (let j = 0; j < 4; j++) ball(a * 0.471, 0.098 - 0.018 * j, z, 0.007, 0.008, 0.008, black);
       }
       bits(0, 0.314, z, 0.917, 0.012, 0.057, 0x392014);
-      bits(0, -.052, z, 0.926, 0.018, 0.057, 0x392014);
+      bits(0, -0.052, z, 0.926, 0.018, 0.057, 0x392014);
       for (const q of [-1, 1]) bits(0, 0.321, z + q * 0.021, 0.918, 0.002, 0.002, 0xae8c5e);
       const grip = 0.594 * s;
       for (const q of [-1, 1]) {
@@ -835,6 +835,6 @@ function wingMirror(s, c) {
     black,
   );
   ball(1.005 * s, 1.006, 0.785, 0.254, 0.126, 0.169, c, 'white', 'metal');
-  eased(1.012*s,1.008,.722,.224,.115,.04,black,0,0,0,'vinyl','white',.43);
-  eased(1.012*s,1.008,.701,.205,.097,.009,0x838886,0,0,0,'mirror','white',.48);
+  eased(1.012 * s, 1.008, 0.722, 0.224, 0.115, 0.04, black, 0, 0, 0, 'vinyl', 'white', 0.43);
+  eased(1.012 * s, 1.008, 0.701, 0.205, 0.097, 0.009, 0x838886, 0, 0, 0, 'mirror', 'white', 0.48);
 }

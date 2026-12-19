@@ -50,22 +50,75 @@ function web(x, y, z, r, yaw) {
     ball(r * 0.06 + 0.004, r * 0.06 + 0.003, 0.003, 0.006, 0.006, 0.007, 0x3a2a1e);
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * 2 * pi;
-      const X=r*.06+.006*Math.cos(a),Y=r*.06+.006*Math.sin(a);
-      line(r*.06,r*.06,.003,X,Y,.007,.00046,0x211a14);
-      line(X,Y,.007,X+.004*Math.cos(a+.26),Y+.005*Math.sin(a-.15),.0004,.00038,0x241b16,'twig');
+      const X = r * 0.06 + 0.006 * Math.cos(a),
+        Y = r * 0.06 + 0.006 * Math.sin(a);
+      line(r * 0.06, r * 0.06, 0.003, X, Y, 0.007, 0.00046, 0x211a14);
+      line(
+        X,
+        Y,
+        0.007,
+        X + 0.004 * Math.cos(a + 0.26),
+        Y + 0.005 * Math.sin(a - 0.15),
+        0.0004,
+        0.00038,
+        0x241b16,
+        'twig',
+      );
     }
   });
 }
 function button(x, z, c = 0x2a2420) {
-  const shape=perforated('coatButton',.015,0,.002,[-1,1].flatMap(a=>[-1,1].map(b=>[a*.0017,b*.0017,.00086])));
-  add(shape,x,.0003,z,1,1,1,c);
-  torus(x,.0021,z,.0068,.0006,c,pi/2);
-  add(pipe('buttonThread',[[-.0017,.0005,-.0017],[-.0017,.0026,-.0017],[0,.0029,0],[.0017,.0025,.0017],[.0017,.0004,.0017],[.005,.0002,.002],[.011,.0003,.004],[.017,.0003,.003]],.00024,25,6),x,0,z,1,1,1,0xd6b18e);
+  const shape = perforated(
+    'coatButton',
+    0.015,
+    0,
+    0.002,
+    [-1, 1].flatMap((a) => [-1, 1].map((b) => [a * 0.0017, b * 0.0017, 0.00086])),
+  );
+  add(shape, x, 0.0003, z, 1, 1, 1, c);
+  torus(x, 0.0021, z, 0.0068, 0.0006, c, pi / 2);
+  add(
+    pipe(
+      'buttonThread',
+      [
+        [-0.0017, 0.0005, -0.0017],
+        [-0.0017, 0.0026, -0.0017],
+        [0, 0.0029, 0],
+        [0.0017, 0.0025, 0.0017],
+        [0.0017, 0.0004, 0.0017],
+        [0.005, 0.0002, 0.002],
+        [0.011, 0.0003, 0.004],
+        [0.017, 0.0003, 0.003],
+      ],
+      0.00024,
+      25,
+      6,
+    ),
+    x,
+    0,
+    z,
+    1,
+    1,
+    1,
+    0xd6b18e,
+  );
 }
 function droppings(x, z, n, along) {
   for (let k = 0; k < n; k++) {
     const t = k * 0.037 + Math.sin(k * 7.1) * 0.01;
-    add('ball',x+(along==='x'?t:Math.sin(2.4*k)*.018),.001,z+(along==='z'?t:Math.sin(k*2)*.021),.0025,.002,.0046+.0012*Math.sin(k),0x1c1610,'white',0,k*1.84);
+    add(
+      'ball',
+      x + (along === 'x' ? t : Math.sin(2.4 * k) * 0.018),
+      0.001,
+      z + (along === 'z' ? t : Math.sin(k * 2) * 0.021),
+      0.0025,
+      0.002,
+      0.0046 + 0.0012 * Math.sin(k),
+      0x1c1610,
+      'white',
+      0,
+      k * 1.84,
+    );
   }
 }
 
@@ -101,28 +154,59 @@ function at50() {
   // The hole, gnawed through a broken base tile at the end wall.
   const hz = -10.75;
   group(side, 0, hz, (p.dir * pi) / 2, () => {
-    const bites = [[-.02,0],[-.017,.009],[-.019,.014],[-.017,.026],[-.014,.028],[-.015,.032],[-.012,.037],[-.005,.04],[-.003,.039],[.004,.041],[.009,.037],[.013,.038],[.017,.032],[.015,.029],[.018,.023],[.016,.013],[.021,0]];
+    const bites = [
+      [-0.02, 0],
+      [-0.017, 0.009],
+      [-0.019, 0.014],
+      [-0.017, 0.026],
+      [-0.014, 0.028],
+      [-0.015, 0.032],
+      [-0.012, 0.037],
+      [-0.005, 0.04],
+      [-0.003, 0.039],
+      [0.004, 0.041],
+      [0.009, 0.037],
+      [0.013, 0.038],
+      [0.017, 0.032],
+      [0.015, 0.029],
+      [0.018, 0.023],
+      [0.016, 0.013],
+      [0.021, 0],
+    ];
     if (!shapes.gnawedTile) {
       const tile = new T.Shape();
-      tile.moveTo(-.076,0);
-      for (const [x,y] of bites) tile.lineTo(x,y);
-      tile.lineTo(.076,0);
-      tile.lineTo(.076,.1);
-      tile.lineTo(-.076,.1);
+      tile.moveTo(-0.076, 0);
+      for (const [x, y] of bites) tile.lineTo(x, y);
+      tile.lineTo(0.076, 0);
+      tile.lineTo(0.076, 0.1);
+      tile.lineTo(-0.076, 0.1);
       tile.closePath();
-      shapes.gnawedTile = new T.ExtrudeGeometry(tile,{depth:.012,bevelEnabled:false});
+      shapes.gnawedTile = new T.ExtrudeGeometry(tile, { depth: 0.012, bevelEnabled: false });
     }
-    add('gnawedTile',0,0,0,1,1,1,0x1f1e1d);
-    box(0,.024,-.0007,.05,.048,.0009,0x0b0907);
-    for(let i=1;i<bites.length;i++){
-      const [x,y] = bites[i], [a,b] = bites[i-1];
-      line(a,b,.012,x,y,.012,i%2?.0008:.0013,i%3 ? 0x79563e : 0xb89a72);
+    add('gnawedTile', 0, 0, 0, 1, 1, 1, 0x1f1e1d);
+    box(0, 0.024, -0.0007, 0.05, 0.048, 0.0009, 0x0b0907);
+    for (let i = 1; i < bites.length; i++) {
+      const [x, y] = bites[i],
+        [a, b] = bites[i - 1];
+      line(a, b, 0.012, x, y, 0.012, i % 2 ? 0.0008 : 0.0013, i % 3 ? 0x79563e : 0xb89a72);
     }
-    for(let k=0;k<8;k++) box(-.021+k*.006,.0009,.013+(k*5%8)*.003,.001+k%3*.001,.0015,.002,0xb89a72,'white',k*2.33);
+    for (let k = 0; k < 8; k++)
+      box(
+        -0.021 + k * 0.006,
+        0.0009,
+        0.013 + ((k * 5) % 8) * 0.003,
+        0.001 + (k % 3) * 0.001,
+        0.0015,
+        0.002,
+        0xb89a72,
+        'white',
+        k * 2.33,
+      );
     // Sunflower seeds on the threshold.
-    for(let k=0;k<7;k++) {
-      const x=-.01+k*.0035, z=.004+(k%3)*.004;
-      add('ball',x,.0017,z,.003,.003,.007,0x362820,'white',0,k*.91);
+    for (let k = 0; k < 7; k++) {
+      const x = -0.01 + k * 0.0035,
+        z = 0.004 + (k % 3) * 0.004;
+      add('ball', x, 0.0017, z, 0.003, 0.003, 0.007, 0x362820, 'white', 0, k * 0.91);
     }
   });
   droppings(side + p.dir * 0.05, hz + 0.05, 6, 'z');

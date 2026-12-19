@@ -44,21 +44,69 @@ export function behindRadiator() {
   thread(rx - 0.25, 0.052, z, rx + 0.05, 0.05, z, 0xd8ceb8, 0.0003);
   for (let k = 0; k < 6; k++) {
     const x = rx - 0.22 + k * 0.045;
-    for (const s of [-1, 1]) plane(x, 0.036, z + s * 0.0012, 0.024, 0.032, margin, 'white', (k % 2 ? 0.7 : -0.6), s * 0.05, 0, 'petal');
+    for (const s of [-1, 1])
+      plane(x, 0.036, z + s * 0.0012, 0.024, 0.032, margin, 'white', k % 2 ? 0.7 : -0.6, s * 0.05, 0, 'petal');
   }
   // The press: cut strips stacked square, the nut on top. The nut lifts.
   const px = rx + 0.16;
-  for (let k = 0; k < 9; k++) box(px, 0.0004 + k * 0.0007, z - 0.004, 0.024, 0.0006, 0.044, k % 3 ? margin : 0xece4d0, 'white', 0.02 * (k % 2), 0, 0, 'petal');
+  for (let k = 0; k < 9; k++)
+    box(
+      px,
+      0.0004 + k * 0.0007,
+      z - 0.004,
+      0.024,
+      0.0006,
+      0.044,
+      k % 3 ? margin : 0xece4d0,
+      'white',
+      0.02 * (k % 2),
+      0,
+      0,
+      'petal',
+    );
   tag('p50strip', px, 0.0068, z - 0.004, 0.022, pi / 2, -pi / 2);
-  slide(px, 0.0065, z - 0.004, [0, 0.03, 0], { title: ['Lift the weight', 'Set the weight down'], sound: 'metal', reach: 0.6, time: 0.5, kind: 'press' }, () => {
-    add(cutout('pressNut',disc(16,6),16,[[0,0,9.4]]),px,.0065,z-.004,.001,.001,.001,0x585957,'white',0,0,0,'alloy');
-    for (let k=0;k<7;k++) hoop(px,.008+k*.00215,z-.004,.0095,0x4d4e52,pi/2,0,'alloy');
-  });
+  slide(
+    px,
+    0.0065,
+    z - 0.004,
+    [0, 0.03, 0],
+    { title: ['Lift the weight', 'Set the weight down'], sound: 'metal', reach: 0.6, time: 0.5, kind: 'press' },
+    () => {
+      add(
+        cutout('pressNut', disc(16, 6), 16, [[0, 0, 9.4]]),
+        px,
+        0.0065,
+        z - 0.004,
+        0.001,
+        0.001,
+        0.001,
+        0x585957,
+        'white',
+        0,
+        0,
+        0,
+        'alloy',
+      );
+      for (let k = 0; k < 7; k++) hoop(px, 0.008 + k * 0.00215, z - 0.004, 0.0095, 0x4d4e52, pi / 2, 0, 'alloy');
+    },
+  );
   // The count, propped on the wall.
   slip('p50margin', rx - 0.06, 0.027, -0.1335, 0.036, 0xeee6d2, 0, -0.06);
-  touch(rx - 0.06, 0.027, -0.135, 0.02, 0.2, 'Read the card', (audio, notify) => {
-    notify('MARGIN · 50 – 2F (Mr North), from the basket only, by leave. Oct.: 25 sheets, 4 strips a sheet. Minutes (Sec.) 60. Lending shelf, binding 24. In hand 16. O. Pell, Sec.', 8000);
-  }, () => lens.height < 0.1);
+  touch(
+    rx - 0.06,
+    0.027,
+    -0.135,
+    0.02,
+    0.2,
+    'Read the card',
+    (audio, notify) => {
+      notify(
+        'MARGIN · 50 – 2F (Mr North), from the basket only, by leave. Oct.: 25 sheets, 4 strips a sheet. Minutes (Sec.) 60. Lending shelf, binding 24. In hand 16. O. Pell, Sec.',
+        8000,
+      );
+    },
+    () => lens.height < 0.1,
+  );
   // Their lamp, at the dark end by the valve.
   thimble(rx - 0.32, 0, -0.17);
   pool(rx - 0.25, -0.19, 0.12);
@@ -72,5 +120,14 @@ export function behindRadiator() {
     plane(0, -0.022, 0.06, 0.026, 0.045, margin, 'white', 0, -0.15, 0, 'petal');
     plane(0, -0.018, -0.06, 0.026, 0.04, margin, 'white', pi, 0.2, 0, 'petal');
   });
-  found(rx - 0.08, 0, z, 0.2, 0.071, 'small-50-2-margins', 'Behind the radiator', 'Went in behind Artie North’s radiator at seven centimetres, where the short lease dry and press the margins of his spoiled pages.');
+  found(
+    rx - 0.08,
+    0,
+    z,
+    0.2,
+    0.071,
+    'small-50-2-margins',
+    'Behind the radiator',
+    'Went in behind Artie North’s radiator at seven centimetres, where the short lease dry and press the margins of his spoiled pages.',
+  );
 }

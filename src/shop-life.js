@@ -1,3 +1,4 @@
+import {label} from './props.js';
 import {
   box,
   pole,
@@ -54,19 +55,43 @@ function records() {
       box(0, 0.299, s * 0.224, 0.44, 0.04, 0.02, green);
       for (let j = -3; j <= 3; j++) box(j * 0.056, 0.241, s * 0.224, 0.013, 0.082, 0.016, green);
     }
-    for (let j = 0; j < 25; j++)
-      box(
+    const titles = [
+      'BLUE HOUR',
+      'PERRY STREET',
+      'AFTER SIX',
+      'CROSS TOWN',
+      'ON THE NIGHT TRAIN',
+      'NORTHBOUND',
+      'THE BLUE ROOM',
+    ];
+    for (let j = 0; j < 50; j++) {
+      const col = [ink, ivory, brass, red, green][j % 5];
+      group(
         0.005 * sin(j),
         0.208,
-        0.18 - 0.015 * j,
-        0.315,
-        0.334,
-        0.013,
-        [ink, ivory, brass, red, green][j % 5],
-        'white',
+        0.18 - 0.0075 * j,
         0,
-        0.034 * sin(j),
+        () => {
+          box(0, 0, 0, 0.315, 0.334, 0.0064, col);
+          for (const s of sides)
+            plane(
+              0.158 * s,
+              0,
+              0,
+              0.219,
+              0.0056,
+              0xffffff,
+              label('lpSpine' + (j % 7), titles[j % 7], null, '#dec992', 'Arial', 22),
+              (s * pi) / 2,
+              0,
+              pi / 2,
+            );
+          box(0, 0.167, 0, 0.307, 0.001, 0.003, 0x292020);
+        },
+        1,
+        0.026,
       );
+    }
     plane(0, 0.215, 0.19, 0.31, 0.32, ivory, 'press6');
     plane(0, 0.115, 0.233, 0.37, 0.139, ivory, 'sideBmix');
   });
@@ -232,50 +257,56 @@ function toys() {
   stamp('toyExpress', 'Comet', 'Nº 9   •   EXPRESS', '#be3023', '#ffe6a7');
   group(1.959, 0, -2.467, -0.52, () => {
     solid(0, 0.271, 0, 1.05, 0.25, 0.53);
-    for (const x of [-0.375, 0.375]) for (const z of [-0.256, 0.256]) solid(x, 0.092, z, 0.186, 0.18, 0.087);
+    for (const x of [-0.375, 0.375]) for (const z of [-0.323, 0.323]) solid(x, 0.11, z, 0.22, 0.22, 0.094);
     // Pulled by its handle, a hand's length (toys/answers-45.js).
     const wagon = comet(() => {
-    box(0, 0.186, 0, 1.05, 0.05, 0.528, red);
-    for (const s of sides) {
-      box(0, 0.302, s * 0.263, 1.05, 0.201, 0.023, red);
-      box(0, 0.402, s * 0.263, 1.07, 0.023, 0.033, ivory);
-      box(0.516 * s, 0.302, 0, 0.025, 0.207, 0.508, red);
-      for (const t of sides) {
-        const x = 0.375 * t;
-        line(x, 0.117, s * 0.212, x, 0.117, s * 0.298, 0.117, ink);
-        line(x, 0.117, s * 0.299, x, 0.117, s * 0.309, 0.08, ivory);
-        line(x, 0.117, s * 0.309, x, 0.117, s * 0.317, 0.053, red);
-        line(x, 0.117, s * 0.317, x, 0.117, s * 0.321, 0.024, silver);
+      box(0, 0.19, 0, 1.05, 0.04, 0.528, red);
+      for (const x of [-0.375, 0.375]) {
+        line(x, 0.117, -0.332, x, 0.117, 0.332, 0.017, silver);
+        for (const z of [-0.17, 0.17]) box(x, 0.146, z, 0.05, 0.061, 0.028, ink);
       }
-      plane(0, 0.303, s * 0.276, 0.428, 0.161, ivory, 'toyExpress', s < 0 ? pi : 0);
-    }
-    line(0.53, 0.192, 0, 1.01, 0.022, 0, 0.017, ink);
-    line(1.01, 0.023, -0.1, 1.01, 0.023, 0.1, 0.021, red);
-    for (let j = 0; j < 5; j++) {
-      pole(0.258, 0.243 + 0.067 * j, 0, 0.156 - 0.021 * j, 0.065, [red, brass, green, 0x3473ac, 0xd86728][j]);
-    }
-    pole(0.258, 0.431, 0, 0.022, 0.442, ivory);
-    ball(0.258, 0.636, 0, 0.094, 0.093, 0.094, red);
+      for (const s of sides) {
+        box(0, 0.302, s * 0.263, 1.05, 0.201, 0.023, red);
+        box(0, 0.402, s * 0.263, 1.07, 0.023, 0.033, ivory);
+        box(0.516 * s, 0.302, 0, 0.025, 0.207, 0.508, red);
+        for (const t of sides) {
+          const x = 0.375 * t;
+          line(x, 0.117, s * 0.283, x, 0.117, s * 0.36, 0.117, ink);
+          line(x, 0.117, s * 0.359, x, 0.117, s * 0.369, 0.08, ivory);
+          line(x, 0.117, s * 0.369, x, 0.117, s * 0.377, 0.053, red);
+          line(x, 0.117, s * 0.377, x, 0.117, s * 0.381, 0.024, silver);
+        }
+        plane(0, 0.303, s * 0.276, 0.428, 0.161, ivory, 'toyExpress', s < 0 ? pi : 0);
+      }
+      line(0.53, 0.192, 0, 1.01, 0.022, 0, 0.017, ink);
+      line(1.01, 0.023, -0.1, 1.01, 0.023, 0.1, 0.021, red);
+      for (let j = 0; j < 5; j++) {
+        pole(0.258, 0.243 + 0.067 * j, 0, 0.156 - 0.021 * j, 0.065, [red, brass, green, 0x3473ac, 0xd86728][j]);
+      }
+      pole(0.258, 0.431, 0, 0.022, 0.442, ivory);
+      ball(0.258, 0.636, 0, 0.094, 0.093, 0.094, red);
     });
     // An old mohair bear with one mended ear and a bow tie.
-    bear(wagon, () => group(-0.196, 0.193, 0, 0.22, () => {
-      const fur = 0xb9743c;
-      ball(0, 0.218, 0, 0.378, 0.403, 0.31, fur);
-      ball(0, 0.481, 0, 0.415, 0.346, 0.34, fur);
-      for (const s of sides) {
-        ball(s * 0.144, 0.605, 0, 0.132, 0.14, 0.093, fur);
-        ball(s * 0.144, 0.605, 0.034, 0.097, 0.089, 0.03, s > 0 ? 0xffb688 : 0xe3bb7a);
-        ball(s * 0.078, 0.508, 0.153, 0.029, 0.032, 0.023, ink);
-        ball(s * 0.078 - 0.005, 0.512, 0.164, 0.008, 0.008, 0.006, ivory);
-        add('ball', s * 0.162, 0.291, 0.131, 0.136, 0.131, 0.326, fur, 'white', 0.17, s * 0.37);
-        add('ball', s * 0.058, 0.325, 0.168, 0.128, 0.094, 0.056, 0x9c2821, 'white', 0, 0, 0.32 * s);
-        line(0, 0.415, 0.209, 0.036 * s, 0.419, 0.202, 0.003, ink);
-      }
-      ball(0, 0.446, 0.155, 0.192, 0.112, 0.119, 0xf4cca0);
-      ball(0, 0.467, 0.208, 0.064, 0.039, 0.031, ink);
-      line(0, 0.457, 0.211, 0, 0.417, 0.211, 0.003, ink);
-      ball(0, 0.327, 0.187, 0.058, 0.058, 0.048, red);
-    }));
+    bear(wagon, () =>
+      group(-0.196, 0.193, 0, 0.22, () => {
+        const fur = 0xb9743c;
+        ball(0, 0.218, 0, 0.378, 0.403, 0.31, fur);
+        ball(0, 0.481, 0, 0.415, 0.346, 0.34, fur);
+        for (const s of sides) {
+          ball(s * 0.144, 0.605, 0, 0.132, 0.14, 0.093, fur);
+          ball(s * 0.144, 0.605, 0.034, 0.097, 0.089, 0.03, s > 0 ? 0xffb688 : 0xe3bb7a);
+          ball(s * 0.078, 0.508, 0.153, 0.029, 0.032, 0.023, ink);
+          ball(s * 0.078 - 0.005, 0.512, 0.164, 0.008, 0.008, 0.006, ivory);
+          add('ball', s * 0.162, 0.291, 0.131, 0.136, 0.131, 0.326, fur, 'white', 0.17, s * 0.37);
+          add('ball', s * 0.058, 0.325, 0.168, 0.128, 0.094, 0.056, 0x9c2821, 'white', 0, 0, 0.32 * s);
+          line(0, 0.415, 0.209, 0.036 * s, 0.419, 0.202, 0.003, ink);
+        }
+        ball(0, 0.446, 0.155, 0.192, 0.112, 0.119, 0xf4cca0);
+        ball(0, 0.467, 0.208, 0.064, 0.039, 0.031, ink);
+        line(0, 0.457, 0.211, 0, 0.417, 0.211, 0.003, ink);
+        ball(0, 0.327, 0.187, 0.058, 0.058, 0.048, red);
+      }),
+    );
   });
   // Stood up for a push (toys/answers-45.js).
   dominoes([red, brass, green, 0x3774a1, 0x825282]);
@@ -340,6 +371,12 @@ function ovenTools() {
           z = 0.031 * sin(61 * k + 37 * j),
           r = 0.081 + 0.003 * cos(22 * k + 11 * j);
         line(x, y, z - 0.316, x, y, z + 0.316, r, 0xa66234, 'pole', 'wood');
+        for (let l = 0; l < 4; l++) {
+          const a = l * 1.67 + j + k;
+          const u = x + r * cos(a),
+            v = y + r * sin(a);
+          line(u, v, z - 0.26 + 0.04 * cos(k), u, v, z + 0.23 + 0.07 * sin(j + l), 0.0024, 0x733c20, 'twig');
+        }
         add('pole', x, y, z + 0.3175, 1.8 * r, 0.004, 1.8 * r, ivory, 'endgrain', pi / 2);
       }
     }

@@ -1,3 +1,5 @@
+import { add, shapes } from './render.js';
+import {pipe} from './assets/profiles.js';
 import { hand } from './handwriting.js';
 import { pierMatch } from './pier-match.js';
 import { scarf, tote } from './pavement-cafe.js';
@@ -105,8 +107,21 @@ function chair() {
       x = 0.222 * Math.sin(u),
       z = -0.222 * Math.cos(u);
     line(x, 0.47, z, x, 0.889, z - 0.04, 0.012, steel);
-    box(x, 0.874, z - 0.04, 0.067, 0.059, 0.032, oak, 'wood', -u);
   }
+  // A single steam-bent rail, sawn to a curved outline.
+  if (!shapes.bistroBack) {
+    const profile = new T.Shape();
+    profile.absarc(0, 0, 0.239, pi / 2 - 1.26, pi / 2 + 1.26, false);
+    profile.absarc(0, 0, 0.205, pi / 2 + 1.26, pi / 2 - 1.26, true);
+    profile.closePath();
+    shapes.bistroBack = new T.ExtrudeGeometry(profile, {
+      depth: 0.052,
+      bevelThickness: 0.003,
+      bevelSize: 0.003,
+      bevelSegments: 2,
+    }).rotateX(-pi / 2);
+  }
+  add('bistroBack', 0, 0.848, -0.04, 1, 1, 1, oak);
   solid(0, 0.696, -0.212, 0.4, 0.422, 0.034);
 }
 function stories() {
@@ -241,17 +256,14 @@ function puzzleCorner() {
     const sage = 0x8d8c61;
     box(-0.536, 0.151, 0.023, 0.49, 0.294, 0.351, sage);
     solid(-0.536, 0.234, 0.023, 0.5, 0.48, 0.36);
-    for (let j = 0; j < 4; j++)
-      line(
-        -0.794 - j * 0.001,
-        0.389,
-        0.024,
-        -0.276 + j * 0.001,
-        0.389,
-        0.024,
-        0.123 - j * 0.017,
-        j % 2 ? 0x936342 : 0xa6774a,
-      );
+    line(-0.792, 0.389, 0.024, -0.278, 0.389, 0.024, 0.123, 0xa6774a);
+    const spiral = Array.from({ length: 121 }, (_, j) => {
+      const a = (j * pi) / 12,
+        r = 0.009 + j * 0.0009;
+      return [0, r * Math.cos(a), r * Math.sin(a)];
+    });
+    for (const x of [-0.792, -0.278])
+      add(pipe('canvasRoll', spiral, 0.006, 128, 6), x, 0.389, 0.024, 1, 1, 1, 0x654735);
     for (const x of [-0.682, -0.391]) {
       line(x, 0.389, 0.024, x + 0.031, 0.389, 0.024, 0.128, 0x563522);
       box(x + 0.013, 0.161, 0.199, 0.031, 0.317, 0.014, 0x563522);

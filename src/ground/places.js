@@ -54,7 +54,7 @@ function cistern(r) {
     z = 12.75,
     y = groundAt(x, z);
   // The cap itself is laid by finds(); here the water and what lives in it.
-  add('pole',x,y+.0055,z,.024,.0002,.024,0x96bbc4,'white',0,0,0,'glass');
+  add('pole', x, y + 0.0055, z, 0.024, 0.0002, 0.024, 0x96bbc4, 'white', 0, 0, 0, 'glass');
   // The larva: head down, breathing tube at the surface, a body of eight
   // segments, the head darker, brushes either side of the mouth.
   const tilt = 0.5;
@@ -66,10 +66,20 @@ function cistern(r) {
   }
   line(...at(0), x + 0.0005, y + 0.0056, z - 0.001, 0.00018, 0x5e5240, 'pole', 'white', 'lit');
   const [hx, hy, hz] = at(1.05);
-  for (const s of [-1, 1]) line(hx, hy, hz, hx + s * 0.0006, hy - 0.0005, hz + 0.0003, 0.00008, 0xb0a890, 'pole', 'white', 'lit');
+  for (const s of [-1, 1])
+    line(hx, hy, hz, hx + s * 0.0006, hy - 0.0005, hz + 0.0003, 0.00008, 0xb0a890, 'pole', 'white', 'lit');
   // Fallen in and sunk: a grain of pollen, a scale of bark.
   add('ball', x - 0.004, y + 0.0012, z + 0.003, 0.0009, 0.0006, 0.0009, 0xc8a84a, 'white', 0, 0, 0, 'lit');
-  found(x, y, z, 0.05, 0.012, 'g3-cistern', 'The cistern', 'Found a bottle cap full of rain in the pit at 44, and a mosquito larva hanging in it by its breathing tube.');
+  found(
+    x,
+    y,
+    z,
+    0.05,
+    0.012,
+    'g3-cistern',
+    'The cistern',
+    'Found a bottle cap full of rain in the pit at 44, and a mosquito larva hanging in it by its breathing tube.',
+  );
 }
 // 3. Moss in the joint of two flags, in front of 44 (8 mm).
 function mossForest(r) {
@@ -163,16 +173,40 @@ function pins() {
   for (let k = 0; k < 6; k++) {
     const y = -0.104 + k * 0.0205;
     for (const s of [-1, 1]) {
-      for (const dx of [-.00052,0,.00052]) ring(1.685+dx,y+.00065,z+s*.011,.00062,.00027,0xd8cfb4,0,PI/2);
-      line(1.6855,y+.001,z+s*.011,1.6865,y-.001,z+s*.008,.00024,0xd8cfb4);
+      for (const dx of [-0.00052, 0, 0.00052])
+        ring(1.685 + dx, y + 0.00065, z + s * 0.011, 0.00062, 0.00027, 0xd8cfb4, 0, PI / 2);
+      line(1.6855, y + 0.001, z + s * 0.011, 1.6865, y - 0.001, z + s * 0.008, 0.00024, 0xd8cfb4);
       line(1.6605, y, z + s * 0.011, 1.698, y + 0.001, z + s * 0.011, 0.00035, 0xb9bcbe, 'pole', 'white', 'metal');
-      add('ball', 1.698, y + 0.001, z + s * 0.011, 0.0026, 0.0026, 0.0026, heads[(k + (s > 0)) % 6], 'white', 0, 0, 0, 'porcelain');
+      add(
+        'ball',
+        1.698,
+        y + 0.001,
+        z + s * 0.011,
+        0.0026,
+        0.0026,
+        0.0026,
+        heads[(k + (s > 0)) % 6],
+        'white',
+        0,
+        0,
+        0,
+        'porcelain',
+      );
     }
     // A rung of waxed thread between the two pins.
     line(1.685, y + 0.0011, z - 0.011, 1.685, y + 0.0011, z + 0.011, 0.0003, 0xd8cfb4, 'pole', 'white', 'lit');
   }
   handhold('pin ladder', point(1.682, -0.1175, z), point(1.682, -0.1175, z - 1), 0.05, 0.04, 0.1195);
-  found(1.76, -0.1175, z, 0.1, 0.071, 'g3-pins', 'The pin ladder', 'Climbed out of the gutter at 44 at seven centimetres on dressmaker’s pins pushed into the joint of the kerb.');
+  found(
+    1.76,
+    -0.1175,
+    z,
+    0.1,
+    0.071,
+    'g3-pins',
+    'The pin ladder',
+    'Climbed out of the gutter at 44 at seven centimetres on dressmaker’s pins pushed into the joint of the kerb.',
+  );
 }
 // 9. Behind a parked tyre on the east side (7 cm): leaves, water and
 // what they hold back.

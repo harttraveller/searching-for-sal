@@ -10,6 +10,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - rat scurrying into drain
 - asset manager is nice. It would be cool to turn this project into a template project with the asset manager and various tools for environment development, along with markdown skills for agents so other games could be developed quickly too using the accumulated tools/skills/etc that have been discovered/created on this project.
     - eg: asset manager, or tricks like "when creating a building, pull real floorplans", or optimization tricks found, or directives for world building, or the review process that spawns subagents in a harness so they can explore the world and find issues
+    - any time something is added (asset, space, etc) it needs to go through an adversarial review phase
 
 ## issues
 

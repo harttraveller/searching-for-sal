@@ -14,7 +14,7 @@ const X = -3.08,
 export function bowl() {
   const steel = 0xa9aeb0,
     rim = 0.062;
-  vessel(X,0,Z,.105,.063,steel,'bowl','alloy');
+  vessel(X, 0, Z, 0.105, 0.063, steel, 'bowl', 'alloy');
   ring(X, rim, Z, 0.105, 0.006, 0xc4c8c9, pi / 2, 0, 'alloy');
   pole(X, rim - 0.012, Z, 0.089, 0.002, 0x496770, 'white', 'glass');
   // Two leaves come down off the street tree.
@@ -48,7 +48,11 @@ export function bowl() {
       since = performance.now() / 1000;
       ripple.asleep = false;
       play('lap', 0);
-      egg('dog-bowl', 'The dogs’ bowl', 'Drank at cat height from the bowl of water Village Coffee leaves out for dogs.');
+      egg(
+        'dog-bowl',
+        'The dogs’ bowl',
+        'Drank at cat height from the bowl of water Village Coffee leaves out for dogs.',
+      );
     },
     () => visitor.size === 1,
   );

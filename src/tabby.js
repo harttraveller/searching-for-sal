@@ -1,4 +1,4 @@
-import {sweep,bands} from './assets/wildlife.js';
+import { sweep, bands } from './assets/wildlife.js';
 // The caretaker at 51 feeds a TNR tom. A winter coat, mittens, and a
 // clipped left pinna. All lengths here are in mm, even at normal scale.
 import * as T from 'three';
@@ -199,32 +199,31 @@ export function tabby(hand = null) {
     front = point(0, neck[1], neck[2] + 1).sub(o);
   const R = new T.Matrix4(),
     turn = new T.Euler(0, 0, 0, 'YXZ');
-  if (!hand) canvas(
-    'brindle',
-    288,
-    512,
-    (c, w, h) => {
-      const r = variation(8123);
-      c.fillStyle = '#be8e60';
-      c.fillRect(0, 0, w, h);
-      for (let j = 0; j < 9; j++) {
-        const y = 55 * j;
-        c.beginPath();
-        for (let i = 0; i <= 40; i++)
-          c.lineTo(i * 7.2, y + 7 * cos(i * 0.314) + 3 * sin(i * 1.413) + r(-4, 4));
-        for (let i = 40; i >= 0; i--)
-          c.lineTo(i * 7.2, y + 15 + 9 * sin(i * 0.314) + 5 * cos(i * 0.628) + r(-4, 4));
-        c.fillStyle = j % 4 ? '#3e271b' : '#754932';
-        c.fill();
-      }
-      for (let j = 0; j < 9000; j++) {
-        c.fillStyle = r() < 0.5 ? '#ffe7b65a' : '#39241353';
-        c.fillRect(r(0, w), r(0, h), r(0.8, 1.7), r(1, 12));
-      }
-    },
-    false,
-    86000,
-  );
+  if (!hand)
+    canvas(
+      'brindle',
+      288,
+      512,
+      (c, w, h) => {
+        const r = variation(8123);
+        c.fillStyle = '#be8e60';
+        c.fillRect(0, 0, w, h);
+        for (let j = 0; j < 9; j++) {
+          const y = 55 * j;
+          c.beginPath();
+          for (let i = 0; i <= 40; i++) c.lineTo(i * 7.2, y + 7 * cos(i * 0.314) + 3 * sin(i * 1.413) + r(-4, 4));
+          for (let i = 40; i >= 0; i--) c.lineTo(i * 7.2, y + 15 + 9 * sin(i * 0.314) + 5 * cos(i * 0.628) + r(-4, 4));
+          c.fillStyle = j % 4 ? '#3e271b' : '#754932';
+          c.fill();
+        }
+        for (let j = 0; j < 9000; j++) {
+          c.fillStyle = r() < 0.5 ? '#ffe7b65a' : '#39241353';
+          c.fillRect(r(0, w), r(0, h), r(0.8, 1.7), r(1, 12));
+        }
+      },
+      false,
+      86000,
+    );
   let attention = 0,
     lids = 1;
   const fur = (x, y, z, w, h, d, tint = bronze, rx = 0, rz = 0, ry = 0) =>
@@ -237,17 +236,25 @@ export function tabby(hand = null) {
     () => {
       if (hand) {
         // Low shoulders, tucked hind legs and two forepaws on the asphalt.
-        pelt('tortieBody', [
-          [3, 6, 12, 0], [8, 71, 126, -4], [37, 89, 162, 4],
-          [72, 91, 158, 2], [107, 79, 145, 3], [134, 51, 107, 1],
-          [144, 8, 12, 17],
-        ], 3200, false);
+        pelt(
+          'tortieBody',
+          [
+            [3, 6, 12, 0],
+            [8, 71, 126, -4],
+            [37, 89, 162, 4],
+            [72, 91, 158, 2],
+            [107, 79, 145, 3],
+            [134, 51, 107, 1],
+            [144, 8, 12, 17],
+          ],
+          3200,
+          false,
+        );
         for (const s of [-1, 1]) {
           fur(s * 64, 57, -82, 74, 98, 125, s > 0 ? 0x74402b : coal, -0.28);
           fur(s * 48, 32, 107, 53, 51, 129, coal, 0.22);
           fur(s * 44, 17, 168, 47, 32, 64, s < 0 ? sepia : 0xb06c43);
-          for (let i = -1; i <= 1; i++)
-            fur(s * 44 + i * 12, 13, 192 - Math.abs(i) * 3, 16, 21, 25, i ? sepia : bronze);
+          for (let i = -1; i <= 1; i++) fur(s * 44 + i * 12, 13, 192 - Math.abs(i) * 3, 16, 21, 25, i ? sepia : bronze);
         }
       } else {
         pelt(
@@ -293,20 +300,17 @@ export function tabby(hand = null) {
               const x = Math.min(1, Math.max(0, a));
               return x * x * (3 - 2 * x);
             };
-            attention =
-              ease((2 - d) * 1.6) * ease((0.297 - eye.position.y) * 6) * ease((2.345 - abs(angle)) / 0.75);
+            attention = ease((2 - d) * 1.6) * ease((0.297 - eye.position.y) * 6) * ease((2.345 - abs(angle)) / 0.75);
             turn.y =
               attention * T.MathUtils.clamp(angle, -1.23, 1.23) +
               (1 - attention) * (0.23 * sin(0.712 * t) + 0.14 * cos(1.381 * t));
             turn.x =
-              attention * Math.min(0.916, Math.atan2(o.y + 0.06 - eye.position.y, d)) +
-              0.09 +
-              0.039 * sin(t * 1.971);
+              attention * Math.min(0.916, Math.atan2(o.y + 0.06 - eye.position.y, d)) + 0.09 + 0.039 * sin(t * 1.971);
             if (hand) {
-              hand.s += (hand.goal - hand.s) * (1 - Math.exp(-5 * Math.min(.1, Math.max(0, t - hand.last))));
+              hand.s += (hand.goal - hand.s) * (1 - Math.exp(-5 * Math.min(0.1, Math.max(0, t - hand.last))));
               hand.last = t;
-              turn.y = turn.y * .48 + (.3 + .22 * hand.s) * T.MathUtils.clamp(angle, -1.28, 1.28);
-              turn.x = .18 - .16 * hand.s + .04 * sin(t * 2.4);
+              turn.y = turn.y * 0.48 + (0.3 + 0.22 * hand.s) * T.MathUtils.clamp(angle, -1.28, 1.28);
+              turn.x = 0.18 - 0.16 * hand.s + 0.04 * sin(t * 2.4);
             }
             turn.z = 0.045 * sin(t * 0.673) + attention * 0.088;
             lids = (1 - 0.78 * attention) * Math.pow(0.5 + 0.5 * sin(t * 1.336), 27);
@@ -387,8 +391,7 @@ export function tabby(hand = null) {
                   y + sin(j * 2.5) * 9 + j * (i * 12 - 31),
                   153 + 19 * j - 36 * j * j,
                 ];
-                for (let k = 0; k < 4; k++)
-                  line(...q(k / 4), ...q((k + 1) / 4), 0.38 - 0.05 * k, 0xfff2da, 'twig');
+                for (let k = 0; k < 4; k++) line(...q(k / 4), ...q((k + 1) / 4), 0.38 - 0.05 * k, 0xfff2da, 'twig');
               }
               for (let i = 0; i < 3; i++)
                 line(26 * s, 335, 133, (44 + i * 9) * s, 379 - i * 6, 142, 0.31, cream, 'twig');
@@ -438,20 +441,44 @@ export function tabby(hand = null) {
           );
         }
       };
-      if (hand) group(0, 71 - 263 * .78, 139 - 55 * .78, 0, head, .78);
+      if (hand) group(0, 71 - 263 * 0.78, 139 - 55 * 0.78, 0, head, 0.78);
       else head();
-      const tailMap=bands('tabbyBrush','#a56c43','#533b2b',4);
-      sweep('tabbyRoot',[[-47,51,-132,24],[-106,40,-158,23],[-146,27,-123,22],[-153,23,-48,22],[-153,23,-41,19]],0xffffff,tailMap,14);
+      const tailMap = bands('tabbyBrush', '#a56c43', '#533b2b', 4);
+      sweep(
+        'tabbyRoot',
+        [
+          [-47, 51, -132, 24],
+          [-106, 40, -158, 23],
+          [-146, 27, -123, 22],
+          [-153, 23, -48, 22],
+          [-153, 23, -41, 19],
+        ],
+        0xffffff,
+        tailMap,
+        14,
+      );
       animateParts(
         -153,
         23,
         -48,
         (m, t) =>
-          m.makeRotationY(
-            0.152 * sin(t * 1.61) + (0.271 + 0.165 * attention) * (0.5 + 0.5 * cos(t * 2.43)) ** 7,
-          ),
+          m.makeRotationY(0.152 * sin(t * 1.61) + (0.271 + 0.165 * attention) * (0.5 + 0.5 * cos(t * 2.43)) ** 7),
         () => {
-          sweep('tabbyTip',[[-153,23,-56,20],[-153,23,-48,22],[-148,22,-4,21],[-131,21,47,19],[-86,18,116,16],[-79,18,124,11],[-76,18,128,0]],0xffffff,tailMap,14);
+          sweep(
+            'tabbyTip',
+            [
+              [-153, 23, -56, 20],
+              [-153, 23, -48, 22],
+              [-148, 22, -4, 21],
+              [-131, 21, 47, 19],
+              [-86, 18, 116, 16],
+              [-79, 18, 124, 11],
+              [-76, 18, 128, 0],
+            ],
+            0xffffff,
+            tailMap,
+            14,
+          );
         },
         12,
       );

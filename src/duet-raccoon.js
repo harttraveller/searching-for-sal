@@ -1,4 +1,4 @@
-import {mm,sectioned,coat,oval,sweep,bands} from './assets/wildlife.js';
+import { mm, sectioned, coat, oval, sweep, bands } from './assets/wildlife.js';
 // A raccoon in the back yard of 48. It sleeps by day in the dark slot
 // between the bin bay and the back wall, curled nose to tail, and all you
 // see of it from the yard is the trail of little muddy hands it left on
@@ -103,38 +103,120 @@ const neck = new T.Vector3(0.19, 0.25, 0),
   rump = new T.Vector3(-0.2, 0.2, 0),
   shoulder = new T.Vector3(0.12, 0.2, 0);
 
-function body(){
-  mm(()=>{
-    sectioned('raccoonBody',[[86,0,0,-72],[95,56,135,-48],[116,87,181,-26],[151,111,208,-13],[199,119,220,-6],[236,114,212,-2],[270,92,192,0],[297,58,148,-24],[309,27,91,-58],[313,0,0,-77]],0xffffff,coat('raccoonFur',['#413b37','#67615b','#928b81','#c4b9ab'],undefined,true));
-    for(const s of [-1,1])group(s*79,0,0,0,()=>{
-      sweep('coonHeel',[[0,193,-126,38],[0,132,-107,43],[0,65,-148,27],[0,19,-132,17],[0,12,-97,11]],0xffffff,coat('coonBoots',['#211c1a','#302a26','#685f56','#968a7f'],undefined,true));
-      fingers(-114);
-    });
-  },0,0,0,pi/2);
+function body() {
+  mm(
+    () => {
+      sectioned(
+        'raccoonBody',
+        [
+          [86, 0, 0, -72],
+          [95, 56, 135, -48],
+          [116, 87, 181, -26],
+          [151, 111, 208, -13],
+          [199, 119, 220, -6],
+          [236, 114, 212, -2],
+          [270, 92, 192, 0],
+          [297, 58, 148, -24],
+          [309, 27, 91, -58],
+          [313, 0, 0, -77],
+        ],
+        0xffffff,
+        coat('raccoonFur', ['#413b37', '#67615b', '#928b81', '#c4b9ab'], undefined, true),
+      );
+      for (const s of [-1, 1])
+        group(s * 79, 0, 0, 0, () => {
+          sweep(
+            'coonHeel',
+            [
+              [0, 193, -126, 38],
+              [0, 132, -107, 43],
+              [0, 65, -148, 27],
+              [0, 19, -132, 17],
+              [0, 12, -97, 11],
+            ],
+            0xffffff,
+            coat('coonBoots', ['#211c1a', '#302a26', '#685f56', '#968a7f'], undefined, true),
+          );
+          fingers(-114);
+        });
+    },
+    0,
+    0,
+    0,
+    pi / 2,
+  );
 }
-function head(){
-  mm(()=>{
-    const mask=coat('coonMask',['#736961','#9d9489','#c1b4a5','#efe6d4','#d0c7bb'],(c,w,h)=>{
-      for(const x of [0,w]){
-        c.fillStyle='#eee9dc';c.beginPath();c.ellipse(x,194,157,85,0,0,2*pi);c.fill();
-        c.fillStyle='#28201c';c.beginPath();c.ellipse(x,211,151,52,0,0,2*pi);c.fill();
-        c.beginPath();c.ellipse(x,129,18,101,0,0,2*pi);c.fill();
+function head() {
+  mm(
+    () => {
+      const mask = coat(
+        'coonMask',
+        ['#736961', '#9d9489', '#c1b4a5', '#efe6d4', '#d0c7bb'],
+        (c, w, h) => {
+          for (const x of [0, w]) {
+            c.fillStyle = '#eee9dc';
+            c.beginPath();
+            c.ellipse(x, 194, 157, 85, 0, 0, 2 * pi);
+            c.fill();
+            c.fillStyle = '#28201c';
+            c.beginPath();
+            c.ellipse(x, 211, 151, 52, 0, 0, 2 * pi);
+            c.fill();
+            c.beginPath();
+            c.ellipse(x, 129, 18, 101, 0, 0, 2 * pi);
+            c.fill();
+          }
+        },
+        true,
+      );
+      sectioned(
+        'coonHead',
+        [
+          [186, 0, 0, 259],
+          [195, 42, 54, 260],
+          [209, 65, 81, 260],
+          [224, 74, 99, 261],
+          [240, 76, 100, 262],
+          [253, 74, 86, 255],
+          [267, 70, 76, 249],
+          [284, 60, 63, 244],
+          [299, 46, 46, 239],
+          [309, 29, 30, 236],
+          [314, 0, 0, 236],
+        ],
+        0xffffff,
+        mask,
+        34,
+      );
+      for (const s of [-1, 1]) {
+        group(47 * s, 300, 227, -s * 0.23, () => {
+          oval(0, 0, 0, 53, 74, 32, 0xd6c9b8, -0.17, 0, -s * 0.26);
+          oval(0, 4, 6, 44, 62, 26, 0x302922, -0.17, 0, -s * 0.26);
+          oval(0, 4, 13, 32, 44, 16, 0x6b5548, -0.17, 0, -s * 0.26);
+        });
+        oval(s * 33, 268, 316, 18, 17, 16, 0x100d0b);
+        oval(s * 35, 271, 322, 4, 4, 4, 0xf7eddc);
+        for (let j = -1; j <= 1; j++)
+          sweep(
+            'coonWhisker' + s + j,
+            [
+              [s * 27, 230 + j * 4, 349, 0.84],
+              [s * 56, 234 + j * 9, 361, 0.65],
+              [s * 91, 230 + j * 15, 357, 0],
+            ],
+            pale,
+            'white',
+            5,
+          );
       }
-    },true);
-    sectioned('coonHead',[[186,0,0,259],[195,42,54,260],[209,65,81,260],[224,74,99,261],[240,76,100,262],[253,74,86,255],[267,70,76,249],[284,60,63,244],[299,46,46,239],[309,29,30,236],[314,0,0,236]],0xffffff,mask,34);
-    for(const s of [-1,1]){
-      group(47*s,300,227,-s*.23,()=>{
-        oval(0,0,0,53,74,32,0xd6c9b8,-.17,0,-s*.26);
-        oval(0,4,6,44,62,26,0x302922,-.17,0,-s*.26);
-        oval(0,4,13,32,44,16,0x6b5548,-.17,0,-s*.26);
-      });
-      oval(s*33,268,316,18,17,16,0x100d0b);
-      oval(s*35,271,322,4,4,4,0xf7eddc);
-      for(let j=-1;j<=1;j++)sweep('coonWhisker'+s+j,[[s*27,230+j*4,349,.84],[s*56,234+j*9,361,.65],[s*91,230+j*15,357,0]],pale,'white',5);
-    }
-    oval(0,240,360,34,22,21,black);
-    for(const s of [-1,1])oval(s*8,240,369,7,5,4,0x040202);
-  },0,0,0,pi/2);
+      oval(0, 240, 360, 34, 22, 21, black);
+      for (const s of [-1, 1]) oval(s * 8, 240, 369, 7, 5, 4, 0x040202);
+    },
+    0,
+    0,
+    0,
+    pi / 2,
+  );
 }
 function shine() {
   for (const s of [-1, 1])
@@ -154,28 +236,154 @@ function shine() {
       "neon",
     );
 }
-function tail(){
-  mm(()=>sweep('coonTail',[[-175,204,0,39],[-241,190,0,44],[-334,155,0,47],[-405,126,0,42],[-478,117,0,31],[-513,120,0,23],[-530,124,0,13],[-537,127,0,0]],0xffffff,bands('coonBands','#a69a8b','#302825',4),20,32));
+function tail() {
+  mm(() =>
+    sweep(
+      'coonTail',
+      [
+        [-175, 204, 0, 39],
+        [-241, 190, 0, 44],
+        [-334, 155, 0, 47],
+        [-405, 126, 0, 42],
+        [-478, 117, 0, 31],
+        [-513, 120, 0, 23],
+        [-530, 124, 0, 13],
+        [-537, 127, 0, 0],
+      ],
+      0xffffff,
+      bands('coonBands', '#a69a8b', '#302825', 4),
+      20,
+      32,
+    ),
+  );
 }
-function fingers(z){
-  oval(0,12,z,43,22,52,black);
-  for(let j=-2;j<=2;j++)group(j*8.5,7,z+12-Math.abs(j)*3,j*.1,()=>{
-    sweep('coonDigit',[[0,3,0,5],[0,1,14,4.2],[0,0,27,3.4],[0,-2,30,2]],dark);
-    sweep('coonClaw',[[0,-1,28,2.5],[0,-2,32,1.9],[0,-6,36,0]],0x725e49);
-  },1-.11*Math.abs(j));
+function fingers(z) {
+  oval(0, 12, z, 43, 22, 52, black);
+  for (let j = -2; j <= 2; j++)
+    group(
+      j * 8.5,
+      7,
+      z + 12 - Math.abs(j) * 3,
+      j * 0.1,
+      () => {
+        sweep(
+          'coonDigit',
+          [
+            [0, 3, 0, 5],
+            [0, 1, 14, 4.2],
+            [0, 0, 27, 3.4],
+            [0, -2, 30, 2],
+          ],
+          dark,
+        );
+        sweep(
+          'coonClaw',
+          [
+            [0, -1, 28, 2.5],
+            [0, -2, 32, 1.9],
+            [0, -6, 36, 0],
+          ],
+          0x725e49,
+        );
+      },
+      1 - 0.11 * Math.abs(j),
+    );
 }
 function hands() {
-  for(const s of [-1,1])mm(()=>{
-    sweep('coonWrist',[[0,208,121,36],[0,146,108,31],[0,97,124,25],[0,51,131,16],[0,23,132,16],[0,13,141,13]],0xffffff,coat('coonBoots',['#211c1a','#968a7f'],undefined,true));
-    fingers(144);
-  },0,0,s*.071,pi/2);
+  for (const s of [-1, 1])
+    mm(
+      () => {
+        sweep(
+          'coonWrist',
+          [
+            [0, 208, 121, 36],
+            [0, 146, 108, 31],
+            [0, 97, 124, 25],
+            [0, 51, 131, 16],
+            [0, 23, 132, 16],
+            [0, 13, 141, 13],
+          ],
+          0xffffff,
+          coat('coonBoots', ['#211c1a', '#968a7f'], undefined, true),
+        );
+        fingers(144);
+      },
+      0,
+      0,
+      s * 0.071,
+      pi / 2,
+    );
 }
-function core(x,y,z,rx,rz){
-  group(x,y,z,0,()=>{
-    sectioned('appleBites',[[-27,0],[-30,11],[-28,18],[-24,22],[-20,20],[-18,16],[-15,13,14,1,2],[-10,9,11,-1,1],[0,8,9],[8,11,10,-1,-2],[13,12,14,1,2],[16,17],[20,20],[26,22],[29,18],[31,10],[29,4],[25,0]],0xffffff,coat('bruisedSkin',['#be442d','#a52d22','#ecb66c','#ffe3a4','#ffe1ac','#ffe9bd','#e69453','#971c12','#bc3526'],undefined,true));
-    for(const s of [-1,1])oval(6*s,0,7,4,8,4,0x583523,0,0,.42*s);
-    sweep('appleStem',[[0,25,0,2],[0,31,0,1.6],[4,39,1,1],[5,40,1,0]],0x5b3720);
-  },.001,rx,rz);
+function core(x = 0, y = 0, z = 0, rx = 0, rz = 0) {
+  group(
+    x,
+    y,
+    z,
+    0,
+    () => {
+      const fresh = !shapes.appleBites;
+      sectioned(
+        'appleBites',
+        [
+          [-27, 0],
+          [-30, 11],
+          [-28, 18],
+          [-24, 22],
+          [-20, 20],
+          [-18, 16],
+          [-15, 13, 14, 1, 2],
+          [-10, 9, 11, -1, 1],
+          [0, 8, 9],
+          [8, 11, 10, -1, -2],
+          [13, 12, 14, 1, 2],
+          [16, 17],
+          [20, 20],
+          [26, 22],
+          [29, 18],
+          [31, 10],
+          [29, 4],
+          [25, 0],
+        ],
+        0xffffff,
+        coat(
+          'bruisedSkin',
+          ['#be442d', '#a52d22', '#ecb66c', '#ffe3a4', '#ffe1ac', '#ffe9bd', '#e69453', '#971c12', '#bc3526'],
+          undefined,
+          true,
+        ),
+      );
+      if (fresh) {
+        const g = shapes.appleBites,
+          { position: p } = g.attributes;
+        for (let i = 0; i < p.count; i++) {
+          const a = Math.atan2(p.getZ(i), p.getX(i)),
+            y = p.getY(i);
+          const k = 1 + 0.065 * sin(a * 5 + y / 14) + 0.045 * cos(a * 8 + y / 7);
+          p.setXYZ(
+            i,
+            p.getX(i) * k,
+            y + (0.3 + 1.87 * Math.exp(-((Math.abs(y) - 17) ** 2) / 21)) * sin(a * 4 - 0.1 * y),
+            p.getZ(i) * k,
+          );
+        }
+        g.computeVertexNormals();
+      }
+      for (const s of [-1, 1]) oval(6 * s, 0, 7, 4, 8, 4, 0x583523, 0, 0, 0.42 * s);
+      sweep(
+        'appleStem',
+        [
+          [0, 25, 0, 2],
+          [0, 31, 0, 1.6],
+          [4, 39, 1, 1],
+          [5, 40, 1, 0],
+        ],
+        0x5b3720,
+      );
+    },
+    0.001,
+    rx,
+    rz,
+  );
 }
 
 // ---- The day's clues ---------------------------------------------------

@@ -65,43 +65,59 @@ function machine() {
   group(0, 0, 0, -0.213, () => {
     eased(-0.118, 0.861, 0.001, 0.816, 0.089, 0.347, iron);
     // Cast shoulders around the motor and a louvred lamp house.
-    eased(-0.096,1.121,0,0.504,0.447,0.249,teal,0,0,0,'porcelain','white',0.29);
-    eased(-0.406,1.107,0,0.196,0.408,0.286,0x333b3a,0,0,0,'lit','white',0.35);
-    for (const side of [-1,1]) {
-      for (let j=0;j<11;j++) {
-        const y=1.002+j*0.022;
-        box(-0.407,y,0.144*side,0.113,0.011,0.006,iron);
-        box(-0.407,y+0.005,0.147*side,0.115,0.006,0.01,0x61716c,'white',0,side*0.31);
+    eased(-0.096, 1.121, 0, 0.504, 0.447, 0.249, teal, 0, 0, 0, 'porcelain', 'white', 0.29);
+    eased(-0.406, 1.107, 0, 0.196, 0.408, 0.286, 0x333b3a, 0, 0, 0, 'lit', 'white', 0.35);
+    for (const side of [-1, 1]) {
+      for (let j = 0; j < 11; j++) {
+        const y = 1.002 + j * 0.022;
+        box(-0.407, y, 0.144 * side, 0.113, 0.011, 0.006, iron);
+        box(-0.407, y + 0.005, 0.147 * side, 0.115, 0.006, 0.01, 0x61716c, 'white', 0, side * 0.31);
       }
-      eased(-0.096,1.126,side*0.123,0.362,0.361,0.024,brass);
-      eased(-0.096,1.126,side*0.127,0.354,0.353,0.025,0x293634);
-      for(const x of [-0.253,0.06]) for(const y of [0.976,1.278])
-        add('round',x,y,side*0.141,0.012,0.004,0.012,silver,'white',half);
+      eased(-0.096, 1.126, side * 0.123, 0.362, 0.361, 0.024, brass);
+      eased(-0.096, 1.126, side * 0.127, 0.354, 0.353, 0.025, 0x293634);
+      for (const x of [-0.253, 0.06])
+        for (const y of [0.976, 1.278]) add('round', x, y, side * 0.141, 0.012, 0.004, 0.012, silver, 'white', half);
     }
-    for(const [x,y,r] of [[-0.238,1.337,0.034],[0.089,1.166,0.045],[-0.124,1.14,0.069],[0.14,1.342,0.031]]){
-      line(x,y,0.114,x,y,0.177,r,iron);
-      ring(x,y,0.179,r*0.84,0.005,silver);
-      line(x,y,0.176,x,y,0.191,r*0.33,brass);
+    for (const [x, y, r] of [
+      [-0.238, 1.337, 0.034],
+      [0.089, 1.166, 0.045],
+      [-0.124, 1.14, 0.069],
+      [0.14, 1.342, 0.031],
+    ]) {
+      line(x, y, 0.114, x, y, 0.177, r, iron);
+      ring(x, y, 0.179, r * 0.84, 0.005, silver);
+      line(x, y, 0.176, x, y, 0.191, r * 0.33, brass);
     }
     // Film from the feed reel across the gate and back to the take-up reel.
-    const path=[[-0.295,1.379],[-0.268,1.318],[-0.194,1.175],[-0.176,1.096],[-0.116,1.069],
-      [0.093,1.119],[0.134,1.164],[0.167,1.322],[0.178,1.39]];
-    for(let j=1;j<path.length;j++){
-      const [a,b]=path[j-1], [x,y]=path[j];
-      box((a+x)/2,(b+y)/2,0.16,Math.hypot(x-a,y-b)+0.002,0.003,0.023,0x4f2a20,'white',0,0,Math.atan2(y-b,x-a));
+    const path = [
+      [-0.295, 1.379],
+      [-0.268, 1.318],
+      [-0.194, 1.175],
+      [-0.176, 1.096],
+      [-0.116, 1.069],
+      [0.093, 1.119],
+      [0.134, 1.164],
+      [0.167, 1.322],
+      [0.178, 1.39],
+    ];
+    for (let j = 1; j < path.length; j++) {
+      const [a, b] = path[j - 1],
+        [x, y] = path[j];
+      box(
+        (a + x) / 2,
+        (b + y) / 2,
+        0.16,
+        Math.hypot(x - a, y - b) + 0.002,
+        0.003,
+        0.023,
+        0x4f2a20,
+        'white',
+        0,
+        0,
+        Math.atan2(y - b, x - a),
+      );
     }
-    paperOnWall(
-      'bijouSix',
-      'BIJOU    •    16',
-      -0.123,
-      1.244,
-      0.141,
-      0.202,
-      0.065,
-      '#1e2227',
-      '#e6b56b',
-      'Georgia',
-    );
+    paperOnWall('bijouSix', 'BIJOU    •    16', -0.123, 1.244, 0.141, 0.202, 0.065, '#1e2227', '#e6b56b', 'Georgia');
     for (let i = 0; i < 3; i++) {
       const x = -0.188 + i * 0.086;
       line(x, 1.01, 0.128, x, 1.01, 0.169, 0.031, iron);
@@ -114,23 +130,14 @@ function machine() {
     // Lens turret and adjustable tilt.
     line(0.126, 1.264, 0, 0.333, 1.283, 0, 0.092, iron);
     for (let k = 0; k < 5; k++)
-      line(
-        0.327 + k * 0.014,
-        1.283,
-        0,
-        0.347 + k * 0.014,
-        1.284,
-        0,
-        k % 2 ? 0.08 : 0.074,
-        k % 2 ? brass : iron,
-      );
+      line(0.327 + k * 0.014, 1.283, 0, 0.347 + k * 0.014, 1.284, 0, k % 2 ? 0.08 : 0.074, k % 2 ? brass : iron);
     line(0.396, 1.286, 0, 0.413, 1.286, 0, 0.057, white, 'pole', 'white', 'glow');
     line(0.125, 1.086, 0, 0.284, 1.086, 0, 0.065, iron);
     for (let x of [-0.434, 0.14]) pole(x, 0.845, 0, 0.055, 0.058, iron);
-    for(let j=0;j<4;j++) eased(-0.451+j*0.028,1.31,0,0.012,0.026,0.178,iron);
-    for(let j=0;j<18;j++) {
-      const a=j*pi/9;
-      line(0.304,1.281+0.092*cos(a),0.092*sin(a),0.326,1.282+0.092*cos(a),0.092*sin(a),0.003,brass);
+    for (let j = 0; j < 4; j++) eased(-0.451 + j * 0.028, 1.31, 0, 0.012, 0.026, 0.178, iron);
+    for (let j = 0; j < 18; j++) {
+      const a = (j * pi) / 9;
+      line(0.304, 1.281 + 0.092 * cos(a), 0.092 * sin(a), 0.326, 1.282 + 0.092 * cos(a), 0.092 * sin(a), 0.003, brass);
     }
   });
 }
@@ -328,8 +335,6 @@ function cart() {
     machine();
     can(0.55, 0.814, 0.054, 4);
   });
-  light();
-  film();
 }
 // Ethel has tucked her nose inside the loop of her tail.
 function cat() {
@@ -347,13 +352,47 @@ function cat() {
       4,
     );
     ball(-0.174, 0.087, -0.041, 0.182, 0.165, 0.172, black, 'velvet', 'fur');
-    const tail=k=>{
-      const a=k*.129+2.271;
-      return [.248*cos(a)-.017,.064+.019*sin(k*.136),.166*sin(a)];
+    const tail = (k) => {
+      const a = k * 0.129 + 2.271;
+      return [0.248 * cos(a) - 0.017, 0.064 + 0.019 * sin(k * 0.136), 0.166 * sin(a)];
     };
-    add(pipe('sleepingTail',Array.from({length:14},(_,i)=>tail(i*1.9)),.032,43,12),0,0,0,1,1,1,black,'velvet',0,0,0,'fur');
-    add(pipe('tailTip',[tail(24.6),tail(26.5),tail(27.4)],.032,8,12),0,0,0,1,1,1,white,'velvet',0,0,0,'fur');
-    ball(...tail(27.4),.062,.062,.062,white,'velvet','fur');
+    add(
+      pipe(
+        'sleepingTail',
+        Array.from({ length: 14 }, (_, i) => tail(i * 1.9)),
+        0.032,
+        43,
+        12,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      black,
+      'velvet',
+      0,
+      0,
+      0,
+      'fur',
+    );
+    add(
+      pipe('tailTip', [tail(24.6), tail(26.5), tail(27.4)], 0.032, 8, 12),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      white,
+      'velvet',
+      0,
+      0,
+      0,
+      'fur',
+    );
+    ball(...tail(27.4), 0.062, 0.062, 0.062, white, 'velvet', 'fur');
     group(
       0.121,
       0.174,
@@ -363,23 +402,22 @@ function cat() {
         ball(0, 0, 0, 0.159, 0.146, 0.139, black, 'velvet', 'fur');
         ball(0, -0.014, 0.053, 0.048, 0.075, 0.05, white);
         for (let k of [-1, 1]) {
-          const ear=loft('tuxEar',[[0,.035,.026],[.026,.032,.014],[.071,.01,.006],[.079,0]],16);
-          add(ear,.044*k,.031,-.008,1,1,1,black,'velvet',-.258,0,-k*.34,'fur');
-          add(ear,.052*k,.047,.006,.62,.637,.33,0xb88672,'white',-.37,0,-k*.34);
+          const ear = loft(
+            'tuxEar',
+            [
+              [0, 0.035, 0.026],
+              [0.026, 0.032, 0.014],
+              [0.071, 0.01, 0.006],
+              [0.079, 0],
+            ],
+            16,
+          );
+          add(ear, 0.044 * k, 0.031, -0.008, 1, 1, 1, black, 'velvet', -0.258, 0, -k * 0.34, 'fur');
+          add(ear, 0.052 * k, 0.047, 0.006, 0.62, 0.637, 0.33, 0xb88672, 'white', -0.37, 0, -k * 0.34);
           ball(0.017 * k, -0.029, 0.067, 0.048, 0.036, 0.038, white);
           line(0.023 * k, 0.004, 0.069, 0.048 * k, 0.005, 0.058, 0.0021, 0xa69573, 'twig');
           for (let i = -1; i <= 1; i++)
-            line(
-              0.022 * k,
-              -0.024,
-              0.079,
-              0.104 * k,
-              -0.018 + i * 0.013,
-              0.099 - 0.008 * i,
-              0.00057,
-              white,
-              'twig',
-            );
+            line(0.022 * k, -0.024, 0.079, 0.104 * k, -0.018 + i * 0.013, 0.099 - 0.008 * i, 0.00057, white, 'twig');
         }
         ball(0, -0.021, 0.089, 0.017, 0.011, 0.013, 0xa45648);
       },
@@ -390,6 +428,8 @@ function cat() {
 }
 export function bijou() {
   cart();
+  light();
+  film();
   cat();
   carpet(0, -1.273, -3.287, 3.321, 2.227, -0.043);
   standardLamp(-0.617, -1.853, 1.636);
@@ -397,8 +437,7 @@ export function bijou() {
   group(-1.624, 0, -3.362, pi, () => {
     handhold('walnut table', point(0, 0, 0), point(1, 0, 0), 1.271, 0.597, 0.48, false, 0.226);
     for (let s of [-1, 1])
-      for (let k of [-1, 1])
-        line(0.541 * s, 0.007, 0.223 * k, 0.493 * s, 0.444, 0.187 * k, 0.028, wood, 'twig');
+      for (let k of [-1, 1]) line(0.541 * s, 0.007, 0.223 * k, 0.493 * s, 0.444, 0.187 * k, 0.028, wood, 'twig');
     wall(0, 0.456, 0, 1.271, 0.048, 0.597, wood, 'wood');
     cup(0.471, 0.48, 0.097, 0xc5d8d8, 0.67);
     cup(0.339, 0.48, -0.074, 0xf3dfb4);

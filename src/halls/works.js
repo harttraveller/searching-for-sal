@@ -96,7 +96,7 @@ function radiator(id, n = 13) {
   const len = n * 0.064,
     h = 0.62,
     y0 = 0.1;
-  for(const y of [y0+.021,y0+h-.021])line(-len/2,y,.08,len/2,y,.08,.018,col);
+  for (const y of [y0 + 0.021, y0 + h - 0.021]) line(-len / 2, y, 0.08, len / 2, y, 0.08, 0.018, col);
   for (let k = 0; k < n; k++) {
     const x = -len / 2 + 0.032 + k * 0.064;
     for (const z of [0.05, 0.11]) pole(x, y0 + h / 2, z, 0.014, h - 0.06, col);
@@ -137,7 +137,8 @@ function radiator(id, n = 13) {
       then(on, audio, notify) {
         open = on;
         if (on) {
-          for (const [k, t] of [380, 620, 1500, 1720].entries()) setTimeout(() => audio.hand(k % 2 ? 'tock' : 'thud'), t);
+          for (const [k, t] of [380, 620, 1500, 1720].entries())
+            setTimeout(() => audio.hand(k % 2 ? 'tock' : 'thud'), t);
           notify?.('Steam knocks along the pipe, twice, and twice again. Then the iron starts to tick.', 3600);
         } else notify?.('The wheel goes stiff the last half turn. The knocking stops.', 2800);
       },
@@ -148,13 +149,26 @@ function radiator(id, n = 13) {
       pole(vx, y0 + h + 0.052, 0.08, 0.009, 0.012, brass, 'white', 'metal');
     },
   );
-  touch(fx, y0 + h - 0.05, 0.14, 0.05, 1.5, () => 'Bleed the radiator', (audio, notify) => {
-    const now = performance.now();
-    if (now - last.t < 1500) return;
-    last.t = now;
-    audio.hand('key');
-    notify?.(open ? 'Air hisses out of the vent, then a spit of rusty water. The key goes back on its nail.' : 'The vent breathes in. The valve is shut and the iron is cold.', 3200);
-  });
+  touch(
+    fx,
+    y0 + h - 0.05,
+    0.14,
+    0.05,
+    1.5,
+    () => 'Bleed the radiator',
+    (audio, notify) => {
+      const now = performance.now();
+      if (now - last.t < 1500) return;
+      last.t = now;
+      audio.hand('key');
+      notify?.(
+        open
+          ? 'Air hisses out of the vent, then a spit of rusty water. The key goes back on its nail.'
+          : 'The vent breathes in. The valve is shut and the iron is cold.',
+        3200,
+      );
+    },
+  );
 }
 
 // ---- The extinguisher ----------------------------------------------------------
@@ -209,9 +223,27 @@ function extinguisher(id) {
   pole(0, y0 + h + 0.05, 0.09, 0.02, 0.05, iron, 'white', 'metal');
   box(0.02, y0 + h + 0.08, 0.09, 0.09, 0.012, 0.025, iron, 'white', 0, 0, -0.15, 'metal');
   box(-0.03, y0 + h + 0.065, 0.09, 0.07, 0.01, 0.022, iron, 'white', 0, 0, 0.1, 'metal');
-  line(-.04,y0+h+.05,.09,0,y0+h+.05,.09,.011,iron);
-  add(pipe('fireHose',[[-.03,.51,.09],[-.09,.504,.102],[-.105,.41,.12],[-.085,.15,.13]],.009),0,y0,0,1,1,1,0x171519);
-  line(-.085,y0+.243,.13,-.058,y0+.243,.12,.012,iron);
+  line(-0.04, y0 + h + 0.05, 0.09, 0, y0 + h + 0.05, 0.09, 0.011, iron);
+  add(
+    pipe(
+      'fireHose',
+      [
+        [-0.03, 0.51, 0.09],
+        [-0.09, 0.504, 0.102],
+        [-0.105, 0.41, 0.12],
+        [-0.085, 0.15, 0.13],
+      ],
+      0.009,
+    ),
+    0,
+    y0,
+    0,
+    1,
+    1,
+    1,
+    0x171519,
+  );
+  line(-0.085, y0 + 0.243, 0.13, -0.058, y0 + 0.243, 0.12, 0.012, iron);
   pole(-0.085, y0 + 0.12, 0.13, 0.012, 0.06, iron, 'white', 'metal');
   // A paper band round the shell.
   pole(0, y0 + h * 0.45, 0.09, 0.0765, 0.12, 0xe6dcc4);

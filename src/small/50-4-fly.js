@@ -20,15 +20,26 @@ const tan = 0xb0804a,
 function fly(drinking) {
   // Thorax, abdomen with its dark bands, head, the red eyes.
   ball(0, 0.0009, 0, 0.0011, 0.0009, 0.0009, tan, 'white', 'petal');
-  for (let k = 0; k < 4; k++) ball(-0.00072 - k * 0.00035, 0.0008, 0, 0.0005, 0.0008 - k * 0.0001, 0.00085 - k * 0.0001, k % 2 ? 0x2a1a10 : tan, 'white', 'petal');
+  for (let k = 0; k < 4; k++)
+    ball(
+      -0.00072 - k * 0.00035,
+      0.0008,
+      0,
+      0.0005,
+      0.0008 - k * 0.0001,
+      0.00085 - k * 0.0001,
+      k % 2 ? 0x2a1a10 : tan,
+      'white',
+      'petal',
+    );
   ball(0.00075, 0.0009, 0, 0.0005, 0.0006, 0.0008, tan, 'white', 'petal');
   for (const s of [-1, 1]) {
     ball(0.0008, 0.001, s * 0.00029, 0.00042, 0.00055, 0.00028, eye, 'white', 'petal');
     // Wings, folded flat over the back.
-    group(.00007,.00128,s*.00016,pi+s*.19,()=>membrane(wing),.399,0,.06);
+    group(0.00007, 0.00128, s * 0.00016, pi + s * 0.19, () => membrane(wing), 0.399, 0, 0.06);
   }
-  group(0,0,0,0,()=>insectFeet(0x53321c,.73),.00095);
-  if (drinking) line(.00081,.00082,0,.0014, 0.0001, 0, 0.00009, 0x7a5a3a, 'pole', 'white', 'petal');
+  group(0, 0, 0, 0, () => insectFeet(0x53321c, 0.73), 0.00095);
+  if (drinking) line(0.00081, 0.00082, 0, 0.0014, 0.0001, 0, 0.00009, 0x7a5a3a, 'pole', 'white', 'petal');
 }
 
 export function vinegarFly() {

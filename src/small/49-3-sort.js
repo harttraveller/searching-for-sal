@@ -24,8 +24,7 @@ const lead = 0x6c6f72;
 export const sortAt = [-1.02, -1.42];
 
 function silverfish(x, z, yaw) {
-  group(x,0,z,yaw+pi/2,scales);
-
+  group(x, 0, z, yaw + pi / 2, scales);
 }
 
 export function sort() {

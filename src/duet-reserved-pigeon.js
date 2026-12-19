@@ -1,4 +1,4 @@
-import {pigeonHead,pigeonBreast,vane,clothFold} from './assets/wildlife.js';
+import { pigeonHead, pigeonBreast, vane, clothFold } from "./assets/wildlife.js";
 // RESERVED: FRANK. Over Tiny Town at 45 Hudson, the stone band that caps
 // the shopfront (facades.js facade(): box(0, 4.112, 0.159, 9.992, 0.052,
 // 0.298), its top 4.138 up, between the brick of the second floor at local
@@ -307,9 +307,29 @@ function spikes() {
 
 function towel() {
   group(TOWEL.x, LEDGE + STRIP.t, TOWEL.z, 0.08, () => {
-    for(let i=0;i<3;i++)group(i*.0008,.0051*i,0,.022*i,()=>{
-      clothFold('pigeonTowel',[[.0045,-.048],[.005,-.026],[.005,.002],[.005,.029],[.0045,.048],[.003,.05],[.001,.049],[0,.044],[0,-.048],[.002,-.05],[.0045,-.048]],TOWEL.w,0xffffff,'duetFrankTowel',.00082);
-    });
+    for (let i = 0; i < 3; i++)
+      group(i * 0.0008, 0.0051 * i, 0, 0.022 * i, () => {
+        clothFold(
+          "pigeonTowel",
+          [
+            [0.0045, -0.048],
+            [0.005, -0.026],
+            [0.005, 0.002],
+            [0.005, 0.029],
+            [0.0045, 0.048],
+            [0.003, 0.05],
+            [0.001, 0.049],
+            [0, 0.044],
+            [0, -0.048],
+            [0.002, -0.05],
+            [0.0045, -0.048],
+          ],
+          TOWEL.w,
+          0xffffff,
+          "duetFrankTowel",
+          0.00082,
+        );
+      });
   });
 }
 
@@ -390,8 +410,8 @@ function capAndSign() {
 function frank() {
   const ell = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0, mode) =>
     add("ball", x, y, z, w, h, d, c, "white", rx, ry, rz, mode);
-  const quill = (x,y,z,w,h,d,c,rx=0,ry=0,rz=0) =>
-    vane(x,y,z,Math.max(w,h)*1.15, Math.min(w,h)*.78,d,c,rx,ry,rz+(w<h?Math.PI/2:0));
+  const quill = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) =>
+    vane(x, y, z, Math.max(w, h) * 1.15, Math.min(w, h) * 0.78, d, c, rx, ry, rz + (w < h ? Math.PI / 2 : 0));
   // The pink foot he stands on (street side), and the dark one, drawn up.
   {
     const a = -0.019,
@@ -413,39 +433,9 @@ function frank() {
     line(a, 0.08, b - 0.01, a, 0.06, b + 0.004, 0.0042, stump, "twig");
     ell(a, 0.058, b + 0.006, 0.011, 0.01, 0.012, stump);
     // Two toes curled under, and the stub of the third.
-    line(
-      a,
-      0.057,
-      b + 0.008,
-      a - 0.006,
-      0.052,
-      b + 0.02,
-      0.0022,
-      stump,
-      "twig",
-    );
-    line(
-      a - 0.006,
-      0.052,
-      b + 0.02,
-      a - 0.004,
-      0.048,
-      b + 0.014,
-      0.0018,
-      stump,
-      "twig",
-    );
-    line(
-      a,
-      0.057,
-      b + 0.008,
-      a + 0.004,
-      0.051,
-      b + 0.017,
-      0.0022,
-      stump,
-      "twig",
-    );
+    line(a, 0.057, b + 0.008, a - 0.006, 0.052, b + 0.02, 0.0022, stump, "twig");
+    line(a - 0.006, 0.052, b + 0.02, a - 0.004, 0.048, b + 0.014, 0.0018, stump, "twig");
+    line(a, 0.057, b + 0.008, a + 0.004, 0.051, b + 0.017, 0.0022, stump, "twig");
     ell(a + 0.009, 0.055, b + 0.01, 0.005, 0.005, 0.005, stump);
   }
 
@@ -458,9 +448,7 @@ function frank() {
     let f = u < 1.8 ? sin((pi * u) / 1.8) : 0;
     const shake = u > 0.5 && u < 1.3 ? 0.07 * sin(u * 38) * f : 0;
     if (night) f = max(f, 0.55);
-    m.makeRotationZ(shake).scale(
-      new T.Vector3(1 + 0.11 * f, 1 + 0.12 * f, 1 + 0.05 * f),
-    );
+    m.makeRotationZ(shake).scale(new T.Vector3(1 + 0.11 * f, 1 + 0.12 * f, 1 + 0.05 * f));
   };
   animateParts(
     0,
@@ -484,45 +472,11 @@ function frank() {
           const L = 0.15 * k;
           if (split)
             for (const s of [-1, 1])
-              quill(
-                j * 0.008 + s * 0.003,
-                0.117,
-                -0.058 - L / 2,
-                0.011,
-                0.007,
-                L,
-                ink,
-                0.18,
-                ry + s * 0.05,
-                er,
-              );
-          else
-            quill(
-              j * 0.008,
-              0.117,
-              -0.058 - L / 2,
-              0.023,
-              0.008,
-              L,
-              ink,
-              0.18,
-              ry,
-              er,
-            );
+              quill(j * 0.008 + s * 0.003, 0.117, -0.058 - L / 2, 0.011, 0.007, L, ink, 0.18, ry + s * 0.05, er);
+          else quill(j * 0.008, 0.117, -0.058 - L / 2, 0.023, 0.008, L, ink, 0.18, ry, er);
         }
         const L2 = 0.127 * (k ? max(k, 0.8) : 0.6);
-        quill(
-          j * 0.008,
-          0.119,
-          -0.062 - L2 / 2,
-          0.023,
-          0.008,
-          L2,
-          slate,
-          0.18,
-          ry,
-          er,
-        );
+        quill(j * 0.008, 0.119, -0.062 - L2 / 2, 0.023, 0.008, L2, slate, 0.18, ry, er);
       }
       pigeonBreast(slate);
       for (const s of [-1, 1]) {
@@ -613,14 +567,7 @@ function frank() {
     // Pigeons snap their heads round rather than swing them.
     yaw += (target - yaw) * min(1, dt * 14);
     tuck += ((night && g >= 6 ? 1 : 0) - tuck) * min(1, dt * 1.5);
-    m.makeRotationFromEuler(
-      euler.set(
-        0.03 * sin(time * 2.6) + 1.306 * dip + 0.35 * tuck,
-        yaw,
-        cock,
-        "YXZ",
-      ),
-    );
+    m.makeRotationFromEuler(euler.set(0.03 * sin(time * 2.6) + 1.306 * dip + 0.35 * tuck, yaw, cock, "YXZ"));
     m.setPosition(0, -0.022 * tuck, -0.016 * tuck);
   };
   animateParts(

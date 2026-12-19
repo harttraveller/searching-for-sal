@@ -1,8 +1,10 @@
+import { bottle } from './assets/household.js';
 import { bass } from './assets/double-bass.js';
 import { mic } from './assets/microphone.js';
 export { traps } from './assets/drum-kit.js';
 import * as T from 'three';
-import { add, box, plane, pole, ball, group, wall, point, solid, pi, ring, line, canvas } from './render.js';
+import { vessel } from './assets/miniatures.js';
+import { add, shapes, box, plane, pole, ball, group, wall, point, solid, pi, ring, line, canvas } from './render.js';
 import { brass, cream } from './block.js';
 import {
   flat,
@@ -31,15 +33,15 @@ const rose = 0x983b35,
 function cocktail(x, y, z, note = false) {
   group(x, y, z, 0, () => {
     pole(0, 0.002, 0, 0.057, 0.004, 0xefe1cb);
-    add('round', 0, 0.056, 0, 0.084, 0.105, 0.084, 0xefdbbd, 'white', 0, 0, 0, 'bottleglass');
-    pole(0, 0.021, 0, 0.076 / 2, 0.026, 0x893810);
+    vessel(0, 0.004, 0, 0.042, 0.105, 0xefdbbd, 'mug', 'bottleglass');
+    pole(0, 0.027, 0, 0.033, 0.021, 0x893810);
     ring(0, 0.109, 0, 0.041, 0.0016, silver, pi / 2);
     for (let j = 0; j < 2; j++)
       eased(
-        0.013 * j - 0.009,
+        0.032 * j - 0.016,
         0.036,
-        0.005 * cos(j * 3),
-        0.028,
+        0.003 * cos(j * 3),
+        0.024,
         0.022,
         0.022,
         0xdac9af,
@@ -94,7 +96,16 @@ function rack() {
       c.lineWidth = 4;
       c.strokeRect(10, 10, 220, 220);
       ellipse(c, 120, 62, r(20, 43), 31, fg);
-      ink(c, bg, 'bold italic 33px Georgia', String(2014 + ((i * 7 + Math.floor(i / 10) * 3) % 10)), 120, 71, 65, 'center');
+      ink(
+        c,
+        bg,
+        'bold italic 33px Georgia',
+        String(2014 + ((i * 7 + Math.floor(i / 10) * 3) % 10)),
+        120,
+        71,
+        65,
+        'center',
+      );
       ink(
         c,
         fg,
@@ -120,7 +131,18 @@ function rack() {
         c,
         fg,
         '24px Arial',
-        ['PIEMONTE', 'CRIANZA', 'RHÔNE', 'TOSCANA', 'MENDOZA', 'ABRUZZO', 'FINGER LAKES', 'LOIRE', 'SICILIA', 'NORTH FORK'][i % 10],
+        [
+          'PIEMONTE',
+          'CRIANZA',
+          'RHÔNE',
+          'TOSCANA',
+          'MENDOZA',
+          'ABRUZZO',
+          'FINGER LAKES',
+          'LOIRE',
+          'SICILIA',
+          'NORTH FORK',
+        ][i % 10],
         120,
         193,
         206,
@@ -137,8 +159,7 @@ function rack() {
     plane(0, 2, 0, 4.638, 1.92, 0xffffff, 'white', 0, 0, 0, 'silvered');
     for (let x of [-2.351, -0.826, 0.826, 2.351]) box(x, 2, 0.022, 0.059, 2.132, 0.068, bronze);
     for (let y of [1.025, 3.027]) box(0, y, 0.048, 4.796, 0.145, 0.135, 0x512b16, 'wood');
-    for (let x of [-1.73, 0, 1.73])
-      box(x, 2.946, 0.162, 1.217, 0.031, 0.062, 0xffc270, 'white', 0, 0, 0, 'glow');
+    for (let x of [-1.73, 0, 1.73]) box(x, 2.946, 0.162, 1.217, 0.031, 0.062, 0xffc270, 'white', 0, 0, 0, 'glow');
     wall(0, 0.49, 0.113, 4.781, 0.98, 0.341, 0x592f21, 'wood');
     let r = variation(387);
     let index = 0;
@@ -156,23 +177,36 @@ function rack() {
           let h = r(0.157, 0.214),
             neck = r(0.064, 0.139),
             w = r(0.083, 0.119);
+          const cap = [bronze, cream, brass, rose, black][k % 5];
           if (tall === 1) {
-            eased(0, 0.094, 0, 0.124, 0.186, 0.116, c);
-            box(0, 0.181, 0, 0.122, 0.017, 0.118, bronze);
-            h = 0.168;
-            neck = 0.079;
-            w = 0.122;
-          } else if (tall === 2) {
-            h = 0.091;
-            neck = 0.083;
-            ball(0, 0.061, 0, 0.109, 0.12, 0.107, c);
+            // A square decanter with a broad collar and a paper label.
+            eased(0, 0.092, 0, 0.124, 0.184, 0.116, c, 0, 0, 0, 'lit', 'white', 0.18);
+            eased(0, 0.18, 0, 0.104, 0.029, 0.099, c);
+            pole(0, 0.207, 0, 0.023, 0.054, c);
+            pole(0, 0.237, 0, 0.025, 0.023, cap);
+            plate('cellar', index++, 0, 0.093, 0.0586, 0.085, 0.108);
           } else {
-            pole(0, h / 2, 0, w * 0.5, h, c);
-            ball(0, h, 0, w, 0.09, w, c);
+            const height = tall === 2 ? 0.198 : h + neck,
+              radius = tall === 2 ? 0.06 : w * 0.5;
+            bottle(0, 0, 0, radius, height, c, cap, 'lit');
+            pole(0, height * 0.884, 0, radius * 0.36, 0.035, cap);
+            shapes.owlBottleLabel ??= new T.CylinderGeometry(1, 1, 1, 16, 1, true, -1.048, 2.096);
+            add(
+              'owlBottleLabel',
+              0,
+              height * 0.327,
+              0,
+              radius + 0.0008,
+              height * 0.372,
+              radius + 0.0008,
+              index++,
+              'cellar',
+              0,
+              0,
+              0,
+              'edition',
+            );
           }
-          pole(0, h + neck * 0.5, 0, 0.021, neck, c);
-          pole(0, h + neck, 0, 0.024, 0.035, [bronze, cream, brass, rose, black][k % 5]);
-          plate('cellar', index++, 0, h * 0.514, 0.5 * w + 0.002, w * 0.849, h * 0.623);
         });
       }
     }

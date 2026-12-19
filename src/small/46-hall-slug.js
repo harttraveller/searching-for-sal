@@ -19,30 +19,87 @@ export function slug46() {
     const [nx, nz] = path(k / 26);
     const len = Math.hypot(nx - px, nz - pz),
       yaw = Math.atan2(nx - px, nz - pz);
-    add('box', (px + nx) / 2, 0.0003, (pz + nz) / 2, 0.011 + 0.002 * r(), 0.0004, len + 0.004, 0xb8c0c4, 'white', 0, yaw, 0, 'dew');
+    add(
+      'box',
+      (px + nx) / 2,
+      0.0003,
+      (pz + nz) / 2,
+      0.011 + 0.002 * r(),
+      0.0004,
+      len + 0.004,
+      0xb8c0c4,
+      'white',
+      0,
+      yaw,
+      0,
+      'dew',
+    );
     px = nx;
     pz = nz;
   }
   // A few grains of the yard's grit carried in on it.
   for (let k = 0; k < 10; k++) {
     const [gx, gz] = path(r() * 0.4);
-    add('pebble', gx + 0.006 * (r() - 0.5), 0.0005, gz, 0.0012, 0.0009, 0.0011, 0x6a6258, 'white', 0, r() * 3, 0, 'petal');
+    add(
+      'pebble',
+      gx + 0.006 * (r() - 0.5),
+      0.0005,
+      gz,
+      0.0012,
+      0.0009,
+      0.0011,
+      0x6a6258,
+      'white',
+      0,
+      r() * 3,
+      0,
+      'petal',
+    );
   }
   // The slug, resting along the skirting, head toward the street.
   const sx = 4.835,
     sz = -9.8;
   group(sx, 0, sz, 0, () => {
     // The sole sits on the wet trail. Forebody deepens under the mantle.
-    const body=loft('gardenSlug',[[-58,0,0,0],[-51,1.6,1.33,-1.36],[-31,3.8,3.45,-3.45],[3,5.21,4.81,-4.81],[22,5.18,5.68,-5.68],[39,4.32,5,-5],[52,3.8,3.6,-3.6],[61,4.4,4.19,-4.19],[66,3.62,3.11,-3.11],[68,0,0,-2.73]],18);
-    add(body,0,0,0,.001,.001,.001,0x90846e,'white',pi/2,0,0,'dew');
-    ball(0,.009,.024,.0094,.0059,.035,0x736a56,'white','dew');
-    for(const side of [-1,1]){
-      for(let k=0;k<10;k++){
-        const u=k/9;
-        add('ball',side*(.0013+.0015*u),.0045+.0053*u,-.042+.054*u,.001,.00061,.003,0x46382d,'white',-.09,.35*side,0,'petal');
+    const body = loft(
+      'gardenSlug',
+      [
+        [-58, 0, 0, 0],
+        [-51, 1.6, 1.33, -1.36],
+        [-31, 3.8, 3.45, -3.45],
+        [3, 5.21, 4.81, -4.81],
+        [22, 5.18, 5.68, -5.68],
+        [39, 4.32, 5, -5],
+        [52, 3.8, 3.6, -3.6],
+        [61, 4.4, 4.19, -4.19],
+        [66, 3.62, 3.11, -3.11],
+        [68, 0, 0, -2.73],
+      ],
+      18,
+    );
+    add(body, 0, 0, 0, 0.001, 0.001, 0.001, 0x90846e, 'white', pi / 2, 0, 0, 'dew');
+    ball(0, 0.009, 0.024, 0.0094, 0.0059, 0.035, 0x736a56, 'white', 'dew');
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 10; k++) {
+        const u = k / 9;
+        add(
+          'ball',
+          side * (0.0013 + 0.0015 * u),
+          0.0045 + 0.0053 * u,
+          -0.042 + 0.054 * u,
+          0.001,
+          0.00061,
+          0.003,
+          0x46382d,
+          'white',
+          -0.09,
+          0.35 * side,
+          0,
+          'petal',
+        );
       }
     }
-    ball(.0045,.009,.034,.0011,.001,.0014,0x231912);
+    ball(0.0045, 0.009, 0.034, 0.0011, 0.001, 0.0014, 0x231912);
   });
   // The tentacles, the upper pair slowly feeling the air.
   animateParts(
@@ -52,12 +109,45 @@ export function slug46() {
     (m, t) => m.makeRotationX(0.25 * Math.sin(t * 0.6)).premultiply(m.clone().makeRotationY(0.2 * Math.sin(t * 0.37))),
     () => {
       for (const s of [-1, 1]) {
-        line(sx + s * 0.002, 0.006, sz + 0.06, sx + s * 0.007, 0.019, sz + 0.074, 0.0011, 0x4a4036, 'pole', 'white', 'dew');
+        line(
+          sx + s * 0.002,
+          0.006,
+          sz + 0.06,
+          sx + s * 0.007,
+          0.019,
+          sz + 0.074,
+          0.0011,
+          0x4a4036,
+          'pole',
+          'white',
+          'dew',
+        );
         ball(sx + s * 0.007, 0.019, sz + 0.074, 0.0028, 0.0028, 0.0028, 0x2a2420, 'white', 'dew');
-        line(sx + s * 0.003, 0.003, sz + 0.066, sx + s * 0.005, 0.0015, sz + 0.074, 0.0007, 0x4a4036, 'pole', 'white', 'dew');
+        line(
+          sx + s * 0.003,
+          0.003,
+          sz + 0.066,
+          sx + s * 0.005,
+          0.0015,
+          sz + 0.074,
+          0.0007,
+          0x4a4036,
+          'pole',
+          'white',
+          'dew',
+        );
       }
     },
     0.2,
   );
-  found('46-hall-slug', 'The road in', 'Walked the silver road a slug left across the hall of 46 Hudson from the yard door.', 3.95, 0, -10.6, 0.25, 0.009);
+  found(
+    '46-hall-slug',
+    'The road in',
+    'Walked the silver road a slug left across the hall of 46 Hudson from the yard door.',
+    3.95,
+    0,
+    -10.6,
+    0.25,
+    0.009,
+  );
 }

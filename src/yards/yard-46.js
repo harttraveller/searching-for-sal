@@ -58,9 +58,23 @@ function hatch() {
       },
       () => {
         box(x + s * (w / 4), h + 0.03, z, w / 2 - 0.01, 0.012, d, 0x5a605c, 'white', 0, 0, 0, 'metal');
-        for (let k = 0; k < 5; k++) box(x + s * (w / 4), h + 0.04, z - d / 2 + 0.12 + k * 0.25, w / 2 - 0.05, 0.006, 0.02, 0x6a706c, 'white', 0, 0, 0, 'metal');
-        box(x+s*.06,h+.09,z,.02,.02,.165,0x393a36,'white',0,0,0,'metal');
-        for(const t of [-1,1])pole(x+s*.06,h+.062,z+t*.072,.012,.056,0x484842,'white','metal');
+        for (let k = 0; k < 5; k++)
+          box(
+            x + s * (w / 4),
+            h + 0.04,
+            z - d / 2 + 0.12 + k * 0.25,
+            w / 2 - 0.05,
+            0.006,
+            0.02,
+            0x6a706c,
+            'white',
+            0,
+            0,
+            0,
+            'metal',
+          );
+        box(x + s * 0.06, h + 0.09, z, 0.02, 0.02, 0.165, 0x393a36, 'white', 0, 0, 0, 'metal');
+        for (const t of [-1, 1]) pole(x + s * 0.06, h + 0.062, z + t * 0.072, 0.012, 0.056, 0x484842, 'white', 'metal');
       },
     );
 }
@@ -88,7 +102,14 @@ function meters() {
       for (let y = 60; y < h; y += 30) c.fillRect(0, y, w, 1);
       let y = 50;
       for (const line of log) {
-        const out = write(c, line, 18, y, { who: 'w brannigan super', px: 19, leading: 30, width: 384, color: '#22252a', tool: 'pencil' });
+        const out = write(c, line, 18, y, {
+          who: 'w brannigan super',
+          px: 19,
+          leading: 30,
+          width: 384,
+          color: '#22252a',
+          tool: 'pencil',
+        });
         y = out.bottom + 30;
       }
     },
@@ -106,12 +127,25 @@ function meters() {
     box(0, -0.12, 0.13, 0.88, 0.02, 0.24, 0x5a6a60, 'wood');
     // Gas meter, two electric meters, the pipes.
     box(-0.22, 0.22, 0.12, 0.3, 0.3, 0.2, 0x8a8a7a, 'white', 0, 0, 0, 'metal');
-    for(let k=0;k<4;k++){
-      const x=-.3+k*.055;
-      ring(x,.28,.225,.02,.003,0x2a2a28,0,0,'metal');
-      add('pole',x,.28,.222,.04,.006,.04,0xe2d5b8,'white',pi/2);
-      for(let i=0;i<10;i++)box(x+.016*sin(i*pi/5),.28+.016*cos(i*pi/5),.2256,.0013,.004,.001,0x372d23,'white',0,0,-i*pi/5);
-      line(x,.28,.227,x+.014*sin(2*k),.28+.014*cos(2*k),.227,.0012,0x972a1e);
+    for (let k = 0; k < 4; k++) {
+      const x = -0.3 + k * 0.055;
+      ring(x, 0.28, 0.225, 0.02, 0.003, 0x2a2a28, 0, 0, 'metal');
+      add('pole', x, 0.28, 0.222, 0.04, 0.006, 0.04, 0xe2d5b8, 'white', pi / 2);
+      for (let i = 0; i < 10; i++)
+        box(
+          x + 0.016 * sin((i * pi) / 5),
+          0.28 + 0.016 * cos((i * pi) / 5),
+          0.2256,
+          0.0013,
+          0.004,
+          0.001,
+          0x372d23,
+          'white',
+          0,
+          0,
+          (-i * pi) / 5,
+        );
+      line(x, 0.28, 0.227, x + 0.014 * sin(2 * k), 0.28 + 0.014 * cos(2 * k), 0.227, 0.0012, 0x972a1e);
     }
     for (const u of [0.12, 0.32]) {
       pole(u, 0.25, 0.08, 0.07, 0.04, 0x3a3a36, 'white', 'metal');
@@ -138,7 +172,13 @@ function meters() {
         0,
         0.28,
         s * 1.8,
-        { title: ['Open the meter cupboard', 'Close the meter cupboard'], sound: 'cupboard', kind: 'cupboard', time: 0.5, reach: 1.8 },
+        {
+          title: ['Open the meter cupboard', 'Close the meter cupboard'],
+          sound: 'cupboard',
+          kind: 'cupboard',
+          time: 0.5,
+          reach: 1.8,
+        },
         () => {
           box(0.225 * s, 0, 0.28, 0.44, 1.1, 0.02, 0x56685e, 'wood');
           box(0.4 * s, 0, 0.3, 0.02, 0.07, 0.02, 0x9a8a5a, 'white', 0, 0, 0, 'metal');
@@ -170,7 +210,20 @@ function market() {
   // The hand truck, leaning on them.
   group(-4.1, 0, -15.3, 0.2, () => {
     for (const s of [-1, 1]) line(0.2 * s, 0.05, 0.05, 0.18 * s, 1.28, -0.2, 0.015, 0xb83a28, 'pole', 'white', 'metal');
-    for (let k = 0; k < 3; k++) line(-0.2, 0.3 + k * 0.35, 0.03 - k * 0.07, 0.2, 0.3 + k * 0.35, 0.03 - k * 0.07, 0.01, 0xb83a28, 'pole', 'white', 'metal');
+    for (let k = 0; k < 3; k++)
+      line(
+        -0.2,
+        0.3 + k * 0.35,
+        0.03 - k * 0.07,
+        0.2,
+        0.3 + k * 0.35,
+        0.03 - k * 0.07,
+        0.01,
+        0xb83a28,
+        'pole',
+        'white',
+        'metal',
+      );
     box(0, 0.015, 0.14, 0.4, 0.01, 0.2, 0x6a6a64, 'white', 0, 0, 0, 'metal');
     for (const s of [-1, 1]) add('pole', 0.25 * s, 0.11, 0.0, 0.22, 0.06, 0.22, 0x1a1a1a, 'white', 0, 0, pi / 2);
   });
@@ -197,17 +250,40 @@ function market() {
     group(x, y, z - 0.05, 0, () => {
       box(0, 0, 0, 0.52, 0.32, 0.36, [0x2e6a3e, 0x2e4a7a, 0x3a3a3a][k], 'white');
       for (let j = 0; j < 8; j++)
-        pole(-0.18 + (j % 4) * 0.12, 0.18, -0.08 + Math.floor(j / 4) * 0.16, 0.03, 0.22, [0x2a5a2a, 0x6a3a1a, 0xd8e2dc][k], 'white', 'bottleglass');
+        pole(
+          -0.18 + (j % 4) * 0.12,
+          0.18,
+          -0.08 + Math.floor(j / 4) * 0.16,
+          0.03,
+          0.22,
+          [0x2a5a2a, 0x6a3a1a, 0xd8e2dc][k],
+          'white',
+          'bottleglass',
+        );
     });
   }
   solid(-4.55, 0.5, -11.5, 0.52, 1.0, 0.36);
   // A coiled hose on a bracket, and a bag of rock salt waiting for winter.
   for (let k = 0; k < 5; k++) ring(2.4, 0.9, -11.12, 0.2 + k * 0.012, 0.011, 0x2a3a2a, 0, 0);
-  const sack=loft('rockSalt',[[0,0],[0,.172,.076],[.047,.219,.139],[.126,.213,.13],[.24,.196,.107],[.319,.203,.099],[.384,.192,.014],[.406,.19,.008],[.41,0]],18);
-  add(sack,-1.85,0,-11.45,1,1,1,0xe1d7c1,'white',0,.1,0,'paper');
-  box(-1.85,.405,-11.45,.377,.018,.021,0xb89f78,'white',.1);
-  label('ydSalt','ROCK SALT','#d6c7ac','#644323','Arial',4);
-  plane(-1.862,.21,-11.57,.19,.048,0xffffff,'ydSalt',pi+.1,0,0,'sign');
+  const sack = loft(
+    'rockSalt',
+    [
+      [0, 0],
+      [0, 0.172, 0.076],
+      [0.047, 0.219, 0.139],
+      [0.126, 0.213, 0.13],
+      [0.24, 0.196, 0.107],
+      [0.319, 0.203, 0.099],
+      [0.384, 0.192, 0.014],
+      [0.406, 0.19, 0.008],
+      [0.41, 0],
+    ],
+    18,
+  );
+  add(sack, -1.85, 0, -11.45, 1, 1, 1, 0xe1d7c1, 'white', 0, 0.1, 0, 'paper');
+  box(-1.85, 0.405, -11.45, 0.377, 0.018, 0.021, 0xb89f78, 'white', 0.1);
+  label('ydSalt', 'ROCK SALT', '#d6c7ac', '#644323', 'Arial', 4);
+  plane(-1.862, 0.21, -11.57, 0.19, 0.048, 0xffffff, 'ydSalt', pi + 0.1, 0, 0, 'sign');
   solid(-1.85, 0.2, -11.45, 0.4, 0.4, 0.25);
 }
 
@@ -218,13 +294,14 @@ function stand() {
   for (let k = 0; k < 3; k++) {
     const y = 0.12 + k * 0.32,
       dx = -k * 0.2;
-    box(x + dx, y, -14.0, 1.6,.03,.34,0x8a7a62,'wood',pi/2);
+    box(x + dx, y, -14.0, 1.6, 0.03, 0.34, 0x8a7a62, 'wood', pi / 2);
     for (const z of [-13.3, -14.7]) box(x + dx, y / 2, z, 0.2, y, 0.1, 0x8a4a36, 'fieldRed');
   }
   solid(x - 0.2, 0.36, -14.0, 0.75, 0.72, 1.6);
   const kinds = ['cutting', 'grass', 'thyme', 'cutting', 'spent', 'bulbs'];
   for (let k = 0; k < 3; k++)
-    for (let i = 0; i < 6; i++) pot(r, x - k * 0.2 + r(-0.04, 0.04), -13.35 - i * 0.26, r(0.08, 0.14), kinds[(i + k) % 6], 0.135 + k * 0.32);
+    for (let i = 0; i < 6; i++)
+      pot(r, x - k * 0.2 + r(-0.04, 0.04), -13.35 - i * 0.26, r(0.08, 0.14), kinds[(i + k) % 6], 0.135 + k * 0.32);
   // The plantain, the chicory and the mugwort: stakes in the trays.
   label('y46stakes', 'plantain|chicory|mugwort', '#e8e0c8', '#2a3a2a', 'hand:fern:pencil', 3);
   plane(x + 0.05, 0.25, -12.92, 0.12, 0.12, 0xffffff, 'y46stakes', -pi / 2, 0, 0, 'sign');
@@ -256,7 +333,7 @@ function barrel() {
   );
   // Where it drips when shut: a puddle in a hollow of the flag, a bead
   // hanging from the spout.
-  stain(sx,.001,sz,.112,.075,0x4a5a5e,.3,'dew',.002);
+  stain(sx, 0.001, sz, 0.112, 0.075, 0x4a5a5e, 0.3, 'dew', 0.002);
   ball(sx, 0.236, sz, 0.008, 0.01, 0.008, 0xd8e8ea, 'white', 'dew');
   silver(sx + 0.12, 0.001, sz + 0.08, 0.03, 0.02, 0.012, 0x5d7a2a);
   silver(sx - 0.1, 0.001, sz + 0.12, 0.02, 0.016, 0.01, 0x6f8a36);
@@ -288,22 +365,42 @@ function lamp() {
     y = 2.1,
     z = -11.12;
   box(x, y + 0.12, z - 0.05, 0.12, 0.05, 0.1, steel, 'white', 0, 0, 0, 'metal');
-  for(let i=0;i<8;i++){
-    const a=i*pi/4;
-    line(x+.066*cos(a),y+.094,z-.1+.066*sin(a),x+.066*cos(a),y-.092,z-.1+.066*sin(a),.003,steel,'pole','white','metal');
+  for (let i = 0; i < 8; i++) {
+    const a = (i * pi) / 4;
+    line(
+      x + 0.066 * cos(a),
+      y + 0.094,
+      z - 0.1 + 0.066 * sin(a),
+      x + 0.066 * cos(a),
+      y - 0.092,
+      z - 0.1 + 0.066 * sin(a),
+      0.003,
+      steel,
+      'pole',
+      'white',
+      'metal',
+    );
   }
-  pole(x,y+.1,z-.1,.071,.017,steel,'white','metal');
-  pole(x,y+.083,z-.1,.023,.025,steel,'white','metal');
-  for(const h of [-.092,.01])ring(x,y+h,z-.1,.066,.004,steel,pi/2,0,'metal');
+  pole(x, y + 0.1, z - 0.1, 0.071, 0.017, steel, 'white', 'metal');
+  pole(x, y + 0.083, z - 0.1, 0.023, 0.025, steel, 'white', 'metal');
+  for (const h of [-0.092, 0.01]) ring(x, y + h, z - 0.1, 0.066, 0.004, steel, pi / 2, 0, 'metal');
   const glass = capture(() => ball(x, y, z - 0.1, 0.1, 0.16, 0.1, 0xffd28a, 'white', 'glow'));
   line(x + 0.05, y + 0.1, z - 0.1, x + 0.05, y - 0.35, z - 0.12, 0.0012, 0x8a8a84, 'twig');
   let on = true;
-  touch(x, y - 0.05, z - 0.12, 0.2, 2.2, () => (on ? 'Switch off' : 'Switch on'), (audio) => {
-    on = !on;
-    for (const p of glass) tintPart(p, on ? 1 : 0.11);
-    audio.hand('switch', on);
-    worked.listen?.('lamp', { yard: 46, on });
-  });
+  touch(
+    x,
+    y - 0.05,
+    z - 0.12,
+    0.2,
+    2.2,
+    () => (on ? 'Switch off' : 'Switch on'),
+    (audio) => {
+      on = !on;
+      for (const p of glass) tintPart(p, on ? 1 : 0.11);
+      audio.hand('switch', on);
+      worked.listen?.('lamp', { yard: 46, on });
+    },
+  );
 }
 
 // Hops on strings up the back wall, and the north corner's commons.

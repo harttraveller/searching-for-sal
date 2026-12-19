@@ -1,3 +1,4 @@
+import { sectioned, sweep } from "./assets/wildlife.js";
 // Up on the awning. A pink rubber ball, the high-bounce kind the stoop and
 // stickball games on Hudson Street have always run on, has bounced up onto
 // the striped awning of the Hudson Market and rolled down into the fold
@@ -129,13 +130,53 @@ function broom() {
     worn = 0xb48f45,
     thread = 0x9c2b22;
   // The straw fan, wide at the floor and gathered up to the binding.
-  add("cap", 0, 0.18, 0, 0.3, 0.36, 0.044, straw);
-  add("box", 0, 0.012, 0, 0.292, 0.024, 0.046, worn);
-  // Three rows of stitching, narrowing with the fan.
-  for (const y of [0.2, 0.255, 0.305])
-    add("box", 0, y, 0, 0.3 - 0.567 * y + 0.006, 0.007, 0.05, thread);
-  // The tin collar and the handle, painted green and worn back to wood
-  // where hands go.
+  sectioned(
+    "sheaf",
+    [
+      [0.038, 0.136, 0.015],
+      [0.192, 0.094, 0.022],
+      [0.301, 0.059, 0.021],
+      [0.355, 0.021, 0.019],
+      [0.371, 0.017, 0.014],
+    ],
+    straw,
+  );
+  for (const s of [-1, 1])
+    for (let i = 0; i < 51; i++) {
+      const t = i / 25 - 1,
+        d = s * Math.sqrt(1 - t * t),
+        a = 0.003 + 0.012 * sin(17 * i + 2 * s) ** 2;
+      sweep(
+        "rush" + i + s,
+        [
+          [0.148 * t, a, 0.017 * d, 0.0024],
+          [0.138 * t, 0.046, 0.018 * d, 0.003],
+          [0.096 * t, 0.192, 0.022 * d, 0.0031],
+          [0.057 * t, 0.305, 0.022 * d, 0.0027],
+          [0.02 * t, 0.362, 0.016 * d, 0.002],
+        ],
+        i % 4 ? straw : worn,
+        "white",
+        5,
+        8,
+      );
+    }
+  for (const [y, r] of [
+    [0.2, 0.096],
+    [0.255, 0.078],
+    [0.305, 0.059],
+  ]) {
+    sectioned(
+      "rushThread" + y,
+      [
+        [y - 0.005, r, 0.025],
+        [y - 0.004, r + 0.004, 0.027],
+        [y + 0.004, r + 0.002, 0.027],
+        [y + 0.005, r - 0.002, 0.024],
+      ],
+      thread,
+    );
+  }
   add("cap", 0, 0.385, 0, 0.06, 0.05, 0.03, 0x8f8b80, "white", 0, 0, pi);
   add("pole", 0, 0.94, 0, 0.025, 1.08, 0.025, 0x2f6648);
   add("pole", 0, 1.12, 0, 0.026, 0.2, 0.026, 0xb08a5c, "wood");

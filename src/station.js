@@ -210,8 +210,7 @@ function channel() {
   plane(cx, -0.0356, middle, 0.507, length, 0x659794, 'white', 0, -half, 0, 'stream');
   for (let z of [0.262, 5.89]) {
     box(cx, -0.018, z, 0.744, 0.036, 0.622, 0x938575, 'stone');
-    for (let s of [-1, 1])
-      box(cx, -0.033, z + s * 0.366, 0.721, 0.026, 0.125, 0x83705b, 'stone', 0, s * 0.306);
+    for (let s of [-1, 1]) box(cx, -0.033, z + s * 0.366, 0.721, 0.026, 0.125, 0x83705b, 'stone', 0, s * 0.306);
     for (let i = -5; i <= 5; i++) box(cx + i * 0.057, 0.00017, z, 0.002, 0.00048, 0.607, 0x4c4039);
   }
   const arc = new T.Shape(),
@@ -222,6 +221,9 @@ function channel() {
   arc.absarc(0, 0, R + 0.293, 0, pi, false);
   arc.closePath();
   shapes.barrel = new T.ExtrudeGeometry(arc, { depth: 1, curveSegments: 38, bevelEnabled: false });
+  // Unroll the vault by arc length so the bond continues over the crown.
+  const { position: p, uv } = shapes.barrel.attributes;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getZ(i) * length, Math.atan2(Math.max(0, p.getY(i)), p.getX(i)) * R);
   add('barrel', 2.916, 3.102, north, 1, 1, length, 0xd38e69, 'fieldRed', 0, 0, 0, 'vault');
   wall(1.284, 1.559, middle, 0.242, 3.118, length, 0xecd6bf, 'fieldRed');
   for (const s of [-1, 1]) {
@@ -247,17 +249,7 @@ function channel() {
       }
       line(-0.981, 0.669, 0.084, 0.981, 0.669, 0.084, 0.031, rust);
       solid(0, 0.669, 0.084, 1.962, 0.062, 0.062);
-      sign(
-        'croton',
-        'CROTON  SEWER  DIST.  4|•    1 8 8 8    •',
-        0,
-        2.093,
-        0.031,
-        1.428,
-        0.463,
-        '#422f24',
-        '#d7ad76',
-      );
+      sign('croton', 'CROTON  SEWER  DIST.  4|•    1 8 8 8    •', 0, 2.093, 0.031, 1.428, 0.463, '#422f24', '#d7ad76');
       for (let j = 0; j < 23; j++) {
         const a = (pi * (j + 0.5)) / 23;
         box(
@@ -308,8 +300,7 @@ function channel() {
     // Both west ladders descend through the old route of the high pipe.
     // Offset it toward the wall through the whole width of each opening.
     const bypass = j === 2 ? grates.filter(([gx]) => Math.abs(gx - x) < 0.2) : [];
-    const pipe = (a, b, c, d) =>
-      line(a, y, b, c, y, d, r, j === 1 ? green : 0x663c28, 'pole', 'white', 'metal');
+    const pipe = (a, b, c, d) => line(a, y, b, c, y, d, r, j === 1 ? green : 0x663c28, 'pole', 'white', 'metal');
     let start = north;
     for (const [, z] of bypass) {
       pipe(x, start, x, z - 0.849);
@@ -345,10 +336,10 @@ function channel() {
 }
 function bulkhead(x, y, z, s) {
   group(x, y, z, 0, () => {
-    line(0,.19,0,s*.39,.19,0,.024,iron);
-    line(s*.39,.19,0,s*.444,.112,0,.024,iron);
-    add('round',s*.393,.165,0,.191,.065,.191,iron,'white',0,0,half);
-    for(const t of [-1,1])ball(s*.358,.165,.069*t,.024,.024,.024,bronze);
+    line(0, 0.19, 0, s * 0.39, 0.19, 0, 0.024, iron);
+    line(s * 0.39, 0.19, 0, s * 0.444, 0.112, 0, 0.024, iron);
+    add('round', s * 0.393, 0.165, 0, 0.191, 0.065, 0.191, iron, 'white', 0, 0, half);
+    for (const t of [-1, 1]) ball(s * 0.358, 0.165, 0.069 * t, 0.024, 0.024, 0.024, bronze);
     pole(0, 0.171, 0, 0.083, 0.106, iron);
     ball(0, 0, 0, 0.135, 0.256, 0.135, 0xffbf68, 'white', 'glow');
     for (let j = 0; j < 8; j++) {

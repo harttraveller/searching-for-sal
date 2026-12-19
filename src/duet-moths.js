@@ -1,4 +1,4 @@
-import {mm,sweep,coat,oval,bands} from './assets/wildlife.js';
+import { mm, sweep, coat, oval, bands } from "./assets/wildlife.js";
 // Moths at the lamp by the newsstand. Late October on Hudson Street the
 // last moths of the year are still about, and when the photocells switch
 // the lanterns on at dusk three of them find the hollow post's lantern:
@@ -98,17 +98,63 @@ function wingsAndBody() {
 
 // One moth, nose toward +z, feet toward -y; the wings hinge along the body.
 const span = 0.014;
-function body(){
-  mm(()=>{
-    sweep('lampMoth',[[0,0,-8,0],[0,0,-6,1.28],[0,0,-3,1.7],[0,0,3,2.15],[0,0,5,2.25],[0,0,7,1.7],[0,.22,9,2.12],[0,0,11,0]],0xffffff,coat('mothCoat',['#957752','#5f4d38','#947858','#816745','#5a432c'],undefined,true),12);
-    for(const s of [-1,1]){
-      oval(s*1.77,.37,9.4,1.65,2.12,2,0x2c221a);
-      sweep('mothAnt'+s,[[s*.68,1,10,.18],[s*1.78,2.6,12,.23],[s*3,3.26,15,.17],[s*4.5,3.5,17,0]],0x382b20);
-      for(let j=0;j<11;j++){
-        const t=j/11;
-        line(s*(1.39+2.6*t),2.2+1.3*t,11.8+t*4.6,s*(2.5+2*t),2.2+1.4*t,11.44+t*4.6,.072,0xbfa26c);
+function body() {
+  mm(() => {
+    sweep(
+      "lampMoth",
+      [
+        [0, 0, -8, 0],
+        [0, 0, -6, 1.28],
+        [0, 0, -3, 1.7],
+        [0, 0, 3, 2.15],
+        [0, 0, 5, 2.25],
+        [0, 0, 7, 1.7],
+        [0, 0.22, 9, 2.12],
+        [0, 0, 11, 0],
+      ],
+      0xffffff,
+      coat("mothCoat", ["#957752", "#5f4d38", "#947858", "#816745", "#5a432c"], undefined, true),
+      12,
+    );
+    for (const s of [-1, 1]) {
+      oval(s * 1.77, 0.37, 9.4, 1.65, 2.12, 2, 0x2c221a);
+      sweep(
+        "mothAnt" + s,
+        [
+          [s * 0.68, 1, 10, 0.18],
+          [s * 1.78, 2.6, 12, 0.23],
+          [s * 3, 3.26, 15, 0.17],
+          [s * 4.5, 3.5, 17, 0],
+        ],
+        0x382b20,
+      );
+      for (let j = 0; j < 11; j++) {
+        const t = j / 11;
+        line(
+          s * (1.39 + 2.6 * t),
+          2.2 + 1.3 * t,
+          11.8 + t * 4.6,
+          s * (2.5 + 2 * t),
+          2.2 + 1.4 * t,
+          11.44 + t * 4.6,
+          0.072,
+          0xbfa26c,
+        );
       }
-      for(const j of [-1,0,1])sweep('mothFoot'+s+j,[[s,-1,4+1.4*j,.27],[s*2,-2,4+3*j,.2],[s*4,-2.5,3+4*j,.13],[s*4.4,-3,3+5*j,0]],0x654b30,'white',5,8);
+      for (const j of [-1, 0, 1])
+        sweep(
+          "mothFoot" + s + j,
+          [
+            [s, -1, 4 + 1.4 * j, 0.27],
+            [s * 2, -2, 4 + 3 * j, 0.2],
+            [s * 4, -2.5, 3 + 4 * j, 0.13],
+            [s * 4.4, -3, 3 + 5 * j, 0],
+          ],
+          0x654b30,
+          "white",
+          5,
+          8,
+        );
     }
   });
 }

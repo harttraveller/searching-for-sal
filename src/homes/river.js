@@ -260,11 +260,7 @@ export function schooner() {
   line(-0.152, 2.004, 0, 0.325, 1.81, 0, 0.0022, brass);
   line(0.497, 1.145, 0, 0.937, 1.193, 0, 0.011, pine);
   line(0.32, 1.816, 0, 0.902, 1.189, 0, 0.0021, iron);
-  surface('jib', 14, 18, (u, v) => [
-    0.361 + (1 - v) * u * 0.499,
-    1.208 + v * 0.541,
-    0.043 * sin(u * pi) * (1 - v),
-  ]);
+  surface('jib', 14, 18, (u, v) => [0.361 + (1 - v) * u * 0.499, 1.208 + v * 0.541, 0.043 * sin(u * pi) * (1 - v)]);
   add('jib', 0, 0, 0, 1, 1, 1, ivory, 'sail46');
   for (let j = 0; j < 2; j++) {
     let x = -0.45 + j * 0.471;
@@ -273,18 +269,15 @@ export function schooner() {
     for (let i = -1; i < 2; i++) line(x + i * 0.052, 1.14, 0.058, x + i * 0.052, 1.14, 0.064, 0.016, brass);
   }
   for (let i = -4; i <= 4; i++) {
-    const u=.5+i*.086, [,height,radius]=hull(u,1);
-    const v=Math.acos(Math.min(1,(height-1.059)/(.174*radius/.159)))/half;
-    const [x,y,z]=hull(u,v);
-    line(x,y,z-.011,x,y,z+.005,.016,brass);
-    line(x,y,z+.005,x,y,z+.006,.011,iron);
+    const u = 0.5 + i * 0.086,
+      [, height, radius] = hull(u, 1);
+    const v = Math.acos(Math.min(1, (height - 1.059) / ((0.174 * radius) / 0.159))) / half;
+    const [x, y, z] = hull(u, v);
+    line(x, y, z - 0.011, x, y, z + 0.005, 0.016, brass);
+    line(x, y, z + 0.005, x, y, z + 0.006, 0.011, iron);
   }
   // The pennant and short tails of halyard.
-  surface('pennant', 13, 3, (u, v) => [
-    -0.217 * u,
-    2.017 - (1 - v) * 0.073 * (1 - u) - 0.044 * u,
-    0.013 * sin(8 * u),
-  ]);
+  surface('pennant', 13, 3, (u, v) => [-0.217 * u, 2.017 - (1 - v) * 0.073 * (1 - u) - 0.044 * u, 0.013 * sin(8 * u)]);
   add('pennant', -0.134, 0, 0, 1, 1, 1, red);
   flat(
     'pondRace',
@@ -464,15 +457,7 @@ function survey() {
         let y = j * 72;
         c.strokeRect(0, y, 253, 52);
         c.strokeRect(281, y, 121, 52);
-        ink(
-          c,
-          blue,
-          '15px Georgia',
-          j === -2 ? 'W. 4 ST.' : j === -1 ? 'BLEECKER' : 'HUDSON',
-          73,
-          y + 68,
-          185,
-        );
+        ink(c, blue, '15px Georgia', j === -2 ? 'W. 4 ST.' : j === -1 ? 'BLEECKER' : 'HUDSON', 73, y + 68, 185);
       }
       c.restore();
       c.fillStyle = '#d4cdb2';
@@ -530,21 +515,54 @@ function survey() {
     }
     // A soft canvas carry-all, its zipper open, cradles the rolls.
     for (let k of [-1, 1]) {
-      solid(.272+k*.131,.205,0,.018,.409,.736);
-      solid(.272,.205,.359*k,.268,.409,.018);
-      add(pipe('surveyStrap',[[0,.306,-.178],[0,.431,-.173],[0,.511,-.116],[0,.538,0],[0,.511,.116],[0,.431,.173],[0,.306,.178]],.012,24),.272+k*.129,0,0,1,1,1,pine);
+      solid(0.272 + k * 0.131, 0.205, 0, 0.018, 0.409, 0.736);
+      solid(0.272, 0.205, 0.359 * k, 0.268, 0.409, 0.018);
+      add(
+        pipe(
+          'surveyStrap',
+          [
+            [0, 0.306, -0.178],
+            [0, 0.431, -0.173],
+            [0, 0.511, -0.116],
+            [0, 0.538, 0],
+            [0, 0.511, 0.116],
+            [0, 0.431, 0.173],
+            [0, 0.306, 0.178],
+          ],
+          0.012,
+          24,
+        ),
+        0.272 + k * 0.129,
+        0,
+        0,
+        1,
+        1,
+        1,
+        pine,
+      );
     }
-    if(!shapes.linenCarry){
-      const rows=[[.015,.12,.359],[.042,.139,.367],[.18,.142,.37],[.28,.133,.369],[.38,.127,.362],[.402,.13,.364],[.402,.125,.358],[.056,.131,.352]];
-      const geo=shapes[loft('linenCarry',rows,48)],p=geo.attributes.position;
-      for(let j=0;j<p.count;j++){
-        const a=j*pi/24,[y,w,d]=rows[Math.floor(j/48)];
-        const sq=t=>Math.sign(t)*pow(abs(t),.47);
-        p.setXYZ(j,w*sq(sin(a))+.004*sin(9*a+y*22),y+.009*sin(a*4)*y,d*sq(cos(a)));
+    if (!shapes.linenCarry) {
+      const rows = [
+        [0.015, 0.12, 0.359],
+        [0.042, 0.139, 0.367],
+        [0.18, 0.142, 0.37],
+        [0.28, 0.133, 0.369],
+        [0.38, 0.127, 0.362],
+        [0.402, 0.13, 0.364],
+        [0.402, 0.125, 0.358],
+        [0.056, 0.131, 0.352],
+      ];
+      const geo = shapes[loft('linenCarry', rows, 48)],
+        p = geo.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const a = (j * pi) / 24,
+          [y, w, d] = rows[Math.floor(j / 48)];
+        const sq = (t) => Math.sign(t) * pow(abs(t), 0.47);
+        p.setXYZ(j, w * sq(sin(a)) + 0.004 * sin(9 * a + y * 22), y + 0.009 * sin(a * 4) * y, d * sq(cos(a)));
       }
       geo.computeVertexNormals();
     }
-    add('linenCarry',.272,0,0,1,1,1,0x345345,'velvet');
+    add('linenCarry', 0.272, 0, 0, 1, 1, 1, 0x345345, 'velvet');
     wall(0.272, 0.015, 0, 0.264, 0.03, 0.725, green);
     paperOnWall(
       'drawingBag',
@@ -579,12 +597,31 @@ function signal(x, reverse = false) {
     line(-0.615, 2.319, 0, 0.615, 2.293, 0, 0.004, 0xbd8f61);
     for (let j = 0; j < 3; j++) {
       const x = (j - 1) * 0.31;
-      surface('pennantCloth'+j,22,12,(u,v)=>[(u-.5)*.258,.298*v-.014*(1-v)*sin(4*u+j)-u*.006,(.004+.018*(1-v))*sin(13*u+j+v)]);
-      add('pennantCloth'+j,x,2.017-.007*j,0,1,1,1,[0x133c75,0xfff5d2,0xbc2423][reverse?2-j:j],'pinetwill',0,0,0,'linen');
-      for(const s of [-1,1]){
-        const X=x+s*.085,Y=2.308-X*.021;
-        for(const t of [-1,1])box(X,Y,.006*t,.012,.051,.006,pine,'white',0,t*.084);
-        line(X-.008,Y,0,X+.008,Y,0,.004,steel);
+      surface('pennantCloth' + j, 22, 12, (u, v) => [
+        (u - 0.5) * 0.258,
+        0.298 * v - 0.014 * (1 - v) * sin(4 * u + j) - u * 0.006,
+        (0.004 + 0.018 * (1 - v)) * sin(13 * u + j + v),
+      ]);
+      add(
+        'pennantCloth' + j,
+        x,
+        2.017 - 0.007 * j,
+        0,
+        1,
+        1,
+        1,
+        [0x133c75, 0xfff5d2, 0xbc2423][reverse ? 2 - j : j],
+        'pinetwill',
+        0,
+        0,
+        0,
+        'linen',
+      );
+      for (const s of [-1, 1]) {
+        const X = x + s * 0.085,
+          Y = 2.308 - X * 0.021;
+        for (const t of [-1, 1]) box(X, Y, 0.006 * t, 0.012, 0.051, 0.006, pine, 'white', 0, t * 0.084);
+        line(X - 0.008, Y, 0, X + 0.008, Y, 0, 0.004, steel);
       }
     }
   });

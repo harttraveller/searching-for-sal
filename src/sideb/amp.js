@@ -6,7 +6,9 @@
 // At 7 cm it is the short lease's drying room on Thursdays: a line strung
 // across the left channel, its notice taped to the chassis, a thimble on
 // the output transformer. Built in the frame of amplifier() in side-b.js.
-import { animateParts, box, capture, eye, line, pole, point, tintPart } from '../render.js';
+import { cutout } from '../assets/miniatures.js';
+import { loft } from '../assets/profiles.js';
+import { add, pi, ring, animateParts, box, capture, eye, line, pole, point, tintPart } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
 import { lens } from '../lens.js';
@@ -51,18 +53,54 @@ export function warmth(heaters, glass) {
   line(0.33, 0.66, -0.25, 0.345, 0.6, -0.235, 0.0006, 0xe8e0cc, 'pole', 'white', 'petal');
   slip('sbAmpTag', 0.35, 0.56, -0.232, 0.045, 0xd9c08a, 0, 0, 0.12);
   // The toggle itself: a bat handle through a ring nut.
-  pole(0.28, 0.55, -0.243, 0.008, 0.006, 0x8f8a80, 'white', 'metal');
-  box(0.28, 0.556, -0.236, 0.004, 0.016, 0.004, 0xd7d2c4, 'white', 0, 0.5, 0, 'metal');
+  const nut = loft(
+    'lockNut',
+    [
+      [0, 0.005],
+      [0, 0.011],
+      [0.005, 0.011],
+      [0.006, 0.009],
+      [0.006, 0.005],
+    ],
+    6,
+  );
+  add(nut, 0.28, 0.55, -0.249, 1, 1, 1, 0xb7afa2, 'white', pi / 2, 0, 0, 'metal');
+  ring(0.28, 0.55, -0.243, 0.0054, 0.0015, 0x302b26);
+  animateParts(
+    0.28,
+    0.55,
+    -0.243,
+    (m) => m.makeRotationX(state.on ? -0.46 : 0.46),
+    () => {
+      const lever = loft('batHandle', [
+        [0, 0.002],
+        [0.009, 0.002],
+        [0.018, 0.0038],
+        [0.021, 0.0038],
+        [0.023, 0],
+      ]);
+      add(lever, 0.28, 0.55, -0.243, 1, 1, 1, 0xe0d6bf, 'white', pi / 2, 0, 0, 'metal');
+    },
+    4,
+  );
   const c = point(0.28, 0.55, -0.24);
   let heard = null;
-  touch(0.28, 0.55, -0.24, 0.03, 1.5, () => (state.on ? 'Switch the amplifier off' : 'Switch the amplifier on'), (audio) => {
-    state.on = !state.on;
-    motion.asleep = false;
-    audio.sideB?.('amp', state.on);
-    clearTimeout(heard);
-    if (state.on) heard = setTimeout(() => audio.sideB?.('valves', true, [c.x, c.y, c.z]), 5000);
-    else audio.sideB?.('valves', false, [c.x, c.y, c.z]);
-  }).arm = true;
+  touch(
+    0.28,
+    0.55,
+    -0.24,
+    0.03,
+    1.5,
+    () => (state.on ? 'Switch the amplifier off' : 'Switch the amplifier on'),
+    (audio) => {
+      state.on = !state.on;
+      motion.asleep = false;
+      audio.sideB?.('amp', state.on);
+      clearTimeout(heard);
+      if (state.on) heard = setTimeout(() => audio.sideB?.('valves', true, [c.x, c.y, c.z]), 5000);
+      else audio.sideB?.('valves', false, [c.x, c.y, c.z]);
+    },
+  ).arm = true;
   return state;
 }
 
@@ -94,10 +132,62 @@ export function dryingRoom(state) {
       x,
       top + 0.063,
       0.035,
-      (m, t) => m.makeRotationX((state.s > 0.5 ? 0.12 : 0.02) * Math.sin(t * 1.3 + k * 1.7) + (state.s > 0.5 ? 0.08 : 0)),
+      (m, t) =>
+        m.makeRotationX((state.s > 0.5 ? 0.12 : 0.02) * Math.sin(t * 1.3 + k * 1.7) + (state.s > 0.5 ? 0.08 : 0)),
       () => {
-        box(x, y, 0.035, w, h, 0.0006, c, 'white', 0, 0, 0, 'petal');
-        for (const s of [-1, 1]) box(x + (s * w) / 3, top + 0.063, 0.035, 0.0012, 0.003, 0.0014, 0xb8b8b0, 'white', 0, 0, 0, 'alloy');
+        const shirt = [
+          [-0.31, 1],
+          [-0.31, 0.37],
+          [-0.48, 0.42],
+          [-0.55, 0.13],
+          [-0.26, 0],
+          [-0.13, 0],
+          [0, 0.109],
+          [0.13, 0],
+          [0.26, 0],
+          [0.55, 0.13],
+          [0.48, 0.42],
+          [0.31, 0.37],
+          [0.31, 1],
+        ];
+        const sock = [
+          [-0.34, 0],
+          [0.28, 0],
+          [0.28, 0.69],
+          [0.59, 0.77],
+          [0.62, 0.94],
+          [0.43, 1],
+          [-0.32, 0.954],
+          [-0.422, 0.8],
+        ];
+        const apron = [
+          [-0.49, 1],
+          [-0.38, 0.47],
+          [-0.22, 0.399],
+          [-0.18, 0],
+          [0.18, 0],
+          [0.22, 0.399],
+          [0.38, 0.47],
+          [0.49, 1],
+        ];
+        const kind = [0, 1, 2, 2, 3, 1, 0, 0][k],
+          outline = [
+            shirt,
+            [
+              [-0.5, 0],
+              [0.5, 0],
+              [0.5, 0.94],
+              [-0.5, 1],
+            ],
+            sock,
+            apron,
+          ][kind];
+        add(cutout('leaseWear' + kind, outline, 0.00062), x, y + h / 2, 0.0347, w, 1, h, c, 'white', pi / 2);
+        if (kind === 0) box(x, y, 0.0354, 0.00064, h * 0.76, 0.00022, 0xf8e4ce);
+        if (kind === 3) box(x, y - h * 0.22, 0.0354, w * 0.43, h * 0.21, 0.00022, 0x91af8e);
+        if (kind === 2) box(x, y + h * 0.4, 0.0354, w * 0.63, h * 0.055, 0.00022, 0xe5d3a7);
+        for (const s of [-1, 1])
+          box(x + s * w * 0.16, top + 0.0628, 0.035, 0.0012, 0.003, 0.0014, 0xb8b8b0, 'white', 0, 0, 0, 'alloy');
       },
       1.5,
     );
@@ -122,7 +212,11 @@ export function dryingRoom(state) {
       if (told || lens.height > 0.1 || state.s < 0.6) return;
       if (eye.position.distanceTo(notice) < 0.14) {
         told = true;
-        egg('sideb-lease', 'Thursdays after seven', 'Stood by the washing drying on the warm amplifier at Side B and read the short lease’s notice.');
+        egg(
+          'sideb-lease',
+          'Thursdays after seven',
+          'Stood by the washing drying on the warm amplifier at Side B and read the short lease’s notice.',
+        );
       }
     },
     () => box(-0.05, top + 0.0205, 0.075, 0.014, 0.001, 0.014, 0xb8915c, 'wood'),

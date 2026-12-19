@@ -1,4 +1,4 @@
-import {mm,sectioned,oval} from './assets/wildlife.js';
+import { mm, sectioned, oval } from "./assets/wildlife.js";
 // A steel water bowl for dogs, set out on the flags against the bulkhead of
 // Lenox Books, just right of the shop door. An index card is taped to the
 // bulkhead above it in the bookseller's hand, with a pencil tally of the
@@ -214,27 +214,53 @@ function canvases() {
 // The bowl itself: a flared non-tip skirt, an open steel wall, a rolled rim
 // and the water. All in the bowl's own frame, its foot at y 0.
 function steelBowl() {
-  shapes.duetBowlWater ??= new T.CircleGeometry(.5,64).rotateX(-pi/2);
-  mm(()=>{
-    sectioned('dogBasin',[[2,106],[3,114],[6,115],[9,114],[25,96],[48,91],[57,90],[60,88],[60,85],[58,83],[52,82],[28,77],[21,71],[19,65],[19,0],[16,0],[16,68],[20,82],[5,106],[2,106]],steel,'white',56);
-    sectioned('dogRubber',[[0,106],[0,115],[4,116],[6,114],[6,106],[0,106]],0x33302e,'white',56);
-    ring(0,58,0,86.5,2.2,0xd6d7d8,pi/2);
+  shapes.duetBowlWater ??= new T.CircleGeometry(0.5, 64).rotateX(-pi / 2);
+  mm(() => {
+    sectioned(
+      "dogBasin",
+      [
+        [2, 106],
+        [3, 114],
+        [6, 115],
+        [9, 114],
+        [25, 96],
+        [48, 91],
+        [57, 90],
+        [60, 88],
+        [60, 85],
+        [58, 83],
+        [52, 82],
+        [28, 77],
+        [21, 71],
+        [19, 65],
+        [19, 0],
+        [16, 0],
+        [16, 68],
+        [20, 82],
+        [5, 106],
+        [2, 106],
+      ],
+      steel,
+      "white",
+      56,
+    );
+    sectioned(
+      "dogRubber",
+      [
+        [0, 106],
+        [0, 115],
+        [4, 116],
+        [6, 114],
+        [6, 106],
+        [0, 106],
+      ],
+      0x33302e,
+      "white",
+      56,
+    );
+    ring(0, 58, 0, 86.5, 2.2, 0xd6d7d8, pi / 2);
   });
-  add(
-    "duetBowlWater",
-    0,
-    water,
-    0,
-    0.158,
-    1,
-    0.158,
-    0x9db6be,
-    "white",
-    0,
-    0,
-    0,
-    "lit",
-  );
+  add("duetBowlWater", 0, water, 0, 0.158, 1, 0.158, 0x9db6be, "white", 0, 0, 0, "lit");
 }
 
 // Where somebody drank in a hurry: the flag still dark in front of the bowl,
@@ -243,36 +269,27 @@ function splash() {
   shapes.duetBowlSplash ??= new T.CircleGeometry(0.5, 18).rotateX(-pi / 2);
   const r = variation(6023),
     lift = 0.0025;
-  for(const s of [-1,1])group(bowl.x+s*.074,lift,bowl.z+.153+s*.018,s*.28,()=>{
-    const pad=(x,z,w,d,a)=>add('duetBowlSplash',x,0,z,w,1,d,0x8d8b84,'stone',0,a);
-    pad(0,.01,.044,.03,0);
-    for(let j=-1.5;j<=1.5;j++)pad(j*.014,-.019+.006*j*j,.012,.018,-j*.35);
-  });
+  for (const s of [-1, 1])
+    group(bowl.x + s * 0.074, lift, bowl.z + 0.153 + s * 0.018, s * 0.28, () => {
+      const pad = (x, z, w, d, a) => add("duetBowlSplash", x, 0, z, w, 1, d, 0x8d8b84, "stone", 0, a);
+      pad(0, 0.01, 0.044, 0.03, 0);
+      for (let j = -1.5; j <= 1.5; j++) pad(j * 0.014, -0.019 + 0.006 * j * j, 0.012, 0.018, -j * 0.35);
+    });
   for (let i = 0; i < 11; i++) {
     const a = r(-1.2, 1.2),
       d = r(0.2, 0.33),
       s = r(0.006, 0.016);
-    add(
-      "duetBowlSplash",
-      bowl.x + d * sin(a),
-      lift,
-      bowl.z + d * cos(a),
-      s,
-      1,
-      s,
-      0xa39e96,
-      "stone",
-    );
+    add("duetBowlSplash", bowl.x + d * sin(a), lift, bowl.z + d * cos(a), s, 1, s, 0xa39e96, "stone");
   }
 }
 
 // Rings on the water. Touched, three spread out from the middle to the rim
 // and sink. When the express passes, they stand trembling at fixed radii.
 function ripples() {
-  const R = .075;
-  if(!shapes.bowlGlint){
-    const g=shapes.bowlGlint=new T.RingGeometry(R-.0013,R,64,1,.16,pi*1.36);
-    g.rotateX(-pi/2);
+  const R = 0.075;
+  if (!shapes.bowlGlint) {
+    const g = (shapes.bowlGlint = new T.RingGeometry(R - 0.0013, R, 64, 1, 0.16, pi * 1.36));
+    g.rotateX(-pi / 2);
   }
   for (let k = 0; k < 3; k++) {
     animateParts(
@@ -289,16 +306,10 @@ function ripples() {
         }
         const a = surge(t);
         const s = [0.32, 0.6, 0.88][k] + 0.025 * sin(t * 37 + k * 2.1) * a;
-        m.makeScale(s, 1, s).setPosition(
-          0,
-          -0.0035 + 0.004 * min(1, a * 1.6),
-          0,
-        );
+        m.makeScale(s, 1, s).setPosition(0, -0.0035 + 0.004 * min(1, a * 1.6), 0);
       },
       () =>
-        group(bowl.x, water, bowl.z, 0, () =>
-          add('bowlGlint',0,0,0,1,1,.986,0xb4c9cf,'white',0,2.4*k),
-        ),
+        group(bowl.x, water, bowl.z, 0, () => add("bowlGlint", 0, 0, 0, 1, 1, 0.986, 0xb4c9cf, "white", 0, 2.4 * k)),
       6,
     );
   }

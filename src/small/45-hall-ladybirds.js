@@ -23,44 +23,79 @@ function beetle(x, y, z, yaw, form, pitch = 0, roll = 0) {
     yaw,
     () => {
       const shell = form === 'black' ? 0x16100e : form === 'pale' ? 0xe8a040 : 0xd8641a;
-      const body=loft('ladybirdShell',[[.36,0],[.42,1.74],[.67,2.39],[1.22,2.72],[1.84,2.61],[2.46,2.16],[3,1.48],[3.31,.82],[3.4,0]],20);
-      add(body,0,0,0,1,1,1.09,shell,'white',0,0,0,'porcelain');
-      ball(0,.535,.26,4.48,.67,4.99,black);
+      const body = loft(
+        'ladybirdShell',
+        [
+          [0.36, 0],
+          [0.42, 1.74],
+          [0.67, 2.39],
+          [1.22, 2.72],
+          [1.84, 2.61],
+          [2.46, 2.16],
+          [3, 1.48],
+          [3.31, 0.82],
+          [3.4, 0],
+        ],
+        20,
+      );
+      add(body, 0, 0, 0, 1, 1, 1.09, shell, 'white', 0, 0, 0, 'porcelain');
+      ball(0, 0.535, 0.26, 4.48, 0.67, 4.99, black);
       // Seat markings tangent to the curved wing cases.
-      for(const s of [-1,1]){
-        const dark=form==='black';
-        const marks=dark ? [[1.2,.45,1.34]] : [[1.11,1.56,.94],[1.73,.06,.92],[1.21,-1.45,.83],[2.17,-.86,.66]];
-        for(const [u,w,d] of marks){
-          const r=Math.hypot(u,w),h=Math.sqrt(2.72**2-r*r);
-          add('ball',u*s,.81+h*.97,w*1.09,d,.27,d,dark?0xd23715:black,'white',Math.asin(r/2.72),Math.atan2(u*s,w),0,'petal');
+      for (const s of [-1, 1]) {
+        const dark = form === 'black';
+        const marks = dark
+          ? [[1.2, 0.45, 1.34]]
+          : [
+              [1.11, 1.56, 0.94],
+              [1.73, 0.06, 0.92],
+              [1.21, -1.45, 0.83],
+              [2.17, -0.86, 0.66],
+            ];
+        for (const [u, w, d] of marks) {
+          const r = Math.hypot(u, w),
+            h = Math.sqrt(2.72 ** 2 - r * r);
+          add(
+            'ball',
+            u * s,
+            0.81 + h * 0.97,
+            w * 1.09,
+            d,
+            0.27,
+            d,
+            dark ? 0xd23715 : black,
+            'white',
+            Math.asin(r / 2.72),
+            Math.atan2(u * s, w),
+            0,
+            'petal',
+          );
         }
-        ball(.64*s,1.57,2.44,2.08,1.47,1.78,cream);
-        ball(.48*s,1.96,2.48,1.22,.97,1.49,black);
-        line(.42*s,1.34,3.32,1.06*s,1.55,4.1,.077,black);
-        ball(s*1.06,1.55,4.1,.24,.23,.34,black);
-        for(const k of [-1,0,1]){
-          const knee=[s*2.42,.83,k*1.56];
-          line(s*1.37,.57,k*1.22,...knee,.146,black);
-          const end=form==='dead' ? [s*1.3,-.67,k*1.52+.4] : [s*2.9,.125,k*1.91];
-          line(...knee,...end,.111,0x4d2a14);
-          line(...end,end[0]+s*(form==='dead'?-.7:.26),end[1],end[2]+.31,.083,black);
+        ball(0.64 * s, 1.57, 2.44, 2.08, 1.47, 1.78, cream);
+        ball(0.48 * s, 1.96, 2.48, 1.22, 0.97, 1.49, black);
+        line(0.42 * s, 1.34, 3.32, 1.06 * s, 1.55, 4.1, 0.077, black);
+        ball(s * 1.06, 1.55, 4.1, 0.24, 0.23, 0.34, black);
+        for (const k of [-1, 0, 1]) {
+          const knee = [s * 2.42, 0.83, k * 1.56];
+          line(s * 1.37, 0.57, k * 1.22, ...knee, 0.146, black);
+          const end = form === 'dead' ? [s * 1.3, -0.67, k * 1.52 + 0.4] : [s * 2.9, 0.125, k * 1.91];
+          line(...knee, ...end, 0.111, 0x4d2a14);
+          line(...end, end[0] + s * (form === 'dead' ? -0.7 : 0.26), end[1], end[2] + 0.31, 0.083, black);
         }
       }
-      ball(0,1.25,3.29,2.13,1.32,1.39,black);
-      for(let k=-4;k<4;k++){
-        const at=i=>[0,.71+2.677*Math.cos(i*.29),2.79*Math.sin(i*.29)];
-        line(...at(k),...at(k+1),.052,0x491f0c);
+      ball(0, 1.25, 3.29, 2.13, 1.32, 1.39, black);
+      for (let k = -4; k < 4; k++) {
+        const at = (i) => [0, 0.71 + 2.677 * Math.cos(i * 0.29), 2.79 * Math.sin(i * 0.29)];
+        line(...at(k), ...at(k + 1), 0.052, 0x491f0c);
       }
     },
-    .001,
+    0.001,
     pitch,
     roll,
   );
 }
 // The dead one, on its back, the legs folded over its belly.
 function dead(x, z, yaw) {
-  beetle(x,.0034,z,yaw,'dead',0,pi);
-
+  beetle(x, 0.0034, z, yaw, 'dead', 0, pi);
 }
 
 export function ladybirds45(x, z, yaw) {

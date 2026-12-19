@@ -26,11 +26,25 @@ export function ring45(x, z, top = 0.47) {
   ring(x, y + 0.0001, z, R, 0x5a2e16);
   ring(x + 0.0004, y + 0.00005, z - 0.0002, R - 0.0016, 0x6a3a1c, 0.002);
   for (let k = 0; k < 120; k++) {
-    const a = k*2.39 + .19*Math.sin(k*3.7),
-      r = R - .0005 - .0032*Math.sin(a*3.6)**4;
+    const a = k * 2.39 + 0.19 * Math.sin(k * 3.7),
+      r = R - 0.0005 - 0.0032 * Math.sin(a * 3.6) ** 4;
     const sugar = k % 9 === 0;
-    if(Math.sin(a*5.5)<-.35) continue;
-    add('pebble',x+r*Math.cos(a),y+.00018,z+r*Math.sin(a),sugar?.0011:.0006,sugar?.0007:.0003,sugar?.001:.00045,sugar?0xf0e4c8:0x4a2412,'white',.32,a,.18,sugar?'glass':'petal');
+    if (Math.sin(a * 5.5) < -0.35) continue;
+    add(
+      'pebble',
+      x + r * Math.cos(a),
+      y + 0.00018,
+      z + r * Math.sin(a),
+      sugar ? 0.0011 : 0.0006,
+      sugar ? 0.0007 : 0.0003,
+      sugar ? 0.001 : 0.00045,
+      sugar ? 0xf0e4c8 : 0x4a2412,
+      'white',
+      0.32,
+      a,
+      0.18,
+      sugar ? 'glass' : 'petal',
+    );
   }
   // A few grains stranded inside as the water drew back.
   for (let k = 0; k < 14; k++) {
@@ -42,6 +56,22 @@ export function ring45(x, z, top = 0.47) {
   ball(x + R * 0.98, y + 0.0016, z + 0.003, 0.0045, 0.003, 0.0105, 0xe8d2a0, 'white', 'porcelain');
   ball(x + R * 0.98 + 0.0004, y + 0.0016, z + 0.0075, 0.0022, 0.002, 0.0025, 0xc8a070, 'white', 'porcelain');
   // The run down the cup that made it, a tail off one side.
-  for (let k = 0; k < 6; k++) ball(x - R - 0.002 - k * 0.0022, y + 0.0001, z + k * 0.0011, 0.002 - k * 0.0002, 0.0002, 0.0016, 0x7a4a26, 'white', 'petal');
-  found(around(x, z, 0.05, [0.008], 0.05, top), '45-4-ring', 'A ring of sujeonggwa', 'You stood in the dried ring of persimmon tea on Mrs Park’s coffee table at 8 mm.');
+  for (let k = 0; k < 6; k++)
+    ball(
+      x - R - 0.002 - k * 0.0022,
+      y + 0.0001,
+      z + k * 0.0011,
+      0.002 - k * 0.0002,
+      0.0002,
+      0.0016,
+      0x7a4a26,
+      'white',
+      'petal',
+    );
+  found(
+    around(x, z, 0.05, [0.008], 0.05, top),
+    '45-4-ring',
+    'A ring of sujeonggwa',
+    'You stood in the dried ring of persimmon tea on Mrs Park’s coffee table at 8 mm.',
+  );
 }

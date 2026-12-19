@@ -1,5 +1,5 @@
 import { loft } from './assets/profiles.js';
-import { cutout,disc,vessel } from './assets/miniatures.js';
+import { cutout, disc, vessel } from './assets/miniatures.js';
 import { variation as plantSeed } from './street-trees.js';
 import { nightThings } from './night-things.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
@@ -44,25 +44,56 @@ function fruit(x, y, z, k) {
   if (k === 2) {
     for (let j = 0; j < 9; j++)
       ball(x + 0.063 * Math.cos(j * 0.698), y, z + 0.063 * Math.sin(j * 0.698), 0.09, 0.163, 0.091, c);
-    ball(x,y,z,.158,.149,.158,c);
+    ball(x, y, z, 0.158, 0.149, 0.158, c);
     line(x, y + 0.071, z, x - 0.023, y + 0.134, z, 0.018, 0x595227);
   } else {
     const theta = rand(-0.72, 0.81),
       dx = 0.053 * Math.sin(theta),
       dy = 0.053 * Math.cos(theta);
     const size = rand(0.077, 0.094);
-    const shape=k===1
-      ?loft('orchardPear',[[-.45,0],[-.43,.22],[-.33,.39],[-.19,.475],[.02,.48],[.23,.39],[.43,.27],[.62,.205],[.695,.135],[.71,0]],14)
-      :loft('orchardApple',[[-.35,0],[-.419,.18],[-.381,.285],[-.225,.4],[-.02,.472],[.19,.5],[.34,.451],[.445,.31],[.407,.16],[.307,0]],14);
-    add(shape,x,y,z,size,size,size,c,'white',0,0,-theta);
+    const shape =
+      k === 1
+        ? loft(
+            'orchardPear',
+            [
+              [-0.45, 0],
+              [-0.43, 0.22],
+              [-0.33, 0.39],
+              [-0.19, 0.475],
+              [0.02, 0.48],
+              [0.23, 0.39],
+              [0.43, 0.27],
+              [0.62, 0.205],
+              [0.695, 0.135],
+              [0.71, 0],
+            ],
+            14,
+          )
+        : loft(
+            'orchardApple',
+            [
+              [-0.35, 0],
+              [-0.419, 0.18],
+              [-0.381, 0.285],
+              [-0.225, 0.4],
+              [-0.02, 0.472],
+              [0.19, 0.5],
+              [0.34, 0.451],
+              [0.445, 0.31],
+              [0.407, 0.16],
+              [0.307, 0],
+            ],
+            14,
+          );
+    add(shape, x, y, z, size, size, size, c, 'white', 0, 0, -theta);
     const f = k === 1 ? 1.49 : 1;
     line(x + dx * 0.47, y + dy * 0.47, z, x + dx * f, y + dy * f, z + 0.012, 0.003, iron, 'twig');
     if (rand() < 0.19)
       add(
         'ball',
         x + dx * f + 0.009,
-        y + dy * f - .004,
-        z+.012,
+        y + dy * f - 0.004,
+        z + 0.012,
         0.048,
         0.006,
         0.019,
@@ -538,9 +569,14 @@ function market() {
 }
 function button(x, z, r, col) {
   contact(x, z, r * 1.7, r * 1.7);
-  const blank=cutout('burrowButton',disc(1),.008,[[.19,.19,.095],[-.19,.19,.095],[.19,-.19,.095],[-.19,-.19,.095]]);
-  add(blank,x,0,z,r,1,r,col);
-  ring(x,.008,z,r*.82,.0012,cream,pi/2);
+  const blank = cutout('burrowButton', disc(1), 0.008, [
+    [0.19, 0.19, 0.095],
+    [-0.19, 0.19, 0.095],
+    [0.19, -0.19, 0.095],
+    [-0.19, -0.19, 0.095],
+  ]);
+  add(blank, x, 0, z, r, 1, r, col);
+  ring(x, 0.008, z, r * 0.82, 0.0012, cream, pi / 2);
 }
 function burrow() {
   for (let i = 0; i < 12; i++) {
@@ -626,28 +662,16 @@ function burrow() {
 function cafe() {
   for (const z of [-4.67, -8.97, -11.47]) table(-1.94, z);
   group(-2.75, 0, -6.5, pi / 2, () => {
-    wall(0,.505,-.29,1.56,.5,.59,0x165b51);
-    box(0,.773,-.29,1.5,.04,.53,0x493124);
-    for(const side of [-1,1]){
-      box(0,.794,-.29+side*.28,1.56,.081,.032,0x165b51);
-      box(.765*side,.794,-.29,.03,.081,.53,0x165b51);
+    wall(0, 0.505, -0.29, 1.56, 0.5, 0.59, 0x165b51);
+    box(0, 0.773, -0.29, 1.5, 0.04, 0.53, 0x493124);
+    for (const side of [-1, 1]) {
+      box(0, 0.794, -0.29 + side * 0.28, 1.56, 0.081, 0.032, 0x165b51);
+      box(0.765 * side, 0.794, -0.29, 0.03, 0.081, 0.53, 0x165b51);
     }
-    solid(0,.79,-.29,1.56,.07,.59);
+    solid(0, 0.79, -0.29, 1.56, 0.07, 0.59);
     for (const x of [-0.652, 0.652]) wall(x, 0.13, -0.29, 0.243, 0.26, 0.58, iron);
     wall(0, 0.13, -0.57, 1.29, 0.26, 0.049, iron);
-    plane(
-      0,
-      0.53,
-      0.009,
-      1.38,
-      0.36,
-      0xffffff,
-      label('coffee', 'Village Coffee Co.', null),
-      0,
-      0,
-      0,
-      'label',
-    );
+    plane(0, 0.53, 0.009, 1.38, 0.36, 0xffffff, label('coffee', 'Village Coffee Co.', null), 0, 0, 0, 'label');
     for (let i = 0; i < 4; i++) {
       group(-0.56 + i * 0.378, 0.449, -0.29, i * 0.97, () => bouquet([1, 2, 2, 4][i]), 0.91);
     }
@@ -700,8 +724,7 @@ function cozy() {
       c.rotate((i * pi) / 30);
       c.fillRect(-2, -174, 4, i % 5 ? 10 : 19);
       c.restore();
-      if (i % 5 === 0)
-        c.fillText(i / 5 || 12, 123 * Math.sin((i * pi) / 30), 12 - 123 * Math.cos((i * pi) / 30));
+      if (i % 5 === 0) c.fillText(i / 5 || 12, 123 * Math.sin((i * pi) / 30), 12 - 123 * Math.cos((i * pi) / 30));
     }
     c.save();
     c.rotate(-0.91);
@@ -752,12 +775,35 @@ function cozy() {
     const x = i === 1 ? 0.181 : -0.33,
       z = i === 1 ? -0.256 : -0.565;
     contact(x, z, 0.061, 0.064);
-    vessel(x,0,z,.027,.054,0x7a6152);
-    pole(x,.045,z,.022,.004,0x412818);
-    const blade=loft('buttonPlant',[[0,.04,.05],[.32,.08,.21],[.63,.057,.18],[.86,.038,.1],[1,0,0]],7);
-    for(let j=0;j<25;j++){
-      const h=.06+.021*Math.sin(5.87*j);
-      add(blade,x,.043,z,.033,h,.033,pick([0x354012,0x4d6325,0xb59a48]),'white',0,j,.24+.63*(j%4)/3);
+    vessel(x, 0, z, 0.027, 0.054, 0x7a6152);
+    pole(x, 0.045, z, 0.022, 0.004, 0x412818);
+    const blade = loft(
+      'buttonPlant',
+      [
+        [0, 0.04, 0.05],
+        [0.32, 0.08, 0.21],
+        [0.63, 0.057, 0.18],
+        [0.86, 0.038, 0.1],
+        [1, 0, 0],
+      ],
+      7,
+    );
+    for (let j = 0; j < 25; j++) {
+      const h = 0.06 + 0.021 * Math.sin(5.87 * j);
+      add(
+        blade,
+        x,
+        0.043,
+        z,
+        0.033,
+        h,
+        0.033,
+        pick([0x354012, 0x4d6325, 0xb59a48]),
+        'white',
+        0,
+        j,
+        0.24 + (0.63 * (j % 4)) / 3,
+      );
     }
   }
   for (let i = 0; i < 7; i++) {
@@ -765,8 +811,7 @@ function cozy() {
     line(x, 0.007, -0.54, x + 0.03, 0.007, -0.15, 0.0018, 0x982724, 'pole');
   }
   // Wool blanket weave and stitched border.
-  for (let i = 0; i < 17; i++)
-    box(0.59 + i * 0.013, 0.127, -0.48, 0.004, 0.001, 0.17, i % 4 === 0 ? cream : 0x78291d);
+  for (let i = 0; i < 17; i++) box(0.59 + i * 0.013, 0.127, -0.48, 0.004, 0.001, 0.17, i % 4 === 0 ? cream : 0x78291d);
   for (let i = 0; i < 9; i++) box(0.692, 0.128, -0.558 + i * 0.019, 0.21, 0.001, 0.003, 0xc8803e);
   for (let k = 0; k < 2; k++) {
     const x = k ? 0.417 : -0.395;
@@ -806,7 +851,7 @@ function moss() {
         -a + 1.57,
       );
     }
-    if(edge && i%6===0)line(x+.007,y,z,x+.006,y+.012,z,.00094,0x7e8821);
+    if (edge && i % 6 === 0) line(x + 0.007, y, z, x + 0.006, y + 0.012, z, 0.00094, 0x7e8821);
     if (edge && i % 6 === 0) ball(x + 0.006, y + 0.012, z, 0.009, 0.012, 0.009, 0xffc766, 'white', 'glow');
   }
   for (let i = 0; i < 11; i++) {
@@ -830,15 +875,7 @@ function moss() {
       );
     ball(x, h, z, 0.064, 0.046, 0.067, i % 2 ? 0xdc5831 : 0xe3923b);
     for (let k = 0; k < 9; k++)
-      ball(
-        x + 0.016 * Math.cos(k * 0.698),
-        h + 0.02,
-        z + 0.016 * Math.sin(k * 0.698),
-        0.007,
-        0.003,
-        0.007,
-        cream,
-      );
+      ball(x + 0.016 * Math.cos(k * 0.698), h + 0.02, z + 0.016 * Math.sin(k * 0.698), 0.007, 0.003, 0.007, cream);
     for (let j = 0; j < 8; j++)
       line(
         x,

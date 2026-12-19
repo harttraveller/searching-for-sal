@@ -100,36 +100,44 @@ function skin() {
 const BH = 0.3; // height, bottom to the mouth
 function bagShapes() {
   if (shapes.duetEddyBag) return;
-  const prof = [
-    [0.0, 0.0],
-    [0.07, 0.004],
-    [0.115, 0.03],
-    [0.135, 0.09],
-    [0.14, 0.17],
-    [0.13, 0.24],
-    [0.112, 0.285],
-    [0.106, 0.3],
-  ].map(([r, y]) => new T.Vector2(r, y - BH / 2));
-  const g = new T.LatheGeometry(prof, 20);
-  g.scale(1, 1, 0.62);
-  // Ruffle the film: a little in and out, fixed, so it never looks turned.
-  const pos = g.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i),
-      y = pos.getY(i),
-      z = pos.getZ(i);
-    const a = atan2(z, x);
-    const k =
-      1 + 0.045 * sin(7 * a + 11 * y) + 0.03 * sin(13 * a - 17 * y + 1.3);
-    pos.setXYZ(i, x * k, y, z * k);
+  // Flat film with side gussets, folded at the sealed bottom and
+  // opening unevenly at the two handles.
+  const g = new T.PlaneGeometry(1, 1, 56, 24);
+  const { position: p, uv } = g.attributes;
+  for (let i = 0; i < p.count; i++) {
+    const a = (uv.getX(i) - 0.25) * 2 * pi,
+      t = uv.getY(i),
+      h = sin(a),
+      b = cos(a);
+    const side = Math.sign(h) * abs(h) ** 0.66;
+    const x = side * (0.132 - 0.022 * t + 0.005 * sin(t * 12 + a * 3));
+    const top = t ** 5;
+    const y = BH * (t - 0.5) + 0.006 * sin(a * 6 + t * 4) - top * 0.027 * b * b;
+    const pleat = 0.063 * (1 - 0.6 * abs(h) ** 8) * Math.min(1, t * 11);
+    const z =
+      pleat * Math.sign(b) * abs(b) ** 0.63 +
+      0.005 * sin(11 * a + 6 * t) +
+      0.006 * sin(17 * a - 3 * t) +
+      0.013 * t * sin(4 * a);
+    p.setXYZ(i, x, y, z);
   }
   g.computeVertexNormals();
   shapes.duetEddyBag = g;
-  // A handle: half a ring standing on the mouth, across the gusset.
-  const hnd = new T.TorusGeometry(0.042, 0.005, 5, 14, pi);
-  hnd.rotateY(pi / 2);
+  const hnd = new T.PlaneGeometry(1, 1, 5, 28);
+  const hp = hnd.attributes.position;
+  for (let j = 0; j < hp.count; j++) {
+    const t = hnd.attributes.uv.getY(j),
+      a = pi * t,
+      w = hnd.attributes.uv.getX(j) - 0.5;
+    hp.setXYZ(
+      j,
+      0.008 * sin(7 * t) + 0.016 * w + 0.025 - 0.022 * sin(a),
+      -0.02 + (0.103 + 0.013 * w) * sin(a),
+      (0.048 + 0.019 * w) * cos(a) + 0.006 * sin(5 * t),
+    );
+  }
+  hnd.computeVertexNormals();
   shapes.duetEddyHandle = hnd;
-  // The folded triangle: a flat wedge a few millimetres thick.
   const tri = new T.Shape();
   tri.moveTo(-0.06, -0.035);
   tri.lineTo(0.06, -0.035);
@@ -311,7 +319,7 @@ export function eddy() {
       for (const side of [-1, 1])
         add(
           "duetEddyHandle",
-          C.x + side * 0.072,
+          C.x + side * 0.074,
           BH / 2 - 0.004,
           C.z,
           1,
@@ -320,8 +328,8 @@ export function eddy() {
           0xf1f0ea,
           "white",
           0,
+          side===1?0:pi,
           0,
-          side * 0.12,
         );
     },
     25,

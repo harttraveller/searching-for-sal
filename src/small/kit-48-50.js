@@ -34,14 +34,15 @@ export function cell(key, aspect, paint) {
 }
 // A paper in someone's hand, wrapped to the cell; '|' breaks a line.
 export function note(key, who, text, aspect = 0.75, px = 26, tool = '') {
-  cell(key, aspect, (c,w,h)=>{
-    const paint = (size)=>write(c,text,w*.07,size*1.2,{who,px:size,width:w*.86,color:'#ffffff',tool});
+  cell(key, aspect, (c, w, h) => {
+    const paint = (size) =>
+      write(c, text, w * 0.07, size * 1.2, { who, px: size, width: w * 0.86, color: '#ffffff', tool });
     c.save();
     c.beginPath();
-    c.rect(0,0,0,0);
+    c.rect(0, 0, 0, 0);
     c.clip();
-    let size=px;
-    while(size>8 && paint(size).bottom+size*.42>h) size--;
+    let size = px;
+    while (size > 8 && paint(size).bottom + size * 0.42 > h) size--;
     c.restore();
     paint(size);
   });
@@ -52,7 +53,9 @@ export function printed(key, text, aspect, px, face = 'Georgia', weight = 'bold'
     const lines = text.split('|');
     c.font = `${weight} ${px}px ${face}`;
     c.textAlign = 'center';
-    lines.forEach((t, i) => c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.15 + px * 0.35,w*.92));
+    lines.forEach((t, i) =>
+      c.fillText(t, w / 2, h / 2 + (i - (lines.length - 1) / 2) * px * 1.15 + px * 0.35, w * 0.92),
+    );
   });
 }
 function sheet() {
@@ -104,12 +107,19 @@ export function slip(key, x, y, z, w, paper = 0xf0e6cc, yaw = 0, rx = 0, rz = 0)
 // lamp of the short lease. Below half a metre a glow joins no lamp of the
 // flat's, so it burns at three in the morning as at five in the afternoon.
 export function thimble(x, y, z, s = 1, brass = 0xc9c2b0) {
-  group(x, y, z, 0, () => {
-    thimbleCase(0,0,0,brass);
-    pole(0,.0166,0,.00731,.0006,0x46280e,'white','porcelain');
-    pole(0,.019,0,.00073,.005,0xe8dcc0,'white','porcelain');
-    wickLight(0,.0229,0,.0013,0xffc35a);
-  }, s);
+  group(
+    x,
+    y,
+    z,
+    0,
+    () => {
+      thimbleCase(0, 0, 0, brass);
+      pole(0, 0.0166, 0, 0.00731, 0.0006, 0x46280e, 'white', 'porcelain');
+      pole(0, 0.019, 0, 0.00073, 0.005, 0xe8dcc0, 'white', 'porcelain');
+      wickLight(0, 0.0229, 0, 0.0013, 0xffc35a);
+    },
+    s,
+  );
 }
 // The soft disc a small lamp throws on the boards round it: strong after
 // dark, faint by day ('warmpool' gains with the hour).
@@ -133,8 +143,8 @@ export function cardDoor(x, z, yaw, open = 1.1, face = 0xf2ede2, back = 0x7a2a26
       plane(0.032, 0.0448, -0.0004, 0.06, 0.085, back, 'white', pi, 0, 0, 'petal');
       plane(0.032, 0.0448, 0.0004, 0.054, 0.079, 0xe6e0d2, 'white', 0, 0, 0, 'petal');
       // A pull of knotted thread.
-      thread(.058,.044,-.0005,.058,.044,.003,0x791e1e,.0005);
-      torus(.058,.044,.003,.002,.00035,0x85181b,0,pi/2,'petal');
+      thread(0.058, 0.044, -0.0005, 0.058, 0.044, 0.003, 0x791e1e, 0.0005);
+      torus(0.058, 0.044, 0.003, 0.002, 0.00035, 0x85181b, 0, pi / 2, 'petal');
       ball(0.058, 0.044, 0.003, 0.003, 0.003, 0.003, 0x7a1e1a, 'white', 'petal');
     });
     // The pins it hangs on, driven into the jamb.
@@ -154,7 +164,7 @@ export function worn(x0, z0, x1, z1, wide = 0.035, dust = 0xb9b2a4) {
   const len = Math.hypot(x1 - x0, z1 - z0),
     yaw = Math.atan2(x1 - x0, z1 - z0);
   group((x0 + x1) / 2, 0.0004, (z0 + z1) / 2, yaw, () => {
-    dustTrack(len,wide,dust);
+    dustTrack(len, wide, dust);
   });
 }
 

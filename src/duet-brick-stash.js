@@ -1,3 +1,4 @@
+import {eased} from './edges.js';
 // A loose brick in the last pier of 50 before the corner of Perry Street,
 // a hand above the flags. Its mortar was picked out years ago and the brick
 // sits a hair proud of its neighbours. A small X with a sock beside it is
@@ -46,15 +47,14 @@ function canvases() {
       c.fillStyle = `rgba(${v},${v - 4},${v - 16},${0.25 + r() * 0.3})`;
       c.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 1.5);
     }
+    for (let j = 0; j < 3800; j++) {
+      const x = r() * w,
+        y = r() * h;
+      c.fillStyle = r() < 0.59 ? "#54362857" : "#fff6cd8c";
+      c.fillRect(x, y, 0.12 + r() * 1.61, 0.32 + r() * 0.84);
+    }
     // Grime where small fingers have pulled it out a few hundred times.
-    const g = c.createRadialGradient(
-      w * 0.84,
-      h * 0.5,
-      2,
-      w * 0.84,
-      h * 0.5,
-      w * 0.2,
-    );
+    const g = c.createRadialGradient(w * 0.84, h * 0.5, 2, w * 0.84, h * 0.5, w * 0.2);
     g.addColorStop(0, "rgba(70,52,38,0.38)");
     g.addColorStop(1, "rgba(70,52,38,0)");
     c.fillStyle = g;
@@ -125,12 +125,7 @@ function canvases() {
     const r = variation(51);
     for (let i = 0; i < 60; i++) {
       c.fillStyle = `rgba(150,132,110,${0.3 + r() * 0.4})`;
-      c.fillRect(
-        ix * 0.3 + r() * (w - ix * 0.6),
-        h - iy * (0.2 + r() * 0.7),
-        1 + r() * 2,
-        1 + r() * 2,
-      );
+      c.fillRect(ix * 0.3 + r() * (w - ix * 0.6), h - iy * (0.2 + r() * 0.7), 1 + r() * 2, 1 + r() * 2);
     }
     // An old strand of web across the top corner.
     c.strokeStyle = "rgba(200,196,186,0.5)";
@@ -152,9 +147,7 @@ function canvases() {
         c.lineWidth = lw;
         c.lineCap = "round";
         c.beginPath();
-        pts.forEach(([x, y], i) =>
-          i ? c.lineTo(x + dx, y + dx) : c.moveTo(x + dx, y + dx),
-        );
+        pts.forEach(([x, y], i) => (i ? c.lineTo(x + dx, y + dx) : c.moveTo(x + dx, y + dx)));
         c.stroke();
       }
     };
@@ -232,13 +225,7 @@ function canvases() {
         c.fillStyle = `rgba(${110 + r() * 40},${55 + r() * 20},25,${0.3 + r() * 0.5})`;
         const d = r() * 26;
         c.beginPath();
-        c.arc(
-          x + (x ? -d : d) * r(),
-          y + (y ? -d : d) * r(),
-          1 + r() * 4,
-          0,
-          2 * pi,
-        );
+        c.arc(x + (x ? -d : d) * r(), y + (y ? -d : d) * r(), 1 + r() * 4, 0, 2 * pi);
         c.fill();
       }
     // Masking tape across one corner, in marker.
@@ -425,8 +412,7 @@ export function brickStash() {
     b = new T.Vector3(),
     hinge = new T.Matrix4(),
     tmp = new T.Matrix4();
-  const arc = (from, to, k, lift) =>
-    d.lerpVectors(from, to, k).setY(d.y + lift * sin(pi * k));
+  const arc = (from, to, k, lift) => d.lerpVectors(from, to, k).setY(d.y + lift * sin(pi * k));
 
   // Brick: rest centre (0,0,-0.022) in the pier frame below; a half brick,
   // its back half long gone to make room for the tin.
@@ -501,8 +487,7 @@ export function brickStash() {
       // The raked-out joints round the loose brick.
       add("box", 0, 0.0331, 0.0005, 0.2, 0.008, 0.001, raked);
       add("box", 0, -0.0331, 0.0005, 0.2, 0.008, 0.001, raked);
-      for (const s of [-1, 1])
-        add("box", s * 0.0998, 0, 0.0005, 0.008, 0.0582, 0.001, raked);
+      for (const s of [-1, 1]) add("box", s * 0.0998, 0, 0.0005, 0.008, 0.0582, 0.001, raked);
       // The hole, painted, flush with the face; the brick covers it.
       plane(0, 0, 0.0006, 0.1916, 0.0582, 0xffffff, "duetStashHole");
       // The mark on the brick below.
@@ -529,17 +514,26 @@ export function brickStash() {
       const rigs = [];
       rigs.push(
         animateParts(0, 0, -0.022, brickPose, () => {
-          add(
-            "box",
-            0,
-            0,
-            -0.022,
-            0.1915,
-            0.0582,
-            0.05,
-            brickTint,
-            "duetStashBrick",
-          );
+          eased(0, 0, -0.022, 0.1915, 0.0582, 0.05, brickTint, 0, 0, 0, "lit", "duetStashBrick", 0.055);
+          const grit = variation(5040);
+          for (let j = 0; j < 66; j++) {
+            const a = grit(),
+              w = 0.0005 + grit() * 0.0018;
+            add(
+              "pebble",
+              (a - 0.5) * 0.18,
+              (grit() - 0.5) * 0.051,
+              0.00284,
+              w,
+              0.7 * w,
+              0.00083,
+              j % 2 ? 0x997250 : 0xeaca96,
+              "white",
+              0,
+              0,
+              grit() * pi,
+            );
+          }
         }),
       );
 
@@ -549,8 +543,7 @@ export function brickStash() {
           add("box", 0, -0.011, 0, 0.1, 0.002, 0.064, tinRed);
           add("box", 0, 0, 0.0315, 0.1, 0.024, 0.0015, tinRed);
           add("box", 0, 0, -0.0315, 0.1, 0.024, 0.0015, tinRed);
-          for (const s of [-1, 1])
-            add("box", s * 0.04925, 0, 0, 0.0015, 0.024, 0.064, tinRed);
+          for (const s of [-1, 1]) add("box", s * 0.04925, 0, 0, 0.0015, 0.024, 0.064, tinRed);
           add("box", 0, 0.0115, 0.0318, 0.1, 0.0015, 0.0018, gold);
           add("box", 0, -0.0105, 0.0318, 0.1, 0.002, 0.0018, gold);
           // The hoard. Bottle caps from the deli cooler.
@@ -571,34 +564,8 @@ export function brickStash() {
             ),
           );
           // A nickel-silver clock key from Grandpa's shop.
-          add(
-            "pole",
-            0.004,
-            -0.008,
-            -0.008,
-            0.0036,
-            0.03,
-            0.0036,
-            0xc9c9c2,
-            "white",
-            0,
-            0.5,
-            pi / 2,
-          );
-          add(
-            "ball",
-            -0.0095,
-            -0.008,
-            -0.0005,
-            0.012,
-            0.003,
-            0.007,
-            0xc9c9c2,
-            "white",
-            0,
-            0.5,
-            0,
-          );
+          add("pole", 0.004, -0.008, -0.008, 0.0036, 0.03, 0.0036, 0xc9c9c2, "white", 0, 0.5, pi / 2);
+          add("ball", -0.0095, -0.008, -0.0005, 0.012, 0.003, 0.007, 0xc9c9c2, "white", 0, 0.5, 0);
           // A brass gear with one tooth painted, the first of many.
           add("pole", 0.03, -0.0085, 0.013, 0.02, 0.0022, 0.02, 0xc29a4a);
           for (let k = 0; k < 12; k++) {
@@ -618,51 +585,16 @@ export function brickStash() {
               0,
             );
           }
-          add(
-            "ball",
-            0.03 + 0.0115,
-            -0.0072,
-            0.013,
-            0.0028,
-            0.0012,
-            0.0028,
-            0xd2342a,
-          );
+          add("ball", 0.03 + 0.0115, -0.0072, 0.013, 0.0028, 0.0012, 0.0028, 0xd2342a);
           // A coin from somewhere far off, with a hole in the middle.
           add("pole", 0.012, -0.0088, 0.02, 0.019, 0.0014, 0.019, 0xb08a3e);
           add("pole", 0.012, -0.008, 0.02, 0.005, 0.0004, 0.005, 0x2a1d14);
           // A green plastic brontosaurus.
           const dino = 0x4e9a3a;
           add("ball", -0.02, -0.004, -0.014, 0.022, 0.012, 0.012, dino);
-          add(
-            "pole",
-            -0.0048,
-            0.0005,
-            -0.014,
-            0.004,
-            0.014,
-            0.004,
-            dino,
-            "white",
-            0,
-            0,
-            -0.9,
-          );
+          add("pole", -0.0048, 0.0005, -0.014, 0.004, 0.014, 0.004, dino, "white", 0, 0, -0.9);
           add("ball", 0.0015, 0.005, -0.014, 0.007, 0.0045, 0.0045, dino);
-          add(
-            "pole",
-            -0.0365,
-            -0.0045,
-            -0.014,
-            0.004,
-            0.016,
-            0.003,
-            dino,
-            "white",
-            0,
-            0,
-            1.3,
-          );
+          add("pole", -0.0365, -0.0045, -0.014, 0.004, 0.016, 0.003, dino, "white", 0, 0, 1.3);
           for (const [lx, lz] of [
             [-0.027, -0.018],
             [-0.027, -0.01],
@@ -671,17 +603,7 @@ export function brickStash() {
           ])
             add("pole", lx, -0.0085, lz, 0.0035, 0.007, 0.0035, dino);
           // The club card, last in, on top.
-          plane(
-            0.028,
-            -0.0045,
-            -0.014,
-            0.036,
-            0.024,
-            0xffffff,
-            "duetStashCard",
-            0.15,
-            -pi / 2,
-          );
+          plane(0.028, -0.0045, -0.014, 0.036, 0.024, 0xffffff, "duetStashCard", 0.15, -pi / 2);
         });
       rigs.push(animateParts(R.x, R.y, R.z, tinPose, tinBody));
 
@@ -690,28 +612,8 @@ export function brickStash() {
           group(R.x, R.y, R.z, 0, () => {
             add("box", 0, 0.0145, 0, 0.102, 0.003, 0.066, tinRed);
             add("box", 0, 0.0128, 0, 0.103, 0.0012, 0.067, gold);
-            plane(
-              0,
-              0.0162,
-              0,
-              0.096,
-              0.062,
-              0xffffff,
-              "duetStashLid",
-              0,
-              -pi / 2,
-            );
-            plane(
-              0,
-              0.0127,
-              0,
-              0.094,
-              0.06,
-              0xffffff,
-              "duetStashMap",
-              0,
-              pi / 2,
-            );
+            plane(0, 0.0162, 0, 0.096, 0.062, 0xffffff, "duetStashLid", 0, -pi / 2);
+            plane(0, 0.0127, 0, 0.094, 0.06, 0xffffff, "duetStashMap", 0, pi / 2);
           }),
         ),
       );
@@ -724,8 +626,7 @@ export function brickStash() {
         0.01,
         0.06,
         1.7,
-        () =>
-          st.open ? "Put it all back in the wall" : "Wiggle the loose brick",
+        () => (st.open ? "Put it all back in the wall" : "Wiggle the loose brick"),
         (audio) => {
           st.open = !st.open;
           for (const rig of rigs) rig.asleep = false;

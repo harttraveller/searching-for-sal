@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import * as T from 'three';
 import { add, shapes, group, pi, line, canvas, animateParts, ball, solid } from './render.js';
 import { variation } from './street-trees.js';
@@ -178,23 +179,57 @@ export function shellBank() {
 function collembolan(x, z, q, moves) {
   const build = () => {
     const hue = 0x2b3541;
-    for (let k = 0; k <= 4; k++)
-      ball(k * 0.000384, 0.00039, 0, 0.00071, 0.000691, 0.000793, k % 2 ? 0x443d43 : hue, 'white', 'dew');
-    for (let s of [-1, 1]) {
-      for (let j = 0; j < 3; j++)
-        line(
-          j * 0.000381,
-          0.00037,
-          0,
-          j * 0.00047 - 0.00011,
-          0.00002,
-          0.00067 * s,
-          0.000053,
-          0x675d52,
-          'twig',
-        );
-      line(0.001421, 0.00049, s * 0.000233, 0.002317, 0.00076, s * 0.000571, 0.000047, hue, 'twig');
-    }
+    const body = loft(
+      'poolSpringtail',
+      [
+        [-0.334, 0],
+        [-0.269, 0.21],
+        [-0.163, 0.311],
+        [0.073, 0.367],
+        [0.237, 0.351],
+        [0.256, 0.323],
+        [0.331, 0.372],
+        [0.588, 0.377],
+        [0.722, 0.328],
+        [0.761, 0.297],
+        [0.81, 0.321],
+        [1.017, 0.317],
+        [1.18, 0.248],
+        [1.22, 0.212],
+        [1.31, 0.269],
+        [1.56, 0.295],
+        [1.728, 0.237],
+        [1.823, 0.086],
+        [1.857, 0],
+      ],
+      14,
+    );
+    group(
+      0,
+      0.00039,
+      0,
+      0,
+      () => {
+        add(body, 0, 0, 0, 1, 1, 1, hue, 'white', 0, 0, -pi / 2, 'dew');
+        for (const s of [-1, 1]) {
+          for (let j = 0; j < 3; j++) {
+            const x = 0.48 + j * 0.291,
+              knee = [x + 0.13 * (j - 1), 0.082, 0.49 * s],
+              toe = [x + 0.2 * (j - 1), -0.34, 0.62 * s];
+            line(x, -0.13, 0.18 * s, ...knee, 0.047, 0x675d52, 'twig');
+            line(...knee, ...toe, 0.035, 0x8c7965, 'twig');
+            line(...toe, toe[0] + 0.057, -0.367, 0.702 * s, 0.023, 0x514638, 'twig');
+          }
+          ball(1.632, 0.077, 0.212 * s, 0.119, 0.096, 0.085, 0x151820, 'white', 'porcelain');
+          line(1.684, 0.096, 0.131 * s, 1.907, 0.376, 0.304 * s, 0.043, hue, 'twig');
+          line(1.907, 0.376, 0.304 * s, 2.296, 0.487, 0.492 * s, 0.031, 0x716975, 'twig');
+          line(2.296, 0.487, 0.492 * s, 2.51, 0.451, 0.563 * s, 0.023, 0x756873, 'twig');
+          line(0.016, -0.24, 0.024 * s, 0.48, -0.362, 0.103 * s, 0.041, 0xb5b1a1, 'twig');
+          line(0.48, -0.362, 0.103 * s, 0.797, -0.33, 0.16 * s, 0.03, 0xbaa797, 'twig');
+        }
+      },
+      0.001,
+    );
   };
   group(x, cut.bottom + 0.00047, z, q, () => {
     if (!moves) return build();

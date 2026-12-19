@@ -1,4 +1,4 @@
-import {mm,sectioned,coat,vane,bill,oval,digits,sweep,fan} from './assets/wildlife.js';
+import { mm, sectioned, coat, vane, bill, oval, digits, sweep, fan } from "./assets/wildlife.js";
 // A pair of mourning doves nesting in a satellite dish on the roof of 50.
 //
 // The old dish stands on a weighted roof mount in the front corner of the
@@ -162,30 +162,82 @@ function materials() {
 // pinkish-buff body held a little nose-up, long pointed tail. Wings are
 // separate so they can open (see wing()).
 function doveBody(withLegs = true) {
-  mm(()=>{
-    sectioned('mourningBreast',[[-45,0,0,34],[-42,14,31,29],[-34,27,51,17],[-24,36,67,9],[-8,42,83,1],[7,42,84,2],[20,37,71,14],[31,30,46,34],[43,20,24,64],[52,0,0,74]],0xffffff,coat('mourningDove',['#a19487','#938678','#b79881','#d9b193','#f3debc']));
-    for(let j=-4;j<=4;j++) vane(j*5,1-Math.abs(j),-128+Math.abs(j)*6,15,6,172-Math.abs(j)*12,Math.abs(j)===4?0xefe9d9:j%2?0x85776e:0x736659,-.18,-.043*j);
-    if(withLegs)for(const s of [-1,1]){
-      group(16*s,0,0,0,()=>sweep('doveShin',[[0,-24,16,4],[0,-45,10,3],[0,-54,20,2]],0xbc7772));
-      group(16*s,-54,20,0,()=>digits(0,0,0,0xbc7772),1.62);
-    }
+  mm(() => {
+    sectioned(
+      "mourningBreast",
+      [
+        [-45, 0, 0, 34],
+        [-42, 14, 31, 29],
+        [-34, 27, 51, 17],
+        [-24, 36, 67, 9],
+        [-8, 42, 83, 1],
+        [7, 42, 84, 2],
+        [20, 37, 71, 14],
+        [31, 30, 46, 34],
+        [43, 20, 24, 64],
+        [52, 0, 0, 74],
+      ],
+      0xffffff,
+      coat("mourningDove", ["#a19487", "#938678", "#b79881", "#d9b193", "#f3debc"]),
+    );
+    for (let j = -4; j <= 4; j++)
+      vane(
+        j * 5,
+        1 - Math.abs(j),
+        -128 + Math.abs(j) * 6,
+        15,
+        6,
+        172 - Math.abs(j) * 12,
+        Math.abs(j) === 4 ? 0xefe9d9 : j % 2 ? 0x85776e : 0x736659,
+        -0.18,
+        -0.043 * j,
+      );
+    if (withLegs)
+      for (const s of [-1, 1]) {
+        group(16 * s, 0, 0, 0, () =>
+          sweep(
+            "doveShin",
+            [
+              [0, -24, 16, 4],
+              [0, -45, 10, 3],
+              [0, -54, 20, 2],
+            ],
+            0xbc7772,
+          ),
+        );
+        group(16 * s, -54, 20, 0, () => digits(0, 0, 0, 0xbc7772), 1.62);
+      }
   });
 }
 function doveHead() {
-  mm(()=>{
-    sectioned('mourningHead',[[15,0,0,64],[21,18,20,66],[33,22,24,74],[44,21,25,82],[54,20,23,88],[64,17,19,88],[70,10,12,87],[73,0,0,86]],0xffffff,coat('doveCrown',['#948a84','#b59b88','#caa792','#c9a88c']));
-    for(const s of [-1,1]){
-      oval(s*18.4,56,95,4,11,11,0x8fb3c9,0,-s*.32);
-      oval(s*19,56,95.5,5,8,8,0x151312,0,-s*.32);
-      oval(s*21,57.3,96.7,1.3,1.3,1.3,0xfffcec);
-      oval(s*20.2,44,81,2.1,6.5,6.2,0x302720);
+  mm(() => {
+    sectioned(
+      "mourningHead",
+      [
+        [15, 0, 0, 64],
+        [21, 18, 20, 66],
+        [33, 22, 24, 74],
+        [44, 21, 25, 82],
+        [54, 20, 23, 88],
+        [64, 17, 19, 88],
+        [70, 10, 12, 87],
+        [73, 0, 0, 86],
+      ],
+      0xffffff,
+      coat("doveCrown", ["#948a84", "#b59b88", "#caa792", "#c9a88c"]),
+    );
+    for (const s of [-1, 1]) {
+      oval(s * 18.4, 56, 95, 4, 11, 11, 0x8fb3c9, 0, -s * 0.32);
+      oval(s * 19, 56, 95.5, 5, 8, 8, 0x151312, 0, -s * 0.32);
+      oval(s * 21, 57.3, 96.7, 1.3, 1.3, 1.3, 0xfffcec);
+      oval(s * 20.2, 44, 81, 2.1, 6.5, 6.2, 0x302720);
     }
-    group(0,49,109,0,()=>bill(0,0,0,0x332523,1.24),1,.16);
+    group(0, 49, 109, 0, () => bill(0, 0, 0, 0x332523, 1.24), 1, 0.16);
   });
 }
 const shoulder = (s) => [s * 0.034, 0.024, 0.015];
 function wing(s) {
-  mm(()=>fan(s,0xa7998b,0x736962,0x4f423b),...shoulder(s),0,2.14);
+  mm(() => fan(s, 0xa7998b, 0x736962, 0x4f423b), ...shoulder(s), 0, 2.14);
 }
 
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));

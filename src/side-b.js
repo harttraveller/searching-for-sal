@@ -1,3 +1,5 @@
+import { cutout, vessel } from './assets/miniatures.js';
+import { pipe } from './assets/profiles.js';
 import { shipping } from './printshop.js';
 import * as T from 'three';
 import {
@@ -325,35 +327,29 @@ function hiFi() {
     }
     if (k !== 2) {
       box(x - 0.104, h + 0.041, face + 0.025, 0.639, 0.048, 0.007, 0x1e2120);
-      for (let j = 0; j < 36; j++)
-        box(
-          x - 0.402 + 0.017 * j,
-          h + 0.041,
-          face + 0.03,
-          0.0027,
-          j % 3 ? 0.012 : 0.026,
-          0.002,
-          0x67c6af,
-          'white',
-          0,
-          0,
-          0,
-          'glow',
-        );
-      box(
-        x - 0.188 + k * 0.103,
-        h + 0.041,
-        face + 0.034,
-        0.006,
-        0.038,
-        0.003,
-        0xef4d24,
-        'white',
-        0,
-        0,
-        0,
-        'glow',
-      );
+      if (k === 0)
+        canvas('fmBand', 1248, 92, (c) => {
+          c.fillStyle = '#141d1f';
+          c.fillRect(0, 0, 1248, 92);
+          for (let j = 0; j <= 100; j++) {
+            const u = 49 + j * 11.45;
+            if (j % 10 === 0) ink(c, '#b5eacc', 'bold 26px Arial', String(88 + j / 5), u, 31, 73, 'center');
+            c.fillStyle = '#679d90';
+            c.fillRect(u, 37, 2, j % 5 === 0 ? 19 : 9);
+          }
+          for (const [mhz, calls] of [
+            [89.9, 'WKCR'],
+            [91.5, 'WNYE'],
+            [93.9, 'WNYC'],
+            [98.7, 'WEPN'],
+            [102.7, 'WNEW'],
+            [105.9, 'WQXR'],
+          ]) {
+            ink(c, '#e5c57e', '21px Arial', calls, 49 + 57.25 * (mhz - 88), 83, 75, 'center');
+          }
+        });
+      print(x - 0.104, h + 0.041, face + 0.0295, 0.635, 0.045, 'fmBand');
+      box(x - 0.188 + k * 0.103, h + 0.041, face + 0.034, 0.006, 0.038, 0.003, 0xef4d24, 'white', 0, 0, 0, 'glow');
     } else {
       print(x, h + 0.044, face + 0.026, 0.733, 0.13, 'dials', 0, 0, 0, 'display');
       for (let s = 0; s < 2; s++) {
@@ -376,42 +372,69 @@ function dollarCrate() {
     const wood = 0x885e38;
     for (let s of [-1, 1]) {
       wall(0.351 * s, 0.158, 0, 0.021, 0.317, 0.56, wood, 'wood');
-      for (let i = 0; i < 3; i++) wall(0.24 * s, 0.044 + 0.092 * i, 0.278, 0.211, 0.082, 0.018, wood, 'wood');
-      // The lot on each side tips toward the middle when flipped through.
-      swing(0.171 * s, 0.012, 0, 0.3 * s, { axis: 'z', title: ['Flip through', 'Let it fall back'], sound: 'none', kind: 'thing', reach: 1.5, then: (o, audio) => audio.westAnswers?.('box', o ? 1 : 0) }, () => {
-      for (let j = 0; j < 18; j++)
-        box(
-          (0.171 + j * 0.0093) * s,
-          0.171,
-          -0.062 + j * 0.004,
-          0.008,
-          0.321,
-          0.313,
-          archive[j % 9],
-          'white',
-          0,
-          s * 0.024,
-          -s * 0.042,
+      for (let i = 0; i < 3; i++) {
+        const y = 0.044 + i * 0.092;
+        solid(s * 0.24, y, 0.278, 0.211, 0.082, 0.018);
+        const tooth = 0.015 + 0.01 * Math.sin(i + s);
+        const pattern = [
+          [0.345, -0.041],
+          [0.345, 0.041],
+          [0.139, 0.041],
+          [0.125 - tooth, 0.022],
+          [0.151, 0.013],
+          [0.117, 0.007],
+          [0.138, -0.002],
+          [0.123 - tooth, -0.015],
+          [0.151, -0.018],
+          [0.136, -0.041],
+        ];
+        const id = cutout(
+          'crateSplit' + s + i,
+          pattern.map(([x, y]) => [x * s, y]),
+          0.018,
         );
-      });
+        add(id, 0, y, 0.269, 1, 1, 1, wood, 'wood', pi / 2);
+        for (const dy of [-0.024, 0.024]) {
+          add('round', s * 0.321, y + dy, 0.287, 0.009, 0.002, 0.009, 0x44332b, 'white', pi / 2, 0, 0, 'metal');
+          line(0.135 * s, y + dy, 0.287, 0.199 * s, y + dy + 0.003, 0.287, 0.0011, 0xb28244);
+        }
+      }
+      // The lot on each side tips toward the middle when flipped through.
+      swing(
+        0.171 * s,
+        0.012,
+        0,
+        0.3 * s,
+        {
+          axis: 'z',
+          title: ['Flip through', 'Let it fall back'],
+          sound: 'none',
+          kind: 'thing',
+          reach: 1.5,
+          then: (o, audio) => audio.westAnswers?.('box', o ? 1 : 0),
+        },
+        () => {
+          for (let j = 0; j < 18; j++)
+            box(
+              (0.171 + j * 0.0093) * s,
+              0.171,
+              -0.062 + j * 0.004,
+              0.008,
+              0.321,
+              0.313,
+              archive[j % 9],
+              'white',
+              0,
+              s * 0.024,
+              -s * 0.042,
+            );
+        },
+      );
       group(0.145 * s, 0.177, -0.078, (-s * pi) / 2, () => jacket(s === 1 ? 0 : 27, 0, 0, 0, -0.056));
     }
     wall(0, 0.154, -0.279, 0.711, 0.308, 0.018, wood, 'wood');
     wall(0, 0.283, 0.279, 0.683, 0.067, 0.022, wood, 'wood');
-    sign(
-      'dollars45',
-      '$1    ALL SALES FINAL',
-      0,
-      0.279,
-      0.292,
-      0.494,
-      0.054,
-      '#ebc533',
-      '#262523',
-      'Arial',
-      0,
-      -0.01,
-    );
+    sign('dollars45', '$1    ALL SALES FINAL', 0, 0.279, 0.292, 0.494, 0.054, '#ebc533', '#262523', 'Arial', 0, -0.01);
     group(0.134, 0, -0.156, -pi / 2, () => {
       for (let i = 0; i < 4; i++) {
         const z = 0.009 + i * 0.00029;
@@ -454,8 +477,7 @@ function dollarCrate() {
     );
     pole(0.064, 0.001, 0.057, 0.013, 0.002, brass, 'white', 'metal');
     ring(0.064, 0.002, 0.057, 0.011, 0.00042, 0x7a5028, pi / 2);
-    for (let a of [-1, 1])
-      box(0.064 + 0.002 * a, 0.0021, 0.055, 0.0016, 0.00034, 0.008, dark, 'white', 0.55 * a);
+    for (let a of [-1, 1]) box(0.064 + 0.002 * a, 0.0021, 0.055, 0.0016, 0.00034, 0.008, dark, 'white', 0.55 * a);
     box(0.064, 0.0021, 0.061, 0.0018, 0.00044, 0.007, dark);
   });
 }
@@ -464,24 +486,29 @@ function amplifier() {
     const top = 0.362;
     handhold('repair stool', point(0, 0, 0), point(1, 0, 0), 0.764, 0.572, top, false, -0.131);
     wall(0, 0.343, 0, 0.764, 0.038, 0.572, 0x955433, 'wood');
-    for (let s of [-1, 1])
-      for (let t of [-1, 1]) wall(s * 0.297, 0.156, t * 0.222, 0.044, 0.342, 0.044, 0x383023);
+    for (let s of [-1, 1]) for (let t of [-1, 1]) wall(s * 0.297, 0.156, t * 0.222, 0.044, 0.342, 0.044, 0x383023);
     // Servicing label and the perforated back, slotted in behind.
-    box(0, 0.533, -0.254, 0.691, 0.333, 0.014, dark, 'white', 0, -0.09);
-    for (let k = -11; k <= 11; k++)
-      box(0.026 * k, 0.603, -0.24, 0.009, 0.083, 0.009, 0x4f4636, 'white', 0, -0.09, 0, 'metal');
-    sign(
-      'unplug',
-      'LEFT CHANNEL   /   TEST 2',
+    group(
       0,
-      0.472,
-      -0.249,
-      0.332,
-      0.047,
-      '#dfba66',
-      '#2d1c26',
-      'Arial',
+      0.533,
+      -0.254,
+      0,
+      () => {
+        // Slot all the way through the metal. The end bays hold the
+        // toggle, the pilot lamp and the two upper screws.
+        box(0, -0.069, 0, 0.691, 0.195, 0.014, dark);
+        box(0, 0.139, 0, 0.691, 0.055, 0.014, dark);
+        for (let j = -10; j <= 10; j++) box(j * 0.026, 0.07, 0, 0.014, 0.083, 0.014, dark);
+        for (const s of [-1, 1]) {
+          box(0.31225 * s, 0.07, 0, 0.0665, 0.083, 0.014, dark);
+          for (const a of [-1, 1])
+            add('round', 0.318 * s, 0.143 * a, 0.008, 0.009, 0.002, 0.009, brass, 'white', pi / 2);
+        }
+      },
+      1,
+      -0.09,
     );
+    sign('unplug', 'LEFT CHANNEL   /   TEST 2', 0, 0.472, -0.238, 0.332, 0.047, '#dfba66', '#2d1c26', 'Arial');
     box(0, 0.365, -0.015, 0.696, 0.006, 0.413, 0x777771, 'white', 0, 0, 0, 'metal');
     const heaters = [],
       envelopes = [];
@@ -497,7 +524,11 @@ function amplifier() {
       );
       for (let x of [-0.012, 0.012]) {
         line(X + x, 0.393, z, X + x, 0.516, z, 0.0032, brass);
-        heaters.push(...capture(() => line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow')));
+        heaters.push(
+          ...capture(() =>
+            line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow'),
+          ),
+        );
       }
       for (let y of [0.437, 0.502]) ring(X, y, z, 0.023, 0.0016, brass, pi / 2);
       solid(X, 0.466, z, 0.057, 0.174, 0.055);
@@ -505,8 +536,7 @@ function amplifier() {
     dryingRoom(warmth(heaters, envelopes));
     for (let x of [-0.266, 0.256]) {
       box(x, 0.438, -0.109, 0.122, 0.134, 0.118, dark);
-      for (let i = 0; i < 23; i++)
-        ring(x, 0.39 + i * 0.0034, -0.056, 0.047, 0.0022, copper, pi / 2, 0, 'metal');
+      for (let i = 0; i < 23; i++) ring(x, 0.39 + i * 0.0034, -0.056, 0.047, 0.0022, copper, pi / 2, 0, 'metal');
       for (let k = 0; k < 3; k++) {
         let a = x - 0.029 + 0.029 * k;
         line(a, 0.375, 0.099, a, 0.395, 0.124, 0.00116, brass);
@@ -580,8 +610,7 @@ function rainCheck() {
   // Lenox Books disagree about who should have brought this back.
   group(0.951, 0, -0.446, 0.021, () => {
     const navy = 0x142449;
-    pole(0, 0.1, 0, 0.127, 0.198, 0x73513b, 'white', 'metal');
-    pole(0, 0.201, 0, 0.118, 0.004, 0x251d1b);
+    vessel(0, 0, 0, 0.132, 0.2, 0x73513b, 'tin', 'metal');
     solid(0, 0.43, 0, 0.19, 0.855, 0.191);
     for (let j = 0; j < 2; j++) ring(0, 0.172 - j * 0.118, 0, 0.127, 0.008, brass, pi / 2);
     group(
@@ -590,19 +619,59 @@ function rainCheck() {
       0,
       0.06,
       () => {
-        for (let j = 0; j < 16; j++) {
-          const a = (j * pi) / 8;
-          const at = (d) => [cos(a) * d, -sin(a) * d];
-          const [x, z] = at(0.073),
-            [u, v] = at(0.03);
-          line(x, 0.582, z, u, 0.018, v, 0.019, j % 2 ? cream : navy, 'twig');
+        // Sixteen stitched gores fan out from the binding. Each one
+        // turns inward at the top to close against the ferrule.
+        if (!shapes.rainGore) {
+          const vertices = [],
+            indices = [],
+            uv = [];
+          const rows = [
+            [-0.185, 0.008],
+            [-0.123, 0.02],
+            [0.034, 0.039],
+            [0.31, 0.075],
+            [0.407, 0.063],
+            [0.43, 0.063],
+            [0.559, 0.087],
+            [0.59, 0.023],
+          ];
+          for (const [i, [h, r]] of rows.entries())
+            for (let j = 0; j <= 6; j++) {
+              const t = j / 6,
+                a = (t * pi) / 8 + h * 0.37,
+                radius = r * (1 + 0.106 * sin(t * 2 * pi));
+              vertices.push(radius * sin(a), h - (i === 6 ? 0.029 * sin(pi * t) : 0), radius * cos(a));
+              uv.push(t, i / 7);
+              const p = i * 7 + j;
+              if (i && j) indices.push(p - 8, p - 7, p, p - 8, p, p - 1);
+            }
+          const geo = new T.BufferGeometry();
+          geo.setIndex(indices);
+          geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+          geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+          geo.computeVertexNormals();
+          shapes.rainGore = geo;
         }
-        ring(0, 0.417, 0, 0.079, 0.013, navy, pi / 2);
-        pole(0, 0.414, 0, 0.023, 0.816, oak, 'wood');
-        for (let j = 0; j < 17; j++) {
-          const p = (t) => [0.065 * (cos(t * pi) - 1), 0.817 + 0.066 * sin(t * pi), 0];
-          line(...p(j / 17), ...p((j + 1) / 17), 0.016, oak);
-        }
+        for (let j = 0; j < 16; j++) add('rainGore', 0, 0, 0, 1, 1, 1, j % 2 ? cream : navy, 'white', 0, (j * pi) / 8);
+        pole(0, 0.417, 0, 0.071, 0.032, navy);
+        add('round', 0, 0.417, 0.071, 0.013, 0.007, 0.013, brass, 'white', pi / 2);
+        pole(0, 0.703, 0, 0.016, 0.227, oak, 'wood');
+        const crook = pipe(
+          'rainCrook',
+          [
+            [0, 0.815, 0],
+            [0, 0.839, 0],
+            [-0.027, 0.871, 0],
+            [-0.069, 0.883, 0],
+            [-0.112, 0.865, 0],
+            [-0.13, 0.825, 0],
+            [-0.123, 0.801, 0],
+          ],
+          0.016,
+          20,
+        );
+        add(crook, 0, 0, 0, 1, 1, 1, oak, 'wood');
+        ball(-0.123, 0.801, 0, 0.032, 0.032, 0.032, oak);
         line(-0.127, 0.827, 0, -0.111, 0.681, 0.032, 0.0037, 0x633720);
         box(-0.11, 0.653, 0.033, 0.098, 0.063, 0.007, brass, 'white', 0, 0, 0.076, 'metal');
         sign(

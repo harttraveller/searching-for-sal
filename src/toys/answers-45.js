@@ -89,7 +89,9 @@ export function dominoes(bands) {
         const e = now() - run.t0;
         spin.makeRotationY(yaw);
         back.makeRotationY(-yaw);
-        m.copy(spin).multiply(mat.makeRotationX(angle(j, e))).multiply(back);
+        m.copy(spin)
+          .multiply(mat.makeRotationX(angle(j, e)))
+          .multiply(back);
         return e > starts[n - 1] + 1 || !Number.isFinite(e);
       },
       () => box(x, 0.066, z, 0.068, 0.132, d, bands[Math.floor(j / 3) % 5], 'white', yaw),
@@ -168,7 +170,8 @@ export function bear(wagon, build) {
 // A turned doll lifted off the next one inside it. 'make(x, y, z, size,
 // colour)' builds one doll (nestEgg in toyroom.js).
 export function nestingDoll(make, x, y, z, d, c, inner) {
-  make(x, y, z, d * 0.74, inner);
+  make(x, y, z, d, c, 'base');
+  make(x, y + 0.042 * d, z, d * 0.72, inner);
   slide(
     x,
     y,
@@ -182,7 +185,7 @@ export function nestingDoll(make, x, y, z, d, c, inner) {
       reach: 1.7,
       then: (open, audio) => audio.answers?.('doll'),
     },
-    () => make(x, y, z, d, c),
+    () => make(x, y, z, d, c, 'lid'),
   );
 }
 
@@ -227,7 +230,8 @@ export function resign(x, y, z, build) {
       hit: [x, y + 0.035, z, 0.05, 0.08, 0.05],
       then: (down, audio) => {
         audio.answers?.('block');
-        if (down) egg('toy-resign', 'Black resigns', 'Laid the black king down on the chess set in the window at Tiny Town.');
+        if (down)
+          egg('toy-resign', 'Black resigns', 'Laid the black king down on the chess set in the window at Tiny Town.');
       },
     },
     build,
@@ -258,7 +262,19 @@ export function waveOff() {
 // A thing that rocks on its base when touched and settles: a boat on its
 // keel, a jar of marbles shaken. 'build' draws it where it stands.
 export function rocker(x, y, z, build, o) {
-  const { title, again, sound, k = 0, amp = 0.16, freq = 7, decay = 1.6, radius = 0.12, reach = 1.8, hy = 0.12, roll = 'z' } = o;
+  const {
+    title,
+    again,
+    sound,
+    k = 0,
+    amp = 0.16,
+    freq = 7,
+    decay = 1.6,
+    radius = 0.12,
+    reach = 1.8,
+    hy = 0.12,
+    roll = 'z',
+  } = o;
   const st = running(
     x,
     y,
@@ -272,10 +288,18 @@ export function rocker(x, y, z, build, o) {
     build,
     6,
   );
-  handle(x, y + hy, z, radius, () => (now() - st.t0 < 2.5 ? again : title), (audio) => {
-    st.start();
-    audio.answers?.(sound, k);
-  }, reach);
+  handle(
+    x,
+    y + hy,
+    z,
+    radius,
+    () => (now() - st.t0 < 2.5 ? again : title),
+    (audio) => {
+      st.start();
+      audio.answers?.(sound, k);
+    },
+    reach,
+  );
 }
 
 // ------------------------------------------------------------ marionettes
@@ -292,10 +316,18 @@ export function puppetPose(i, m, a) {
 // In the puppet's own group: the cross bar at the origin, the figure
 // hanging under it to y -0.5.
 export function puppetHandle(i) {
-  handle(0, -0.28, 0.02, 0.13, () => (now() - (jigs[i] ?? -Infinity) < 3 ? 'Dance the puppet again' : 'Dance the puppet'), (audio) => {
-    jigs[i] = now();
-    audio.answers?.('beads', 3);
-  }, 1.9);
+  handle(
+    0,
+    -0.28,
+    0.02,
+    0.13,
+    () => (now() - (jigs[i] ?? -Infinity) < 3 ? 'Dance the puppet again' : 'Dance the puppet'),
+    (audio) => {
+      jigs[i] = now();
+      audio.answers?.('beads', 3);
+    },
+    1.9,
+  );
 }
 
 // ------------------------------------------------------------ ABC blocks
@@ -341,13 +373,21 @@ export function abcBlocks(colours) {
         }),
       4,
     );
-    handle(x, y + S / 2, z, 0.06, () => (now() - st.t0 < 1.2 ? 'Turn the block over again' : 'Turn the block over'), (audio) => {
-      st.from = st.from + smooth(min(1, (now() - st.t0) / 0.3)) * (st.q - st.from);
-      st.q = Math.round(st.from) + 1;
-      st.t0 = now();
-      motion.asleep = false;
-      audio.answers?.('block');
-    }, 1.6);
+    handle(
+      x,
+      y + S / 2,
+      z,
+      0.06,
+      () => (now() - st.t0 < 1.2 ? 'Turn the block over again' : 'Turn the block over'),
+      (audio) => {
+        st.from = st.from + smooth(min(1, (now() - st.t0) / 0.3)) * (st.q - st.from);
+        st.q = Math.round(st.from) + 1;
+        st.t0 = now();
+        motion.asleep = false;
+        audio.answers?.('block');
+      },
+      1.6,
+    );
   });
 }
 
@@ -360,7 +400,17 @@ export function doorway() {
   pinwheels(0.72, -1.12, [0xc23a2a, 0xe6b23a, 0x2a5a8a, 0x3a7a4a, 0xefe1b6, 0xd86a2a]);
   doormat(-0.3, -1.05, 1.1, 0.55, () => {
     group(-0.52, 0.004, -1.12, 0.6, () => {
-      for (let k = 0; k < 3; k++) line(0, 0.006, 0, 0.022 * cos((k * pi) / 1.5), 0.006 + 0.01 * (k - 1), 0.022 * sin((k * pi) / 1.5), 0.0022, 0x9aa0a4);
+      for (let k = 0; k < 3; k++)
+        line(
+          0,
+          0.006,
+          0,
+          0.022 * cos((k * pi) / 1.5),
+          0.006 + 0.01 * (k - 1),
+          0.022 * sin((k * pi) / 1.5),
+          0.0022,
+          0x9aa0a4,
+        );
       box(0, 0.006, 0, 0.004, 0.004, 0.004, 0x9aa0a4);
     });
     ball(-0.12, 0.008, -0.98, 0.016, 0.016, 0.016, 0x3a9a5a, 'white', 'dew');
@@ -395,7 +445,25 @@ export function denDrum() {
   for (const y of [0.006, H - 0.006]) pole(x, y, z, R + 0.004, 0.012, 0xe6b23a, 'white', 'metal');
   for (let k = 0; k < 8; k++) {
     const a = (k * pi) / 4;
-    line(x + R * cos(a), 0.012, z + R * sin(a), x + R * cos(a + pi / 4), H - 0.012, z + R * sin(a + pi / 4), 0.0012, 0xefe1b6);
+    const b = a + pi / 8;
+    for (const dir of [0, 1]) {
+      const u = a + (dir * pi) / 4;
+      line(
+        x + 0.082 * cos(u),
+        0.007,
+        z + 0.082 * sin(u),
+        x + 0.082 * cos(b),
+        H - 0.007,
+        z + 0.082 * sin(b),
+        0.0014,
+        0xefe1b6,
+      );
+    }
+    for (const [theta, h] of [
+      [a, 0.007],
+      [b, H - 0.007],
+    ])
+      ball(x + 0.08 * cos(theta), h, z + 0.08 * sin(theta), 0.008, 0.008, 0.008, 0x935020);
   }
   const st = running(
     x,
@@ -408,7 +476,8 @@ export function denDrum() {
     },
     () => {
       pole(x, H + 0.001, z, R - 0.004, 0.002, 0xefe6d2);
-      for (const s of [-1, 1]) line(x + 0.02 * s, H + 0.004, z - 0.03, x + 0.07 * s, H + 0.02, z + 0.09, 0.0035, 0xd6a572);
+      for (const s of [-1, 1])
+        line(x + 0.02 * s, H + 0.004, z - 0.03, x + 0.07 * s, H + 0.02, z + 0.09, 0.0035, 0xd6a572);
     },
     4,
   );

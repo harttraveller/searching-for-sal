@@ -151,16 +151,24 @@ function hoop() {
       return state.moved && state.at === null;
     },
     () => {
-      group(hc0.x,hc0.y,hc0.z,0,()=>{
-        shapes.hoopBand??=new T.TorusGeometry(R,TUBE,14,70,2*pi-.68);
-        add('hoopBand',0,0,0,1,1,1,gold,'white',0,0,pi/2+.34,'metal');
-        for(const s of [-1,1]){
-          add('ball',s*.00316,.009,0,.00255,.00243,.0024,gold,'white',0,0,0,'metal');
-          add('round',s*.00316,.009,.001,.00112,.0007,.00112,0xa37323,'white',pi/2,0,0,'metal');
-        }
-        line(-.003,.0095,0,.0034,.0095,0,.00034,gold,'pole','white','metal');
-        line(.0021,.0084,0,.0028,.0097,0,.00036,gold,'pole','white','metal');
-      },1,TILT);
+      group(
+        hc0.x,
+        hc0.y,
+        hc0.z,
+        0,
+        () => {
+          shapes.hoopBand ??= new T.TorusGeometry(R, TUBE, 14, 70, 2 * pi - 0.68);
+          add("hoopBand", 0, 0, 0, 1, 1, 1, gold, "white", 0, 0, pi / 2 + 0.34, "metal");
+          for (const s of [-1, 1]) {
+            add("ball", s * 0.00316, 0.009, 0, 0.00255, 0.00243, 0.0024, gold, "white", 0, 0, 0, "metal");
+            add("round", s * 0.00316, 0.009, 0.001, 0.00112, 0.0007, 0.00112, 0xa37323, "white", pi / 2, 0, 0, "metal");
+          }
+          line(-0.003, 0.0095, 0, 0.0034, 0.0095, 0, 0.00034, gold, "pole", "white", "metal");
+          line(0.0021, 0.0084, 0, 0.0028, 0.0097, 0, 0.00036, gold, "pole", "white", "metal");
+        },
+        1,
+        TILT,
+      );
     },
     10,
   );
@@ -185,17 +193,15 @@ function drop() {
         const { u } = visit(time);
         if (tugging(u) && !state.moved) {
           p.x += 0.0012 * max(0, sin((u - TUG0) * 2 * pi));
-          q.multiply(
-            new T.Quaternion().setFromAxisAngle(Z, 0.05 * sin(23 * u)),
-          );
+          q.multiply(new T.Quaternion().setFromAxisAngle(Z, 0.05 * sin(23 * u)));
         }
       }
       m.compose(p, q, one);
       return state.moved && state.at === null;
     },
     () => {
-      shapes.earPearl??=new T.SphereGeometry(.5,36,24);
-      add('earPearl',pc0.x,pc0.y,pc0.z,2*PEARL,2.03*PEARL,2*PEARL,pearl);
+      shapes.earPearl ??= new T.SphereGeometry(0.5, 36, 24);
+      add("earPearl", pc0.x, pc0.y, pc0.z, 2 * PEARL, 2.03 * PEARL, 2 * PEARL, pearl);
       const cap = att0
         .clone()
         .sub(pc0)
@@ -203,9 +209,9 @@ function drop() {
         .multiplyScalar(PEARL * 0.9)
         .add(pc0);
       ball(cap.x, cap.y, cap.z, 0.0021, 0.0016, 0.0021, gold, "white", "metal");
-      const bail=att0.clone().lerp(cap,.2);
-      line(cap.x,cap.y,cap.z,bail.x,bail.y,bail.z,.00036,gold,'pole','white','metal');
-      ring(att0.x,att0.y,att0.z,.00153,.00032,gold,TILT,pi/2,'metal');
+      const bail = att0.clone().lerp(cap, 0.2);
+      line(cap.x, cap.y, cap.z, bail.x, bail.y, bail.z, 0.00036, gold, "pole", "white", "metal");
+      ring(att0.x, att0.y, att0.z, 0.00153, 0.00032, gold, TILT, pi / 2, "metal");
     },
     10,
   );
@@ -290,13 +296,7 @@ function sparrow() {
   const F = V(-0.3, 3.3, 5.9),
     lift = V(0.7, 1.7, 2.6),
     S = V(0.75, 0, 0.3),
-    hops = [
-      S,
-      V(0.55, 0, 0.22),
-      V(0.36, 0, 0.15),
-      V(0.18, 0, 0.07),
-      V(0, 0, 0),
-    ],
+    hops = [S, V(0.55, 0, 0.22), V(0.36, 0, 0.15), V(0.18, 0, 0.07), V(0, 0, 0)],
     off = V(0.3, 0, 0.12),
     home = V(0, 0, 0);
   const pos = new T.Vector3(),
@@ -353,12 +353,7 @@ function sparrow() {
         // Three tugs: lean in, grip, haul back, let go.
         const t = u - TUG0,
           c = t - Math.floor(t),
-          lean =
-            c < 0.35
-              ? ease(c / 0.35)
-              : c < 0.75
-                ? 1
-                : 1 - ease((c - 0.75) / 0.25);
+          lean = c < 0.35 ? ease(c / 0.35) : c < 0.75 ? 1 : 1 - ease((c - 0.75) / 0.25);
         const haul = c > 0.4 && c < 0.75 ? sin(((c - 0.4) / 0.35) * pi) : 0;
         pos.set(-0.014 * lean + 0.01 * haul, -0.006 * lean, 0);
         pitch = -0.55 * lean + 0.2 * haul;
@@ -394,7 +389,7 @@ function sparrow() {
     },
     () => {
       const { x, y, z } = A;
-      cockSparrow(x,y,z);
+      cockSparrow(x, y, z);
     },
     16,
   );

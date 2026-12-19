@@ -29,14 +29,27 @@ printed('p48tin', 'BRISLING|SARDINES|IN OLIVE OIL|PRODUCT OF NORWAY', 1.4, 30);
 // The hole a pipe goes through, ragged, its dark below: on the floor
 // (up) or in the ceiling (down).
 export function pipeHole(x, y, z, down = false) {
-  const dy=down?-.00056:.00056;
-  stain(x,y+dy,z,.037,.035,0x755943,.24);
-  stain(x,y+dy*1.55,z,.031,.03,0x110a07,.24);
-  for(let k=0;k<12;k++){
-    const a=k*2.4;
-    add('pebble',x+.032*Math.cos(a),y+dy*1.6,z+.03*Math.sin(a),.004+.003*Math.cos(3*a),.002,.004,0x987352,'white',0,a,0,'petal');
+  const dy = down ? -0.00056 : 0.00056;
+  stain(x, y + dy, z, 0.037, 0.035, 0x755943, 0.24);
+  stain(x, y + dy * 1.55, z, 0.031, 0.03, 0x110a07, 0.24);
+  for (let k = 0; k < 12; k++) {
+    const a = k * 2.4;
+    add(
+      'pebble',
+      x + 0.032 * Math.cos(a),
+      y + dy * 1.6,
+      z + 0.03 * Math.sin(a),
+      0.004 + 0.003 * Math.cos(3 * a),
+      0.002,
+      0.004,
+      0x987352,
+      'white',
+      0,
+      a,
+      0,
+      'petal',
+    );
   }
-
 }
 export function hoist() {
   const [u, z] = gasPipe;

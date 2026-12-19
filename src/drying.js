@@ -94,14 +94,28 @@ export function shape(style) {
         f = Math.max(0, v),
         k = Math.sqrt(f),
         phase = style.length * 1.41,
-        depth = j<0 ? -.021-.008*Math.sin(u*18)
-          : .012 + k*(.034*Math.sin(26*u+f*2.1+phase)+.028*Math.cos(11*u-f*2)
-          +.009*Math.cos(43*u-4*f)+.075*f);
-      const width=style==='shirt' ? .661+.346*Math.exp(-((f-.731)**4)/.00024)
-        : style==='jeans'?1-f*.109:1;
-      const x = (u-.5)*width+.035*f*Math.sin(v*4.3+phase)+.006*k*Math.sin(16*f+7*u);
-      const y = j<0 ? v*.83 : -v - f*(.025*Math.sin(10*u+phase)+.017*Math.sin(21*u+3*f)+.008*Math.cos(42*u))
-        -.031*Math.sin(u*pi)*Math.sin(pi*v);
+        depth =
+          j < 0
+            ? -0.021 - 0.008 * Math.sin(u * 18)
+            : 0.012 +
+              k *
+                (0.034 * Math.sin(26 * u + f * 2.1 + phase) +
+                  0.028 * Math.cos(11 * u - f * 2) +
+                  0.009 * Math.cos(43 * u - 4 * f) +
+                  0.075 * f);
+      const width =
+        style === 'shirt'
+          ? 0.661 + 0.346 * Math.exp(-((f - 0.731) ** 4) / 0.00024)
+          : style === 'jeans'
+            ? 1 - f * 0.109
+            : 1;
+      const x = (u - 0.5) * width + 0.035 * f * Math.sin(v * 4.3 + phase) + 0.006 * k * Math.sin(16 * f + 7 * u);
+      const y =
+        j < 0
+          ? v * 0.83
+          : -v -
+            f * (0.025 * Math.sin(10 * u + phase) + 0.017 * Math.sin(21 * u + 3 * f) + 0.008 * Math.cos(42 * u)) -
+            0.031 * Math.sin(u * pi) * Math.sin(pi * v);
       p.push(x, y, depth);
       uv.push(u, 1 - Math.abs(v));
       const q = p.length / 3 - 1;
@@ -115,7 +129,7 @@ export function shape(style) {
   return name;
 }
 export function peg(x, y, z) {
-  group(x,y+.014,z,0,clothesClip);
+  group(x, y + 0.014, z, 0, clothesClip);
 }
 // Local X is the line between the two pulleys.
 export function laundry(x, y, z, yaw, span, articles, posts = true) {

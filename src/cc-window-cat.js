@@ -1,4 +1,4 @@
-import {mm,sectioned,sweep,paw,catEar,catFace,brindle,bands,clothFold} from './assets/wildlife.js';
+import { mm, sectioned, sweep, paw, catEar, catFace, brindle, bands, clothFold } from './assets/wildlife.js';
 // Mina Adler's cat in her front window at 48, second floor. Mina is a
 // tailor; the cat sleeps on whatever wool she has left on the sill and
 // sheds into it (her story: one piece of green wool "had picked up enough
@@ -24,26 +24,117 @@ const turn = pi / 2;
 function cloth() {
   // A folded length of green wool, deeper than the stool, a fold hanging
   // over the room side.
-  clothFold('greenWool',[[-.119,-.131],[-.121,-.139],[-.086,-.141],[-.012,-.131],[.014,-.124],[.023,-.109],[.022,.1],[.018,.115],[.011,.12],[.005,.114],[.004,-.09]],.46,green);
-  clothFold('greenTurn',[[.023,-.106],[.021,.099],[.025,.106],[.032,.104],[.035,.099],[.035,-.09],[.032,-.102],[.023,-.106]],.423,0x355f40);
+  clothFold(
+    'greenWool',
+    [
+      [-0.119, -0.131],
+      [-0.121, -0.139],
+      [-0.086, -0.141],
+      [-0.012, -0.131],
+      [0.014, -0.124],
+      [0.023, -0.109],
+      [0.022, 0.1],
+      [0.018, 0.115],
+      [0.011, 0.12],
+      [0.005, 0.114],
+      [0.004, -0.09],
+    ],
+    0.46,
+    green,
+  );
+  clothFold(
+    'greenTurn',
+    [
+      [0.023, -0.106],
+      [0.021, 0.099],
+      [0.025, 0.106],
+      [0.032, 0.104],
+      [0.035, 0.099],
+      [0.035, -0.09],
+      [0.032, -0.102],
+      [0.023, -0.106],
+    ],
+    0.423,
+    0x355f40,
+  );
   // Pale hairs on the dark wool.
   for (let j = 0; j < 16; j++)
-    add('box', -0.16 + j * 0.021, 0.0375, -0.07 + ((j * 37) % 11) * 0.014, 0.012, 0.0006, 0.002, pale, 'white', 0, j * 0.7, 0, 'velvet');
+    add(
+      'box',
+      -0.16 + j * 0.021,
+      0.0375,
+      -0.07 + ((j * 37) % 11) * 0.014,
+      0.012,
+      0.0006,
+      0.002,
+      pale,
+      'white',
+      0,
+      j * 0.7,
+      0,
+      'velvet',
+    );
 }
 
 // Sitting up, facing +z (the street), the base at the origin.
 function body() {
-  mm(()=>{
-    sectioned('sittingTabby',[[0,0,0,-30],[3,53,60,-30],[14,70,74,-30],[49,81,88,-29],[88,77,84,-22],[119,70,77,-10],[145,62,64,9],[173,56,55,25],[205,43,43,34],[228,35,37,39],[243,0,0,40]],0xffffff,brindle());
-    for(const s of [-1,1]){
-      group(s*26,0,0,0,()=>sweep('sillForearm',[[0,151,46,23],[0,102,58,20],[0,66,70,16],[0,30,75,13],[0,10,81,11]],fur));
-      paw(s*26,10,83,pale);
+  mm(() => {
+    sectioned(
+      'sittingTabby',
+      [
+        [0, 0, 0, -30],
+        [3, 53, 60, -30],
+        [14, 70, 74, -30],
+        [49, 81, 88, -29],
+        [88, 77, 84, -22],
+        [119, 70, 77, -10],
+        [145, 62, 64, 9],
+        [173, 56, 55, 25],
+        [205, 43, 43, 34],
+        [228, 35, 37, 39],
+        [243, 0, 0, 40],
+      ],
+      0xffffff,
+      brindle(),
+    );
+    for (const s of [-1, 1]) {
+      group(s * 26, 0, 0, 0, () =>
+        sweep(
+          'sillForearm',
+          [
+            [0, 151, 46, 23],
+            [0, 102, 58, 20],
+            [0, 66, 70, 16],
+            [0, 30, 75, 13],
+            [0, 10, 81, 11],
+          ],
+          fur,
+        ),
+      );
+      paw(s * 26, 10, 83, pale);
     }
-    sweep('sillTail',[[-49,46,-76,18],[-84,23,-61,16],[-89,15,7,15],[-76,14,59,14],[-29,14,75,14],[36,15,49,14],[74,15,47,13],[79,16,51,9]],0xffffff,bands('ashTip','#a69a88','#4d423d'),14);
+    sweep(
+      'sillTail',
+      [
+        [-49, 46, -76, 18],
+        [-84, 23, -61, 16],
+        [-89, 15, 7, 15],
+        [-76, 14, 59, 14],
+        [-29, 14, 75, 14],
+        [36, 15, 49, 14],
+        [74, 15, 47, 13],
+        [79, 16, 51, 9],
+      ],
+      0xffffff,
+      bands('ashTip', '#a69a88', '#4d423d'),
+      14,
+    );
   });
 }
 function headParts() { mm(catFace); }
-function ear(s) { mm(()=>catEar(s)); }
+function ear(s) {
+  mm(() => catEar(s));
+}
 
 export function windowCat() {
   group(-4, 4.1, -8, turn, () =>
@@ -91,8 +182,14 @@ export function windowCat() {
           // The head turns about the neck.
           animateParts(...N, headPose, () => group(...N, 0, headParts), 30);
           // The undercoat rises and falls.
-          animateParts(0, 0.07, -0.03, (m, t) => void m.makeScale(1, 1 + 0.025 * sin(t * 1.9), 1), () =>
-            ball(0, 0.07, -0.03, 0.1, 0.06, 0.12, fur, 'white', 'velvet'), 12);
+          animateParts(
+            0,
+            0.07,
+            -0.03,
+            (m, t) => void m.makeScale(1, 1 + 0.025 * sin(t * 1.9), 1),
+            () => ball(0, 0.07, -0.03, 0.1, 0.06, 0.12, fur, 'white', 'velvet'),
+            12,
+          );
           // Ears go with the head; the right one flicks now and then.
           for (const s of [-1, 1]) {
             const E2 = [s * 0.024, 0.035, -0.005];
@@ -122,7 +219,20 @@ export function windowCat() {
               m.makeRotationX(-a);
               return false;
             },
-            () => mm(()=>sweep('sillTip',[[70,15,46,12],[79,16,51,13],[85,20,75,12],[86,20,83,8],[86,20,87,0]],dark)),
+            () =>
+              mm(() =>
+                sweep(
+                  'sillTip',
+                  [
+                    [70, 15, 46, 12],
+                    [79, 16, 51, 13],
+                    [85, 20, 75, 12],
+                    [86, 20, 83, 8],
+                    [86, 20, 87, 0],
+                  ],
+                  dark,
+                ),
+              ),
             30,
           );
         });

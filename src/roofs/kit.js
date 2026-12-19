@@ -149,12 +149,12 @@ function made(t, x, z, turn) {
       // A galvanised washer off the tank's hold-down bolts.
       ring(x, 0.0016, z, 0.012, 0.0045, 0x9a9a92, Math.PI / 2, 0, 'metal');
     } else if (t === 1) {
-      butt(x,z,turn-Math.PI/2,.013,0);
+      butt(x, z, turn - Math.PI / 2, 0.013, 0);
     } else if (t === 2) {
-      capBody(x,0,z,0xb33a2a,true);
-      pole(x,.00072,z,.0116,.0003,0xd8d0c0);
+      capBody(x, 0, z, 0xb33a2a, true);
+      pole(x, 0.00072, z, 0.0116, 0.0003, 0xd8d0c0);
     } else {
-      feather(x,z,turn,0);
+      feather(x, z, turn, 0);
     }
   }
 }

@@ -38,8 +38,8 @@ export function workroom(id, build) {
   group(x, 0, z, yaw, () => group(2.71, 0, 1.64, 0, build));
 }
 function cup(x, y, z, c) {
-  vessel(x,y,z,.046,.1,c,'mug','porcelain');
-  pole(x,y+.085,z,.041,.003,0x502c17);
+  vessel(x, y, z, 0.046, 0.1, c, 'mug', 'porcelain');
+  pole(x, y + 0.085, z, 0.041, 0.003, 0x502c17);
   ring(x + 0.048, y + 0.06, z, 0.029, 0.005, c);
 }
 function galley(id, s, accent) {
@@ -365,14 +365,37 @@ function newel(x, z, id) {
     );
   lost(x, z - 0.36, 0.4, 0.1, id * 19 + 3, 2);
   pole(x, 0.711, z, 0.018, 0.322, brass);
-  const foot=loft('newelFoot',[[0,0],[0,.117],[.012,.122],[.022,.107],[.03,.067],[.051,.026],[.058,.018],[.058,0]]);
-  add(foot,x,.556,z,1,1,1,brass);
-  const shade=loft('bedside',[[0,.178],[.009,.18],[.234,.096],[.246,.096],[.246,.092],[.234,.092],[.009,.176],[0,.174],[0,.178]],32);
-  add(shade,x,.779,z,1,1,1,id%3?china:green);
-  ring(x,.781,z,.177,.004,brass,pi/2);
-  for(let j=0;j<3;j++){
-    const a=2*pi*j/3;
-    line(x,.846,z,x+.17*Math.cos(a),.789,z+.17*Math.sin(a),.003,brass);
+  const foot = loft('newelFoot', [
+    [0, 0],
+    [0, 0.117],
+    [0.012, 0.122],
+    [0.022, 0.107],
+    [0.03, 0.067],
+    [0.051, 0.026],
+    [0.058, 0.018],
+    [0.058, 0],
+  ]);
+  add(foot, x, 0.556, z, 1, 1, 1, brass);
+  const shade = loft(
+    'bedside',
+    [
+      [0, 0.178],
+      [0.009, 0.18],
+      [0.234, 0.096],
+      [0.246, 0.096],
+      [0.246, 0.092],
+      [0.234, 0.092],
+      [0.009, 0.176],
+      [0, 0.174],
+      [0, 0.178],
+    ],
+    32,
+  );
+  add(shade, x, 0.779, z, 1, 1, 1, id % 3 ? china : green);
+  ring(x, 0.781, z, 0.177, 0.004, brass, pi / 2);
+  for (let j = 0; j < 3; j++) {
+    const a = (2 * pi * j) / 3;
+    line(x, 0.846, z, x + 0.17 * Math.cos(a), 0.789, z + 0.17 * Math.sin(a), 0.003, brass);
   }
   ball(x, 0.784, z, 0.094, 0.081, 0.094, cream, 'white', 'glow');
   glow(x, 0.771, z, 0.431);

@@ -97,7 +97,7 @@ function crate(x, z, yaw) {
     // The flask and its cup.
     pole(0.1, 0.31 + 0.13, 0.09, 0.04, 0.26, 0x2e5f4a, 'white', 'metal');
     pole(0.1, 0.31 + 0.27, 0.09, 0.043, 0.03, 0x1d1c1a);
-    vessel(-.03,.31,.12,.038,.08,0x2e5f4a,'mug','metal');
+    vessel(-0.03, 0.31, 0.12, 0.038, 0.08, 0x2e5f4a, 'mug', 'metal');
     pole(-0.03, 0.31 + 0.076, 0.12, 0.034, 0.004, 0x3a2416);
   });
   // The radio: a small grey portable with a silver grille and a tuning
@@ -126,13 +126,21 @@ function crate(x, z, yaw) {
   // Each touch sits on its own thing, turned with the crate.
   const off = (dx, dz) => [x + dx * Math.cos(yaw) + dz * Math.sin(yaw), z - dx * Math.sin(yaw) + dz * Math.cos(yaw)];
   const [rx, rz] = off(-0.06, -0.06);
-  touch(rx, 0.39, rz, 0.08, 1.7, () => (radioOn ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
-    radioOn = !radioOn;
-    for (const p of dial) tintPart(p, radioOn ? 1 : 0.2);
-    audio.luca?.('radio', radioOn);
-    audio.fixture('talk', radioOn, [at.x, at.y, at.z]);
-    worked.listen?.('radio', { id: 'roof-45' });
-  });
+  touch(
+    rx,
+    0.39,
+    rz,
+    0.08,
+    1.7,
+    () => (radioOn ? 'Turn the radio off' : 'Turn the radio on'),
+    (audio) => {
+      radioOn = !radioOn;
+      for (const p of dial) tintPart(p, radioOn ? 1 : 0.2);
+      audio.luca?.('radio', radioOn);
+      audio.fixture('talk', radioOn, [at.x, at.y, at.z]);
+      worked.listen?.('radio', { id: 'roof-45' });
+    },
+  );
   // The lantern: a camping lantern Joe brings up for after dark.
   const lamp = evening(() => {
     group(x, 0.316, z, yaw, () => ball(0.08, 0.1, -0.09, 0.07, 0.1, 0.07, 0xffe2a8, 'white', 'glow'));
@@ -143,11 +151,19 @@ function crate(x, z, yaw) {
     ring(0.08, 0.2, -0.09, 0.035, 0.003, 0x2b2b2b);
   });
   const [lx, lz] = off(0.08, -0.09);
-  touch(lx, 0.42, lz, 0.065, 1.7, () => (lamp.state.on ? 'Switch off the lantern' : 'Switch on the lantern'), (audio) => {
-    lamp.toggle();
-    audio.hand('switch', lamp.state.on);
-    worked.listen?.('switch', { id: 'roof-45-lantern' });
-  });
+  touch(
+    lx,
+    0.42,
+    lz,
+    0.065,
+    1.7,
+    () => (lamp.state.on ? 'Switch off the lantern' : 'Switch on the lantern'),
+    (audio) => {
+      lamp.toggle();
+      audio.hand('switch', lamp.state.on);
+      worked.listen?.('switch', { id: 'roof-45-lantern' });
+    },
+  );
   return () => {
     for (const p of dial) tintPart(p, radioOn ? 1 : 0.2);
   };
@@ -155,10 +171,31 @@ function crate(x, z, yaw) {
 
 // An onggi crock: belly, shoulder, a lid like an upturned bowl.
 function crock(x, z, r, h, lidded) {
-  pole(x,.03,z,r*.59,.06,crockGlaze,'stone');
-  const jar=loft('glazedCrock',[[0,0],[0,.61],[.11,.75],[.37,.96],[.55,1],[.74,.91],[.87,.69],[.92,.74],[.97,.74],[.97,.655],[.88,.63],[.71,.86],[.49,.94],[.28,.84],[.07,.61],[.07,0]],36);
-  add(jar,x,.06,z,r,h,r,crockGlaze,'stone');
-  ring(x,.06+h*.74,z,r*.906,.005,0x8f6241,pi/2);
+  pole(x, 0.03, z, r * 0.59, 0.06, crockGlaze, 'stone');
+  const jar = loft(
+    'glazedCrock',
+    [
+      [0, 0],
+      [0, 0.61],
+      [0.11, 0.75],
+      [0.37, 0.96],
+      [0.55, 1],
+      [0.74, 0.91],
+      [0.87, 0.69],
+      [0.92, 0.74],
+      [0.97, 0.74],
+      [0.97, 0.655],
+      [0.88, 0.63],
+      [0.71, 0.86],
+      [0.49, 0.94],
+      [0.28, 0.84],
+      [0.07, 0.61],
+      [0.07, 0],
+    ],
+    36,
+  );
+  add(jar, x, 0.06, z, r, h, r, crockGlaze, 'stone');
+  ring(x, 0.06 + h * 0.74, z, r * 0.906, 0.005, 0x8f6241, pi / 2);
   const top = 0.06 + h * 0.97;
   if (!lidded) return top;
   return top;
@@ -224,15 +261,38 @@ function peppers() {
     const a = g() * 2 * pi,
       d = Math.sqrt(g()) * 0.39;
     const red = [0xc8261a, 0xb01e16, 0xd83a20, 0x9a1c14, 0xbf2e1a][k % 5];
-    add('ball', tx + cos(a) * d, 0.222 + (k % 3) * 0.006, tz + sin(a) * d, 0.024, 0.02, 0.1 + g() * 0.03, red, 'white', 0, g() * pi, 0, 'lit');
+    add(
+      'ball',
+      tx + cos(a) * d,
+      0.222 + (k % 3) * 0.006,
+      tz + sin(a) * d,
+      0.024,
+      0.02,
+      0.1 + g() * 0.03,
+      red,
+      'white',
+      0,
+      g() * pi,
+      0,
+      'lit',
+    );
   }
   // Three blown off the tray onto the tar, and a peg from the basket.
-  for (const [x, z, a] of [[2.62, -3.72, 0.4], [2.9, -3.35, 2.1], [2.45, -3.1, 1.2]]) add('ball', x, 0.011, z, 0.024, 0.02, 0.11, 0xb4241a, 'white', 0, a, 0, 'lit');
+  for (const [x, z, a] of [
+    [2.62, -3.72, 0.4],
+    [2.9, -3.35, 2.1],
+    [2.45, -3.1, 1.2],
+  ])
+    add('ball', x, 0.011, z, 0.024, 0.02, 0.11, 0xb4241a, 'white', 0, a, 0, 'lit');
   box(2.75, 0.008, -3.55, 0.011, 0.014, 0.072, 0xc9a77a, 'wood', 0.7);
   solid(tx, 0.11, tz, 0.9, 0.22, 0.9);
-  for (const [x, z, seed] of [[4.25, -5.2, 1], [4.25, -5.65, 2], [3.7, -5.75, 3]]) {
+  for (const [x, z, seed] of [
+    [4.25, -5.2, 1],
+    [4.25, -5.65, 2],
+    [3.7, -5.75, 3],
+  ]) {
     const r = generator(4600 + seed);
-    vessel(x,0,z,.151,.36,white,'tin');
+    vessel(x, 0, z, 0.151, 0.36, white, 'tin');
     ring(x, 0.355, z, 0.152, 0.008, 0xd8d3c6, pi / 2);
     pole(x, 0.33, z, 0.14, 0.006, 0x3a2a1c);
     for (let k = 0; k < 7; k++) {
@@ -244,8 +304,33 @@ function peppers() {
         tz2 = Z + sin(a) * 0.12;
       line(X, 0.33, Z, tx2, 0.33 + h, tz2, 0.004, 0x4b5a26, 'twig');
       for (let j = 0; j < 4; j++)
-        blade(X + (tx2 - X) * (0.3 + j * 0.22), 0.33 + h * (0.3 + j * 0.22), Z + (tz2 - Z) * (0.3 + j * 0.22), 0.11, 0.05, a + j * 1.9, -0.3 + r() * 0.6, [0x3f6b2a, 0x56732e, 0x6d7a35, 0x7a7a3a][j], 'lanceolate');
-      if (k % 2 === 0) add('ball', tx2, 0.33 + h - 0.05, tz2, 0.024, 0.08, 0.024, k % 4 ? 0x5a7a2a : 0xc42a1c, 'white', 0.2, 0, 0, 'lit');
+        blade(
+          X + (tx2 - X) * (0.3 + j * 0.22),
+          0.33 + h * (0.3 + j * 0.22),
+          Z + (tz2 - Z) * (0.3 + j * 0.22),
+          0.11,
+          0.05,
+          a + j * 1.9,
+          -0.3 + r() * 0.6,
+          [0x3f6b2a, 0x56732e, 0x6d7a35, 0x7a7a3a][j],
+          'lanceolate',
+        );
+      if (k % 2 === 0)
+        add(
+          'ball',
+          tx2,
+          0.33 + h - 0.05,
+          tz2,
+          0.024,
+          0.08,
+          0.024,
+          k % 4 ? 0x5a7a2a : 0xc42a1c,
+          'white',
+          0.2,
+          0,
+          0,
+          'lit',
+        );
     }
   }
 }
@@ -436,13 +521,24 @@ function standpipe() {
   );
   // The can, galvanized, its rose off and hung on the handle.
   group(x - 0.14, 0, z, 0.6, () => {
-    wateringCan(0,0,galv);
+    wateringCan(0, 0, galv);
     solid(0, 0.13, 0, 0.22, 0.26, 0.22);
   });
   // The hose, coiled on the tar.
-  for (let k = 0; k < 5; k++) ring(x + 0.35, 0.012 + k * 0.016, z + 0.05, 0.2 - k * 0.012, 0.012, 0x2f6b3a, pi / 2 + (k % 2 ? 0.05 : -0.04), 0, 'lit');
-  line(x,.55,z,x+.024,.488,z+.007,.022,0xad8748,'pole','white','metal');
-  line(x+.02,.498,z+.005,x+.024,.486,z+.007,.026,0x92703a,'pole','white','metal');
+  for (let k = 0; k < 5; k++)
+    ring(
+      x + 0.35,
+      0.012 + k * 0.016,
+      z + 0.05,
+      0.2 - k * 0.012,
+      0.012,
+      0x2f6b3a,
+      pi / 2 + (k % 2 ? 0.05 : -0.04),
+      0,
+      'lit',
+    );
+  line(x, 0.55, z, x + 0.024, 0.488, z + 0.007, 0.022, 0xad8748, 'pole', 'white', 'metal');
+  line(x + 0.02, 0.498, z + 0.005, x + 0.024, 0.486, z + 0.007, 0.026, 0x92703a, 'pole', 'white', 'metal');
   line(x + 0.18, 0.08, z + 0.05, x, 0.55, z, 0.012, 0x2f6b3a);
 }
 

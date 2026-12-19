@@ -37,22 +37,49 @@ export function kite() {
       // back into the branches.
       const f = (x, y) => [K[0] + x, K[1] + y * Math.cos(tilt), K[2] + y * Math.sin(tilt)];
       plane(...K, span, span, paper, 'white', 0, tilt, pi / 4, 'lit');
-      plane(K[0], K[1] - 0.001 * Math.sin(tilt), K[2] - 0.001 * Math.cos(tilt), span, span, 0x8e2a20, 'white', pi, -tilt, pi / 4, 'lit');
+      plane(
+        K[0],
+        K[1] - 0.001 * Math.sin(tilt),
+        K[2] - 0.001 * Math.cos(tilt),
+        span,
+        span,
+        0x8e2a20,
+        'white',
+        pi,
+        -tilt,
+        pi / 4,
+        'lit',
+      );
       line(...f(0, -0.35), ...f(0, 0.35), 0.0035, cane);
       line(...f(-0.35, 0), ...f(0.35, 0), 0.0035, cane);
       // The tail: a string and six bows of torn sheet, red and white.
-      let prev=f(0,-.35);
-      for (let k=0;k<6;k++){
-        const p=f(.02*Math.sin(k*1.7),-.42-k*.12);
-        line(...prev,...p,.0012,0xd8d0c0);
-        prev=p;
-        const col=k%2?0xe8e2d6:0xb8332b;
-        group(...p,0,()=>{
-          ball(0,0,0,.011,.011,.007,col);
-          for(const s of [-1,1])ribbon('ragBow'+s,7,(t,d)=>[
-            s*t*.036,(2*d-1)*(.002+.011*t)-.01*t*t,.003*Math.sin(t*7+s*d)
-          ],col);
-        },1,tilt,.37*Math.sin(k*12));
+      let prev = f(0, -0.35);
+      for (let k = 0; k < 6; k++) {
+        const p = f(0.02 * Math.sin(k * 1.7), -0.42 - k * 0.12);
+        line(...prev, ...p, 0.0012, 0xd8d0c0);
+        prev = p;
+        const col = k % 2 ? 0xe8e2d6 : 0xb8332b;
+        group(
+          ...p,
+          0,
+          () => {
+            ball(0, 0, 0, 0.011, 0.011, 0.007, col);
+            for (const s of [-1, 1])
+              ribbon(
+                'ragBow' + s,
+                7,
+                (t, d) => [
+                  s * t * 0.036,
+                  (2 * d - 1) * (0.002 + 0.011 * t) - 0.01 * t * t,
+                  0.003 * Math.sin(t * 7 + s * d),
+                ],
+                col,
+              );
+          },
+          1,
+          tilt,
+          0.37 * Math.sin(k * 12),
+        );
       }
     },
     6,
@@ -76,14 +103,24 @@ export function kite() {
   );
   cord.asleep = true;
   let down = false;
-  const end = touch(...E, 0.05, 1.9, () => (down ? 'Pick up the string' : 'Pull the string'), () => {
-    if (down) return;
-    down = true;
-    since = now();
-    body.asleep = cord.asleep = false;
-    play('kite', 0);
-    setTimeout(() => play('kite', 1), 2500);
-    end.at.set(E[0], 0.02, E[2]);
-    egg('kite', 'Out of the tree', 'Pulled the string hanging from the plane tree outside 46 and brought its kite down.');
-  });
+  const end = touch(
+    ...E,
+    0.05,
+    1.9,
+    () => (down ? 'Pick up the string' : 'Pull the string'),
+    () => {
+      if (down) return;
+      down = true;
+      since = now();
+      body.asleep = cord.asleep = false;
+      play('kite', 0);
+      setTimeout(() => play('kite', 1), 2500);
+      end.at.set(E[0], 0.02, E[2]);
+      egg(
+        'kite',
+        'Out of the tree',
+        'Pulled the string hanging from the plane tree outside 46 and brought its kite down.',
+      );
+    },
+  );
 }

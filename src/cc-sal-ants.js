@@ -1,4 +1,4 @@
-import {mm,sweep,oval,sectioned} from './assets/wildlife.js';
+import { mm, sweep, oval, sectioned } from './assets/wildlife.js';
 // Sal pulls the soft inside out of his roll for the pigeons, and some of
 // it went out of the driver's window onto the bike lane buffer beside his
 // cab. The pigeons took the big pieces. What is left, a scatter of crumbs
@@ -55,24 +55,128 @@ function along(s) {
 }
 
 // One ant, about 3 mm, facing +z, built at the pivot. Legs come separately.
-function body(px,pz){
-  mm(()=>{
-    sweep('antGaster',[[0,.77,-1.66,0],[0,.74,-1.39,.43],[0,.70,-1,.55],[0,.67,-.6,.45],[0,.64,-.36,.17]],gloss,'white',9,10);
-    sweep('antThorax',[[0,.63,-.42,.15],[0,.69,-.19,.2],[0,.61,.04,.15],[0,.69,.37,.31],[0,.71,.73,.35],[0,.69,1.17,.18]],chitin,'white',8,10);
-    sectioned('antHead',[[.34,0,0,1.4],[.47,.34,.34,1.4],[.72,.5,.54,1.38],[1,.41,.39,1.38],[1.17,0,0,1.38]],gloss,'white',10);
-    for(const s of [-1,1]){
-      sweep('antFeel'+s,[[.2*s,.96,1.62,.065],[.55*s,1.24,2.12,.046],[.59*s,1.19,2.2,.054],[.64*s,.9,2.43,.04],[.7*s,.61,2.74,.065],[.7*s,.6,2.8,0]],chitin,'white',5,10);
-      sweep('antBite'+s,[[s*.26,.62,1.68,.135],[s*.21,.59,1.94,.095],[s*.02,.59,2.04,0]],0x251409,'white',6,5);
-      sweep('antEye'+s,[[.4*s,.79,1.43,.04],[.43*s,.86,1.5,.105],[.41*s,.89,1.59,0]],0x160d08,'white',7,5);
-    }
-  },px,road,pz);
+function body(px, pz) {
+  mm(
+    () => {
+      sweep(
+        'antGaster',
+        [
+          [0, 0.77, -1.66, 0],
+          [0, 0.74, -1.39, 0.43],
+          [0, 0.7, -1, 0.55],
+          [0, 0.67, -0.6, 0.45],
+          [0, 0.64, -0.36, 0.17],
+        ],
+        gloss,
+        'white',
+        9,
+        10,
+      );
+      sweep(
+        'antThorax',
+        [
+          [0, 0.63, -0.42, 0.15],
+          [0, 0.69, -0.19, 0.2],
+          [0, 0.61, 0.04, 0.15],
+          [0, 0.69, 0.37, 0.31],
+          [0, 0.71, 0.73, 0.35],
+          [0, 0.69, 1.17, 0.18],
+        ],
+        chitin,
+        'white',
+        8,
+        10,
+      );
+      sectioned(
+        'antHead',
+        [
+          [0.34, 0, 0, 1.4],
+          [0.47, 0.34, 0.34, 1.4],
+          [0.72, 0.5, 0.54, 1.38],
+          [1, 0.41, 0.39, 1.38],
+          [1.17, 0, 0, 1.38],
+        ],
+        gloss,
+        'white',
+        10,
+      );
+      for (const s of [-1, 1]) {
+        sweep(
+          'antFeel' + s,
+          [
+            [0.2 * s, 0.96, 1.62, 0.065],
+            [0.55 * s, 1.24, 2.12, 0.046],
+            [0.59 * s, 1.19, 2.2, 0.054],
+            [0.64 * s, 0.9, 2.43, 0.04],
+            [0.7 * s, 0.61, 2.74, 0.065],
+            [0.7 * s, 0.6, 2.8, 0],
+          ],
+          chitin,
+          'white',
+          5,
+          10,
+        );
+        sweep(
+          'antBite' + s,
+          [
+            [s * 0.26, 0.62, 1.68, 0.135],
+            [s * 0.21, 0.59, 1.94, 0.095],
+            [s * 0.02, 0.59, 2.04, 0],
+          ],
+          0x251409,
+          'white',
+          6,
+          5,
+        );
+        sweep(
+          'antEye' + s,
+          [
+            [0.4 * s, 0.79, 1.43, 0.04],
+            [0.43 * s, 0.86, 1.5, 0.105],
+            [0.41 * s, 0.89, 1.59, 0],
+          ],
+          0x160d08,
+          'white',
+          7,
+          5,
+        );
+      }
+    },
+    px,
+    road,
+    pz,
+  );
 }
-function tripod(px,pz,side){
-  mm(()=>{
-    for(const [s,z,d] of [[side,.86,.97],[-side,.58,-.06],[side,.26,-1.16]]){
-      sweep('antTripod'+s+z,[[.12*s,.63,z,.079],[.46*s,.72,z+.1*d,.082],[.79*s,.94,z+.37*d,.065],[.86*s,.88,z+.45*d,.061],[1.14*s,.12,z+.9*d,.044],[1.18*s,.042,z+d,.04],[1.37*s,.02,z+1.09*d,0]],chitin,'white',5,11);
-    }
-  },px,road,pz);
+function tripod(px, pz, side) {
+  mm(
+    () => {
+      for (const [s, z, d] of [
+        [side, 0.86, 0.97],
+        [-side, 0.58, -0.06],
+        [side, 0.26, -1.16],
+      ]) {
+        sweep(
+          'antTripod' + s + z,
+          [
+            [0.12 * s, 0.63, z, 0.079],
+            [0.46 * s, 0.72, z + 0.1 * d, 0.082],
+            [0.79 * s, 0.94, z + 0.37 * d, 0.065],
+            [0.86 * s, 0.88, z + 0.45 * d, 0.061],
+            [1.14 * s, 0.12, z + 0.9 * d, 0.044],
+            [1.18 * s, 0.042, z + d, 0.04],
+            [1.37 * s, 0.02, z + 1.09 * d, 0],
+          ],
+          chitin,
+          'white',
+          5,
+          11,
+        );
+      }
+    },
+    px,
+    road,
+    pz,
+  );
 }
 
 function ant(k) {
@@ -133,28 +237,58 @@ function ant(k) {
   }
   const place = (m) => m.makeTranslation(x, 0, z).multiply(R.makeRotationY(yaw));
   const pivot = [hole[0], road, hole[1]];
-  animateParts(...pivot, (m, t) => {
-    think(t);
-    if (hidden) m.makeScale(1e-4, 1e-4, 1e-4);
-    else place(m);
-    return false;
-  }, () => body(hole[0], hole[1]), 1.6);
-  for (const side of [-1, 1])
-    animateParts(...pivot, (m, t) => {
+  animateParts(
+    ...pivot,
+    (m, t) => {
       think(t);
-      if (hidden) return m.makeScale(1e-4, 1e-4, 1e-4), false;
-      const phase = (walked / stride) * 2 * pi + (side > 0 ? 0 : pi);
-      place(m).multiply(S.makeTranslation(0, 0.00018 * max(0, cos(phase)), 0.00032 * sin(phase)));
+      if (hidden) m.makeScale(1e-4, 1e-4, 1e-4);
+      else place(m);
       return false;
-    }, () => tripod(hole[0], hole[1], side), 1.6);
+    },
+    () => body(hole[0], hole[1]),
+    1.6,
+  );
+  for (const side of [-1, 1])
+    animateParts(
+      ...pivot,
+      (m, t) => {
+        think(t);
+        if (hidden) return m.makeScale(1e-4, 1e-4, 1e-4), false;
+        const phase = (walked / stride) * 2 * pi + (side > 0 ? 0 : pi);
+        place(m).multiply(S.makeTranslation(0, 0.00018 * max(0, cos(phase)), 0.00032 * sin(phase)));
+        return false;
+      },
+      () => tripod(hole[0], hole[1], side),
+      1.6,
+    );
   // What it carries, held up in the jaws.
   const bit = r();
-  animateParts(...pivot, (m, t) => {
-    think(t);
-    if (hidden || !loaded) m.makeScale(1e-4, 1e-4, 1e-4);
-    else place(m);
-    return false;
-  }, () => add('pebble', hole[0], road + 0.0011, hole[1] + 0.0024, 0.0014 + bit * 0.0008, 0.0011, 0.0013 + bit * 0.0006, bit > 0.8 ? crust : crumb, 'white', 0.3, bit * 6, 0, 'velvet'), 1.6);
+  animateParts(
+    ...pivot,
+    (m, t) => {
+      think(t);
+      if (hidden || !loaded) m.makeScale(1e-4, 1e-4, 1e-4).setPosition(hidden ? 0 : x, 0, hidden ? 0 : z);
+      else place(m);
+      return false;
+    },
+    () =>
+      add(
+        'pebble',
+        hole[0],
+        road + 0.0011,
+        hole[1] + 0.0024,
+        0.0014 + bit * 0.0008,
+        0.0011,
+        0.0013 + bit * 0.0006,
+        bit > 0.8 ? crust : crumb,
+        'white',
+        0.3,
+        bit * 6,
+        0,
+        'velvet',
+      ),
+    1.6,
+  );
 }
 
 export function salAnts() {

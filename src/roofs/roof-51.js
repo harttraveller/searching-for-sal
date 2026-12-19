@@ -63,17 +63,24 @@ function screen() {
     W = 0.62,
     H = 0.5,
     D = 0.42;
-  for (const [dx, dz] of [[-0.25, -0.15], [0.25, -0.15], [-0.25, 0.15], [0.25, 0.15]]) box(x + dx, y0 / 2, z + dz, 0.05, y0, 0.05, paint, 'white');
+  for (const [dx, dz] of [
+    [-0.25, -0.15],
+    [0.25, -0.15],
+    [-0.25, 0.15],
+    [0.25, 0.15],
+  ])
+    box(x + dx, y0 / 2, z + dz, 0.05, y0, 0.05, paint, 'white');
   for (const y of [0.35, 0.8]) {
     box(x, y, z - 0.15, 0.55, 0.04, 0.03, paint, 'white');
     box(x, y, z + 0.15, 0.55, 0.04, 0.03, paint, 'white');
   }
   solid(x, y0 / 2, z, 0.58, y0, 0.36);
   // The box: bottom, roof with an air gap, louvred back and ends.
-  for(const s of [-1,1])for(const t of [-1,1]){
-    box(x+s*.297,y0+.267,z+t*.196,.036,.541,.036,paint);
-    box(x+s*.297,y0+.553,z+t*.196,.023,.034+s*.018,.023,paint);
-  }
+  for (const s of [-1, 1])
+    for (const t of [-1, 1]) {
+      box(x + s * 0.297, y0 + 0.267, z + t * 0.196, 0.036, 0.541, 0.036, paint);
+      box(x + s * 0.297, y0 + 0.553, z + t * 0.196, 0.023, 0.034 + s * 0.018, 0.023, paint);
+    }
   box(x, y0, z, W, 0.025, D, paint, 'white');
   box(x, y0 + H + 0.03, z, W + 0.08, 0.025, D + 0.1, paint, 'white');
   box(x, y0 + H + 0.06, z, W + 0.06, 0.025, D + 0.08, paint, 'white', 0, 0, 0.05);
@@ -87,12 +94,44 @@ function screen() {
   // its little bottle, and the card on a clip.
   const back = z + D / 2 - 0.03;
   box(x, y0 + 0.26, back, 0.5, 0.36, 0.01, 0xd9d4c4, 'wood');
-  for (const [dx, y, len] of [[-0.12, 0.33, 0.26], [-0.04, 0.33, 0.26], [0.06, 0.2, 0.3], [0.06, 0.34, 0.3]]) {
+  for (const [dx, y, len] of [
+    [-0.12, 0.33, 0.26],
+    [-0.04, 0.33, 0.26],
+    [0.06, 0.2, 0.3],
+    [0.06, 0.34, 0.3],
+  ]) {
     const horizontal = y > 0.25 && dx > 0;
-    if (horizontal) line(x + dx - 0.08, y0 + y, back - 0.012, x + dx + 0.16, y0 + y, back - 0.012, 0.005, 0xf2f2ee, 'pole', 'white', 'glass');
-    else line(x + dx, y0 + y - len / 2, back - 0.012, x + dx, y0 + y + len / 2, back - 0.012, 0.005, 0xf2f2ee, 'pole', 'white', 'glass');
+    if (horizontal)
+      line(
+        x + dx - 0.08,
+        y0 + y,
+        back - 0.012,
+        x + dx + 0.16,
+        y0 + y,
+        back - 0.012,
+        0.005,
+        0xf2f2ee,
+        'pole',
+        'white',
+        'glass',
+      );
+    else
+      line(
+        x + dx,
+        y0 + y - len / 2,
+        back - 0.012,
+        x + dx,
+        y0 + y + len / 2,
+        back - 0.012,
+        0.005,
+        0xf2f2ee,
+        'pole',
+        'white',
+        'glass',
+      );
   }
-  for (const dx of [-0.12, 0.06]) add('ball', x + dx, y0 + 0.19, back - 0.012, 0.012, 0.02, 0.012, 0xb32a22, 'white', 0, 0, 0, 'glass');
+  for (const dx of [-0.12, 0.06])
+    add('ball', x + dx, y0 + 0.19, back - 0.012, 0.012, 0.02, 0.012, 0xb32a22, 'white', 0, 0, 0, 'glass');
   pole(x - 0.04, y0 + 0.08, back - 0.02, 0.018, 0.05, 0xdfe6e8, 'white', 'glass');
   line(x - 0.04, y0 + 0.1, back - 0.02, x - 0.04, y0 + 0.2, back - 0.012, 0.004, 0xf4f0e2);
   card();
@@ -112,8 +151,10 @@ function screen() {
       reach: 1.6,
     },
     () => {
-      for (let k = 0; k < 9; k++) box(x, y0 + 0.04 + k * 0.052, z - D / 2, W - 0.02, 0.045, 0.012, paint, 'white', 0, 0.6);
-      for (const s of [-1, 1]) box(x + s * (W / 2 - 0.02), y0 + H / 2, z - D / 2 - 0.004, 0.04, H, 0.018, paint, 'white');
+      for (let k = 0; k < 9; k++)
+        box(x, y0 + 0.04 + k * 0.052, z - D / 2, W - 0.02, 0.045, 0.012, paint, 'white', 0, 0.6);
+      for (const s of [-1, 1])
+        box(x + s * (W / 2 - 0.02), y0 + H / 2, z - D / 2 - 0.004, 0.04, H, 0.018, paint, 'white');
       pole(x + W / 2 - 0.06, y0 + H / 2, z - D / 2 - 0.02, 0.008, 0.03, 0x8a8478, 'white', 'metal');
     },
   );
@@ -125,8 +166,14 @@ function screen() {
 function gauge() {
   const x = 1.95,
     z = -0.55;
-  for (const [dx, dz] of [[-0.12, 0], [0.12, 0], [0, -0.12], [0, 0.12]]) box(x + dx, 0.045, z + dz, 0.2, 0.09, 0.1, 0x8a4a35, 'brick', dx ? pi / 2 : 0);
-  vessel(x,.05,z,.1,.4,copper,'tin','metal');
+  for (const [dx, dz] of [
+    [-0.12, 0],
+    [0.12, 0],
+    [0, -0.12],
+    [0, 0.12],
+  ])
+    box(x + dx, 0.045, z + dz, 0.2, 0.09, 0.1, 0x8a4a35, 'brick', dx ? pi / 2 : 0);
+  vessel(x, 0.05, z, 0.1, 0.4, copper, 'tin', 'metal');
   solid(x, 0.2, z, 0.26, 0.4, 0.26);
   // The tube, with its water.
   pole(x, 0.3, z, 0.022, 0.32, 0xe6eef0, 'white', 'glass');
@@ -147,9 +194,9 @@ function gauge() {
       reach: 1.6,
     },
     () => {
-      vessel(x,.45,z,.105,.14,copper,'funnel','metal');
+      vessel(x, 0.45, z, 0.105, 0.14, copper, 'funnel', 'metal');
       ring(x, 0.59, z, 0.103, 0.006, 0xc98a5a, pi / 2, 0, 'metal');
-      vessel(x,.448,z,.1,.139,copper,'sleeve','metal');
+      vessel(x, 0.448, z, 0.1, 0.139, copper, 'sleeve', 'metal');
     },
   );
 }
@@ -177,12 +224,27 @@ function lantern() {
       line(-0.13, -0.1, 0, 0.13, -0.1, 0, 0.008, 0x2b2b2b, 'pole', 'white', 'metal');
       group(0, 0.02, 0, 0, () => {
         add('pole', 0, 0, 0, 0.22, 0.32, 0.22, 0x232323, 'white', pi / 2 - 0.35, 0, 0, 'metal');
-        lens = capture(() => add('pole', 0, 0.055, 0.162, 0.17, 0.01, 0.17, 0xffc36a, 'white', pi / 2 - 0.35, 0, 0, 'glow'));
-        for(const side of [-1,1]){
-          box(side*.102,.065,.178,.018,.216,.024,0x3a2a1a,'white',0,-.35,0,'metal');
-          box(0,.065+side*.093,.178-side*.034,.19,.016,.024,0x3a2a1a,'white',0,-.35,0,'metal');
+        lens = capture(() =>
+          add('pole', 0, 0.055, 0.162, 0.17, 0.01, 0.17, 0xffc36a, 'white', pi / 2 - 0.35, 0, 0, 'glow'),
+        );
+        for (const side of [-1, 1]) {
+          box(side * 0.102, 0.065, 0.178, 0.018, 0.216, 0.024, 0x3a2a1a, 'white', 0, -0.35, 0, 'metal');
+          box(
+            0,
+            0.065 + side * 0.093,
+            0.178 - side * 0.034,
+            0.19,
+            0.016,
+            0.024,
+            0x3a2a1a,
+            'white',
+            0,
+            -0.35,
+            0,
+            'metal',
+          );
         }
-        ring(0,.062,.17,.09,.009,0x302923,-.35,0,'metal');
+        ring(0, 0.062, 0.17, 0.09, 0.009, 0x302923, -0.35, 0, 'metal');
         for (const s of [-1, 1]) box(s * 0.1, 0.12, -0.08, 0.01, 0.06, 0.12, 0x2a2a2a, 'white', 0, -0.35, 0, 'metal');
       });
     });
@@ -201,16 +263,29 @@ function lantern() {
     },
   );
   const at = () => lens;
-  touch(x, head + 0.1, z, 0.22, 1.8, () => (on ? 'Switch off the lamp' : 'Switch on the lamp'), (audio) => {
-    on = !on;
-    throwOn.asleep = false;
-    for (const p of at()) tintPart(p, on ? 1 : 0.18);
-    audio.hand('switch', on);
-    worked.listen?.('switch', { id: 'roof-51-lamp' });
-  });
+  touch(
+    x,
+    head + 0.1,
+    z,
+    0.22,
+    1.8,
+    () => (on ? 'Switch off the lamp' : 'Switch on the lamp'),
+    (audio) => {
+      on = !on;
+      throwOn.asleep = false;
+      for (const p of at()) tintPart(p, on ? 1 : 0.18);
+      audio.hand('switch', on);
+      worked.listen?.('switch', { id: 'roof-51-lamp' });
+    },
+  );
   // A box on the deck by it: a swatch book of gels, open, and two cut frames.
   box(x + 0.4, 0.04, z + 0.25, 0.3, 0.08, 0.22, 0x3c3c3c, 'white', 0.3, 0, 0, 'metal');
-  for (const [k, c] of [[0, 0xe8a03a], [1, 0x3a7ad8], [2, 0xd8406a]]) box(x + 0.35 + k * 0.05, 0.085 + k * 0.003, z + 0.24, 0.12, 0.002, 0.12, c, 'white', 0.3 + k * 0.2, 0, 0, 'glass');
+  for (const [k, c] of [
+    [0, 0xe8a03a],
+    [1, 0x3a7ad8],
+    [2, 0xd8406a],
+  ])
+    box(x + 0.35 + k * 0.05, 0.085 + k * 0.003, z + 0.24, 0.12, 0.002, 0.12, c, 'white', 0.3 + k * 0.2, 0, 0, 'glass');
   return lens;
 }
 
@@ -218,11 +293,28 @@ function lantern() {
 function cloth() {
   const x = 3.854,
     z = -2.855;
-  const felt=cutout('clippedCloth',[[-.43,-.39],[.26,-.39],[.43,-.22],[.43,.39],[-.43,.39]],.006);
-  const fold=cutout('turnedCloth',[[.26,-.39],[.26,-.22],[.43,-.22]],.006);
-  add(felt,x,.267,z,1,1,1,0x2f5a3a,'white',0,.04,0,'velvet');
-  add(fold,x,.273,z,1,1,1,0x695338,'white',0,.04,0,'velvet');
-
+  const felt = cutout(
+    'clippedCloth',
+    [
+      [-0.43, -0.39],
+      [0.26, -0.39],
+      [0.43, -0.22],
+      [0.43, 0.39],
+      [-0.43, 0.39],
+    ],
+    0.006,
+  );
+  const fold = cutout(
+    'turnedCloth',
+    [
+      [0.26, -0.39],
+      [0.26, -0.22],
+      [0.43, -0.22],
+    ],
+    0.006,
+  );
+  add(felt, x, 0.267, z, 1, 1, 1, 0x2f5a3a, 'white', 0, 0.04, 0, 'velvet');
+  add(fold, x, 0.273, z, 1, 1, 1, 0x695338, 'white', 0, 0.04, 0, 'velvet');
 }
 
 export function roof51() {

@@ -32,27 +32,86 @@ export function railroadWatch() {
     hoop(0, 0.031, 0, 0.026, 0xd8c890, 0, 0, 'alloy');
     // The case and the enamel dial.
     add('pole', 0, 0.031, 0.003, 0.05, 0.008, 0.05, 0xd9c27a, 'white', pi / 2, 0, 0, 'alloy');
-    add(loft('watchFace',[[0,1],[0,0]],48),0,.031,.0072,.022,1,.022,0xf4efe2,'white',pi/2,0,0,'porcelain');
-    add('pole',0,.031,.0081,.0018,.0008,.0018,0xc59843,'white',pi/2,0,0,'alloy');
+    add(
+      loft(
+        'watchFace',
+        [
+          [0, 1],
+          [0, 0],
+        ],
+        48,
+      ),
+      0,
+      0.031,
+      0.0072,
+      0.022,
+      1,
+      0.022,
+      0xf4efe2,
+      'white',
+      pi / 2,
+      0,
+      0,
+      'porcelain',
+    );
+    add('pole', 0, 0.031, 0.0081, 0.0018, 0.0008, 0.0018, 0xc59843, 'white', pi / 2, 0, 0, 'alloy');
     tag('p51dial', 0, 0.0385, 0.0074, 0.013);
     // The minute track and the five-minute marks.
     for (let k = 0; k < 60; k++) {
       const a = (k / 60) * 2 * pi,
         r = 0.0195,
         l = k % 5 ? 0.0012 : 0.003;
-      box(Math.sin(a) * (r - l / 2), 0.031 + Math.cos(a) * (r - l / 2), 0.0075, k % 5 ? 0.0003 : 0.0007, l, 0.0002, 0x1a1a1a, 'white', 0, 0, -a, 'porcelain');
+      box(
+        Math.sin(a) * (r - l / 2),
+        0.031 + Math.cos(a) * (r - l / 2),
+        0.0075,
+        k % 5 ? 0.0003 : 0.0007,
+        l,
+        0.0002,
+        0x1a1a1a,
+        'white',
+        0,
+        0,
+        -a,
+        'porcelain',
+      );
     }
     // The pendant, its bow gone, and the crown.
     pole(0, 0.0585, 0.003, 0.0032, 0.006, 0xd9c27a, 'white', 'alloy');
     // The hands, on the hour of the city's clock; the seconds round the
     // small dial at six.
-    for (const [period, len, wide] of [[43200, 0.011, 0.0011], [3600, 0.0165, 0.0008]])
-      animateParts(0, 0.031, 0.0078, (m, t) => hands(m, t, period), () =>
-        box(0, 0.031 + len / 2 - 0.002, 0.0078 + (period === 3600 ? 0.0002 : 0), wide, len, 0.0003, 0x101012, 'white', 0, 0, 0, 'porcelain'),
+    for (const [period, len, wide] of [
+      [43200, 0.011, 0.0011],
+      [3600, 0.0165, 0.0008],
+    ])
+      animateParts(
+        0,
+        0.031,
+        0.0078,
+        (m, t) => hands(m, t, period),
+        () =>
+          box(
+            0,
+            0.031 + len / 2 - 0.002,
+            0.0078 + (period === 3600 ? 0.0002 : 0),
+            wide,
+            len,
+            0.0003,
+            0x101012,
+            'white',
+            0,
+            0,
+            0,
+            'porcelain',
+          ),
       );
     hoop(0, 0.0215, 0.0076, 0.0045, 0x3a3a3a, 0, 0, 'porcelain');
-    animateParts(0, 0.0215, 0.0079, (m, t) => hands(m, t, 60), () =>
-      box(0, 0.0215 + 0.0018, 0.0079, 0.0003, 0.0042, 0.0002, 0x101012, 'white', 0, 0, 0, 'porcelain'),
+    animateParts(
+      0,
+      0.0215,
+      0.0079,
+      (m, t) => hands(m, t, 60),
+      () => box(0, 0.0215 + 0.0018, 0.0079, 0.0003, 0.0042, 0.0002, 0x101012, 'white', 0, 0, 0, 'porcelain'),
     );
     // The glass, a watch crystal, over all.
   });
@@ -72,13 +131,22 @@ export function railroadWatch() {
     () => group(x + 0.004, 0, z, pi / 2, () => pole(0, 0.0628, 0.003, 0.0042, 0.0032, 0xc9b26a, 'white', 'alloy')),
   );
   // The pressman's card, pinned below.
-  slip('p51setback', -4.780, 0.012, z + 0.06, 0.04, 0xf0e8d4, pi / 2, -0.03);
+  slip('p51setback', -4.78, 0.012, z + 0.06, 0.04, 0xf0e8d4, pi / 2, -0.03);
   lamp(-4.735, 0, z + 0.075);
   pool(-4.715, z + 0.05, 0.12);
   wash(-4.782, 0.05, z + 0.06, 0.08, undefined, pi / 2);
   // Under the window to the north, the way up from Stop 8: a hole round
   // the old gas pipe, and the path worn from it.
-  mouth(-4.780, z - 0.42, 0.034, 0.03, pi / 2);
+  mouth(-4.78, z - 0.42, 0.034, 0.03, pi / 2);
   worn(-4.715, z - 0.42, -4.715, z - 0.05);
-  found(x + 0.05, 0, z, 0.2, 0.071, 'small-51-2-watch', 'The repeater', 'Found the railroad watch the short lease keep behind Ed Vega’s desk as a repeater of their despatch clock, and the card that says when to set it back.');
+  found(
+    x + 0.05,
+    0,
+    z,
+    0.2,
+    0.071,
+    'small-51-2-watch',
+    'The repeater',
+    'Found the railroad watch the short lease keep behind Ed Vega’s desk as a repeater of their despatch clock, and the card that says when to set it back.',
+  );
 }

@@ -1,3 +1,4 @@
+import { vane, sweep, mm, sectioned, oval } from "./assets/wildlife.js";
 // The knothole garden. The cedar fence between the yards of 46 and 48 is
 // 46's own (yards.js fence(2, 1): 44 boards on the party line x = +5 of
 // 46's yard frame, z -11.06 to -18.0, rails on the 46 side at y 0.217 and
@@ -45,20 +46,7 @@
 // cm up for 0.62 m); Fern's weed stand ends at z -14.8, the rain barrel is
 // at x 2.4. Nothing is added on the 48 side but the knot's own face.
 import * as T from "three";
-import {
-  add,
-  box,
-  ball,
-  plane,
-  line,
-  pole,
-  group,
-  solid,
-  canvas,
-  animateParts,
-  point,
-  pi,
-} from "./render.js";
+import { shapes, add, box, ball, plane, line, pole, group, solid, canvas, animateParts, point, pi } from "./render.js";
 import { label } from "./block.js";
 import { silver } from "./moss.js";
 import { scope, peep } from "./peephole.js";
@@ -161,11 +149,9 @@ function crateAndTray() {
       ])
         box(0.19 * s, y, 0, 0.018, hh, 0.5, crate[(s + 1) / 2], "wood");
       box(0, 0.135, 0.24 * s, 0.36, 0.27, 0.018, crate[2], "wood");
-      for (const t of [-1, 1])
-        box(0.18 * s, 0.135, 0.23 * t, 0.03, 0.27, 0.03, crate[1], "wood");
+      for (const t of [-1, 1]) box(0.18 * s, 0.135, 0.23 * t, 0.03, 0.27, 0.03, crate[1], "wood");
     }
-    for (let i = 0; i < 4; i++)
-      box(-0.15 + i * 0.1, 0.262, 0, 0.075, 0.016, 0.5, crate[i % 3], "wood");
+    for (let i = 0; i < 4; i++) box(-0.15 + i * 0.1, 0.262, 0, 0.075, 0.016, 0.5, crate[i % 3], "wood");
     // The tray: weathered cedar, a rim three centimetres high.
     const tray = 0x7a6a58;
     box(0, 0.278, 0, 0.622, 0.016, 0.622, tray, "wood");
@@ -176,6 +162,39 @@ function crateAndTray() {
     // The grit fills the tray to just under the rim.
     box(0, G - 0.006, 0, 0.59, 0.012, 0.59, 0xb9b2a4, "white");
     plane(0, G + 0.0004, 0, 0.59, 0.59, 0xffffff, "duetKnotGravel", 0, -pi / 2);
+    if (!shapes.smallBrook) {
+      const g = (shapes.smallBrook = new T.PlaneGeometry(1, 1, 40, 6)),
+        p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const a = p.getX(i) + 0.5,
+          u = STREAM[0] + (STREAM[1] - STREAM[0]) * a;
+        const v = stream(u) - p.getY(i) * (0.024 + 0.02 * a + 0.004 * sin(a * 41));
+        p.setXYZ(i, u, 0.003 + 0.0005 * sin(a * 70 + p.getY(i)), v);
+      }
+      g.computeVertexNormals();
+    }
+    add("smallBrook", 0, G, 0, 1, 1, 1, 0x7197a1, "white", 0, 0, 0, "glass");
+    for (let j = 0; j < 64; j++) {
+      const a = j / 64,
+        u = STREAM[0] + (STREAM[1] - STREAM[0]) * a;
+      const v = stream(u) + (j % 2 ? 1 : -1) * (0.012 + 0.01 * a + 0.003 * sin(a * 41));
+      add(
+        "pebble",
+        u,
+        G + 0.001,
+        v,
+        0.015,
+        0.007 + 0.003 * cos(j * 3),
+        0.01,
+        j % 3 ? 0x746c5c : 0xb2a793,
+        "white",
+        0,
+        j * 0.7,
+      );
+      if (j % 3 === 1)
+        for (let k = 0; k < 4; k++)
+          group(u, G + 0.002, v, j + k * 2.4, () => vane(0, 0.004, 0.004, 0.004, 0.003, 0.014, 0x68773e, -0.77));
+    }
   });
   solid(TX, 0.275, TZ, 0.62, 0.55, 0.62);
 }
@@ -304,8 +323,8 @@ function bridge() {
         (s0 + s1) / 2,
         2 * W,
         0.003,
-        hypot(s1 - s0, y1 - y0) + 0.0008,
-        red,
+        hypot(s1 - s0, y1 - y0) - 0.0008,
+        i % 2 ? 0xc7552a : 0xac321b,
         "wood",
         0,
         -slope,
@@ -315,28 +334,22 @@ function bridge() {
       const x = side * (W - 0.0012);
       for (const s of [-L, -L / 2, 0, L / 2, L]) {
         pole(x, arc(s) + 0.006, s, 0.0011, 0.012, red, "white");
-        if (Math.abs(s) === L)
-          ball(
-            x,
-            arc(s) + 0.0128,
-            s,
-            0.0032,
-            0.004,
-            0.0032,
-            0x2a2a28,
-            "white",
-            "metal",
-          );
+        if (Math.abs(s) === L) ball(x, arc(s) + 0.0128, s, 0.0032, 0.004, 0.0032, 0x2a2a28, "white", "metal");
       }
-      for (let i = 0; i < 6; i++) {
-        const s0 = -L + (2 * L * i) / 6,
-          s1 = s0 + (2 * L) / 6;
-        line(x, arc(s0) + 0.0115, s0, x, arc(s1) + 0.0115, s1, 0.001, red);
+      for (const [h, w, col] of [
+        [0.012, 0.0012, red],
+        [0.006, 0.00054, red],
+        [-0.002, 0.0018, 0x6f341e],
+      ]) {
+        const path = Array.from({ length: 9 }, (_, j) => {
+          const z = L * (j / 4 - 1);
+          return [x, arc(z) + h, z, w];
+        });
+        sweep("bridge" + h + side, path, col);
       }
     }
     // Footing stones at each end.
-    for (const s of [-1, 1])
-      ball(0, 0.002, s * (L + 0.006), 0.03, 0.01, 0.014, 0x6e6a62, "stone");
+    for (const s of [-1, 1]) ball(0, 0.002, s * (L + 0.006), 0.03, 0.01, 0.014, 0x6e6a62, "stone");
   });
 }
 
@@ -348,10 +361,10 @@ function lantern() {
     add("cap", 0, 0.007, 0, 0.022, 0.008, 0.022, stone, "stone");
     pole(0, 0.019, 0, 0.0045, 0.018, stone, "stone");
     box(0, 0.0305, 0, 0.022, 0.005, 0.022, stone, "stone");
-    box(0, 0.0405, 0, 0.016, 0.015, 0.016, stone, "stone");
-    // The fire box's windows, through both ways.
-    box(0, 0.041, 0, 0.0168, 0.008, 0.008, 0x1a1612, "white");
-    box(0, 0.041, 0, 0.008, 0.008, 0.0168, 0x1a1612, "white");
+    for (const s of [-1, 1])
+      for (const d of [-1, 1]) box(0.006 * s, 0.0405, 0.006 * d, 0.004, 0.015, 0.004, stone, "stone");
+    for (const y of [0.034, 0.047]) box(0, y, 0, 0.016, 0.003, 0.016, stone, "stone");
+    pole(0, 0.037, 0, 0.0032, 0.004, 0xcdab76);
     add("cap", 0, 0.0515, 0, 0.034, 0.008, 0.034, stone, "stone");
     pole(0, 0.0575, 0, 0.0025, 0.004, stone, "stone");
     ball(0, 0.061, 0, 0.0055, 0.0065, 0.0055, stone, "stone");
@@ -472,114 +485,51 @@ function fallen(r) {
 
 // The stake in the corner, facing the knothole, and the comb on the rim.
 function plank() {
-  label(
-    "duetKnotPlank",
-    "also seen|this way",
-    "#cdb187",
-    "#3b2f24",
-    "hand:fern:pencil",
-    3,
-  );
+  label("duetKnotPlank", "also seen|this way", "#cdb187", "#3b2f24", "hand:fern:pencil", 3);
   const u = 0.258,
     v = -0.22,
     lean = 0.75;
   line(u + 0.004, -0.012, v, u - 0.006, 0.03, v, 0.0018, 0xb89a6c, "twig");
-  plane(
-    u,
-    0.034,
-    v,
-    0.066,
-    0.022,
-    0xffffff,
-    "duetKnotPlank",
-    pi / 2,
-    -lean,
-    0,
-    "sign",
-  );
+  plane(u, 0.034, v, 0.066, 0.022, 0xffffff, "duetKnotPlank", pi / 2, -lean, 0, "sign");
   // Its backing: the plank itself, a little behind the lettered face.
-  box(
-    u - 0.0012 * cos(lean),
-    0.034 - 0.0012 * sin(lean),
-    v,
-    0.066,
-    0.022,
-    0.002,
-    0xb89a6c,
-    "wood",
-    pi / 2,
-    -lean,
-  );
+  box(u - 0.0012 * cos(lean), 0.034 - 0.0012 * sin(lean), v, 0.066, 0.022, 0.002, 0xb89a6c, "wood", pi / 2, -lean);
   // A tortoiseshell pocket comb, the rake, along the rim: spine and teeth.
-  box(0.1, 0.0195, -0.3065, 0.078, 0.003, 0.006, 0x5a3218, "white");
-  box(0.1, 0.0193, -0.3, 0.072, 0.0024, 0.007, 0x3e2210, "white");
+  sweep(
+    "plankStain",
+    [
+      [0.062, 0.019, -0.306, 0.0005],
+      [0.077, 0.019, -0.306, 0.002],
+      [0.127, 0.019, -0.306, 0.0025],
+      [0.139, 0.019, -0.306, 0.0002],
+    ],
+    0x5a3218,
+  );
+  for (const z of [-0.014, 0.014]) oval(u + 0.001, 0.0345, v + z, 0.0014, 0.0014, 0.0014, 0x795335);
 }
 
-// The knot, as it shows on either face of the board.
-function knot(x, side) {
-  const at = (dx) => x + side * dx;
-  // A round of grey where noses have been, the harder wood of the knot, and
-  // the hole: dark at the rim, lighter where the yard shows in its depth.
-  if (side > 0)
-    add(
-      "pole",
-      at(0.0003),
-      HOLE.y,
-      HOLE.z,
-      0.11,
-      0.0006,
-      0.09,
-      0x675646,
-      "wood",
-      0,
-      0,
-      pi / 2,
-    );
-  add(
-    "pole",
-    at(0.0007),
-    HOLE.y,
-    HOLE.z,
-    0.058,
-    0.0014,
-    0.05,
-    0x4a3626,
-    "wood",
-    0,
-    0,
-    pi / 2,
-  );
-  add(
-    "pole",
-    at(0.0012),
-    HOLE.y + 0.002,
-    HOLE.z,
-    0.035,
-    0.0014,
-    0.03,
-    0x120b06,
-    "white",
-    0,
-    0,
-    pi / 2,
-    "label",
-  );
-  if (side > 0)
-    add(
-      "pole",
-      at(0.0016),
-      HOLE.y - 0.004,
-      HOLE.z + 0.002,
-      0.014,
-      0.0008,
-      0.012,
-      0x4c4a38,
-      "white",
-      0,
-      0,
-      pi / 2,
-      "label",
-    );
+function knot(x = HOLE.x, side = 1) {
+  // Eccentric undulating rings around the dark recess in the fence board.
+  group(x, HOLE.y, HOLE.z, (side * pi) / 2, () => {
+    mm(() => {
+      for (let j = 0; j < 9; j++) {
+        const a = 14 + j * 3.7;
+        const pts = Array.from({ length: 33 }, (_, i) => {
+          const t = (i * pi) / 16,
+            r = a * (1 + 0.064 * sin(3 * t + j * 0.13) + 0.033 * cos(7 * t));
+          return [0.83 * r * cos(t) + 0.27 * j, 1.15 * r * sin(t) + 0.45 * j, 1.7 - 0.16 * j, 2.08 - 0.055 * j];
+        });
+        sweep(
+          "knotRing" + j,
+          pts,
+          [0x45311f, 0x684932, 0x836248, 0x654830, 0x856043, 0x73563e, 0x876c56, 0x796451, 0x81674f][j],
+          "white",
+          6,
+          48,
+        );
+      }
+      oval(0, 0, 0.2, 26, 35, 0.9, 0x160e09);
+    });
+  });
 }
 
 export function knotholeGarden() {

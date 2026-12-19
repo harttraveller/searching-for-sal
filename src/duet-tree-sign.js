@@ -1,3 +1,5 @@
+import {cutout} from './assets/yard-details.js';
+import { oval, coat } from "./assets/wildlife.js";
 // A small laminated sign staked in the tree bed outside Tiny Town, written
 // in a child's felt-tip as if by the plane tree itself: "Hello! I'm the
 // little plane tree out front. Please don't let your dog pee on me, I'm
@@ -166,23 +168,24 @@ function placard() {
   // A paint stirrer pushed into the mulch, leaning a little towards the tree.
   const lean = 0.06,
     mid = g + 0.19;
-  box(x, mid, z, 0.006, 0.4, 0.028, 0xd8b88a, "wood", 0, 0, lean);
+  const grain = coat("signLath", ["#dabc8b", "#d2b483", "#ba9563"], (c, w, h) => {
+    for (let i = 0; i < 180; i++) {
+      c.strokeStyle = i % 3 ? "#68433138" : "#ffeab64c";
+      c.lineWidth = (i % 5) + 1;
+      const x = i * 2.9;
+      c.beginPath();
+      c.moveTo(x, 0);
+      c.bezierCurveTo(x + 18, h * 0.37, x - 16, h * 0.61, x - 10, h);
+      c.stroke();
+    }
+  });
+  box(x, mid, z, 0.006, 0.4, 0.028, 0xffffff, grain, 0, 0, lean);
   // The card is stapled to the stirrer's sidewalk face, leaning with it.
   const cx = x - (y - mid) * lean + 0.0045;
   box(cx, y, z, 0.003, h + 0.012, w + 0.012, 0xe9efe9, "white", 0, 0, lean);
   plane(cx + 0.0018, y, z, w, h, 0xffffff, "duetTreeSign", pi / 2, -lean);
   for (const dz of [-0.02, 0.02])
-    ball(
-      cx + 0.0034,
-      y + h * 0.3,
-      z + dz,
-      0.004,
-      0.0016,
-      0.0016,
-      0xb8bcc0,
-      "white",
-      "metal",
-    );
+    ball(cx + 0.0034, y + h * 0.3, z + dz, 0.004, 0.0016, 0.0016, 0xb8bcc0, "white", "metal");
 }
 
 // Twig stakes along the sidewalk edge, two runs of string between them.
@@ -229,11 +232,42 @@ function biscuit() {
     y = g + 0.0012;
   plane(x, y, z, 0.075, 0.056, 0xffffff, "duetTreeNapkin", pi / 2, -pi / 2);
   group(x - 0.004, y + 0.006, z + 0.006, 0.5, () => {
-    const tan = 0xc8894c;
-    box(0, 0, 0, 0.042, 0.01, 0.014, tan, "white");
-    for (const sx of [-1, 1])
-      for (const sz of [-1, 1])
-        ball(sx * 0.022, 0, sz * 0.0075, 0.013, 0.01, 0.013, tan, "white");
+    const half = [
+      [0, 6],
+      [12, 6],
+      [16, 8],
+      [17, 11],
+      [19, 13],
+      [23, 13],
+      [26, 11],
+      [28, 8],
+      [28, 5],
+      [26, 2],
+      [25, 0],
+    ];
+    const up = [
+      ...half,
+      ...half
+        .slice(0, -1)
+        .reverse()
+        .map(([x, y]) => [x, -y]),
+    ];
+    const shape = cutout(
+      "dogBiscuit",
+      [
+        ...up,
+        ...up
+          .slice(1, -1)
+          .reverse()
+          .map(([x, y]) => [-x, y]),
+      ],
+      [],
+      10,
+      1.1,
+    );
+    add(shape, 0, 0, 0, 0.001, 0.001, 0.001, 0xc8894c, "white", pi / 2);
+    for (let j = -3; j <= 3; j++)
+      for (const s of [-1, 1]) oval(j * 0.006, 0.005, s * 0.003, 0.0016, 0.00042, 0.0015, 0x96562d);
   });
 }
 

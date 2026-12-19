@@ -37,19 +37,41 @@ export function felt46() {
     x0 = -2.2,
     x1 = -4.62;
   // The felt, cut from an old hammer cloth, laid in two lengths.
-  for(const [x,dz,w,a] of [[(x0+x1)/2+.6,0,1.2,0],[(x0+x1)/2-.6,.004,1.22,.01],[x0+.025,.6,1.2,pi/2]]){
-    group(x,0,z+dz,a,()=>{
-      box(0,.0006,0,w,.0012,.05,0x63656a,'white',0,0,0,'petal');
-      for(let k=0;k<42;k++){
-        const u=w*(k/42-.5),v=k%2?.025:-.025;
-        line(u,.001,v*.91,u+.004*Math.cos(k),.001+.00065*Math.sin(k),v*1.09,.00014,0x7f8085,'pole','white','petal');
+  for (const [x, dz, w, a] of [
+    [(x0 + x1) / 2 + 0.6, 0, 1.2, 0],
+    [(x0 + x1) / 2 - 0.6, 0.004, 1.22, 0.01],
+    [x0 + 0.025, 0.6, 1.2, pi / 2],
+  ]) {
+    group(x, 0, z + dz, a, () => {
+      box(0, 0.0006, 0, w, 0.0012, 0.05, 0x63656a, 'white', 0, 0, 0, 'petal');
+      for (let k = 0; k < 42; k++) {
+        const u = w * (k / 42 - 0.5),
+          v = k % 2 ? 0.025 : -0.025;
+        line(
+          u,
+          0.001,
+          v * 0.91,
+          u + 0.004 * Math.cos(k),
+          0.001 + 0.00065 * Math.sin(k),
+          v * 1.09,
+          0.00014,
+          0x7f8085,
+          'pole',
+          'white',
+          'petal',
+        );
       }
     });
   }
   // From the foot of the bed it turns to the skirting under the window.
   plane(x0 + 0.025, 0.0013, z + 0.6, 0.05, 1.2, 0x5e6066, 'white', 0, -pi / 2, 0, 'petal');
   // Tacks at the joins.
-  for (const [x, zz] of [[x0 + 0.02, z], [(x0 + x1) / 2, z + 0.02], [(x0 + x1) / 2, z - 0.018], [x0 + 0.02, z + 1.18]])
+  for (const [x, zz] of [
+    [x0 + 0.02, z],
+    [(x0 + x1) / 2, z + 0.02],
+    [(x0 + x1) / 2, z - 0.018],
+    [x0 + 0.02, z + 1.18],
+  ])
     pole(x, 0.0016, zz, 0.0018, 0.0006, 0x9a9a96, 'white', 'alloy');
   // The trolley, on the felt under the bed.
   const tx = -3.15;
@@ -64,7 +86,13 @@ export function felt46() {
       kind: 'thing',
       time: 1.4,
       reach: 1.4,
-      then: (o) => o && egg('46-3-trolley', 'On the felt', 'Pushed the bearers’ trolley along the felt under Jules Moss’s bed without a sound.'),
+      then: (o) =>
+        o &&
+        egg(
+          '46-3-trolley',
+          'On the felt',
+          'Pushed the bearers’ trolley along the felt under Jules Moss’s bed without a sound.',
+        ),
     },
     () => {
       group(tx, 0.0062, z, 0, () => {
@@ -79,7 +107,22 @@ export function felt46() {
         line(-0.028, 0.006, 0.008, -0.05, 0.014, 0.004, 0.0004, 0x2a2622, 'pole', 'white', 'alloy');
         // Four shirt buttons for wheels, on pin axles.
         for (const a of [-1, 1])
-          for (const b of [-1, 1]) add('pole', a * 0.019, -0.0015, b * 0.02, 0.0095, 0.0018, 0.0095, 0xf0ece0, 'white', pi / 2, 0, 0, 'porcelain');
+          for (const b of [-1, 1])
+            add(
+              'pole',
+              a * 0.019,
+              -0.0015,
+              b * 0.02,
+              0.0095,
+              0.0018,
+              0.0095,
+              0xf0ece0,
+              'white',
+              pi / 2,
+              0,
+              0,
+              'porcelain',
+            );
       });
     },
   );
@@ -92,5 +135,13 @@ export function felt46() {
   // The rule, on a card propped against a bed leg's foot.
   slip('j46rule', -3.3, 0.022, z - 0.06, 0.045, 0xe6dcc4, 0, -0.35);
   ball(-3.3, 0.004, z - 0.068, 0.012, 0.008, 0.008, 0x9a8f7c, 'white', 'petal');
-  found('46-3-felt', 'No wheels on the boards', 'Went in under Jules Moss’s bed along the bearers’ felt.', -3.3, 0, z, 0.3);
+  found(
+    '46-3-felt',
+    'No wheels on the boards',
+    'Went in under Jules Moss’s bed along the bearers’ felt.',
+    -3.3,
+    0,
+    z,
+    0.3,
+  );
 }

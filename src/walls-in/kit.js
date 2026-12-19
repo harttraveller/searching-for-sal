@@ -4,7 +4,8 @@
 // plaster into the room. Marks go on the shared sheet (sheet.js, one draw
 // call a room); the few solid pieces are plain boxes, poles and balls in
 // the room's own batches.
-import { box, pole, ball, line, plane, group, pi } from '../render.js';
+import * as T from 'three';
+import { shapes, add, box, pole, ball, line, plane, group, pi } from '../render.js';
 import { swing } from '../works.js';
 import { mark } from './sheet.js';
 
@@ -34,6 +35,7 @@ export function nail(x, y) {
 }
 function stub(x, y, len = 0.022, col = nailCol, r = 0.0026) {
   line(x, y, 0, x, y - 0.004, len, r, col);
+  line(x, y - 0.004, len, x, y - 0.0044, len + 0.002, r * 2.2, col);
 }
 // Where a picture hung for twenty years, and its nail.
 export function ghost(x, y, w, h, nailToo = true) {
@@ -123,11 +125,43 @@ export function thermostat(x, y, col = 0xe6dfcd) {
 }
 // An outlet, and if 'scorched' the soot up the wall from the time it burned.
 export function outlet(x, y, scorched = false, col = 0xe9e2d0) {
-  box(x, y, 0.004, 0.072, 0.115, 0.008, col);
-  for (const s of [-1, 1]) {
-    box(x - 0.007, y + s * 0.026, 0.0085, 0.003, 0.012, 0.002, 0x2a2624);
-    box(x + 0.007, y + s * 0.026, 0.0085, 0.003, 0.015, 0.002, 0x2a2624);
+  if (!shapes.duplexPlate) {
+    const plate = new T.Shape();
+    plate.moveTo(-0.035, -0.056);
+    plate.lineTo(-0.035, 0.056);
+    plate.lineTo(0.035, 0.056);
+    plate.lineTo(0.035, -0.056);
+    plate.closePath();
+    for (const s of [-1, 1]) {
+      const center = s * 0.026;
+      for (const t of [-1, 1]) {
+        const a = t * 0.007,
+          b = center + 0.005,
+          h = t < 0 ? 0.007 : 0.006;
+        const slit = new T.Path();
+        slit.moveTo(a - 0.0016, b - h);
+        slit.lineTo(a + 0.0016, b - h);
+        slit.lineTo(a + 0.0016, b + h);
+        slit.lineTo(a - 0.0016, b + h);
+        slit.closePath();
+        plate.holes.push(slit);
+      }
+      const ground = new T.Path();
+      ground.absarc(0, center - 0.008, 0.0035, 0, pi * 2, false);
+      plate.holes.push(ground);
+    }
+    shapes.duplexPlate = new T.ExtrudeGeometry(plate, {
+      depth: 0.005,
+      bevelSegments: 2,
+      bevelSize: 0.00065,
+      bevelThickness: 0.0008,
+      curveSegments: 6,
+    });
   }
+  box(x, y, 0.0015, 0.057, 0.09, 0.002, 0x241f1c);
+  add('duplexPlate', x, y, 0.0027, 1, 1, 1, col);
+  line(x, y, 0.008, x, y, 0.0093, 0.0032, brassCol);
+  box(x, y, 0.00935, 0.0048, 0.0006, 0.0002, 0x483a31, 'white', 0, 0, 0.32);
   if (scorched) mark('scorch', x, y + 0.2, off, 0.15, 0.36);
 }
 // A notice under two drawing pins.

@@ -1,3 +1,4 @@
+import { mm, sweep, oval, sectioned } from "./assets/wildlife.js";
 // The keystone over the middle window of 48's third floor, Ari and Luis's
 // front room. In 1892 the carver who cut the lintels for A. Schulte's new
 // building gave this one keystone a face: a curly-headed, bearded fellow
@@ -19,7 +20,7 @@
 // tin-can phone is at the bay by the party wall with 50; the ghost sign is
 // a floor below.
 import * as T from "three";
-import { ball, box, group, animateParts, eye, pi } from "./render.js";
+import { ball, box, ring, group, animateParts, eye, pi } from "./render.js";
 import { floors } from "./geography.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
@@ -112,7 +113,7 @@ const turn = new T.Euler(),
   zero = new T.Vector3(),
   unit = new T.Vector3(1, 1, 1);
 
-function eyeball(s) {
+function eyeball(s = 1) {
   animateParts(
     s * EYE.x,
     EYE.y,
@@ -124,9 +125,17 @@ function eyeball(s) {
       return false;
     },
     () => {
-      ball(0, 0, 0, EYE.r * 2, EYE.r * 2, EYE.r * 2, FACE);
-      // A drilled pupil, as the old carvers did it.
-      ball(0, 0.001, EYE.r * 0.82, 0.011, 0.011, 0.008, DEEP);
+      mm(
+        () => {
+          oval(0, 0, 0, 34, 32, 34, FACE);
+          ring(0, 0, 15.9, 6.1, 0.75, GRIME);
+          oval(0, 0, 16.6, 11, 12, 3, DEEP);
+          oval(-1, 1, 17.9, 3, 3, 1, GRIME);
+        },
+        s * EYE.x,
+        EYE.y,
+        EYE.z,
+      );
     },
     30,
   );
@@ -134,7 +143,7 @@ function eyeball(s) {
 
 // The upper lids are heavy stone hoods. The one on his right (the
 // visitor's left) is the one that winks.
-function lid(s, winks) {
+function lid(s = 1, winks = false) {
   animateParts(
     s * EYE.x,
     EYE.y,
@@ -146,7 +155,36 @@ function lid(s, winks) {
       return false;
     },
     () => {
-      ball(0, 0.014, 0.004, 0.04, 0.019, 0.032, FACE);
+      mm(
+        () => {
+          sectioned(
+            "whistlerLid",
+            [
+              [3, 17, 16, 2],
+              [5, 19, 17, 2],
+              [8, 18, 16, 2],
+              [12, 15, 13, 2],
+              [16, 10, 10, 2],
+              [19, 0, 0, 2],
+            ],
+            FACE,
+          );
+          sweep(
+            "whistlerRim",
+            [
+              [-18, 4, 3, 0.9],
+              [-13, 5, 13, 1.6],
+              [0, 5, 19, 2],
+              [13, 5, 13, 1.6],
+              [18, 4, 3, 0.9],
+            ],
+            GRIME,
+          );
+        },
+        s * EYE.x,
+        EYE.y,
+        EYE.z,
+      );
     },
     30,
   );
@@ -167,36 +205,64 @@ function mouth() {
     },
     () => {
       // Pursed lips, a ring of stone round a small dark O.
-      ball(0, 0, 0, 0.042, 0.03, 0.026, FACE);
-      ball(0, 0, 0.011, 0.012, 0.01, 0.008, DEEP);
+      mm(
+        () => {
+          group(
+            0,
+            0,
+            0,
+            0,
+            () =>
+              sectioned(
+                "whistlerLips",
+                [
+                  [0, 18, 12],
+                  [7, 17, 11],
+                  [14, 12, 8],
+                  [17, 10, 7],
+                  [19, 8, 6],
+                  [17, 5, 3],
+                  [9, 5, 3],
+                ],
+                FACE,
+              ),
+            1,
+            pi / 2,
+          );
+          oval(0, 0, 13, 10, 6, 4, DEEP);
+        },
+        0,
+        2.596,
+        F - 0.006,
+      );
     },
     30,
   );
 }
 
-function curls(cx, cy, r, from, to, n, size, z, seed) {
+function curls(cx = 0, cy = 0, r = 0.118, from = 0.25, to = pi - 0.25, n = 7, size = 0.046, z = 0, seed = 921) {
   const v = variation(seed);
   for (let i = 0; i < n; i++) {
-    const a = from + ((to - from) * i) / (n - 1);
-    const q = size * v(0.85, 1.15);
-    ball(
+    const a = from + ((to - from) * i) / (n - 1),
+      q = size * v(0.94, 1.12);
+    group(
       cx + r * cos(a),
       cy + r * sin(a),
-      z + v(-0.004, 0.004),
+      z + v(-0.002, 0.002),
+      0,
+      () => {
+        oval(0, 0, 0.1, 1.12, 1, 0.65, FACE);
+        const spiral = Array.from({ length: 23 }, (_, j) => {
+          const t = j / 22,
+            b = pi * (t * 3.1 + 0.18),
+            d = 0.57 - 0.52 * t;
+          return [d * cos(b), d * sin(b), 0.18 + t * 0.32, 0.191 - 0.105 * t];
+        });
+        sweep("carvedScroll", spiral, FACE, "white", 10, 34);
+      },
       q,
-      q * v(0.9, 1.1),
-      q * 0.8,
-      FACE,
-    );
-    // The carver's drill hole at the heart of each curl.
-    ball(
-      cx + r * cos(a),
-      cy + r * sin(a),
-      z + q * 0.38,
-      q * 0.3,
-      q * 0.3,
-      0.006,
-      DEEP,
+      0,
+      a,
     );
   }
 }
@@ -213,39 +279,49 @@ export function keystoneFace() {
       box(0, 2.884, 0.27, 0.33, 0.012, 0.26, STONE);
 
       // The face: a broad oval with a heavy brow.
-      ball(0, FY, F - 0.03, 0.2, 0.27, 0.06, FACE);
+      oval(0, FY, F - 0.03, 0.2, 0.27, 0.06, FACE);
       for (const s of [-1, 1]) {
-        // Brow, knitted a little in the middle.
-        box(
-          s * 0.036,
-          2.737,
-          F + 0.001,
-          0.062,
-          0.017,
-          0.024,
-          FACE,
-          "white",
+        mm(
+          () => {
+            sweep(
+              "stoneBrow" + s,
+              [
+                [4 * s, 21, 9, 4],
+                [21 * s, 24, 12, 10],
+                [49 * s, 28, 9, 10],
+                [70 * s, 19, 1, 3],
+              ],
+              FACE,
+            );
+            oval(s * 34, 0, 2, 44, 34, 14, DEEP);
+            sweep(
+              "stoneRim" + s,
+              [
+                [14 * s, 0, 6, 3],
+                [23 * s, -11, 11, 4],
+                [37 * s, -14, 13, 4],
+                [51 * s, -8, 11, 4],
+                [57 * s, 1, 5, 2],
+              ],
+              FACE,
+            );
+            oval(s * 50, -74, 0, 56, 50, 36, FACE);
+            sweep(
+              "whisker" + s,
+              [
+                [0, -90, 9, 4],
+                [11 * s, -88, 17, 8],
+                [25 * s, -91, 18, 9],
+                [49 * s, -90, 14, 7],
+                [59 * s, -82, 13, 5],
+                [53 * s, -78, 12, 1],
+              ],
+              FACE,
+            );
+          },
           0,
-          0,
-          s * 0.16,
-        );
-        // Sockets, so the eyes sit back in shadow.
-        ball(s * EYE.x, EYE.y, F - 0.006, 0.044, 0.034, 0.012, DEEP);
-        // Cheeks puffed up for the whistle.
-        ball(s * 0.05, 2.638, F - 0.008, 0.056, 0.05, 0.036, FACE);
-        // A moustache sweeping out from under the nose.
-        box(
-          s * 0.026,
-          2.62,
-          F + 0.004,
-          0.05,
-          0.012,
-          0.014,
-          FACE,
-          "white",
-          0,
-          0,
-          s * 0.35,
+          EYE.y,
+          EYE.z,
         );
         // Rain has run from his eyes for a century: two dark streaks.
         box(s * (EYE.x + 0.004), 2.68, F + 0.002, 0.004, 0.03, 0.004, GRIME);
@@ -255,8 +331,7 @@ export function keystoneFace() {
       // A long nose with a bump in it, and two nostrils.
       ball(0, 2.668, F + 0.006, 0.026, 0.056, 0.03, FACE);
       ball(0, 2.646, F + 0.012, 0.03, 0.022, 0.026, FACE);
-      for (const s of [-1, 1])
-        ball(s * 0.008, 2.641, F + 0.016, 0.006, 0.005, 0.006, DEEP);
+      for (const s of [-1, 1]) ball(s * 0.008, 2.641, F + 0.016, 0.006, 0.005, 0.006, DEEP);
 
       // Hair, a crown of curls; beard, another ring of them under the chin.
       curls(0, 2.69, 0.118, 0.25, pi - 0.25, 7, 0.046, F - 0.026, 921);

@@ -1,3 +1,4 @@
+import { label } from './block.js';
 import { walkHead } from './street-furniture.js';
 import { whiteHorse } from './neighbors.js';
 import { skyPaint, hourSky, hourUniforms } from './weather.js';
@@ -162,7 +163,18 @@ function dress(x, z, dir, s, j, h) {
       trim(fx - s * 1.08, y + 0.5, z - 1.6, 0.04, 0.04, 4.6, dark);
       trim(fx - s * 1.08, y + 0.95, z - 1.6, 0.05, 0.05, 4.6, dark);
       for (const t of [-1, 1]) trim(fx - s * 1.08, y + 0.48, z - 1.6 + t * 2.28, 0.04, 0.95, 0.04, dark);
-      box(fx - s * 0.6, y - 1.55, z - 1.6, 0.6, 0.05, 3.9, dark, 'white', 0, 0.68, 0, 'ledge');
+      const xx = fx - s * 0.58;
+      for (let k = 0; k < 13; k++) {
+        const t = (k + 0.5) / 13;
+        trim(xx, y - 3.17 * t, z - 3.29 + 3.38 * t, 0.678, 0.058, 0.278, dark);
+      }
+      for (const side of [-1, 1]) {
+        const u = xx + side * 0.333;
+        for (const dy of [-0.049, 0.878])
+          line(u, y + dy, z - 3.29, u, y + dy - 3.17, z + 0.09, 0.034, dark, 'box', 'white', 'ledge');
+        for (const t of [0, 0.33, 0.67, 1])
+          trim(u, y + 0.418 - 3.17 * t, z - 3.29 + 3.38 * t, 0.045, 0.963, 0.045, dark);
+      }
     }
   }
 }
@@ -190,22 +202,30 @@ function parked(x, z, yaw, c, type, taxi) {
     trim(0, 0.354, -2.472, 1.57, 0.041, 0.029, silver);
     for (const t of [-1, 1]) {
       trim(0, 0.413, t > 0 ? 2.461 : -2.492, 0.34, 0.148, 0.019, 0xe6a539);
+      const plate = taxi ? 'T5386C' : type === 2 ? 'MLH 4710' : type === 1 ? 'JGN 3014' : 'KXA 1165';
+      plane(
+        0,
+        0.413,
+        t > 0 ? 2.471 : -2.502,
+        0.332,
+        0.145,
+        0xffffff,
+        label('parked-' + plate, 'NEW YORK|' + plate, '#edad42', '#1d202b', 'Arial', 2.29),
+        t > 0 ? 0 : pi,
+        0,
+        0,
+        'label',
+      );
+      for (const seam of [-1.009, -0.132, 0.923]) {
+        const z = seam === -0.132 && type === 2 ? -0.55 : seam;
+        const u = t * (seam < 0.7 ? 0.942 : 0.938);
+        line(u - t * 0.017, 0.301, z, u, 0.779, z, 0.007, dark, 'box', 'white', 'ledge');
+        line(u, 0.779, z, u - t * 0.009, 0.852, z, 0.007, dark, 'box', 'white', 'ledge');
+        if (seam < 0 && (type !== 2 || seam > -0.8)) trim(u, 0.792, z + 0.123, 0.024, 0.032, 0.157, silver);
+      }
       trim(t * 0.891, 0.967, 0.767, 0.223, 0.121, 0.158, c);
       trim(t * 0.916, 0.842, -0.062, 0.021, 0.038, 2.698, silver, 0.03);
-      box(
-        t * 0.805,
-        1.176,
-        type === 2 ? -0.55 : -0.214,
-        0.057,
-        0.541,
-        0.097,
-        dark,
-        'white',
-        0,
-        0,
-        t * 0.264,
-        'ledge',
-      );
+      box(t * 0.805, 1.176, type === 2 ? -0.55 : -0.214, 0.057, 0.541, 0.097, dark, 'white', 0, 0, t * 0.264, 'ledge');
       trim(t * 0.583, 0.593, 2.401, 0.381, 0.151, 0.049, 0xd8d4c8);
       trim(t * 0.594, 0.612, -2.444, 0.361, 0.163, 0.058, 0x8a1d14);
       for (const u of [-1, 1]) {
@@ -470,19 +490,36 @@ function corner(x, z, dir, s, j, h) {
           trim(0, 0, 0, 4.745, 0.093, 0.941, dark);
           trim(0, 0.883, 0.441, 4.779, 0.069, 0.056, dark);
           for (let k = -8; k <= 8; k++) trim(0.287 * k, 0.444, 0.446, 0.038, 0.888, 0.036, dark);
-          for (let t of [-1, 1])
-            box(0, 1.582, t * 0.36, 4.848, 0.081, 0.065, dark, 'white', 0, 0, i % 2 ? -0.71 : 0.71, 'ledge');
-          for (let k = -4; k <= 4; k++)
-            trim(0.397 * k, (i % 2 ? -1 : 1) * 0.338 * k + 1.588, 0, 0.324, 0.057, 0.754, dark);
+          const slope = i % 2 ? -1 : 1;
+          for (const t of [-1, 1]) {
+            for (const dy of [-0.036, 0.874])
+              line(
+                -1.842 * slope,
+                dy,
+                t * 0.36,
+                1.842 * slope,
+                3.17 + dy,
+                t * 0.36,
+                0.028,
+                dark,
+                'box',
+                'white',
+                'ledge',
+              );
+            for (let k = 0; k < 6; k++)
+              trim((k / 5 - 0.5) * 3.684 * slope, 0.427 + k * 0.634, t * 0.36, 0.036, 0.922, 0.039, dark);
+          }
+          for (let k = 0; k < 15; k++) {
+            const t = (k + 0.5) / 15;
+            trim((t - 0.5) * 3.684 * slope, 3.17 * t, 0, 0.258, 0.053, 0.756, dark);
+          }
         });
       }
     });
   }
   group(x - s * 7.512, 0, z, (-s * pi) / 2, () => {
     for (const t of [-1, 1])
-      group(2.681 * t, 0, 0, 0, () =>
-        bay(5.349, 8 + ((id + 4 + (t > 0 ? 1 : 0)) % 8), j < 3 && t < 0, j !== 0),
-      );
+      group(2.681 * t, 0, 0, 0, () => bay(5.349, 8 + ((id + 4 + (t > 0 ? 1 : 0)) % 8), j < 3 && t < 0, j !== 0));
   });
 }
 function moreStreet(dir) {

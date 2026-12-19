@@ -1,6 +1,7 @@
-import { loft,pipe } from '../assets/profiles.js';
+import { garment } from '../assets/household.js';
+import { loft, pipe } from '../assets/profiles.js';
 import { vessel } from '../assets/miniatures.js';
-import { add } from '../render.js';
+import { shapes, add } from '../render.js';
 // The Night Owl's floor and back wall, in the shop frame (x across the
 // room, +z toward the street): four small tables with candles in red
 // glass and chairs turned to the band; chairs for the table in the window;
@@ -47,8 +48,18 @@ export function chair(x, z, yaw) {
 }
 // A matchbook, folded, lying on a top.
 function matches(x, y, z, yaw) {
-  box(x, y + 0.003, z, 0.04, 0.006, 0.054, 0xe8dcc0, 'white', yaw);
-  flatSlip('owlMatch', x, y + 0.0062, z, 0.036, 0x7c1c1e, yaw);
+  group(x, y, z, yaw, () => {
+    const cover = 0x7c1c1e;
+    for (const h of [0.0006, 0.0058]) box(0, h, 0, 0.04, 0.001, 0.052, cover);
+    for (const side of [-1, 1]) box(0, 0.003, side * 0.026, 0.04, 0.006, 0.001, cover);
+    for (let j = 0; j < 10; j++) {
+      box(-0.017 + j * 0.0037, 0.0028, 0.002, 0.003, 0.0029, 0.035, 0xd8bb86);
+      ball(-0.017 + j * 0.0037, 0.003, -0.017, 0.0037, 0.004, 0.006, 0x342d28);
+    }
+    box(0, 0.0068, 0.021, 0.04, 0.001, 0.01, 0xaa4838);
+    box(0, 0.0074, 0.021, 0.034, 0.0004, 0.005, 0x40261a);
+    flatSlip('owlMatch', 0, 0.0065, -0.006, 0.035, 0xd4a76a);
+  });
 }
 // A cabaret table: an iron pedestal, a walnut top with a brass rim, a
 // candle in a red glass on it and whatever was left there.
@@ -58,8 +69,31 @@ function table(i, x, z) {
     pole(0, 0.38, 0, 0.028, 0.72, black, 'white', 'metal');
     pole(0, top - 0.015, 0, 0.31, 0.03, walnut, 'wood');
     // Linen, ironed this afternoon, dropping a hand's width over the edge.
-    pole(0, top - 0.07, 0, 0.322, 0.14, 0xe8dfcb);
-    pole(0, top + 0.0006, 0, 0.32, 0.001, 0xf0e8d6);
+    if (!shapes.cabaretCloth) {
+      const cloth = loft(
+        'cabaretCloth',
+        [
+          [-0.137, 0.326],
+          [-0.07, 0.322],
+          [-0.015, 0.314],
+          [0, 0.309],
+          [0.001, 0.29],
+          [0.001, 0],
+        ],
+        88,
+      );
+      const geo = shapes[cloth],
+        p = geo.attributes.position;
+      for (let j = 0; j < p.count; j++) {
+        const a = (j * 2 * pi) / 88,
+          drop = Math.max(-p.getY(j), 0) / 0.137;
+        const ripple = Math.sin(a * 16) + 0.6 * Math.cos(a * 9 + 0.36) + 0.41 * Math.cos(a * 23 + drop);
+        const f = 1 + 0.037 * ripple * drop;
+        p.setXYZ(j, p.getX(j) * f, p.getY(j) + 0.009 * drop * ripple, p.getZ(j) * f);
+      }
+      geo.computeVertexNormals();
+    }
+    add('cabaretCloth', 0, top, 0, 1, 1, 1, 0xe8dfcb, 'white', 0, i * 0.64);
     solid(0, top / 2, 0, 0.58, top, 0.58);
     handhold('Little table at the Night Owl', point(0, 0, 0), point(1, 0, 0), 0.6, 0.6, top, true);
     candle(-0.06, top, -0.04, 0.12, -0.12, matches, 0.4 + i);
@@ -69,7 +103,7 @@ function table(i, x, z) {
         [0.14, 0.06, true],
         [0.03, 0.15, false],
       ]) {
-        pole(u, top + 0.04, v, 0.036, 0.08, 0xe7dccb, 'white', 'bottleglass');
+        vessel(u, top, v, 0.036, 0.08, 0xe7dccb, 'tin', 'bottleglass');
         if (full) pole(u, top + 0.025, v, 0.032, 0.045, 0x9a4f1a, 'white', 'bottleglass');
       }
     }
@@ -81,10 +115,22 @@ function table(i, x, z) {
   });
   // Chairs turned toward the band, which plays from the left wall.
   const seats = {
-    0: [[0.42, 0, pi / 2 + 0.25], [0, -0.43, pi / 2 + 0.9]],
-    1: [[0.42, 0, pi / 2 + 0.15], [0.05, 0.43, pi / 2 - 0.6]],
-    2: [[0.42, -0.05, pi / 2 + 0.4], [0.05, 0.4, pi / 2 - 0.3]],
-    3: [[0.4, 0.02, pi / 2 + 0.2], [-0.05, 0.42, pi / 2 - 0.4]],
+    0: [
+      [0.42, 0, pi / 2 + 0.25],
+      [0, -0.43, pi / 2 + 0.9],
+    ],
+    1: [
+      [0.42, 0, pi / 2 + 0.15],
+      [0.05, 0.43, pi / 2 - 0.6],
+    ],
+    2: [
+      [0.42, -0.05, pi / 2 + 0.4],
+      [0.05, 0.4, pi / 2 - 0.3],
+    ],
+    3: [
+      [0.4, 0.02, pi / 2 + 0.2],
+      [-0.05, 0.42, pi / 2 - 0.4],
+    ],
   }[i];
   for (const [u, v, yaw] of seats) chair(x + u, z + v, -yaw);
 }
@@ -95,27 +141,52 @@ function stand() {
     box(0, 0.5, 0, 0.44, 1.0, 0.32, walnut, 'wood');
     box(0, 0.02, 0, 0.5, 0.04, 0.38, black);
     solid(0, 0.55, 0, 0.46, 1.1, 0.34);
-    group(0, 1.04, 0.0, 0, () => {
-      box(0, 0, 0, 0.5, 0.025, 0.4, 0x3a2114, 'wood');
-      // The book, open flat on the slope.
-      group(0, 0.017, 0, 0, () => {
-        box(0, 0, 0, 0.4, 0.012, 0.27, 0x2a2a3a, 'white', 0, -0.3);
-        slip('owlBookL', -0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
-        slip('owlBookR', 0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
-        line(0, 0.009, -0.12, 0, 0.009, 0.12, 0.003, 0x6b5a44);
-        line(0.03, 0.012, 0.12, 0.16, 0.012, 0.05, 0.0035, 0x1d2a4a);
-      });
-    },1,-.3);
+    group(
+      0,
+      1.04,
+      0.0,
+      0,
+      () => {
+        box(0, 0, 0, 0.5, 0.025, 0.4, 0x3a2114, 'wood');
+        // The book, open flat on the slope.
+        group(0, 0.017, 0, 0, () => {
+          box(0, 0, 0, 0.4, 0.012, 0.27, 0x2a2a3a, 'white', 0, -0.3);
+          slip('owlBookL', -0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
+          slip('owlBookR', 0.1, 0.004, 0.002, 0.17, 0xf1e6cc, 0, -pi / 2);
+          line(0, 0.009, -0.12, 0, 0.009, 0.12, 0.003, 0x6b5a44);
+          line(0.03, 0.012, 0.12, 0.16, 0.012, 0.05, 0.0035, 0x1d2a4a);
+        });
+      },
+      1,
+      -0.3,
+    );
     // Gooseneck lamp clamped to the right edge.
-    box(.225,1.013,-.14,.055,.047,.059,brass,'white',0,-.3);
-    pole(.225,1.049,-.14,.015,.044,black);
-    const stem=pipe('hostLamp',[[.225,1.04,-.14],[.225,1.24,-.14],[.203,1.33,-.11],[.114,1.384,-.026],[.06,1.364,.02]],.008);
-    add(stem,0,0,0,1,1,1,brass);
-    const shade=loft('hostBell',[[0,.052],[.008,.052],[.019,.039],[.034,.024],[.054,.019],[.054,0]]);
-    add(shade,.06,1.313,.02,1,1,1,0x2c4a36);
-    ball(.06,1.32,.02,.047,.039,.047,0xffd38a,'white','glow');
+    box(0.225, 1.013, -0.14, 0.055, 0.047, 0.059, brass, 'white', 0, -0.3);
+    pole(0.225, 1.049, -0.14, 0.015, 0.044, black);
+    const stem = pipe(
+      'hostLamp',
+      [
+        [0.225, 1.04, -0.14],
+        [0.225, 1.24, -0.14],
+        [0.203, 1.33, -0.11],
+        [0.114, 1.384, -0.026],
+        [0.06, 1.364, 0.02],
+      ],
+      0.008,
+    );
+    add(stem, 0, 0, 0, 1, 1, 1, brass);
+    const shade = loft('hostBell', [
+      [0, 0.052],
+      [0.008, 0.052],
+      [0.019, 0.039],
+      [0.034, 0.024],
+      [0.054, 0.019],
+      [0.054, 0],
+    ]);
+    add(shade, 0.06, 1.313, 0.02, 1, 1, 1, 0x2c4a36);
+    ball(0.06, 1.32, 0.02, 0.047, 0.039, 0.047, 0xffd38a, 'white', 'glow');
     // Vic's coffee, half drunk, on the ledge.
-    vessel(-.17,1.006,.225,.04,.09,0xf3efe6,"mug");
+    vessel(-0.17, 1.006, 0.225, 0.04, 0.09, 0xf3efe6, 'mug');
     pole(-0.17, 1.0 + 0.07, 0.225, 0.035, 0.004, 0x3b2312);
     box(-0.17, 1.0, 0.19, 0.12, 0.012, 0.12, 0x3a2114, 'wood');
   });
@@ -147,7 +218,23 @@ function machine() {
     const packs = [0xd8c7a0, 0x2a5a8c, 0xf0ece0, 0x3c6b3a, 0xc83a2c, 0x8a6a3a];
     packs.forEach((c, k) => {
       const x = -0.2 + k * 0.08;
-      for (let j = 0; j < 3; j++) box(x, 1.11 + j * 0.08, 0.209, 0.055, 0.07, 0.012, c, 'white', 0, 0.05 * (j - 1));
+      for (let j = 0; j < 3; j++)
+        group(
+          x,
+          1.11 + j * 0.082,
+          0.211,
+          0,
+          () => {
+            box(0, 0, 0, 0.055, 0.076, 0.02, c);
+            box(0, 0.03, 0, 0.056, 0.016, 0.021, 0xe8d5b9);
+            box(0, -0.026, 0.0105, 0.053, 0.003, 0.001, 0xd2ae68);
+            slip('owlPacket' + k, 0, 0.001, 0.011, 0.046, 0xf3e4bf);
+          },
+          1,
+          0.038 * (j - 1),
+        );
+      box(x, 1.07, 0.215, 0.069, 0.005, 0.026, silver);
+      box(x + 0.036, 1.19, 0.213, 0.003, 0.266, 0.022, silver);
     });
     tag('owlBrands', 0, 0.99, 0.203, 0.48);
     tag('owlMachine', 0, 1.395, 0.203, 0.2);
@@ -217,16 +304,15 @@ function coats() {
   const coats = [0x1f2a44, 0xb08a5a, 0x222222, 0x6a6a68, 0x7a2a28, 0x3b4a3a];
   coats.forEach((c, k) => {
     const x = x0 + 0.12 + k * 0.13;
-    line(x - 0.12, 1.78, zb + 0.32, x, 1.85, zb + 0.32, 0.004, 0x9a8a6a);
-    line(x + 0.12, 1.78, zb + 0.32, x, 1.85, zb + 0.32, 0.004, 0x9a8a6a);
-    box(x, 1.3, zb + 0.32, 0.1, 0.95 - 0.08 * (k % 3), 0.42, c, 'white', 0.3 * ((k % 2) - 0.5));
+    group(x, 1.85, zb + 0.32, pi / 2 + 0.033 * Math.cos(k * 2.3), () => garment(c, 1.04 - 0.077 * (k % 3)));
     ball(x + 0.03, 1.66, zb + 0.53, 0.025, 0.025, 0.008, 0xc9a24a, 'white', 'metal');
   });
   slip('owlTicket38', x0 + 0.38, 1.6, zb + 0.535, 0.045, 0xd94a3a);
   slip('owlTicket44', x0 + 0.64, 1.62, zb + 0.535, 0.045, 0xd94a3a);
   // A saucer for tips on the inner shelf.
   pole(cx + 0.28, 0.99, zb + 0.5, 0.06, 0.01, 0xf0ece4);
-  for (let j = 0; j < 3; j++) box(cx + 0.27 + 0.01 * j, 0.997 + 0.002 * j, zb + 0.5, 0.07, 0.002, 0.03, 0x7d9a6a, 'white', 0.5 * j);
+  for (let j = 0; j < 3; j++)
+    box(cx + 0.27 + 0.01 * j, 0.997 + 0.002 * j, zb + 0.5, 0.07, 0.002, 0.03, 0x7d9a6a, 'white', 0.5 * j);
   // The hatch, hung from its top edge, swings up and out over the counter.
   swing(
     cx,

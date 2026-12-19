@@ -39,7 +39,7 @@ export function knotHole() {
   const x = -4.585,
     z = -1.72;
   // The hole: a dark oval in the board, the grain's ring round it.
-  stain(x,.0006,z,.016,.017,0x080605);
+  stain(x, 0.0006, z, 0.016, 0.017, 0x080605);
   hoop(x, 0.0007, z, 0.0175, 0x5a3a22, -pi / 2, 0, 'petal');
   hoop(x, 0.0007, z, 0.022, 0x7a5232, -pi / 2, 0, 'petal');
   // The trumpet: a tin toy's bell, enamel worn off the lip, laid over it.
@@ -51,7 +51,7 @@ export function knotHole() {
   });
   // The bell wire, out of the hole, along the boards to a cat's bell
   // hung on a pin in the skirting.
-  thread(x + 0.006, 0.001, z + 0.012, -4.760, 0.042, z + 0.09, 0x8c7a5a, 0.0003);
+  thread(x + 0.006, 0.001, z + 0.012, -4.76, 0.042, z + 0.09, 0x8c7a5a, 0.0003);
   ball(-4.757, 0.035, z + 0.09, 0.0085, 0.0085, 0.0085, 0xc9a548, 'white', 'alloy');
   pole(-4.765, 0.044, z + 0.09, 0.0006, 0.006, 0x9a9a9a, 'white', 'alloy');
   // The listener's seat: a matchbox from the club, on its side.
@@ -70,14 +70,35 @@ export function knotHole() {
   wash(-4.782, 0.05, z - 0.04, 0.07, undefined, pi / 2);
   // The way they come: a mouse hole at the corner by the street wall, and a
   // path worn along the skirting from it to the knot.
-  mouth(-4.780, -0.42, 0.034, 0.028, pi / 2);
+  mouth(-4.78, -0.42, 0.034, 0.028, pi / 2);
   worn(-4.715, -0.46, -4.715, z + 0.12);
   // Listening.
-  touch(x, 0.03, z, 0.03, 0.4, 'Listen at the knot hole', (audio, notify) => {
-    const at = performance.now();
-    for (const [m, t] of phrase) setTimeout(() => audio.piano(m), t);
-    notify('Through the boards from the Night Owl: the piano alone, finding its way into a tune, and stopping.', 4200);
-    return at;
-  }, () => lens.height < 0.1);
-  found(x, 0, z, 0.22, 0.071, 'small-49-2-stop6', 'The knot hole', 'Found the matchbox by the knot hole in June Lee’s floor where the short lease listen for the band in the Night Owl below.');
+  touch(
+    x,
+    0.03,
+    z,
+    0.03,
+    0.4,
+    'Listen at the knot hole',
+    (audio, notify) => {
+      const at = performance.now();
+      for (const [m, t] of phrase) setTimeout(() => audio.piano(m), t);
+      notify(
+        'Through the boards from the Night Owl: the piano alone, finding its way into a tune, and stopping.',
+        4200,
+      );
+      return at;
+    },
+    () => lens.height < 0.1,
+  );
+  found(
+    x,
+    0,
+    z,
+    0.22,
+    0.071,
+    'small-49-2-stop6',
+    'The knot hole',
+    'Found the matchbox by the knot hole in June Lee’s floor where the short lease listen for the band in the Night Owl below.',
+  );
 }

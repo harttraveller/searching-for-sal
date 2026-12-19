@@ -12,78 +12,83 @@ const sans = (px, w = 'bold') => `${w} ${px}px Arial`;
 // Coarse, one-colour newsprint. Black in this mask leaves paper showing.
 function streetRepair(c) {
   c.save();
-  c.translate(12,132);
+  c.translate(12, 132);
   c.beginPath();
-  c.rect(0,0,214,100);
+  c.rect(0, 0, 214, 100);
   c.clip();
-  const patch=(g,...xy)=>{
-    c.fillStyle='rgb('+g+','+g+','+g+')';
+  const patch = (g, ...xy) => {
+    c.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')';
     c.beginPath();
-    c.moveTo(xy[0],xy[1]);
-    for(let i=2;i<xy.length;i+=2)c.lineTo(xy[i],xy[i+1]);
+    c.moveTo(xy[0], xy[1]);
+    for (let i = 2; i < xy.length; i += 2) c.lineTo(xy[i], xy[i + 1]);
     c.fill();
   };
-  const rect=(g,x,y,w,h)=>patch(g,x,y,x+w,y,x+w,y+h,x,y+h);
-  const dot=(g,x,y,r)=>{
-    c.fillStyle='rgb('+g+','+g+','+g+')';
+  const rect = (g, x, y, w, h) => patch(g, x, y, x + w, y, x + w, y + h, x, y + h);
+  const dot = (g, x, y, r) => {
+    c.fillStyle = 'rgb(' + g + ',' + g + ',' + g + ')';
     c.beginPath();
-    c.arc(x,y,r,0,7);
+    c.arc(x, y, r, 0, 7);
     c.fill();
   };
-  rect(67,0,0,214,100);
-  for(let i=0;i<6;i++){
-    const x=i*42-12, h=47+(i%3)*2;
-    rect(113+27*(i%3),x,0,41,h);
-    for(let j=0;j<3;j++){
-      for(const y of [-3,11]){
-        rect(217,x+j*13+4,y,7,11);
-        rect(66,x+j*13+4,y+5,7,1);
+  rect(67, 0, 0, 214, 100);
+  for (let i = 0; i < 6; i++) {
+    const x = i * 42 - 12,
+      h = 47 + (i % 3) * 2;
+    rect(113 + 27 * (i % 3), x, 0, 41, h);
+    for (let j = 0; j < 3; j++) {
+      for (const y of [-3, 11]) {
+        rect(217, x + j * 13 + 4, y, 7, 11);
+        rect(66, x + j * 13 + 4, y + 5, 7, 1);
       }
     }
-    rect(208,x+2,26,37,20);
-    rect(44,x+11,34,2,12);
-    patch(63,x+2,24,x+39,24,x+42,32,x-2,32);
-    for(let j=0;j<7;j++) patch(177,x+3+j*5,24,x+5+j*5,24,x+5+j*5,32,x+2+j*5,32);
+    rect(208, x + 2, 26, 37, 20);
+    rect(44, x + 11, 34, 2, 12);
+    patch(63, x + 2, 24, x + 39, 24, x + 42, 32, x - 2, 32);
+    for (let j = 0; j < 7; j++) patch(177, x + 3 + j * 5, 24, x + 5 + j * 5, 24, x + 5 + j * 5, 32, x + 2 + j * 5, 32);
   }
-  patch(112,0,51,214,55,214,100,0,100);
-  patch(224,0,95,158,54,185,54,66,104,0,104);
-  patch(36,0,97,160,54,155,55,0,101);
-  patch(173,14,100,161,55,174,55,38,100);
+  patch(112, 0, 51, 214, 55, 214, 100, 0, 100);
+  patch(224, 0, 95, 158, 54, 185, 54, 66, 104, 0, 104);
+  patch(36, 0, 97, 160, 54, 155, 55, 0, 101);
+  patch(173, 14, 100, 161, 55, 174, 55, 38, 100);
   // Crawler, glazed cab, hydraulic arm and bucket.
-  rect(234,143,57,62,15);
-  for(let j=0;j<7;j++) dot(119,149+j*8,65,3);
-  patch(56,136,56,141,40,165,38,171,17,196,17,199,57);
-  patch(203,169,39,174,20,192,20,193,39);
-  rect(37,180,20,2,20);
-  rect(210,136,50,20,6);
-  rect(217,138,57,63,3);
-  patch(237,157,49,128,7,119,7,95,59,100,61,125,19,145,54);
-  patch(37,155,46,126,8,121,8,98,58,101,58,125,14,150,50);
-  patch(218,100,53,114,68,96,75,89,68,95,57);
-  for(const [x,y,s] of [[43,64,.85],[79,77,1],[135,88,1.32]]) {
+  rect(234, 143, 57, 62, 15);
+  for (let j = 0; j < 7; j++) dot(119, 149 + j * 8, 65, 3);
+  patch(56, 136, 56, 141, 40, 165, 38, 171, 17, 196, 17, 199, 57);
+  patch(203, 169, 39, 174, 20, 192, 20, 193, 39);
+  rect(37, 180, 20, 2, 20);
+  rect(210, 136, 50, 20, 6);
+  rect(217, 138, 57, 63, 3);
+  patch(237, 157, 49, 128, 7, 119, 7, 95, 59, 100, 61, 125, 19, 145, 54);
+  patch(37, 155, 46, 126, 8, 121, 8, 98, 58, 101, 58, 125, 14, 150, 50);
+  patch(218, 100, 53, 114, 68, 96, 75, 89, 68, 95, 57);
+  for (const [x, y, s] of [
+    [43, 64, 0.85],
+    [79, 77, 1],
+    [135, 88, 1.32],
+  ]) {
     c.save();
-    c.translate(x,y);
-    c.scale(s,s);
-    for(const a of [-1,1]){
-      patch(227,0,-4,5*a,-4,7*a,15,3*a,16);
-      patch(225,a*5,-22,a*12,-8,a*10,-6,a*4,-13);
+    c.translate(x, y);
+    c.scale(s, s);
+    for (const a of [-1, 1]) {
+      patch(227, 0, -4, 5 * a, -4, 7 * a, 15, 3 * a, 16);
+      patch(225, a * 5, -22, a * 12, -8, a * 10, -6, a * 4, -13);
     }
-    patch(43,-7,-21,0,-25,7,-21,6,-3,-6,-3);
-    rect(190,-6,-14,12,2);
-    rect(190,-6,-9,12,2);
-    dot(192,0,-26,4.7);
-    dot(18,0,-30,5);
-    rect(16,-6,-29,13,2);
+    patch(43, -7, -21, 0, -25, 7, -21, 6, -3, -6, -3);
+    rect(190, -6, -14, 12, 2);
+    rect(190, -6, -9, 12, 2);
+    dot(192, 0, -26, 4.7);
+    dot(18, 0, -30, 5);
+    rect(16, -6, -29, 13, 2);
     c.restore();
   }
-  for(let j=0;j<4;j++){
-    const x=3+j*15;
-    patch(28,x,81,x+3,69,x+6,81);
-    rect(204,x+1,76,4,2);
-    rect(210,x-1,81,8,2);
+  for (let j = 0; j < 4; j++) {
+    const x = 3 + j * 15;
+    patch(28, x, 81, x + 3, 69, x + 6, 81);
+    rect(204, x + 1, 76, 4, 2);
+    rect(210, x - 1, 81, 8, 2);
   }
-  c.globalAlpha=.24;
-  for(let j=0;j<2800;j++) rect(j%2?0:255,(j*719%2333)/11,(j*349%1697)/17,.75,.75);
+  c.globalAlpha = 0.24;
+  for (let j = 0; j < 2800; j++) rect(j % 2 ? 0 : 255, ((j * 719) % 2333) / 11, ((j * 349) % 1697) / 17, 0.75, 0.75);
   c.restore();
 }
 
@@ -94,11 +99,23 @@ export function gazetteFront(burn) {
     const INK = '#fff';
     set(c, 'Village Gazette', 12, 44, w - 24, 0, serif(40, 'bold'), INK, { align: 'center' });
     rule(c, 12, 52, w - 24, 1);
-    set(c, 'THURSDAY, OCTOBER 29, 2026   •   VOL. LXI, NO. 44   •   $1', 12, 63, w - 24, 0, sans(8.5), INK, { align: 'center' });
-    rule(c, 12, 68, w - 24, 2.5);
-    set(c, 'WEEKEND  Rain Friday, clearing for the parade Saturday, 54°', 12, 80, w - 24, 0, serif(9.5, 'italic'), INK, {
+    set(c, 'THURSDAY, OCTOBER 29, 2026   •   VOL. LXI, NO. 44   •   $1', 12, 63, w - 24, 0, sans(8.5), INK, {
       align: 'center',
     });
+    rule(c, 12, 68, w - 24, 2.5);
+    set(
+      c,
+      'WEEKEND  Rain Friday, clearing for the parade Saturday, 54°',
+      12,
+      80,
+      w - 24,
+      0,
+      serif(9.5, 'italic'),
+      INK,
+      {
+        align: 'center',
+      },
+    );
     set(c, 'Main to be fixed by Tuesday,', 12, 104, 214, 0, serif(18, 'bold'));
     set(c, 'DEP tells Hudson St.', 12, 124, 214, 0, serif(18, 'bold'));
     streetRepair(c);

@@ -48,9 +48,9 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0) {
   const entry = cells.get(key);
   if (!entry) throw Error('No Village Coffee label called ' + key);
   sheet();
-  if(key.startsWith('cfCup')){
-    shapes.regulars??=new T.CylinderGeometry(.0397,.0358,.045,16,1,true,-.647,1.294);
-    return add('regulars',x,y,0,1,1,1,entry[0],'coffeeSheet',0,0,0,'edition');
+  if (key.startsWith('cfCup')) {
+    shapes.regulars ??= new T.CylinderGeometry(0.0397, 0.0358, 0.045, 16, 1, true, -0.647, 1.294);
+    return add('regulars', x, y, 0, 1, 1, 1, entry[0], 'coffeeSheet', 0, 0, 0, 'edition');
   }
   add('plane', x, y, z, w, w / entry[1], 1, entry[0], 'coffeeSheet', rx, yaw, rz, 'edition');
 }

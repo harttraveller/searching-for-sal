@@ -164,7 +164,7 @@ export function shelfRow(n, j, k, end, h) {
     let y = h + 0.035;
     for (let t = 0; t < 4 + ((row + m) % 4); t++) {
       let w = 0.269 + 0.019 * sin(17 * t + m);
-      group(end-.837+.324*m,y,0,.124*sin(t*7),()=>boundBook(w,.333,.04,t+row+m));
+      group(end - 0.837 + 0.324 * m, y, 0, 0.124 * sin(t * 7), () => boundBook(w, 0.333, 0.04, t + row + m));
       y += 0.041;
     }
   }
@@ -202,20 +202,20 @@ export function topLights(n, w) {
     -0.031,
   );
 }
-function boundBook(w,d,h,n){
-  const cloth=[0x376558,0x862816,0x204074,0xfbba59,0xe2d1b6,0xa0905f][n%6];
-  box(0,h/2,-.003,w-.006,h-.008,d-.009,ivory);
-  for (const y of [.002,h-.002]) box(0,y,0,w,.004,d,cloth);
-  eased(0,h/2,d/2-.003,w,h,.009,cloth);
-  const title=(n<36?library[n]:specials[(n-36)%specials.length])[0];
-  sign('lenoxSpine'+n,title,0,h/2,d/2+.002,w*.74,h*.61,'#382a21','#efdaac','Georgia');
-  for(const s of [-1,1]) box(s*w*.426,h/2,d/2+.002,.002,h*.91,.001,brass);
+function boundBook(w, d, h, n) {
+  const cloth = [0x376558, 0x862816, 0x204074, 0xfbba59, 0xe2d1b6, 0xa0905f][n % 6];
+  box(0, h / 2, -0.003, w - 0.006, h - 0.008, d - 0.009, ivory);
+  for (const y of [0.002, h - 0.002]) box(0, y, 0, w, 0.004, d, cloth);
+  eased(0, h / 2, d / 2 - 0.003, w, h, 0.009, cloth);
+  const title = (n < 36 ? library[n] : specials[(n - 36) % specials.length])[0];
+  sign('lenoxSpine' + n, title, 0, h / 2, d / 2 + 0.002, w * 0.74, h * 0.61, '#382a21', '#efdaac', 'Georgia');
+  for (const s of [-1, 1]) box(s * w * 0.426, h / 2, d / 2 + 0.002, 0.002, h * 0.91, 0.001, brass);
 }
 function pile(x, y, z, n, count, w = 0.184, d = 0.258) {
   const r = variation(n * 913 + 4111);
   for (let i = 0; i < count; i++)
     group(x + r(-0.005, 0.005), y + 0.037 * i, z, r(-0.076, 0.061), () => {
-      boundBook(w,d,.036,n);
+      boundBook(w, d, 0.036, n);
       if (i === count - 1) plate('bookshop', n, 0, 0.0361, 0, w, d, 0, -pi / 2);
     });
 }
@@ -228,19 +228,21 @@ export function ginkgo(x, y, z, yaw, size = 1) {
     yaw,
     () => {
       line(0, 0, 0.041, 0.002, 0, 0.002, 0.0007, 0x825121, 'twig');
-      const blade=[[0,.003]];
-      for(let j=-32;j<=32;j++){
-        const a=j*.039, radius=.037+.0014*cos(j*1.96)-.011*Math.exp(-j*j*.22)-.006*(j/32)**4;
-        blade.push([radius*sin(a),-radius*cos(a)]);
-        if(j%3===0) line(0,.00042,.001,radius*.96*sin(a),.00042,-radius*.96*cos(a),.00016,0xf2ce58,'twig');
+      const blade = [[0, 0.003]];
+      for (let j = -32; j <= 32; j++) {
+        const a = j * 0.039,
+          radius = 0.037 + 0.0014 * cos(j * 1.96) - 0.011 * Math.exp(-j * j * 0.22) - 0.006 * (j / 32) ** 4;
+        blade.push([radius * sin(a), -radius * cos(a)]);
+        if (j % 3 === 0)
+          line(0, 0.00042, 0.001, radius * 0.96 * sin(a), 0.00042, -radius * 0.96 * cos(a), 0.00016, 0xf2ce58, 'twig');
       }
-      add(cutout('ginkgoFan',blade,.0004),0,0,0,1,1,1,0xdba02e);
+      add(cutout('ginkgoFan', blade, 0.0004), 0, 0, 0, 1, 1, 1, 0xdba02e);
     },
     size,
   );
 }
 export function banker(x, y, z, s = 1) {
-  group(x,y,z,0,emeraldLamp,s*1.58);
+  group(x, y, z, 0, emeraldLamp, s * 1.58);
 }
 function parcel() {
   group(0.547, 0.85, -0.211, -0.129, () => {
@@ -428,40 +430,17 @@ function atlas() {
   );
   group(1.917, 0, -3.809, 0, () => {
     // An 1898 atlas standing crooked next to a lettered shoebox.
-    solid(-.311,.215,.112,.095,.43,.413);
-    for(const x of [-.355,-.267]) box(x,.215,.112,.007,.43,.413,0x24594a);
-    box(-.311,.213,.109,.082,.421,.401,ivory);
-    eased(-.311,.215,.312,.094,.429,.016,0x24594a);
+    solid(-0.311, 0.215, 0.112, 0.095, 0.43, 0.413);
+    for (const x of [-0.355, -0.267]) box(x, 0.215, 0.112, 0.007, 0.43, 0.413, 0x24594a);
+    box(-0.311, 0.213, 0.109, 0.082, 0.421, 0.401, ivory);
+    eased(-0.311, 0.215, 0.312, 0.094, 0.429, 0.016, 0x24594a);
     sign('atlasSpine', '1898|★|N Y C', -0.311, 0.231, 0.321, 0.091, 0.313, '#264e46', '#ffcc62');
-    sign(
-      'atlasOld',
-      '1898|Manhattan',
-      -0.359,
-      0.221,
-      0.169,
-      0.29,
-      0.28,
-      '#264e46',
-      '#ffdda1',
-      'Georgia',
-      -pi / 2,
-    );
+    sign('atlasOld', '1898|Manhattan', -0.359, 0.221, 0.169, 0.29, 0.28, '#264e46', '#ffdda1', 'Georgia', -pi / 2);
     wall(-0.071, 0.067, -0.185, 0.461, 0.134, 0.012, 0x8a673a);
     for (let x of [-0.253, 0.161]) wall(x, 0.073, 0.018, 0.009, 0.146, 0.397, 0x9a6432);
     print(-0.044, 0.161, -0.173, 0.398, 0.222, 'atlas1898');
     box(-0.047, 0.204, -0.179, 0.399, 0.257, 0.006, 0xb59068);
-    sign(
-      'lostInside',
-      'FOUND IN BOOKS',
-      -0.044,
-      0.321,
-      -0.173,
-      0.381,
-      0.069,
-      '#fff3cc',
-      '#5b301a',
-      'hand:gita:felt',
-    );
+    sign('lostInside', 'FOUND IN BOOKS', -0.044, 0.321, -0.173, 0.381, 0.069, '#fff3cc', '#5b301a', 'hand:gita:felt');
     box(-0.191, 0.063, 0.19, 0.119, 0.126, 0.01, 0xb58e56);
     sign('lostTag', 'LETTERS|&   SUCH', -0.192, 0.06, 0.197, 0.107, 0.069, '#ffeac7', '#462a1f');
     group(-0.171, 0.002, 0.035, 0.077, () => {

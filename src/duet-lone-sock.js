@@ -1,3 +1,4 @@
+import { clothesPin, stocking } from "./assets/yard-details.js";
 // One sock on the line behind 50. Somebody on the stair landing at the
 // back of 50 strung a short cord from an iron hook in the brick to the
 // drainpipe, just under the landing window, and dries a few things there.
@@ -74,17 +75,19 @@ function paint() {
       if (front) {
         write(c, "HAVE YOU SEEN", w / 2, 52, {
           who,
-          px: 34,
+          px: 28,
           tool: "felt",
           color: "#1e2a5a",
           align: "center",
+          width: 0,
         });
         write(c, "MY OTHER HALF?", w / 2, 98, {
           who,
-          px: 34,
+          px: 28,
           tool: "felt",
           color: "#1e2a5a",
           align: "center",
+          width: 0,
         });
         // A small striped sock and a question mark.
         c.save();
@@ -105,6 +108,7 @@ function paint() {
           tool: "felt",
           color: "#d23a2c",
           align: "center",
+          width: 0,
         });
       } else {
         write(c, "REUNITED!", w / 2, 64, {
@@ -113,6 +117,7 @@ function paint() {
           tool: "felt",
           color: "#1e7a3a",
           align: "center",
+          width: 0,
         });
         write(c, "thank you, whoever", w / 2, 118, {
           who,
@@ -120,6 +125,7 @@ function paint() {
           tool: "felt",
           color: "#1e2a5a",
           align: "center",
+          width: 0,
         });
         write(c, "you are", w / 2, 150, {
           who,
@@ -127,6 +133,7 @@ function paint() {
           tool: "felt",
           color: "#1e2a5a",
           align: "center",
+          width: 0,
         });
         // A heart.
         c.fillStyle = "#d23a2c";
@@ -145,61 +152,94 @@ function paint() {
 
 // A wooden clothespin astride the cord, its jaws pointing down.
 function peg() {
-  for (const s of [-1, 1])
-    add("box", 0, -0.012, s * 0.0068, 0.012, 0.078, 0.0105, wood);
-  add("pole", 0, -0.002, 0, 0.012, 0.024, 0.012, spring, "white", pi / 2);
+  clothesPin(0);
 }
 
-// A hanging sock in the frame of its peg: cuff up, foot kicked out to +x.
 function hangingSock() {
-  add("pole", 0, -0.045, 0, 0.104, 0.05, 0.066, cuff);
-  add("pole", 0, -0.205, 0, 0.096, 0.27, 0.06, 0xffffff, "duetSockStripes");
-  add("ball", 0.006, -0.338, 0, 0.104, 0.1, 0.066, heelToe);
-  line(
-    0.02,
-    -0.345,
-    0,
-    0.19,
-    -0.44,
-    0,
-    0.044,
+  stocking(
+    "hangingRib",
+    [
+      [-2, -16, 49, 4],
+      [0, -22, 51, 6],
+      [0, -37, 49, 9],
+      [0, -63, 51, 14],
+      [0, -70, 48, 12],
+    ],
+    cuff,
+  );
+  stocking(
+    "hangingKnee",
+    [
+      [0, -65, 49, 11],
+      [4, -116, 47, 13],
+      [-4, -206, 46, 17],
+      [2, -270, 44, 18],
+      [4, -323, 46, 19],
+      [22, -351, 46, 19],
+      [72, -380, 44, 19],
+      [139, -413, 43, 20],
+      [203, -446, 43, 21],
+    ],
     0xffffff,
-    "pole",
     "duetSockStripes",
   );
-  add("ball", 0.205, -0.448, 0, 0.098, 0.088, 0.064, heelToe);
+  stocking(
+    "hangingToe",
+    [
+      [197, -443, 44, 22],
+      [206, -448, 45, 22],
+      [227, -459, 40, 19],
+      [241, -467, 29, 14],
+      [250, -471, 4, 2],
+      [251, -471, 0, 0],
+    ],
+    heelToe,
+  );
 }
 
-// The same sock lying over a beam: heel on top, leg down the -z side,
-// foot down the +z side.
 function drapedSock() {
-  add("ball", 0, 0.032, 0, 0.1, 0.064, 0.13, heelToe);
-  add(
-    "pole",
-    0,
-    -0.1,
-    -0.082,
-    0.096,
-    0.24,
-    0.056,
+  stocking(
+    "drapedKnit",
+    [
+      [-96, -216, 18, 48],
+      [-92, -141, 17, 47],
+      [-83, -40, 16, 46],
+      [-74, 24, 15, 44],
+      [-45, 53, 13, 44],
+      [0, 58, 11, 45],
+      [42, 51, 13, 45],
+      [69, 28, 14, 46],
+      [81, -36, 16, 43],
+      [88, -118, 18, 42],
+    ],
     0xffffff,
     "duetSockStripes",
-    0.12,
+    true,
   );
-  add("pole", 0, -0.235, -0.098, 0.104, 0.05, 0.062, cuff, "white", 0.12);
-  add(
-    "pole",
-    0,
-    -0.04,
-    0.08,
-    0.09,
-    0.14,
-    0.054,
-    0xffffff,
-    "duetSockStripes",
-    -0.1,
+  stocking(
+    "drapedRib",
+    [
+      [-95, -211, 19, 50],
+      [-99, -254, 20, 52],
+      [-99, -260, 18, 50],
+    ],
+    cuff,
+    "white",
+    true,
   );
-  add("ball", 0, -0.12, 0.088, 0.094, 0.086, 0.06, heelToe);
+  stocking(
+    "drapedToe",
+    [
+      [88, -112, 19, 43],
+      [89, -126, 18, 44],
+      [90, -144, 14, 37],
+      [90, -153, 8, 22],
+      [90, -158, 0, 0],
+    ],
+    heelToe,
+    "white",
+    true,
+  );
 }
 
 export function loneSock() {

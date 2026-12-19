@@ -152,15 +152,16 @@ export function hallDecor(id, j) {
 function patch(c, k) {
   const w = 0.46 + 0.14 * k,
     h = 0.32 + 0.09 * ((k + 1) % 3);
-  if(!shapes.putty){
-    const shape=new T.Shape();
-    for(let j=0;j<52;j++){
-      const a=j*pi/26,r=.47+.029*Math.cos(11*a)+.016*Math.sin(21*a);
-      shape[j?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a));
+  if (!shapes.putty) {
+    const shape = new T.Shape();
+    for (let j = 0; j < 52; j++) {
+      const a = (j * pi) / 26,
+        r = 0.47 + 0.029 * Math.cos(11 * a) + 0.016 * Math.sin(21 * a);
+      shape[j ? 'lineTo' : 'moveTo'](r * Math.cos(a), r * Math.sin(a));
     }
-    shapes.putty=new T.ShapeGeometry(shape);
+    shapes.putty = new T.ShapeGeometry(shape);
   }
-  add('putty',0,2.05+.07*k,.0035,w,h,1,c,'white',0,0,.71*k);
+  add('putty', 0, 2.05 + 0.07 * k, 0.0035, w, h, 1, c, 'white', 0, 0, 0.71 * k);
 }
 
 // By the stair on the ground floor of the four straight-stair houses, on

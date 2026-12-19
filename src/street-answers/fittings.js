@@ -3,7 +3,7 @@ import { hinged, lifted, posed } from './kit.js';
 // A standpipe's cap, pulled off its thread and let hang on its chain:
 // behind it, the bronze inlet's thread and the cap's gasket.
 export function standpipeCap(build) {
-  posed(
+  return posed(
     0,
     0,
     0.19,

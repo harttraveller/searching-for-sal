@@ -44,6 +44,9 @@ void main(){
  vec3 dir=d/max(.00001,dist);
  vec3 a=abs(n);
  vec2 xy=a.y>.73?P.xz:(a.x>a.z?vec2(-P.z,P.y):P.xy);
+ #ifdef VAULT
+  xy=U;
+ #endif
  vec4 tex=texture2D(diffuseTex,tiling>0.?xy*tiling:U);
  #ifdef INK
   tex=ink[0].a<.5?vec4(ink[1].rgb,tex.r):mix(ink[0],ink[1],tex.r);

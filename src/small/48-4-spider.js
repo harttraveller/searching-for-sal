@@ -26,7 +26,18 @@ function body() {
   }
   ball(0, 0.00228, 0.00173, 0.0018, 0.0006, 0.0005, white, 'white', 'petal');
   ball(0, 0.0015, -0.0022, 0.0028, 0.0022, 0.0036, black, 'white', 'petal');
-  for (let k = 0; k < 3; k++) ball(0, 0.00229 + (k===1?.0002:0), -0.0012 - k * 0.0011, 0.0024 - k * 0.0003, 0.0004, 0.0005, white, 'white', 'petal');
+  for (let k = 0; k < 3; k++)
+    ball(
+      0,
+      0.00229 + (k === 1 ? 0.0002 : 0),
+      -0.0012 - k * 0.0011,
+      0.0024 - k * 0.0003,
+      0.0004,
+      0.0005,
+      white,
+      'white',
+      'petal',
+    );
   // Eight legs, the first pair thick and raised a little.
   for (const s of [-1, 1])
     for (let k = 0; k < 4; k++) {
@@ -42,7 +53,8 @@ function body() {
       line(x1, 0.0026 + (k ? 0 : 0.0006), z1, x2, 0.0001, z2, r * 0.8, k % 2 ? white : black, 'pole', 'white', 'petal');
     }
   // The palps, white-tipped, held up by the face.
-  for(const side of [-1,1]) line(side*.0004,.00129,.00176,side*.0005,.0011,.00265,.00016,white,'pole','white','petal');
+  for (const side of [-1, 1])
+    line(side * 0.0004, 0.00129, 0.00176, side * 0.0005, 0.0011, 0.00265, 0.00016, white, 'pole', 'white', 'petal');
   for (const s of [-1, 1]) ball(s * 0.0005, 0.0011, 0.0027, 0.0004, 0.0004, 0.0006, white, 'white', 'petal');
 }
 

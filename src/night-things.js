@@ -1,4 +1,5 @@
-import { group } from './render.js';
+import * as T from 'three';
+import { group, shapes, add } from './render.js';
 import { nightCat } from './assets/night-cat.js';
 // What the block does after dark that is a thing and not a light (the light
 // is night.js). A shop that has shut looks shut: Hudson Market's produce
@@ -52,37 +53,51 @@ const canvas = 0x3a4634,
 
 // The stall: three stacks of crates at x -3.02 (z 6.34, 7.33, 8.32), the
 // pie pumpkins in one low crate at x -2.32 (shops.js produce()).
+// Press the sheet down where the ropes bear on it. Outside the top
+// rectangle, turn the grid down the sides and gather the excess at the hem.
+function sheet(name, x, top, z, width, length, drop, ties, color) {
+  if (!shapes[name]) {
+    const cloth = new T.PlaneGeometry(1, 1, 36, length > 2 ? 92 : 36);
+    const { position: p, uv } = cloth.attributes;
+    for (let i = 0; i < p.count; i++) {
+      const u = (uv.getX(i) - 0.5) * 3,
+        v = (0.5 - uv.getY(i)) * 3;
+      const a = T.MathUtils.clamp(u, -1, 1),
+        b = T.MathUtils.clamp(v, -1, 1);
+      const hem = 2 * Math.max(0, Math.abs(u) - 1, Math.abs(v) - 1);
+      const zz = z + (b * length) / 2;
+      const free = Math.min(1, ...ties.map((t) => Math.abs(t - zz) * 10));
+      const folds = Math.sin(zz * 39 + u * 9 + hem) + 0.48 * Math.sin(zz * 18 - u * 23);
+      const flare = 0.009 + hem * (0.026 + free * 0.012 * folds);
+      p.setXYZ(
+        i,
+        a * (width / 2 + flare * Math.abs(a) ** 6),
+        -drop * hem + free * (0.006 * folds + 0.024 * (1 - a * a) * (1 - b * b) + hem * 0.012 * folds),
+        b * (length / 2 + flare * Math.abs(b) ** 6),
+      );
+    }
+    cloth.computeVertexNormals();
+    shapes[name] = cloth;
+  }
+  add(name, x, top, z, 1, 1, 1, color, 'burlap');
+}
 function stall() {
   whileShut(2, -3.02, 0.42, 7.33, () => {
-    const top = 0.935,
+    const top = 1.09,
       x0 = -3.42,
-      x1 = -2.62,
-      z0 = 5.8,
-      z1 = 8.86;
-    // The sheet over the stacks, the fruit under it in three low humps.
-    box(-3.02, top, 7.33, x1 - x0, 0.012, z1 - z0, canvas, 'burlap');
-    for (const z of [6.34, 7.33, 8.32]) ball(-3.02, top - 0.015, z, 0.66, 0.07, 0.86, faded, 'burlap');
-    // It hangs down all round, a little out at the foot.
-    box(x1 + 0.02, 0.64, 7.33, 0.012, 0.6, z1 - z0, canvas, 'burlap', 0, 0, 0.05);
-    box(x0 - 0.02, 0.64, 7.33, 0.012, 0.6, z1 - z0, canvas, 'burlap', 0, 0, -0.05);
-    for (const [z, t] of [
-      [z0 - 0.02, -0.05],
-      [z1 + 0.02, 0.05],
-    ])
-      box(-3.02, 0.64, z, x1 - x0, 0.6, 0.012, canvas, 'burlap', 0, t);
+      x1 = -2.62;
+    sheet('marketCanvas', -3.02, top, 7.33, 0.8, 3.06, 0.75, [6.1, 7.33, 8.56], canvas);
     // Three ropes over the top, tied off low on each side.
     for (const z of [6.1, 7.33, 8.56]) {
-      line(x0 - 0.035, 0.36, z, x0 - 0.01, top + 0.012, z, 0.007, rope);
-      line(x0 - 0.01, top + 0.012, z, x1 + 0.01, top + 0.012, z, 0.007, rope);
-      line(x1 + 0.01, top + 0.012, z, x1 + 0.035, 0.36, z, 0.007, rope);
+      line(x0 - 0.035, 0.36, z, x0 - 0.01, top + 0.005, z, 0.007, rope);
+      line(x0 - 0.01, top + 0.005, z, x1 + 0.01, top + 0.005, z, 0.007, rope);
+      line(x1 + 0.01, top + 0.005, z, x1 + 0.035, 0.36, z, 0.007, rope);
       ball(x1 + 0.04, 0.35, z, 0.03, 0.03, 0.03, rope);
     }
     // A brick on the corner the wind lifts.
     box(-2.83, top + 0.04, 8.6, 0.2, 0.06, 0.095, 0x8f4a36, 'brick', 0.3);
     // The pumpkins' crate under its own fold of the sheet.
-    box(-2.32, 0.5, 6.34, 0.74, 0.012, 1.0, faded, 'burlap');
-    ball(-2.32, 0.49, 6.34, 0.6, 0.07, 0.86, faded, 'burlap');
-    box(-1.94, 0.38, 6.34, 0.012, 0.25, 1.0, faded, 'burlap', 0, 0, 0.06);
+    sheet('marketFold', -2.32, 0.51, 6.34, 0.72, 1, 0.25, [6.34], faded);
     line(-2.7, 0.27, 6.34, -2.69, 0.51, 6.34, 0.007, rope);
     line(-2.69, 0.51, 6.34, -1.95, 0.51, 6.34, 0.007, rope);
     line(-1.95, 0.51, 6.34, -1.92, 0.27, 6.34, 0.007, rope);
@@ -105,7 +120,25 @@ function chained(z) {
     for (let k = 0; k + 1 < path.length; k++) {
       const [a, b, c] = path[k],
         [d, e, f] = path[k + 1];
-      line(a, b, c, d, e, f, 0.008, steel);
+      shapes.cafeLink ??= new T.TorusGeometry(0.012, 0.0028, 5, 10).scale(1.5, 1, 1);
+      const span = Math.hypot(d - a, f - c),
+        count = 2 * Math.round(span / 0.048);
+      for (let i = 0; i < count; i++) {
+        const t = i / count;
+        const slope = (e - b - 0.04 * pi * Math.cos(pi * t)) / span;
+        group(
+          a + t * (d - a),
+          b + t * (e - b) - 0.04 * Math.sin(pi * t),
+          c + t * (f - c),
+          -Math.atan2(f - c, d - a),
+          () => {
+            add('cafeLink', 0, 0, 0, 1, 1, 1, steel, 'white', ((i % 2) * pi) / 2);
+          },
+          1,
+          0,
+          Math.atan(slope),
+        );
+      }
     }
     // The lock hangs from the chain where it meets itself at the stem.
     ring(-1.9, y - 0.06, z - 0.04, 0.022, 0.004, 0x8d8a84, 0, pi / 2);
@@ -122,7 +155,7 @@ function cat() {
     y = 2.167,
     z = 3.4;
   whileOut(between(0.4, 5.2), x, y + 0.1, z, () => {
-    group(x,y,z,-pi/2,nightCat);
+    group(x, y, z, -pi / 2, nightCat);
   });
 }
 // A set left on in the front room of the third floor at 48 after the

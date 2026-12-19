@@ -415,15 +415,31 @@ function handset() {
       },
     },
     () => {
-      group(-.348,.983,.782,.434,()=>{
-        eased(0,0,0,.048,.183,.028,ebony,0,0,0,'vinyl','white',.39);
-        for(const s of [-1,1]){
-          eased(0,s*.078,-.013,.07,.052,.046,0x161619,0,s*.21,0,'vinyl','white',.4);
-          for(let j=-2;j<=2;j++)
-            eased(0,.078*s+j*.006,-.036-j*.0012*s,.042-.005*Math.abs(j),.003,.003,0x060708);
-        }
-        for(let j=-4;j<=4;j++) box(0,j*.008,-.014,.044,.002,.002,0x353436);
-      },1,-.185);
+      group(
+        -0.348,
+        0.983,
+        0.782,
+        0.434,
+        () => {
+          eased(0, 0, 0, 0.048, 0.183, 0.028, ebony, 0, 0, 0, 'vinyl', 'white', 0.39);
+          for (const s of [-1, 1]) {
+            eased(0, s * 0.078, -0.013, 0.07, 0.052, 0.046, 0x161619, 0, s * 0.21, 0, 'vinyl', 'white', 0.4);
+            for (let j = -2; j <= 2; j++)
+              eased(
+                0,
+                0.078 * s + j * 0.006,
+                -0.036 - j * 0.0012 * s,
+                0.042 - 0.005 * Math.abs(j),
+                0.003,
+                0.003,
+                0x060708,
+              );
+          }
+          for (let j = -4; j <= 4; j++) box(0, j * 0.008, -0.014, 0.044, 0.002, 0.002, 0x353436);
+        },
+        1,
+        -0.185,
+      );
     },
   );
 }
@@ -444,18 +460,32 @@ function tripSheet() {
       m.makeRotationY((s * pi) / 2);
       m.setPosition(0.62 * s, 0.55 * s, 0.1 * s);
     },
-    { title: ['Pick up the trip sheet', 'Put the trip sheet back'], sound: 'paper', kind: 'paper', time: 0.6, reach: 1.9 },
+    {
+      title: ['Pick up the trip sheet', 'Put the trip sheet back'],
+      sound: 'paper',
+      kind: 'paper',
+      time: 0.6,
+      reach: 1.9,
+    },
     () => {
       box(x, y, z, 0.235, 0.33, 0.006, 0x8a6a45, 'wood', 0, lean);
-      group(x,y+.145,z-.043,0,()=>{
-        eased(0,0,0,.098,.028,.005,ash,0,0,0,'metal');
-        line(-.046,.006,.005,.046,.006,.005,.004,chrome);
-        for(const side of [-1,1]){
-          line(.038*side,.005,.006,.038*side,-.019,.002,.002,chrome);
-          ball(.044*side,-.006,.003,.005,.005,.003,rubber);
-        }
-        line(-.038,-.019,.002,.038,-.019,.002,.002,chrome);
-      },1,lean);
+      group(
+        x,
+        y + 0.145,
+        z - 0.043,
+        0,
+        () => {
+          eased(0, 0, 0, 0.098, 0.028, 0.005, ash, 0, 0, 0, 'metal');
+          line(-0.046, 0.006, 0.005, 0.046, 0.006, 0.005, 0.004, chrome);
+          for (const side of [-1, 1]) {
+            line(0.038 * side, 0.005, 0.006, 0.038 * side, -0.019, 0.002, 0.002, chrome);
+            ball(0.044 * side, -0.006, 0.003, 0.005, 0.005, 0.003, rubber);
+          }
+          line(-0.038, -0.019, 0.002, 0.038, -0.019, 0.002, 0.002, chrome);
+        },
+        1,
+        lean,
+      );
       paper('trip', x + 0.004 * n[0], y + 0.004 * n[1], z + 0.004 * n[2], 0.215, 0.28, lean, 0, 0);
     },
   );
@@ -509,14 +539,21 @@ function glovebox() {
     0.634,
     0.654,
     -1.35,
-    { axis: 'x', title: ['Open the glovebox', 'Shut the glovebox'], sound: 'cupboard', kind: 'cupboard', time: 0.4, reach: 2.1 },
+    {
+      axis: 'x',
+      title: ['Open the glovebox', 'Shut the glovebox'],
+      sound: 'cupboard',
+      kind: 'cupboard',
+      time: 0.4,
+      reach: 2.1,
+    },
     () => {
       box(-0.449, 0.697, 0.654, 0.62, 0.126, 0.02, base, 'white', 0, 0, 0, 'vinyl');
-      eased(-.45,.723,.642,.143,.04,.008,rubber);
-      eased(-.45,.731,.637,.104,.014,.008,ash);
-      for(const t of [-1,1]){
-        box(-.449+t*.297,.697,.644,.004,.103,.003,insert);
-        box(-.449,.697+t*.051,.644,.596,.004,.003,insert);
+      eased(-0.45, 0.723, 0.642, 0.143, 0.04, 0.008, rubber);
+      eased(-0.45, 0.731, 0.637, 0.104, 0.014, 0.008, ash);
+      for (const t of [-1, 1]) {
+        box(-0.449 + t * 0.297, 0.697, 0.644, 0.004, 0.103, 0.003, insert);
+        box(-0.449, 0.697 + t * 0.051, 0.644, 0.596, 0.004, 0.003, insert);
       }
       ball(-0.45, 0.725, 0.633, 0.012, 0.012, 0.006, 0x8f8a80, 'white', 'metal');
     },
@@ -539,24 +576,54 @@ function twoWay() {
     st = { on: false, next: 0, k: 0, audio: null, notify: null, led: [] };
   box(0.16, 0.655, 0.7, 0.17, 0.052, 0.13, 0x161718, 'white', 0, 0, 0, 'metal');
   box(0.16, 0.655, 0.633, 0.16, 0.044, 0.004, 0x2a2b2c);
-  for (const u of [-0.05, 0.05]) add('hub', 0.16 + u, 0.655, 0.628, 0.016, 0.01, 0.016, 0x8a8780, 'white', pi / 2, 0, 0, 'metal');
+  for (const u of [-0.05, 0.05])
+    add('hub', 0.16 + u, 0.655, 0.628, 0.016, 0.01, 0.016, 0x8a8780, 'white', pi / 2, 0, 0, 'metal');
   for (let j = 0; j < 6; j++) box(0.13 + j * 0.008, 0.66, 0.631, 0.003, 0.026, 0.002, 0x0d0d0d);
   st.led = capture(() => ball(0.215, 0.668, 0.63, 0.006, 0.006, 0.004, 0xff3020, 'white', 'glow'));
   later.push(() => dim(st.led, false, 0.15));
   // The handset on its hook, its coiled cord down to the set.
-  eased(.27,.71,.64,.058,.094,.032,0x171719,0,0,0,'vinyl','white',.44);
-  eased(.27,.764,.648,.038,.031,.018,ash);
-  eased(.239,.717,.637,.008,.031,.017,rubber);
-  for(let j=-3;j<=3;j++) box(.27,.724+.005*j,.623,.039-.0015*j*j,.002,.003,0x08080a);
-  plane(.27,.683,.623,.04,.012,white,label('carMic','T A L K','#26262b','#dddcc8','Arial',3.4),pi,0,0,'sign');
-  plane(.158,.642,.628,.064,.009,white,label('cabDispatch','DISPATCH  •  7','#302d29','#e2ba79','Arial',6),pi,0,0,'sign');
-  const points=[[.27,.67,.64]];
-  for(let j=0;j<=120;j++){
-    const t=j/120,a=t*20*pi;
-    points.push([.268-.074*t,.65-.051*Math.sin(pi*.8*t)+.008*Math.sin(a),.64+.008*Math.cos(a)]);
+  eased(0.27, 0.71, 0.64, 0.058, 0.094, 0.032, 0x171719, 0, 0, 0, 'vinyl', 'white', 0.44);
+  eased(0.27, 0.764, 0.648, 0.038, 0.031, 0.018, ash);
+  eased(0.239, 0.717, 0.637, 0.008, 0.031, 0.017, rubber);
+  for (let j = -3; j <= 3; j++) box(0.27, 0.724 + 0.005 * j, 0.623, 0.039 - 0.0015 * j * j, 0.002, 0.003, 0x08080a);
+  plane(
+    0.27,
+    0.683,
+    0.623,
+    0.04,
+    0.012,
+    white,
+    label('carMic', 'T A L K', '#26262b', '#dddcc8', 'Arial', 3.4),
+    pi,
+    0,
+    0,
+    'sign',
+  );
+  plane(
+    0.158,
+    0.642,
+    0.628,
+    0.064,
+    0.009,
+    white,
+    label('cabDispatch', 'DISPATCH  •  7', '#302d29', '#e2ba79', 'Arial', 6),
+    pi,
+    0,
+    0,
+    'sign',
+  );
+  const points = [[0.27, 0.67, 0.64]];
+  for (let j = 0; j <= 120; j++) {
+    const t = j / 120,
+      a = t * 20 * pi;
+    points.push([
+      0.268 - 0.074 * t,
+      0.65 - 0.051 * Math.sin(pi * 0.8 * t) + 0.008 * Math.sin(a),
+      0.64 + 0.008 * Math.cos(a),
+    ]);
   }
-  points.push([.183,.628,.639],[.18,.642,.645]);
-  add(pipe('cabFlex',points,.0021,156,6),0,0,0,1,1,1,rubber);
+  points.push([0.183, 0.628, 0.639], [0.18, 0.642, 0.645]);
+  add(pipe('cabFlex', points, 0.0021, 156, 6), 0, 0, 0, 1, 1, 1, rubber);
   animateParts(
     ...at,
     (m, t) => {
@@ -572,23 +639,43 @@ function twoWay() {
     () => box(0.16, 0.684, 0.7, 0.03, 0.006, 0.01, 0x222222),
     9,
   );
-  touch(0.2, 0.67, 0.65, 0.12, 1.9, () => (st.on ? 'Turn off the two-way' : 'Turn on the two-way'), (audio, notify) => {
-    st.on = !st.on;
-    st.audio = audio;
-    st.notify = notify;
-    st.next = performance.now() / 1000 + 1.2;
-    audio.cars?.('click');
-    dim(st.led, st.on, 0.15);
-    worked.listen?.('switch', { kind: 'switch', title: 'two-way' });
-  }).arm = true;
+  touch(
+    0.2,
+    0.67,
+    0.65,
+    0.12,
+    1.9,
+    () => (st.on ? 'Turn off the two-way' : 'Turn on the two-way'),
+    (audio, notify) => {
+      st.on = !st.on;
+      st.audio = audio;
+      st.notify = notify;
+      st.next = performance.now() / 1000 + 1.2;
+      audio.cars?.('click');
+      dim(st.led, st.on, 0.15);
+      worked.listen?.('switch', { kind: 'switch', title: 'two-way' });
+    },
+  ).arm = true;
 }
 // The roof light's switch on the dash, by the meter. Sal left it on.
 function roofSwitch(roofParts) {
   const glows = roofParts.filter((p) => p.id.includes(':glow:')),
     st = { on: true };
-  eased(.62,.8,.632,.078,.048,.012,ash);
-  eased(.62,.8,.626,.07,.042,.006,rubber);
-  plane(.598,.8,.622,.024,.012,white,label('cabRoof','ROOF','#191a1b','#ede8c6','Arial',2),pi,0,0,'sign');
+  eased(0.62, 0.8, 0.632, 0.078, 0.048, 0.012, ash);
+  eased(0.62, 0.8, 0.626, 0.07, 0.042, 0.006, rubber);
+  plane(
+    0.598,
+    0.8,
+    0.622,
+    0.024,
+    0.012,
+    white,
+    label('cabRoof', 'ROOF', '#191a1b', '#ede8c6', 'Arial', 2),
+    pi,
+    0,
+    0,
+    'sign',
+  );
   swing(
     0.62,
     0.8,
@@ -624,11 +711,18 @@ function visor() {
     high - 0.03,
     front,
     -1.175,
-    { axis: 'x', title: ['Pull down the visor', 'Push up the visor'], sound: 'cloth', kind: 'flap', time: 0.35, reach: 1.8 },
+    {
+      axis: 'x',
+      title: ['Pull down the visor', 'Push up the visor'],
+      sound: 'cloth',
+      kind: 'flap',
+      time: 0.35,
+      reach: 1.8,
+    },
     () => {
-      eased(x,high-.04,front-.074,.421,.034,.157,cover,0,0,0,'vinyl','white',.42);
-      line(x-.188,high-.03,front,x+.186,high-.03,front,.009,ash);
-      for(const s of [-1,1])line(x+.153*s,high-.03,front,x+.187*s,high-.03,front,.014,ebony);
+      eased(x, high - 0.04, front - 0.074, 0.421, 0.034, 0.157, cover, 0, 0, 0, 'vinyl', 'white', 0.42);
+      line(x - 0.188, high - 0.03, front, x + 0.186, high - 0.03, front, 0.009, ash);
+      for (const s of [-1, 1]) line(x + 0.153 * s, high - 0.03, front, x + 0.187 * s, high - 0.03, front, 0.014, ebony);
       box(x + 0.06, high - 0.022, front - 0.074, 0.03, 0.003, 0.15, 0x111111);
       paper('card', x - 0.07, high - 0.0215, front - 0.07, 0.089, 0.051, -pi / 2, pi, 0);
       line(x + 0.12, high - 0.019, front - 0.13, x + 0.12, high - 0.019, front - 0.01, 0.0045, 0x1d3c8f, 'pole');
@@ -693,9 +787,9 @@ function boot(c, index) {
   const [, hy, hz] = cabSkins.cabHinge;
   const floor = 0.46,
     mat = 0x232221;
-  for(const side of [-1,1]){
-    line(side*.69,.899,-2.37,side*.69,.899,-1.74,.013,rubber);
-    line(-.69,.899,-2.055+.315*side,.69,.899,-2.055+.315*side,.013,rubber);
+  for (const side of [-1, 1]) {
+    line(side * 0.69, 0.899, -2.37, side * 0.69, 0.899, -1.74, 0.013, rubber);
+    line(-0.69, 0.899, -2.055 + 0.315 * side, 0.69, 0.899, -2.055 + 0.315 * side, 0.013, rubber);
   }
   box(0, floor, -2.05, 1.36, 0.02, 0.62, mat, 'white', 0, 0, 0, 'vinyl');
   for (const s of [-1, 1]) box(0.69 * s, 0.68, -2.05, 0.02, 0.44, 0.62, mat, 'white', 0, 0, 0, 'vinyl');
@@ -709,7 +803,18 @@ function boot(c, index) {
   line(-0.2, floor + 0.07, -1.86, 0.08, floor + 0.12, -1.86, 0.012, 0x3a3d40, 'pole', 'white', 'metal');
   line(-0.25, floor + 0.022, -2.3, 0.15, floor + 0.022, -2.31, 0.011, 0x2a2b2c, 'pole', 'white', 'metal');
   // Jumper cables, a coil of red and black.
-  for (let j = 0; j < 4; j++) ring(-0.43, floor + 0.016 + 0.008 * j, -1.88, 0.11 - 0.006 * j, 0.007, j % 2 ? 0x1b1b1b : 0xa3231b, pi / 2, 0, 'vinyl');
+  for (let j = 0; j < 4; j++)
+    ring(
+      -0.43,
+      floor + 0.016 + 0.008 * j,
+      -1.88,
+      0.11 - 0.006 * j,
+      0.007,
+      j % 2 ? 0x1b1b1b : 0xa3231b,
+      pi / 2,
+      0,
+      'vinyl',
+    );
   box(-0.56, floor + 0.05, -2.25, 0.2, 0.08, 0.1, 0xb8261d, 'white', 0.2);
   box(-0.2, floor + 0.11, -2.27, 0.12, 0.2, 0.08, 0x3d7cc0, 'white', 0, 0, 0, 'vinyl');
   pole(-0.2, floor + 0.225, -2.27, 0.018, 0.03, 0xe4e0d4);
@@ -717,7 +822,22 @@ function boot(c, index) {
     // The other driver's boot: a crate of water, a folding chair, a
     // bucket with a sponge in it.
     box(-0.3, floor + 0.12, -2.05, 0.33, 0.22, 0.33, 0x2b4f8a, 'white', 0.1, 0, 0, 'vinyl');
-    for (let j = 0; j < 4; j++) add('pole', -0.38 + 0.08 * (j % 2) * 2, floor + 0.27, -2.12 + 0.12 * (j > 1), 0.065, 0.24, 0.065, 0xbfd4e2, 'white', 0, 0, 0, 'alloy');
+    for (let j = 0; j < 4; j++)
+      add(
+        'pole',
+        -0.38 + 0.08 * (j % 2) * 2,
+        floor + 0.27,
+        -2.12 + 0.12 * (j > 1),
+        0.065,
+        0.24,
+        0.065,
+        0xbfd4e2,
+        'white',
+        0,
+        0,
+        0,
+        'alloy',
+      );
     box(0.0, floor + 0.03, -1.9, 0.5, 0.04, 0.08, 0x3f5a3a, 'white', 0, 0, 0, 'vinyl');
     add('pole', -0.55, floor + 0.11, -2.25, 0.2, 0.2, 0.2, 0x6a6a68, 'white', 0, 0, 0, 'alloy');
     ball(-0.55, floor + 0.21, -2.25, 0.12, 0.05, 0.09, 0xe8c23a, 'white', 'vinyl');

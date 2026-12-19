@@ -58,15 +58,7 @@ function paints() {
     for (let i = 0; i < 18; i++) {
       c.fillStyle = "rgba(25,10,4,0.55)";
       c.beginPath();
-      c.ellipse(
-        r() * w,
-        r() * h,
-        2 + r() * 5,
-        1 + r() * 3,
-        r() * pi,
-        0,
-        2 * pi,
-      );
+      c.ellipse(r() * w, r() * h, 2 + r() * 5, 1 + r() * 3, r() * pi, 0, 2 * pi);
       c.fill();
     }
   });
@@ -116,10 +108,10 @@ function paints() {
     c.fillStyle = "rgba(255,255,255,0.08)";
     for (let y = 0; y < h; y += 3) c.fillRect(0, y, w, 1);
     c.fillStyle = "#2f3f33";
-    c.font = "bold 15px Georgia";
+    c.font = "bold 13px Georgia";
     c.textAlign = "center";
-    c.fillText("VILLAGE COFFEE", w * 0.25, 38);
-    c.fillText("VILLAGE COFFEE", w * 0.75, 38);
+    c.fillText("VILLAGE COFFEE", w * 0.25, 38, 111);
+    c.fillText("VILLAGE COFFEE", w * 0.75, 38, 111);
     c.font = "9px Georgia";
     c.fillText("careful, it's hot", w * 0.25, 52);
     c.fillText("careful, it's hot", w * 0.75, 52);
@@ -177,7 +169,7 @@ function geometries() {
   const cup = new T.CylinderGeometry(0.0405, 0.0292, 0.112, 28, 1, false);
   cup.translate(0, 0.056, 0);
   shapes.duetToGoCup ??= cup;
-  const sleeve = new T.CylinderGeometry(0.0373, 0.0338, 0.046, 28, 1, true);
+  const sleeve = new T.CylinderGeometry(0.0402, 0.0354, 0.046, 36, 1, true);
   sleeve.translate(0, 0.075, 0);
   shapes.duetToGoSleeve ??= sleeve;
   shapes.duetToGoLid ??= new T.CylinderGeometry(0.0418, 0.0418, 0.009, 28);
@@ -218,72 +210,45 @@ function glasses() {
   const mode = "lit";
   // Folded, lenses down on the film, arms crossed behind the front.
   for (const s of [-1, 1]) {
-    add(
-      "duetGlassRim",
-      0.0265 * s,
-      0.0032,
-      0,
-      0.0245,
-      0.0168,
-      0.026,
-      tortoise,
-      "duetTortoise",
-      pi / 2,
-      0,
-      0,
-      mode,
-    );
-    add(
-      "duetLensDisc",
-      0.0265 * s,
-      0.0028,
-      0,
-      0.047,
-      0.0016,
-      0.032,
-      0xdfe8ea,
-      "white",
-      0,
-      0,
-      0,
-      "glass",
-    );
+    add("duetGlassRim", 0.0265 * s, 0.0032, 0, 0.0245, 0.0168, 0.026, tortoise, "duetTortoise", pi / 2, 0, 0, mode);
+    add("duetLensDisc", 0.0265 * s, 0.0028, 0, 0.047, 0.0016, 0.032, 0xdfe8ea, "white", 0, 0, 0, "vitrine");
     // Hinge pins at the outer corners.
-    add(
-      "ball",
-      0.054 * s,
-      0.0045,
-      -0.012,
-      0.0055,
-      0.004,
-      0.0055,
-      0xc9b48a,
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
+    add("ball", 0.054 * s, 0.0045, -0.012, 0.0055, 0.004, 0.0055, 0xc9b48a, "white", 0, 0, 0, "metal");
   }
-  // The keyhole bridge.
-  add(
-    "box",
-    0,
-    0.0042,
-    -0.0105,
-    0.009,
-    0.0032,
-    0.004,
+  // Keyhole bridge and nose pads join both rims at their inner curves.
+  sweep(
+    "readerBridge",
+    [
+      [-0.008, 0.003, -0.009, 0.002],
+      [-0.004, 0.005, -0.012, 0.0018],
+      [0, 0.006, -0.013, 0.0018],
+      [0.004, 0.005, -0.012, 0.0018],
+      [0.008, 0.003, -0.009, 0.002],
+    ],
     tortoise,
     "duetTortoise",
-    0,
-    0,
-    0,
-    mode,
   );
-  for(const s of [-1,1]){
-    const y=.008-.001*s,z=-.014-s*.002;
-    sweep('spectacleArm'+s,[[.048*s,.004,-.009,.002],[.054*s,.005,-.012,.0023],[.051*s,y,z,.0018],[-.034*s,y,z,.0015],[-.052*s,y-.0005,z,.0021],[-.061*s,y-.003,z+.002,.0019],[-.065*s,y-.004,z+.003,0]],tortoise,'duetTortoise');
+  for (const s of [-1, 1]) {
+    add("ball", 0.004 * s, 0.006, -0.003, 0.003, 0.006, 0.008, 0xcf9450);
+    add("round", 0.051 * s, 0.005, -0.012, 0.004, 0.007, 0.004, 0xba9653, "white", 0, 0, 0, "metal");
+  }
+  for (const s of [-1, 1]) {
+    const y = 0.008 - 0.001 * s,
+      z = -0.014 - s * 0.002;
+    sweep(
+      "spectacleArm" + s,
+      [
+        [0.048 * s, 0.004, -0.009, 0.002],
+        [0.054 * s, 0.005, -0.012, 0.0023],
+        [0.051 * s, y, z, 0.0018],
+        [-0.034 * s, y, z, 0.0015],
+        [-0.052 * s, y - 0.0005, z, 0.0021],
+        [-0.061 * s, y - 0.003, z + 0.002, 0.0019],
+        [-0.065 * s, y - 0.004, z + 0.003, 0],
+      ],
+      tortoise,
+      "duetTortoise",
+    );
   }
   // Light from the sky catches the lenses.
   for (const s of [-1, 1])
@@ -300,30 +265,16 @@ function glasses() {
       0,
       0.5,
       0,
-      "glass",
+      "vitrine",
     );
 }
 
 function cup() {
   add("duetToGoCup", 0, 0, 0, 1, 1, 1, paper, "white");
-  add("duetToGoSleeve", 0, 0, 0, 1, 1, 1, 0xffffff, "duetCupSleeve");
-  lid(.127,.924);
+  add("duetToGoSleeve", 0, 0, 0, 1, 1, 1, 0xffffff, "duetCupSleeve", 0, -0.9);
+  lid(0.127, 0.924);
   // A bead of coffee on the lid beside the hole.
-  add(
-    "ball",
-    0.02,
-    0.1272,
-    0.008,
-    0.004,
-    0.0012,
-    0.004,
-    0x5a3418,
-    "white",
-    0,
-    0,
-    0,
-    "glaze",
-  );
+  add("ball", 0.02, 0.1272, 0.008, 0.004, 0.0012, 0.004, 0x5a3418, "white", 0, 0, 0, "glaze");
 }
 
 export function roofGlasses() {

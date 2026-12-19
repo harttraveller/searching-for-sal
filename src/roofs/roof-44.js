@@ -119,7 +119,19 @@ function recorder() {
     mz = -0.47;
   for (let k = 0; k < 3; k++) {
     const a = 0.4 + (k * 2 * pi) / 3;
-    line(mx + 0.24 * Math.cos(a), 0.004, mz + 0.24 * Math.sin(a), mx, 0.42, mz, 0.008, 0x1c1c1c, 'pole', 'white', 'metal');
+    line(
+      mx + 0.24 * Math.cos(a),
+      0.004,
+      mz + 0.24 * Math.sin(a),
+      mx,
+      0.42,
+      mz,
+      0.008,
+      0x1c1c1c,
+      'pole',
+      'white',
+      'metal',
+    );
   }
   pole(mx, 0.92, mz, 0.011, 1.0, 0x1c1c1c, 'white', 'metal');
   pole(mx, 1.42, mz, 0.018, 0.05, 0x111111, 'white', 'metal');
@@ -180,27 +192,44 @@ function recorder() {
         pole(rx, ry, rz, 0.062, 0.005, 0x9a9890, 'white', 'metal');
         pole(rx, ry + 0.004, rz, pack, 0.005, 0x3b2a1f);
         pole(rx, ry + 0.007, rz, 0.012, 0.01, 0xdedbd2, 'white', 'metal');
-        for (let j = 0; j < 3; j++) box(rx, ry + 0.0075, rz, 0.014, 0.002, 0.11, 0x5b5953, 'white', (j * pi) / 3, 0, 0, 'metal');
+        for (let j = 0; j < 3; j++)
+          box(rx, ry + 0.0075, rz, 0.014, 0.002, 0.11, 0x5b5953, 'white', (j * pi) / 3, 0, 0, 'metal');
       },
       16,
     );
     return motion;
   });
-  group(x,y,z,.12,()=>{
-    const tape=[[-.137,0],[-.137,.078],[-.03,.097],[.03,.097],[.115,.078],[.115,0]];
-    for(let k=1;k<tape.length;k++){
-      const [u,v]=tape[k-1],[a,b]=tape[k];
-      line(u,.116,v,a,.116,b,.00183,0x301f17);
-      if(k<5)pole(a,.111,b,.005,.019,0xbcb5ac,'white','metal');
+  group(x, y, z, 0.12, () => {
+    const tape = [
+      [-0.137, 0],
+      [-0.137, 0.078],
+      [-0.03, 0.097],
+      [0.03, 0.097],
+      [0.115, 0.078],
+      [0.115, 0],
+    ];
+    for (let k = 1; k < tape.length; k++) {
+      const [u, v] = tape[k - 1],
+        [a, b] = tape[k];
+      line(u, 0.116, v, a, 0.116, b, 0.00183, 0x301f17);
+      if (k < 5) pole(a, 0.111, b, 0.005, 0.019, 0xbcb5ac, 'white', 'metal');
     }
   });
-  touch(x, y + 0.08, z, 0.17, 1.6, () => (state.playing ? 'Stop the tape' : 'Play the tape back'), (audio) => {
-    state.playing = !state.playing;
-    state.last = performance.now() / 1000;
-    for (const m of reels) m.asleep = false;
-    audio.hand('switch', state.playing);
-    if (state.playing) play('tape', 0);
-  });
+  touch(
+    x,
+    y + 0.08,
+    z,
+    0.17,
+    1.6,
+    () => (state.playing ? 'Stop the tape' : 'Play the tape back'),
+    (audio) => {
+      state.playing = !state.playing;
+      state.last = performance.now() / 1000;
+      for (const m of reels) m.asleep = false;
+      audio.hand('switch', state.playing);
+      if (state.playing) play('tape', 0);
+    },
+  );
 }
 
 function frames() {
@@ -219,24 +248,46 @@ function frames() {
     group(x + u, top, z, 0, () => {
       // The prop behind it.
       line(0, 0, -0.12, 0, 0.1, -0.06, 0.008, pine, 'pole', 'wood');
-      group(0, 0.06, 0, 0, () => {
-        // The back board and the paper on it.
-        box(0, 0.006, 0, 0.3, 0.012, 0.25, 0x6d5338, 'wood');
-        if (open) slip('w44proof', 0, 0.0135, 0, 0.245, 0xc9a78a, 0, -pi / 2);
-        else plane(0, 0.0135, 0, 0.26, 0.21, 0xc9a78a, 'white', 0, -pi / 2, 0, 'label');
-        const lid = () => {
-          for (const s of [-1, 1]) {
-            box(s * 0.145, 0.026, 0, 0.25, 0.026, 0.018, pine, 'wood',pi/2);
-            box(0, 0.026, s * 0.118, 0.3, 0.026, 0.016, pine, 'wood');
-          }
-          // The negative (dark, the letters clear) under the glass.
-          plane(0, 0.0145, 0, 0.26, 0.21, 0x2a2622, 'white', 0, -pi / 2, 0, 'glass');
-          plane(0, 0.038, 0, 0.275, 0.22, 0xdde6e6, 'white', 0, -pi / 2, 0, 'glass');
-          for (const s of [-1, 1]) box(s * 0.07, 0.04, 0.1, 0.012, 0.004, 0.05, 0x6f6c66, 'white', 0, 0, 0, 'metal');
-        };
-        if (!open) return lid();
-        swing(0, 0.026, -0.125, -1.2, { axis: 'x', title: ['Lift the glass', 'Lay the glass back'], sound: 'glass', kind: 'thing', time: 0.6, reach: 1.9 }, lid);
-      }, 1, 0.5);
+      group(
+        0,
+        0.06,
+        0,
+        0,
+        () => {
+          // The back board and the paper on it.
+          box(0, 0.006, 0, 0.3, 0.012, 0.25, 0x6d5338, 'wood');
+          if (open) slip('w44proof', 0, 0.0135, 0, 0.245, 0xc9a78a, 0, -pi / 2);
+          else plane(0, 0.0135, 0, 0.26, 0.21, 0xc9a78a, 'white', 0, -pi / 2, 0, 'label');
+          const lid = () => {
+            for (const s of [-1, 1]) {
+              box(s * 0.145, 0.026, 0, 0.25, 0.026, 0.018, pine, 'wood', pi / 2);
+              box(0, 0.026, s * 0.118, 0.3, 0.026, 0.016, pine, 'wood');
+            }
+            // The negative (dark, the letters clear) under the glass.
+            plane(0, 0.0145, 0, 0.26, 0.21, 0x2a2622, 'white', 0, -pi / 2, 0, 'glass');
+            plane(0, 0.038, 0, 0.275, 0.22, 0xdde6e6, 'white', 0, -pi / 2, 0, 'glass');
+            for (const s of [-1, 1]) box(s * 0.07, 0.04, 0.1, 0.012, 0.004, 0.05, 0x6f6c66, 'white', 0, 0, 0, 'metal');
+          };
+          if (!open) return lid();
+          swing(
+            0,
+            0.026,
+            -0.125,
+            -1.2,
+            {
+              axis: 'x',
+              title: ['Lift the glass', 'Lay the glass back'],
+              sound: 'glass',
+              kind: 'thing',
+              time: 0.6,
+              reach: 1.9,
+            },
+            lid,
+          );
+        },
+        1,
+        0.5,
+      );
     });
   };
   frame(-0.46, false);
@@ -253,23 +304,38 @@ function chair() {
   group(-2.68, 0, -9.35, pi + 0.18, () => {
     for (const s of [-1, 1]) {
       const u = s * 0.29;
-      line(u, 0.0, 0.5, u, 0.43, 0.2, 0.017, pine, 'pole', 'wood');
-      line(u, 0.0, -0.28, u, 0.42, 0.3, 0.016, pine, 'pole', 'wood');
+      line(u, 0.0, 0.5, u, 0.43, -0.025, 0.017, pine, 'pole', 'wood');
+      line(u, 0.0, -0.28, u, 0.42, 0.32, 0.016, pine, 'pole', 'wood');
       line(u * 1.05, 0.0, 0.05, u * 1.05, 0.42, 0.32, 0.015, pine, 'pole', 'wood');
+      line(u - 0.021, 0.295, 0.141, u + 0.021, 0.295, 0.141, 0.01, 0xb79255, 'pole', 'white', 'metal');
       // (from the cross rail up: a visitor of 7 cm or less walks under the chair)
       solid(u, 0.28, 0.1, 0.05, 0.32, 0.7);
     }
-    line(-.307,.42,.32,.307,.42,.32,.015,pine,'pole','wood');
-    for(const s of [-1,1]) line(s*.25,.43,.22,s*.315,.43,.22,.009,0xb99960,'pole','white','metal');
-    for (const [y, z] of [[0.43, 0.22], [0.02, 0.5], [0.02, -0.28]]) line(-0.3, y, z, 0.3, y, z, 0.014, pine, 'pole', 'wood');
+    line(-0.307, 0.42, 0.32, 0.307, 0.42, 0.32, 0.015, pine, 'pole', 'wood');
+    for (const s of [-1, 1])
+      line(s * 0.25, 0.43, -0.025, s * 0.315, 0.43, -0.025, 0.009, 0xb99960, 'pole', 'white', 'metal');
+    for (const [y, z] of [
+      [0.43, -0.025],
+      [0.02, 0.5],
+      [0.02, -0.28],
+    ])
+      line(-0.3, y, z, 0.3, y, z, 0.014, pine, 'pole', 'wood');
     // The seat's sling.
-    for(let i=0;i<5;i++) group((i-2)*.1,0,0,0,()=>ribbon('chairSeat',14,(t,u)=>[(u-.5)*.1,.43-.01*t-.065*Math.sin(pi*t),.22+.1*t],stripes[i]));
+    for (let i = 0; i < 5; i++)
+      group((i - 2) * 0.1, 0, 0, 0, () =>
+        ribbon(
+          'chairSeat',
+          14,
+          (t, u) => [(u - 0.5) * 0.1, 0.43 - 0.01 * t - 0.065 * Math.sin(pi * t), -0.025 + 0.345 * t],
+          stripes[i],
+        ),
+      );
     solid(0, 0.3, 0.12, 0.56, 0.06, 0.42);
     // The back, which folds down onto the seat.
     swing(
       0,
       0.43,
-      0.22,
+      -0.025,
       2.1,
       {
         axis: 'x',
@@ -280,15 +346,40 @@ function chair() {
         reach: 1.7,
       },
       () => {
-        for (const s of [-1, 1]) line(s * 0.27, 0.43, 0.22, s * 0.27, 0.98, -0.2, 0.016, pine, 'pole', 'wood');
-        line(-0.27, 0.98, -0.2, 0.27, 0.98, -0.2, 0.014, pine, 'pole', 'wood');
-        for(let i=0;i<5;i++) group((i-2)*.1,0,0,0,()=>ribbon('chairBack',16,(t,u)=>[(u-.5)*.1,.43+.55*t-.058*Math.sin(pi*t),.22-.42*t-.075*Math.sin(pi*t)],stripes[i]));
+        for (const s of [-1, 1]) line(s * 0.27, 0.43, -0.025, s * 0.27, 0.98, -0.385, 0.016, pine, 'pole', 'wood');
+        line(-0.27, 0.98, -0.385, 0.27, 0.98, -0.385, 0.014, pine, 'pole', 'wood');
+        for (let i = 0; i < 5; i++)
+          group((i - 2) * 0.1, 0, 0, 0, () =>
+            ribbon(
+              'chairBack',
+              16,
+              (t, u) => [
+                (u - 0.5) * 0.1,
+                0.43 + 0.55 * t - 0.058 * Math.sin(pi * t),
+                -0.025 - 0.36 * t - 0.075 * Math.sin(pi * t),
+              ],
+              stripes[i],
+            ),
+          );
       },
     );
     // One orange, peeled in one piece, the peel left by the leg.
     for (let k = 0; k < 7; k++) {
       const a = k * 0.9;
-      box(0.42 + 0.035 * Math.cos(a), 0.008 + k * 0.004, 0.32 + 0.035 * Math.sin(a), 0.028, 0.006, 0.014, 0xe0761e, 'white', a, 0.3, 0, 'leaf');
+      box(
+        0.42 + 0.035 * Math.cos(a),
+        0.008 + k * 0.004,
+        0.32 + 0.035 * Math.sin(a),
+        0.028,
+        0.006,
+        0.014,
+        0xe0761e,
+        'white',
+        a,
+        0.3,
+        0,
+        'leaf',
+      );
     }
     ball(0.5, 0.006, 0.45, 0.011, 0.008, 0.009, 0xf2efe0);
   });

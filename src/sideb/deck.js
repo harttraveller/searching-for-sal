@@ -5,7 +5,8 @@
 // Owl), the right a test pressing Eddie Marsh left for Theo. A lighted
 // glass on a gooseneck is set over the left stylus: through it, the groove.
 // Built in the shop frame, from sideB() in side-b.js.
-import { add, animateParts, box, group, line, pi, plane, point, pole, solid } from '../render.js';
+import { loft, pipe } from '../assets/profiles.js';
+import { add, ring, animateParts, box, group, line, pi, plane, point, pole, solid } from '../render.js';
 import { mover, worked } from '../works.js';
 import { touch } from '../touch.js';
 import { scope } from '../peephole.js';
@@ -63,17 +64,29 @@ function deck(x, z, side, label) {
       },
       () => {
         const [cx, cz] = centre;
-        pole(cx, 1.0825, cz, 0.152, 0.013, alloy, 'white', 'metal');
+        const drum = loft(
+          'vinylRim',
+          [
+            [-0.5, 0],
+            [-0.5, 1],
+            [0.5, 1],
+            [0.5, 0],
+          ],
+          108,
+        );
+        const platterDisc = (x, y, z, r, h, c, map = 'white', mode) =>
+          add(drum, x, y, z, r, h, r, c, map, 0, 0, 0, mode);
+        platterDisc(cx, 1.0825, cz, 0.152, 0.013, alloy, 'white', 'metal');
         // The strobe dots on the rim, which stand still at the right speed.
         for (let k = 0; k < 36; k++) {
           const a = (k / 36) * 2 * pi;
           box(cx + 0.1528 * Math.cos(a), 1.0825, cz + 0.1528 * Math.sin(a), 0.004, 0.006, 0.003, 0x3a3836, 'white', -a);
         }
-        pole(cx, 1.0895, cz, 0.149, 0.0015, 0x232222);
-        pole(cx, 1.0915, cz, 0.1515, 0.0022, vinyl, 'white', 'metal');
+        platterDisc(cx, 1.0895, cz, 0.149, 0.0015, 0x232222);
+        platterDisc(cx, 1.0915, cz, 0.1515, 0.0022, vinyl, 'white', 'metal');
         // The run-out and the lead-in catch the light differently.
-        pole(cx, 1.0928, cz, 0.06, 0.0004, 0x1c1b1d, 'white', 'metal');
-        pole(cx, 1.0932, cz, 0.0505, 0.0006, side === 'trio' ? 0xd9b35a : 0xf1ede2);
+        platterDisc(cx, 1.0928, cz, 0.06, 0.0004, 0x1c1b1d, 'white', 'metal');
+        platterDisc(cx, 1.0932, cz, 0.0505, 0.0006, side === 'trio' ? 0xd9b35a : 0xf1ede2);
         tag(label, cx, 1.0937, cz, 0.1, 0, -pi / 2);
         pole(cx, 1.097, cz, 0.0035, 0.012, alloy, 'white', 'metal');
       },
@@ -88,7 +101,8 @@ function deck(x, z, side, label) {
     box(pivot[0] + 0.05, 1.085, pivot[2] + 0.02, 0.012, 0.024, 0.012, alloy, 'white', 0, 0, 0, 'metal');
     box(pivot[0] + 0.05, 1.099, pivot[2] + 0.03, 0.01, 0.006, 0.03, 0x1a1817);
     // Speed keys, 33 and 45, at the front left.
-    for (const k of [0, 1]) box(-0.205 + k * 0.034, 1.075, 0.165, 0.028, 0.006, 0.02, k ? 0x6b6a64 : 0xd8d6cc, 'white', 0, 0, 0, 'metal');
+    for (const k of [0, 1])
+      box(-0.205 + k * 0.034, 1.075, 0.165, 0.028, 0.006, 0.02, k ? 0x6b6a64 : 0xd8d6cc, 'white', 0, 0, 0, 'metal');
   });
   const play = (audio, on) => {
     audio.sideB?.(sound, on, where, spin.speed);
@@ -191,7 +205,20 @@ function groove(x, z, spin) {
             // A zigzag two segments long, so the cut runs on without a seam.
             const z0 = k * 0.0006,
               wob = 0.000016 * (k % 2 ? 1 : -1) * (1 + 0.6 * Math.sin(g * 0.9));
-            box(g * 0.0001 + wob, 0, z0, 0.000045, 0.00004, 0.00064, 0x050506, 'white', (k % 2 ? 1 : -1) * 0.05, 0, 0, 'metal');
+            box(
+              g * 0.0001 + wob,
+              0,
+              z0,
+              0.000045,
+              0.00004,
+              0.00064,
+              0x050506,
+              'white',
+              (k % 2 ? 1 : -1) * 0.05,
+              0,
+              0,
+              'metal',
+            );
           }
         }
       },
@@ -199,7 +226,30 @@ function groove(x, z, spin) {
     );
     // Dust in the groove, a fibre, a fleck of last year's cleaning fluid.
     for (let k = 0; k < 7; k++)
-      box(0.0004 * Math.sin(k * 2.1), 0.00005, 0.0009 * Math.cos(k * 1.3) + 0.0022, 0.00009, 0.00008, 0.00011, 0x8a8478, 'white', k);
+      add(
+        'ball',
+        0.0004 * Math.sin(k * 2.1),
+        0.000044,
+        0.0009 * Math.cos(k * 1.3) + 0.0022,
+        0.00006 + 0.00003 * (k % 3),
+        0.000069,
+        0.00014 - 0.000014 * k,
+        k % 2 ? 0xa79682 : 0x76685e,
+        'white',
+        k,
+        k * 0.7,
+      );
+    const lint = pipe(
+      'stylusLint',
+      [
+        [-0.00071, 0, 0.00052],
+        [-0.00034, 0.00016, 0.00044],
+        [-0.00008, 0.00013, 0.00064],
+        [0.00033, 0, 0.00058],
+      ],
+      0.000021,
+    );
+    add(lint, 0, 0.00004, 0, 1, 1, 1, 0x867c6a);
     line(-0.0012, 0.00004, -0.0031, 0.0009, 0.00005, -0.0016, 0.00001, 0xd6d0c0, 'pole', 'white', 'petal');
   });
 }
@@ -215,21 +265,34 @@ function glass(x, z) {
     to = [tip[0] + 0.034 * out[0], 1.104, tip[2] + 0.034 * out[1]],
     base = [x - 0.0, 0.99, z + 0.21];
   pole(base[0], base[1] + 0.006, base[2], 0.022, 0.012, 0x24221f, 'white', 'metal');
-  let p = [base[0], base[1] + 0.012, base[2]];
-  // A gooseneck in eight links up and over to the glass.
-  for (let k = 1; k <= 8; k++) {
-    const u = k / 8,
-      q = [
-        base[0] + (to[0] - base[0]) * u,
-        base[1] + 0.012 + (to[1] - base[1] - 0.012) * u + 0.09 * Math.sin(u * pi),
-        base[2] + (to[2] - base[2]) * u,
-      ];
-    line(...p, ...q, 0.003, 0x34312c, 'pole', 'white', 'metal');
-    p = q;
-  }
   const yaw = Math.atan2(-(tip[0] - to[0]), -(tip[2] - to[2]));
+  const neck = pipe(
+    'deckGlassArm',
+    [
+      [0, 0.012, 0],
+      [0, 0.104, -0.024],
+      [0.008, 0.19, -0.095],
+      [to[0] - base[0], 0.183, to[2] - base[2]],
+      [to[0] - base[0], to[1] - base[1] + 0.016, to[2] - base[2]],
+    ],
+    0.003,
+  );
+  add(neck, ...base, 1, 1, 1, 0x34312c, 'white', 0, 0, 0, 'metal');
   group(to[0], to[1], to[2], yaw, () => {
-    add('round', 0, 0, 0, 0.034, 0.006, 0.034, 0x2b2824, 'white', pi / 2 - 0.3, 0, 0, 'metal');
+    ring(0, 0, 0, 0.016, 0.0022, 0x2b2824, -0.3, 0, 'metal');
+    const glass = loft(
+      'planoLens',
+      [
+        [-0.0021, 0],
+        [-0.0018, 0.009],
+        [-0.0006, 0.015],
+        [0.0006, 0.015],
+        [0.0018, 0.009],
+        [0.0021, 0],
+      ],
+      36,
+    );
+    add(glass, 0, 0, 0, 1, 1, 1, 0xd9edf2, 'white', pi / 2 - 0.3, 0, 0, 'vitrine');
     box(0.021, 0, 0, 0.008, 0.008, 0.01, 0xfff0c8, 'white', 0, 0, 0, 'glow');
   });
   scope(to[0], to[1], to[2], {

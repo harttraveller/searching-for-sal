@@ -49,41 +49,47 @@ export function hydrant(x, z) {
         add('pole', 0, 0.563, 0.181, 0.194, 0.203, 0.194, 0xffffff, 'hydrant', pi / 2);
         // The road-side cap outside 46 comes off (streetworks/hydrant.js).
         (x < 5 && a === 1 ? hydrantCap : (build) => build())(() => {
-        for (const [z, r, c] of [
-          [0.212, 0.111, red],
-          [0.23, 0.099, iron],
-          [0.255, 0.105, 0xbc2d1b],
-          [0.27, 0.103, red],
-        ])
-          add('pole', 0, 0.564, z, r * 2, 0.019, r * 2, c, 'white', pi / 2);
-        add('nut', 0, 0.564, 0.302, 0.088, 0.058, 0.088, 0x693a28, 'white', pi / 2, 0, 0, 'metal');
-        ring(0, 0.564, 0.279, 0.091, 0.006, 0x5a2e20);
-        for (let i = 0; i < 9; i++)
-          box(
-            0.088 * Math.sin(i * 0.698),
-            0.564 + 0.088 * Math.cos(i * 0.698),
-            0.28,
-            0.011,
-            0.011,
-            0.012,
-            0xe84d22,
-          );
+          for (const [z, r, c] of [
+            [0.212, 0.111, red],
+            [0.23, 0.099, iron],
+            [0.255, 0.105, 0xbc2d1b],
+            [0.27, 0.103, red],
+          ])
+            add('pole', 0, 0.564, z, r * 2, 0.019, r * 2, c, 'white', pi / 2);
+          add('nut', 0, 0.564, 0.302, 0.088, 0.058, 0.088, 0x693a28, 'white', pi / 2, 0, 0, 'metal');
+          ring(0, 0.564, 0.279, 0.091, 0.006, 0x5a2e20);
+          for (let i = 0; i < 9; i++)
+            box(0.088 * Math.sin(i * 0.698), 0.564 + 0.088 * Math.cos(i * 0.698), 0.28, 0.011, 0.011, 0.012, 0xe84d22);
         });
       });
     if (x < 5) hydrantWater(1.66 - x, [2.146 - x, 6.15 - z]);
     // Equal arc length links lie between two fixed lugs. The road-side
     // cap remains free to unscrew and drop.
-    const path = new T.QuadraticBezierCurve3(new T.Vector3(0,0.48,0.279),
-      new T.Vector3(0.206,-0.029,0.228),new T.Vector3(0.217,0.473,0.119));
-    line(0,0.48,0.251,0,0.48,0.286,0.01,iron);
-    line(0.159,0.473,0.09,0.22,0.473,0.119,0.011,iron);
-    const links=Math.round(path.getLength()/0.038);
-    for(let i=0;i<=links;i++){
-      const p=path.getPointAt(i/links), t=path.getTangentAt(i/links);
-      const yaw=Math.atan2(-t.z,t.x), tilt=Math.asin(t.y);
-      group(p.x,p.y,p.z,yaw,()=>{
-        add('chain',0,0,0,0.024,0.014,0.015,0x694a31,'white',i%2?pi/2:0,0,0,'metal');
-      },1,0,tilt);
+    const path = new T.QuadraticBezierCurve3(
+      new T.Vector3(0, 0.48, 0.279),
+      new T.Vector3(0.206, -0.029, 0.228),
+      new T.Vector3(0.217, 0.473, 0.119),
+    );
+    line(0, 0.48, 0.251, 0, 0.48, 0.286, 0.01, iron);
+    line(0.159, 0.473, 0.09, 0.22, 0.473, 0.119, 0.011, iron);
+    const links = Math.round(path.getLength() / 0.038);
+    for (let i = 0; i <= links; i++) {
+      const p = path.getPointAt(i / links),
+        t = path.getTangentAt(i / links);
+      const yaw = Math.atan2(-t.z, t.x),
+        tilt = Math.asin(t.y);
+      group(
+        p.x,
+        p.y,
+        p.z,
+        yaw,
+        () => {
+          add('chain', 0, 0, 0, 0.024, 0.014, 0.015, 0x694a31, 'white', i % 2 ? pi / 2 : 0, 0, 0, 'metal');
+        },
+        1,
+        0,
+        tilt,
+      );
     }
     plane(
       0,

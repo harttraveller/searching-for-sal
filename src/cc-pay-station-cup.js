@@ -1,4 +1,5 @@
-import {lid,vapour} from './assets/yard-details.js';
+import {sectioned} from './assets/wildlife.js';
+import { lid, vapour } from './assets/yard-details.js';
 // A Village Coffee cup left on top of the parking pay station. Whoever
 // bought it set it down to work the keypad, paid for two hours by plate,
 // and walked off with the receipt and without the coffee. It is still hot
@@ -23,10 +24,10 @@ function paint() {
     c.fillStyle = '#92322a';
     c.fillRect(0, 30, w, 26);
     c.fillStyle = '#f1e2c2';
-    c.font = 'italic bold 17px Georgia';
+    c.font = 'italic bold 13px Georgia';
     c.textAlign = 'center';
-    c.fillText('Village Coffee Co.', w * 0.25, 49);
-    c.fillText('Village Coffee Co.', w * 0.75, 49);
+    c.fillText('Village Coffee Co.', w * 0.25, 49, 114);
+    c.fillText('Village Coffee Co.', w * 0.75, 49, 114);
     c.font = '9px Georgia';
     c.fillStyle = '#92322a';
     c.fillText('48 HUDSON ST', w * 0.25, 70);
@@ -44,13 +45,26 @@ export function payStationCup() {
     // A paper cup, wider at the top, with the café's band round it.
     add('cap', 0, 0.085, 0, 0.088, 0.17, 0.088, 0xffffff, 'ccCafeCup', pi, 0, 0, 'lit');
     // Kraft sleeve and the white lid with its sip hole.
-    add('cap', 0, 0.075, 0, 0.083, 0.06, 0.083, 0xb98b57, 'white', pi, 0, 0, 'lit');
-    lid(.191);
+    sectioned(
+      'halKraft',
+      [
+        [0.033, 0.0313],
+        [0.033, 0.0326],
+        [0.035, 0.0332],
+        [0.081, 0.0377],
+        [0.083, 0.0376],
+        [0.083, 0.0357],
+      ],
+      0xb98b57,
+      'white',
+      40,
+    );
+    lid(0.185);
     // Steam: three wisps rising from the sip hole, turning as they go.
     for (let k = 0; k < 3; k++)
       animateParts(
         0.024,
-        0.19,
+        0.185,
         0,
         (m, t) => {
           const u = (t * 0.35 + k / 3) % 1;
@@ -59,7 +73,7 @@ export function payStationCup() {
           m.multiply(new T.Matrix4().makeScale(s, s, s));
           return false;
         },
-        () => group(.024,.19,0,k*.6,vapour),
+        () => group(0.024, 0.185, 0, k * 0.6, vapour),
         12,
       );
   });

@@ -25,39 +25,53 @@ function postIt(id, rows, x, v, a, w = 0.058) {
 }
 function keyboard() {
   // One layout drives both the physical key widths and the legend print.
-  const rows=[
-    [...'~1234567890-=', ['⌫',2]],
-    [['Tab',1.5], ...'QWERTYUIOP[]', ['\\',1.5]],
-    [['Caps',1.75], ...'ASDFGHJKL;’', ['Return',2.25]],
-    [['Shift',2.25], ...'ZXCVBNM,./', ['Shift',2.75]],
-    ['fn','ctrl','alt',['⌘',1.5],['',6],['⌘',1.5],'◁','△','▷']
+  const rows = [
+    [...'~1234567890-=', ['⌫', 2]],
+    [['Tab', 1.5], ...'QWERTYUIOP[]', ['\\', 1.5]],
+    [['Caps', 1.75], ...'ASDFGHJKL;’', ['Return', 2.25]],
+    [['Shift', 2.25], ...'ZXCVBNM,./', ['Shift', 2.75]],
+    ['fn', 'ctrl', 'alt', ['⌘', 1.5], ['', 6], ['⌘', 1.5], '◁', '△', '▷'],
   ];
-  const layout=[];
-  for(const [row,keys] of rows.entries()){
-    let x=0;
-    for(const key of keys){
-      const [text,units]=Array.isArray(key)?key:[key,1];
-      layout.push({row,x:x+units/2,text,units});
-      x+=units;
+  const layout = [];
+  for (const [row, keys] of rows.entries()) {
+    let x = 0;
+    for (const key of keys) {
+      const [text, units] = Array.isArray(key) ? key : [key, 1];
+      layout.push({ row, x: x + units / 2, text, units });
+      x += units;
     }
   }
-  canvas('keyMarks',1080,360,(c)=>{
-    c.textAlign='center';
-    c.fillStyle='#faf4e9';
-    for(const {row,x,text,units} of layout){
-      c.font=text.length>1?'bold 22px Arial':'bold 29px Arial';
-      c.fillText(text,x*72,46+row*72,units*72-15);
-    }
-  },false,180000);
-  for(const {row,x,units} of layout)
-    eased(-.0004+(.5-x/15)*.3136,.805,.553-row*.022,units*.3136/15-.0019,.005,.019,ink);
-  plane(-.0004,.80786,.509,.3136,.11,0xffffff,'keyMarks',pi,-pi/2,0,'label');
+  canvas(
+    'keyMarks',
+    1080,
+    360,
+    (c) => {
+      c.textAlign = 'center';
+      c.fillStyle = '#faf4e9';
+      for (const { row, x, text, units } of layout) {
+        c.font = text.length > 1 ? 'bold 22px Arial' : 'bold 29px Arial';
+        c.fillText(text, x * 72, 46 + row * 72, units * 72 - 15);
+      }
+    },
+    false,
+    180000,
+  );
+  for (const { row, x, units } of layout)
+    eased(
+      -0.0004 + (0.5 - x / 15) * 0.3136,
+      0.805,
+      0.553 - row * 0.022,
+      (units * 0.3136) / 15 - 0.0019,
+      0.005,
+      0.019,
+      ink,
+    );
+  plane(-0.0004, 0.80786, 0.509, 0.3136, 0.11, 0xffffff, 'keyMarks', pi, -pi / 2, 0, 'label');
   box(0.002, 0.803, 0.41, 0.104, 0.002, 0.069, 0x828387);
   box(0.002, 0.804, 0.41, 0.102, 0.00062, 0.067, 0xb3b4b8);
   for (const s of [-1, 1]) {
     // Machined speaker grilles, slots and two short barrel hinges.
-    for (let j = 0; j < 24; j++)
-      box(s * 0.163, 0.80266, 0.424 + 0.0061 * j, 0.0061, 0.00072, 0.0024, 0x58595a);
+    for (let j = 0; j < 24; j++) box(s * 0.163, 0.80266, 0.424 + 0.0061 * j, 0.0061, 0.00072, 0.0024, 0x58595a);
     line(s * 0.068, 0.804, 0.587, s * 0.151, 0.804, 0.587, 0.0071, 0x353739);
     for (let j = 0; j < 3; j++) box(s * 0.17154, 0.795, 0.448 + 0.037 * j, 0.00092, 0.0047, 0.015, ink);
   }
@@ -133,8 +147,17 @@ function paperback() {
     }
   });
   group(-0.233, 0.791, 0.53, -0.761, () => {
-    const cap=loft('inkCap',[[0,0],[0,.004],[.002,.005],[.053,.0053],[.054,.0053],[.054,.0044],[.004,.004],[.004,0]]);
-    add(cap,0,0,-.027,1,1,1,0x254f96,'white',pi/2);
+    const cap = loft('inkCap', [
+      [0, 0],
+      [0, 0.004],
+      [0.002, 0.005],
+      [0.053, 0.0053],
+      [0.054, 0.0053],
+      [0.054, 0.0044],
+      [0.004, 0.004],
+      [0.004, 0],
+    ]);
+    add(cap, 0, 0, -0.027, 1, 1, 1, 0x254f96, 'white', pi / 2);
     line(0, 0, -0.027, 0.007, 0.001, -0.023, 0.00149, 0x14274e);
     line(0.007, 0.001, -0.023, 0.008, 0, 0.007, 0.00121, 0x14274e);
     for (let j = 0; j < 5; j++) ball(0.002, 0.004, 0.0031 * j - 0.022, 0.00116, 0.00174, 0.0023, 0x7d99bd);

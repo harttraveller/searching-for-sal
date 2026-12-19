@@ -145,20 +145,20 @@ function artwork(c, i, r) {
   }
   rect(0, 16, 240, 37, fg);
   ink(c, '#ffebc0', 'bold 26px Georgia', cities[k], 120, 43, 185, 'center');
-  if (i===55) {
-    ellipse(c,119,154,96,36,'#426029',-0.12);
-    ellipse(c,119,148,92,27,'#94af37',-0.12);
-    for(let j=0;j<5;j++){
-      ellipse(c,58+j*30,155-j*4,15,15,'#4f8025');
-      ellipse(c,55+j*30,151-j*4,8,7,'#a5c44e');
+  if (i === 55) {
+    ellipse(c, 119, 154, 96, 36, '#426029', -0.12);
+    ellipse(c, 119, 148, 92, 27, '#94af37', -0.12);
+    for (let j = 0; j < 5; j++) {
+      ellipse(c, 58 + j * 30, 155 - j * 4, 15, 15, '#4f8025');
+      ellipse(c, 55 + j * 30, 151 - j * 4, 8, 7, '#a5c44e');
     }
-  } else if(i===17) {
-    for(const side of [-1,1]){
-      ellipse(c,120+side*18,138,3,39,'#48632d',-side*0.58);
-      ellipse(c,120+side*36,165,29,30,'#941d29');
-      ellipse(c,109+side*36,152,7,5,'#f49885',-0.4);
+  } else if (i === 17) {
+    for (const side of [-1, 1]) {
+      ellipse(c, 120 + side * 18, 138, 3, 39, '#48632d', -side * 0.58);
+      ellipse(c, 120 + side * 36, 165, 29, 30, '#941d29');
+      ellipse(c, 109 + side * 36, 152, 7, 5, '#f49885', -0.4);
     }
-    ellipse(c,145,116,26,9,'#395b27',0.3);
+    ellipse(c, 145, 116, 26, 9, '#395b27', 0.3);
   } else if (k === 5 && a <= 1) {
     for (let j = 0; j < 5; j++) {
       ellipse(c, 54 + j * 31, 156 + 17 * sin(j * 3), 27, 39, '#cf2a17', 0.526);
@@ -166,15 +166,7 @@ function artwork(c, i, r) {
     }
   } else if (k === 1 || k === 4 || k === 6) {
     for (let j = 0; j < 6; j++) {
-      ellipse(
-        c,
-        111 + 38 * cos(j * 1.1),
-        145 + 22 * sin(j * 1.1),
-        23,
-        31,
-        k === 4 ? '#616823' : accent,
-        r(-0.8, 0.8),
-      );
+      ellipse(c, 111 + 38 * cos(j * 1.1), 145 + 22 * sin(j * 1.1), 23, 31, k === 4 ? '#616823' : accent, r(-0.8, 0.8));
       ellipse(c, 119 + 38 * cos(j * 1.1), 132 + 22 * sin(j * 1.1), 5, 8, '#ffffff88');
     }
     ellipse(c, 121, 116, 35, 11, '#42723b', -0.5);
@@ -204,7 +196,7 @@ function artwork(c, i, r) {
 }
 const shelfColors = [0x304384, 0x6a2221, 0xa96b35, 0xce8236, 0x4a5223, 0xb72c19, 0xb78931];
 function groceryLabels() {
-  shapes.tinSeam ??= new T.CylinderGeometry(0.49,0.49,1,16,1,true);
+  shapes.tinSeam ??= new T.CylinderGeometry(0.49, 0.49, 1, 16, 1, true);
   if (!shapes.wrapLabel) {
     shapes.wrapLabel = new T.CylinderGeometry(0.5, 0.5, 1, 22, 1, true, -1.367, 2.734);
     editions('grocer', artwork, 110, 70);
@@ -252,21 +244,12 @@ export function groceries(idx, row, y, width, rows) {
               pole(0, 0.5 * (top + H1 + 0.043), 0, b * 0.193, top - H1 - 0.043, color, 'white', 'dew');
               pole(0, H1 + 0.064, 0, b * 0.209, 0.015, cap);
             }
-            pole(
-              0,
-              (H + top) / 2 - 0.002,
-              0,
-              b * (bottle ? 0.22 : 0.506),
-              tin ? 0.008 : 0.019,
-              cap,
-              'white',
-              'metal',
-            );
+            pole(0, (H + top) / 2 - 0.002, 0, b * (bottle ? 0.22 : 0.506), tin ? 0.008 : 0.019, cap, 'white', 'metal');
             if (!bottle) pole(0, (H1 + top) * 0.5, 0, b * 0.441, Math.max(0.006, top - H1), color);
             if (tin) {
-              pole(0,0.003,0,b*0.503,0.006,brass,'white','metal');
-              pole(0,H-0.0075,0,b*0.452,0.006,0x998155,'white','metal');
-              add('tinSeam',0,H-0.0045,0,b,0.004,b,brass,'white',0,0,0,'metal');
+              pole(0, 0.003, 0, b * 0.503, 0.006, brass, 'white', 'metal');
+              pole(0, H - 0.0075, 0, b * 0.452, 0.006, 0x998155, 'white', 'metal');
+              add('tinSeam', 0, H - 0.0045, 0, b, 0.004, b, brass, 'white', 0, 0, 0, 'metal');
             }
             const height = H1 * (tin ? 0.981 : jar ? 0.656 : 0.805);
             add('wrapLabel', 0, H1 * 0.496, 0, b, height, b, num, 'grocer', 0, 0, 0, 'edition');
@@ -336,29 +319,43 @@ function dairy(x, y, z) {
     ball(0, h * 0.315, 0, 0.168, 0.159, 0.169, 0xf0c373);
     for (let k = 0; k < 4; k++) {
       const a = k * pi * 0.5 + 0.59;
-      line(
-        0.087 * sin(a),
-        h * 0.341,
-        0.087 * cos(a),
-        0.133 * sin(a),
-        -0.334 * h,
-        0.133 * cos(a),
-        0.0037,
-        0x886439,
-      );
+      line(0.087 * sin(a), h * 0.341, 0.087 * cos(a), 0.133 * sin(a), -0.334 * h, 0.133 * cos(a), 0.0037, 0x886439);
       line(0.133 * sin(a), -0.334 * h, 0.133 * cos(a), 0, -h * 0.34 - 0.093, 0, 0.0035, 0x886439);
       line(0.087 * sin(a), h * 0.341, 0.087 * cos(a), 0, h * 0.577, 0, 0.0046, pale);
     }
     for (let j = -2; j <= 2; j++) ring(0, j * h * 0.146, 0, 0.11 - 0.011 * j, 0.003, 0x927137, pi / 2);
     ring(0, h * 0.319, 0, 0.092, 0.008, 0xab7847, pi / 2);
-    shapes.rindLabel ??= new T.CylinderGeometry(0.101,0.113,0.098,20,1,true,-0.64,1.28);
-    add('rindLabel',0,0.005,0,1,1,1,0xffffff,label('prov','PROVOLONE|affumicato','#922c25','#ffeabb','Georgia',1.4));
+    shapes.rindLabel ??= new T.CylinderGeometry(0.101, 0.113, 0.098, 20, 1, true, -0.64, 1.28);
+    add(
+      'rindLabel',
+      0,
+      0.005,
+      0,
+      1,
+      1,
+      1,
+      0xffffff,
+      label('prov', 'PROVOLONE|affumicato', '#922c25', '#ffeabb', 'Georgia', 1.4),
+    );
   });
 }
 const pale = 0xeddfbb;
 function bulb(x, y, z) {
-  const skin=loft('garlicPaper',[[0,0],[0,0.014],[0.009,0.026],[0.021,0.029],[0.029,0.026],[0.037,0.014],[0.043,0.005],[0.061,0.002,0.003,0.005]],12);
-  add(skin,x,y-0.017,z,1,1,1,0xe1cbaa);
+  const skin = loft(
+    'garlicPaper',
+    [
+      [0, 0],
+      [0, 0.014],
+      [0.009, 0.026],
+      [0.021, 0.029],
+      [0.029, 0.026],
+      [0.037, 0.014],
+      [0.043, 0.005],
+      [0.061, 0.002, 0.003, 0.005],
+    ],
+    12,
+  );
+  add(skin, x, y - 0.017, z, 1, 1, 1, 0xe1cbaa);
   for (let k = 0; k < 7; k++) {
     let a = (k * 2 * pi) / 7;
     add(
@@ -376,7 +373,6 @@ function bulb(x, y, z) {
     );
   }
   pole(x, y - 0.016, z, 0.009, 0.006, 0xa77347);
-
 }
 function garlic(x, y, z) {
   line(x, y, z, x, y - 0.116, z, 0.0052, pale);
@@ -386,7 +382,7 @@ function garlic(x, y, z) {
     const X = x + 0.029 * sin(a),
       Z = z + 0.031 * cos(a);
     line(x, v + 0.064, z, X, v, Z, 0.009, 0xae8c51, 'twig');
-    group(X, v, Z, a, () => bulb(0,0,0), 0.81 + 0.15 * sin(j*1.9));
+    group(X, v, Z, a, () => bulb(0, 0, 0), 0.81 + 0.15 * sin(j * 1.9));
   }
 }
 function herbs(x, y, z) {
@@ -399,8 +395,17 @@ function herbs(x, y, z) {
     line(...at(0), ...at(1), 0.003, 0x735d29, 'twig');
     for (let i = 0; i < 8; i++) {
       const [X, Y, Z] = at(0.27 + i * 0.087);
-      const herb = loft('sprig', [[0,0.0008,0.0006],[0.018,0.007,0.0018,0.004],[0.04,0.005,0.001,0.008],[0.061,0,0,0.002]],6);
-      add(herb,X,Y,Z,1,1,1,[0x697632,0x587033,0x445517][i%3],'white',2.4,a+i);
+      const herb = loft(
+        'sprig',
+        [
+          [0, 0.0008, 0.0006],
+          [0.018, 0.007, 0.0018, 0.004],
+          [0.04, 0.005, 0.001, 0.008],
+          [0.061, 0, 0, 0.002],
+        ],
+        6,
+      );
+      add(herb, X, Y, Z, 1, 1, 1, [0x697632, 0x587033, 0x445517][i % 3], 'white', 2.4, a + i);
     }
   }
 }
@@ -628,9 +633,22 @@ function biscuit() {
       0,
       (m, t) => m.makeScale(1, 1 + 0.022 * cos(t * 2.366), 1),
       () => {
-        const back=loft('biscuitCoat',[[-.24,0],[-.225,.051,.074],[-.18,.085,.118],[-.091,.109,.142],
-          [.06,.114,.134],[.135,.112,.136],[.198,.09,.107],[.237,.049,.063],[.246,0]],32);
-        add(back,.022,.108,-.049,1,1,1,0xffffff,'honeyStripes',0,0,-pi/2,'fur');
+        const back = loft(
+          'biscuitCoat',
+          [
+            [-0.24, 0],
+            [-0.225, 0.051, 0.074],
+            [-0.18, 0.085, 0.118],
+            [-0.091, 0.109, 0.142],
+            [0.06, 0.114, 0.134],
+            [0.135, 0.112, 0.136],
+            [0.198, 0.09, 0.107],
+            [0.237, 0.049, 0.063],
+            [0.246, 0],
+          ],
+          32,
+        );
+        add(back, 0.022, 0.108, -0.049, 1, 1, 1, 0xffffff, 'honeyStripes', 0, 0, -pi / 2, 'fur');
         fur(0.168, 0.079, 0.028, 0.202, 0.187, 0.249);
         fur(-0.111, 0.079, -0.044, 0.249, 0.194, 0.238);
         fur(0.018, 0.081, 0.04, 0.239, 0.117, 0.143, cream);
@@ -649,10 +667,32 @@ function biscuit() {
         j >= 20 ? cream : j % 5 < 2 ? 0xb56531 : 0xd59854,
       );
     }
-    const head=loft('biscuitSkull',[[-.061,0],[-.057,.042,.043,.013],[-.04,.067,.063,.01],
-      [-.017,.081,.074],[.011,.078,.072],[.04,.065,.061],[.057,.039,.04],[.065,0]],32);
-    add(head,-.171,.088,.078,1,1,1,0xffffff,'honeyStripes',0,0,0,'fur');
-    const ear=loft('biscuitEar',[[-.031,.032,.021],[-.005,.027,.017],[.019,.017,.011],[.042,.005,.005],[.047,0]],16);
+    const head = loft(
+      'biscuitSkull',
+      [
+        [-0.061, 0],
+        [-0.057, 0.042, 0.043, 0.013],
+        [-0.04, 0.067, 0.063, 0.01],
+        [-0.017, 0.081, 0.074],
+        [0.011, 0.078, 0.072],
+        [0.04, 0.065, 0.061],
+        [0.057, 0.039, 0.04],
+        [0.065, 0],
+      ],
+      32,
+    );
+    add(head, -0.171, 0.088, 0.078, 1, 1, 1, 0xffffff, 'honeyStripes', 0, 0, 0, 'fur');
+    const ear = loft(
+      'biscuitEar',
+      [
+        [-0.031, 0.032, 0.021],
+        [-0.005, 0.027, 0.017],
+        [0.019, 0.017, 0.011],
+        [0.042, 0.005, 0.005],
+        [0.047, 0],
+      ],
+      16,
+    );
     for (let s of [-1, 1]) {
       fur(-0.174 + 0.044 * s, 0.026, 0.14, 0.065, 0.044, 0.084, cream);
       fur(-0.172 + s * 0.017, 0.067, 0.14, 0.043, 0.041, 0.049, 0xffe4b7);
@@ -664,23 +704,13 @@ function biscuit() {
         0.067,
         (m, t) => m.makeRotationX(0.244 * (0.5 + 0.5 * cos(t * 1.96 + s * 0.719)) ** 32),
         () => {
-          add(ear, x, 0.158, 0.067, 1,1,1, 0xc67e3b, 'white', 0.134, 0, -s * 0.46);
-          add(ear, x, 0.158, 0.076, .73,.79,.66, 0xd9a48b, 'white', 0.134, 0, -s * 0.46);
+          add(ear, x, 0.158, 0.067, 1, 1, 1, 0xc67e3b, 'white', 0.134, 0, -s * 0.46);
+          add(ear, x, 0.158, 0.076, 0.73, 0.79, 0.66, 0xd9a48b, 'white', 0.134, 0, -s * 0.46);
         },
         8,
       );
       for (let j = -1; j < 3; j++)
-        line(
-          x - s * 0.031,
-          0.066 + 0.004 * j,
-          0.157,
-          x + 0.042 * s,
-          0.064 + j * 0.013,
-          0.17,
-          0.00036,
-          cream,
-          'rod',
-        );
+        line(x - s * 0.031, 0.066 + 0.004 * j, 0.157, x + 0.042 * s, 0.064 + j * 0.013, 0.17, 0.00036, cream, 'rod');
     }
     fur(-0.17, 0.07, 0.164, 0.019, 0.011, 0.009, 0x9f5143);
   });

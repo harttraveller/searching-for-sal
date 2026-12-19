@@ -14,12 +14,13 @@ export function signalLamp() {
     box(0, 0.025, 0.002, 0.07, 0.002, 0.04, 0x9b958a, 'white', 0, 0, 0, 'metal');
     ball(0, 0.012, 0.024, 0.009, 0.012, 0.009, 0xffe0a0, 'white', 'glow');
     ball(0, 0.012, 0.022, 0.016, 0.02, 0.014, 0xe8eef0, 'white', 'glass');
-    ring(0,.012,.026,.011,.002,0xc39049,0,0,'metal');
-    for(const s of [-1,1]) {
-      box(.024*s,.012,.023,.017,.015,.002,0x5f5b52,'white',0,0,0,'metal');
-      for(let j=-1;j<2;j++)box(.024*s,.012+j*.004,.024,.016,.002,.002,0xada797,'white',0,0,0,'metal');
+    ring(0, 0.012, 0.026, 0.011, 0.002, 0xc39049, 0, 0, 'metal');
+    for (const s of [-1, 1]) {
+      box(0.024 * s, 0.012, 0.023, 0.017, 0.015, 0.002, 0x5f5b52, 'white', 0, 0, 0, 'metal');
+      for (let j = -1; j < 2; j++)
+        box(0.024 * s, 0.012 + j * 0.004, 0.024, 0.016, 0.002, 0.002, 0xada797, 'white', 0, 0, 0, 'metal');
     }
-    line(.065,.048,-.004,.024,.022,-.008,.0008,0x17161a);
+    line(0.065, 0.048, -0.004, 0.024, 0.022, -0.008, 0.0008, 0x17161a);
     // The cell it runs on, in its strap.
     box(0.058, 0.024, -0.004, 0.026, 0.048, 0.017, 0x23211f);
     box(0.058, 0.05, -0.004, 0.02, 0.005, 0.012, 0xb0aca0, 'white', 0, 0, 0, 'metal');
@@ -47,7 +48,11 @@ export function signalLamp() {
       then: (open) => {
         if (open && first) {
           first = false;
-          egg('roof-44-lamp', 'Lamp two', 'Pulled the cord of the short lease’s signal lamp on the front coping of 44.');
+          egg(
+            'roof-44-lamp',
+            'Lamp two',
+            'Pulled the cord of the short lease’s signal lamp on the front coping of 44.',
+          );
         }
       },
     },

@@ -101,19 +101,61 @@ function paint() {
 // One soup can standing on its lid, base at the origin, its own label.
 function can(map) {
   const tin = 0xc9c7c0;
-  shapes.soupLabel??=new T.CylinderGeometry(r+.0007,r+.0007,tall*.78,52,1,true);
-  if(!shapes.soupTin){
-    const rows=[[r-.001,0],[r,.001],[r,tall-.002],[r-.001,tall],[r-.005,tall],[r-.007,tall-.001],[.009,tall-.001],[.007,tall],[.001,tall],[.001,tall-.001],[.006,tall-.001],[.008,tall-.002],[r-.006,tall-.002],[r-.001,tall-.003],[r-.001,0]];
-    shapes.soupTin=new T.LatheGeometry(rows.map(a=>new T.Vector2(...a)),52);
+  shapes.soupLabel ??= new T.CylinderGeometry(r + 0.0007, r + 0.0007, tall * 0.78, 52, 1, true);
+  if (!shapes.soupTin) {
+    const rows = [
+      [r - 0.001, 0],
+      [r, 0.001],
+      [r, tall - 0.002],
+      [r - 0.001, tall],
+      [r - 0.005, tall],
+      [r - 0.007, tall - 0.001],
+      [0.009, tall - 0.001],
+      [0.007, tall],
+      [0.001, tall],
+      [0.001, tall - 0.001],
+      [0.006, tall - 0.001],
+      [0.008, tall - 0.002],
+      [r - 0.006, tall - 0.002],
+      [r - 0.001, tall - 0.003],
+      [r - 0.001, 0],
+    ];
+    shapes.soupTin = new T.LatheGeometry(
+      rows.map((a) => new T.Vector2(...a)),
+      52,
+    );
   }
-  add('soupTin',0,0,0,1,1,1,tin,'white',0,0,0,'metal');
-  add('soupLabel',0,tall/2,0,1,1,1,0xffffff,map,0,pi);
-  for(const y of [.002,tall-.002])ring(0,y,0,r+.0004,.00155,tin,pi/2,0,'metal');
-  for(const y of [.006,.008,tall-.008,tall-.006])ring(0,y,0,r,.00052,tin,pi/2,0,'metal');
-  ring(0,tall,0,.008,.0011,0xa9a7a0,pi/2,0,'metal');
+  add("soupTin", 0, 0, 0, 1, 1, 1, tin, "white", 0, 0, 0, "metal");
+  add("soupLabel", 0, tall / 2, 0, 1, 1, 1, 0xffffff, map, 0, pi);
+  for (const y of [0.002, tall - 0.002]) ring(0, y, 0, r + 0.0004, 0.00155, tin, pi / 2, 0, "metal");
+  for (const y of [0.006, 0.008, tall - 0.008, tall - 0.006]) ring(0, y, 0, r, 0.00052, tin, pi / 2, 0, "metal");
+  ring(0, tall, 0, 0.008, 0.0011, 0xa9a7a0, pi / 2, 0, "metal");
   // Paper clip knotted against the underside of the pierced diaphragm.
-  sweep('telephoneClip',[[-.006,.097,.001,.00041],[.007,.097,.001,.00041],[.008,.097,.003,.00041],[-.006,.097,.004,.00041],[-.009,.097,.001,.00041],[-.006,.097,-.002,.00041],[.005,.097,-.002,.00041]],0x938e80);
-  sweep('telephoneKnot',[[0,.102,0,.00095],[0,.095,0,.00092],[.002,.095,.002,.00082],[0,.097,.003,.00078],[-.002,.094,.001,.00073],[-.007,.086,.004,.00055]],0xe4dbbf);
+  sweep(
+    "telephoneClip",
+    [
+      [-0.006, 0.097, 0.001, 0.00041],
+      [0.007, 0.097, 0.001, 0.00041],
+      [0.008, 0.097, 0.003, 0.00041],
+      [-0.006, 0.097, 0.004, 0.00041],
+      [-0.009, 0.097, 0.001, 0.00041],
+      [-0.006, 0.097, -0.002, 0.00041],
+      [0.005, 0.097, -0.002, 0.00041],
+    ],
+    0x938e80,
+  );
+  sweep(
+    "telephoneKnot",
+    [
+      [0, 0.102, 0, 0.00095],
+      [0, 0.095, 0, 0.00092],
+      [0.002, 0.095, 0.002, 0.00082],
+      [0, 0.097, 0.003, 0.00078],
+      [-0.002, 0.094, 0.001, 0.00073],
+      [-0.007, 0.086, 0.004, 0.00055],
+    ],
+    0xe4dbbf,
+  );
 }
 
 export function tinCanPhone() {

@@ -1,4 +1,4 @@
-import {sweep,oval} from './assets/wildlife.js';
+import { sweep, oval } from './assets/wildlife.js';
 // A maple leaf caught under the wiper of the ivory car parked on the east
 // side. The blade has its stem pinned to the glass; the rest of the leaf
 // lies up the windscreen, and when the wind comes down the street it
@@ -69,20 +69,38 @@ function blade(x0, x1, z) {
 }
 function arm(px, pz, bx, bz) {
   // From the spindle in the cowl, flat along the glass to the blade's middle.
-  const pts=Array.from({length:9},(_,i)=>{
-    const u=i/8,x=px+(bx-px)*u,z=pz+(bz-pz)*u;
-    return [x,glassY(x,z)+.019+.012*sin(Math.PI*u),z,i<3?.007:.0047];
+  const pts = Array.from({ length: 9 }, (_, i) => {
+    const u = i / 8,
+      x = px + (bx - px) * u,
+      z = pz + (bz - pz) * u;
+    return [x, glassY(x, z) + 0.019 + 0.012 * sin(Math.PI * u), z, i < 3 ? 0.007 : 0.0047];
   });
-  sweep('wiperArm'+px,pts,0x202226);
-  sweep('wiperLink'+px,pts.slice(2,8).map(([x,y,z])=>[x,y-.011,z+.005,.0022]),0x757778);
-  for(const i of [0,2,8]){
-    const [x,y,z]=pts[i];
-    onGlass(x,z,y-glassY(x,z)-.004,()=>{
-      add('round',0,0,0,i?.017:.031,.024,i?.017:.031,0x252527);
-      add('round',0,.012,0,.011,.004,.011,0x92928d);
+  sweep('wiperArm' + px, pts, 0x202226);
+  sweep(
+    'wiperLink' + px,
+    pts.slice(2, 8).map(([x, y, z]) => [x, y - 0.011, z + 0.005, 0.0022]),
+    0x757778,
+  );
+  for (const i of [0, 2, 8]) {
+    const [x, y, z] = pts[i];
+    onGlass(x, z, y - glassY(x, z) - 0.004, () => {
+      add('round', 0, 0, 0, i ? 0.017 : 0.031, 0.024, i ? 0.017 : 0.031, 0x252527);
+      add('round', 0, 0.012, 0, 0.011, 0.004, 0.011, 0x92928d);
     });
   }
-  onGlass(bx,bz,.015,()=>sweep('bladeSpring',[[-.084,0,0,.002],[-.05,.009,0,.003],[0,.01,0,.004],[.05,.009,0,.003],[.084,0,0,.002]],0x242628));
+  onGlass(bx, bz, 0.015, () =>
+    sweep(
+      'bladeSpring',
+      [
+        [-0.084, 0, 0, 0.002],
+        [-0.05, 0.009, 0, 0.003],
+        [0, 0.01, 0, 0.004],
+        [0.05, 0.009, 0, 0.003],
+        [0.084, 0, 0, 0.002],
+      ],
+      0x242628,
+    ),
+  );
 }
 
 export function wiperLeaf() {

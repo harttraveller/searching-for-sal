@@ -180,8 +180,8 @@ function hands(b, sign, skin, y) {
   for (let j = 0; j < 4; j++) {
     const z = j * 18 - 27,
       len = [52, 68, 75, 66][j];
-    const curl = [47,42,34,25][j];
-    const end = y - 25 - len + [18,13,7,3][j];
+    const curl = [47, 42, 34, 25][j];
+    const end = y - 25 - len + [18, 13, 7, 3][j];
     b.loft(
       [
         [end - 5, 3, 3, -sign * curl, z + 3],
@@ -189,7 +189,7 @@ function hands(b, sign, skin, y) {
         [end + 8, 7.3, 7.8, -sign * (curl - 10), z + 1],
         [end + 13, 8.6, 8.2, -sign * (curl - 14), z + 1],
         [end + 17, 8, 8, -sign * (curl - 16), z],
-        [end+21, 9.5, 9, -sign * (curl - 17)*.69, z],
+        [end + 21, 9.5, 9, -sign * (curl - 17) * 0.69, z],
         [y - 29, 10.5, 10, 0, z],
         [y - 18, 11, 10, 1, z],
       ],
@@ -219,10 +219,10 @@ function cigarette(b, skin) {
     }
     b.tube(knuckle, joint, 11, skin, 9, 10);
     b.ell(...joint, 9.3, 9.3, 9.3, skin, 0, 10, 8);
-    const joint2=[joint[0]+(j<2?15:10),joint[1]+(j<2?1:-3),joint[2]-(j<2?4:15)];
-    b.tube(joint,joint2,9,skin,8.3,10);
-    b.ell(...joint2,8.4,8.4,8.4,skin,0,10,8);
-    b.tube(joint2,tip,8.3,skin,7.8,10);
+    const joint2 = [joint[0] + (j < 2 ? 15 : 10), joint[1] + (j < 2 ? 1 : -3), joint[2] - (j < 2 ? 4 : 15)];
+    b.tube(joint, joint2, 9, skin, 8.3, 10);
+    b.ell(...joint2, 8.4, 8.4, 8.4, skin, 0, 10, 8);
+    b.tube(joint2, tip, 8.3, skin, 7.8, 10);
     b.ell(...tip, 8, 8, 8, skin, 0, 10, 8);
     b.ell(tip[0] + 1, tip[1] + 1, tip[2] + 6, 6, 5.2, 2, 0xb47a55, 0, 10);
   }
@@ -560,9 +560,9 @@ function wrists(arm, body, mat, id, s, skin) {
       f.ell(0, -0.846, -6, 9.91, 10.59, 17.44, skin, 0, 12, 8);
       f.tube([0, 0, -6], [0, 3, L * 0.426], 9.317, skin, 8.823, 12, 8);
       f.ell(0, 3, L * 0.426, 9.01, 9.14, 9.014, skin, 0, 12, 8);
-      f.tube([0, 3, L * 0.426], [0,-2,L*.765], 8.71, skin, 7.865, 10, 8);
-      f.ell(0,-2,L*.765, 8.019, 8.051, 8.09, skin, 0, 10, 8);
-      f.tube([0,-2,L*.765], [0, -16, L], 7.874, skin, 6.954, 10, 8);
+      f.tube([0, 3, L * 0.426], [0, -2, L * 0.765], 8.71, skin, 7.865, 10, 8);
+      f.ell(0, -2, L * 0.765, 8.019, 8.051, 8.09, skin, 0, 10, 8);
+      f.tube([0, -2, L * 0.765], [0, -16, L], 7.874, skin, 6.954, 10, 8);
       f.ell(0, -16, L, 7, 6, 8, skin, 0, 8, 8);
       f.ell(0, -9.8, L - 2.9, 5.68, 2.784, 6.051, 0xe9b7a6, 0, 10);
       if (i === 2 && s === -1) f.tube([0, 0.15, 7], [0, 0.42, 10.55], 9.386, brass, 9.46, 12, 11);
@@ -571,13 +571,34 @@ function wrists(arm, body, mat, id, s, skin) {
   } else {
     if (id === 1 && s === 1) {
       // Thumb over the glass. Curl the other fingers across the back.
-      b.ell(50,-49,25,22,43,19,skin);
+      b.ell(50, -49, 25, 22, 43, 19, skin);
       for (let j = 0; j < 4; j++) {
         let y = -73 + j * 19;
-        const x=[-8,-22,-24,-16][j];
-        finger(b,[[50,y,23],[30,y+3,21],[7,y+5,17],[x,y+6,14.5]],skin,0xc68568);
+        const x = [-8, -22, -24, -16][j];
+        finger(
+          b,
+          [
+            [50, y, 23],
+            [30, y + 3, 21],
+            [7, y + 5, 17],
+            [x, y + 6, 14.5],
+          ],
+          skin,
+          0xc68568,
+        );
       }
-      finger(b,[[55,-55,13],[52,-41,-5],[42,-25,-18],[19,-10,-16]],skin,null,true);
+      finger(
+        b,
+        [
+          [55, -55, 13],
+          [52, -41, -5],
+          [42, -25, -18],
+          [19, -10, -16],
+        ],
+        skin,
+        null,
+        true,
+      );
       for (let k = 0; k < b.p.length; k += 3) {
         b.p.data[k] -= 44;
         b.p.data[k + 1] += 66;
@@ -865,26 +886,20 @@ function animateNeighbor(r, t) {
   else walk(r, t);
 }
 // Studio builds a rider's portrait without the rest of that street actor.
-export function portraitMesh(id,parent,mat=shared[0]??=cloth(false)){
-  const [skin,hair]=looks[id], face=new Brush();
-  portrait(face,id,skin,hair);
-  if(id===1||id===4||id===7)hat(face,id);
-  return face.mesh(parent,mat);
+export function portraitMesh(id, parent, mat = (shared[0] ??= cloth(false))) {
+  const [skin, hair] = looks[id],
+    face = new Brush();
+  portrait(face, id, skin, hair);
+  if (id === 1 || id === 4 || id === 7) hat(face, id);
+  return face.mesh(parent, mat);
 }
 function neighbor(id, x, z, height, yaw, start) {
   const [skin, hair, shirt, pants] = looks[id];
   const mat = (shared[0] ??= cloth(false));
   const target = new T.Group();
-  target.name = [
-    'Writer',
-    'Smoke break',
-    'Evening edition',
-    'Shopping',
-    'Commuter',
-    'Runner',
-    'Sal',
-    'Manny Ortiz',
-  ][id];
+  target.name = ['Writer', 'Smoke break', 'Evening edition', 'Shopping', 'Commuter', 'Runner', 'Sal', 'Manny Ortiz'][
+    id
+  ];
   scene.add(target);
   target.position.set(x, 0, z);
   target.scale.setScalar(height);
@@ -914,7 +929,7 @@ function neighbor(id, x, z, height, yaw, start) {
   }
   coat.mesh(torso, mat);
   const head = joint(torso, 0, 1643, 19);
-  portraitMesh(id,head,mat);
+  portraitMesh(id, head, mat);
   const arms = [];
   for (const sign of [-1, 1]) {
     const upper = new Brush(),

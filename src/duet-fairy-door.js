@@ -61,14 +61,7 @@ function paints() {
     const vx = w * 0.55,
       vy = h * 0.46;
     // Back wall and side walls, warm.
-    const g = c.createRadialGradient(
-      w * 0.72,
-      h * 0.3,
-      4,
-      w * 0.6,
-      h * 0.45,
-      w,
-    );
+    const g = c.createRadialGradient(w * 0.72, h * 0.3, 4, w * 0.6, h * 0.45, w);
     g.addColorStop(0, "#ffd88a");
     g.addColorStop(0.45, "#d98a3c");
     g.addColorStop(1, "#5a2c14");
@@ -76,8 +69,7 @@ function paints() {
     c.fillRect(0, 0, w, h);
     // Wallpaper sprigs on the back wall.
     c.fillStyle = "rgba(120,50,30,0.25)";
-    for (let i = 0; i < 30; i++)
-      c.fillRect(w * 0.25 + r(0, w * 0.6), h * 0.12 + r(0, h * 0.42), 2, 3);
+    for (let i = 0; i < 30; i++) c.fillRect(w * 0.25 + r(0, w * 0.6), h * 0.12 + r(0, h * 0.42), 2, 3);
     // Floorboards running to the back wall.
     c.fillStyle = "#8a5a2e";
     c.beginPath();
@@ -101,14 +93,7 @@ function paints() {
     c.ellipse(w * 0.5, h * 0.8, w * 0.22, h * 0.06, 0, 0, 2 * pi);
     c.fill();
     // The lamp: a bead on a pin, and its glow.
-    const lamp = c.createRadialGradient(
-      w * 0.8,
-      h * 0.3,
-      1,
-      w * 0.8,
-      h * 0.3,
-      30,
-    );
+    const lamp = c.createRadialGradient(w * 0.8, h * 0.3, 1, w * 0.8, h * 0.3, 30);
     lamp.addColorStop(0, "rgba(255,250,215,1)");
     lamp.addColorStop(1, "rgba(255,220,140,0)");
     c.fillStyle = lamp;
@@ -144,8 +129,7 @@ function paints() {
     c.fillRect(w * 0.12, h * 0.24, 14, 18);
     c.fillStyle = "#555";
     for (let j = 0; j < 4; j++)
-      for (let k = 0; k < 3; k++)
-        c.fillRect(w * 0.12 + 2 + k * 4, h * 0.24 + 5 + j * 3, 2, 1);
+      for (let k = 0; k < 3; k++) c.fillRect(w * 0.12 + 2 + k * 4, h * 0.24 + 5 + j * 3, 2, 1);
     c.strokeStyle = "#c0392b";
     c.beginPath();
     c.arc(w * 0.12 + 11, h * 0.24 + 14, 2.5, 0, 2 * pi);
@@ -160,9 +144,7 @@ function paints() {
     c.closePath();
     c.fill();
     c.fillStyle = "#8d8d96";
-    for (let j = 0; j < 4; j++)
-      for (let k = 0; k < 6; k++)
-        c.fillRect(w * 0.37 + k * 2.2, h * 0.68 + j * 2.6, 1, 1);
+    for (let j = 0; j < 4; j++) for (let k = 0; k < 6; k++) c.fillRect(w * 0.37 + k * 2.2, h * 0.68 + j * 2.6, 1, 1);
     c.fillStyle = "#2f6fa8";
     c.beginPath();
     c.ellipse(w * 0.42, h * 0.655, 9, 2.6, 0, 0, 2 * pi);
@@ -189,8 +171,7 @@ function paints() {
     c.fillStyle = "#3a7d5a";
     c.fillRect(w * 0.61, h * 0.67, w * 0.17, h * 0.07);
     c.fillStyle = "#f2e8c8";
-    for (let k = 0; k < 7; k++)
-      c.fillRect(w * 0.61 + k * 3, h * 0.67 - 1, 1.5, 1.5);
+    for (let k = 0; k < 7; k++) c.fillRect(w * 0.61 + k * 3, h * 0.67 - 1, 1.5, 1.5);
     c.fillStyle = "#e6d9a8";
     c.fillRect(w * 0.64, h * 0.69, 7, 6);
     // Shadow from the door frame at the edges.
@@ -211,7 +192,7 @@ function paints() {
     c.lineWidth = 4;
     c.strokeRect(5, 5, w - 10, h - 10);
     c.fillStyle = "#f1d36a";
-    c.font = "bold 34px Georgia";
+    c.font = "bold 26px Georgia";
     c.textAlign = "center";
     c.textBaseline = "middle";
     c.fillText("JOCKEYS' ROOM", w / 2, h / 2 + 2);
@@ -405,11 +386,11 @@ export function fairyDoor() {
         );
       }
       // The sign over it, and two brass pins holding it on.
-      plane(0, H + R + 0.016, 0.0016, 0.062, 0.0175, 0xffffff, "duetFairySign");
+      plane(0, H + R + 0.016, 0.0016, 0.053, 0.0149, 0xffffff, "duetFairySign");
       for (const s of [-1, 1])
         add(
           "ball",
-          s * 0.027,
+          s * 0.024,
           H + R + 0.016,
           0.0022,
           0.0018,
@@ -647,11 +628,11 @@ export function fairyDoor() {
 
       // The note, taped to the pier at the left of the door.
       plane(
-        -0.07,
-        0.052,
-        0.0014,
-        0.044,
-        0.0374,
+        -.062,
+        .032,
+        .0014,
+        .028,
+        .0238,
         0xffffff,
         "duetFairyNote",
         0,

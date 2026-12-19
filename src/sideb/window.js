@@ -20,13 +20,31 @@ const record = 'LPjackets',
 // A sleeve on a wire easel, its face to the street.
 function easel(i, x, y, z, yaw = 0, size = 0.31) {
   group(x, y, z, yaw, () => {
-    group(0, size / 2, 0, 0, () => {
-      box(0, 0, 0, size, size, 0.006, backs[i % 5]);
-      plate(record, i, 0, 0, 0.0035, size * 0.99, size * 0.99);
-    }, 1, -0.17);
-    line(-0.08, 0, -0.07, -0.06, size * 0.6, -0.03, 0.0014, 0x2a2826, 'pole', 'white', 'metal');
-    line(0.08, 0, -0.07, 0.06, size * 0.6, -0.03, 0.0014, 0x2a2826, 'pole', 'white', 'metal');
-    line(-0.13, 0.004, 0.02, 0.13, 0.004, 0.02, 0.0014, 0x2a2826, 'pole', 'white', 'metal');
+    group(
+      0,
+      size / 2,
+      0,
+      0,
+      () => {
+        box(0, 0, 0, size, size, 0.006, backs[i % 5]);
+        plate(record, i, 0, 0, 0.0035, size * 0.99, size * 0.99);
+      },
+      1,
+      -0.17,
+    );
+    const wire = (a, b) => line(...a, ...b, 0.0018, 0x2a2826, 'pole', 'white', 'metal');
+    const top = size * 0.66,
+      back = -(top - size / 2) * Math.tan(0.17) - 0.003,
+      lip = (size / 2) * Math.sin(0.17);
+    for (const s of [-1, 1]) {
+      const foot = [s * 0.09, 0.002, -0.074],
+        toe = [s * 0.09, 0.002, lip + 0.009];
+      wire(foot, [s * 0.061, top, back]);
+      wire(foot, toe);
+      wire(toe, [s * 0.09, 0.019, lip + 0.005]);
+    }
+    wire([-0.061, top, back], [0.061, top, back]);
+    wire([-0.09, 0.002, lip], [0.09, 0.002, lip]);
   });
 }
 function lamp(x, h, z) {
@@ -34,11 +52,31 @@ function lamp(x, h, z) {
   group(x, h, z, pi, () => {
     box(0, 0.012, 0, 0.04, 0.024, 0.05, 0x1d1c1a, 'white', 0, 0, 0, 'metal');
     line(0, 0.024, 0, 0, 0.2, 0.03, 0.004, brass, 'pole', 'white', 'metal');
-    group(0, 0.22, 0.04, 0, () => {
-      const shade=loft('clipSpot',[[-.044,.044],[-.041,.046],[.011,.043],[.025,.036],[.036,.02],[.046,.018],[.046,0]],32);
-      add(shade,0,0,0,1,1,1,0x1d1c1a,'white',0,0,0,'metal');
-      pole(0,-.038,0,.042,.007,0xffe2a8,'white','glow');
-    }, 1, 0.9);
+    group(
+      0,
+      0.22,
+      0.04,
+      0,
+      () => {
+        const shade = loft(
+          'clipSpot',
+          [
+            [-0.044, 0.044],
+            [-0.041, 0.046],
+            [0.011, 0.043],
+            [0.025, 0.036],
+            [0.036, 0.02],
+            [0.046, 0.018],
+            [0.046, 0],
+          ],
+          32,
+        );
+        add(shade, 0, 0, 0, 1, 1, 1, 0x1d1c1a, 'white', 0, 0, 0, 'metal');
+        pole(0, -0.038, 0, 0.042, 0.007, 0xffe2a8, 'white', 'glow');
+      },
+      1,
+      0.9,
+    );
   });
 }
 

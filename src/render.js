@@ -767,6 +767,9 @@ void main(){
  vec3 n=normalize(N);if(!gl_FrontFacing)n=-n;
  vec3 a=abs(n);
  vec2 xy=a.y>.72 ? P.xz : a.x>a.z? vec2(-P.z,P.y) : P.xy;
+ #ifdef VAULT
+  xy=U;
+ #endif
  #ifdef TIMBER
   // Annual rings cross the end and run uninterrupted around the other
   // faces. Fade subpixel fibres and latewood before they start to shimmer.
@@ -1167,7 +1170,9 @@ ${streetNight}
  #endif
  #ifdef LANTERN
   if(!gl_FrontFacing) discard;
-  vec3 lensGlass=mix(vec3(.358,.345,.322),vec3(.688,.726,.734),abs(dot(n,dir)));
+  float facing=abs(dot(n,dir));
+  vec3 lensGlass=mix(vec3(.31,.39,.42),vec3(.097,.121,.114),facing);
+  lensGlass+=vec3(.22,.26,.29)*pow(max(0.,dot(reflect(dir,n),normalize(vec3(.35,.13,.8)))),22.);
   vec3 fil=vec3(1.92,1.48,.793)*(.73+.27*sin(U.y*3.14));
   gl_FragColor=vec4(mix(lensGlass*(.84+.303*shade),fil,lanternPower(P.z)),1.);
   return;
@@ -1848,7 +1853,7 @@ export function assemble() {
     const service = room?.level === 'local' || room?.level === 'train' ? room.level : null;
     let timber = '';
     if (map === 'wood' && !service && mode !== 'slab') {
-      if (kind === 'box' || kind === 'ball' || kind.startsWith('round:')) timber = 'sawn';
+      if (kind === 'bassTable' || kind === 'box' || kind === 'ball' || kind.startsWith('round:')) timber = 'sawn';
       if (['round', 'pole', 'cap', 'twig'].includes(kind)) timber = 'turned';
     }
     const key = map + mode + (service ?? '') + timber;
@@ -1881,8 +1886,8 @@ export function assemble() {
       m.userData.strayed = 0;
       m.userData.swell = 1;
     }
-    if(!drivers && service!=='train' && !['grain','pool','white','shellStripe','menu'].includes(map))
-      shelve(textures[map],m,redraw.get(map));
+    if (!drivers && service !== 'train' && !['grain', 'pool', 'white', 'shellStripe', 'menu'].includes(map))
+      shelve(textures[map], m, redraw.get(map));
     if (service !== 'train') distanceGroups(m, kind, mode, !!drivers, room);
     m.userData.source = shapes[kind];
     m.name = id;

@@ -19,15 +19,30 @@ export function carRail() {
     c.fillText('CAMBRIA  ·  1896  ·  91 LB  ·  N.Y.C. RY.  ·  ||||', 14, h / 2 + 1);
   });
   // The pothole: broken asphalt edge, darker bed, setts.
-  stain(X,road+.001,Z,.538,.532,0x292726,.3);
-  for(let i=0;i<72;i++){
-    const a=i*2.4,d=.461+.068*Math.sin(i*17)+.033*Math.cos(i*11);
-    add('pebble',X+d*Math.cos(a),road+.001,Z+d*Math.sin(a),.05+.027*Math.cos(i*7),.007,.039,i%3?0x46413e:0x5e5551,'stone',0,a,0,'petal');
+  stain(X, road + 0.001, Z, 0.538, 0.532, 0x292726, 0.3);
+  for (let i = 0; i < 72; i++) {
+    const a = i * 2.4,
+      d = 0.461 + 0.068 * Math.sin(i * 17) + 0.033 * Math.cos(i * 11);
+    add(
+      'pebble',
+      X + d * Math.cos(a),
+      road + 0.001,
+      Z + d * Math.sin(a),
+      0.05 + 0.027 * Math.cos(i * 7),
+      0.007,
+      0.039,
+      i % 3 ? 0x46413e : 0x5e5551,
+      'stone',
+      0,
+      a,
+      0,
+      'petal',
+    );
   }
   for (let k = 0; k < 7; k++) {
     const u = -0.3 + (k % 4) * 0.19,
       v = k < 4 ? -0.14 : 0.15;
-    if(k%4===2)continue;
+    if (k % 4 === 2) continue;
     box(X + u, road + 0.002, Z + v, 0.17, 0.004, 0.11, [0x77736e, 0x86827b, 0x6c6863][k % 3], 'stone', 0.02 * k);
   }
   // The rail: a bright worn head and its groove, along the street.

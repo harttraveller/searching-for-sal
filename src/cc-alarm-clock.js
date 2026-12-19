@@ -112,12 +112,12 @@ function alarm() {
   const cy = 0.066,
     R = 0.052;
   // The drum of the case and its two rims.
-  shapes.alarmBody??=new T.CylinderGeometry(R,R,.046,48);
-  add('alarmBody',0,cy,0,1,1,1,0xb1b9c1,'white',pi/2);
-  ring(0,cy,-.024,.042,.0011,0x58595a);
-  for(let j=0;j<4;j++){
-    const a=j*pi/2+pi/4;
-    add('round',.036*Math.sin(a),cy+.036*Math.cos(a),-.024,.005,.003,.005,shade,'white',pi/2);
+  shapes.alarmBody ??= new T.CylinderGeometry(R, R, 0.046, 48);
+  add('alarmBody', 0, cy, 0, 1, 1, 1, 0xb1b9c1, 'white', pi / 2);
+  ring(0, cy, -0.024, 0.042, 0.0011, 0x58595a);
+  for (let j = 0; j < 4; j++) {
+    const a = (j * pi) / 2 + pi / 4;
+    add('round', 0.036 * Math.sin(a), cy + 0.036 * Math.cos(a), -0.024, 0.005, 0.003, 0.005, shade, 'white', pi / 2);
   }
   ring(0, cy, 0.023, R * 0.98, 0.0045, chrome, 0, 0, 'metal');
   ring(0, cy, -0.023, R * 0.98, 0.0035, shade, 0, 0, 'metal');
@@ -144,10 +144,9 @@ function alarm() {
   ]) {
     line(x, y, -0.023, x, y, -0.031, 0.0022, chrome, 'pole', 'white', 'metal');
     if (k) {
-      for(const s of [-1,1])ring(x+s*.006,y,-.033,.006,.0017,0x8d887a);
-      add('box',x,y,-.033,.006,.009,.0035,chrome);
-    }
-    else add('pole', x, y, -0.032, 0.014, 0.004, 0.014, chrome, 'white', pi / 2, 0, 0, 'metal');
+      for (const s of [-1, 1]) ring(x + s * 0.006, y, -0.033, 0.006, 0.0017, 0x8d887a);
+      add('box', x, y, -0.033, 0.006, 0.009, 0.0035, chrome);
+    } else add('pole', x, y, -0.032, 0.014, 0.004, 0.014, chrome, 'white', pi / 2, 0, 0, 'metal');
   }
 }
 

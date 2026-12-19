@@ -22,12 +22,26 @@ export function corkBoard() {
   // The end wall of the bay, its face at u 4.85; the board faces -u.
   const wx = 4.796,
     z = -9.45;
-  box(wx+.022,.055,z,.044,.034,.066,0x805a39,'wood');
+  box(wx + 0.022, 0.055, z, 0.044, 0.034, 0.066, 0x805a39, 'wood');
   box(wx - 0.003, 0.055, z, 0.006, 0.075, 0.1, 0xb08a5a, 'white', 0, 0, 0, 'porcelain');
   // The rear of the coaster bears two brass threaded inserts.
-  for(const side of [-1,1]){
-    add('pole',wx,.055+side*.03,z-side*.04,.008,.001,.008,0x835534,'white',0,0,pi/2,'alloy');
-    box(wx+.00063,.055+side*.03,z-side*.04,.00026,.001,.005,0x372d22);
+  for (const side of [-1, 1]) {
+    add(
+      'pole',
+      wx,
+      0.055 + side * 0.03,
+      z - side * 0.04,
+      0.008,
+      0.001,
+      0.008,
+      0x835534,
+      'white',
+      0,
+      0,
+      pi / 2,
+      'alloy',
+    );
+    box(wx + 0.00063, 0.055 + side * 0.03, z - side * 0.04, 0.00026, 0.001, 0.005, 0x372d22);
   }
   // The rim of the coaster, and the screws that hold it.
   for (const s of [-1, 1]) {
@@ -38,7 +52,12 @@ export function corkBoard() {
   slip('p48notice', wx - 0.008, 0.062, z - 0.012, 0.042, 0xeee6d2, -pi / 2, 0, 0.03);
   slip('p48button', wx - 0.008, 0.03, z + 0.03, 0.03, 0xf2ead8, -pi / 2, 0, -0.06);
   // Pins with coloured heads.
-  for (const [y, dz, c] of [[0.091, -0.03, 0x2f5a8e], [0.091, 0.006, 0x9a2a24], [0.04, 0.018, 0xd8c040], [0.04, 0.042, 0x2f5a8e]]) {
+  for (const [y, dz, c] of [
+    [0.091, -0.03, 0x2f5a8e],
+    [0.091, 0.006, 0x9a2a24],
+    [0.04, 0.018, 0xd8c040],
+    [0.04, 0.042, 0x2f5a8e],
+  ]) {
     ball(wx - 0.013, y, z + dz, 0.0035, 0.0035, 0.0035, c, 'white', 'porcelain');
     box(wx - 0.0095, y, z + dz, 0.007, 0.0008, 0.0008, 0xc7c9c9, 'white', 0, 0, 0, 'porcelain');
   }
@@ -46,8 +65,24 @@ export function corkBoard() {
   pole(wx - 0.04, 0.001, z, 0.014, 0.002, 0x8a8f94, 'white', 'porcelain');
   thimble(wx - 0.04, 0.002, z, 0.9);
   pool(wx - 0.06, z, 0.11);
-  touch(wx - 0.008, 0.055, z, 0.05, 0.2, 'Read the notices', (audio, notify) => {
-    notify('S.L.T.A. NOTICE, 1 Oct. 2026. Dues: four 3¢ stamps for one bay, two for each bay more, to the Treasurer in the sorting room under No. 50, Tue. & Sat. 7–9 a.m. 52 on the roll. O. Pell, Sec. — Under it: FOUND, 3rd landing, one coat button, brown, four holes. Ask A. Marsh.', 9000);
-    tell('small-48-hall-board', 'The notice board', 'Read the short lease’s notice board at the foot of the end wall on the second-floor landing of 48.');
-  }, () => lens.height < 0.1);
+  touch(
+    wx - 0.008,
+    0.055,
+    z,
+    0.05,
+    0.2,
+    'Read the notices',
+    (audio, notify) => {
+      notify(
+        'S.L.T.A. NOTICE, 1 Oct. 2026. Dues: four 3¢ stamps for one bay, two for each bay more, to the Treasurer in the sorting room under No. 50, Tue. & Sat. 7–9 a.m. 52 on the roll. O. Pell, Sec. — Under it: FOUND, 3rd landing, one coat button, brown, four holes. Ask A. Marsh.',
+        9000,
+      );
+      tell(
+        'small-48-hall-board',
+        'The notice board',
+        'Read the short lease’s notice board at the foot of the end wall on the second-floor landing of 48.',
+      );
+    },
+    () => lens.height < 0.1,
+  );
 }

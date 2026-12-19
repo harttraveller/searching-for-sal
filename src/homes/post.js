@@ -644,8 +644,8 @@ export function envelope(x, y, z, yaw, to, color = 0xf1dcb4, { from = '', when =
   });
 }
 export function cup(x, y, z, tint = 0xdee2da, angle = 0, tea = 0x64341f) {
-  group(x,y,z,angle,()=>mug(0,0,0,.046,.1,tint,tea));
+  group(x, y, z, angle, () => mug(0, 0, 0, 0.046, 0.1, tint, tea));
 }
 export function pencil(x, y, z, a, col = 0x98362a, length = 0.177) {
-  pencilStub(x,y,z,a,col,length);
+  pencilStub(x, y, z, a, col, length);
 }

@@ -13,6 +13,7 @@ import { everyMover } from '../../src/works.js';
 import { wire as wireActions } from '../../src/works.js';
 import { lampTable } from '../../src/illumination.js';
 import { parking } from '../../src/curb.js';
+import { hourUniforms } from '../../src/weather.js';
 import { nightTick } from '../../src/night-things.js';
 import { catalog } from './catalog.js';
 
@@ -76,7 +77,10 @@ async function showAsset(asset) {
   }
   if (proximity && anchor) visitor(params.get('near') === '1');
   const hasClock = studioClocks.length > movers.length;
+  // The trailing ant is below ground when the game starts. Begin its
+  // individual preview after it has made its way out of the nest.
   function step(t) {
+    if(asset.id==='cc-sal-ants:ant')t+=7;
     solarTime.value = start + t;
     if (schedule) schedule.onBeforeRender();
     if (travel)
@@ -90,7 +94,10 @@ async function showAsset(asset) {
   // Frame the full range of travel, even if the drawer starts closed.
   if (drawer) drawer.state.s = drawer.state.goal = 1;
   // Show the nocturnal visitor at the time the alley wall is occupied.
-  if (asset.id === 'night-things:cat') nightTick(2);
+  if(asset.id.startsWith('night-things:')){
+    hourUniforms.shopOpen.value[2]=hourUniforms.shopOpen.value[4]=0;
+    nightTick(2);
+  }
   step(0);
   sun.set(-0.45, 0.77, 0.47).normalize();
   function measurable(mesh) {
@@ -180,6 +187,8 @@ async function showAsset(asset) {
     (proximity ||
       sky ||
       travel ||
+      asset.id === 'cc-sal-ants:ant' ||
+      asset.id === 'duet-bat:bat' ||
       asset.id === 'duet-monarch:monarch' ||
       asset.id === 'duet-paper-airplane:paperAirplane')
   );
@@ -209,6 +218,14 @@ async function showAsset(asset) {
     }
   }
   const directions = {
+    'brass/answers:floorSafe': [.52,.37,-1],
+    'brass/answers:shortwave': [1,.22,.36],
+    'brass/answers:musicBox': [.42,.78,1],
+    'cars/sal-cab:handset': [.55,.4,-1],
+    'cars/sal-cab:twoWay': [.55,.4,-1],
+    'street-cars:wingMirror': [.55,.4,-1],
+    'cabin:dash': [.55,.4,-1],
+    'livery:cap': [-.5,.33,-1],
     'toys/robot:robot': [-1, 0.32, 0.57],
     'halls/landing-things:scooter': [1, 0.48, -0.62],
     'streetworks/bench:benchAndBasket': [-1, 0.56, 0.58],

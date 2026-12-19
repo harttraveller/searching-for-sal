@@ -161,22 +161,33 @@ function chalk() {
 // Share its engraving and the toggle with the mate in his apartment.
 export function link() {
   const silver = 0xa9a497;
-  add('hub', 0, 0.0017, 0, 0.016, 0.0033, 0.016, silver, 'white', 0, 0, 0, 'alloy');
-  ring(0, 0.0033, 0, 0.00694, 0.00044, 0xf4dfad, pi / 2, 0, 'metal');
-  plane(
+  group(
     0,
-    0.003462,
+    0.0077,
     0,
-    0.012,
-    0.006,
-    0xffffff,
-    label('solMonogram', 'S.B.', null, '#30221c', 'Georgia', 2.02),
     0,
-    -pi / 2,
+    () => {
+      add('hub', 0, 0.0017, 0, 0.016, 0.0033, 0.016, silver, 'white', 0, 0, 0, 'alloy');
+      ring(0, 0.0033, 0, 0.00694, 0.00044, 0xf4dfad, pi / 2, 0, 'metal');
+      plane(
+        0,
+        0.003462,
+        0,
+        0.012,
+        0.006,
+        0xffffff,
+        label('solMonogram', 'S.B.', null, '#30221c', 'Georgia', 2.02),
+        0,
+        -pi / 2,
+      );
+      for (const s of [-1, 1]) line(0, 0, s * 0.002, 0, -0.006, s * 0.002, 0.00086, silver, 'rod');
+      line(-0.006, -0.006, 0, 0.006, -0.006, 0, 0.00165, silver, 'rod');
+      line(0, -0.006, -0.002, 0, -0.006, 0.002, 0.00098, silver, 'rod');
+    },
+    1,
+    0,
+    0.61,
   );
-  line(0.005, 0.003, 0, 0.007, 0.008, 0.002, 0.00097, silver, 'rod');
-  line(0.007, 0.008, 0.002, 0.011, 0.011, 0.005, 0.001, silver, 'rod');
-  add('pole', 0.012, 0.0094, 0.005, 0.003, 0.011, 0.003, silver, 'white', 0.36, 0.63, 1.28, 'alloy');
 }
 export function curbFinds() {
   groundWorks();

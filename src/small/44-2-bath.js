@@ -32,10 +32,11 @@ export function bath44() {
     hx = 4.292,
     hz = pz;
   // The ragged cut round the pipe, and the light from the bay below.
-  stain(hx+.01,.0003,hz,.043,.029,0x875937,.1);
-  stain(hx+.01,.00056,hz,.04,.026,0x0c0a08,.1);
+  stain(hx + 0.01, 0.0003, hz, 0.043, 0.029, 0x875937, 0.1);
+  stain(hx + 0.01, 0.00056, hz, 0.04, 0.026, 0x0c0a08, 0.1);
   box(hx, 0.0006, hz, 0.034, 0.0006, 0.026, 0xd0a060, 'white', 0.1, 0, 0, 'warmpool');
-  for (let k = 0; k < 5; k++) box(hx - 0.035 + k * 0.004, 0.0009, hz - 0.026 + (k % 2) * 0.05, 0.006, 0.0012, 0.002, 0xb89a72, 'white', k);
+  for (let k = 0; k < 5; k++)
+    box(hx - 0.035 + k * 0.004, 0.0009, hz - 0.026 + (k % 2) * 0.05, 0.006, 0.0012, 0.002, 0xb89a72, 'white', k);
   // The frame: two matches in putty, a pin across, the reel turning on it.
   for (const s of [-1, 1]) {
     ball(hx, 0.003, hz + s * 0.026, 0.01, 0.006, 0.01, 0x9a8f7c, 'white', 'petal');
@@ -46,7 +47,8 @@ export function bath44() {
   ball(hx, 0.047, hz - 0.035, 0.002, 0.002, 0.002, 0x2f5a8e, 'white', 'petal');
   // The reel, wooden, its label long gone: a spool of brown thread.
   add('pole', hx, 0.047, hz, 0.022, 0.003, 0.022, 0xc8a070, 'white', pi / 2, 0, 0, 'petal');
-  for (const s of [-1, 1]) add('pole', hx, 0.047, hz + s * 0.01, 0.024, 0.0025, 0.024, 0xb88a5a, 'white', pi / 2, 0, 0, 'petal');
+  for (const s of [-1, 1])
+    add('pole', hx, 0.047, hz + s * 0.01, 0.024, 0.0025, 0.024, 0xb88a5a, 'white', pi / 2, 0, 0, 'petal');
   add('pole', hx, 0.047, hz, 0.019, 0.017, 0.019, 0x6a4a2a, 'white', pi / 2, 0, 0, 'petal');
   // The crank: a sardine key on the pin's end.
   line(hx, 0.047, hz + 0.034, hx, 0.031, hz + 0.037, 0.0006, 0x8a8a86, 'pole', 'white', 'alloy');
@@ -86,5 +88,13 @@ export function bath44() {
   // A dropped wick, and a spent match.
   line(hx - 0.07, 0.0008, hz + 0.02, hx - 0.03, 0.0008, hz + 0.05, 0.0007, 0xf0e8d6, 'pole', 'white', 'petal');
   line(hx - 0.09, 0.001, hz - 0.03, hx - 0.06, 0.001, hz - 0.05, 0.0011, 0x2a2420, 'pole', 'white', 'petal');
-  found('44-2-bath', 'Under the bath', 'Walked in under Ruth Ellison’s bath at 44 Hudson and found the short lease’s hoist at the waste.', 4.25, 0, -7.0, 0.28);
+  found(
+    '44-2-bath',
+    'Under the bath',
+    'Walked in under Ruth Ellison’s bath at 44 Hudson and found the short lease’s hoist at the waste.',
+    4.25,
+    0,
+    -7.0,
+    0.28,
+  );
 }

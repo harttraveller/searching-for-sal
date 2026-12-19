@@ -1,4 +1,4 @@
-import {mm,sectioned,coat,sweep,oval} from './assets/wildlife.js';
+import { mm, sectioned, coat, sweep, oval } from './assets/wildlife.js';
 // Sal's lunch, on the passenger seat of his cab (8G47) at the west curb.
 // For nine years Sol Bell handed Sal the keys at six in the morning at a
 // coffee cart on Canal with two buttered rolls, one with the inside pulled
@@ -20,28 +20,94 @@ function lunch() {
   plane(0, 0.0045, 0, 0.21, 0.18, paper, 'white', 0.2, -pi / 2, 0, 'lit');
   // A corner of the paper still folded up.
   add('box', 0.09, 0.012, -0.06, 0.05, 0.002, 0.05, paper, 'white', 0.6, 0.3, 0.2, 'lit');
-  const bread=coat('kaiserCrust',['#ba7437','#d59a51','#edbf80','#ffebba'],undefined,true);
-  mm(()=>{
-    sectioned('butteredRoll',[[0,0],[0,34],[5,46],[22,50],[27,48],[28,43],[24,39],[10,31],[8,22],[8,0]],0xffffff,bread,38);
-    for(let i=0;i<16;i++){
-      const a=i*2.4;
-      oval(15*Math.cos(a),8+i*.16,15*Math.sin(a),14,.9,8,butter,.05,a);
-    }
-  },.03,.005,0);
-  mm(()=>{
-    sectioned('breadBase',[[0,0],[1,36],[6,42],[14,41],[21,29],[27,0]],crust,'white',32);
-    for(let j=0;j<5;j++)group(0,0,0,2*pi*j/5,()=>{
-      sweep('kaiserTwist',[[0,27,0,11],[5,26,15,17],[1,21,26,18],[-11,14,32,13],[-22,11,29,7]],0xffffff,bread,14);
-    });
-  },-.07,.005,-.02);
+  const bread = coat('kaiserCrust', ['#ba7437', '#d59a51', '#edbf80', '#ffebba'], undefined, true);
+  mm(
+    () => {
+      sectioned(
+        'butteredRoll',
+        [
+          [0, 0],
+          [0, 34],
+          [5, 46],
+          [22, 50],
+          [27, 48],
+          [28, 43],
+          [24, 39],
+          [10, 31],
+          [8, 22],
+          [8, 0],
+        ],
+        0xffffff,
+        bread,
+        38,
+      );
+      for (let i = 0; i < 16; i++) {
+        const a = i * 2.4;
+        oval(15 * Math.cos(a), 8 + i * 0.16, 15 * Math.sin(a), 14, 0.9, 8, butter, 0.05, a);
+      }
+    },
+    0.03,
+    0.005,
+    0,
+  );
+  mm(
+    () => {
+      sectioned(
+        'breadBase',
+        [
+          [0, 0],
+          [1, 36],
+          [6, 42],
+          [14, 41],
+          [21, 29],
+          [27, 0],
+        ],
+        crust,
+        'white',
+        32,
+      );
+      for (let j = 0; j < 5; j++)
+        group(0, 0, 0, (2 * pi * j) / 5, () => {
+          sweep(
+            'kaiserTwist',
+            [
+              [0, 27, 0, 11],
+              [5, 26, 15, 17],
+              [1, 21, 26, 18],
+              [-11, 14, 32, 13],
+              [-22, 11, 29, 7],
+            ],
+            0xffffff,
+            bread,
+            14,
+          );
+        });
+    },
+    -0.07,
+    0.005,
+    -0.02,
+  );
   // The inside, pulled out in pieces and heaped for later.
   let s = 7;
-  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 7; k++) {
     const a = r() * 2 * pi,
       d = r() * 0.022;
     const w = 0.016 + r() * 0.012;
-    for(let j=0;j<5;j++)add('pebble',.02+Math.cos(a)*d+.004*Math.sin(j),.011+(k>4?.01:0)+j*.00069,.07+Math.sin(a)*d+.004*Math.cos(j),w*.65,w*.51,w*.58,crumb,bread,a,j);
+    for (let j = 0; j < 5; j++)
+      add(
+        'pebble',
+        0.02 + Math.cos(a) * d + 0.004 * Math.sin(j),
+        0.011 + (k > 4 ? 0.01 : 0) + j * 0.00069,
+        0.07 + Math.sin(a) * d + 0.004 * Math.cos(j),
+        w * 0.65,
+        w * 0.51,
+        w * 0.58,
+        crumb,
+        bread,
+        a,
+        j,
+      );
   }
 }
 

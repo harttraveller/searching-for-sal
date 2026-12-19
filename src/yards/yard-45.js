@@ -33,15 +33,25 @@ const clay = [0xb4643f, 0xa65a3a, 0xc27a52, 0x9c5236, 0x8d6a55, 0xbb8466],
 function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
   const g = variation(seed),
     h = r * 1.5;
-  vessel(x,y,z,r,h,tint,'pot','lit','stone');
-  pole(x,y+.918*h,z,.875*r,h*.024,0x3b2c20,'humus');
-  const top=y+.93*h;
+  vessel(x, y, z, r, h, tint, 'pot', 'lit', 'stone');
+  pole(x, y + 0.918 * h, z, 0.875 * r, h * 0.024, 0x3b2c20, 'humus');
+  const top = y + 0.93 * h;
   if (kind === 'bare') return top;
   if (kind === 'succulent') {
     for (let k = 0; k < 14; k++) {
       const a = k * 2.4,
         q = 0.3 + (k / 14) * 0.7;
-      blade(x + cos(a) * r * 0.1, top, z + sin(a) * r * 0.1, r * 0.75 * q, r * 0.35 * q, a, -0.9 + q * 0.7, k % 3 ? 0x7d9c86 : 0x9aa98b, 'lanceolate');
+      blade(
+        x + cos(a) * r * 0.1,
+        top,
+        z + sin(a) * r * 0.1,
+        r * 0.75 * q,
+        r * 0.35 * q,
+        a,
+        -0.9 + q * 0.7,
+        k % 3 ? 0x7d9c86 : 0x9aa98b,
+        'lanceolate',
+      );
     }
     return top;
   }
@@ -59,7 +69,7 @@ function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
       for (let j = 0; j < 6; j++) {
         const nx = x + cos(a) * r * (1.05 + j * 0.05),
           nz = z + sin(a) * r * (1.05 + j * 0.05),
-          ny = top + .14*r - j * r * 0.45;
+          ny = top + 0.14 * r - j * r * 0.45;
         line(px, py, pz, nx, ny, nz, 0.003, 0x4a3a26, 'twig');
         blade(nx, ny, nz, r * 0.55, r * 0.55, a + g(-0.5, 0.5), g(-0.6, 0.3), leafy[(k + j) % 5]);
         px = nx;
@@ -75,12 +85,31 @@ function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
     if (kind === 'herb') blade(lx, tip, lz, len * 0.5, len * 0.12, a, g(-0.4, 0.5), leafy[k % 5], 'lanceolate');
     else {
       for (let j = 0; j < 3; j++)
-        blade(X + cos(a) * len * 0.12 * j, top + (tip - top) * j * 0.3, Z + sin(a) * len * 0.12 * j, r * 0.9, r * 0.9, a + j * 2.1, g(-0.3, 0.4), leafy[(k + j) % 5]);
+        blade(
+          X + cos(a) * len * 0.12 * j,
+          top + (tip - top) * j * 0.3,
+          Z + sin(a) * len * 0.12 * j,
+          r * 0.9,
+          r * 0.9,
+          a + j * 2.1,
+          g(-0.3, 0.4),
+          leafy[(k + j) % 5],
+        );
       if (k % 2 === 0) {
         // Flower heads: geranium scarlet, chrysanthemum rust and gold.
         const col = kind === 'geranium' ? [0xd0281e, 0xc22a2a, 0xe0463a][k % 3] : [0xc4692a, 0xd9a334, 0x9a3b22][k % 3];
         for (let j = 0; j < (kind === 'mum' ? 1 : 5); j++)
-          ball(lx + g(-0.02, 0.02), tip + 0.01 + g(0, 0.015), lz + g(-0.02, 0.02), r * (kind === 'mum' ? 0.5 : 0.22), r * (kind === 'mum' ? 0.3 : 0.2), r * (kind === 'mum' ? 0.5 : 0.22), col, 'white', 'petal');
+          ball(
+            lx + g(-0.02, 0.02),
+            tip + 0.01 + g(0, 0.015),
+            lz + g(-0.02, 0.02),
+            r * (kind === 'mum' ? 0.5 : 0.22),
+            r * (kind === 'mum' ? 0.3 : 0.2),
+            r * (kind === 'mum' ? 0.5 : 0.22),
+            col,
+            'white',
+            'petal',
+          );
       }
     }
   }
@@ -89,12 +118,16 @@ function pot(x, y, z, r, kind, seed, tint = clay[seed % clay.length]) {
 
 // A string of bulbs on a sagging wire from a to b.
 function bulbs(a, b, n, sag) {
-  const at = (t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t];
+  const at = (t) => [
+    a[0] + (b[0] - a[0]) * t,
+    a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t),
+    a[2] + (b[2] - a[2]) * t,
+  ];
   for (let j = 0; j < 20; j++) line(...at(j / 20), ...at((j + 1) / 20), 0.005, 0x23211f, 'twig');
   const lit = [];
   for (let j = 1; j < n; j++) {
     const [x, y, z] = at(j / n);
-    pole(x,y-.009,z,.008,.022,0x24231f);
+    pole(x, y - 0.009, z, 0.008, 0.022, 0x24231f);
     pole(x, y - 0.03, z, 0.02, 0.03, 0x2b2926, 'white');
     // One bulb has gone, as one always has.
     if (j === 5) ball(x, y - 0.07, z, 0.045, 0.06, 0.045, 0x8a8478, 'white', 'glass');
@@ -133,10 +166,25 @@ function gnome() {
       ball(s * 0.03, 0.405, 0.062, 0.03, 0.009, 0.012, 0x8b7b6e, 'stone');
     }
     // The hat, bent at the tip, with the moss on its north side.
-    const cap=loft('stoneHat',[[.407,0],[.409,.077],[.423,.081],[.439,.071],[.47,.062,.065,-.003],[.55,.044,.042,-.02,.005],[.62,.022,.021,-.04,.016],[.66,.012,.011,-.065,.035],[.664,0,0,-.08,.044]],24);
-    add(cap,0,0,0,1,1,1,0x906351,'stone');
-    const g=variation(45017);
-    for (let k = 0; k < 9; k++) ball(g(-0.1, 0.1), 0.065, g(-0.11, -0.04), 0.03, 0.012, 0.03, 0x587a2c, 'white', 'bryum');
+    const cap = loft(
+      'stoneHat',
+      [
+        [0.407, 0],
+        [0.409, 0.077],
+        [0.423, 0.081],
+        [0.439, 0.071],
+        [0.47, 0.062, 0.065, -0.003],
+        [0.55, 0.044, 0.042, -0.02, 0.005],
+        [0.62, 0.022, 0.021, -0.04, 0.016],
+        [0.66, 0.012, 0.011, -0.065, 0.035],
+        [0.664, 0, 0, -0.08, 0.044],
+      ],
+      24,
+    );
+    add(cap, 0, 0, 0, 1, 1, 1, 0x906351, 'stone');
+    const g = variation(45017);
+    for (let k = 0; k < 9; k++)
+      ball(g(-0.1, 0.1), 0.065, g(-0.11, -0.04), 0.03, 0.012, 0.03, 0x587a2c, 'white', 'bryum');
     // A maker's mark on the back of the plinth, nearly worn away.
     plane(0, 0.032, -0.118, 0.1, 0.02, 0xb7b0a4, 'y45mark', pi, 0, 0, 'sign');
     // The eyes. Each marble turns in its socket toward the visitor's eye,
@@ -205,8 +253,8 @@ function grandstand() {
       box(0, 0.105, z, 0.23, 0.21, 0.11, 0xa2503a, 'brick');
       box(0, 0.315, z, 0.23, 0.21, 0.11, 0x9a4936, 'brick');
     }
-    box(0, 0.44, 0, 3.05,0.035,.26,0x8a7a66,'wood',pi/2);
-    box(0.11, 0.26, 0, 3,.025,.03,0x7b6c59,'wood',pi/2);
+    box(0, 0.44, 0, 3.05, 0.035, 0.26, 0x8a7a66, 'wood', pi / 2);
+    box(0.11, 0.26, 0, 3, 0.025, 0.03, 0x7b6c59, 'wood', pi / 2);
     solid(0, 0.23, 0, 0.27, 0.46, 3.05);
     const clothes = [0xc8352a, 0x2f5c9e, 0xe0b23a, 0x3f8a4d, 0xe2e0d8, 0x7c3d8a, 0xe57b2e, 0x2b2b2b];
     for (let k = 0; k < 34; k++) {
@@ -280,7 +328,18 @@ function grandstand() {
       ball(s * 0.05, 0.125, 0.055, 0.016, 0.016, 0.01, 0x2a2826, 'white');
       ball(s * 0.07, 0.02, 0.06, 0.05, 0.02, 0.06, concrete, 'stone');
     }
-    for (let k = 0; k < 5; k++) ball(-0.03 + k * 0.015, 0.11, -0.03 + (k % 2) * 0.02, 0.03, 0.006, 0.025, k % 2 ? 0xc9c08a : 0x9aa070, 'white', 'petal');
+    for (let k = 0; k < 5; k++)
+      ball(
+        -0.03 + k * 0.015,
+        0.11,
+        -0.03 + (k % 2) * 0.02,
+        0.03,
+        0.006,
+        0.025,
+        k % 2 ? 0xc9c08a : 0x9aa070,
+        'white',
+        'petal',
+      );
   });
   // Two pumpkins on the stand by the door end; the twins carved one.
   group(-4.64, 0.4575, -12.1, pi / 2, () => {
@@ -351,7 +410,7 @@ function staging() {
 function maple() {
   const g = variation(45555);
   group(4.42, 0, -16.98, 0, () => {
-    tub(.31,.44);
+    tub(0.31, 0.44);
     solid(0, 0.22, 0, 0.6, 0.44, 0.6);
     const limbs = [];
     for (let k = 0; k < 6; k++) {
@@ -362,8 +421,19 @@ function maple() {
       line(top[0] * 0.3, 0.9, top[2] * 0.3, ...top, 0.016, 0x4b3a2e, 'twig');
       limbs.push(top);
     }
-    for(const tip of limbs) spray([tip[0]*.3,.9,tip[2]*.3],tip,g,'maple',9);
-    for (let k = 0; k < 30; k++) plane(g(-0.9, 0.5), 0.003 + k * 0.0001, g(-0.6, 0.6), 0.05, 0.05, [0xb8261b, 0x9a1e1a, 0xc65a27][k % 3], 'maple', g(0, 6.28), -pi / 2);
+    for (const tip of limbs) spray([tip[0] * 0.3, 0.9, tip[2] * 0.3], tip, g, 'maple', 9);
+    for (let k = 0; k < 30; k++)
+      plane(
+        g(-0.9, 0.5),
+        0.003 + k * 0.0001,
+        g(-0.6, 0.6),
+        0.05,
+        0.05,
+        [0xb8261b, 0x9a1e1a, 0xc65a27][k % 3],
+        'maple',
+        g(0, 6.28),
+        -pi / 2,
+      );
   });
 }
 
@@ -421,27 +491,39 @@ function tapAndWheel() {
     Z = -11.09;
   box(X, 0.62, Z - 0.02, 0.05, 0.05, 0.04, 0xb08a4a, 'white', 0, 0, 0, 'metal');
   line(X, 0.62, Z - 0.04, X, 0.6, Z - 0.13, 0.022, 0xb08a4a, 'pole', 'white', 'metal');
-  vessel(X,.55,Z-.15,.018,.058,0xb08a4a,'sleeve','metal','white',.38);
-  ring(X,.554,Z-.1485,.019,.003,0x9b7839,pi/2+.38,0,'metal');
+  vessel(X, 0.55, Z - 0.15, 0.018, 0.058, 0xb08a4a, 'sleeve', 'metal', 'white', 0.38);
+  ring(X, 0.554, Z - 0.1485, 0.019, 0.003, 0x9b7839, pi / 2 + 0.38, 0, 'metal');
   let on = false,
     speed = 0,
     angle = 0,
     last = 0;
   // The handle turns a quarter as the tap is opened.
-  const handle = spin(X, 0.665, Z - 0.03, (m) => {
-    m.makeRotationY(on ? -pi / 2 : 0);
-    return true;
-  }, () => {
-    pole(0, 0, 0, 0.012, 0.03, 0xb08a4a, 'white', 'metal');
-    box(0, 0.017, 0, 0.07, 0.01, 0.014, 0xb62a22, 'white');
-  });
+  const handle = spin(
+    X,
+    0.665,
+    Z - 0.03,
+    (m) => {
+      m.makeRotationY(on ? -pi / 2 : 0);
+      return true;
+    },
+    () => {
+      pole(0, 0, 0, 0.012, 0.03, 0xb08a4a, 'white', 'metal');
+      box(0, 0.017, 0, 0.07, 0.01, 0.014, 0xb62a22, 'white');
+    },
+  );
   // The run of water, hidden away while the tap is shut.
   // The run of water, put away under the flags while the tap is shut (a
   // part squashed flat instead stalls the renderer).
-  const stream = spin(X, 0.545, Z - 0.15, (m) => {
-    m.makeTranslation(0, on ? 0 : -1.5, 0);
-    return true;
-  }, () => line(0, 0, 0, 0, -0.42, -0.012, 0.007, 0xb9cdd2, 'pole', 'white', 'dew'));
+  const stream = spin(
+    X,
+    0.545,
+    Z - 0.15,
+    (m) => {
+      m.makeTranslation(0, on ? 0 : -1.5, 0);
+      return true;
+    },
+    () => line(0, 0, 0, 0, -0.42, -0.012, 0.007, 0xb9cdd2, 'pole', 'white', 'dew'),
+  );
   // A brick gully, the wheel on its pencil-stub frame, the band, the button.
   group(X, 0, Z - 0.17, 0, () => {
     box(0, 0.004, -0.1, 0.16, 0.008, 0.42, 0x6f6a62, 'stone');
@@ -456,37 +538,71 @@ function tapAndWheel() {
     // The button stone and its frame of a cut cotton reel.
     pole(0.06, 0.012, -0.07, 0.022, 0.024, 0xc7a676, 'wood');
   });
-  const wheel = spin(X, 0.096, Z - 0.17, (m) => {
-    const now = performance.now() / 1000,
-      dt = Math.min(0.1, now - last);
-    last = now;
-    speed += ((on ? 4.5 : 0) - speed) * Math.min(1, dt * 0.8);
-    angle -= speed * dt;
-    m.makeRotationX(angle);
-    return !on && speed < 0.01;
-  }, () => {
-    add('pole', 0, 0, 0, 0.07, 0.004, 0.07, 0xc9ccc8, 'white', 0, 0, pi / 2, 'alloy');
-    for (let k = 0; k < 8; k++) {
-      const a = (k * pi) / 4;
-      add('pole', 0, sin(a) * 0.036, cos(a) * 0.036, 0.026, 0.006, 0.026, k % 2 ? 0xc23a2a : 0xd8d4c8, 'white', a, 0, 0, 'alloy');
-    }
-  });
-  const button = spin(X + 0.06, 0.03, Z - 0.24, (m) => {
-    m.makeRotationX(angle * 2.3);
-    return !on && speed < 0.01;
-  }, () => {
-    add('pole', 0, 0, 0, 0.018, 0.003, 0.018, 0x2d3f66, 'white', 0, 0, pi / 2);
-    for (const s of [-1, 1]) ball(0.002, s * 0.003, 0.003, 0.002, 0.002, 0.001, 0x101010, 'white');
-  });
+  const wheel = spin(
+    X,
+    0.096,
+    Z - 0.17,
+    (m) => {
+      const now = performance.now() / 1000,
+        dt = Math.min(0.1, now - last);
+      last = now;
+      speed += ((on ? 4.5 : 0) - speed) * Math.min(1, dt * 0.8);
+      angle -= speed * dt;
+      m.makeRotationX(angle);
+      return !on && speed < 0.01;
+    },
+    () => {
+      add('pole', 0, 0, 0, 0.07, 0.004, 0.07, 0xc9ccc8, 'white', 0, 0, pi / 2, 'alloy');
+      for (let k = 0; k < 8; k++) {
+        const a = (k * pi) / 4;
+        add(
+          'pole',
+          0,
+          sin(a) * 0.036,
+          cos(a) * 0.036,
+          0.026,
+          0.006,
+          0.026,
+          k % 2 ? 0xc23a2a : 0xd8d4c8,
+          'white',
+          a,
+          0,
+          0,
+          'alloy',
+        );
+      }
+    },
+  );
+  const button = spin(
+    X + 0.06,
+    0.03,
+    Z - 0.24,
+    (m) => {
+      m.makeRotationX(angle * 2.3);
+      return !on && speed < 0.01;
+    },
+    () => {
+      add('pole', 0, 0, 0, 0.018, 0.003, 0.018, 0x2d3f66, 'white', 0, 0, pi / 2);
+      for (const s of [-1, 1]) ball(0.002, s * 0.003, 0.003, 0.002, 0.002, 0.001, 0x101010, 'white');
+    },
+  );
   line(X + 0.003, 0.096, Z - 0.17, X + 0.06, 0.03, Z - 0.24, 0.002, 0x7a4b2a, 'twig');
   const at = point(X, 0.4, Z - 0.15);
-  touch(X, 0.64, Z - 0.06, 0.06, 1.7, () => (on ? 'Turn off the tap' : 'Turn on the tap'), (audio) => {
-    on = !on;
-    for (const m of [handle, stream, wheel, button]) m.asleep = false;
-    audio.hand('metal', on);
-    audio.fixture('tap', on, [at.x, at.y, at.z]);
-    worked.listen?.('tap', { id: 'yard-45' });
-  });
+  touch(
+    X,
+    0.64,
+    Z - 0.06,
+    0.06,
+    1.7,
+    () => (on ? 'Turn off the tap' : 'Turn on the tap'),
+    (audio) => {
+      on = !on;
+      for (const m of [handle, stream, wheel, button]) m.asleep = false;
+      audio.hand('metal', on);
+      audio.fixture('tap', on, [at.x, at.y, at.z]);
+      worked.listen?.('tap', { id: 'yard-45' });
+    },
+  );
 }
 
 // Toy xylophone bars hung from an embroidery hoop on a bracket: a chime.

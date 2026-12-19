@@ -1,3 +1,4 @@
+import {cutout} from './assets/yard-details.js';
 // The tree that ate a taxi.
 //
 // The plane tree in the last pit on the west side before Perry Street
@@ -675,22 +676,27 @@ function fleck() {
     down = surfaceAt(s, t - e);
   // The slope of the lip there, as rise over run outward.
   const run = (up[0] - down[0]) * OUT[0] + (up[2] - down[2]) * OUT[2];
-  group(p[0], p[1], p[2], YAW, () =>
-    add(
-      "box",
-      0,
-      0,
-      0.0002,
-      0.0021,
-      0.0015,
-      0.00035,
-      0xe1b84c,
-      "white",
-      atan2(run, 2 * e),
-      0,
-      0.5,
-      "porcelain",
-    ),
+  const chip = cutout(
+    "cabEnamel",
+    [
+      [-1, 0.35],
+      [-0.59, 0.64],
+      [-0.11, 0.5],
+      [0.34, 0.74],
+      [0.4, 0.46],
+      [1, 0.33],
+      [0.87, -0.19],
+      [0.44, -0.43],
+      [0.23, -0.4],
+      [-0.52, -0.7],
+      [-0.75, -0.35],
+    ],
+    [],
+    0.11,
+    0.016,
+  );
+  group(...p, YAW, () =>
+    add(chip, 0, 0, 0.000085, 0.001, 0.001, 0.001, 0xe1b84c, "white", atan2(run, 2 * e), 0, 0.5, "porcelain"),
   );
 }
 

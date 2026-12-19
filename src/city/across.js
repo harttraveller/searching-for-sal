@@ -91,7 +91,7 @@ export function acrossCorner(x, z, dir, s, h, colour) {
   // The brick of the house. Not mode 'lit': its shader takes anything
   // this close to the rows for the inside of a flat (no sun, the flat's
   // lamps at night), so the house is lit as the near city is.
-  colour = [0x8f4a36, 0x9c5b45, 0x7d4636, 0xa8705a][(dir + 1) + (s + 1) / 2];
+  colour = [0x8f4a36, 0x9c5b45, 0x7d4636, 0xa8705a][dir + 1 + (s + 1) / 2];
   ledge(x, h / 2, z, 15, h, 10.8, colour);
   // Header courses and a darker band of soot under the cornice.
   for (let y = 4.2; y < h - 1; y += 1.05) ledge(x, y, z, 15.02, 0.05, 10.82, colour - 0x0c0806);
@@ -105,6 +105,18 @@ export function acrossCorner(x, z, dir, s, h, colour) {
   group(x + s * 7.5, 0, z, (s * pi) / 2, () => {
     for (let k = 0; 3.42 + k * 3.17 + 2.7 < h; k++) sash(r, 0, 3.42 + k * 3.17 + 1.5, 0.8, 1.5, trim, false);
   });
+  group(x, 0, z + dir * 5.404, dir > 0 ? 0 : pi, () => {
+    for (const u of [-5.56, -1.84, 1.84, 5.56]) {
+      ledge(u + 0.93, h / 2, 0.075, 0.127, h, 0.145, 0x483c34);
+      for (let y = 4.926; y < h - 1.3; y += 3.17) sash(r, u, y, 1.072, 1.804, trim, false);
+    }
+    ledge(0, h - 0.29, 0.127, 15.046, 0.28, 0.259, trim);
+    ledge(0, h - 0.082, 0.187, 15.18, 0.161, 0.388, stone);
+  });
+  for (const t of [-1, 1]) {
+    ledge(x + t * 7.318, h + 0.11, z, 0.329, 0.232, 10.79, colour);
+    ledge(x, h + 0.111, z + t * 5.232, 14.335, 0.231, 0.331, colour);
+  }
   acrossLots.push({ x, z, h, dir, s, colour, trim, seed: 991 + (dir + 1) * 7 + (s + 1) * 3 });
 }
 
@@ -131,7 +143,16 @@ function roof({ x, z, h, dir, s, colour, seed }) {
     // Tar, patched and seamed.
     ledge(0, 0.02, 0, W - 0.5, 0.04, D - 0.5, 0x403b37);
     for (let k = 0; k < 5; k++)
-      ledge(between(-5.5, 5.5), 0.045, between(-3.8, 3.8), between(0.8, 3.2), 0.012, between(0.6, 2.4), [0x2e2b29, 0x57524c, 0x4a4540, 0x6b665e][k % 4], between(-0.3, 0.3));
+      ledge(
+        between(-5.5, 5.5),
+        0.045,
+        between(-3.8, 3.8),
+        between(0.8, 3.2),
+        0.012,
+        between(0.6, 2.4),
+        [0x2e2b29, 0x57524c, 0x4a4540, 0x6b665e][k % 4],
+        between(-0.3, 0.3),
+      );
     for (let k = -3; k <= 3; k++) ledge(k * 1.9, 0.05, 0, 0.04, 0.012, D - 0.6, 0x2a2725);
     // A puddle left from the shower at three.
     ledge(between(-4, 4), 0.055, between(-3, 3), between(1, 2), 0.004, between(0.6, 1.2), 0x8d97a3);
@@ -139,20 +160,28 @@ function roof({ x, z, h, dir, s, colour, seed }) {
     const kx = between(-5, -1) * s,
       kz = between(-2.5, 2.5);
     ledge(kx, 0.25, kz, 1.4, 0.5, 2.0, 0x5b4a3c);
-    for (const t of [-1, 1]) ledge(kx + t * 0.33, 0.66, kz, 0.78, 0.04, 2.0, 0x93a3a6, 0, 0, t * 0.55);
-    for (let k = -2; k <= 2; k++) ledge(kx, 0.68, kz + k * 0.45, 1.36, 0.05, 0.04, 0x3a3532);
+    for (const t of [-1, 1]) {
+      ledge(kx + t * 0.343, 0.679, kz, 0.795, 0.04, 2.029, 0x93a3a6, 0, 0, -t * 0.55);
+      for (let k = -2; k <= 2; k++)
+        ledge(kx + t * 0.343, 0.712, kz + k * 0.493, 0.826, 0.05, 0.046, 0x3a3532, 0, 0, -t * 0.55);
+    }
+    ledge(kx, 0.928, kz, 0.087, 0.069, 2.122, 0x4a4036);
+    ledge(kx, 0.082, kz, 1.74, 0.11, 2.19, 0x262222);
     // Chimney breast on the party wall, clay pots and a cowl.
     const cz = between(-3, 3),
       ch = between(1.6, 2.6);
     ledge(s * (W / 2 - 0.5), ch / 2, cz, 0.7, ch, 1.3, colour);
     ledge(s * (W / 2 - 0.5), ch + 0.05, cz, 0.82, 0.1, 1.42, stone);
-    for (const t of [-1, 1]) add('pole', s * (W / 2 - 0.5), ch + 0.32, cz + t * 0.32, 0.2, 0.46, 0.2, 0xa0573a, 'white', 0, 0, 0, 'ledge');
+    for (const t of [-1, 1])
+      add('pole', s * (W / 2 - 0.5), ch + 0.32, cz + t * 0.32, 0.2, 0.46, 0.2, 0xa0573a, 'white', 0, 0, 0, 'ledge');
     add('cap', s * (W / 2 - 0.5), ch + 0.68, cz + 0.32, 0.34, 0.26, 0.34, 0x5a5550, 'white', 0, 0, 0, 'ledge');
     // Vent stacks with mushroom caps.
     for (let k = 0; k < 3; k++) {
       const vx = between(-6, 6),
         vz = between(-4, 4),
         vh = between(0.5, 1.2);
+      ledge(vx, 0.102, vz, 0.394, 0.14, 0.391, 0x5b5350);
+      add('pole', vx, 0.212, vz, 0.251, 0.126, 0.251, 0x928b81, 'white', 0, 0, 0, 'ledge');
       add('pole', vx, vh / 2, vz, 0.12, vh, 0.12, 0x7d7a74, 'white', 0, 0, 0, 'ledge');
       add('cap', vx, vh + 0.06, vz, 0.28, 0.12, 0.28, 0x66635e, 'white', 0, 0, 0, 'ledge');
     }
@@ -160,10 +189,15 @@ function roof({ x, z, h, dir, s, colour, seed }) {
     const ax = between(1, 5) * -s,
       az = between(-3, 3);
     add('pole', ax, 1.6, az, 0.05, 3.2, 0.05, 0x8b877e, 'white', 0.04, 0, 0, 'ledge');
-    for (const [y, w] of [[2.9, 1.6], [2.55, 1.2], [2.25, 0.9]]) ledge(ax, y, az, w, 0.03, 0.03, 0x8b877e);
+    for (const [y, w] of [
+      [2.9, 1.6],
+      [2.55, 1.2],
+      [2.25, 0.9],
+    ])
+      ledge(ax, y, az, w, 0.03, 0.03, 0x8b877e);
     for (const t of [-1, 1]) line(ax, 2.3, az, ax + t * 1.1, 0.05, az + 0.9, 0.006, 0x6b6760, 'box', 'white', 'ledge');
     // And each roof one thing of its own.
-    const what = (dir + 1) + (s + 1) / 2;
+    const what = dir + 1 + (s + 1) / 2;
     if (what === 0) {
       // A pigeon coop of lath and wire, with its landing board.
       group(between(-3, 3), 0, -dir * 2.6, 0, () => {
@@ -173,7 +207,21 @@ function roof({ x, z, h, dir, s, colour, seed }) {
         ledge(0, 1.0, 0.82, 2.5, 0.9, 0.01, 0x52504c);
         ledge(0, 0.55, 1.1, 2.4, 0.04, 0.5, 0x8a7a5e);
         for (let k = 0; k < 5; k++)
-          add('ball', -0.9 + k * 0.45 + 0.1 * r(), 0.65, 1.05 + 0.1 * r(), 0.13, 0.12, 0.24, [0x4f4e58, 0x6c6a70, 0xc8c2b6][k % 3], 'white', 0, 0, 0, 'ledge');
+          add(
+            'ball',
+            -0.9 + k * 0.45 + 0.1 * r(),
+            0.65,
+            1.05 + 0.1 * r(),
+            0.13,
+            0.12,
+            0.24,
+            [0x4f4e58, 0x6c6a70, 0xc8c2b6][k % 3],
+            'white',
+            0,
+            0,
+            0,
+            'ledge',
+          );
       });
     } else if (what === 1) {
       // A roof garden: a bench, tomato cages gone brown, a deck chair.
@@ -181,7 +229,8 @@ function roof({ x, z, h, dir, s, colour, seed }) {
         for (let k = 0; k < 4; k++) {
           const tx = -2 + k * 1.1;
           ledge(tx, 0.22, 0, 0.7, 0.44, 0.7, 0x6d4f39);
-          for (let j = 0; j < 3; j++) add('pole', tx, 0.85, 0, 0.42 - j * 0.08, 0.02, 0.42 - j * 0.08, 0x7a7a74, 'white', 0, 0, 0, 'ledge');
+          for (let j = 0; j < 3; j++)
+            add('pole', tx, 0.85, 0, 0.42 - j * 0.08, 0.02, 0.42 - j * 0.08, 0x7a7a74, 'white', 0, 0, 0, 'ledge');
           add('cap', tx, 0.95, 0, 0.5, 0.9, 0.5, [0x6a5a32, 0x7d6a3a, 0x5a4b2c][k % 3], 'white', 0, 0, 0, 'ledge');
         }
         ledge(0.2, 0.42, -1.3, 1.8, 0.06, 0.45, 0x7a5a3e);
@@ -198,7 +247,19 @@ function roof({ x, z, h, dir, s, colour, seed }) {
       for (const t of [-1, 1]) add('pole', t * 3.2, 1.0, lz, 0.06, 2.0, 0.06, 0x6e6b66, 'white', 0, 0, 0, 'ledge');
       line(-3.2, 1.9, lz, 3.2, 1.85, lz, 0.008, 0xc9c2b2, 'box', 'white', 'ledge');
       for (let k = 0; k < 6; k++)
-        plane(-2.6 + k * 1.0, 1.55, lz, 0.55, 0.65 + 0.2 * r(), [0xe8e2d0, 0x6f7f9a, 0xb9493b, 0xd9cdb5][k % 4], 'white', 0, 0, 0, 'linen');
+        plane(
+          -2.6 + k * 1.0,
+          1.55,
+          lz,
+          0.55,
+          0.65 + 0.2 * r(),
+          [0xe8e2d0, 0x6f7f9a, 0xb9493b, 0xd9cdb5][k % 4],
+          'white',
+          0,
+          0,
+          0,
+          'linen',
+        );
       add('pole', -s * 6.6, 1.1, dir * 4.4, 0.05, 0.7, 0.05, 0x6e6b66, 'white', 0, 0, 0, 'ledge');
       add('ball', -s * 6.6, 1.45, dir * 4.3, 0.75, 0.75, 0.16, 0xdad7cf, 'white', 0.5, 0.6, 0, 'ledge');
     } else {

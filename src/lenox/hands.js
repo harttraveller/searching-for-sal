@@ -51,30 +51,41 @@ export function ladder() {
       then: (open, audio) => audio.books?.('ladder', open),
     },
     // A build is drawn where it stands at rest, in the frame of the call.
-    () => group(x, 0, z, 0, () => {
-      for (const s of [-1, 1]) {
-        eased(-0.031, 1.42, s * 0.335, 0.079, 2.99, 0.065, oak, 0, 0, 0.269, 'lit', 'wood');
-        // A curved brass hanger rides over the rail. Riveted forks retain the casters.
-        const hook = pipe('libraryHook', [[-0.405,2.77,0],[-0.375,2.836,0],[-0.35,2.872,0],
-          [-0.316,2.87,0],[-0.306,2.831,0]], 0.009);
-        add(hook, 0, 0, s*0.335, 1, 1, 1, brass, 'white', 0, 0, 0, 'metal');
-        for (const side of [-1, 1]) {
-          const z = s*0.335 + 0.036*side;
-          eased(0.354,0.078,z,0.047,0.106,0.007,brass,0,0,0.16,'metal');
-          add('round',0.36,0.04,z,0.02,0.014,0.02,iron,'white',pi/2);
+    () =>
+      group(x, 0, z, 0, () => {
+        for (const s of [-1, 1]) {
+          eased(-0.031, 1.42, s * 0.335, 0.079, 2.99, 0.065, oak, 0, 0, 0.269, 'lit', 'wood');
+          // A curved brass hanger rides over the rail. Riveted forks retain the casters.
+          const hook = pipe(
+            'libraryHook',
+            [
+              [-0.405, 2.77, 0],
+              [-0.375, 2.836, 0],
+              [-0.35, 2.872, 0],
+              [-0.316, 2.87, 0],
+              [-0.306, 2.831, 0],
+            ],
+            0.009,
+          );
+          add(hook, 0, 0, s * 0.335, 1, 1, 1, brass, 'white', 0, 0, 0, 'metal');
+          for (const side of [-1, 1]) {
+            const z = s * 0.335 + 0.036 * side;
+            eased(0.354, 0.078, z, 0.047, 0.106, 0.007, brass, 0, 0, 0.16, 'metal');
+            add('round', 0.36, 0.04, z, 0.02, 0.014, 0.02, iron, 'white', pi / 2);
+          }
+          add('round', 0.36, 0.04, s * 0.335, 0.08, 0.067, 0.08, 0x262422, 'white', pi / 2);
         }
-        add('round', 0.36, 0.04, s * 0.335, 0.08, 0.067, 0.08, 0x262422, 'white', pi / 2);
-      }
-      for (let k = 0; k < 9; k++) {
-        const x = 0.325 - k * 0.089, y = 0.131 + k * 0.321;
-        eased(x, y, 0, 0.139, 0.048, 0.66, oak, 0, 0, 0, 'lit', 'wood');
-        for (const s of [-1,1]) {
-          add('round', x, y, s * 0.368, 0.021, 0.005, 0.021, brass, 'white', pi/2, 0, 0, 'metal');
-          box(x,y,s*0.371,0.013,0.002,0.001,iron,'white',0,0,k*1.3);
+        for (let k = 0; k < 9; k++) {
+          const x = 0.325 - k * 0.089,
+            y = 0.131 + k * 0.321;
+          eased(x, y, 0, 0.139, 0.048, 0.66, oak, 0, 0, 0, 'lit', 'wood');
+          for (const s of [-1, 1]) {
+            add('round', x, y, s * 0.368, 0.021, 0.005, 0.021, brass, 'white', pi / 2, 0, 0, 'metal');
+            box(x, y, s * 0.371, 0.013, 0.002, 0.001, iron, 'white', 0, 0, k * 1.3);
+          }
+          for (let j = -1; j <= 1; j++) box(x + j * 0.036, y + 0.024, 0, 0.005, 0.001, 0.556, dark, 'wood');
         }
-        for (let j = -1; j <= 1; j++) box(x + j*0.036, y+0.024, 0, 0.005, 0.001, 0.556, dark, 'wood');
-      }
-    }),
+      }),
   );
 }
 

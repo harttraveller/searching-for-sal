@@ -154,7 +154,13 @@ function swan() {
       bevelThickness: 0.008,
       curveSegments: 13,
     });
-    add(name, 0, 2.402, 0.117, 1, 1, 1, burl, 'wood');
+    add(name, 0, 2.402, 0.117, 1, 1, 1, burl);
+    const scroll = a.getPoints(22);
+    for (let j = 0; j < scroll.length - 1; j++) {
+      const p = scroll[j],
+        q = scroll[j + 1];
+      line(p.x, p.y + 2.402, 0.338, q.x, q.y + 2.402, 0.338, 0.0017, gold, 'twig');
+    }
     ring(s * 0.133, 2.57, 0.344, 0.028, 0.0054, gold);
     ball(s * 0.133, 2.57, 0.345, 0.034, 0.035, 0.025, brass, 'white', 'metal');
   }

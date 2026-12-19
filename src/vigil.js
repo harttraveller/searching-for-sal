@@ -172,8 +172,6 @@ function votives() {
         },
         8,
       );
-      for (let k = 0; k < 3; k++)
-        plane(0, h + 0.004, 0, 0.112, 0.109, 0xff8434, 'white', k * 1.047, 0, 0, 'haze');
     });
   }
 }

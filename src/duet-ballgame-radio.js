@@ -1,3 +1,4 @@
+import {sweep} from './assets/wildlife.js';
 // A transistor radio on Artie North's window sill at 50 Hudson, second floor.
 // It is the World Series, and at five o'clock on a Thursday the pregame is on:
 // batting practice, the crowd filling in, a man reading the lineups. Artie
@@ -223,107 +224,77 @@ function body() {
     front = z + d / 2;
   // Case, with rounded ends from two half-poles.
   add("box", x, y, z, w - 0.02, h, d, oxblood, "white");
-  for (const s of [-1, 1])
-    add("pole", x + s * (w / 2 - 0.01), y, z, 0.02, h, d, oxblood, "white");
+  for (const s of [-1, 1]) add("pole", x + s * (w / 2 - 0.01), y, z, 0.02, h, d, oxblood, "white");
   // Faceplate and its chrome trim.
   plane(x, y, front + 0.0006, w - 0.012, h - 0.01, 0xffffff, "duetRadioFace");
-  for (const s of [-1, 1])
-    add(
-      "box",
-      x,
-      y + s * (h / 2 - 0.004),
-      front - 0.002,
-      w - 0.012,
-      0.004,
-      0.006,
-      chrome,
-    );
+  for (const s of [-1, 1]) add("box", x, y + s * (h / 2 - 0.004), front - 0.002, w - 0.012, 0.004, 0.006, chrome);
   // The lit dial window and its red needle, set into the face.
   const dx = x + w / 2 - 0.045;
-  add(
-    "box",
-    dx,
-    y + 0.005,
-    front + 0.0012,
-    0.052,
-    0.01,
-    0.001,
-    0xffbf5a,
-    "white",
-    0,
-    0,
-    0,
-    "glow",
-  );
-  add(
-    "box",
-    dx + 0.007,
-    y + 0.006,
-    front + 0.002,
-    0.0012,
-    0.015,
-    0.0008,
-    0xc0261c,
-  );
+  add("box", dx, y + 0.005, front + 0.0012, 0.052, 0.01, 0.001, 0xffbf5a, "white", 0, 0, 0, "glow");
+  add("box", dx + 0.007, y + 0.006, front + 0.002, 0.0012, 0.015, 0.0008, 0xc0261c);
   // Tuning and volume thumbwheels standing proud of the right end.
   for (const [dy, r] of [
     [0.022, 0.017],
     [-0.024, 0.015],
   ])
-    add(
-      "pole",
-      x + w / 2 + 0.002,
-      y + dy,
-      z + 0.008,
-      r * 2,
-      0.009,
-      r * 2,
-      0xd8d2c2,
-      "white",
-      0,
-      0,
-      pi / 2,
-    );
+    add("pole", x + w / 2 + 0.002, y + dy, z + 0.008, r * 2, 0.009, r * 2, 0xd8d2c2, "white", 0, 0, pi / 2);
   // A carrying strap, arched over the top.
   const top = sill + h;
-  let px = x - w / 2 + 0.018,
-    py = top;
-  for (let j = 1; j <= 6; j++) {
-    const t = j / 6,
-      nx = x - w / 2 + 0.018 + t * (w - 0.036 - 0.02),
-      ny = top + 0.05 * sin(pi * t) + 0.002;
-    line(px, py, z - 0.004, nx, ny, z - 0.004, 0.0045, strap, "pole", "white");
-    px = nx;
-    py = ny;
-  }
-  // The aerial's swivel.
-  add(
-    "ball",
-    base.x,
-    base.y + 0.004,
-    base.z,
-    0.014,
-    0.012,
-    0.014,
-    chrome,
-    "white",
-    0,
-    0,
-    0,
-    "metal",
-  );
-  // Feet on the stone.
-  for (const s of [-1, 1])
-    add(
-      "box",
-      x + s * 0.06,
-      sill + 0.002,
-      z,
-      0.014,
-      0.004,
-      d - 0.006,
-      0x222222,
+  group(x - 0.01, top, z - 0.004, 0, () => {
+    sweep(
+      "starlinerHandle",
+      [
+        [-0.057, 0, 0, 0.0045],
+        [-0.056, 0.012, 0, 0.0045],
+        [-0.044, 0.038, 0, 0.005],
+        [-0.025, 0.048, 0, 0.0055],
+        [0, 0.051, 0, 0.006],
+        [0.025, 0.048, 0, 0.0055],
+        [0.044, 0.038, 0, 0.005],
+        [0.056, 0.012, 0, 0.0045],
+        [0.057, 0, 0, 0.0045],
+      ],
+      strap,
+      "white",
+      12,
+      40,
     );
+    for (const s of [-1, 1]) add("round", s * 0.057, 0.002, 0, 0.014, 0.005, 0.014, chrome);
+  });
+  // Leave the maker's badge unobstructed between the raised louvres.
+  for (const s of [-1, 1])
+    for (let i = 0; i < 6; i++) {
+      add(
+        "box",
+        x - 0.0287,
+        y + s * (0.0105 + i * 0.00548),
+        front + 0.00135,
+        0.086,
+        0.0013,
+        0.0017,
+        chrome,
+        "white",
+        s * 0.23,
+      );
+    }
+  for (const s of [-1, 1]) {
+    add("box", x - 0.0287 + s * 0.044, y, front + 0.0015, 0.002, 0.081, 0.002, chrome);
+    add("box", x - 0.0287, y + s * 0.0076, front + 0.0015, 0.051, 0.0009, 0.002, chrome);
+  }
+  for (const [dy, r] of [
+    [0.022, 0.017],
+    [-0.024, 0.015],
+  ]) {
+    const cx = x + w / 2 + 0.002;
+    for (let k = 0; k < 24; k++) {
+      const a = (pi * k) / 12;
+      add("box", cx, y + dy + r * Math.cos(a), z + 0.008 + r * sin(a), 0.009, 0.0014, 0.0012, 0x797263, "white", a);
+    }
+    add("round", cx + 0.0048, y + dy, z + 0.008, r * 0.92, 0.001, r * 0.92, chrome, "white", 0, 0, pi / 2);
+  }
+  add("ball", base.x, base.y + 0.004, base.z, 0.014, 0.012, 0.014, chrome, "white", 0, 0, 0, "metal");
+  // Feet on the stone.
+  for (const s of [-1, 1]) add("box", x + s * 0.06, sill + 0.002, z, 0.014, 0.004, d - 0.006, 0x222222);
 }
 
 // Three chrome sections up from the swivel, leaning out to the right and a

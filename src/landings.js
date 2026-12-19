@@ -502,13 +502,16 @@ function newelPost(st, u, y0, y1, z, solidToo = true) {
   const h = y1 - y0;
   if (kind === 'turned' || kind === 'pineapple') {
     box(u, y0 + 0.11, z, w, 0.22, w, col, 'wood');
-    pole(u, y0 + 0.11 + (h - 0.3) / 2, z, w * 0.36, h - 0.3, col, 'wood');
+    pole(u, y0 + 0.2 + (h - 0.27) / 2, z, w * 0.36, h - 0.27, col, 'wood');
+    for (const y of [y0 + 0.238, y1 - 0.119]) pole(u, y, z, w * 0.45, 0.037, col, 'wood');
+    pole(u, y1 - 0.01, z, w * 0.32, 0.083, col, 'wood');
     ball(u, y0 + h * 0.42, z, w * 0.82, 0.07, w * 0.82, col, 'wood');
     box(u, y1 - 0.06, z, w * 0.95, 0.06, w * 0.95, col, 'wood');
     if (kind === 'pineapple') {
       add('cap', u, y1 + 0.03, z, w * 0.5, 0.06, w * 0.5, col, 'wood');
       ball(u, y1 + 0.13, z, w * 0.62, 0.17, w * 0.62, 0x5a2a18, 'wood');
-      for (let k = 0; k < 5; k++) add('twig', u, y1 + 0.25 + k * 0.004, z, 0.035, 0.08, 0.012, 0x3f1d10, 'wood', 0, (k * pi) / 5, 0.35);
+      for (let k = 0; k < 5; k++)
+        add('twig', u, y1 + 0.25 + k * 0.004, z, 0.035, 0.08, 0.012, 0x3f1d10, 'wood', 0, (k * pi) / 5, 0.35);
     } else ball(u, y1 + 0.04, z, w * 0.75, 0.08, w * 0.75, col, 'wood');
   } else if (kind === 'urn') {
     // Octagonal, panelled, with an urn on a moulded cap.
@@ -528,7 +531,19 @@ function newelPost(st, u, y0, y1, z, solidToo = true) {
       pole(u, y1 + 0.25, z, 0.018, 0.5, brass, 'white', 'metal');
       for (let k = 0; k < 3; k++) {
         const a = (k * 2 * pi) / 3;
-        line(u, y1 + 0.42, z, u + 0.14 * Math.cos(a), y1 + 0.56, z + 0.14 * Math.sin(a), 0.008, brass, 'pole', 'white', 'metal');
+        line(
+          u,
+          y1 + 0.42,
+          z,
+          u + 0.14 * Math.cos(a),
+          y1 + 0.56,
+          z + 0.14 * Math.sin(a),
+          0.008,
+          brass,
+          'pole',
+          'white',
+          'metal',
+        );
         ball(u + 0.14 * Math.cos(a), y1 + 0.62, z + 0.14 * Math.sin(a), 0.1, 0.12, 0.1, 0xcfc7b4);
       }
       ball(u, y1 + 0.52, z, 0.07, 0.07, 0.07, brass, 'white', 'metal');

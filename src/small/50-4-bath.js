@@ -38,7 +38,7 @@ function can(x, z, full, k = 0) {
   if (!full) return;
   // A scrap of tape on the full ones, and the meniscus seen through the
   // join of the lid: nothing; a full can only shows by its tape.
-  add(wrap('filmTape',.94),x,.035,z,.01582,.008,.01582,0xe8dcb8,'white',0,pi/2,0,'porcelain');
+  add(wrap('filmTape', 0.94), x, 0.035, z, 0.01582, 0.008, 0.01582, 0xe8dcb8, 'white', 0, pi / 2, 0, 'porcelain');
 }
 
 export function waterStore() {

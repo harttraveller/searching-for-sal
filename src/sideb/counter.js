@@ -38,11 +38,12 @@ function cleaning() {
     pole(-0.02, 0.117, 0, 0.152, 0.004, 0x0e0d0f, 'white', 'metal');
     pole(-0.02, 0.1195, 0, 0.05, 0.0008, 0x9e2f2a);
     // The wet half of the face, shining.
-    shapes.wetDisc ??= new T.RingGeometry(.051,.15,48,1,pi,pi);
-    add('wetDisc',-.02,.1193,0,1,1,1,0x324051,'white',-pi/2,0,0,'bottleglass');
+    shapes.wetDisc ??= new T.RingGeometry(0.051, 0.15, 48, 1, pi, pi);
+    add('wetDisc', -0.02, 0.1193, 0, 1, 1, 1, 0x324051, 'white', -pi / 2, 0, 0, 'bottleglass');
     line(0.12, 0.128, -0.11, -0.03, 0.124, 0.01, 0.006, 0x3b3c3f, 'pole', 'white', 'metal');
     box(0.13, 0.13, -0.115, 0.03, 0.03, 0.03, 0x3b3c3f);
-    for (let k = 0; k < 2; k++) box(-0.12 + k * 0.04, 0.112, 0.125, 0.018, 0.004, 0.012, k ? 0x2e9a4c : 0xb52f25, 'white', 0, 0, 0, 'glow');
+    for (let k = 0; k < 2; k++)
+      box(-0.12 + k * 0.04, 0.112, 0.125, 0.018, 0.004, 0.012, k ? 0x2e9a4c : 0xb52f25, 'white', 0, 0, 0, 'glow');
   });
   // Fluid in a pump bottle, a goat-hair brush, the ticket on the stack.
   pole(-0.5, top + 0.075, 0.12, 0.028, 0.15, 0xd8dde0, 'white', 'bottleglass');
@@ -63,7 +64,7 @@ function holdCrate() {
     box(0, 0.12, 0.17, 0.48, 0.24, 0.02, wood, 'wood');
     box(0, 0.01, 0, 0.5, 0.02, 0.36, wood, 'wood');
     holds.forEach((_, i) => {
-      const x = -.194 + i*.388/Math.max(1,holds.length-1),
+      const x = -0.194 + (i * 0.388) / Math.max(1, holds.length - 1),
         lean = 0.05 * Math.sin(i * 2.3);
       box(x, 0.18, 0, 0.008, 0.315, 0.308, sleeves[(i * 4) % 9], 'white', 0, 0, lean);
       // A slip in each, sticking up above the sleeve.
@@ -86,7 +87,7 @@ function stool() {
 
 function desktop() {
   // A mug with a ring under it, gone cold, a spoon left in.
-  vessel(.06,top,-.2,.042,.10,0xe8e2d6,'mug','porcelain');
+  vessel(0.06, top, -0.2, 0.042, 0.1, 0xe8e2d6, 'mug', 'porcelain');
   pole(0.06, top + 0.092, -0.2, 0.038, 0.002, 0x3a2414);
   ring(0.105, top + 0.05, -0.2, 0.022, 0.006, 0xe8e2d6, 0, 0, 'porcelain');
   line(0.05, top + 0.09, -0.21, 0.035, top + 0.15, -0.235, 0.0025, 0xb9b8b0, 'pole', 'white', 'metal');
@@ -98,7 +99,19 @@ function desktop() {
   for (let k = 0; k < 26; k++) {
     const a = k * 2.4,
       r = 0.022 * Math.sqrt((k % 7) / 7);
-    box(0.82 + r * Math.cos(a), top + 0.004 + k * 0.0034, 0.21 + r * Math.sin(a), 0.032, 0.003, 0.032, 0xf0bd1c, 'white', a, 0.3 * Math.sin(k), 0.2 * Math.cos(k * 1.3));
+    box(
+      0.82 + r * Math.cos(a),
+      top + 0.004 + k * 0.0034,
+      0.21 + r * Math.sin(a),
+      0.032,
+      0.003,
+      0.032,
+      0xf0bd1c,
+      'white',
+      a,
+      0.3 * Math.sin(k),
+      0.2 * Math.cos(k * 1.3),
+    );
   }
   // The green lamp, which lights the desk and the till.
   bankersLamp(0.82, top, -0.18, -0.5);

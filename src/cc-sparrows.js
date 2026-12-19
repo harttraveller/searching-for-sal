@@ -1,4 +1,4 @@
-import {mm,sweep,digits,songBody,songFace,songWing} from './assets/wildlife.js';
+import { mm, sweep, digits, songBody, songFace, songWing } from './assets/wildlife.js';
 // House sparrows dust-bathing in the one dry place on Hudson Street.
 // A car sat through the 2:40 shower in the east parking lane and left
 // before five, so its rectangle of asphalt is still dry and dusty while
@@ -32,20 +32,37 @@ const brown = 0x7b5637,
 
 // A sparrow about 15 cm long, facing +z, feet at the origin.
 function body(male) {
-  mm(() => {
-    songBody();
-    for(const s of [-1,1]){
-      // The shanks run backwards to the ankle and forwards to the toes.
-      group(s*10,0,0,0,()=>sweep('sparrowLeg',[[0,22,0,2.5],[0,11,-3,1.8],[0,1.5,6,1.2]],0xbc836a));
-      digits(s*10,1.35,6,0xbc836a);
-    }
-  },0,0,0,0,1.12);
+  mm(
+    () => {
+      songBody();
+      for (const s of [-1, 1]) {
+        // The shanks run backwards to the ankle and forwards to the toes.
+        group(s * 10, 0, 0, 0, () =>
+          sweep(
+            'sparrowLeg',
+            [
+              [0, 22, 0, 2.5],
+              [0, 11, -3, 1.8],
+              [0, 1.5, 6, 1.2],
+            ],
+            0xbc836a,
+          ),
+        );
+        digits(s * 10, 1.35, 6, 0xbc836a);
+      }
+    },
+    0,
+    0,
+    0,
+    0,
+    1.12,
+  );
 }
 function head(male) {
-  mm(()=>songFace(false,male),0,0,0,0,1.12);
+  mm(() => songFace(false, male), 0, 0, 0, 0, 1.12);
 }
 function wings(spread) {
-  mm(()=>songWing(false,spread),0,0,0,0,1.12);
+  mm(() => songWing(false, spread), 0, 0, 0, 0, 1.12);
 }
 
 function bird(k) {

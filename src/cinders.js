@@ -34,6 +34,10 @@ export function ashPit(red) {
     const end = s * 1.0555,
       edge = cx + s * b;
     wall((end + edge) * 0.5, 0.395, -0.416, Math.abs(end - edge), 0.79, 0.974, red, 'brick');
+    for (let k = 0; k < 7; k++) {
+      const w = k % 2 ? 0.171 : 0.234;
+      box(edge + (s * w) / 2, 0.055 + k * 0.113, 0.069, w, 0.108, 0.036, k % 3 ? red : 0x965f43, 'brick');
+    }
     wall(cx + s * (b - 0.041), 0.209, 0.108, 0.082, 0.418, 0.075, iron);
     for (let j = 0; j < 3; j++)
       add('nut', cx + s * (b - 0.04), 0.039 + j * 0.153, 0.159, 0.038, 0.027, 0.038, bronze, 'white', pi / 2);
@@ -75,15 +79,7 @@ export function ashPit(red) {
     if (h > 0.012) solid(x, h * 0.249, z, d * 0.585, h * 0.596, d * 0.59);
     if (j % 4 === 0)
       for (let k = 0; k < 4; k++)
-        ball(
-          x + d * (r() - 0.5) * 0.293,
-          h * 0.467,
-          z + d * (r() - 0.5) * 0.377,
-          0.0034,
-          0.00245,
-          0.0034,
-          iron,
-        );
+        ball(x + d * (r() - 0.5) * 0.293, h * 0.467, z + d * (r() - 0.5) * 0.377, 0.0034, 0.00245, 0.0034, iron);
   }
   for (let j = 0; j < 7; j++) {
     const x = cx - 0.259 + j * 0.086;

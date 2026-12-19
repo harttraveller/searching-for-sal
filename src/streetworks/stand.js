@@ -1,10 +1,11 @@
+import { radioFace } from '../assets/roof-hardware.js';
 // The Village Press newsstand with nobody in it. Al has stepped out: his
 // card on the counter, his radio on low at the back of it. A paper comes off the top of its stack and is
 // held up to read; it goes back folded. The shutter comes down over the
 // magazines and goes back up. Built in the stand's own frame, open side
 // +z toward the road, counter top at y 0.917.
 import * as T from 'three';
-import { animateParts, box, plane, point, add, eye } from '../render.js';
+import { animateParts, line, group, box, plane, point, add, eye } from '../render.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
 import { paper, papers } from './papers.js';
@@ -107,18 +108,32 @@ export function standWorks(stacks) {
     rz = -0.24,
     ry = counter;
   box(rx, ry + 0.06, rz, 0.17, 0.11, 0.055, 0x5b3a26, 'white', 0.35);
-  box(rx + 0.012, ry + 0.068, rz + 0.029, 0.09, 0.07, 0.004, 0xb8b2a2, 'white', 0.35, 0, 0, 'alloy');
-  box(rx - 0.05, ry + 0.07, rz + 0.028, 0.035, 0.018, 0.004, 0xd8c88c, 'white', 0.35, 0, 0, 'label');
-  add('pole', rx + 0.06, ry + 0.2, rz - 0.01, 0.004, 0.26, 0.004, 0xc8c8c0, 'white', 0, 0, -0.35, 'alloy');
+  group(rx, ry + 0.06, rz, 0.35, () => {
+    group(0, 0, 0.029, 0, () => radioFace(0xd3bb8d), 0.565);
+    for (const s of [-1, 1]) {
+      box(0.061 * s, -0.057, 0, 0.025, 0.006, 0.036, 0x36281e);
+      line(0.067 * s, 0.053, 0, 0.067 * s, 0.081, 0, 0.0035, 0x603a2a);
+    }
+    line(-0.068, 0.081, 0, 0.068, 0.081, 0, 0.0035, 0x603a2a);
+    line(0.052, 0.051, -0.018, 0.11, 0.264, -0.029, 0.0021, 0xc8c8c0);
+  });
   const at = point(rx, ry + 0.06, rz);
   const radio = { on: true };
   heard.push(['bed', 'standRadio', 'radio', true, [at.x, at.y, at.z]]);
-  touch(rx, ry + 0.06, rz, 0.12, 2.2, () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'), (audio) => {
-    radio.on = !radio.on;
-    audio.hand('switch', radio.on);
-    heard.push(['bed', 'standRadio', 'radio', radio.on, [at.x, at.y, at.z]]);
-    worked.listen?.('radio', { id: 'newsstand', on: radio.on });
-  }).arm = true;
+  touch(
+    rx,
+    ry + 0.06,
+    rz,
+    0.12,
+    2.2,
+    () => (radio.on ? 'Turn the radio off' : 'Turn the radio on'),
+    (audio) => {
+      radio.on = !radio.on;
+      audio.hand('switch', radio.on);
+      heard.push(['bed', 'standRadio', 'radio', radio.on, [at.x, at.y, at.z]]);
+      worked.listen?.('radio', { id: 'newsstand', on: radio.on });
+    },
+  ).arm = true;
   // The roll shutter, rolled up behind the sign board. It comes down in
   // front of the magazines and stops on the counter.
   const sh = { s: 0, goal: 0, last: 0 };
@@ -138,16 +153,37 @@ export function standWorks(stacks) {
     },
     () => {
       for (let j = 0; j < 14; j++)
-        box(0, top - 0.039 - j * 0.0757, sz, 1.0, 0.074, 0.012, j % 2 ? 0x6f7a74 : 0x77837c, 'white', 0, 0.05, 0, 'metal');
+        box(
+          0,
+          top - 0.039 - j * 0.0757,
+          sz,
+          1.0,
+          0.074,
+          0.012,
+          j % 2 ? 0x6f7a74 : 0x77837c,
+          'white',
+          0,
+          0.05,
+          0,
+          'metal',
+        );
       box(0, top - 1.07, sz + 0.008, 1.02, 0.03, 0.026, 0x3a3f3d, 'white', 0, 0, 0, 'metal');
     },
     60,
   );
-  touch(0, 1.97, sz + 0.03, 0.2, 2.4, () => (sh.goal ? 'Push the shutter up' : 'Pull the shutter down'), (audio) => {
-    sh.goal = 1 - sh.goal;
-    sh.last = now();
-    roll.asleep = false;
-    audio.street?.('shutter');
-    worked.listen?.('door', { id: 'newsstand-shutter', down: sh.goal === 1 });
-  }).arm = true;
+  touch(
+    0,
+    1.97,
+    sz + 0.03,
+    0.2,
+    2.4,
+    () => (sh.goal ? 'Push the shutter up' : 'Pull the shutter down'),
+    (audio) => {
+      sh.goal = 1 - sh.goal;
+      sh.last = now();
+      roll.asleep = false;
+      audio.street?.('shutter');
+      worked.listen?.('door', { id: 'newsstand-shutter', down: sh.goal === 1 });
+    },
+  ).arm = true;
 }

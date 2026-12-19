@@ -205,10 +205,21 @@ function kite() {
     y = sill.y + 0.37,
     z = 11.45;
   // A paper diamond, red over green, on two sticks, flat to the brick.
-  for (const [h,col] of [[.28,0xb4302a],[-.44,0x356046]]) {
-    const sail=cutout('parkKite'+h,[[0,-.25],[0,.25],[h,0]],.001);
-    add(sail,x,y+.08,z,1,1,1,col,'white',0,0,pi/2,'petal');
-    for(const s of [-1,1]) line(x-.001,y+.08,z+.25*s,x-.001,y+.08+h,z,.0015,0xe2c58a);
+  for (const [h, col] of [
+    [0.28, 0xb4302a],
+    [-0.44, 0x356046],
+  ]) {
+    const sail = cutout(
+      'parkKite' + h,
+      [
+        [0, -0.25],
+        [0, 0.25],
+        [h, 0],
+      ],
+      0.001,
+    );
+    add(sail, x, y + 0.08, z, 1, 1, 1, col, 'white', 0, 0, pi / 2, 'petal');
+    for (const s of [-1, 1]) line(x - 0.001, y + 0.08, z + 0.25 * s, x - 0.001, y + 0.08 + h, z, 0.0015, 0xe2c58a);
   }
   line(x - 0.004, y - 0.36, z, x - 0.004, y + 0.36, z, 0.003, 0xb59366);
   line(x - 0.004, y + 0.08, z - 0.25, x - 0.004, y + 0.08, z + 0.25, 0.003, 0xb59366);

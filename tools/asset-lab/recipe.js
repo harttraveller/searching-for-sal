@@ -17,4 +17,6 @@ export function buildModel(key, seed, args) {
     v?.$undefined ? undefined : v?.$builder ? builders[v.$builder] : v,
   );
   builders[key](...values);
+  // The twine alone is thinner than a pixel. Include its attachment.
+  if (key === 'duet-tree-kite#hanging') builders['duet-tree-kite#spool']();
 }

@@ -93,19 +93,20 @@ function coldFrames() {
       for (let j = -1; j <= 1; j++) {
         const x = i * 0.291,
           z = j * 0.421;
-        const a=2.4*(i*3+j), size=.83+.17*cos(a*2);
-        vessel(x,.123,z,.092,.127,i%2?0xb96537:0x99442a);
-        pole(x,.238,z,.078,.006,0x342415);
-        if((i===-2&&j===1)||(i===1&&j===-1))continue;
+        const a = 2.4 * (i * 3 + j),
+          size = 0.83 + 0.17 * cos(a * 2);
+        vessel(x, 0.123, z, 0.092, 0.127, i % 2 ? 0xb96537 : 0x99442a);
+        pole(x, 0.238, z, 0.078, 0.006, 0x342415);
+        if ((i === -2 && j === 1) || (i === 1 && j === -1)) continue;
         for (let k = 0; k < 14; k++) {
           const t = k / 14;
           blade(
             x,
             0.237 + t * 0.031,
             z,
-            (.156-.101*t)*size,
-            .059*size,
-            k*2.399+a,
+            (0.156 - 0.101 * t) * size,
+            0.059 * size,
+            k * 2.399 + a,
             -t * 1.297 - 0.07,
             k % 2 ? 0x54853d : 0x7a913c,
             'lanceolate',
@@ -119,35 +120,13 @@ function coldFrames() {
         y = 0.732 - 0.71 * sin(angle);
       for (let s of [-1, 1]) {
         box(x + s * 0.511, y, z, 0.067, 0.044, 1.475, cream, 'wood', 0, angle);
-        box(
-          x,
-          y + s * 0.689 * sin(angle),
-          z - s * 0.689 * cos(angle),
-          1.082,
-          0.044,
-          0.087,
-          cream,
-          'wood',
-          0,
-          angle,
-        );
-        box(
-          x,
-          y + s * 0.258 * sin(angle),
-          z - s * 0.258 * cos(angle),
-          1.086,
-          0.036,
-          0.026,
-          cream,
-          'wood',
-          0,
-          angle,
-        );
+        box(x, y + s * 0.689 * sin(angle), z - s * 0.689 * cos(angle), 1.082, 0.044, 0.087, cream, 'wood', 0, angle);
+        box(x, y + s * 0.258 * sin(angle), z - s * 0.258 * cos(angle), 1.086, 0.036, 0.026, cream, 'wood', 0, angle);
       }
       box(x, y, z, 0.027, 0.033, 1.379, cream, 'wood', 0, angle);
-      for(const d of [-.36,.36]){
-        line(x+d-.057,.736,-.665,x+d+.057,.736,-.665,.014,brass);
-        box(x+d,.702,-.64,.071,.075,.015,iron);
+      for (const d of [-0.36, 0.36]) {
+        line(x + d - 0.057, 0.736, -0.665, x + d + 0.057, 0.736, -0.665, 0.014, brass);
+        box(x + d, 0.702, -0.64, 0.071, 0.075, 0.015, iron);
       }
       if (side === -1) line(-0.922, 0.26, 0.573, -0.922, 1.479, 0.449, 0.023, pine, 'twig', 'wood');
       plane(x, y, z, 1.072, 1.448, 0xcedfce, 'white', 0, -pi * 0.5 + angle, 0, 'vitrine');
@@ -185,20 +164,20 @@ function vineRoof() {
   for (let i = 0; i < 8; i++) {
     const z = -13.278 - i * 0.633;
     box(0, 2.953, z, 8.182, 0.153, 0.098, 0x6d4b30, 'wood');
-    if (i%2 && i!==3) continue;
+    if (i % 2 && i !== 3) continue;
     for (let j = 0; j < 37; j++) {
       const x = -3.86 + j * 0.214,
-        t = 3 + .059*sin(j*.527),
-        shift=(k)=>.25*sin(k*.517+i)+.19*cos(k*.37);
-      line(x,t,z+shift(j),x+.214,3+.059*sin((j+1)*.527),z+shift(j+1), 0.023, 0x5b3624, 'twig');
+        t = 3 + 0.059 * sin(j * 0.527),
+        shift = (k) => 0.25 * sin(k * 0.517 + i) + 0.19 * cos(k * 0.37);
+      line(x, t, z + shift(j), x + 0.214, 3 + 0.059 * sin((j + 1) * 0.527), z + shift(j + 1), 0.023, 0x5b3624, 'twig');
       for (let k of [0, 1, 2])
-        if (r() > .26+.21*cos(i+j*.76))
+        if (r() > 0.26 + 0.21 * cos(i + j * 0.76))
           blade(
             x,
             t,
-            z+shift(j),
-            r(.273,.521),
-            r(.214,.389),
+            z + shift(j),
+            r(0.273, 0.521),
+            r(0.214, 0.389),
             2.4 * k + j * 0.053,
             r(-0.311, 0.893),
             [0xaa4624, 0x69833e, 0xc9802c, 0xe29737, 0xa95022][Math.floor(r(0, 5))],
@@ -252,7 +231,14 @@ function play() {
         0.705,
         0.392,
         cream,
-        label('rocket', 'MISSION  3|PILOT ROBIN    ENGINEER LOU|LAUNCH SAT. 10 A.M.', '#f3c369', '#772114', 'Arial', 1.85),
+        label(
+          'rocket',
+          'MISSION  3|PILOT ROBIN    ENGINEER LOU|LAUNCH SAT. 10 A.M.',
+          '#f3c369',
+          '#772114',
+          'Arial',
+          1.85,
+        ),
         0,
         0,
         0,
@@ -260,12 +246,18 @@ function play() {
       );
     });
     pole(0.541, 1.362, 0.011, 0.016, 0.861, cream);
-    for(const [i,col] of [0xffc26a,0xc44223,0xffc26a].entries())
-      ribbon('launchFlag'+i,20,(t,s)=>[
-        .541+.354*t,1.76-.081*(i+s)-.052*t+.015*sin(7*t),
-        .011+.054*sin(t*10)*t+.017*t*(i+s)
-      ],col);
-    for(const h of [1.53,1.75]) ring(.541,h,.011,.019,.004,iron,pi/2);
+    for (const [i, col] of [0xffc26a, 0xc44223, 0xffc26a].entries())
+      ribbon(
+        'launchFlag' + i,
+        20,
+        (t, s) => [
+          0.541 + 0.354 * t,
+          1.76 - 0.081 * (i + s) - 0.052 * t + 0.015 * sin(7 * t),
+          0.011 + 0.054 * sin(t * 10) * t + 0.017 * t * (i + s),
+        ],
+        col,
+      );
+    for (const h of [1.53, 1.75]) ring(0.541, h, 0.011, 0.019, 0.004, iron, pi / 2);
   });
 }
 function backBar() {
@@ -275,23 +267,69 @@ function backBar() {
     box(0, 0.889, 0, 2.113, 0.053, 0.704, 0xeaab63, 'wood');
     // Bar stock stands behind the staff meal laid out in yard-49.
     group(0, 0, -0.16, 0, () => {
-      for(const [i,u] of [-.657,-.347,.261,.457,.693].entries()){
-        const h=i%2?.283:.327;
-        add(loft('tableWine',[[0,0],[0,.045],[.035,.052],[.534,.052],[.603,.049],
-          [.684,.031],[.71,.021],[.762,.018],[.931,.018],[.94,.021],[.99,.021],[1,.014],[.89,.014],[.89,0]]),
-          u,.916,0,1,h,1,i%2?0x5c3522:0x264c35,'white',0,0,0,'alloy');
-        pole(u,.916+h,0,.016,.015,0xb88a55);
-        add(wrap('mealWine',2.68),u,1.021,0,.0526,.09,.0526,0xffffff,
-          label('staffWine'+i,['ROSSO','BLANC','PERA','BIANCO','RISERVA'][i]+'|1 9 8 '+i,
-          '#ecdcb7','#573422','Georgia',1.62),0,.12*i-.27,0,'sign');
+      for (const [i, u] of [-0.657, -0.347, 0.261, 0.457, 0.693].entries()) {
+        const h = i % 2 ? 0.283 : 0.327;
+        add(
+          loft('tableWine', [
+            [0, 0],
+            [0, 0.045],
+            [0.035, 0.052],
+            [0.534, 0.052],
+            [0.603, 0.049],
+            [0.684, 0.031],
+            [0.71, 0.021],
+            [0.762, 0.018],
+            [0.931, 0.018],
+            [0.94, 0.021],
+            [0.99, 0.021],
+            [1, 0.014],
+            [0.89, 0.014],
+            [0.89, 0],
+          ]),
+          u,
+          0.916,
+          0,
+          1,
+          h,
+          1,
+          i % 2 ? 0x5c3522 : 0x264c35,
+          'white',
+          0,
+          0,
+          0,
+          'alloy',
+        );
+        pole(u, 0.916 + h, 0, 0.016, 0.015, 0xb88a55);
+        add(
+          wrap('mealWine', 2.68),
+          u,
+          1.021,
+          0,
+          0.0526,
+          0.09,
+          0.0526,
+          0xffffff,
+          label(
+            'staffWine' + i,
+            ['ROSSO', 'BLANC', 'PERA', 'BIANCO', 'RISERVA'][i] + '|1 9 8 ' + i,
+            '#ecdcb7',
+            '#573422',
+            'Georgia',
+            1.62,
+          ),
+          0,
+          0.12 * i - 0.27,
+          0,
+          'sign',
+        );
       }
-      vessel(.05,.916,.043,.071,.271,steel,'tin','metal');
+      vessel(0.05, 0.916, 0.043, 0.071, 0.271, steel, 'tin', 'metal');
     });
-    for (let x of [-0.907, 0.918]) wall(x, 1.343, -0.352, 0.086, 2.69, 0.087, pine, 'wood');
-    for(const x of [-.907,.918]){
-      line(x,1.947,-.355,x,2.361,.362,.038,pine,'twig','wood');
-      box(x,2.425,0,.088,.078,1.044,pine,'wood',0,.174);
-      line(x-.051,1.961,-.351,x+.051,1.961,-.351,.013,brass);
+    for (let x of [-0.907, 0.918]) wall(x, 1.27, -0.352, 0.086, 2.54, 0.087, pine, 'wood');
+    for (const x of [-0.907, 0.918]) {
+      line(x, 1.947, -0.355, x, 2.361, 0.362, 0.038, pine, 'twig', 'wood');
+      box(x, 2.425, 0, 0.088, 0.078, 1.044, pine, 'wood', 0, 0.174);
+      line(x - 0.051, 1.961, -0.351, x + 0.051, 1.961, -0.351, 0.013, brass);
     }
     for (let i = 0; i < 4; i++)
       box(0, 2.56 - 0.047 * i, -0.386 + 0.263 * i, 2.289, 0.054, 0.282, 0x547168, 'wood', 0, 0.174);
@@ -321,7 +359,7 @@ function grotto() {
       add('cap', 0, y, 0, r * 2, 0.189, r * 2, 0xad9783, 'stone', pi);
       ring(0, y + 0.089, 0, r, 0.034, 0x8b7d6a, pi / 2);
       pole(0, y + 0.094, 0, r * 0.931, 0.009, 0x557373, 'white', 'metal');
-      pole(0,y+(j===2?.14:.204),0,r*.217,j===2?.19:.506,0x795b45,'stone');
+      pole(0, y + (j === 2 ? 0.14 : 0.204), 0, r * 0.217, j === 2 ? 0.19 : 0.506, 0x795b45, 'stone');
     }
     ball(0, 1.464, 0, 0.174, 0.16, 0.174, brass, 'white', 'metal');
     pole(0, 0.079, 0, 0.351, 0.159, 0x847367, 'stone');
@@ -330,11 +368,19 @@ function grotto() {
     for (let j = 0; j < 2; j++)
       for (let s of [-1, 1]) {
         const w = 0.351 - j * 0.174;
-        const stream=pipe('grottoSpill',Array.from({length:11},(_,i)=>[
-          .092*i/10,.027*Math.sin(pi*i/10)-.483*(i/10)**2,0
-        ]),.0056,20,6);
-        add(stream,s*w,.799+.482*j,0,1,1,1,0x93bcc1,'white',0,s>0?0:pi,0,'alloy');
-        ring(s*(w+.092),.329+.48*j,0,.026,.0018,0xb1ced2,pi/2);
+        const stream = pipe(
+          'grottoSpill',
+          Array.from({ length: 11 }, (_, i) => [
+            (0.092 * i) / 10,
+            0.027 * Math.sin((pi * i) / 10) - 0.483 * (i / 10) ** 2,
+            0,
+          ]),
+          0.0056,
+          20,
+          6,
+        );
+        add(stream, s * w, 0.799 + 0.482 * j, 0, 1, 1, 1, 0x93bcc1, 'white', 0, s > 0 ? 0 : pi, 0, 'alloy');
+        ring(s * (w + 0.092), 0.329 + 0.48 * j, 0, 0.026, 0.0018, 0xb1ced2, pi / 2);
         animateParts(
           s * (w + 0.088),
           0.439 + j * 0.482,

@@ -1,5 +1,5 @@
-import {yaleBlade,cutout} from './assets/yard-details.js';
-import {mm,sweep,sectioned} from './assets/wildlife.js';
+import { yaleBlade, cutout } from "./assets/yard-details.js";
+import { mm, sweep, sectioned } from "./assets/wildlife.js";
 // A wind chime on the fire escape at 44, outside the fourth-floor window
 // where Zoe has her piano and Ken, through the wall, sets type. It is all
 // things from the two flats: a plum jam lid for a crown, three spoons of
@@ -355,52 +355,135 @@ function drawings() {
 }
 
 // ---- The pieces, each hanging down -y from its knot, face along +z -------
-function knot(str,top){
-  line(0,0,0,0,top,0,.0006,twine);
-  for(const y of [0,top+.002])mm(()=>{
-    sweep('twineKnot',[[-1,0,0,.58],[0,1,0,.6],[1,0,1,.6],[0,-.7,1,.6],[-1,0,-.5,.58],[0,1,-1,.58],[1,0,0,.58],[1,-3,1,.44]],twine);
-  },0,y);
-  ring(0,top-.002,0,.0035,.00059,twine,0,pi/2);
+function knot(str, top) {
+  line(0, 0, 0, 0, top, 0, 0.0006, twine);
+  for (const y of [0, top + 0.002])
+    mm(
+      () => {
+        sweep(
+          "twineKnot",
+          [
+            [-1, 0, 0, 0.58],
+            [0, 1, 0, 0.6],
+            [1, 0, 1, 0.6],
+            [0, -0.7, 1, 0.6],
+            [-1, 0, -0.5, 0.58],
+            [0, 1, -1, 0.58],
+            [1, 0, 0, 0.58],
+            [1, -3, 1, 0.44],
+          ],
+          twine,
+        );
+      },
+      0,
+      y,
+    );
+  ring(0, top - 0.002, 0, 0.0035, 0.00059, twine, 0, pi / 2);
 }
-function stem(top,lh,col){
-  group(0,top,0,0,()=>{
-    sectioned('utensil'+lh,[[-lh-.004,.004,.001],[-lh,.0032,.001],[-lh*.7,.003,.0012],[-lh*.25,.005,.0013],[-.01,.006,.0013],[-.003,.004,.001],[-.001,0,0]],col,'white',12);
+function stem(top, lh, col) {
+  group(0, top, 0, 0, () => {
+    sectioned(
+      "utensil" + lh,
+      [
+        [-lh - 0.004, 0.004, 0.001],
+        [-lh, 0.0032, 0.001],
+        [-lh * 0.7, 0.003, 0.0012],
+        [-lh * 0.25, 0.005, 0.0013],
+        [-0.01, 0.006, 0.0013],
+        [-0.003, 0.004, 0.001],
+        [-0.001, 0, 0],
+      ],
+      col,
+      "white",
+      12,
+    );
   });
 }
-function spoon({str,lh,bw,bh,col}){
-  knot(str,-str);stem(-str,lh,col);
-  if(!shapes.chimeSpoon){
-    const g=shapes.chimeSpoon=new T.SphereGeometry(.5,28,13,0,pi);
-    const p=g.attributes.position;
-    for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)*(1-.39*p.getY(i)),p.getY(i),-p.getZ(i));
+function spoon({ str, lh, bw, bh, col }) {
+  knot(str, -str);
+  stem(-str, lh, col);
+  if (!shapes.chimeSpoon) {
+    const g = (shapes.chimeSpoon = new T.SphereGeometry(0.5, 28, 13, 0, pi));
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * (1 - 0.39 * p.getY(i)), p.getY(i), -p.getZ(i));
     g.computeVertexNormals();
   }
-  add('chimeSpoon',0,-str-lh-bh/2+.003,0,bw,bh,.013,col,'white',0,0,0,'metal');
+  add("chimeSpoon", 0, -str - lh - bh / 2 + 0.003, 0, bw, bh, 0.013, col, "white", 0, 0, 0, "metal");
 }
-function fork({str,col}){
-  knot(str,-str);stem(-str,.1,col);
-  mm(()=>{
-    sectioned('utensilTines',[[-17,9.5,1.5],[-12,10.6,1.65],[-6,9,1.68],[-1,6,1.44],[2,3,1.1]],col);
-    for(let j=0;j<4;j++){
-      const x=5*j-7.5;
-      group(x,-14,0,0,()=>sweep('utensilProng'+j,j===3?
-        [[0,0,0,1.6],[0,-15,0,1.4],[0,-20,5,1.3],[0,-25,0,1.3],[0,-20,-5,1.2],[0,-15,-2,0]]:
-        [[0,0,0,1.6],[0,-10,0,1.4],[0,-24,j?0:4,1.21],[0,-36,j?1:10,0]],col));
-    }
-  },0,-str-.1);
+function fork({ str, col }) {
+  knot(str, -str);
+  stem(-str, 0.1, col);
+  mm(
+    () => {
+      sectioned(
+        "utensilTines",
+        [
+          [-17, 9.5, 1.5],
+          [-12, 10.6, 1.65],
+          [-6, 9, 1.68],
+          [-1, 6, 1.44],
+          [2, 3, 1.1],
+        ],
+        col,
+      );
+      for (let j = 0; j < 4; j++) {
+        const x = 5 * j - 7.5;
+        group(x, -14, 0, 0, () =>
+          sweep(
+            "utensilProng" + j,
+            j === 3
+              ? [
+                  [0, 0, 0, 1.6],
+                  [0, -15, 0, 1.4],
+                  [0, -20, 5, 1.3],
+                  [0, -25, 0, 1.3],
+                  [0, -20, -5, 1.2],
+                  [0, -15, -2, 0],
+                ]
+              : [
+                  [0, 0, 0, 1.6],
+                  [0, -10, 0, 1.4],
+                  [0, -24, j ? 0 : 4, 1.21],
+                  [0, -36, j ? 1 : 10, 0],
+                ],
+            col,
+          ),
+        );
+      }
+    },
+    0,
+    -str - 0.1,
+  );
 }
-function yale({str,col}){
-  knot(str,-str);
-  group(0,-str,0,0,()=>yaleBlade(col));
+function yale({ str, col }) {
+  knot(str, -str);
+  group(0, -str, 0, 0, () => yaleBlade(col));
 }
-function skeleton({str,col}){
-  const top=-str;
-  knot(str,top);
-  ring(0,top-.011,0,.0085,.0019,col,0,0,'metal');
-  line(0,top-.019,0,0,top-.078,0,.0018,col,'pole','white','metal');
-  for(const d of [.024,.028,.062])ring(0,top-d,0,.0024,.00078,col,pi/2);
-  const bit=cutout('chimeBit',[[0,0],[7,0],[7,-2],[4,-2],[4,-5],[9,-5],[9,-9],[6,-9],[6,-12],[1,-12]],[],2.4,.19);
-  add(bit,0,top-.064,0,.001,.001,.001,col,'white',0,0,0,'metal');
+function skeleton({ str, col }) {
+  const top = -str;
+  knot(str, top);
+  ring(0, top - 0.011, 0, 0.0085, 0.0019, col, 0, 0, "metal");
+  line(0, top - 0.019, 0, 0, top - 0.078, 0, 0.0018, col, "pole", "white", "metal");
+  for (const d of [0.024, 0.028, 0.062]) ring(0, top - d, 0, 0.0024, 0.00078, col, pi / 2);
+  const bit = cutout(
+    "chimeBit",
+    [
+      [0, 0],
+      [7, 0],
+      [7, -2],
+      [4, -2],
+      [4, -5],
+      [9, -5],
+      [9, -9],
+      [6, -9],
+      [6, -12],
+      [1, -12],
+    ],
+    [],
+    2.4,
+    0.19,
+  );
+  add(bit, 0, top - 0.064, 0, 0.001, 0.001, 0.001, col, "white", 0, 0, 0, "metal");
 }
 const make = { spoon, fork, yale, skeleton };
 

@@ -1,4 +1,4 @@
-import {clothFold,oval} from './assets/wildlife.js';
+import { clothFold, oval } from './assets/wildlife.js';
 // Iris Mora's stool on the west sidewalk, facing Sal's cab. All one summer
 // Sal sat for her and she painted only the cab; he sent her a postcard
 // about it (docs/people/iris.md). This afternoon she has brought a camp
@@ -90,21 +90,58 @@ function stool() {
   // Two X frames and a canvas sling.
   for (const x of [-0.15, 0.15]) {
     line(x, 0, -0.14, x, 0.42, 0.14, 0.012, wood, 'pole', 'white', 'lit');
-    line(x*.85, 0, 0.14, x*.85, 0.42, -0.14, 0.012, wood, 'pole', 'white', 'lit');
+    line(x * 0.85, 0, 0.14, x * 0.85, 0.42, -0.14, 0.012, wood, 'pole', 'white', 'lit');
   }
   for (const z of [-0.14, 0.14]) line(-0.16, 0.42, z, 0.16, 0.42, z, 0.012, wood, 'pole', 'white', 'lit');
-  for(const s of [-1,1]){
-    line(s*.112,.21,0,s*.166,.21,0,.0058,0x777371);
-    oval(s*.166,.21,0,.008,.025,.025,0xb0a077);
-    for(const d of [-1,1])oval(.16*s,.42,.14*d,.007,.017,.017,0x65543d);
+  for (const s of [-1, 1]) {
+    line(s * 0.112, 0.21, 0, s * 0.166, 0.21, 0, 0.0058, 0x777371);
+    oval(s * 0.166, 0.21, 0, 0.008, 0.025, 0.025, 0xb0a077);
+    for (const d of [-1, 1]) oval(0.16 * s, 0.42, 0.14 * d, 0.007, 0.017, 0.017, 0x65543d);
   }
-  clothFold('irisSeat',[[.405,-.119],[.407,-.149],[.42,-.155],[.435,-.142],[.432,-.111],[.419,-.053],[.418,.043],[.433,.123],[.434,.144],[.42,.156],[.407,.147],[.409,.119]],.236,seat,'white',.0012);
+  clothFold(
+    'irisSeat',
+    [
+      [0.405, -0.119],
+      [0.407, -0.149],
+      [0.42, -0.155],
+      [0.435, -0.142],
+      [0.432, -0.111],
+      [0.419, -0.053],
+      [0.418, 0.043],
+      [0.433, 0.123],
+      [0.434, 0.144],
+      [0.42, 0.156],
+      [0.407, 0.147],
+      [0.409, 0.119],
+    ],
+    0.236,
+    seat,
+    'white',
+    0.0012,
+  );
   // The paintbox, open on the seat: black tin, twelve pans, white lid.
   group(0.02, 0.42, -0.02, 0.25, () => {
     add('box', 0, 0.01, 0, 0.19, 0.02, 0.085, 0x161616, 'white', 0, 0, 0, 'metal');
-    const pans = [0xd9b21e, 0xd07b2a, 0xb3341f, 0x8a2a3a, 0x6b3a7a, 0x2c4a8a, 0x2f6f8f, 0x3d7a43, 0x7c8a2e, 0x8b5a2b, 0x4a3a2c, 0x2a2a2e];
+    const pans = [
+      0xd9b21e, 0xd07b2a, 0xb3341f, 0x8a2a3a, 0x6b3a7a, 0x2c4a8a, 0x2f6f8f, 0x3d7a43, 0x7c8a2e, 0x8b5a2b, 0x4a3a2c,
+      0x2a2a2e,
+    ];
     pans.forEach((col, k) =>
-      add('box', -0.075 + (k % 6) * 0.03, 0.021, k < 6 ? -0.018 : 0.018, 0.024, 0.004, 0.03, col, 'white', 0, 0, 0, 'lit'),
+      add(
+        'box',
+        -0.075 + (k % 6) * 0.03,
+        0.021,
+        k < 6 ? -0.018 : 0.018,
+        0.024,
+        0.004,
+        0.03,
+        col,
+        'white',
+        0,
+        0,
+        0,
+        'lit',
+      ),
     );
     add('box', 0, 0.06, -0.052, 0.19, 0.085, 0.004, 0xf2f0ea, 'white', -0.35, 0, 0, 'lit');
   });

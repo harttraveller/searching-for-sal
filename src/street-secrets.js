@@ -31,31 +31,31 @@ function monogram() {
 // A torn string where the passenger stepped out. Only one end of the
 // clasp is here. The monogram matches the order slip in Mina's work room.
 function pearls() {
-  const thread = (t) => [Math.sin(4.3 * t) * 0.039, 0.004, 0.11 * t - 0.048];
-  let p = thread(0);
-  for (let i = 0; i < 28; i++) {
-    const r = 0.0027 + 0.0016 * Math.sin((pi * i) / 30);
-    const next = thread((i + 1) / 27);
-    wire(p, next, 0.00027, cream);
-    if (i % 2 === 0) ball(...p, 2 * r, 2 * r, 2 * r, i === 4 ? brass : 0xffedcf, 'white', 'metal');
-    p = next;
+  shapes.necklaceBead ??= new T.SphereGeometry(0.5, 20, 14);
+  const pearl = (x, y, z, d, col) => add('necklaceBead', x, y, z, d, d, d, col, 'white', 0, 0, 0, 'porcelain');
+  const thread = new T.CatmullRomCurve3(
+    Array.from({ length: 25 }, (_, i) => {
+      const t = i / 24;
+      return new T.Vector3(Math.sin(4.3 * t) * 0.039, 0.004, 0.11 * t - 0.048);
+    }),
+  );
+  const count = 19;
+  const step = thread.getLength() / count;
+  let prev = [0, 0.004, -0.051];
+  for (let i = 0; i <= count; i++) {
+    const p = thread.getPointAt(i / count).toArray(),
+      d = step * 0.91;
+    wire(prev, p, 0.00035, cream);
+    pearl(...p, d, i === 3 ? brass : 0xffedcf);
+    prev = p;
   }
+  wire(prev, [prev[0] - 0.011, 0.0004, prev[2] + 0.009], 0.00033, cream);
   ring(0, 0.004, -0.053, 0.003, 0.00065, brass, pi / 2);
   box(0.0004, 0.002, -0.059, 0.005, 0.003, 0.007, brass);
   for (let i = 0; i < 15; i++) {
     const t = 2.4 * i;
     const w = 0.0051 + 0.002 * (1 + 0.5 * Math.cos(i));
-    ball(
-      0.09 * Math.cos(t) + 0.0009 * i * i,
-      w / 2,
-      0.075 * Math.sin(t) + 0.03,
-      w,
-      w,
-      w,
-      0xffedd7,
-      'white',
-      'metal',
-    );
+    pearl(0.09 * Math.cos(t) + 0.0009 * i * i, w / 2, 0.075 * Math.sin(t) + 0.03, w, 0xffedd7);
   }
   monogram();
   plane(0, 0.00352, -0.059, 0.004, 0.002, cream, 'monogram', pi / 2, -pi / 2);
@@ -70,8 +70,7 @@ function offcut() {
   add('hub', 0, 0.0095, 0, 0.112, 0.019, 0.112, 0x7c827d, 'white', 0, 0, 0, 'metal');
   for (const t of [0.027, 0.048, 0.055]) ring(0, 0.019, 0, t, 0.00079, 0x9d9d9d, pi / 2);
   add('hub', 0, 0.0203, 0, 0.101, 0.0011, 0.101, 0x443121);
-  for (let i = 0; i < 18; i++)
-    ring(0, 0.0208, 0, 0.05 - i * 0.0015, 0.00032, i % 4 ? 0x301e18 : 0x7e522d, pi / 2);
+  for (let i = 0; i < 18; i++) ring(0, 0.0208, 0, 0.05 - i * 0.0015, 0.00032, i % 4 ? 0x301e18 : 0x7e522d, pi / 2);
   pole(0, 0.021, 0, 0.018, 0.001, cream);
   const tape = () => writing('negative', ['NIGHT FARE', 'B 37 / 6'], '#d8ad56', '#413022', 'hand');
   tape();

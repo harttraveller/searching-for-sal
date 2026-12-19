@@ -1,4 +1,4 @@
-import { loft,pipe } from './assets/profiles.js';
+import { loft, pipe } from './assets/profiles.js';
 // A through train, seen for six seconds each minute. All bodies, coats,
 // parcels and interiors are instanced. The heads reuse the block's sculpted
 // geometry and portrait shader, with their own proportions and gestures.
@@ -239,12 +239,12 @@ function reading(title, x, y, z, angle = -0.513) {
         group(s * 0.071, 0, 0, -s * 0.206, () => {
           box(0, 0, 0, 0.142, 0.201, 0.027, cream);
           box(0, 0, 0.014, 0.149, 0.212, 0.007, 0x774534);
-          if(s<0){
-            box(0,0,.018,.135,.196,.001,0x502c28);
-            for(let j=0;j<7;j++)box(0,.061-j*.009,.019,j===6?.048:.104,.002,.001,cream);
-            box(.037,-.077,.019,.046,.021,.001,cream);
-            for(let j=0;j<9;j++)box(.019+.004*j,-.077,.0197,.001,.016,.001,ink);
-          }else plate('edition-rush', covers.indexOf(title), 0, 0, 0.018, 0.145, 0.209);
+          if (s < 0) {
+            box(0, 0, 0.018, 0.135, 0.196, 0.001, 0x502c28);
+            for (let j = 0; j < 7; j++) box(0, 0.061 - j * 0.009, 0.019, j === 6 ? 0.048 : 0.104, 0.002, 0.001, cream);
+            box(0.037, -0.077, 0.019, 0.046, 0.021, 0.001, cream);
+            for (let j = 0; j < 9; j++) box(0.019 + 0.004 * j, -0.077, 0.0197, 0.001, 0.016, 0.001, ink);
+          } else plate('edition-rush', covers.indexOf(title), 0, 0, 0.018, 0.145, 0.209);
         });
       }
     },
@@ -253,9 +253,22 @@ function reading(title, x, y, z, angle = -0.513) {
   );
 }
 function strap(x, y, z) {
-  const handle=pipe('satchelStrap',[[-.067,.06,0],[-.057,.128,0],[-.045,.146,0],[0,.148,0],[.045,.146,0],[.057,.128,0],[.067,.06,0]],.011,22);
-  add(handle,x,y,z,1,1,1,0x704625);
-  for(const s of [-1,1])pole(x+.067*s,y+.069,z,.013,.016,brass);
+  const handle = pipe(
+    'satchelStrap',
+    [
+      [-0.067, 0.06, 0],
+      [-0.057, 0.128, 0],
+      [-0.045, 0.146, 0],
+      [0, 0.148, 0],
+      [0.045, 0.146, 0],
+      [0.057, 0.128, 0],
+      [0.067, 0.06, 0],
+    ],
+    0.011,
+    22,
+  );
+  add(handle, x, y, z, 1, 1, 1, 0x704625);
+  for (const s of [-1, 1]) pole(x + 0.067 * s, y + 0.069, z, 0.013, 0.016, brass);
 }
 function parcel(title, y, c, i) {
   if (covers.includes(title) && !['Side B', 'Brass & Bell'].includes(title)) {
@@ -289,15 +302,25 @@ function parcel(title, y, c, i) {
       line(x, h + 0.192 * f, z + 0.087 * f, x, h + 0.471 * f, z + 0.081 * f, 0.008, c);
     }
   } else if (title === 'Flowers' || title === 'Fern') {
-    const wrap=loft('riderFlowers',[[-.18,.036],[-.159,.037],[.096,.111],[.092,.107],[-.146,.035]],10);
-    add(wrap,0,y,.351,1,1,1,title==='Fern'?terra:0xc8a476);
-    ring(0,y-.062,.351,.063,.003,0x875838,half);
+    const wrap = loft(
+      'riderFlowers',
+      [
+        [-0.18, 0.036],
+        [-0.159, 0.037],
+        [0.096, 0.111],
+        [0.092, 0.107],
+        [-0.146, 0.035],
+      ],
+      10,
+    );
+    add(wrap, 0, y, 0.351, 1, 1, 1, title === 'Fern' ? terra : 0xc8a476);
+    ring(0, y - 0.062, 0.351, 0.063, 0.003, 0x875838, half);
     for (let j = 0; j < 21; j++) {
       const a = 2.39 * j;
       const x = 0.137 * sin(a),
         Y = y + 0.199 + 0.064 * cos(j),
         z = 0.354 + 0.101 * cos(a);
-      line(0, y-.12, 0.353, x, Y, z, 0.0049, 0x628348, 'twig');
+      line(0, y - 0.12, 0.353, x, Y, z, 0.0049, 0x628348, 'twig');
       if (title === 'Fern')
         for (let m = 0; m < 3; m++)
           add(
@@ -315,10 +338,23 @@ function parcel(title, y, c, i) {
             0.213 * j,
           );
       else {
-        ball(x,Y,z,.026,.024,.028,0x89401d);
-        for(let k=0;k<9;k++){
-          const a=k*2*pi/9;
-          add('ball',x+.021*cos(a),Y+.021*sin(a),z+.006,.033,.014,.009,j%3?0xeeb239:cream,'white',0,.32,a);
+        ball(x, Y, z, 0.026, 0.024, 0.028, 0x89401d);
+        for (let k = 0; k < 9; k++) {
+          const a = (k * 2 * pi) / 9;
+          add(
+            'ball',
+            x + 0.021 * cos(a),
+            Y + 0.021 * sin(a),
+            z + 0.006,
+            0.033,
+            0.014,
+            0.009,
+            j % 3 ? 0xeeb239 : cream,
+            'white',
+            0,
+            0.32,
+            a,
+          );
         }
       }
     }
@@ -335,11 +371,8 @@ function parcel(title, y, c, i) {
       b ? 0.126 : 0.202,
       b ? silver : a ? 0xc29558 : title === 'Pottery' ? 0xdbad76 : 0x52623c,
     );
-    if (!b)
-      for (let s of [-1, 1])
-        box(s * 0.129, y, 0.302, 0.026, a ? 0.356 : 0.233, 0.219, a ? 0x834927 : 0x624a2a);
-    if (a || b)
-      plate('edition-rush', covers.indexOf(title), 0, y, b ? 0.366 : 0.406, w * 0.854, b ? 0.144 : 0.322);
+    if (!b) for (let s of [-1, 1]) box(s * 0.129, y, 0.302, 0.026, a ? 0.356 : 0.233, 0.219, a ? 0x834927 : 0x624a2a);
+    if (a || b) plate('edition-rush', covers.indexOf(title), 0, y, b ? 0.366 : 0.406, w * 0.854, b ? 0.144 : 0.322);
     if (b) for (let s of [-1, 1]) box(s * 0.144, y + 0.091, 0.374, 0.031, 0.046, 0.017, gold);
     strap(0, y + (a ? 0.106 : 0.039), 0.301);
   } else if (title === 'Headset') {
@@ -450,15 +483,48 @@ function person(i, d) {
         const spread = i === 6 ? 0.232 : i === 3 ? 0.068 : 0.116;
         const knee = [s * spread, standing ? -0.369 : 0.005, standing ? 0.054 : 0.383];
         const foot = [s * (spread + 0.026), -hip / k + 0.096, standing ? 0.101 * s : 0.344 + 0.047 * s];
-        const thigh=loft('riderThigh',[[0,.52],[.25,.51],[.69,.46],[.95,.4],[1,.36]].map(([y,r])=>[y-.5,r]),12);
-        const calf=loft('riderCalf',[[0,.51],[.21,.54],[.67,.44],[.91,.427],[.94,.46],[1,.43],[1,0]].map(([y,r])=>[y-.5,r]),12);
-        line(.089*s,.051,0,...knee,.094,pants,thigh);
-        ball(...knee,.155,.16,.156,pants);
-        line(...knee,...foot,.077,pants,calf);
+        const thigh = loft(
+          'riderThigh',
+          [
+            [0, 0.52],
+            [0.25, 0.51],
+            [0.69, 0.46],
+            [0.95, 0.4],
+            [1, 0.36],
+          ].map(([y, r]) => [y - 0.5, r]),
+          12,
+        );
+        const calf = loft(
+          'riderCalf',
+          [
+            [0, 0.51],
+            [0.21, 0.54],
+            [0.67, 0.44],
+            [0.91, 0.427],
+            [0.94, 0.46],
+            [1, 0.43],
+            [1, 0],
+          ].map(([y, r]) => [y - 0.5, r]),
+          12,
+        );
+        line(0.089 * s, 0.051, 0, ...knee, 0.094, pants, thigh);
+        ball(...knee, 0.155, 0.16, 0.156, pants);
+        line(...knee, ...foot, 0.077, pants, calf);
         const c = i === 31 ? 0xf38235 : i === 1 ? cream : i === 7 ? red : 0x362727;
         ball(foot[0], -hip / k + 0.063, foot[2] + 0.047, 0.119, 0.129, 0.251, c);
-        const sole=loft('commuterSole',[[0,0],[0,.056,.117],[.005,.061,.122],[.021,.061,.123],[.026,.057,.12],[.026,0]],16);
-        add(sole,foot[0],-hip/k,foot[2]+.051,1,1,1,ink);
+        const sole = loft(
+          'commuterSole',
+          [
+            [0, 0],
+            [0, 0.056, 0.117],
+            [0.005, 0.061, 0.122],
+            [0.021, 0.061, 0.123],
+            [0.026, 0.057, 0.12],
+            [0.026, 0],
+          ],
+          16,
+        );
+        add(sole, foot[0], -hip / k, foot[2] + 0.051, 1, 1, 1, ink);
       }
       ball(0, 0.038, 0, 0.359, 0.163, 0.225, pants);
       const spine = basis();
@@ -485,15 +551,7 @@ function person(i, d) {
                 // Elbow and wrist angles depend on what is being carried.
                 const reach = mode === 'hang' && s === 1;
                 const elbow = reach ? [0.216, 0.703, 0.13] : [s * 0.226, 0.242, 0.069];
-                const Y = standing
-                  ? 0.319
-                  : i === 1
-                    ? 0.171
-                    : mode === 'read'
-                      ? 0.272
-                      : i === 7
-                        ? 0.338
-                        : 0.216;
+                const Y = standing ? 0.319 : i === 1 ? 0.171 : mode === 'read' ? 0.272 : i === 7 ? 0.338 : 0.216;
                 const hand = reach
                   ? [0.126, 1.782 / k - 0.875, -0.159]
                   : mode === 'asleep'
@@ -502,8 +560,20 @@ function person(i, d) {
                       ? [s * 0.094, 0.672, 0.148]
                       : [s * 0.137, Y - 0.034, 0.303];
                 const shoulder = [s * 0.177, 0.492, -0.007];
-                const arm=loft('riderSleeve',[[-.78,0],[-.72,.25],[-.58,.46],[-.42,.51],[.23,.426],[.48,.39],[.51,.36]],12);
-                line(...shoulder,...elbow,.084,coat,arm);
+                const arm = loft(
+                  'riderSleeve',
+                  [
+                    [-0.78, 0],
+                    [-0.72, 0.25],
+                    [-0.58, 0.46],
+                    [-0.42, 0.51],
+                    [0.23, 0.426],
+                    [0.48, 0.39],
+                    [0.51, 0.36],
+                  ],
+                  12,
+                );
+                line(...shoulder, ...elbow, 0.084, coat, arm);
                 ball(...elbow, 0.125, 0.13, 0.134, coat);
                 line(...elbow, ...hand, 0.064, coat, 'cap');
                 ball(...hand, 0.067, 0.069, 0.085, skin);
@@ -537,8 +607,7 @@ function person(i, d) {
                   line(0.106 + j * 0.009, 0.296, 0.151, 0.108 + j * 0.009, 0.248, 0.16, 0.0026, tint);
               }
               if (i === 26) box(0, 0.599, 0.126, 0.037, 0.031, 0.012, cream);
-              if (i === 14)
-                for (let j = 0; j < 6; j++) box(0, 0.154 + j * 0.059, 0.148, 0.212, 0.021, 0.009, navy);
+              if (i === 14) for (let j = 0; j < 6; j++) box(0, 0.154 + j * 0.059, 0.148, 0.212, 0.021, 0.009, navy);
               const y = standing ? 0.282 : mode === 'read' ? 0.261 : i === 7 ? 0.331 : 0.195;
               parcel(item, y, tint, i);
               group(
@@ -572,20 +641,7 @@ function person(i, d) {
                   }
                   if (i === 39)
                     for (let s of [-1, 1])
-                      add(
-                        'ball',
-                        s * 0.023,
-                        -0.051,
-                        0.091,
-                        0.06,
-                        0.021,
-                        0.027,
-                        0x5b5047,
-                        'white',
-                        0,
-                        0,
-                        -s * 0.236,
-                      );
+                      add('ball', s * 0.023, -0.051, 0.091, 0.06, 0.021, 0.027, 0x5b5047, 'white', 0, 0, -s * 0.236);
                   if ([3, 5, 8, 11, 16, 27, 37].includes(i))
                     for (let s of [-1, 1]) ring(s * 0.091, -0.061, 0.007, 0.014, 0.003, gold);
                 },
@@ -641,21 +697,23 @@ function manifest(service) {
 }
 // Studio has no pedestrians or service visibility culling. Reuse the
 // portrait geometry and the very same pivot matrices for its seated riders.
-export function previewFaces(create){
-  const portraits=new Map(),rotation=new T.Matrix4();
-  const meshes=faces.map(({id})=>{
-    if(!portraits.has(id)) portraits.set(id,create(id,new T.Group()));
-    const mesh=portraits.get(id).clone();
-    mesh.matrixAutoUpdate=false;
+export function previewFaces(create) {
+  const portraits = new Map(),
+    rotation = new T.Matrix4();
+  const meshes = faces.map(({ id }) => {
+    if (!portraits.has(id)) portraits.set(id, create(id, new T.Group()));
+    const mesh = portraits.get(id).clone();
+    mesh.matrixAutoUpdate = false;
     scene.add(mesh);
     return mesh;
   });
-  return (t,offset)=>faces.forEach(({spine,wave,head},index)=>{
-    const mesh=meshes[index];
-    mesh.matrix.copy(spine).multiply(wave(rotation,t)).multiply(head);
-    mesh.matrix.elements[14]+=offset;
-    mesh.matrixWorldNeedsUpdate=true;
-  });
+  return (t, offset) =>
+    faces.forEach(({ spine, wave, head }, index) => {
+      const mesh = meshes[index];
+      mesh.matrix.copy(spine).multiply(wave(rotation, t)).multiply(head);
+      mesh.matrix.elements[14] += offset;
+      mesh.matrixWorldNeedsUpdate = true;
+    });
 }
 export function riderFaces(neighbors) {
   const objects = faces.map(({ id, i }) => {

@@ -20,22 +20,49 @@ export function rosin44() {
     const px = x + 0.012 * Math.cos(k * 2.4) * Math.sqrt(k),
       pz = z + 0.012 * Math.sin(k * 2.4) * Math.sqrt(k),
       s = 0.0045 + 0.0018 * r();
-    stain(px,.0001,pz,s*.72,s*.64,0x98623c,r()*3,'petal',.00008);
-    stain(px,.00019,pz,s*.51,s*.44,0x4a2d16,r()*3,'petal',.00006);
-    stain(px,.00026,pz,s*.35,s*.3,0x281708,0,'petal',.00004);
-
+    stain(px, 0.0001, pz, s * 0.72, s * 0.64, 0x98623c, r() * 3, 'petal', 0.00008);
+    stain(px, 0.00019, pz, s * 0.51, s * 0.44, 0x4a2d16, r() * 3, 'petal', 0.00006);
+    stain(px, 0.00026, pz, s * 0.35, s * 0.3, 0x281708, 0, 'petal', 0.00004);
   }
   // Rosin: dust round about, and chips of the cake, glassy amber.
   for (let k = 0; k < 70; k++) {
     const a = r() * 2 * pi,
       d = 0.05 * Math.sqrt(r());
-    add('pebble', x + d * Math.cos(a), 0.0002, z + d * Math.sin(a), 0.0005 + 0.0006 * r(), 0.0002, 0.0005 + 0.0006 * r(), 0xd8b070, 'white', 0, a, 0, 'petal');
+    add(
+      'pebble',
+      x + d * Math.cos(a),
+      0.0002,
+      z + d * Math.sin(a),
+      0.0005 + 0.0006 * r(),
+      0.0002,
+      0.0005 + 0.0006 * r(),
+      0xd8b070,
+      'white',
+      0,
+      a,
+      0,
+      'petal',
+    );
   }
   for (let k = 0; k < 9; k++) {
     const a = r() * 2 * pi,
       d = 0.035 * Math.sqrt(r()),
       s = 0.0012 + 0.0022 * r();
-    add('pebble', x + d * Math.cos(a), s * 0.25, z + d * Math.sin(a), s, s * 0.55, s * 0.8, 0xb8661a, 'white', r(), a, r(), 'bottleglass');
+    add(
+      'pebble',
+      x + d * Math.cos(a),
+      s * 0.25,
+      z + d * Math.sin(a),
+      s,
+      s * 0.55,
+      s * 0.8,
+      0xb8661a,
+      'white',
+      r(),
+      a,
+      r(),
+      'bottleglass',
+    );
   }
   // The bow hair, 0.15 mm thick, in a long bend across the pits.
   group(x, 0.0001, z, 0.5, () => {
@@ -49,5 +76,14 @@ export function rosin44() {
       pz = nz;
     }
   });
-  found('44-4-rosin', 'Endpin', 'Stood in the pits Zoe’s cello has worn in her floor, among the rosin.', x, 0, z, 0.04, 0.009);
+  found(
+    '44-4-rosin',
+    'Endpin',
+    'Stood in the pits Zoe’s cello has worn in her floor, among the rosin.',
+    x,
+    0,
+    z,
+    0.04,
+    0.009,
+  );
 }

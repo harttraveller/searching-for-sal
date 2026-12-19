@@ -196,11 +196,9 @@ export function geocache() {
     s = new T.Vector3(),
     d = new T.Vector3(),
     tiny = new T.Vector3(1e-4, 1e-4, 1e-4);
-  const arc = (from, to, k, lift) =>
-    d.lerpVectors(from, to, k).setY(d.y + lift * sin(pi * k));
+  const arc = (from, to, k, lift) => d.lerpVectors(from, to, k).setY(d.y + lift * sin(pi * k));
   // A point on the flange at angle δ from the bolt, around the lamp's axis.
-  const onFlange = (delta, r, y = FLANGE) =>
-    new T.Vector3(r * sin(delta), y, r * cos(delta));
+  const onFlange = (delta, r, y = FLANGE) => new T.Vector3(r * sin(delta), y, r * cos(delta));
   const hole = new T.Vector3(0, FLANGE, R);
 
   // The frame: the lamp's own centre, turned so +z runs out through the bolt.
@@ -208,17 +206,7 @@ export function geocache() {
     const C = new T.Vector3(0, 0.1795, R); // the cap's centre, screwed home
 
     // The hole under the cap, and the polished crescent of a hundred thumbs.
-    plane(
-      0,
-      FLANGE + 0.0003,
-      R,
-      0.025,
-      0.025,
-      0xffffff,
-      "duetCacheHole",
-      0,
-      -pi / 2,
-    );
+    plane(0, FLANGE + 0.0003, R, 0.025, 0.025, 0xffffff, "duetCacheHole", 0, -pi / 2);
     ring(0, FLANGE + 0.0002, R, 0.0205, 0.0016, 0x9a8670, pi / 2, 0, "metal");
 
     // The cap: a hex too crisp for 1950s iron, with a carriage-bolt dome
@@ -249,48 +237,11 @@ export function geocache() {
           return settled();
         },
         () => {
-          add(
-            "duetHex",
-            C.x,
-            C.y,
-            C.z,
-            0.034,
-            0.033,
-            0.034,
-            nutTint,
-            "white",
-            0,
-            0.21,
-            0,
-          );
+          add("duetHex", C.x, C.y, C.z, 0.034, 0.033, 0.034, nutTint, "white", 0, 0.21, 0);
           add("ball", C.x, C.y + 0.0165, C.z, 0.024, 0.008, 0.024, 0x7e6a54);
-          ring(
-            C.x,
-            C.y + 0.0158,
-            C.z,
-            0.0148,
-            0.0012,
-            0xa49278,
-            pi / 2,
-            0,
-            "metal",
-          );
-          add(
-            "pole",
-            C.x,
-            C.y - 0.0265,
-            C.z,
-            0.016,
-            0.02,
-            0.016,
-            0x8c7a5c,
-            "white",
-            0,
-            0,
-            0,
-            "metal",
-          );
-          coil('cacheThread',C.x,C.y-.035,C.z,.0081,.017,5,.00082,0x6f6049);
+          ring(C.x, C.y + 0.0158, C.z, 0.0148, 0.0012, 0xa49278, pi / 2, 0, "metal");
+          add("pole", C.x, C.y - 0.0265, C.z, 0.016, 0.02, 0.016, 0x8c7a5c, "white", 0, 0, 0, "metal");
+          coil("cacheThread", C.x, C.y - 0.035, C.z, 0.0081, 0.017, 5, 0.00082, 0x6f6049);
         },
       ),
     );
@@ -313,9 +264,7 @@ export function geocache() {
           }
           const k = span(u, 1.3, 1.9);
           arc(duckIn, new T.Vector3(), k, 0.05);
-          q.setFromEuler(
-            e.set(0, (1 - k) * 2.5 + 0.12 * sin(u * 9) * (1 - k), 0),
-          );
+          q.setFromEuler(e.set(0, (1 - k) * 2.5 + 0.12 * sin(u * 9) * (1 - k), 0));
           m.compose(d, q, s.setScalar(0.4 + 0.6 * span(u, 1.3, 1.45)));
           return settled();
         },
@@ -325,52 +274,11 @@ export function geocache() {
             add("ball", 0, 0.0055, -0.001, 0.017, 0.011, 0.014, yellow);
             add("ball", 0, 0.008, -0.008, 0.008, 0.008, 0.006, yellow); // tail
             add("ball", 0, 0.0135, 0.0045, 0.0095, 0.0095, 0.0095, yellow);
-            add(
-              "cap",
-              0,
-              0.0128,
-              0.0102,
-              0.006,
-              0.004,
-              0.004,
-              0xe06a1c,
-              "white",
-              pi / 2,
-            );
-            for (const x of [-1, 1])
-              add(
-                "ball",
-                x * 0.0033,
-                0.0155,
-                0.0078,
-                0.0018,
-                0.0018,
-                0.0012,
-                0x161412,
-              );
+            add("cap", 0, 0.0128, 0.0102, 0.006, 0.004, 0.004, 0xe06a1c, "white", pi / 2);
+            for (const x of [-1, 1]) add("ball", x * 0.0033, 0.0155, 0.0078, 0.0018, 0.0018, 0.0012, 0x161412);
             // The chain round its neck and the tag at its chest.
-            ring(
-              0,
-              0.0105,
-              0.0035,
-              0.0052,
-              0.0005,
-              0xaeb2b3,
-              pi / 2 - 0.3,
-              0,
-              "metal",
-            );
-            plane(
-              0,
-              0.0058,
-              0.0081,
-              0.0055,
-              0.0072,
-              0xffffff,
-              "duetCacheTag",
-              0,
-              -0.25,
-            );
+            ring(0, 0.0105, 0.0035, 0.0052, 0.0005, 0xaeb2b3, pi / 2 - 0.3, 0, "metal");
+            plane(0, 0.0058, 0.0081, 0.0055, 0.0072, 0xffffff, "duetCacheTag", 0, -0.25);
           }),
       ),
     );
@@ -421,18 +329,7 @@ export function geocache() {
           m.compose(d.set(0, 0, 0), q.identity(), k ? s.set(1, 1, k) : tiny);
           return settled();
         },
-        () =>
-          plane(
-            0,
-            FLANGE + 0.0006,
-            (foldIn + OUT) / 2,
-            W,
-            OUT - foldIn,
-            paper,
-            "white",
-            0,
-            -pi / 2,
-          ),
+        () => plane(0, FLANGE + 0.0006, (foldIn + OUT) / 2, W, OUT - foldIn, paper, "white", 0, -pi / 2),
       ),
     );
     // How far down the roll has come: TOP when it reaches the edge, the
@@ -453,15 +350,10 @@ export function geocache() {
             // The visitor's own line is written left to right once the roll
             // is down.
             const kx = last ? span(st.u, 4.4, 5.2) : 1;
-            m.compose(
-              d.set(0, 0, 0),
-              q.identity(),
-              ky && kx ? s.set(kx, ky, 1) : tiny,
-            );
+            m.compose(d.set(0, 0, 0), q.identity(), ky && kx ? s.set(kx, ky, 1) : tiny);
             return settled();
           },
-          () =>
-            plane(0, top - RH / 2, OUT, W, RH, 0xffffff, "duetCacheLog" + j),
+          () => plane(0, top - RH / 2, OUT, W, RH, 0xffffff, "duetCacheLog" + j),
         ),
       );
     });
@@ -492,30 +384,8 @@ export function geocache() {
           return settled();
         },
         () => {
-          add(
-            "pole",
-            0,
-            FLANGE,
-            R,
-            2 * rollR,
-            W,
-            2 * rollR,
-            paper,
-            "white",
-            0,
-            0,
-            pi / 2,
-          );
-          ring(
-            -W / 2 + 0.002,
-            FLANGE,
-            R,
-            rollR + 0.0004,
-            0.0006,
-            0xb8463a,
-            0,
-            pi / 2,
-          );
+          add("pole", 0, FLANGE, R, 2 * rollR, W, 2 * rollR, paper, "white", 0, 0, pi / 2);
+          ring(-W / 2 + 0.002, FLANGE, R, rollR + 0.0004, 0.0006, 0xb8463a, 0, pi / 2);
         },
       ),
     );
@@ -577,10 +447,7 @@ export function geocache() {
       R,
       0.03,
       1.75,
-      () =>
-        st.open
-          ? "Roll up the log and screw the bolt back"
-          : "Open the geocache",
+      () => (st.open ? "Roll up the log and screw the bolt back" : "Open the geocache"),
       use,
     );
     globalThis.__duetGeocache = {

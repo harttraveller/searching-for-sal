@@ -110,7 +110,8 @@ export function cyanotype() {
             ])
               add('box', x, y, 0, w, h, 0.022, 0x6b4a2e, 'wood', 0, 0, 0, 'lit');
             add('box', 0, 0.139, -0.016, 0.28, 0.26, 0.012, 0x5a3e27, 'wood', 0, 0, 0, 'lit');
-            for (const x of [-0.07, 0.07]) add('box', x, 0.139, -0.024, 0.012, 0.2, 0.006, 0x8d8f91, 'white', 0, 0, 0, 'metal');
+            for (const x of [-0.07, 0.07])
+              add('box', x, 0.139, -0.024, 0.012, 0.2, 0.006, 0x8d8f91, 'white', 0, 0, 0, 'metal');
           });
           // The paper under the glass, one sheet per stage of the exposure.
           let start = -1;
@@ -126,7 +127,10 @@ export function cyanotype() {
                 if (stage !== k) m.makeScale(1e-4, 1e-4, 1e-4);
                 return false;
               },
-              () => frame(() => add('plane', 0, 0.139, 0.004, 0.24, 0.226, 1, 0xffffff, 'ccCyanotype' + k, 0, 0, 0, 'label')),
+              () =>
+                frame(() =>
+                  add('plane', 0, 0.139, 0.004, 0.24, 0.226, 1, 0xffffff, 'ccCyanotype' + k, 0, 0, 0, 'label'),
+                ),
               25,
             ),
           );
@@ -134,20 +138,27 @@ export function cyanotype() {
       });
       // Dee's darkroom timer, and her note under a stone.
       group(0.28, 0, -0.05, 0.4, () => {
-        eased(0,.035,0,.09,.07,.03,0xf0eee8,0,0,0,'lit','white',.19);
-        canvas('cyanTimer',224,224,(c,w,h)=>{
-          c.fillStyle='#2a2926';c.fillRect(0,0,w,h);c.translate(112,112);
-          c.fillStyle='#f0e5d4';c.textAlign='center';c.font='bold 18px Arial';
-          for(let i=0;i<60;i++){
-            c.save();c.rotate(i*pi/30);c.fillRect(-1,-104,2,i%5?7:12);c.restore();
-            if(!(i%5))c.fillText(i,74*Math.sin(i*pi/30),6-74*Math.cos(i*pi/30));
+        eased(0, 0.035, 0, 0.09, 0.07, 0.03, 0xf0eee8, 0, 0, 0, 'lit', 'white', 0.19);
+        canvas('cyanTimer', 224, 224, (c, w, h) => {
+          c.fillStyle = '#2a2926';
+          c.fillRect(0, 0, w, h);
+          c.translate(112, 112);
+          c.fillStyle = '#f0e5d4';
+          c.textAlign = 'center';
+          c.font = 'bold 18px Arial';
+          for (let i = 0; i < 60; i++) {
+            c.save();
+            c.rotate((i * pi) / 30);
+            c.fillRect(-1, -104, 2, i % 5 ? 7 : 12);
+            c.restore();
+            if (!(i % 5)) c.fillText(i, 74 * Math.sin((i * pi) / 30), 6 - 74 * Math.cos((i * pi) / 30));
           }
         });
-        add('round',0,.036,.016,.061,.004,.061,0x4b4843,'white',pi/2);
-        plane(0,.036,.0181,.057,.057,0xffffff,'cyanTimer');
-        add('box',.009,.042,.019,.002,.026,.001,0xdd5632,'white',0,0,-.91);
-        oval(0,.036,.021,.013,.013,.009,0xd8c5a1);
-        eased(.034,.071,0,.013,.006,.013,0xb94720);
+        add('round', 0, 0.036, 0.016, 0.061, 0.004, 0.061, 0x4b4843, 'white', pi / 2);
+        plane(0, 0.036, 0.0181, 0.057, 0.057, 0xffffff, 'cyanTimer');
+        add('box', 0.009, 0.042, 0.019, 0.002, 0.026, 0.001, 0xdd5632, 'white', 0, 0, -0.91);
+        oval(0, 0.036, 0.021, 0.013, 0.013, 0.009, 0xd8c5a1);
+        eased(0.034, 0.071, 0, 0.013, 0.006, 0.013, 0xb94720);
       });
       group(-0.3, 0.001, 0.12, -0.3, () => {
         plane(0, 0, 0, 0.12, 0.072, 0xffffff, 'ccDeeNote', 0, -pi / 2, 0, 'label');

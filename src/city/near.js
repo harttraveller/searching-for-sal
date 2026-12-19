@@ -1,3 +1,4 @@
+import { cutout } from '../assets/miniatures.js';
 import { box, add, group, section, line, plane, point, pi, animateParts } from '../render.js';
 import { steam } from '../block.js';
 import { distantTank } from '../horizon.js';
@@ -51,12 +52,17 @@ function window(x, y, w, h, trim) {
   ledge(x, y, 0.02, w + 0.12, h + 0.1, 0.05, 0x29241f);
   const roll = r();
   // Lit only after dark, each by its own switch point (the ledge shader).
-  if (roll < 0.07) ledge(x, y, 0.046, w - 0.05, h - 0.07, 0.03, (pick([0, 1, 2]), 0xff0000 | (12 + (Math.floor(roll * 1e5) % 236))));
+  if (roll < 0.07)
+    ledge(x, y, 0.046, w - 0.05, h - 0.07, 0.03, (pick([0, 1, 2]), 0xff0000 | (12 + (Math.floor(roll * 1e5) % 236))));
   else ledge(x, y, 0.046, w - 0.05, h - 0.07, 0.03, roll < 0.52 ? nightPane() : pick([0x353d45, 0x2f363e, 0x404852]));
+  for (const s of [-1, 1]) ledge(x + s * (w * 0.5 + 0.017), y, 0.075, 0.071, h + 0.079, 0.062, trim);
+  ledge(x, y, 0.071, 0.029, h - 0.055, 0.028, trim);
+  ledge(x, y + h / 2 - 0.022, 0.086, w, 0.065, 0.079, trim);
   ledge(x, y + 0.04 * h, 0.066, w - 0.05, 0.05, 0.02, trim);
   if (r() < 0.45) ledge(x + (r() < 0.5 ? -1 : 1) * w * 0.26, y + 0.05, 0.062, w * 0.42, h - 0.14, 0.01, pick(fabrics));
   ledge(x, y - h / 2 - 0.06, 0.08, w + 0.22, 0.09, 0.17, stone);
-  ledge(x, y + h / 2 + 0.08, 0.045, w + 0.18, 0.16, 0.09, stone);
+  ledge(x, y + h / 2 + 0.081, 0.052, w + 0.18, 0.137, 0.103, stone);
+  ledge(x, y + h / 2 + 0.156, 0.079, w + 0.24, 0.049, 0.179, 0xd5c1ac);
   const extra = r();
   if (extra < 0.12) {
     // A window air conditioner, its back hanging out over the yard.
@@ -65,7 +71,21 @@ function window(x, y, w, h, trim) {
   } else if (extra < 0.2) {
     ledge(x, y - h / 2 + 0.05, 0.25, w + 0.1, 0.2, 0.28, 0x5a3f2c);
     for (let k = 0; k < 4; k++)
-      add('ball', x + (k - 1.5) * w * 0.27, y - h / 2 + 0.25, 0.25, 0.32, 0.26, 0.26, pick([0x6f8a3a, 0xc2602a, 0x9c3a2a, 0x7a8f45]), 'white', 0, 0, 0, 'ledge');
+      add(
+        'ball',
+        x + (k - 1.5) * w * 0.27,
+        y - h / 2 + 0.25,
+        0.25,
+        0.32,
+        0.26,
+        0.26,
+        pick([0x6f8a3a, 0xc2602a, 0x9c3a2a, 0x7a8f45]),
+        'white',
+        0,
+        0,
+        0,
+        'ledge',
+      );
   }
 }
 
@@ -157,7 +177,8 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
     ledge(0, H + p + 0.03, s > 0 ? zB - 0.12 : zA + 0.12, w + 0.06, 0.06, 0.32, stone);
   }
   ledge(0, H + 0.02, zc, w - 0.3, 0.04, d - 0.3, pick([tar, 0x48433f, 0x55504a, 0x6a645c]));
-  if (r() < 0.5) ledge((r() - 0.5) * w * 0.5, H + 0.045, zc + (r() - 0.5) * d * 0.5, between(1, 3), 0.01, between(1, 3), 0x8d8880);
+  if (r() < 0.5)
+    ledge((r() - 0.5) * w * 0.5, H + 0.045, zc + (r() - 0.5) * d * 0.5, between(1, 3), 0.01, between(1, 3), 0x8d8880);
   // Chimney stacks along the party walls, pots on top.
   const stacks = 1 + Math.floor(r() * 3);
   for (let k = 0; k < stacks; k++) {
@@ -166,7 +187,8 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
       h = between(1.1, 2.6);
     box(x, H + h / 2, z, 0.62, h, between(0.7, 1.5), wall, 'fieldRed');
     ledge(x, H + h + 0.05, z, 0.72, 0.1, 1.0, stone);
-    for (let j = 0; j < 2; j++) add('pole', x, H + h + 0.3, z + (j - 0.5) * 0.4, 0.18, 0.45, 0.18, 0x9a5236, 'white', 0, 0, 0, 'ledge');
+    for (let j = 0; j < 2; j++)
+      add('pole', x, H + h + 0.3, z + (j - 0.5) * 0.4, 0.18, 0.45, 0.18, 0x9a5236, 'white', 0, 0, 0, 'ledge');
     if (opts.smoke && k === 0) steam.push([point(x, H + h + 0.62, z), 1.9]);
   }
   // The stair bulkhead.
@@ -174,6 +196,12 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
     const bx = (r() - 0.5) * (w - 3),
       bz = zA + d * between(0.25, 0.7);
     box(bx, H + 1.4, bz, 2.1, 2.8, 2.7, wall, 'fieldRed');
+    for (const t of [-1, 1]) {
+      ledge(bx + t * 0.52, H + 1.11, bz + 1.388, 0.078, 2.182, 0.1, tar);
+      ledge(bx + t * 1.06, H + 1.721, bz, 0.063, 0.745, 0.827, iron);
+      for (let n = 0; n < 5; n++) ledge(bx + t * 1.097, H + 1.43 + n * 0.14, bz, 0.079, 0.063, 0.743, stone);
+    }
+    ledge(bx, H + 2.211, bz + 1.392, 1.267, 0.123, 0.308, tar);
     ledge(bx, H + 2.85, bz, 2.3, 0.12, 2.9, tar);
     ledge(bx, H + 1.05, bz + 1.36, 0.9, 2.05, 0.04, pick([0x5f2c25, 0x2f3a36, 0x6d6a62]));
     if (r() < 0.5) {
@@ -183,7 +211,40 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
     }
   }
   // The tank on its legs, on the taller houses.
-  if (opts.tank) distantTank(between(-0.5, 0.5) * (w - 4), zA + d * between(0.3, 0.7), H, true);
+  if (opts.tank) {
+    const x = between(-0.5, 0.5) * (w - 4),
+      z = zA + d * between(0.3, 0.7);
+    const turn = Math.sin(z * 17 + x) * 0.87;
+    group(
+      x,
+      H,
+      z,
+      turn,
+      () => {
+        distantTank(0, 0, 0, true);
+        // Five staves to each face of the decagonal tank. Iron rims
+        // overlap the ends of the boards, the cap is standing seam.
+        for (let i = 0; i < 10; i++)
+          group(0, 0, 0, ((i + 0.5) * pi) / 5, () => {
+            for (let k = -2; k <= 2; k++)
+              ledge(
+                k * 0.207,
+                4.653,
+                1.598,
+                0.204,
+                3.615,
+                0.024,
+                [0x856f54, 0x88745a, 0x715f4d, 0x776354][(i + k + 2) % 4],
+              );
+            line(0, 6.477, 1.811, 0, 7.184, 0.183, 0.026, 0x322c27, 'box', 'white', 'ledge');
+          });
+        for (const s of [-1, 1]) ledge(s * 0.187, 4.56, 1.766, 0.037, 4.058, 0.04, iron);
+        for (let i = 0; i < 14; i++) ledge(0, 2.615 + i * 0.301, 1.771, 0.402, 0.028, 0.029, iron);
+        for (const y of [2.891, 6.245]) for (const s of [-1, 1]) ledge(s * 0.187, y, 1.64, 0.031, 0.039, 0.29, iron);
+      },
+      0.949 + 0.059 * Math.cos(z * 7),
+    );
+  }
   // Vents, a skylight, a dish.
   for (let k = 0, n = 1 + Math.floor(r() * 4); k < n; k++) {
     const x = (r() - 0.5) * (w - 1),
@@ -213,7 +274,21 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
     for (const s of [-1, 1]) {
       ledge(x + s * 1.95, H + 0.45, z, 0.4, 0.55, 3.4, 0x6d4f39);
       for (let j = 0; j < 4; j++)
-        add('ball', x + s * 1.95, H + 0.85, z + (j - 1.5) * 0.85, 0.6, 0.55, 0.75, pick([0x5f7d3a, 0x7a8d3f, 0xb8652c, 0xa33f2c]), 'white', 0, 0, 0, 'ledge');
+        add(
+          'ball',
+          x + s * 1.95,
+          H + 0.85,
+          z + (j - 1.5) * 0.85,
+          0.6,
+          0.55,
+          0.75,
+          pick([0x5f7d3a, 0x7a8d3f, 0xb8652c, 0xa33f2c]),
+          'white',
+          0,
+          0,
+          0,
+          'ledge',
+        );
     }
     add('pole', x, H + 0.55, z, 0.7, 0.04, 0.7, 0x2e2c2a, 'white', 0, 0, 0, 'ledge');
     add('pole', x, H + 0.37, z, 0.05, 0.36, 0.05, 0x2e2c2a, 'white', 0, 0, 0, 'ledge');
@@ -234,7 +309,16 @@ function roofTop(w, zA, zB, H, wall, opts = {}) {
   }
   // Tar seams, and a puddle left by the shower at three.
   for (let k = 1; k < 4; k++) ledge(-w / 2 + (k * w) / 4, H + 0.046, zc, 0.04, 0.01, d - 0.6, 0x2a2725);
-  if (r() < 0.6) ledge((r() - 0.5) * w * 0.5, H + 0.048, zc + (r() - 0.5) * d * 0.5, between(0.8, 1.8), 0.004, between(0.5, 1.2), 0x8d97a3);
+  if (r() < 0.6)
+    ledge(
+      (r() - 0.5) * w * 0.5,
+      H + 0.048,
+      zc + (r() - 0.5) * d * 0.5,
+      between(0.8, 1.8),
+      0.004,
+      between(0.5, 1.2),
+      0x8d97a3,
+    );
   const odd = r();
   if (odd < 0.16) {
     // A pigeon coop of lath and wire with its landing board.
@@ -433,9 +517,22 @@ function landmarks() {
         ledge(0, 10.5, 2.81, 0.8, 2.2, 0.06, 0x2a2523);
         for (const t of [-1, 1]) add('pole', t * 2.5, 22.9, 2.5, 0.4, 1.7, 0.4, 0xc9b597, 'white', 0, 0, 0, 'ledge');
       });
+    ledge(0, 22.415, 0, 4.969, 0.904, 4.969, 0x734034);
+    ledge(0, 22.91, 0, 5.221, 0.212, 5.221, copper);
     add('tankCap', 0, 27.6, 0, 4.6, 9.4, 4.6, copper, 'white', 0, pi / 4, 0, 'ledge');
     add('pole', 0, 33.2, 0, 0.08, 1.8, 0.08, 0xc9a04a, 'white', 0, 0, 0, 'ledge');
     box(0, 7.5, -12, 9, 15, 18, 0x8c4f3c, 'fieldRed');
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 6; j++) {
+        const z = -19.59 + j * 3.041;
+        ledge(s * 4.58, 6.92, z - 1.27, 0.48, 13.84, 0.49, 0x804937);
+        ledge(s * 4.64, 13.754, z - 1.27, 0.568, 0.431, 0.64, stone);
+        ledge(s * 4.512, 8.423, z, 0.074, 7.147, 1.731, 0x252730);
+        for (const h of [4.861, 8.417, 12.05]) ledge(s * 4.579, h, z, 0.15, 0.138, 1.962, stone);
+        ledge(s * 4.551, 8.423, z, 0.09, 7.123, 0.107, stone);
+      }
+    }
+    ledge(0, 14.91, -12, 9.498, 0.357, 18.435, stone);
     add('tankCap', 0, 16.2, -12, 9.4, 2.6, 18.4, 0x4c4542, 'white', 0, 0, 0, 'ledge');
   });
   group(C + 52, 0, -66, -0.06, () => {
@@ -443,7 +540,15 @@ function landmarks() {
     ledge(0, 20.25, 0, 34.6, 0.5, 16.6, 0x8a7560);
     for (let j = -6; j <= 6; j++) ledge(j * 2.6, 10, 8.04, 0.5, 20, 0.12, 0xc8b393);
     for (let k = 1; k < 5; k++) ledge(0, k * 4.1, 8.06, 34, 0.35, 0.16, 0xc8b393);
+    for (const s of [-1, 1]) {
+      for (let t = -2; t <= 2; t++) ledge(17.031 * s, 10, t * 3.613, 0.234, 20, 0.431, 0xc8b393);
+      for (let k = 1; k < 5; k++) ledge(17.05 * s, k * 4.1, 0, 0.197, 0.35, 16, 0xc8b393);
+      ledge(s * 10, 21, 0, 4, 1.216, 6, tar);
+      for (let i = 0; i < 2; i++)
+        add('pole', s * 10, 21.68, i * 2.8 - 1.4, 2.4, 0.266, 2.4, iron, 'white', 0, 0, 0, 'ledge');
+    }
     ledge(0, 22, 0, 6, 3.5, 5, 0xa08568);
+    ledge(0, 23.779, 0, 6.393, 0.289, 5.429, tar);
   });
 }
 
@@ -463,8 +568,54 @@ function flock(x, y, z) {
         const a = k * 0.41 + q() * 0.3,
           R = 6.5 + q() * 4.5;
         group(x + R * Math.sin(a), y + q() * 2.8, z + R * Math.cos(a), a + pi / 2, () => {
-          ledge(0, 0, 0, 0.13, 0.09, 0.32, 0x4b4a52);
-          for (const s of [-1, 1]) ledge(s * 0.21, 0.03, 0, 0.34, 0.015, 0.15, 0x5c5b63, 0, 0, s * (0.3 + 0.3 * q()));
+          add('ball', 0, 0, 0, 0.121, 0.098, 0.291, 0x4b4a52, 'white', -0.07, 0, 0, 'ledge');
+          add('pebble', 0, 0.023, 0.142, 0.082, 0.081, 0.09, 0x2b2b38, 'white', 0, 0, 0, 'ledge');
+          add('cap', 0, 0.02, 0.193, 0.031, 0.044, 0.028, 0xb39176, 'white', pi / 2, 0, 0, 'ledge');
+          const tail = cutout(
+            'pigeonFan',
+            [
+              [-0.04, 0.091],
+              [-0.069, 0.222],
+              [0.07, 0.217],
+              [0.04, 0.091],
+            ],
+            0.012,
+          );
+          add(tail, 0, -0.023, 0, 1, 1, 1, 0x323137, 'white', -0.09, pi, 0, 'ledge');
+          for (const s of [-1, 1]) {
+            const wing = cutout(
+              'pigeonWing' + s,
+              [
+                [0.028, 0.072],
+                [0.161, 0.114],
+                [0.234, 0.088],
+                [0.354, 0.012],
+                [0.429, -0.096],
+                [0.33, -0.052],
+                [0.391, -0.119],
+                [0.295, -0.078],
+                [0.318, -0.123],
+                [0.167, -0.061],
+                [0.03, -0.09],
+              ].map(([x, z]) => [s * x, z]),
+              0.011,
+            );
+            add(
+              wing,
+              0,
+              0,
+              0,
+              1,
+              1,
+              1,
+              k % 2 ? 0x696974 : 0x48474e,
+              'white',
+              0.037,
+              0,
+              s * (0.51 * Math.sin(k * 2.3) + 0.122 * q()),
+              'ledge',
+            );
+          }
         });
       }
     },

@@ -1,3 +1,4 @@
+import { bottle } from '../assets/household.js';
 // Three places found only by getting small, in the shop frame.
 //
 // 34 cm, behind the velvet drape: the speakeasy's warning bulb still
@@ -12,7 +13,9 @@
 // 8 mm, on the first little table: a glass of iced water sweating in the
 // candlelight, beads of condensation on the glass, one of them slowly
 // running down to the ring on the walnut.
-import { animateParts, ball, box, capture, line, pi, pole, ring, tintPart } from '../render.js';
+import { vessel } from '../assets/miniatures.js';
+import { eased } from '../edges.js';
+import { group, animateParts, ball, box, capture, line, pi, pole, ring, tintPart } from '../render.js';
 import { swing } from '../works.js';
 import { touch } from '../touch.js';
 import { egg } from '../eggs/kit.js';
@@ -48,8 +51,18 @@ function drape() {
     [-2.84, 0x4a2a10],
     [-3.0, 0x3a2410],
   ]) {
-    line(cx, 0.045, z + 0.07, cx, 0.045, z - 0.06, 0.03, c, 'pole', 'white', 'bottleglass');
-    line(cx, 0.045, z - 0.06, cx, 0.045, z - 0.1, 0.011, c, 'pole', 'white', 'bottleglass');
+    group(
+      cx,
+      0.044,
+      z + 0.084,
+      0,
+      () => {
+        bottle(0, 0, 0, 0.03, 0.174, c, 0xa2743f);
+        pole(0, 0.058, 0, 0.0306, 0.065, 0xc98a4a);
+      },
+      1,
+      -pi / 2,
+    );
   }
   slip('owlRepeal', cx, 0.085, cz, 0.17, 0xe8dcc0, pi / 2, -pi / 2 + 0.15);
   swing(
@@ -65,7 +78,12 @@ function drape() {
       kind: 'lid',
       reach: 1.1,
       then: (open) =>
-        open && egg('owl-repeal', 'Repeal day', 'Lifted the lid of a box behind the drape and found two bottles of rye in the paper of 5 December 1933.'),
+        open &&
+        egg(
+          'owl-repeal',
+          'Repeal day',
+          'Lifted the lid of a box behind the drape and found two bottles of rye in the paper of 5 December 1933.',
+        ),
     },
     () => box(cx, h + 0.006, cz, x1 - x0 + 0.01, 0.012, z0 - z1 + 0.01, 0xb08a5a, 'wood'),
   );
@@ -78,7 +96,18 @@ function listening() {
   box(cx + 0.002, 0.001, -2.36, 0.06, 0.0002, 0.006, 0x1d1d1d, 'white', 0.2);
   for (let k = 0; k < 4; k++) pole(cx - 0.05 + k * 0.03, 0.011, -2.31 - 0.008 * (k % 2), 0.0065, 0.022, 0xf08a2a);
   // The stage: a stack of picks paid in.
-  for (let k = 0; k < 5; k++) ball(cx + 0.06, 0.0015 + k * 0.0011, -2.45, 0.026, 0.001, 0.03, [0xe8dcc0, 0x7a2424, 0x2a2a2a, 0xe8dcc0, 0x3a6aa0][k], 'white', 'metal');
+  for (let k = 0; k < 5; k++)
+    ball(
+      cx + 0.06,
+      0.0015 + k * 0.0011,
+      -2.45,
+      0.026,
+      0.001,
+      0.03,
+      [0xe8dcc0, 0x7a2424, 0x2a2a2a, 0xe8dcc0, 0x3a6aa0][k],
+      'white',
+      'metal',
+    );
   // The battery, its clip, the wire up the leg and the bulbs along the top.
   box(-1.8, 0.024, -2.52, 0.026, 0.048, 0.017, 0x1d1d1d, 'white', 0.3);
   box(-1.8, 0.05, -2.52, 0.02, 0.004, 0.012, 0xc9a24a, 'white', 0.3, 0, 0, 'metal');
@@ -87,8 +116,14 @@ function listening() {
     for (let k = 0; k < 5; k++) {
       const x = -1.8 - k * 0.08,
         y = 0.22 + 0.06 * Math.abs(k - 2) * 0.5;
-      line(x + 0.035, y + 0.04, -2.45, x, y + 0.008, -2.45, 0.0012, 0x7a2424);
-      line(x, y + 0.008, -2.45, x - 0.045, y + 0.04, -2.45, 0.0012, 0x7a2424);
+      if (k === 0) line(-1.765, 0.3, -2.45, x, y + 0.008, -2.45, 0.0012, 0x7a2424);
+      if (k !== 4) {
+        const next = 0.228 + 0.03 * Math.abs(k - 1);
+        const sag = Math.min(y + 0.008, next) - 0.005;
+        line(x, y + 0.008, -2.45, x - 0.04, sag, -2.45, 0.0012, 0x7a2424);
+        line(x - 0.04, sag, -2.45, x - 0.08, next, -2.45, 0.0012, 0x7a2424);
+      } else line(x, y + 0.008, -2.45, x - 0.042, 0.3, -2.45, 0.0012, 0x7a2424);
+      pole(x, y + 0.009, -2.45, 0.004, 0.006, 0x433225);
       ball(x, y, -2.45, 0.014, 0.02, 0.014, 0xffd890, 'white', 'glow');
     }
     // One stands on the battery itself, over the log.
@@ -96,11 +131,19 @@ function listening() {
     ball(-1.83, 0.09, -2.5, 0.012, 0.016, 0.012, 0xffd890, 'white', 'glow');
   });
   let lit = true;
-  touch(-1.8, 0.05, -2.52, 0.03, 0.4, () => (lit ? 'Unclip the battery' : 'Clip the battery on'), (audio) => {
-    lit = !lit;
-    for (const b of bulbs) tintPart(b, lit ? 1 : 0.08);
-    audio.hand('key', lit);
-  });
+  touch(
+    -1.8,
+    0.05,
+    -2.52,
+    0.03,
+    0.4,
+    () => (lit ? 'Unclip the battery' : 'Clip the battery on'),
+    (audio) => {
+      lit = !lit;
+      for (const b of bulbs) tintPart(b, lit ? 1 : 0.08);
+      audio.hand('key', lit);
+    },
+  );
   // The tariff pinned on the leg's inside face; the log rolled out.
   slip('owlLease', -1.762, 0.1, -2.38, 0.07, 0xf3ead2, -pi / 2);
   slip('owlHearing', cx - 0.03, 0.0012, -2.5, 0.1, 0xf6f1e4, 0, -pi / 2);
@@ -113,17 +156,40 @@ function sweating() {
     z = tz + 0.1,
     y = 0.75;
   pole(x, y + 0.001, z, 0.05, 0.0008, 0xcfc6b2);
-  pole(x, y + 0.055, z, 0.036, 0.11, 0xe7eef0, 'white', 'bottleglass');
-  pole(x, y + 0.04, z, 0.033, 0.075, 0xd7e8ee, 'white', 'bottleglass');
-  for (let k = 0; k < 2; k++) box(x + 0.01 - 0.02 * k, y + 0.07 + 0.008 * k, z, 0.024, 0.022, 0.024, 0xf2f8fa, 'white', k, 0.4, 0, 'bottleglass');
+  vessel(x, y, z, 0.036, 0.11, 0xe7eef0, 'tin', 'bottleglass');
+  pole(x, y + 0.043, z, 0.033, 0.065, 0xd7e8ee, 'white', 'dew');
+  for (const s of [-1, 1])
+    eased(
+      x + 0.014 * s,
+      y + 0.074 + s * 0.003,
+      z + 0.004 * s,
+      0.019,
+      0.023,
+      0.02,
+      0xf2f8fa,
+      s * 0.33,
+      0.23,
+      0,
+      'bottleglass',
+    );
   // Beads on the outside, larger low down where they have run together.
   let s = 7;
-  const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
   for (let k = 0; k < 46; k++) {
     const a = r() * 2 * pi,
       h = 0.012 + r() * 0.08,
       d = 0.001 + 0.0025 * r() * (1 - h / 0.11);
-    ball(x + 0.0362 * Math.cos(a), y + h, z + 0.0362 * Math.sin(a), d, d * 1.25, d * 0.6, 0xeaf6ff, 'white', 'bottleglass');
+    ball(
+      x + 0.0362 * Math.cos(a),
+      y + h,
+      z + 0.0362 * Math.sin(a),
+      d,
+      d * 1.25,
+      d * 0.6,
+      0xeaf6ff,
+      'white',
+      'bottleglass',
+    );
   }
   // One bead runs down the side and is made again at the top.
   const a = 0.6,

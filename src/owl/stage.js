@@ -4,7 +4,7 @@
 // three tumblers, STAGE, HOUSE and BAR, as Frankie taped them.
 // kit(), strings() and microphone() are called inside the frames of the
 // kit, the bass and the mic stand in owl.js; the rest is in the shop frame.
-import { animateParts, ball, box, capture, line, pole, point, ring, pi, tintPart } from '../render.js';
+import { group, animateParts, ball, box, capture, line, pole, point, ring, pi, tintPart } from '../render.js';
 import { Box3 } from 'three';
 import { touch, touchBox } from '../touch.js';
 import { light } from '../works.js';
@@ -33,11 +33,28 @@ export function kit() {
   ];
   for (const [title, x, y, z, r, kind, k] of hits) touch(x, y, z, r, 1.9, title, (audio) => play(audio, kind, k));
   // The crash is cracked from the edge in, a hairline in the lathe marks.
-  for (let j = 0; j < 5; j++) {
-    const a = 0.08 + 0.026 * j,
-      b = a + 0.026;
-    line(0.465 + a, 1.144 + 0.19 * a, 0.274 + 0.21 * a + 0.004 * (j % 2), 0.465 + b, 1.144 + 0.19 * b, 0.274 + 0.21 * b - 0.004 * (j % 2), 0.0011, 0x2a1d10);
-  }
+  // Same roll, origin and spun profile as the crash in drum-kit.js.
+  group(
+    0.465,
+    1.14,
+    0.274,
+    0,
+    () => {
+      const r = 0.214;
+      const trace = [0.371, 0.397, 0.448, 0.486, 0.51, 0.6, 0.667, 0.703, 0.79, 0.835, 0.864, 0.957, 1];
+      let last;
+      for (const t of trace) {
+        const a = 0.21 + 0.013 * Math.sin(t * 66);
+        const h = t < 0.51 ? 0.04 + 0.057 * (0.51 - t) : t < 0.835 ? 0.017 + 0.071 * (0.835 - t) : 0.103 * (1 - t);
+        const point = [r * t * Math.cos(a), r * h + 0.00032, r * t * Math.sin(a)];
+        if (last) line(...last, ...point, 0.00054, 0x27190e);
+        last = point;
+      }
+    },
+    1,
+    0,
+    0.19,
+  );
 }
 
 // ---- The bass's open strings, in the frame of bass() ----------------------

@@ -37,14 +37,15 @@ export function cell(key, aspect, paint) {
 }
 // A paper in someone's hand, wrapped to the cell; '|' breaks a line.
 export function note(key, who, text, aspect = 0.75, px = 26, tool = '') {
-  cell(key, aspect, (c,w,h)=>{
-    const paint = (size)=>write(c,text,w*.07,size*1.2,{who,px:size,width:w*.86,color:'#ffffff',tool});
+  cell(key, aspect, (c, w, h) => {
+    const paint = (size) =>
+      write(c, text, w * 0.07, size * 1.2, { who, px: size, width: w * 0.86, color: '#ffffff', tool });
     c.save();
     c.beginPath();
-    c.rect(0,0,0,0);
+    c.rect(0, 0, 0, 0);
     c.clip();
-    let size=px;
-    while(size>8 && paint(size).bottom+size*.42>h) size--;
+    let size = px;
+    while (size > 8 && paint(size).bottom + size * 0.42 > h) size--;
     c.restore();
     paint(size);
   });
@@ -62,7 +63,7 @@ export function printed(key, text, aspect, px, face = 'Georgia', weight = 'bold'
       const s = size(t);
       y += s * 1.18;
       c.font = `${weight} ${Math.round(s)}px ${face}`;
-      c.fillText(t.replace(/^\*/, ''), w / 2, y - s * 0.22,w*.92);
+      c.fillText(t.replace(/^\*/, ''), w / 2, y - s * 0.22, w * 0.92);
     }
   });
 }
@@ -126,17 +127,41 @@ export function slip(key, x, y, z, w, paper = 0xf0e6cc, yaw = 0, rx = 0, rz = 0)
 // off. Low on the boards a glow joins no lamp of the flat's, so it burns
 // at three in the morning as at five in the afternoon.
 export function lamp(x, y, z, s = 1) {
-  group(x, y, z, 0, () => {
-    pole(0, 0.0135, 0, 0.0072, 0.027, 0xc8a24e, 'white', 'alloy');
-    hoop(0, 0.0012, 0, 0.0076, 0x8e7032, pi / 2, 0, 'alloy');
-    hoop(0, 0.021, 0, 0.0074, 0x8e7032, pi / 2, 0, 'alloy');
-    pole(0, 0.0278, 0, 0.0058, 0.0016, 0x9a2a22, 'white', 'porcelain');
-    pole(0, 0.0295, 0, 0.0007, 0.003, 0xe8dcc0, 'white', 'porcelain');
-    wickLight(0,.0325,0,.0013,0xffc35a);
-    const chimney=loft('bulbChimney',[[0,5.2],[4,6.4],[10,6.5],[15,4.8],[20,3.6],[22,4.2],[22,3.7],[20,3.25],[15,4.4],[10,6.1],[4,6.1],[0,4.8]],18);
-    add(chimney,0,.0278,0,.001,.001,.001,0xcddbe0,'white',0,0,0,'glass');
-    torus(0,.0498,0,.004,.00032,0x99877a,pi/2,0,'glass');
-  }, s);
+  group(
+    x,
+    y,
+    z,
+    0,
+    () => {
+      pole(0, 0.0135, 0, 0.0072, 0.027, 0xc8a24e, 'white', 'alloy');
+      hoop(0, 0.0012, 0, 0.0076, 0x8e7032, pi / 2, 0, 'alloy');
+      hoop(0, 0.021, 0, 0.0074, 0x8e7032, pi / 2, 0, 'alloy');
+      pole(0, 0.0278, 0, 0.0058, 0.0016, 0x9a2a22, 'white', 'porcelain');
+      pole(0, 0.0295, 0, 0.0007, 0.003, 0xe8dcc0, 'white', 'porcelain');
+      wickLight(0, 0.0325, 0, 0.0013, 0xffc35a);
+      const chimney = loft(
+        'bulbChimney',
+        [
+          [0, 5.2],
+          [4, 6.4],
+          [10, 6.5],
+          [15, 4.8],
+          [20, 3.6],
+          [22, 4.2],
+          [22, 3.7],
+          [20, 3.25],
+          [15, 4.4],
+          [10, 6.1],
+          [4, 6.1],
+          [0, 4.8],
+        ],
+        18,
+      );
+      add(chimney, 0, 0.0278, 0, 0.001, 0.001, 0.001, 0xcddbe0, 'white', 0, 0, 0, 'glass');
+      torus(0, 0.0498, 0, 0.004, 0.00032, 0x99877a, pi / 2, 0, 'glass');
+    },
+    s,
+  );
 }
 // The soft disc a small lamp throws on the boards round it: strong after
 // dark, faint by day ('warmpool' gains with the hour).
@@ -162,11 +187,28 @@ export function thread(x0, y0, z0, x1, y1, z1, col = 0x9a2a24, r = 0.00025, mode
 // high, gnawed at the edges, with a lip of crumbs before it.
 export function mouth(x, z, w, h, yaw = 0) {
   group(x, 0, z, yaw, () => {
-    const border=[[-.5,0],[-.45,.21],[-.46,.56],[-.39,.67],[-.38,.78],[-.21,.91],[-.14,.88],[.04,1],[.14,.94],[.32,.88],[.37,.73],[.42,.69],[.43,.41],[.49,.35],[.5,0]];
-    const mouthShape=cutout('gnawedOpening',border,.0002);
-    add(mouthShape,0,0,.0012,w*1.09,1,h*1.07,0x976f49,'white',-pi/2,0,0,'petal');
-    add(mouthShape,0,0,.0016,w,1,h,0x150e09,'white',-pi/2,0,0,'petal');
-    for (let k = 0; k < 5; k++) ball((k - 2) * w * 0.2, 0.0012, 0.01 + (k % 2) * 0.006, 0.0035, 0.002, 0.003, 0xcdbb98, 'white', 'petal');
+    const border = [
+      [-0.5, 0],
+      [-0.45, 0.21],
+      [-0.46, 0.56],
+      [-0.39, 0.67],
+      [-0.38, 0.78],
+      [-0.21, 0.91],
+      [-0.14, 0.88],
+      [0.04, 1],
+      [0.14, 0.94],
+      [0.32, 0.88],
+      [0.37, 0.73],
+      [0.42, 0.69],
+      [0.43, 0.41],
+      [0.49, 0.35],
+      [0.5, 0],
+    ];
+    const mouthShape = cutout('gnawedOpening', border, 0.0002);
+    add(mouthShape, 0, 0, 0.0012, w * 1.09, 1, h * 1.07, 0x976f49, 'white', -pi / 2, 0, 0, 'petal');
+    add(mouthShape, 0, 0, 0.0016, w, 1, h, 0x150e09, 'white', -pi / 2, 0, 0, 'petal');
+    for (let k = 0; k < 5; k++)
+      ball((k - 2) * w * 0.2, 0.0012, 0.01 + (k % 2) * 0.006, 0.0035, 0.002, 0.003, 0xcdbb98, 'white', 'petal');
   });
 }
 // A path worn through the dust along the foot of a wall: dust either side
@@ -175,7 +217,7 @@ export function worn(x0, z0, x1, z1, wide = 0.032, dust = 0x7a7064) {
   const len = Math.hypot(x1 - x0, z1 - z0),
     yaw = Math.atan2(x1 - x0, z1 - z0);
   group((x0 + x1) / 2, 0.0004, (z0 + z1) / 2, yaw, () => {
-    dustTrack(len,wide,dust);
+    dustTrack(len, wide, dust);
   });
 }
 

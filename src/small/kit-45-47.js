@@ -85,14 +85,31 @@ export function rows(c, list, x, y, font, px, lead = 1.25, align = 'left') {
 // crystal. Small enough that the house's lamps never take it for one of
 // theirs (illumination.js counts a glow piece of 6 cm or more as a lamp).
 export function flame(x, y, z, r = 0.003, color = 0xffc46a) {
-  wickLight(x,y,z,r,color);
+  wickLight(x, y, z, r, color);
 }
 // A line of light where a board stops short of the floor or a gap opens:
 // how a lit place is seen from a dark room. A thin glowing strip, w long,
 // h tall, facing +z before the turn.
 export function crack(x, y, z, w, h, yaw = 0, color = 0xffb862) {
-  const slot=cutout('boardCrack',[[-.5,0],[-.36,-.26],[-.13,-.23],[0,-.5],[.21,-.36],[.45,-.32],[.5,.11],[.29,.27],[.13,.23],[-.06,.4],[-.17,.27],[-.46,.19]],.0001);
-  add(slot,x,y,z,w,1,h,color,'white',pi/2,yaw,0,'glow');
+  const slot = cutout(
+    'boardCrack',
+    [
+      [-0.5, 0],
+      [-0.36, -0.26],
+      [-0.13, -0.23],
+      [0, -0.5],
+      [0.21, -0.36],
+      [0.45, -0.32],
+      [0.5, 0.11],
+      [0.29, 0.27],
+      [0.13, 0.23],
+      [-0.06, 0.4],
+      [-0.17, 0.27],
+      [-0.46, 0.19],
+    ],
+    0.0001,
+  );
+  add(slot, x, y, z, w, 1, h, color, 'white', pi / 2, yaw, 0, 'glow');
 }
 // A thread from a to b, thin as cotton.
 export function thread(a, b, color = 0xd8ccb0, r = 0.0004) {
@@ -100,10 +117,9 @@ export function thread(a, b, color = 0xd8ccb0, r = 0.0004) {
 }
 // A nail driven into a board, from its head at a along to b.
 export function nail(a, b) {
-  line(...a,...b,.0005,0x5a5650,pinProfile(),'white','metal');
-  const len=Math.hypot(...b.map((n,k)=>n-a[k])) || 1;
-  line(...a,...a.map((n,k)=>n+(b[k]-n)*.00054/len),.00135,0x817c72,'pole','white','metal');
-
+  line(...a, ...b, 0.0005, 0x5a5650, pinProfile(), 'white', 'metal');
+  const len = Math.hypot(...b.map((n, k) => n - a[k])) || 1;
+  line(...a, ...a.map((n, k) => n + ((b[k] - n) * 0.00054) / len), 0.00135, 0x817c72, 'pole', 'white', 'metal');
 }
 // Painted lamplight (mode 'warmpool', as yards/pools.js): a soft disc
 // added over what is under it, stronger after dark. On a floor or a level

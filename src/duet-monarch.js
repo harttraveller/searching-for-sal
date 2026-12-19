@@ -1,4 +1,4 @@
-import {mm,sweep,coat,oval,bands} from './assets/wildlife.js';
+import { mm, sweep, coat, oval, bands } from "./assets/wildlife.js";
 // A late monarch on Side B's window ledge. The last of the fall migration
 // still come down Hudson Street at the end of October, and on a cold
 // morning they can't fly until they've warmed up. This one has found the
@@ -170,18 +170,74 @@ function art() {
 
 // The body, nose toward +z, legs toward -y.
 function body() {
-  mm(()=>{
-    const freckles=coat('monarchDown',['#211d19','#19120d'],(c,w,h)=>{
-      for(const t of [.09,.22,.78,.91])for(let j=0;j<7;j++){
-        c.fillStyle='#f2e9d9';c.beginPath();c.ellipse(w*t+9*sin(4*j),24+63*j,11,14,0,0,2*pi);c.fill();
-      }
-    },true);
-    sweep('monarchBody',[[0,2,-22,0],[0,2,-20,1.45],[0,2,-13,2],[0,2,-4,1.77],[0,2.2,0,2.81],[0,2.3,3,2.5],[0,2,5.6,1.27],[0,2.2,7.8,2.16],[0,2,9.7,0]],0xffffff,freckles,16);
-    for(const s of [-1,1]){
-      oval(1.5*s,2.6,8,1.93,2.4,2.4,0x100c09);
-      sweep('monarchFeel'+s,[[s*.8,3.5,8.8,.26],[s*2.6,5.3,14,.19],[s*4,6,19,.22],[s*4.5,6,20.8,.48],[s*4.9,6,22,0]],0x1d1310);
-      for(const j of [-1,1])sweep('monarchFoot'+s+j,[[s*1,.8,1+2*j,.37],[s*4.7,1.52,1+3*j,.28],[s*6,.41,1+4*j,.23],[s*6.5,-1.4,1+5*j,.17],[s*7,-1.45,1+6*j,0]],0x17110e,'white',6);
-      sweep('monarchFore'+s,[[s*.87,1,5,.4],[s*1.5,.1,6,.27],[s*.65,.43,7.4,0]],0x43362b);
+  mm(() => {
+    const freckles = coat(
+      "monarchDown",
+      ["#211d19", "#19120d"],
+      (c, w, h) => {
+        for (const t of [0.09, 0.22, 0.78, 0.91])
+          for (let j = 0; j < 7; j++) {
+            c.fillStyle = "#f2e9d9";
+            c.beginPath();
+            c.ellipse(w * t + 9 * sin(4 * j), 24 + 63 * j, 11, 14, 0, 0, 2 * pi);
+            c.fill();
+          }
+      },
+      true,
+    );
+    sweep(
+      "monarchBody",
+      [
+        [0, 2, -22, 0],
+        [0, 2, -20, 1.45],
+        [0, 2, -13, 2],
+        [0, 2, -4, 1.77],
+        [0, 2.2, 0, 2.81],
+        [0, 2.3, 3, 2.5],
+        [0, 2, 5.6, 1.27],
+        [0, 2.2, 7.8, 2.16],
+        [0, 2, 9.7, 0],
+      ],
+      0xffffff,
+      freckles,
+      16,
+    );
+    for (const s of [-1, 1]) {
+      oval(1.5 * s, 2.6, 8, 1.93, 2.4, 2.4, 0x100c09);
+      sweep(
+        "monarchFeel" + s,
+        [
+          [s * 0.8, 3.5, 8.8, 0.26],
+          [s * 2.6, 5.3, 14, 0.19],
+          [s * 4, 6, 19, 0.22],
+          [s * 4.5, 6, 20.8, 0.48],
+          [s * 4.9, 6, 22, 0],
+        ],
+        0x1d1310,
+      );
+      for (const j of [-1, 1])
+        sweep(
+          "monarchFoot" + s + j,
+          [
+            [s * 1, 0.8, 1 + 2 * j, 0.37],
+            [s * 4.7, 1.52, 1 + 3 * j, 0.28],
+            [s * 6, 0.41, 1 + 4 * j, 0.23],
+            [s * 6.5, -1.4, 1 + 5 * j, 0.17],
+            [s * 7, -1.45, 1 + 6 * j, 0],
+          ],
+          0x17110e,
+          "white",
+          6,
+        );
+      sweep(
+        "monarchFore" + s,
+        [
+          [s * 0.87, 1, 5, 0.4],
+          [s * 1.5, 0.1, 6, 0.27],
+          [s * 0.65, 0.43, 7.4, 0],
+        ],
+        0x43362b,
+      );
     }
   });
 }

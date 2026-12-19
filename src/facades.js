@@ -1,3 +1,5 @@
+import { loft, pipe } from './assets/profiles.js';
+import { flowerPot } from './assets/household.js';
 import { slates } from './roof-craft.js';
 import { backyard } from './yards.js';
 import { returns } from './returns.js';
@@ -76,28 +78,106 @@ function swag(x, y, z, w, d, col) {
     prev = [u, v, z];
   }
 }
-function hood(x, y, r, height, depth, col, segments = 14) {
-  const W = (r * 2) / segments;
-  for (let j = 0; j < segments; j++) {
-    const start = x - r + W * j,
-      end = start + W;
-    const f = (t) => y + height * Math.sqrt(Math.max(0, 1 - ((t - x) / r) ** 2));
-    const a = f(start),
-      b = f(end);
-    box(
-      (start + end) / 2,
-      (a + b) / 2,
-      0.197,
-      Math.hypot(W, b - a) + 0.027,
-      0.117,
-      depth,
-      col,
-      'white',
-      0,
-      0,
-      Math.atan2(b - a, W),
-    );
+function hood(x, y, r, height, depth, col, segments = 48) {
+  // The return and its quirk are continuous with the springing at both
+  // ends. Sample at equal angles for finer spacing near the jambs.
+  const name = 'stoneArch' + r + '-' + height + '-' + depth;
+  if (!shapes[name]) {
+    const path = new T.Shape();
+    for (let j = 0; j <= segments; j++) {
+      const a = (pi * j) / segments;
+      const X = (r + 0.053) * Math.cos(a),
+        Y = (height + 0.054) * Math.sin(a);
+      if (j === 0) path.moveTo(X, Y);
+      else path.lineTo(X, Y);
+    }
+    for (let j = segments; j >= 0; j--) {
+      const a = (pi * j) / segments;
+      path.lineTo((r - 0.053) * Math.cos(a), (height - 0.054) * Math.sin(a));
+    }
+    path.closePath();
+    shapes[name] = new T.ExtrudeGeometry(path, {
+      depth: depth - 0.014,
+      bevelThickness: 0.007,
+      bevelSize: 0.006,
+      bevelSegments: 1,
+    });
   }
+  add(name, x, y, 0.204 - depth / 2, 1, 1, 1, col);
+  const bead = pipe(
+    'stoneBead' + name,
+    Array.from({ length: 17 }, (_, i) => [
+      (r + 0.021) * Math.cos((i * pi) / 16),
+      (height + 0.02) * Math.sin((i * pi) / 16),
+      0,
+    ]),
+    0.012,
+    48,
+    6,
+  );
+  add(bead, x, y, 0.197 + depth / 2, 1, 1, 1, col);
+}
+
+function lionMask(x, y, z, colour) {
+  group(x, y, z, 0, () => {
+    const ivory = 0xe4c38d,
+      shadow = 0x755033;
+    // The mane is pressed in fluted locks. The relief projects furthest
+    // at the bridge of the nose and the two pads of the muzzle.
+    const lock = loft(
+      'terraLock',
+      [
+        [0.051, 0.014, 0.013],
+        [0.089, 0.034, 0.025, 0.01],
+        [0.12, 0.028, 0.021, 0.005, 0.006],
+        [0.152, 0.012, 0.009, 0, 0.014],
+        [0.163, 0, 0, 0, 0.021],
+      ],
+      9,
+    );
+    for (let i = 0; i < 18; i++) {
+      const a = (i * pi) / 9;
+      add(lock, 0, 0, 0, 1, i % 2 ? 0.96 : 1.05, 1, colour, 'white', 0, 0, a);
+    }
+    const head = loft(
+      'lionHead',
+      [
+        [-0.101, 0.012, 0.016, 0.024],
+        [-0.091, 0.041, 0.033, 0.032],
+        [-0.063, 0.049, 0.043, 0.028],
+        [-0.031, 0.076, 0.051, 0.023],
+        [-0.005, 0.084, 0.048, 0.02],
+        [0.029, 0.075, 0.045, 0.018],
+        [0.061, 0.079, 0.046, 0.014],
+        [0.093, 0.052, 0.031, 0.011],
+        [0.103, 0],
+      ],
+      18,
+    );
+    add(head, 0, 0, 0, 1, 1, 1, ivory);
+    const nose = loft(
+      'lionBridge',
+      [
+        [-0.037, 0.017, 0.018, 0.079],
+        [-0.023, 0.028, 0.021, 0.077],
+        [0.027, 0.017, 0.017, 0.059],
+        [0.049, 0, 0.006, 0.05],
+      ],
+      12,
+    );
+    add(nose, 0, 0, 0, 1, 1, 1, 0xdab279);
+    for (const s of [-1, 1]) {
+      add('ball', s * 0.076, 0.065, 0.018, 0.049, 0.064, 0.034, colour, 'white', 0, 0, -s * 0.43);
+      add('ball', s * 0.075, 0.065, 0.034, 0.025, 0.038, 0.016, shadow, 'white', 0, 0, -s * 0.43);
+      add('ball', s * 0.035, 0.019, 0.061, 0.036, 0.017, 0.012, shadow, 'white', 0, 0, s * 0.23);
+      line(s * 0.008, 0.029, 0.068, s * 0.061, 0.049, 0.051, 0.011, colour, 'twig');
+      add('ball', s * 0.021, -0.047, 0.071, 0.052, 0.048, 0.049, ivory);
+      line(0, -0.035, 0.098, s * 0.019, -0.027, 0.098, 0.006, shadow, 'twig');
+      line(0, -0.064, 0.087, s * 0.031, -0.069, 0.079, 0.003, shadow);
+      for (let i = 0; i < 3; i++)
+        ball(s * (0.019 + i * 0.007), -0.047 + 0.004 * (i % 2), 0.095, 0.0038, 0.0038, 0.0038, shadow);
+    }
+  });
 }
 function lintel(b, j, k, x) {
   const { id, stone: col } = b,
@@ -130,8 +210,7 @@ function lintel(b, j, k, x) {
       box(x + s * 0.617, 2.341, 0.215, 0.119, 0.036, 0.109, col);
     }
     if (id === 0) {
-      for (let k = 0; k < 3; k++)
-        box(x + s * (0.534 + k * 0.042), 2.616, 0.292, 0.016, 0.131, 0.012, 0x5a4337);
+      for (let k = 0; k < 3; k++) box(x + s * (0.534 + k * 0.042), 2.616, 0.292, 0.016, 0.131, 0.012, 0x5a4337);
       box(x + s * 0.421, 2.611, 0.301, 0.093, 0.093, 0.043, 0xbc976b, 'white', 0, 0, pi / 4);
     }
     if (id === 4 && j === 1) {
@@ -147,19 +226,7 @@ function lintel(b, j, k, x) {
   if (id === 3 && j === 1) {
     // Pressed terra cotta anthemion and a small lion on Luca's window hoods.
     for (let s of [-1, 1]) swag(x + 0.374 * s, 2.677, 0.323, 0.5, 0.111, cream);
-    for (let i = 0; i < 10; i++)
-      ball(
-        x + 0.117 * Math.sin((i * pi) / 5),
-        2.614 + 0.112 * Math.cos((i * pi) / 5),
-        0.313,
-        0.074,
-        0.084,
-        0.066,
-        col,
-      );
-    ball(x, 2.608, 0.342, 0.183, 0.213, 0.102, 0xe8c792);
-    for (let s of [-1, 1]) ball(x + s * 0.034, 2.624, 0.391, 0.019, 0.019, 0.021, iron);
-    ball(x, 2.58, 0.397, 0.054, 0.038, 0.039, 0x9b7751);
+    lionMask(x, 2.61, 0.321, col);
   }
   if (id === 6) {
     box(x, 2.614, 0.306, 0.227, 0.239, 0.069, cream);
@@ -225,20 +292,36 @@ function platform(b, j, y) {
   }
   if (b.id === 0 && j === 2) {
     for (let k = 0; k < 4; k++) {
-      add('cap', -2.344 + k * 0.251, y + 0.174, 0.809, 0.205, 0.231, 0.209, 0xc26741, 'white', pi);
-      const x = -2.344 + k * 0.251;
-      line(x, y + 0.263, 0.808, x + 0.046, y + 0.839, 0.828, 0.01, 0x865d38);
-      for (let k = 0; k < 6; k++)
-        ball(
-          x + 0.091 * Math.sin(k * 2),
-          y + 0.32 + k * 0.078,
-          0.768 + 0.061 * Math.cos(k),
-          0.136,
-          0.063,
-          0.155,
-          0x75743a,
-        );
-      ball(x + 0.067, y + 0.446, 0.682, 0.086, 0.084, 0.08, 0xb44a23);
+      const x = -2.344 + k * 0.251,
+        h = 0.393 + 0.057 * ((k * 3) % 4);
+      flowerPot(x, y + 0.058, 0.809, 0.105, 0.231, [0xb1512e, 0xc26741, 0xa84929, 0xd57c51][k]);
+      const base = y + 0.248;
+      line(x, base, 0.809, x + 0.026, base + h, 0.814, 0.007, 0x607337, 'twig');
+      const leaf = loft(
+        'tomatoLeaf',
+        [
+          [0, 0],
+          [0.021, 0.018, 0.005],
+          [0.043, 0.022, 0.008, 0.006],
+          [0.06, 0.014, 0.006, 0.012],
+          [0.077, 0, 0, 0.011],
+        ],
+        7,
+      );
+      for (let j = 0; j < 5 + k; j++) {
+        const f = (j + 0.5) / (5 + k),
+          a = j * 2.4 + k;
+        group(x + 0.026 * f, base + h * f, 0.809 + 0.005 * f, a, () => {
+          line(0, 0, 0, 0.071, 0.046, 0, 0.0036, 0x607337, 'twig');
+          for (const s of [-1, 1]) add(leaf, 0.044, 0.029, 0, 1, 0.81, 1, 0x597736, 'white', s * 0.97, 0, -0.47);
+          add(leaf, 0.065, 0.041, 0, 1, 1, 1, j % 2 ? 0x81934a : 0x6b812e, 'white', 0, 0, -0.99);
+          if ((j + k) % 5 === 1) {
+            line(0.066, 0.046, 0, 0.066, 0.004, 0, 0.003, 0x516323);
+            ball(0.066, -0.012, 0, 0.073, 0.068, 0.07, k === 2 ? 0xb68d28 : 0xb34421);
+            pole(0.066, 0.023, 0, 0.014, 0.006, 0x516323);
+          }
+        });
+      }
     }
   }
   if (b.id === 3 && j === 2) {
@@ -270,9 +353,26 @@ function cornice(b) {
       const x = s * 4.181;
       box(x, 14.04, 0.067, 0.555, 0.169, 0.53, stone);
       pole(x, 14.193, 0.067, 0.157, 0.231, stone);
-      add('cap', x, 14.458, 0.081, 0.48, 0.383, 0.47, stone, 'white', pi);
+      const urn = loft(
+        'carvedUrn',
+        [
+          [0, 0.188],
+          [0.045, 0.221],
+          [0.092, 0.124],
+          [0.142, 0.152],
+          [0.232, 0.233],
+          [0.369, 0.252],
+          [0.39, 0.263],
+          [0.415, 0.243],
+          [0.425, 0.191],
+          [0.472, 0.091],
+          [0.526, 0],
+        ],
+        24,
+      );
+      add(urn, x, 14.273, 0.081, 1, 1, 1, stone);
       pole(x, 14.673, 0.081, 0.255, 0.068, stone);
-      ball(x, 14.747, 0.08, 0.338, 0.134, 0.33, stone);
+      ring(x, 14.69, 0.081, 0.226, 0.015, stone, pi / 2);
     }
     return;
   }
@@ -296,8 +396,7 @@ function cornice(b) {
       box(x, z - 0.704, 0.322, 0.218, 0.107, 0.267, cap);
     }
     const N = tall ? 41 : 32;
-    for (let k = 0; k < N; k++)
-      box(-4.787 + (9.574 * k) / (N - 1), z - 0.13, 0.517, 0.111, 0.107, 0.164, cap);
+    for (let k = 0; k < N; k++) box(-4.787 + (9.574 * k) / (N - 1), z - 0.13, 0.517, 0.111, 0.107, 0.164, cap);
   }
   if (tall) {
     box(0, z - 0.5, 0.389, 3.24, 0.49, 0.128, cap);
@@ -317,7 +416,28 @@ function cornice(b) {
     );
   } else if (id === 7) {
     const y = 13.853;
-    add('pole', 0, y, 0.472, 0.814, 0.158, 0.811, stone, 'white', pi / 2);
+    const bezel = loft(
+      'streetClock',
+      [
+        [-0.09, 0],
+        [-0.09, 0.402],
+        [-0.034, 0.428],
+        [0.028, 0.429],
+        [0.067, 0.402],
+        [0.091, 0.39],
+        [0.096, 0.362],
+        [0.073, 0.342],
+        [0.073, 0],
+      ],
+      48,
+    );
+    add(bezel, 0, y, 0.482, 1, 1, 1, stone, 'white', pi / 2);
+    add('round', 0, y, 0.556, 0.686, 0.004, 0.686, 0xf6ddac, 'white', pi / 2);
+    for (let j = 0; j < 60; j++) {
+      const a = (j * pi) / 30;
+      if (j % 5) box(0.304 * Math.cos(a), y + 0.304 * Math.sin(a), 0.561, 0.022, 0.007, 0.004, iron, 'white', 0, 0, a);
+    }
+    add('round', 0, y, 0.61, 0.043, 0.021, 0.043, bronze, 'white', pi / 2);
     ring(0, y, 0.561, 0.351, 0.028, cap);
     for (let k = 0; k < 12; k++)
       box(

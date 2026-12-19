@@ -221,21 +221,53 @@ export function standardLamp(x, z, h = 1.63, shade = 0xffd99c) {
   // The smaller sizes still walk under it, round the stem.
   solid(x, h + 0.01, z, diam + 0.02, 0.38, diam + 0.02);
   solid(x, (h - 0.18) / 2 + 0.03, z, 0.04, h - 0.24, 0.04);
-  const base = loft('lampPlinth', [[0,0],[0,0.171],[0.007,0.18],[0.02,0.18],[0.029,0.16],
-    [0.035,0.156],[0.041,0.149],[0.049,0.103],[0.063,0.061],[0.08,0.036],[0.096,0.03],[0.096,0]]);
-  add(base, x, 0, z, 1,1,1,black);
-  ring(x,0.032,z,0.159,0.004,brass,half);
-  pole(x, (h-0.16)/2, z, 0.015, h-0.16, brass, 'white', 'metal');
-  const socket = loft('lampSocket', [[0,0.016],[0.008,0.029],[0.017,0.029],[0.02,0.024],
-    [0.063,0.021],[0.094,0.038],[0.106,0.038],[0.114,0.028],[0.15,0.028],[0.15,0]]);
-  add(socket,x,h-0.291,z,1,1,1,brass,'white',0,0,0,'metal');
-  for (const y of [0.103,0.116,h-0.262,h-0.254]) pole(x,y,z,0.026,0.007,black);
-  shapes.pleatedShade ??= new T.CylinderGeometry(0.142,0.221,0.344,64,1,true);
-  add('pleatedShade', x, h, z, 1,1,1, shade, 'white', 0,0,0,'glow');
-  ball(x,h-0.083,z,0.086,0.132,0.086,0xffedbf,'white','glow');
-  pole(x,h+0.1,z,0.004,0.16,brass);
-  ring(x,h+0.172,z,0.142,0.003,brass,half);
-  for (let i=0;i<3;i++) line(x,h+0.172,z,x+0.142*cos(i*2*pi/3),h+0.172,z+0.142*sin(i*2*pi/3),0.002,brass);
+  const base = loft('lampPlinth', [
+    [0, 0],
+    [0, 0.171],
+    [0.007, 0.18],
+    [0.02, 0.18],
+    [0.029, 0.16],
+    [0.035, 0.156],
+    [0.041, 0.149],
+    [0.049, 0.103],
+    [0.063, 0.061],
+    [0.08, 0.036],
+    [0.096, 0.03],
+    [0.096, 0],
+  ]);
+  add(base, x, 0, z, 1, 1, 1, black);
+  ring(x, 0.032, z, 0.159, 0.004, brass, half);
+  pole(x, (h - 0.16) / 2, z, 0.015, h - 0.16, brass, 'white', 'metal');
+  const socket = loft('lampSocket', [
+    [0, 0.016],
+    [0.008, 0.029],
+    [0.017, 0.029],
+    [0.02, 0.024],
+    [0.063, 0.021],
+    [0.094, 0.038],
+    [0.106, 0.038],
+    [0.114, 0.028],
+    [0.15, 0.028],
+    [0.15, 0],
+  ]);
+  add(socket, x, h - 0.291, z, 1, 1, 1, brass, 'white', 0, 0, 0, 'metal');
+  for (const y of [0.103, 0.116, h - 0.262, h - 0.254]) pole(x, y, z, 0.026, 0.007, black);
+  shapes.pleatedShade ??= new T.CylinderGeometry(0.142, 0.221, 0.344, 64, 1, true);
+  add('pleatedShade', x, h, z, 1, 1, 1, shade, 'white', 0, 0, 0, 'glow');
+  ball(x, h - 0.083, z, 0.086, 0.132, 0.086, 0xffedbf, 'white', 'glow');
+  pole(x, h + 0.1, z, 0.004, 0.16, brass);
+  ring(x, h + 0.172, z, 0.142, 0.003, brass, half);
+  for (let i = 0; i < 3; i++)
+    line(
+      x,
+      h + 0.172,
+      z,
+      x + 0.142 * cos((i * 2 * pi) / 3),
+      h + 0.172,
+      z + 0.142 * sin((i * 2 * pi) / 3),
+      0.002,
+      brass,
+    );
   for (let i = 0; i < 32; i++) {
     const a = (i * pi) / 16;
     line(
@@ -251,10 +283,10 @@ export function standardLamp(x, z, h = 1.63, shade = 0xffd99c) {
   }
   ring(x, h - 0.172, z, 0.222, 0.004, brass, half);
   ball(x, h + 0.188, z, 0.043, 0.059, 0.043, brass);
-  line(x,h-0.149,z,x+0.074,h-0.149,z,0.004,brass);
-  line(x+0.074,h-0.149,z,x+0.074,h-0.306,z,0.0014,brass);
-  for (let j=0;j<14;j++) ball(x+0.074,h-0.16-j*0.01,z,0.005,0.005,0.005,brass);
-  ball(x+0.074,h-0.309,z,0.015,0.031,0.015,black);
+  line(x, h - 0.149, z, x + 0.074, h - 0.149, z, 0.004, brass);
+  line(x + 0.074, h - 0.149, z, x + 0.074, h - 0.306, z, 0.0014, brass);
+  for (let j = 0; j < 14; j++) ball(x + 0.074, h - 0.16 - j * 0.01, z, 0.005, 0.005, 0.005, brass);
+  ball(x + 0.074, h - 0.309, z, 0.015, 0.031, 0.015, black);
   glow(x, h - 0.157, z, 1.316);
 }
 // The thread floats above the ground colour at regular intervals. The
@@ -298,13 +330,16 @@ function cloth() {
   for (let i = 0; i < P.count; i++) {
     const x = P.getX(i),
       v = 0.7 - P.getY(i),
-      s=v-.65,
-      a=Math.min(half,Math.max(0,(s+.051)*15)),
-      fold=.008*sin(x*47+s*3)+.004*sin(x*67+s*5),
-      radius=.066+fold;
-    P.setXYZ(i,x+.013*sin(s*3),
-      .017-.066+radius*cos(a)-Math.max(0,s-.054)+.006*sin(x*14+s*4),
-      .279+Math.min(0,s+.051)+radius*sin(a));
+      s = v - 0.65,
+      a = Math.min(half, Math.max(0, (s + 0.051) * 15)),
+      fold = 0.008 * sin(x * 47 + s * 3) + 0.004 * sin(x * 67 + s * 5),
+      radius = 0.066 + fold;
+    P.setXYZ(
+      i,
+      x + 0.013 * sin(s * 3),
+      0.017 - 0.066 + radius * cos(a) - Math.max(0, s - 0.054) + 0.006 * sin(x * 14 + s * 4),
+      0.279 + Math.min(0, s + 0.051) + radius * sin(a),
+    );
   }
   g.computeVertexNormals();
 }

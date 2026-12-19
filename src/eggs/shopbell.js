@@ -21,9 +21,9 @@ export function shopBell(id) {
     brass = 0xc29a4e;
   // The bracket: a flat iron arm out of the frame, then a coil.
   line(x, y + 0.1, -back - 0.02, x, y + 0.1, z, 0.008, 0x2b2824);
-  add(spring('bellSpring',6,.012,.0022,.054),x,y+.041,z,1,1,1,0x6b675e,'white',0,0,0,'metal');
-  for(const h of [.04,.096]) line(x,y+h,z,x+.012,y+h,z,.003,0x6b675e);
-  pole(x,y+.098,-back-.02,.024,.013,0x413f3c);
+  add(spring('bellSpring', 6, 0.012, 0.0022, 0.054), x, y + 0.041, z, 1, 1, 1, 0x6b675e, 'white', 0, 0, 0, 'metal');
+  for (const h of [0.04, 0.096]) line(x, y + h, z, x + 0.012, y + h, z, 0.003, 0x6b675e);
+  pole(x, y + 0.098, -back - 0.02, 0.024, 0.013, 0x413f3c);
   let since = -99,
     down = false;
   const bell = animateParts(
@@ -36,13 +36,40 @@ export function shopBell(id) {
       return t > 3;
     },
     () => {
-      add(loft('doorChime',[
-        [-.03,.036],[-.029,.037],[-.026,.037],[-.022,.032],[-.013,.026],
-        [.015,.023],[.024,.019],[.03,.009],[.03,0],[.027,0],[.024,.011],
-        [.016,.019],[-.012,.022],[-.025,.029],[-.03,.033],[-.03,.036]
-      ]),x,y,z,1,1,1,brass,'white',0,0,0,'alloy');
-      pole(x,y-.006,z,.002,.061,0x71561d);
-      ring(x,y+.008,z,.024,.0012,0x896630,pi/2);
+      add(
+        loft('doorChime', [
+          [-0.03, 0.036],
+          [-0.029, 0.037],
+          [-0.026, 0.037],
+          [-0.022, 0.032],
+          [-0.013, 0.026],
+          [0.015, 0.023],
+          [0.024, 0.019],
+          [0.03, 0.009],
+          [0.03, 0],
+          [0.027, 0],
+          [0.024, 0.011],
+          [0.016, 0.019],
+          [-0.012, 0.022],
+          [-0.025, 0.029],
+          [-0.03, 0.033],
+          [-0.03, 0.036],
+        ]),
+        x,
+        y,
+        z,
+        1,
+        1,
+        1,
+        brass,
+        'white',
+        0,
+        0,
+        0,
+        'alloy',
+      );
+      pole(x, y - 0.006, z, 0.002, 0.061, 0x71561d);
+      ring(x, y + 0.008, z, 0.024, 0.0012, 0x896630, pi / 2);
       pole(x, y + 0.035, z, 0.008, 0.02, brass, 'white', 'alloy');
       ball(x, y - 0.035, z, 0.014, 0.014, 0.014, 0x8a6a34, 'white', 'alloy');
     },
@@ -73,6 +100,11 @@ export function shopBell(id) {
     since = performance.now();
     bell.asleep = false;
     play('shopbell', down ? 1 : 0);
-    if (down) egg('bell-backwards', 'The other way', 'Walked backwards into Tiny Town Toys and heard the bell over the door ring the other way.');
+    if (down)
+      egg(
+        'bell-backwards',
+        'The other way',
+        'Walked backwards into Tiny Town Toys and heard the bell over the door ring the other way.',
+      );
   });
 }

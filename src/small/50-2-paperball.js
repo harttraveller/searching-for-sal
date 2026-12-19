@@ -32,25 +32,29 @@ export function paperBall() {
     bz = -2.93,
     r = 0.034;
   group(bx, 0, bz, 0.3, () => {
-    if(!shapes.foldedNewsprint){
-      const geo=new T.IcosahedronGeometry(1,4),p=geo.attributes.position;
-      const triangles=[];
-      for(let k=0;k<p.count;k+=3){
-        const x=p.getX(k),y=p.getY(k);
-        if((x>.38&&y<.32)||y<-.92)continue;
-        for(let j=k;j<k+3;j++){
-          const u=p.getX(j),v=p.getY(j),w=p.getZ(j);
-          const d=.937+.082*Math.sin(u*28+v*18)*Math.cos(w*19);
-          triangles.push(u*d,Math.max(.022,.764+v*d),w*d);
+    if (!shapes.foldedNewsprint) {
+      const geo = new T.IcosahedronGeometry(1, 4),
+        p = geo.attributes.position;
+      const triangles = [];
+      for (let k = 0; k < p.count; k += 3) {
+        const x = p.getX(k),
+          y = p.getY(k);
+        if ((x > 0.38 && y < 0.32) || y < -0.92) continue;
+        for (let j = k; j < k + 3; j++) {
+          const u = p.getX(j),
+            v = p.getY(j),
+            w = p.getZ(j);
+          const d = 0.937 + 0.082 * Math.sin(u * 28 + v * 18) * Math.cos(w * 19);
+          triangles.push(u * d, Math.max(0.022, 0.764 + v * d), w * d);
         }
       }
-      const shell=new T.BufferGeometry();
-      shell.setAttribute('position',new T.Float32BufferAttribute(triangles,3));
-      shell.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(triangles.length*2/3),2));
+      const shell = new T.BufferGeometry();
+      shell.setAttribute('position', new T.Float32BufferAttribute(triangles, 3));
+      shell.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((triangles.length * 2) / 3), 2));
       shell.computeVertexNormals();
-      shapes.foldedNewsprint=shell;
+      shapes.foldedNewsprint = shell;
     }
-    add('foldedNewsprint',0,0,0,r,r,r,page,'white',0,0,0,'petal');
+    add('foldedNewsprint', 0, 0, 0, r, r, r, page, 'white', 0, 0, 0, 'petal');
     // The floor of the cave is the sheet itself, its typed side up where
     // it opened, lying across the boards.
     plane(0.004, 0.0009, 0, 0.05, 0.042, page, 'white', 0, -pi / 2, 0.2, 'petal');
@@ -65,7 +69,19 @@ export function paperBall() {
     for (let k = 0; k < 40; k++) {
       const a = k * 2.4,
         d = 0.003 + 0.0004 * k;
-      plane(-0.004 + Math.cos(a) * d, 0.0016, Math.sin(a) * d * 0.8, 0.00035, 0.0005, k % 2 ? silver : 0xd8dce0, 'white', 0, -pi / 2, a, 'porcelain');
+      plane(
+        -0.004 + Math.cos(a) * d,
+        0.0016,
+        Math.sin(a) * d * 0.8,
+        0.00035,
+        0.0005,
+        k % 2 ? silver : 0xd8dce0,
+        'white',
+        0,
+        -pi / 2,
+        a,
+        'porcelain',
+      );
     }
     // The silverfish, ten millimetres and the shape of a carrot, grazing,
     // its head towards the patch it is on.
@@ -73,7 +89,17 @@ export function paperBall() {
       for (let k = 0; k < 10; k++) {
         const t = k / 9,
           w = 0.0016 * (1 - 0.75 * t) + 0.0003;
-        ball(0.0045 - t * 0.0085, 0.0002, 0, 0.0007, 0.00045 + w * 0.12, w, k % 2 ? silver : 0x9ea2a8, 'white', 'porcelain');
+        ball(
+          0.0045 - t * 0.0085,
+          0.0002,
+          0,
+          0.0007,
+          0.00045 + w * 0.12,
+          w,
+          k % 2 ? silver : 0x9ea2a8,
+          'white',
+          'porcelain',
+        );
       }
       // The head, the antennae long and swept back a little, the three
       // tails, and the legs under the thorax.
@@ -82,13 +108,47 @@ export function paperBall() {
         line(0.0058, 0.0004, s * 0.0003, 0.0092, 0.0012, s * 0.0028, 0.00004, 0x8a7e6e, 'pole', 'white', 'petal');
         line(0.0092, 0.0012, s * 0.0028, 0.0118, 0.0007, s * 0.0046, 0.00003, 0x8a7e6e, 'pole', 'white', 'petal');
         line(-0.004, 0.0002, s * 0.0002, -0.0088, 0.0004, s * 0.0024, 0.00003, 0x9a9282, 'pole', 'white', 'petal');
-        for (let k = 0; k < 3; k++) line(0.0035 - k * 0.0012, 0, s * 0.0008, 0.0036 - k * 0.0013, -0.0003, s * 0.0019, 0.00005, 0xb0a490, 'pole', 'white', 'petal');
+        for (let k = 0; k < 3; k++)
+          line(
+            0.0035 - k * 0.0012,
+            0,
+            s * 0.0008,
+            0.0036 - k * 0.0013,
+            -0.0003,
+            s * 0.0019,
+            0.00005,
+            0xb0a490,
+            'pole',
+            'white',
+            'petal',
+          );
       }
       line(-0.004, 0.0002, 0, -0.0095, 0.0005, 0, 0.00003, 0x9a9282, 'pole', 'white', 'petal');
     });
-    touch(-0.006, 0.002, 0.002, 0.006, 0.06, 'Look at the silverfish', (audio, notify) => {
-      notify('A silverfish, grazing the starch size off the inside of the page. It does not eat the ink: where it has fed the paper is scraped thin and pale, and the typing stands out on what is left. It sheds its scales as it goes.', 9000);
-    }, () => lens.height < 0.02);
+    touch(
+      -0.006,
+      0.002,
+      0.002,
+      0.006,
+      0.06,
+      'Look at the silverfish',
+      (audio, notify) => {
+        notify(
+          'A silverfish, grazing the starch size off the inside of the page. It does not eat the ink: where it has fed the paper is scraped thin and pale, and the typing stands out on what is left. It sheds its scales as it goes.',
+          9000,
+        );
+      },
+      () => lens.height < 0.02,
+    );
   });
-  found(bx, 0, bz, 0.03, 0.0081, 'small-50-2-ball', 'Inside the paper ball', 'Went into a page Artie North threw at his basket and missed, at eight millimetres, and found a silverfish eating the size off chapter eight.');
+  found(
+    bx,
+    0,
+    bz,
+    0.03,
+    0.0081,
+    'small-50-2-ball',
+    'Inside the paper ball',
+    'Went into a page Artie North threw at his basket and missed, at eight millimetres, and found a silverfish eating the size off chapter eight.',
+  );
 }

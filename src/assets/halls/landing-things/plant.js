@@ -2,8 +2,9 @@ import { flowerPot } from '../../../assets/household.js';
 import { add, pole, ball, line, pi } from '../../../render.js';
 
 export function plant(scale = 1, pot = 0xb5653f, leaf = 0x3e6b34, kind = 'rubber') {
-  flowerPot(0,0,0,.18*scale,.35*scale,pot);
-  const H = 1.75 * scale, base = 0.291 * scale;
+  flowerPot(0, 0, 0, 0.18 * scale, 0.35 * scale, pot);
+  const H = 1.75 * scale,
+    base = 0.291 * scale;
   const stems = [];
   for (let k = 0; k < 3; k++) {
     const a = k * 2.1 + 0.4,
@@ -23,6 +24,20 @@ export function plant(scale = 1, pot = 0xb5653f, leaf = 0x3e6b34, kind = 'rubber
       u = (joint - base) / (ty - base);
     line(tx * u, joint, tz * u, x, y, z, 0.004 * scale, 0x546339);
     const rubber = kind === 'rubber';
-    add('ball', x, y, z, (rubber ? 0.11 : 0.09) * scale, 0.023 * scale, (rubber ? 0.2 : 0.17) * scale, leaf, 'white', -0.21, pi / 2 - a, 0, 'leaf');
+    add(
+      'ball',
+      x,
+      y,
+      z,
+      (rubber ? 0.11 : 0.09) * scale,
+      0.023 * scale,
+      (rubber ? 0.2 : 0.17) * scale,
+      leaf,
+      'white',
+      -0.21,
+      pi / 2 - a,
+      0,
+      'leaf',
+    );
   }
 }

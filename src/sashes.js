@@ -11,9 +11,13 @@ function airConditioner(id) {
   const w = 0.762;
   // Galvanized case, side vents and a pair of street brackets bolted
   // to the stone. The room end projects just past the window stool.
-  box(0, 0.679, 0.096, w, 0.4, 0.677, 0xa4a29b);
+  box(0, 0.679, 0.096, w - 0.064, 0.395, 0.672, 0x343837);
   for (const s of [-1, 1]) {
-    for (let j = 0; j < 9; j++) box(s * 0.382, 0.692, 0.185 + 0.025 * j, 0.004, 0.213, 0.013, 0x444744);
+    box(0, 0.679 + s * 0.152, 0.096, w, 0.096, 0.677, 0xa4a29b);
+    box(s * 0.375, 0.679, -0.036, 0.012, 0.21, 0.413, 0xa4a29b);
+    box(s * 0.375, 0.679, 0.416, 0.012, 0.21, 0.037, 0xa4a29b);
+    for (let j = 0; j < 10; j++)
+      box(s * 0.372, 0.68, 0.17 + 0.025 * j, 0.026, 0.213, 0.012, 0x999991, 'white', s * 0.42);
     line(0.276 * s, 0.221, 0.028, 0.276 * s, 0.479, 0.381, 0.014, coal);
     box(0.276 * s, 0.472, 0.251, 0.038, 0.013, 0.397, coal);
     const x = 0.511 * s;
@@ -24,8 +28,7 @@ function airConditioner(id) {
     for (const a of [-1, 1]) box(x, 0.683 + a * 0.19, -0.025, 0.279, 0.026, 0.04, enamel);
   }
   box(0, 0.688, 0.438, 0.69, 0.334, 0.015, coal);
-  for (let k = -7; k <= 7; k++)
-    box(0, 0.686 + k * 0.022, 0.451, 0.713, 0.009, 0.021, 0xbcb8aa, 'white', 0, -0.25);
+  for (let k = -7; k <= 7; k++) box(0, 0.686 + k * 0.022, 0.451, 0.713, 0.009, 0.021, 0xbcb8aa, 'white', 0, -0.25);
   box(0, 0.68, -0.243, w + 0.013, 0.405, 0.076, enamel);
   box(0, 0.686, -0.284, 0.711, 0.327, 0.013, 0x514f46);
   for (let k = 0; k < 10; k++) {

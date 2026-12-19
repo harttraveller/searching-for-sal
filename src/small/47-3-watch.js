@@ -39,7 +39,7 @@ export function watch47(x, top, z, lantern = [10.26, 4.18, 6]) {
     pole(-0.02, 0.0185, 0.0, 0.0095, 0.0015, 0xc8b490, 'wood');
     pole(-0.02, 0.0005, 0.0, 0.0095, 0.0015, 0xc8b490, 'wood');
     pole(0.0, 0.012, 0.0119, 0.0022, 0.024, 0xd8a040, 'wood');
-    vessel(0,.034,.008,.012,.006,0xc8c4b0,'sleeve','metal','white',1.2);
+    vessel(0, 0.034, 0.008, 0.012, 0.006, 0xc8c4b0, 'sleeve', 'metal', 'white', 1.2);
     add('pole', 0.0, 0.035, 0.0108, 0.019, 0.0058, 0.019, 0xd8e8f0, 'white', 1.2, 0, 0, 'glass');
     // The book, open, and its pencil.
     paper('watch47', -0.05, 0.0006, 0.006, 0.05, 0xf0e6cc, 0, -pi / 2);
@@ -68,6 +68,10 @@ export function watch47(x, top, z, lantern = [10.26, 4.18, 6]) {
   every((v) => {
     if (told || Math.hypot(v.x - ex, v.eye - ey, v.z - ez) > 0.02) return;
     told = true;
-    egg('47-3-watch', 'Lamp 2 east', 'You looked through the lampmen’s glass on the desk at 47 at the lantern on the curb.');
+    egg(
+      '47-3-watch',
+      'Lamp 2 east',
+      'You looked through the lampmen’s glass on the desk at 47 at the lantern on the curb.',
+    );
   });
 }

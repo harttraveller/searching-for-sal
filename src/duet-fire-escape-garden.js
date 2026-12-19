@@ -1,3 +1,4 @@
+import { vane, sweep, bloom, mm, sectioned } from "./assets/wildlife.js";
 // Ed Vega's tomatoes. Outside his front windows at 51, on the lowest
 // landing of the fire escape, the end of a summer's container garden: a
 // five-gallon pickle bucket with one tomato plant staked to an old broom
@@ -16,19 +17,7 @@
 // From inside Ed's apartment, at the window, the ripe one can be picked.
 // It is a long while before another one turns.
 import * as T from "three";
-import {
-  add,
-  ball,
-  box,
-  line,
-  plane,
-  pole,
-  ring,
-  group,
-  canvas,
-  animateParts,
-  pi,
-} from "./render.js";
+import { shapes, add, ball, box, line, plane, pole, ring, group, canvas, animateParts, pi } from "./render.js";
 import { hand } from "./handwriting.js";
 import { windowReach } from "./sashes.js";
 import { worked } from "./works.js";
@@ -140,62 +129,63 @@ function leaf(r, x, y, z, yaw, len, tone) {
     const size = (k === n ? 0.05 : 0.038) * (0.8 + 0.4 * r());
     const col = tone(r);
     const curl = col === 0x7a5c33 ? 0.6 : 1;
-    if (k === n)
-      add(
-        "ball",
-        qx,
-        qy,
-        qz,
-        size * 0.55,
-        size * 0.12,
-        size * curl,
-        col,
-        "white",
-        -0.3 - droop,
-        yaw,
-        0,
-        "petal",
+    for (const s of k === n ? [0] : [-1, 1]) {
+      const len = size * 1.67 * curl,
+        a = 0.16 + droop * t;
+      group(qx, qy, qz, yaw + pi + s * 0.94, () =>
+        vane(0, -len * 0.45 * sin(a), len * 0.45 * cos(a), size * 0.82, 0.016, len, col, a, 0, s * 0.24),
       );
-    else
-      for (const s of [-1, 1])
-        add(
-          "ball",
-          qx + s * 0.018 * cos(yaw),
-          qy - 0.006,
-          qz - s * 0.018 * sin(yaw),
-          size * 0.5,
-          size * 0.12,
-          size * curl,
-          col,
-          "white",
-          -0.25 - droop * t,
-          yaw + s * 1.1,
-          s * 0.3,
-          "petal",
-        );
+    }
     px = qx;
     py = qy;
     pz = qz;
   }
 }
 
-function tomato(x, y, z, rad, col, from) {
-  // From the truss to the shoulder, then the fruit and its dried calyx.
-  line(from[0], from[1], from[2], x, y + rad * 0.85, z, 0.0018, stemCol);
-  ball(x, y, z, rad * 2, rad * 1.7, rad * 2, col, "white", "porcelain");
-  for (let k = 0; k < 5; k++) {
-    const a = (k * 2 * pi) / 5 + 0.3;
-    line(
-      x,
-      y + rad * 0.85,
-      z,
-      x + 0.017 * cos(a),
-      y + rad * 0.72,
-      z + 0.017 * sin(a),
-      0.0014,
-      calyx,
-    );
-  }
+function tomato(x = 0, y = 0, z = 0, rad = 0.03, col = greenFruit, from = [-0.04, 0.06, 0.03]) {
+  const [a, b, d] = from;
+  sweep(
+    "stalk" + x,
+    [
+      [a, b, d, 0.0028],
+      [(a + x) / 2, Math.max(b, y + rad) + 0.006, (z + d) / 2, 0.0023],
+      [x, y + rad * 1.08, z, 0.002],
+      [x, y + rad * 0.65, z, 0.0025],
+    ],
+    stemCol,
+  );
+  group(
+    x,
+    y,
+    z,
+    0,
+    () => {
+      sectioned(
+        "edFruit",
+        [
+          [-0.79, 0],
+          [-0.8, 0.29],
+          [-0.71, 0.54],
+          [-0.51, 0.82],
+          [-0.21, 0.98],
+          [0.1, 1],
+          [0.48, 0.91],
+          [0.7, 0.7],
+          [0.81, 0.45],
+          [0.78, 0.21],
+          [0.66, 0],
+        ],
+        col,
+        "white",
+        36,
+      );
+      for (let k = 0; k < 6; k++)
+        group(0, 0.79, 0, (k * pi) / 3, () => {
+          vane(0, 0.004, 0.37, 0.21, 0.12, 0.81, calyx, 0.06, 0, 0.12);
+        });
+    },
+    rad,
+  );
 }
 
 function plant() {
@@ -206,16 +196,11 @@ function plant() {
   pole(pot.x, 0.25, pot.z, pot.r + 0.0012, 0.04, 0xb25a43);
   ring(pot.x, pot.h, pot.z, pot.r, 0.006, bucketWhite, pi / 2);
   pole(pot.x, pot.h + 0.001, pot.z, pot.r - 0.006, 0.004, soil);
-  for (const s of [-1, 1])
-    box(pot.x + s * pot.r, pot.h - 0.04, pot.z, 0.01, 0.02, 0.02, 0x9a9994);
+  for (const s of [-1, 1]) box(pot.x + s * pot.r, pot.h - 0.04, pot.z, 0.01, 0.02, 0.02, 0x9a9994);
   let prev = [pot.x - pot.r, pot.h - 0.04, pot.z];
   for (let k = 1; k <= 6; k++) {
     const a = (k / 6) * pi;
-    const p = [
-      pot.x - pot.r * cos(a),
-      pot.h - 0.04 - 0.11 * sin(a),
-      pot.z - 0.03 * sin(a),
-    ];
+    const p = [pot.x - pot.r * cos(a), pot.h - 0.04 - 0.11 * sin(a), pot.z - 0.03 * sin(a)];
     line(...prev, ...p, 0.0015, 0x8c8b86);
     prev = p;
   }
@@ -242,14 +227,7 @@ function plant() {
 
   // The broom handle, red paint worn to the wood at the top, and its hole.
   line(...stake[0], ...stake[1], 0.011, handle);
-  line(
-    stake[1][0],
-    stake[1][1] - 0.08,
-    stake[1][2],
-    ...stake[1],
-    0.0112,
-    0xa07a52,
-  );
+  line(stake[1][0], stake[1][1] - 0.08, stake[1][2], ...stake[1], 0.0112, 0xa07a52);
   ball(stake[1][0], stake[1][1], stake[1][2], 0.022, 0.012, 0.022, 0xa07a52);
 
   // The stem winds up the stake, tied at three places.
@@ -262,8 +240,11 @@ function plant() {
     [-0.745, 1.24, 0.545],
     [-0.72, 1.31, 0.53],
   ];
-  for (let k = 1; k < stem.length; k++)
-    line(...stem[k - 1], ...stem[k], k < 3 ? 0.0075 : 0.0055, stemCol);
+  sweep(
+    "edStem",
+    stem.map((p, j) => [...p, 0.009 - j * 0.0009]),
+    stemCol,
+  );
   [
     [0.62, nude],
     [0.86, black],
@@ -271,21 +252,7 @@ function plant() {
   ].forEach(([y, col], j) => {
     const x = -0.735 + 0.002 * j,
       z = 0.54;
-    add(
-      "ball",
-      x,
-      y,
-      z,
-      0.04,
-      0.016,
-      0.03,
-      col,
-      "white",
-      0,
-      0.4 * j,
-      0,
-      "petal",
-    );
+    add("ball", x, y, z, 0.04, 0.016, 0.03, col, "white", 0, 0.4 * j, 0, "petal");
     // The knot's two loose ends.
     line(x + 0.012, y, z + 0.014, x + 0.02, y - 0.05, z + 0.03, 0.0035, col);
     line(x + 0.01, y, z + 0.016, x + 0.004, y - 0.035, z + 0.032, 0.0035, col);
@@ -345,17 +312,7 @@ function others() {
       const y = 0.152 + (top - 0.152) * t,
         x = x0 + (x1 - x0) * t,
         z = z0 + (z1 - z0) * t;
-      ball(
-        x,
-        y,
-        z,
-        0.014 - j * 0.0012,
-        0.007,
-        0.014 - j * 0.0012,
-        j < 3 ? 0x8a7650 : 0xb3a684,
-        "white",
-        "petal",
-      );
+      ball(x, y, z, 0.014 - j * 0.0012, 0.007, 0.014 - j * 0.0012, j < 3 ? 0x8a7650 : 0xb3a684, "white", "petal");
     }
     // Two leaves low on the stem, cupped, the green going dull.
     for (const s of [-1, 1]) {
@@ -381,8 +338,7 @@ function others() {
   // A coffee can of marigolds against the front rail, still going.
   const m = { x: -0.42, z: 1.28 };
   pole(m.x, 0.075, m.z, 0.064, 0.15, 0xa3a39c, "white", "metal");
-  for (const y of [0.04, 0.11])
-    ring(m.x, y, m.z, 0.0645, 0.003, 0x8f8f88, pi / 2);
+  for (const y of [0.04, 0.11]) ring(m.x, y, m.z, 0.0645, 0.003, 0x8f8f88, pi / 2);
   pole(m.x, 0.151, m.z, 0.06, 0.004, soil);
   for (let k = 0; k < 9; k++) {
     const a = r() * pi * 2,
@@ -390,70 +346,58 @@ function others() {
     const x = m.x + d * cos(a),
       z = m.z + d * sin(a),
       y = 0.2 + 0.1 * r();
-    line(
-      m.x + d * 0.4 * cos(a),
-      0.152,
-      m.z + d * 0.4 * sin(a),
-      x,
-      y,
-      z,
-      0.002,
-      0x4a6427,
-    );
+    line(m.x + d * 0.4 * cos(a), 0.152, m.z + d * 0.4 * sin(a), x, y, z, 0.002, 0x4a6427);
     if (k < 6) {
       const col = [0xe2781c, 0xd89a1c, 0xc8501a][k % 3];
-      ball(x, y + 0.012, z, 0.038, 0.024, 0.038, col, "white", "petal");
-      ball(
-        x,
-        y + 0.022,
-        z,
-        0.018,
-        0.012,
-        0.018,
-        k % 3 === 2 ? 0x8a2f12 : 0xe9a630,
-        "white",
-        "petal",
-      );
-    } else ball(x, y, z, 0.03, 0.02, 0.03, 0x3f5a24, "white", "petal");
+      bloom(x, y, z, col, 1.07);
+    }
+    for (let j = 0; j < 5; j++)
+      group(x, y, z, a + j * 2.4, () => vane(0, -0.009, 0.017, 0.022, 0.013, 0.043, 0x406324, 0.42));
   }
 
-  // The watering can: a gallon milk jug, a dozen holes in its red cap.
   const j = { x: 0.16, z: 1.25 };
   group(j.x, 0, j.z, 0.35, () => {
-    box(0, 0.12, 0, 0.15, 0.22, 0.15, 0xe9e6dd, "white", 0, 0, 0, "porcelain");
-    add(
-      "cap",
-      0,
-      0.255,
-      0,
-      0.16,
-      0.06,
-      0.16,
-      0xe9e6dd,
-      "white",
-      0,
-      0,
-      0,
-      "porcelain",
-    );
-    pole(0, 0.293, 0.025, 0.018, 0.022, 0xc0392b);
-    line(0, 0.27, -0.06, 0, 0.21, -0.088, 0.011, 0xe9e6dd);
-    line(0, 0.21, -0.088, 0, 0.13, -0.088, 0.011, 0xe9e6dd);
-    // About a cupful left in it, seen through the plastic.
-    box(
-      0,
-      0.025,
-      0,
-      0.152,
-      0.045,
-      0.152,
-      0xc4cfd2,
-      "white",
-      0,
-      0,
-      0,
-      "porcelain",
-    );
+    mm(() => {
+      const key = "milkCarton";
+      if (!shapes[key]) {
+        const g = (shapes[key] = new T.BoxGeometry(150, 280, 150, 10, 14, 10));
+        const p = g.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          const y = p.getY(i) + 140;
+          const t = Math.max(0, (y - 220) / 60);
+          p.setXYZ(i, p.getX(i), y, p.getZ(i) * (1 - 0.97 * t));
+        }
+        g.computeVertexNormals();
+      }
+      add(key, 0, 0, 0, 1, 1, 1, 0xe9e6dd);
+      add("box", 0, 287, 0, 150, 16, 5, 0xdcd9d0);
+      add("box", 0, 25, 0, 151, 44, 151, 0xb7c7cc);
+      add("box", 0, 195, 0, 151, 8, 151, 0xb7c7cc);
+      group(
+        31,
+        250,
+        38,
+        0,
+        () => {
+          add("round", 0, 3, 0, 39, 7, 39, 0xe9e6dd);
+          add("round", 0, 11, 0, 33, 12, 33, 0xb32823);
+          ring(0, 6, 0, 16, 0.9, 0x8b2118, pi / 2);
+        },
+        1,
+        0.89,
+      );
+      sweep(
+        "edJugHandle",
+        [
+          [0, 242, -43, 8],
+          [0, 230, -92, 9],
+          [0, 199, -102, 9],
+          [0, 139, -101, 9],
+          [0, 121, -71, 11],
+        ],
+        0xe9e6dd,
+      );
+    });
   });
 
   // The score card, clothes-pinned under the top rail, face to the window.

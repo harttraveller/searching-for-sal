@@ -1,4 +1,4 @@
-import {mm,sectioned,coat as pelt,oval,sweep,dogHead,dogEar,paw} from './assets/wildlife.js';
+import { mm, sectioned, coat as pelt, oval, sweep, dogHead, dogEar, paw } from "./assets/wildlife.js";
 // Frank, waiting outside Brass & Bell. He was Evelyn Glass's, one of the
 // two wirehaired dachshunds Ken had her down as before he knew her name
 // (yards/yard-44.js: "Frank goes with Ann now, and Beans with me"). Ann has
@@ -63,44 +63,108 @@ const EARS = [-1, 1].map((s) => new T.Vector3(0.35, 0.32, 0.045 * s));
 const PAWREST = new T.Vector3(0.18, 0, 0);
 const LEAD = 0.95;
 
-function torso(){
-  mm(()=>{
-    sectioned('dachshund',[[45,0,0,142],[51,27,74,135],[69,46,119,111],[88,55,187,42],[123,70,251,-8],[157,76,264,-8],[188,72,263,-8],[219,54,245,-3],[232,30,214,1],[241,0,0,0]],0xffffff,pelt('saddle',['#4a3829','#6d5744','#897059','#ae9473'],undefined,true),34);
-    sweep('doxieNeck',[[0,149,165,70],[0,199,225,61],[0,235,265,51],[0,267,315,45]],coat);
-    for(const s of [-1,1])group(52*s,0,0,0,()=>{
-      sweep('doxieHeel',[[0,167,-200,33],[0,110,-181,37],[0,58,-224,21],[0,23,-216,16],[0,12,-205,10]],coat);
-      group(0,13,-207,0,()=>paw(0,0,0,grizzle),1.21);
-    });
-  },0,0,0,PI/2);
+function torso() {
+  mm(
+    () => {
+      sectioned(
+        "dachshund",
+        [
+          [45, 0, 0, 142],
+          [51, 27, 74, 135],
+          [69, 46, 119, 111],
+          [88, 55, 187, 42],
+          [123, 70, 251, -8],
+          [157, 76, 264, -8],
+          [188, 72, 263, -8],
+          [219, 54, 245, -3],
+          [232, 30, 214, 1],
+          [241, 0, 0, 0],
+        ],
+        0xffffff,
+        pelt("saddle", ["#4a3829", "#6d5744", "#897059", "#ae9473"], undefined, true),
+        34,
+      );
+      sweep(
+        "doxieNeck",
+        [
+          [0, 149, 165, 70],
+          [0, 199, 225, 61],
+          [0, 235, 265, 51],
+          [0, 267, 315, 45],
+        ],
+        coat,
+      );
+      for (const s of [-1, 1])
+        group(52 * s, 0, 0, 0, () => {
+          sweep(
+            "doxieHeel",
+            [
+              [0, 167, -200, 33],
+              [0, 110, -181, 37],
+              [0, 58, -224, 21],
+              [0, 23, -216, 16],
+              [0, 12, -205, 10],
+            ],
+            coat,
+          );
+          group(0, 13, -207, 0, () => paw(0, 0, 0, grizzle), 1.21);
+        });
+    },
+    0,
+    0,
+    0,
+    PI / 2,
+  );
   // Red collar, leather worn pale where the lead clips, and Evelyn's tag.
   ring(0.262, 0.232, 0, 0.055, 0.008, collar, -PI / 4, PI / 2);
   ball(0.236, 0.262, 0, 0.012, 0.012, 0.012, brass, "white", "metal");
-  add(
-    "pole",
-    0.3,
-    0.188,
+  add("pole", 0.3, 0.188, 0, 0.026, 0.0025, 0.026, brass, "white", 0, 0, PI / 2 - 0.25, "metal");
+}
+function head() {
+  mm(() => dogHead(true), NECK.x, 0.29, 0, 0, 1.09);
+}
+function earPart(s) {
+  mm(() => dogEar(s, ear), 0.35, 0.32, s * 0.045);
+}
+function foreleg(s) {
+  mm(
+    () =>
+      sweep(
+        "doxieLeg",
+        [
+          [165, 165, 0, 25],
+          [162, 115, 0, 27],
+          [172, 63, 0, 19],
+          [168, 27, 0, 17],
+          [172, 1, 0, 14],
+          [178, -6, 0, 8],
+        ],
+        coat,
+      ),
     0,
-    0.026,
-    0.0025,
-    0.026,
-    brass,
-    "white",
     0,
-    0,
-    PI / 2 - 0.25,
-    "metal",
+    s * 0.047,
   );
 }
-function head() { mm(()=>dogHead(true),NECK.x,.29,0,0,1.09); }
-function earPart(s){ mm(()=>dogEar(s,ear),.35,.32,s*.045); }
-function foreleg(s){
-  mm(()=>sweep('doxieLeg',[[165,165,0,25],[162,115,0,27],[172,63,0,19],[168,27,0,17],[172,1,0,14],[178,-6,0,8]],coat),0,0,s*.047);
-}
-function forepaw(s){
-  mm(()=>paw(0,0,0,grizzle),.187,.013,s*.05,PI/2,1.24);
+function forepaw(s) {
+  mm(() => paw(0, 0, 0, grizzle), 0.187, 0.013, s * 0.05, PI / 2, 1.24);
 }
 function tail() {
-  mm(()=>sweep('doxieBrush',[[-225,191,0,21],[-268,204,0,19],[-318,221,0,15],[-365,257,0,12],[-382,299,0,8],[-392,325,0,3],[-399,330,0,0]],saddle));
+  mm(() =>
+    sweep(
+      "doxieBrush",
+      [
+        [-225, 191, 0, 21],
+        [-268, 204, 0, 19],
+        [-318, 221, 0, 15],
+        [-365, 257, 0, 12],
+        [-382, 299, 0, 8],
+        [-392, 325, 0, 3],
+        [-399, 330, 0, 0],
+      ],
+      saddle,
+    ),
+  );
 }
 function leadPiece() {
   add("pole", 0, 0, 0, 0.011, 1, 0.011, lead, "white", 0, 0, 0);

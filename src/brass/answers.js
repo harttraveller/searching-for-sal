@@ -1,3 +1,7 @@
+import { loft, pipe } from '../assets/profiles.js';
+import {eased} from '../edges.js';
+import {perforated} from '../assets/perforated.js';
+import {label} from '../props.js';
 import { emeraldLamp } from '../assets/bankers-lamp.js';
 // Brass & Bell, 51 Hudson: the things in the shop that answer a hand. The
 // bank of thirty-six parts drawers, the floor safe behind the counter and
@@ -89,21 +93,36 @@ function contents(kind, i) {
         z = -0.05 - j * 0.09 + (r(k * 7 + j) - 0.5) * 0.03,
         a = r(j * 13 + k) * pi * 2;
       if (kind === 'crystal') {
-        for (let s = 0; s < 3; s++) pole(x, 0.002 + s * 0.0022, z, 0.016 + 0.004 * k, 0.0018, glassy, 'white', 'vitrine');
-      } else if (kind === 'hands') {
         for (let s = 0; s < 3; s++)
-          box(x + s * 0.012, 0.0012, z, 0.0025, 0.0006, 0.03 + 0.01 * s, s ? blued : iron, 'white', a * 0.1, 0, 0, 'metal');
+          pole(x, 0.002 + s * 0.0022, z, 0.016 + 0.004 * k, 0.0018, glassy, 'white', 'vitrine');
+      } else if (kind === 'hands') {
+        for (let s = 0; s < 3; s++) {
+          group(x + s * 0.013, 0.002, z + 0.016, a * 0.1, () => {
+            const len = 0.027 + s * 0.01;
+            ring(0, 0, 0, 0.0035, 0.0012, blued, pi / 2);
+            box(0, 0, -len / 2 - 0.003, 0.0025, 0.001, len, s ? blued : iron);
+            ball(0, 0, -len * 0.78, 0.005, 0.0014, 0.01, blued);
+          });
+        }
       } else if (kind === 'crown') {
         pole(x, 0.004, z, 0.0034, 0.006, gilt, 'white', 'metal');
         if (j % 2) line(x, 0.003, z, x + 0.02, 0.003, z, 0.0008, steel);
       } else if (kind === 'spring') {
-        for (let s = 0; s < 5; s++) ring(x, 0.0015, z, 0.007 + s * 0.0022, 0.0006, s % 2 ? 0x6b6e73 : steel, pi / 2, 0, 'metal');
+        for (let s = 0; s < 5; s++)
+          ring(x, 0.0015, z, 0.007 + s * 0.0022, 0.0006, s % 2 ? 0x6b6e73 : steel, pi / 2, 0, 'metal');
       } else if (kind === 'screw' || kind === 'jewel' || kind === 'shot') {
         // A small tin, its lid beside it.
         pole(x, 0.007, z, 0.017, 0.014, j % 2 ? 0x8f8a7c : 0x6f6a5d, 'white', 'metal');
         for (let s = 0; s < 6; s++)
-          ball(x + (r(s + 40) - 0.5) * 0.02, 0.0148, z + (r(s + 50) - 0.5) * 0.02, 0.0024, 0.0016, 0.0024,
-            kind === 'jewel' ? ruby : kind === 'shot' ? 0x5d6064 : steel);
+          ball(
+            x + (r(s + 40) - 0.5) * 0.02,
+            0.0148,
+            z + (r(s + 50) - 0.5) * 0.02,
+            0.0024,
+            0.0016,
+            0.0024,
+            kind === 'jewel' ? ruby : kind === 'shot' ? 0x5d6064 : steel,
+          );
       } else if (kind === 'key') {
         pole(x, 0.003, z, 0.006, 0.005, gilt, 'white', 'metal');
         line(x, 0.003, z, x, 0.003, z - 0.03, 0.0022, brass);
@@ -118,7 +137,8 @@ function contents(kind, i) {
         ball(x, 0.01, z, 0.012, 0.012, 0.022, 0x946445);
         ball(x, 0.016, z + 0.012, 0.008, 0.008, 0.008, 0x362626);
       } else if (kind === 'chain') {
-        for (let s = 0; s < 8; s++) box(x - 0.04 + s * 0.011, 0.001, z, 0.012, 0.0012, 0.0024, steel, 'white', 0, 0, 0, 'metal');
+        for (let s = 0; s < 12; s++)
+          ring(x - 0.03 + s * 0.005, 0.004, z + 0.003 * Math.sin(s * 0.46), 0.0033, 0.0007, steel, ((s % 2) * pi) / 2);
       } else if (kind === 'dial') {
         pole(x, 0.0015, z, 0.019, 0.002, j % 2 ? 0xf1ead8 : 0xe7dcc0, 'white', 'porcelain');
       } else if (kind === 'wheel' || kind === 'escape') {
@@ -171,20 +191,53 @@ function drawerBank() {
           then:
             kind === 'lantos'
               ? (open) =>
-                  open && egg('bb-lantos', 'Kept as he left it', 'Opened the drawer at Brass & Bell that nobody has emptied since Dr. Lantos.')
+                  open &&
+                  egg(
+                    'bb-lantos',
+                    'Kept as he left it',
+                    'Opened the drawer at Brass & Bell that nobody has emptied since Dr. Lantos.',
+                  )
               : undefined,
         },
-        () => group(x, y, -6.753, 0, () => {
-          box(0, 0, 0, 0.662, 0.167, 0.063, oak, 'wood');
-          box(0, 0, 0.034, 0.192, 0.07, 0.006, gilt, 'white', 0, 0, 0, 'metal');
-          plane(0, 0, 0.0375, 0.15, 0.048, 0xffffff, 'bbDrawer' + i, 0, 0, 0, 'sign');
-          rod(0, -0.048, 0.042, 0.009, 0.016, gilt);
-          // The tray behind the front.
-          box(0, -0.072, -0.22, 0.62, 0.008, 0.4, 0x7a5434, 'wood');
-          for (const s of [-1, 1]) box(0.306 * s, -0.035, -0.22, 0.008, 0.07, 0.4, 0x7a5434, 'wood');
-          box(0, -0.035, -0.418, 0.62, 0.07, 0.008, 0x7a5434, 'wood');
-          group(0, -0.068, 0, 0, () => contents(kind, i));
-        }),
+        () =>
+          group(x, y, -6.753, 0, () => {
+            box(0, 0, 0, 0.662, 0.167, 0.063, oak, 'wood');
+            for (const t of [-1, 1]) {
+              box(0, 0.072 * t, 0.032, 0.64, 0.007, 0.006, walnut, 'wood');
+              box(t * 0.318, 0, 0.032, 0.007, 0.138, 0.006, walnut, 'wood');
+              rod(0.086 * t, 0.006, 0.039, 0.004, 0.006, gilt);
+            }
+            box(0, 0, 0.034, 0.192, 0.07, 0.006, 0x946835);
+            plane(0, 0, 0.0375, 0.15, 0.048, 0xffffff, 'bbDrawer' + i, 0, 0, 0, 'sign');
+            add(
+              pipe(
+                'bbBail',
+                [
+                  [-0.068, 0, 0],
+                  [-0.061, 0, 0.021],
+                  [-0.043, -0.004, 0.024],
+                  [0.043, -0.004, 0.024],
+                  [0.061, 0, 0.021],
+                  [0.068, 0, 0],
+                ],
+                0.006,
+                12,
+                6,
+              ),
+              0,
+              -0.048,
+              0.031,
+              1,
+              1,
+              1,
+              gilt,
+            );
+            // The tray behind the front.
+            box(0, -0.072, -0.22, 0.62, 0.008, 0.4, 0x7a5434, 'wood');
+            for (const s of [-1, 1]) box(0.306 * s, -0.035, -0.22, 0.008, 0.07, 0.4, 0x7a5434, 'wood');
+            box(0, -0.035, -0.418, 0.62, 0.07, 0.008, 0x7a5434, 'wood');
+            group(0, -0.068, 0, 0, () => contents(kind, i));
+          }),
       );
     }
   }
@@ -200,7 +253,23 @@ function safeKey(x, y, z) {
     () => {
       ring(x, y, z, 0.011, 0.003, 0x8c6a35, 0, 0, 'metal');
       line(x, y - 0.011, z, x, y - 0.07, z, 0.0035, 0x8c6a35);
-      box(x + 0.005, y - 0.066, z, 0.012, 0.009, 0.004, 0x8c6a35, 'white', 0, 0, 0, 'metal');
+      for (const [j, width] of [0.014, 0.008, 0.012].entries())
+        box(x + width / 2, y - 0.068 + j * 0.004, z, width, 0.003, 0.004, gilt);
+      pole(x, y - 0.023, z, 0.005, 0.004, gilt);
+      ring(x - 0.012, y - 0.032, z + 0.005, 0.002, 0.00065, gilt);
+      for (const s of [-1, 1])
+        plane(
+          x - 0.016,
+          y - 0.05,
+          z + 0.004 + s * 0.0007,
+          0.024,
+          0.012,
+          0xffffff,
+          label('spareKey', '51', null, '#472411', 'Georgia', 2),
+          s < 0 ? pi : 0,
+          0,
+          0.12 * s,
+        );
       line(x, y + 0.006, z + 0.002, x - 0.012, y - 0.03, z + 0.004, 0.0006, 0xb8a888);
       box(x - 0.016, y - 0.05, z + 0.004, 0.03, 0.045, 0.001, 0xd8c38f, 'white', 0, 0, 0.12);
     },
@@ -215,6 +284,12 @@ function floorSafe() {
       h = 0.58,
       d = 0.46;
     solid(0, h / 2, 0, w, h, d);
+    for (const y of [0.024, h - 0.024]) eased(0, y, 0, w + 0.018, 0.049, d + 0.016, 0x172b23);
+    for (const y of [0.114, 0.464]) {
+      pole(-0.24, y, 0.23, 0.021, 0.112, iron);
+      pole(-0.24, y, 0.23, 0.022, 0.036, gilt);
+      pole(-0.24, y + 0.059, 0.23, 0.014, 0.01, gilt);
+    }
     box(0, h / 2, -d / 2 + 0.02, w, h, 0.04, g, 'white', 0, 0, 0, 'metal');
     for (const s of [-1, 1]) box((s * (w - 0.04)) / 2, h / 2, 0, 0.04, h, d, g, 'white', 0, 0, 0, 'metal');
     box(0, h - 0.02, 0, w, 0.04, d, g, 'white', 0, 0, 0, 'metal');
@@ -225,7 +300,8 @@ function floorSafe() {
     box(0, 0.32, 0.01, w - 0.09, 0.012, d - 0.07, 0x3d3a33, 'white', 0, 0, 0, 'metal');
     box(-0.08, 0.1, -0.02, 0.2, 0.08, 0.15, 0x7b6a4a, 'white', 0, 0, 0, 'velvet');
     box(-0.08, 0.142, -0.02, 0.06, 0.008, 0.14, 0x4f4532);
-    for (let k = 0; k < 4; k++) box(0.12, 0.068 + k * 0.006, 0.02 - k * 0.01, 0.07, 0.005, 0.045, k % 2 ? 0xf5f1e6 : 0xdde4f0, 'white', k * 0.2);
+    for (let k = 0; k < 4; k++)
+      box(0.12, 0.068 + k * 0.006, 0.02 - k * 0.01, 0.07, 0.005, 0.045, k % 2 ? 0xf5f1e6 : 0xdde4f0, 'white', k * 0.2);
     ball(0.1, 0.35, 0.05, 0.06, 0.025, 0.05, 0xc9b48a, 'white', 'velvet');
     pole(0.1, 0.364, 0.05, 0.02, 0.006, gilt, 'white', 'metal');
     box(-0.08, 0.36, -0.03, 0.17, 0.05, 0.24, 0x3b2a22, 'wood');
@@ -246,20 +322,55 @@ function floorSafe() {
           audio.safe(open);
           if (open && !state.opened) {
             state.opened = true;
-            egg('bb-safe', 'Under the counter', 'Found the spare key inside the regulator and opened the floor safe at Brass & Bell.');
+            egg(
+              'bb-safe',
+              'Under the counter',
+              'Found the spare key inside the regulator and opened the floor safe at Brass & Bell.',
+            );
           }
         },
       },
-      () => group(-w / 2 + 0.01, 0, d / 2, 0, () => {
-        box(w / 2 - 0.01, h / 2, 0.02, w - 0.02, h - 0.02, 0.04, 0x2b4036, 'white', 0, 0, 0, 'metal');
-        box(w / 2 - 0.01, h / 2, 0.042, w - 0.1, h - 0.1, 0.004, 0x1f2f28, 'white', 0, 0, 0, 'metal');
-        rod(w / 2 + 0.05, h / 2 + 0.07, 0.05, 0.038, 0.02, 0x9a8f78);
-        ring(w / 2 + 0.05, h / 2 + 0.07, 0.06, 0.04, 0.004, gilt);
-        line(w / 2 + 0.05, h / 2 - 0.08, 0.05, w / 2 + 0.05, h / 2 - 0.08, 0.075, 0.008, gilt);
-        box(w / 2 + 0.05, h / 2 - 0.08, 0.078, 0.11, 0.014, 0.014, gilt, 'white', 0, 0, 0, 'metal');
-        box(w / 2 + 0.05, h / 2 - 0.2, 0.044, 0.026, 0.04, 0.004, 0x111111);
-        plane(w / 2 - 0.01, h - 0.07, 0.0425, 0.24, 0.035, 0xc2a35a, 'white');
-      }),
+      () =>
+        group(-w / 2 + 0.01, 0, d / 2, 0, () => {
+          eased(w / 2 - 0.01, h / 2, 0.02, w - 0.02, h - 0.02, 0.04, 0x2b4036);
+          eased(w / 2 - 0.01, h / 2, 0.042, w - 0.1, h - 0.1, 0.009, 0x1f2f28);
+          for (const s of [-1, 1]) {
+            box(0.24 + s * 0.186, 0.29, 0.047, 0.002, 0.446, 0.002, gilt);
+            box(0.24, 0.29 + s * 0.223, 0.047, 0.374, 0.002, 0.002, gilt);
+          }
+          for (let j = 0; j < 40; j++) {
+            const a = (j * pi) / 20;
+            box(
+              0.3 + 0.032 * Math.sin(a),
+              0.36 + 0.032 * Math.cos(a),
+              0.0606,
+              0.0014,
+              j % 5 ? 0.004 : 0.009,
+              0.001,
+              iron,
+              'white',
+              0,
+              0,
+              -a,
+            );
+          }
+          rod(0.3, 0.36, 0.069, 0.021, 0.021, iron);
+          box(0.3, 0.376, 0.08, 0.002, 0.008, 0.001, cream);
+          rod(w / 2 + 0.05, h / 2 + 0.07, 0.05, 0.038, 0.02, 0x9a8f78);
+          ring(w / 2 + 0.05, h / 2 + 0.07, 0.06, 0.04, 0.004, gilt);
+          line(w / 2 + 0.05, h / 2 - 0.08, 0.05, w / 2 + 0.05, h / 2 - 0.08, 0.075, 0.008, gilt);
+          box(w / 2 + 0.05, h / 2 - 0.08, 0.078, 0.11, 0.014, 0.014, gilt, 'white', 0, 0, 0, 'metal');
+          box(w / 2 + 0.05, h / 2 - 0.2, 0.047, 0.026, 0.04, 0.004, 0x111111);
+          plane(
+            w / 2 - 0.01,
+            h - 0.089,
+            0.0475,
+            0.24,
+            0.035,
+            0xffffff,
+            label('safeMakers', 'HUDSON SAFE CO.', null, '#d2a65d', 'Georgia', 7),
+          );
+        }),
     );
     door.locked = 'Locked. A keyhole under the handle, and no key in it.';
     state.door = door;
@@ -286,11 +397,22 @@ function musicBox() {
   // A rosewood cylinder box, Swiss, lid hinged at the back. Opened, the
   // cylinder turns and the comb plays its tune through once.
   group(4.06, 1.124, -7.16, 0.12, () => {
-    box(0, 0.045, 0, 0.26, 0.09, 0.15, 0x4a2418, 'wood');
-    box(0, 0.002, 0, 0.27, 0.004, 0.16, 0x2e160f, 'wood');
-    box(0, 0.087, 0, 0.24, 0.004, 0.13, 0x6a3c22, 'wood');
+    eased(0, 0.031, 0, 0.26, 0.062, 0.15, 0x4a2418, 0, 0, 0, 'lit', 'wood');
+    eased(0, 0.005, 0, 0.27, 0.01, 0.16, 0x2e160f, 0, 0, 0, 'lit', 'wood');
+    for (const s of [-1, 1]) {
+      box(0, 0.074, 0.069 * s, 0.258, 0.032, 0.012, 0x612f1b, 'wood');
+      box(0.123 * s, 0.074, 0, 0.014, 0.032, 0.126, 0x612f1b, 'wood');
+      line(0.081 * s, 0.09, -0.075, 0.111 * s, 0.09, -0.075, 0.004, gilt);
+    }
+    box(0, 0.083, 0.075, 0.032, 0.025, 0.003, gilt);
+    box(0, 0.08, 0.077, 0.005, 0.01, 0.002, iron);
+    for (const s of [-1, 1]) {
+      eased(0.098 * s, 0.072, -0.025, 0.014, 0.039, 0.033, 0x957442);
+      line(0.087 * s, 0.082, -0.025, 0.108 * s, 0.082, -0.025, 0.004, steel);
+    }
     // The comb, the cylinder and its pins, under glass.
-    for (let k = 0; k < 18; k++) box(-0.08 + k * 0.0094, 0.08, 0.025, 0.006, 0.002, 0.05, 0xc7c5bb, 'white', 0, 0, 0, 'metal');
+    for (let k = 0; k < 18; k++)
+      box(-0.08 + k * 0.0094, 0.08, 0.025, 0.006, 0.002, 0.05, 0xc7c5bb, 'white', 0, 0, 0, 'metal');
     animateParts(
       0,
       0.082,
@@ -303,7 +425,15 @@ function musicBox() {
         rod(0, 0.082, -0.025, 0.018, 0.18, gilt, 'metal', 0, pi / 2);
         for (let k = 0; k < 40; k++) {
           const a = hash(k + 700) * pi * 2;
-          ball(-0.085 + hash(k + 800) * 0.17, 0.082 + 0.019 * cos(a), -0.025 + 0.019 * sin(a), 0.0012, 0.0012, 0.0012, steel);
+          ball(
+            -0.085 + hash(k + 800) * 0.17,
+            0.082 + 0.019 * cos(a),
+            -0.025 + 0.019 * sin(a),
+            0.0012,
+            0.0012,
+            0.0012,
+            steel,
+          );
         }
       },
       6,
@@ -327,11 +457,16 @@ function musicBox() {
           egg('bb-music', 'Waltz', 'Opened the music box on the sideboard at Brass & Bell and let it play.');
         },
       },
-      () => group(0, 0.09, -0.075, 0, () => {
-        box(0, 0.006, 0.075, 0.262, 0.014, 0.152, 0x4a2418, 'wood');
-        box(0, 0.014, 0.075, 0.16, 0.002, 0.08, 0xc09858, 'wood');
-        plane(0, -0.0015, 0.075, 0.2, 0.1, 0xffffff, 'bbBoxLid', 0, pi / 2, 0);
-      }),
+      () =>
+        group(0, 0.09, -0.075, 0, () => {
+          eased(0, 0.01, 0.075, 0.267, 0.022, 0.154, 0x4a2418, 0, 0, 0, 'lit', 'wood');
+          for (const s of [-1, 1]) {
+            box(0.111 * s, 0.021, 0.075, 0.002, 0.001, 0.12, gilt);
+            box(0, 0.021, 0.075 + s * 0.06, 0.224, 0.001, 0.002, gilt);
+          }
+          box(0, 0.021, 0.075, 0.16, 0.002, 0.08, 0xc09858, 'wood');
+          plane(0, -0.0015, 0.075, 0.2, 0.1, 0xffffff, 'bbBoxLid', 0, pi / 2, 0);
+        }),
     );
   });
   canvas(
@@ -445,12 +580,44 @@ function shortwave() {
   // A shortwave receiver on the chest under the wall clocks, kept on the
   // time station to set the shop by.
   group(-4.56, 1.248, -4.7, pi / 2, () => {
-    box(0, 0.11, 0, 0.42, 0.22, 0.22, 0x2f2a25, 'white', 0, 0, 0, 'metal');
-    box(0, 0.13, 0.112, 0.25, 0.08, 0.004, 0xd9c48e);
-    for (let k = 0; k < 9; k++) box(-0.1 + k * 0.025, 0.13, 0.115, 0.002, k % 2 ? 0.02 : 0.035, 0.002, 0x2a2016);
-    for (const s of [-1, 1]) rod(0.16 * s, 0.07, 0.115, 0.022, 0.025, 0x1c1c1c);
-    box(0, 0.06, 0.112, 0.16, 0.05, 0.004, 0x403a32, 'white', 0, 0, 0, 'velvet');
-    line(0.17, 0.22, -0.05, 0.12, 0.62, -0.08, 0.003, steel);
+    eased(0, 0.11, 0, 0.42, 0.22, 0.22, 0x363332);
+    eased(0, 0.129, 0.11, 0.272, 0.096, 0.009, 0x956a38);
+    plane(
+      0,
+      0.134,
+      0.115,
+      0.248,
+      0.067,
+      0xffffff,
+      label('shortwaveScale', '5     7    10    12    15    18    21   MHz', '#d9c48e', '#302318', 'Arial', 4),
+    );
+    for (let k = 0; k <= 40; k++) box(-0.114 + k * 0.0057, 0.113, 0.1155, 0.001, k % 5 ? 0.008 : 0.016, 0.001, iron);
+    for (const s of [-1, 1]) {
+      rod(0.16 * s, 0.07, 0.117, 0.027, 0.017, steel);
+      rod(0.16 * s, 0.07, 0.134, 0.021, 0.024, iron);
+      box(0.16 * s, 0.083, 0.146, 0.002, 0.012, 0.001, cream);
+      box(0.16 * s, 0.155, 0.11, 0.024, 0.039, 0.012, iron);
+      box(0.16 * s, 0.15, 0.119, 0.018, 0.008, 0.012, cream);
+    }
+    const grille = [];
+    for (let i = -9; i <= 9; i++) for (let j = -2; j <= 2; j++) grille.push([0.011 * i, 0.009 * j, 0.0034]);
+    box(0, 0.052, 0.111, 0.225, 0.052, 0.002, 0x170f0b);
+    add(
+      perforated('shortwaveGrille', 0.225, 0.052, 0.003, grille),
+      0,
+      0.052,
+      0.112,
+      1,
+      1,
+      1,
+      0x857664,
+      'white',
+      pi / 2,
+    );
+    ball(0.17, 0.219, -0.05, 0.022, 0.024, 0.022, steel);
+    line(0.17, 0.22, -0.05, 0.145, 0.42, -0.065, 0.005, steel);
+    line(0.145, 0.42, -0.065, 0.12, 0.62, -0.08, 0.003, steel);
+    ball(0.12, 0.62, -0.08, 0.01, 0.01, 0.01, iron);
     animateParts(
       0,
       0.13,
@@ -459,17 +626,25 @@ function shortwave() {
       () => box(0, 0.13, 0.117, 0.003, 0.07, 0.002, 0xb02a1a),
       6,
     );
-    touch(0, 0.12, 0.12, 0.16, 1.5, () => (bench.signal ? 'Switch off the shortwave' : 'Switch on the shortwave'), (audio, notify) => {
-      bench.signal = !bench.signal;
-      audio.hand('switch', bench.signal);
-      if (bench.signal) notify('Ten megahertz: a tick for every second.', 2600);
-    });
+    touch(
+      0,
+      0.12,
+      0.12,
+      0.16,
+      1.5,
+      () => (bench.signal ? 'Switch off the shortwave' : 'Switch on the shortwave'),
+      (audio, notify) => {
+        bench.signal = !bench.signal;
+        audio.hand('switch', bench.signal);
+        if (bench.signal) notify('Ten megahertz: a tick for every second.', 2600);
+      },
+    );
   });
 }
 
 function counterLamp() {
   group(0.98, 1.214, -2.0, 0.4, () => {
-    group(0,0,0,0,emeraldLamp,.92);
+    group(0, 0, 0, 0, emeraldLamp, 0.92);
     glow(0, 0.3, 0.09, 0.2);
   });
 }
@@ -539,9 +714,64 @@ function barberClock() {
 // the tweezers put down across the mat's edge.
 function leftOff() {
   liftTea(() => {
-    pole(-1.42, 0.938 + 0.055, -2.42, 0.036, 0.11, 0xf2efe6, 'white', 'porcelain');
-    pole(-1.42, 0.938 + 0.06, -2.42, 0.0375, 0.045, 0x8a5a32, 'white', 'velvet');
-    pole(-1.42, 0.938 + 0.113, -2.42, 0.039, 0.008, 0xf6f3ea, 'white', 'porcelain');
+    add(
+      loft(
+        'teaToGo',
+        [
+          [0, 0.027],
+          [0.11, 0.037],
+          [0.11, 0],
+        ],
+        36,
+      ),
+      -1.42,
+      0.938,
+      -2.42,
+      1,
+      1,
+      1,
+      0xf2efe6,
+    );
+    add(
+      loft(
+        'teaSleeve',
+        [
+          [0.03, 0.031],
+          [0.08, 0.036],
+        ],
+        36,
+      ),
+      -1.42,
+      0.938,
+      -2.42,
+      1,
+      1,
+      1,
+      0x93603b,
+    );
+    add(
+      loft(
+        'teaLid',
+        [
+          [0, 0.04],
+          [0.004, 0.04],
+          [0.006, 0.036],
+          [0.011, 0.035],
+          [0.011, 0.032],
+          [0.007, 0.03],
+          [0.007, 0],
+        ],
+        40,
+      ),
+      -1.42,
+      1.046,
+      -2.42,
+      1,
+      1,
+      1,
+      0xf6f3ea,
+    );
+    ball(-1.42, 1.057, -2.387, 0.011, 0.0008, 0.003, 0x32251d);
   });
   steam.push([point(-1.41, 1.06, -2.43), 0.05]);
 }

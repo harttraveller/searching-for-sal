@@ -237,23 +237,39 @@ export function lenoxAnswers() {
   // At the door: the mat, a ginkgo leaf come in on a shoe under it, and a
   // switch on the back of the north jamb.
   doorMat(0, -0.81, 0, () => {
-    if(!shapes.ginkgoFan){
-      const fan=new T.Shape();
-      fan.moveTo(0,0);
-      for(let i=-16;i<=16;i++){
-        const a=i*.076,r=i? .035+.0017*Math.cos(i*2.8):.024;
-        fan.lineTo(Math.sin(a)*r,Math.cos(a)*r);
+    if (!shapes.ginkgoFan) {
+      const fan = new T.Shape();
+      fan.moveTo(0, 0);
+      for (let i = -16; i <= 16; i++) {
+        const a = i * 0.076,
+          r = i ? 0.035 + 0.0017 * Math.cos(i * 2.8) : 0.024;
+        fan.lineTo(Math.sin(a) * r, Math.cos(a) * r);
       }
       fan.closePath();
-      shapes.ginkgoFan=new T.ShapeGeometry(fan);
+      shapes.ginkgoFan = new T.ShapeGeometry(fan);
     }
-    add('ginkgoFan',.12,.00081,.04,1,1,1,0xd9b23a,'white',-pi/2,.7,0,'petal');
-    for(let j=-5;j<=5;j++){
-      const a=j*.185+.7;
-      line(.12,.00089,.04,.12-.029*Math.sin(a),.00089,.04-.029*Math.cos(a),.00018,0xb89332);
+    add('ginkgoFan', 0.12, 0.00081, 0.04, 1, 1, 1, 0xd9b23a, 'white', -pi / 2, 0.7, 0, 'petal');
+    for (let j = -5; j <= 5; j++) {
+      const a = j * 0.185 + 0.7;
+      line(0.12, 0.00089, 0.04, 0.12 - 0.029 * Math.sin(a), 0.00089, 0.04 - 0.029 * Math.cos(a), 0.00018, 0xb89332);
     }
     line(0.12, 0.0008, 0.04, 0.15, 0.0008, 0.08, 0.001, 0x8a6a2a, 'pole', 'white', 'petal');
-    for (let k = 0; k < 9; k++) add('pebble', -0.35 + k * 0.085, 0.0006, 0.24 + 0.012 * Math.sin(k * 2.1), 0.012, 0.001, 0.008, 0x6a5a48, 'white', 0, k, 0, 'petal');
+    for (let k = 0; k < 9; k++)
+      add(
+        'pebble',
+        -0.35 + k * 0.085,
+        0.0006,
+        0.24 + 0.012 * Math.sin(k * 2.1),
+        0.012,
+        0.001,
+        0.008,
+        0x6a5a48,
+        'white',
+        0,
+        k,
+        0,
+        'petal',
+      );
   });
   lightSwitch(0.875, 1.25, -0.485, pi);
   const x = -2.387,

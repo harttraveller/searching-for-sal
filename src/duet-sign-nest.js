@@ -1,3 +1,4 @@
+import { sectioned, sweep } from "./assets/wildlife.js";
 // An old house sparrows' nest on top of the Lenox Books sign. The trim
 // along the top of the sign makes a dry shelf under the stone drip, and a
 // pair of sparrows wedged their nest there in April, against the lump of
@@ -156,21 +157,60 @@ const seg = (p, q, r, c) =>
   line(p[0], p[1], p[2], q[0], q[1], q[2], r, c, "duetStraw");
 
 function body(r) {
-  for (const L of lumps)
-    ball(
-      L.c[0],
-      L.c[1],
-      L.c[2],
-      L.r[0] * 2,
-      L.r[1] * 2,
-      L.r[2] * 2,
-      0xc8b89a,
-      "duetHay",
-    );
-  // The door: a dark hollow in the face of the dome, toward the street.
-  ball(0.012, 0.064, 0.139, 0.088, 0.07, 0.022, 0x17120d);
-  ball(0.012, 0.061, 0.133, 0.07, 0.058, 0.02, 0x0c0907);
-  // Straw wrapped every which way over the lumps.
+  // One continuous mass bridges the packed tufts at the corners.
+  sectioned(
+    "wovenBase",
+    [
+      [0, 0.156, 0.099, 0.012, -0.014],
+      [0.024, 0.184, 0.109, 0.017, -0.014],
+      [0.056, 0.186, 0.109, 0.012],
+      [0.083, 0.165, 0.104, 0.012],
+      [0.101, 0.114, 0.084, 0.01],
+      [0.116, 0.083, 0.041, 0.058],
+      [0.124, 0.041, 0.027, 0.074],
+      [0.126, 0, 0, 0.074],
+    ],
+    0xb19a72,
+    "duetHay",
+    38,
+  );
+  group(
+    0.012,
+    0.064,
+    0.14,
+    0,
+    () => {
+      sectioned(
+        "nestEntry",
+        [
+          [-0.025, 0, 0],
+          [-0.024, 0.039, 0.032],
+          [-0.005, 0.04, 0.032],
+          [0, 0.043, 0.035],
+        ],
+        0x26190d,
+      );
+      for (let j = 0; j < 6; j++) {
+        const a = 0.042 + j * 0.0028;
+        const pts = Array.from({ length: 25 }, (_, k) => {
+          const t = (k * pi) / 12;
+          return [a * cos(t), 0.008 - j * 0.003 + 0.002 * sin(t * 6 + j), a * 0.8 * sin(t), 0.0021];
+        });
+        sweep("thatchRim" + j, pts, straw[j % straw.length], "white", 6, 38);
+      }
+    },
+    1,
+    pi / 2,
+  );
+  for (let j = 0; j < 16; j++) {
+    const y = 0.008 + j * 0.006;
+    const pts = Array.from({ length: 31 }, (_, k) => {
+      const t = (k * pi) / 15,
+        z = (0.116 - 0.025 * (j / 16) ** 5) * cos(t) + 0.012;
+      return [(0.187 - 0.068 * (j / 16) ** 5) * sin(t), y + 0.006 * sin(t * 5 + j), z, 0.0022];
+    });
+    sweep("nestWeft" + j, pts, straw[j % straw.length], "white", 5, 48);
+  }
   const total = lumps.reduce((a, L) => a + L.weight, 0);
   for (let i = 0; i < 190; i++) {
     let pick = r(0, total),
@@ -192,9 +232,7 @@ function body(r) {
     for (let k = 1; k <= 4; k++) {
       const s = (k / 4) * len,
         b = a + wob * 0.6 * (k / 4);
-      const q = [0, 1, 2].map(
-        (j) => p0[j] + s * (cos(b) * t1[j] + sin(b) * t2[j]),
-      );
+      const q = [0, 1, 2].map((j) => p0[j] + s * (cos(b) * t1[j] + sin(b) * t2[j]));
       // Some ends stick out instead of lying down.
       const out = k === 4 && i % 7 === 0 ? 0.012 : 0;
       const next = clamp(settle(L, q, lift + out), L === lumps[4]);
@@ -210,16 +248,8 @@ function body(r) {
   for (let k = 0; k < 16; k++) {
     const a = (k / 16) * pi * 2,
       b = a + 0.55 + r(0, 0.3);
-    const p = [
-      0.012 + 0.047 * cos(a),
-      0.064 + 0.037 * sin(a),
-      0.146 + r(-0.003, 0.003),
-    ];
-    const q = [
-      0.012 + 0.05 * cos(b),
-      0.064 + 0.04 * sin(b),
-      0.146 + r(-0.003, 0.003),
-    ];
+    const p = [0.012 + 0.047 * cos(a), 0.064 + 0.037 * sin(a), 0.146 + r(-0.003, 0.003)];
+    const q = [0.012 + 0.05 * cos(b), 0.064 + 0.04 * sin(b), 0.146 + r(-0.003, 0.003)];
     seg(p, q, 0.0017, straw[(k * 3) % straw.length]);
   }
   // Ends hanging over the front of the trim, and off the left spill.
@@ -234,11 +264,7 @@ function body(r) {
     let q = [x + r(-0.01, 0.01), 0.0005, shelf.edge + r(0.003, 0.009)];
     seg(p, q, rad, col);
     for (let k = 1; k <= 3; k++) {
-      const n = [
-        q[0] + sin(curl * k) * 0.012,
-        q[1] - drop / 3,
-        max(shelf.edge + 0.003, q[2] + r(-0.003, 0.006)),
-      ];
+      const n = [q[0] + sin(curl * k) * 0.012, q[1] - drop / 3, max(shelf.edge + 0.003, q[2] + r(-0.003, 0.006))];
       seg(q, n, rad, col);
       q = n;
     }
@@ -253,78 +279,23 @@ function body(r) {
       tip = [x + sin(lean) * h * 0.4, base[1] + h, z + 0.012 + r(0, 0.03)];
     if (z < shelf.dripOut + 0.01) tip[1] = min(tip[1], shelf.drip - 0.005);
     seg(base, tip, 0.0007, 0xb8a97c);
-    add(
-      "ball",
-      tip[0],
-      tip[1] + 0.006,
-      tip[2],
-      0.004,
-      0.014,
-      0.004,
-      0x9a8a5e,
-      "white",
-      0.1 * lean,
-      0,
-      lean * 0.4,
-    );
+    add("ball", tip[0], tip[1] + 0.006, tip[2], 0.004, 0.014, 0.004, 0x9a8a5e, "white", 0.1 * lean, 0, lean * 0.4);
   }
   // Floss woven through the straw: three colours wrapped across the dome.
-  for (const [k, col] of [
-    floss.red,
-    floss.gold,
-    floss.purple,
-    floss.red,
-    floss.gold,
-  ].entries()) {
+  for (const [k, col] of [floss.red, floss.gold, floss.purple, floss.red, floss.gold].entries()) {
     const L = lumps[k % 2],
       th = 0.6 + k * 1.3,
       ph = 0.5 + 0.2 * k;
     let prev = clamp(onLump(L, th, ph, 0.004), false);
     for (let j = 1; j <= 9; j++) {
-      const next = clamp(
-        onLump(
-          L,
-          th + j * 0.28,
-          ph + 0.18 * sin(j * 1.1 + k),
-          0.004 + 0.002 * (j % 2),
-        ),
-        false,
-      );
+      const next = clamp(onLump(L, th + j * 0.28, ph + 0.18 * sin(j * 1.1 + k), 0.004 + 0.002 * (j % 2)), false);
       seg(prev, next, 0.0011, col);
       prev = next;
     }
   }
   // Celeste's tulle, pulled into a wisp, and two feathers.
-  add(
-    "ball",
-    -0.095,
-    0.078,
-    0.105,
-    0.05,
-    0.026,
-    0.034,
-    0xf3efe7,
-    "white",
-    0.2,
-    0.5,
-    0.1,
-    "fur",
-  );
-  add(
-    "ball",
-    -0.12,
-    0.058,
-    0.115,
-    0.03,
-    0.018,
-    0.026,
-    0xf6f2ec,
-    "white",
-    -0.1,
-    0.9,
-    0.2,
-    "fur",
-  );
+  add("ball", -0.095, 0.078, 0.105, 0.05, 0.026, 0.034, 0xf3efe7, "white", 0.2, 0.5, 0.1, "fur");
+  add("ball", -0.12, 0.058, 0.115, 0.03, 0.018, 0.026, 0xf6f2ec, "white", -0.1, 0.9, 0.2, "fur");
   plume(0.07, 0.105, 0.095, 0.7, 0.034, 0.016, 0x8b7a66, -0.75, 0.25);
   plume(-0.05, 0.03, 0.135, -0.4, 0.026, 0.013, 0xece4d6, -1.2, -0.2);
 }

@@ -53,10 +53,37 @@ function salts(x, z) {
   group(x, 0, z, 0.142, () => {
     for (let j = 0; j < 3; j++) {
       let d = j * 0.085;
-      add('round',d,.044,0,.062,.088,.062,j % 2 ? 0xfaf3e9 : 0x775335);
-      const top=perforated('saltLid',.062,0,.003,Array.from({length:5},(_,i)=>[.012*sin(i*1.257),.012*cos(i*1.257),.0023]));
-      add(top,d,.098,0,1,1,1,steel,'white',0,0,0,'metal');
-      add(loft('saltShoulder',[[.082,.03],[.087,.034],[.097,.032],[.099,.031],[.099,.029],[.082,.029]]),d,0,0,1,1,1,steel,'white',0,0,0,'metal');
+      add('round', d, 0.044, 0, 0.062, 0.088, 0.062, j % 2 ? 0xfaf3e9 : 0x775335);
+      const top = perforated(
+        'saltLid',
+        0.062,
+        0,
+        0.003,
+        Array.from({ length: 5 }, (_, i) => [0.012 * sin(i * 1.257), 0.012 * cos(i * 1.257), 0.0023]),
+      );
+      add(top, d, 0.098, 0, 1, 1, 1, steel, 'white', 0, 0, 0, 'metal');
+      add(
+        loft('saltShoulder', [
+          [0.082, 0.03],
+          [0.087, 0.034],
+          [0.097, 0.032],
+          [0.099, 0.031],
+          [0.099, 0.029],
+          [0.082, 0.029],
+        ]),
+        d,
+        0,
+        0,
+        1,
+        1,
+        1,
+        steel,
+        'white',
+        0,
+        0,
+        0,
+        'metal',
+      );
     }
   });
 }
@@ -65,38 +92,128 @@ function lunch() {
   box(0, 0.001, 0, 0.306, 0.002, 0.274, 0xfbf5ed, 'white', 0.031);
   for (let i = 0; i < 2; i++) {
     let x = (i - 0.5) * 0.125;
-    const bread=loft('rye',[[0,0],[0,.045,.073],[.005,.054,.083],[.012,.056,.085],[.021,.052,.079],[.027,.04,.068],[.029,0]]);
-    add(bread,x,.002,0,1,.71,1,0xc28b3c);
-    for(let j=0;j<5;j++){
-      const a=1.257*j;
-      add('ball',x+.026*cos(a),.023,.048*sin(a),.069,.011,.072,0xbc5434);
-      add('ball',x+.034*cos(a),.034,.049*sin(a),.056,.014,.085,j%2?0x6b8939:0x39502b,'white',.12,a);
-      add('ball',x+.023*sin(a),.044,.05*cos(a),.066,.016,.08,0xa93d37);
+    const bread = loft('rye', [
+      [0, 0],
+      [0, 0.045, 0.073],
+      [0.005, 0.054, 0.083],
+      [0.012, 0.056, 0.085],
+      [0.021, 0.052, 0.079],
+      [0.027, 0.04, 0.068],
+      [0.029, 0],
+    ]);
+    add(bread, x, 0.002, 0, 1, 0.71, 1, 0xc28b3c);
+    for (let j = 0; j < 5; j++) {
+      const a = 1.257 * j;
+      add('ball', x + 0.026 * cos(a), 0.023, 0.048 * sin(a), 0.069, 0.011, 0.072, 0xbc5434);
+      add(
+        'ball',
+        x + 0.034 * cos(a),
+        0.034,
+        0.049 * sin(a),
+        0.056,
+        0.014,
+        0.085,
+        j % 2 ? 0x6b8939 : 0x39502b,
+        'white',
+        0.12,
+        a,
+      );
+      add('ball', x + 0.023 * sin(a), 0.044, 0.05 * cos(a), 0.066, 0.016, 0.08, 0xa93d37);
     }
-    eased(x,.04,0,.093,.004,.131,0xf0bf64,.17);
-    add(bread,x,.049,0,1,1,1,0xdb973d);
+    eased(x, 0.04, 0, 0.093, 0.004, 0.131, 0xf0bf64, 0.17);
+    add(bread, x, 0.049, 0, 1, 1, 1, 0xdb973d);
     line(x, 0.058, 0, x + 0.011, 0.119, 0.004, 0.0016, birch);
     box(x + 0.016, 0.116, 0.005, 0.018, 0.012, 0.002, i ? red : blue);
   }
-  for (let i = 0; i < 20; i++)
-    ball(0.062 + 0.03 * sin(i), 0.077, 0.044 * cos(7 * i), 0.003, 0.003, 0.0018, inkBlack);
+  for (let i = 0; i < 20; i++) ball(0.062 + 0.03 * sin(i), 0.077, 0.044 * cos(7 * i), 0.003, 0.003, 0.0018, inkBlack);
 }
 function kettle(x, z) {
   group(x, 0, z, -0.17, () => {
-    add(loft('blueKettle',[[0,0],[0,.079],[.009,.104],[.029,.12],[.055,.129],[.082,.13],[.112,.12],[.14,.098],[.164,.069],[.171,.054]],36),0,0,0,1,1,1,0x2c5772,'white',0,0,0,'porcelain');
+    add(
+      loft(
+        'blueKettle',
+        [
+          [0, 0],
+          [0, 0.079],
+          [0.009, 0.104],
+          [0.029, 0.12],
+          [0.055, 0.129],
+          [0.082, 0.13],
+          [0.112, 0.12],
+          [0.14, 0.098],
+          [0.164, 0.069],
+          [0.171, 0.054],
+        ],
+        36,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0x2c5772,
+      'white',
+      0,
+      0,
+      0,
+      'porcelain',
+    );
     pole(0, 0.175, 0, 0.062, 0.021, steel);
     pole(0, 0.201, 0, 0.023, 0.034, wood);
     ring(0, 0.193, 0, 0.112, 0.012, brass);
     ring(0, 0.194, 0, 0.111, 0.008, wood);
-    add(loft('kettleSpout',[[0,.039],[.056,.03],[.112,.019],[.132,.019],[.14,.023],[.14,.018],[.121,.015],[.032,.028]]),.095,.11,0,1,1,1,steel,'white',0,0,-.79,'metal');
+    add(
+      loft('kettleSpout', [
+        [0, 0.039],
+        [0.056, 0.03],
+        [0.112, 0.019],
+        [0.132, 0.019],
+        [0.14, 0.023],
+        [0.14, 0.018],
+        [0.121, 0.015],
+        [0.032, 0.028],
+      ]),
+      0.095,
+      0.11,
+      0,
+      1,
+      1,
+      1,
+      steel,
+      'white',
+      0,
+      0,
+      -0.79,
+      'metal',
+    );
   });
 }
 function spectacles(x, z, yaw) {
   group(x, 0, z, yaw, () => {
     for (let j of [-1, 1]) {
       ring(0.034 * j, 0.006, 0, 0.025, 0.00171, brass, half);
-      add('round',.034*j,.006,0,.048,.001,.048,0x9cc4c8,'white',0,0,0,'bottleglass');
-      add(pipe('ear'+j,[[j*.059,.006,0],[j*.063,.017,.04],[j*.067,.032,.105],[j*.068,.023,.119],[j*.069,.002,.132]],.0021),0,0,0,1,1,1,wood);
+      add('round', 0.034 * j, 0.006, 0, 0.048, 0.001, 0.048, 0x9cc4c8, 'white', 0, 0, 0, 'bottleglass');
+      add(
+        pipe(
+          'ear' + j,
+          [
+            [j * 0.059, 0.006, 0],
+            [j * 0.063, 0.017, 0.04],
+            [j * 0.067, 0.032, 0.105],
+            [j * 0.068, 0.023, 0.119],
+            [j * 0.069, 0.002, 0.132],
+          ],
+          0.0021,
+        ),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        wood,
+      );
       ring(j * 0.06, 0.007, 0, 0.0032, 0.00094, steel, half);
     }
     line(-0.01, 0.006, 0, 0.01, 0.006, 0, 0.0015, brass);
@@ -373,10 +490,7 @@ export function homeDesk(id) {
       jot('mail' + id, 0.627, 0.002, 0.338, 0.25, 0.056, stock, words, opts);
     }
     if (id === 1 || id === 6 || id === 5) {
-      const list = [12, 71, 19, 5, 67, 53, 20, 61, 3, 11, 74, 49, 66, 45, 31, 32, 65, 7, 9].slice(
-        id,
-        id + id * 2 + 5,
-      );
+      const list = [12, 71, 19, 5, 67, 53, 20, 61, 3, 11, 74, 49, 66, 45, 31, 32, 65, 7, 9].slice(id, id + id * 2 + 5);
       books(list, -1.103, 0.001, -0.168, 1.172, 0.26);
       stack([8 + id, 16 + id, 36 + id, 71 - id], -0.499, 0, 0.135, 0.171);
     }
@@ -390,13 +504,12 @@ export function homeDesk(id) {
           let x = -0.557 + i * 0.073;
           photograph((i + j * 9) % 16, x, 0.1062, z, 0.065, 0, -half);
           for (let s of [-1, 1])
-            for (let k = 0; k < 3; k++)
-              box(x + 0.02 * k - 0.02, 0.1062, z + 0.037 * s, 0.009, 0.0006, 0.005, straw);
+            for (let k = 0; k < 3; k++) box(x + 0.02 * k - 0.02, 0.1062, z + 0.037 * s, 0.009, 0.0006, 0.005, straw);
         }
       }
       line(-0.637, 0.116, 0.103, -0.467, 0.128, 0.176, 0.009, inkBlack);
       ring(-0.411, 0.135, 0.192, 0.061, 0.009, inkBlack, half);
-      add('round',-.411,.135,.192,.112,.003,.112,0xb4ced9,'white',0,0,0,'bottleglass');
+      add('round', -0.411, 0.135, 0.192, 0.112, 0.003, 0.112, 0xb4ced9, 'white', 0, 0, 0, 'bottleglass');
       // Her own short, frame by frame, on graph paper: the dope sheet.
       jot(
         'ruthEdit',
@@ -486,15 +599,25 @@ export function homeDesk(id) {
     if (id === 5) {
       group(0.06, 0, 0.073, 0.081, () => {
         box(0, 0.012, 0, 0.583, 0.023, 0.466, inkBlack);
-        for (let s of [-1, 1])
-          plane(0.136 * s, 0.024, 0, 0.264, 0.399, cream, artFor(key, Number(s > 0)), 0, -half);
+        for (let s of [-1, 1]) plane(0.136 * s, 0.024, 0, 0.264, 0.399, cream, artFor(key, Number(s > 0)), 0, -half);
         pencil(0.093, 0.026, 0.09, 0.56, 0xefb845);
       });
       cup(0.529, 0, -0.141, green, 0.218);
     }
     if (id === 6) {
-      envelope(0.051, 0.001, 0.143, 0.416, 'Miss Maureen Russell|7 Grove Street|New York NY 10014', 0xf1dcb4, { who: 'artie', when: null });
-      envelope(0.124, 0.004, 0.171, 0.184, 'Letters to the Editor|The Village Gazette|49 Hudson Street|New York NY 10014', 0xf6efe0, { who: 'artie', when: null });
+      envelope(0.051, 0.001, 0.143, 0.416, 'Miss Maureen Russell|7 Grove Street|New York NY 10014', 0xf1dcb4, {
+        who: 'artie',
+        when: null,
+      });
+      envelope(
+        0.124,
+        0.004,
+        0.171,
+        0.184,
+        'Letters to the Editor|The Village Gazette|49 Hudson Street|New York NY 10014',
+        0xf6efe0,
+        { who: 'artie', when: null },
+      );
       // A letter to the paper, in its third draft.
       jot(
         'artieMemo',
@@ -514,7 +637,7 @@ export function homeDesk(id) {
   });
 }
 function brushes(x, z, r, n) {
-  brushesInPot(x,0,z,r,n,wood);
+  brushesInPot(x, 0, z, r, n, wood);
 }
 
 function repair() {
@@ -578,9 +701,9 @@ function repair() {
   pencil(0.047, 0.032, 0.239, 0.117);
 }
 function linkAt(x, y, z) {
-  group(x,y,z,.34,()=>{
+  group(x, y, z, 0.34, () => {
     link();
-    ball(.007,.008,.002,.0022,.0022,.0022,0xa9a497);
+    ball(0.007, 0.008, 0.002, 0.0022, 0.0022, 0.0022, 0xa9a497);
   });
 }
 function edDesk() {
@@ -809,7 +932,22 @@ function pin(x, z, a) {
   group(x, 0.00088, z, a, () => {
     line(0, 0, 0, 0.054, 0, 0, 0.00077, inkBlack);
     ring(0, 0, 0.003, 0.003, 0.00071, 0x524339, half);
-    add(pipe('bobbyPin',Array.from({length:11},(_,i)=>[.005*i,0,.0057+.0016*(i%2)]),.00076,36,6),0,0,0,1,1,1,inkBlack);
+    add(
+      pipe(
+        'bobbyPin',
+        Array.from({ length: 11 }, (_, i) => [0.005 * i, 0, 0.0057 + 0.0016 * (i % 2)]),
+        0.00076,
+        36,
+        6,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      inkBlack,
+    );
   });
 }
 function june() {

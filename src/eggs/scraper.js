@@ -18,18 +18,30 @@ export function scraper(id) {
     pole(x + e * 0.15, 0.17, z, 0.011, 0.22, iron, 'white', 'metal');
     ball(x + e * 0.15, 0.29, z, 0.034, 0.042, 0.034, iron, 'white', 'metal');
   }
-  for(const s of [-1,1]) {
-    pole(x+.15*s,.065,z,.021,.012,iron);
-    pole(x+.15*s,.26,z,.015,.012,iron);
-    line(x+.15*s,.096,z,x+.103*s,.146,z,.005,iron);
+  for (const s of [-1, 1]) {
+    pole(x + 0.15 * s, 0.065, z, 0.021, 0.012, iron);
+    pole(x + 0.15 * s, 0.26, z, 0.015, 0.012, iron);
+    line(x + 0.15 * s, 0.096, z, x + 0.103 * s, 0.146, z, 0.005, iron);
   }
-  for(let i=-14;i<=14;i++){
-    const u=i*.0102,t=u/.15;
-    const h=.144+.012*t*t;
-    box(x+u,h,z,.0106,.012,.027,iron,'white',0,0,.16*t,'metal');
-    box(x+u,h+.006,z,.0106,.001,.025-.014*t*t,
-      [0xbbb6ad,0xaba59d,0x89847a,0x6a655e,0x4b4641,iron][Math.floor(Math.abs(i)/3)],
-      'white',0,0,.16*t,'alloy');
+  for (let i = -14; i <= 14; i++) {
+    const u = i * 0.0102,
+      t = u / 0.15;
+    const h = 0.144 + 0.012 * t * t;
+    box(x + u, h, z, 0.0106, 0.012, 0.027, iron, 'white', 0, 0, 0.16 * t, 'metal');
+    box(
+      x + u,
+      h + 0.006,
+      z,
+      0.0106,
+      0.001,
+      0.025 - 0.014 * t * t,
+      [0xbbb6ad, 0xaba59d, 0x89847a, 0x6a655e, 0x4b4641, iron][Math.floor(Math.abs(i) / 3)],
+      'white',
+      0,
+      0,
+      0.16 * t,
+      'alloy',
+    );
   }
   touch(x, 0.15, z, 0.2, 1.9, 'Scrape your shoes', (audio, notify) => {
     audio.egg?.('scrape');

@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import * as T from 'three';
 import {
   add,
@@ -25,7 +26,16 @@ import { eased } from './edges.js';
 import { toyShop } from './toys/index.js';
 import { counterTop } from './toys/counter.js';
 import { railway, railControl } from './railway.js';
-import { nestingDoll, balloonSway, balloonHandle, rocker, puppetPose, puppetHandle, abcBlocks, pullBox } from './toys/answers-45.js';
+import {
+  nestingDoll,
+  balloonSway,
+  balloonHandle,
+  rocker,
+  puppetPose,
+  puppetHandle,
+  abcBlocks,
+  pullBox,
+} from './toys/answers-45.js';
 const { sin, cos, atan2 } = Math;
 const red = 0xb63826,
   blue = 0x287887,
@@ -162,55 +172,91 @@ function play(c, i, r) {
     207,
     'center',
   );
-  ink(
-    c,
-    fg,
-    'bold 12px Arial',
-    title[i % title.length].split('|')[1],
-    119,
-    221,
-    171,
-    'center',
-  );
+  ink(c, fg, 'bold 12px Arial', title[i % title.length].split('|')[1], 119, 221, 171, 'center');
   rect(191, 188, 29, 17, '#fff1cd');
   ink(c, '#26222a', '12px Arial', (i % 29) + 6 + '.95', 192, 201, 28);
   stains(c, r, 312);
 }
-function nestEgg(x, y, z, d, c) {
-  if (!shapes.turnedDoll) {
-    const p = [
-      [0, 0],
-      [0.245, 0],
-      [0.323, 0.062],
-      [0.347, 0.193],
-      [0.305, 0.435],
-      [0.254, 0.537],
-      [0.273, 0.689],
-      [0.226, 0.874],
-      [0.134, 0.968],
-      [0.033, 1],
-      [0, 0.998],
-    ];
-    shapes.turnedDoll = new T.LatheGeometry(
-      p.map(([x, y]) => new T.Vector2(x, y)),
-      24,
-    );
-  }
+function nestEgg(x, y, z, d, c, part = 'both') {
   group(
     x,
     y,
     z,
     0,
     () => {
-      add('turnedDoll', 0, 0, 0, 1, 1, 1, c, 'white', 0, 0, 0, 'dew');
+      if (part !== 'lid') {
+        add(
+          loft('nestBase', [
+            [0, 0],
+            [0, 0.245],
+            [0.062, 0.323],
+            [0.193, 0.347],
+            [0.409, 0.309],
+            [0.41, 0.29],
+            [0.432, 0.29],
+            [0.432, 0.276],
+            [0.21, 0.319],
+            [0.079, 0.285],
+            [0.042, 0.238],
+            [0.042, 0],
+          ]),
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          c,
+          'white',
+          0,
+          0,
+          0,
+          'dew',
+        );
+        ring(0, 0.132, 0, 0.343, 0.011, cream, pi / 2);
+        for (const s of [-1, 1])
+          for (let j = 0; j < 3; j++)
+            ball(s * (j * 0.083 + 0.051), 0.265, 0.322 - 0.028 * j, 0.063, 0.111, 0.026, j % 2 ? gold : cream);
+      }
+      if (part === 'base') return;
+      add(
+        loft('nestLid', [
+          [0.411, 0.309],
+          [0.537, 0.254],
+          [0.689, 0.273],
+          [0.874, 0.226],
+          [0.968, 0.134],
+          [1, 0.033],
+          [1, 0],
+          [0.966, 0],
+          [0.94, 0.113],
+          [0.86, 0.194],
+          [0.68, 0.242],
+          [0.532, 0.233],
+          [0.435, 0.273],
+          [0.432, 0.294],
+          [0.411, 0.295],
+          [0.411, 0.309],
+        ]),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        c,
+        'white',
+        0,
+        0,
+        0,
+        'dew',
+      );
       ball(0, 0.711, 0.193, 0.401, 0.397, 0.189, 0xffcb88);
       ring(0, 0.411, 0, 0.314, 0.012, brass, pi / 2);
-      ring(0, 0.132, 0, 0.343, 0.011, cream, pi / 2);
+
       for (let s of [-1, 1]) {
         ball(0.091 * s, 0.729, 0.279, 0.042, 0.046, 0.041, iron);
         ball(0.129 * s, 0.663, 0.253, 0.074, 0.048, 0.046, 0xee704d);
-        for (let j = 0; j < 3; j++)
-          ball(s * (j * 0.083 + 0.051), 0.265, 0.316 - 0.027 * j, 0.063, 0.111, 0.026, j % 2 ? gold : cream);
       }
       ball(0, 0.634, 0.276, 0.072, 0.023, 0.026, red);
       ball(0, 0.849, 0.222, 0.233, 0.057, 0.062, pine);
@@ -260,20 +306,31 @@ function marbles(x, y, z, d) {
       pole(0, 0.853, 0, 0.37, 0.073, brass, 'white', 'metal');
       pole(0, 0.925, 0, 0.047, 0.066, pine);
       ball(0, 0.965, 0, 0.154, 0.091, 0.154, pine);
+      // Let each marble settle against earlier ones. Try a few random drop
+      // points, keeping the deepest available pocket in the jar.
+      const placed = [],
+        random = variation(32156 + Math.round(x * 1000));
       for (let j = 0; j < 88; j++) {
-        const a = j * 2.4,
-          b = 0.293 * Math.sqrt((j % 15) / 15);
-        ball(
-          sin(a) * b,
-          0.109 + Math.floor(j / 15) * 0.118,
-          cos(a) * b,
-          0.141,
-          0.133,
-          0.141,
-          toys[(3 * j + Math.floor(j / 21)) % 8],
-          'white',
-          'dew',
-        );
+        let best = 0.751,
+          spot;
+        for (let i = 0; i < 32; i++) {
+          const a = random(0, pi * 2),
+            r = 0.282 * Math.sqrt(random());
+          const x = r * cos(a),
+            z = r * sin(a);
+          let h = 0.115;
+          for (const [u, y, v] of placed) {
+            const lift = 0.132 ** 2 - (x - u) ** 2 - (z - v) ** 2;
+            if (lift > 0) h = Math.max(h, y + Math.sqrt(lift));
+          }
+          if (h < best) {
+            best = h;
+            spot = [x, h, z];
+          }
+        }
+        if (!spot) break;
+        placed.push(spot);
+        ball(...spot, 0.132, 0.132, 0.132, toys[Math.floor(random() * 8)], 'white', 'dew');
       }
     },
     d,
@@ -301,6 +358,10 @@ function puppet(x, y, z, c, i) {
           line(0.043 * s, -0.265, 0, 0.103 * s, -0.3, 0.01, 0.017, c);
           ball(0.101 * s, -0.301, 0.009, 0.034, 0.034, 0.034, brass);
           line(0.101 * s, -0.3, 0.008, 0.133 * s, h, 0.051, 0.014, beech);
+          ball(0.136 * s, h, 0.064, 0.031, 0.029, 0.039, beech);
+          ball(0.123 * s, h + 0.002, 0.067, 0.014, 0.019, 0.018, beech);
+          ring(0.133 * s, h + 0.016, 0.051, 0.0064, 0.0017, brass);
+          ring(0.143 * s, -0.009, 0, 0.0068, 0.0017, brass);
           line(0.143 * s, 0, 0, 0.133 * s, h, 0.051, 0.0012, cream);
           line(0.031 * s, -0.336, 0, 0.042 * s, -0.408, 0.047, 0.023, beech);
           line(0.042 * s, -0.407, 0.047, 0.052 * s, -0.488, 0.017, 0.02, cream);
@@ -328,38 +389,52 @@ function stock() {
       const w = n === 2 ? 4.19 : n === 0 ? 3.31 : 3.201;
       wall(0, 1.343, 0, w, 2.689, 0.308, n === 0 ? pine : n === 2 ? teal : blue, 'wood');
       for (let s of [-1, 1]) box((w / 2 - 0.039) * s, 1.357, 0.133, 0.064, 2.713, 0.69, beech, 'wood');
-      let levels =
-        n === 1 ? [0.061, 0.627, 1.08, 1.56, 2.037, 2.687] : [0.094, 0.575, 1.013, 1.582, 2.017, 2.61];
+      let levels = n === 1 ? [0.061, 0.627, 1.08, 1.56, 2.037, 2.687] : [0.094, 0.575, 1.013, 1.582, 2.017, 2.61];
       for (let j = 0; j < levels.length; j++) {
         const y = levels[j];
         box(0, y - 0.025, 0.303, w - 0.028, 0.05, 0.426, beech, 'wood');
         box(0, y - 0.035, 0.518, w - 0.043, 0.019, 0.02, n ? red : cream);
         if (j === 5) {
-          if (n === 0)
-            for (let k = 0; k < 4; k++) sailor(-1.181 + k * 0.758, y, 0.308, 0.407 + 0.053 * k, toys[k]);
-          if (n === 1)
-            for (let k = 0; k < 7; k++) nestEgg(-1.251 + k * 0.386, y, 0.295, 0.436 - 0.027 * k, toys[k]);
+          if (n === 0) for (let k = 0; k < 4; k++) sailor(-1.181 + k * 0.758, y, 0.308, 0.407 + 0.053 * k, toys[k]);
+          if (n === 1) for (let k = 0; k < 7; k++) nestEgg(-1.251 + k * 0.386, y, 0.295, 0.436 - 0.027 * k, toys[k]);
           continue;
         }
         if (n === 2 && j === 4) {
-          for (let k = 0; k < 9; k++)
-            puppet(-1.769 + k * 0.441, levels[j + 1] - 0.049, 0.327, toys[(k + 3) % 8], k);
+          for (let k = 0; k < 9; k++) puppet(-1.769 + k * 0.441, levels[j + 1] - 0.049, 0.327, toys[(k + 3) % 8], k);
           continue;
         }
         if (!n && j === 2) {
           for (let k = 0; k < 3; k++) {
             const x = -1.313 + k * 0.467;
-            rocker(x, y, 0.321, () => marbles(x, y, 0.321, 0.392), { title: 'Shake the jar of marbles', again: 'Shake the jar again', sound: 'beads', k: 9, hy: 0.2, radius: 0.16, amp: 0.07, freq: 13, roll: 'x' });
+            rocker(x, y, 0.321, () => marbles(x, y, 0.321, 0.392), {
+              title: 'Shake the jar of marbles',
+              again: 'Shake the jar again',
+              sound: 'beads',
+              k: 9,
+              hy: 0.2,
+              radius: 0.16,
+              amp: 0.07,
+              freq: 13,
+              roll: 'x',
+            });
           }
-          for (let k = 0; k < 9; k++) nestingDoll(nestEgg, 0.053 + k * 0.16, y, 0.351, 0.314 - 0.026 * k, toys[k % 8], toys[(k + 3) % 8]);
+          for (let k = 0; k < 9; k++)
+            nestingDoll(nestEgg, 0.053 + k * 0.16, y, 0.351, 0.314 - 0.026 * k, toys[k % 8], toys[(k + 3) % 8]);
           continue;
         }
         if (n === 2 && j === 2) {
-          for (let k = 0; k < 11; k++)
-          {
+          for (let k = 0; k < 11; k++) {
             const x = -1.837 + 0.366 * k,
               d = r(0.19, 0.354);
-            rocker(x, y, 0.341, () => sailor(x, y, 0.341, d, toys[(k + 1) % 8]), { title: 'Rock the boat', again: 'Rock the boat again', sound: 'block', hy: 0.3 * d, radius: 0.2 * d + 0.03, amp: 0.2, freq: 6 });
+            rocker(x, y, 0.341, () => sailor(x, y, 0.341, d, toys[(k + 1) % 8]), {
+              title: 'Rock the boat',
+              again: 'Rock the boat again',
+              sound: 'block',
+              hy: 0.3 * d,
+              radius: 0.2 * d + 0.03,
+              amp: 0.2,
+              freq: 6,
+            });
           }
           continue;
         }
@@ -415,20 +490,7 @@ function letters(full) {
       const x = -0.482 + i * 0.188;
       const letter = 'ABC123'[i];
       eased(x, 0.428, 0.381, 0.174, 0.184, 0.052, toys[i], 0, 0, 0.084 * sin(i));
-      sign(
-        'ABC' + letter,
-        letter,
-        x,
-        0.431,
-        0.409,
-        0.161,
-        0.158,
-        null,
-        '#fff1ce',
-        'Georgia',
-        0,
-        0.067 * sin(i),
-      );
+      sign('ABC' + letter, letter, x, 0.431, 0.409, 0.161, 0.158, null, '#fff1ce', 'Georgia', 0, 0.067 * sin(i));
       if (i < 3 && full) nestingDoll(nestEgg, x, 0.824, 0, 0.343 - i * 0.071, toys[4 - i], toys[(7 - i) % 8]);
       else if (i < 3) nestEgg(x, 0.824, 0, 0.343 - i * 0.071, toys[4 - i]);
     }
@@ -458,19 +520,7 @@ function balloon(x, z, y, scale, i) {
           ball(0, -drop, 0, 0.752, 0.839, 0.75, cream);
           for (let j = 0; j < 8; j++) {
             const a = j * pi * 0.25;
-            add(
-              'ball',
-              sin(a) * 0.173,
-              -drop,
-              cos(a) * 0.173,
-              0.248,
-              0.851,
-              0.463,
-              toys[(j + i) % 6],
-              'white',
-              0,
-              a,
-            );
+            add('ball', sin(a) * 0.173, -drop, cos(a) * 0.173, 0.248, 0.851, 0.463, toys[(j + i) % 6], 'white', 0, a);
             line(
               0.207 * sin(a),
               -drop - 0.328,
@@ -499,14 +549,18 @@ function electrics() {
     box(0, 0.72, s * 1.089, 3.013, 0.149, 0.055, pine, 'wood');
     let p = [1.374, 0.693, s * 0.891];
     for (let k = 0; k < 24; k++) {
-      const q = [
-        1.374 - k * 0.108,
-        0.684 - 0.061 * sin((pi * (k % 6)) / 6),
-        s * 0.892 - 0.094 * cos(k * 0.47),
-      ];
+      const q = [1.374 - k * 0.108, 0.684 - 0.061 * sin((pi * (k % 6)) / 6), s * 0.892 - 0.094 * cos(k * 0.47)];
       line(...p, ...q, 0.0056, s < 0 ? blue : red);
       p = q;
       if (k % 6 === 0) box(...q, 0.013, 0.036, 0.032, iron);
+    }
+    for (const [x, y, z] of [[1.374, 0.693, s * 0.891], p]) {
+      const color = s < 0 ? blue : red;
+      box(x, 0.778, z, 0.086, 0.046, 0.071, 0x403833);
+      line(x, y, z, x, 0.754, z, 0.0056, color);
+      pole(x, 0.741, z, 0.014, 0.029, brass);
+      pole(x, 0.726, z, 0.018, 0.012, color);
+      for (const u of [-0.03, 0.03]) pole(x + u, 0.753, z, 0.007, 0.007, iron);
     }
   }
   group(0.671, 0, 1.163, 0, () => {
@@ -530,9 +584,7 @@ function electrics() {
     for (let j = -1; j <= 1; j++) {
       const x = 0.136 * j;
       add('pole', x, 0.625, 0.039, 0.044, 0.032, 0.044, brass, 'white', pi / 2);
-      const lamp = capture(() =>
-        ball(x, 0.747, 0.037, 0.033, 0.033, 0.031, j ? 0xdd4425 : 0x71c74d, 'white', 'glow'),
-      );
+      const lamp = capture(() => ball(x, 0.747, 0.037, 0.033, 0.033, 0.031, j ? 0xdd4425 : 0x71c74d, 'white', 'glow'));
       railControl(j + 1, x, 0.625, 0.057, lamp);
     }
   });

@@ -44,8 +44,8 @@ export function notice47(x, z, yaw) {
       box(0, 0, 0, 0.056, 0.085, 0.0006, 0xf2d64a);
       ink('meeting47', 0, 0, 0.0005, 0.052);
     });
-    vessel(0,.091,.003,.0024,.00078,0x9a2a6a,'funnel','metal','white',pi/2);
-    ball(0,.091,.0045,.0016,.0016,.0016,0xb5b8bc,'white','alloy');
+    vessel(0, 0.091, 0.003, 0.0024, 0.00078, 0x9a2a6a, 'funnel', 'metal', 'white', pi / 2);
+    ball(0, 0.091, 0.0045, 0.0016, 0.0016, 0.0016, 0xb5b8bc, 'white', 'alloy');
     line(0, 0.091, 0.0045, 0, 0.091, -0.004, 0.00035, 0xc8ccd0, 'pole', 'white', 'alloy');
     // The lamp on its nail beside it.
     nail([0.05, 0.072, 0.008], [0.05, 0.072, -0.004]);
@@ -76,7 +76,8 @@ export function notice47(x, z, yaw) {
     );
     // A drip of tallow-dark oil on the boards under it, and the trimmings.
     ball(0.05, 0.0003, 0.012, 0.006, 0.0004, 0.005, 0x3a2a1a);
-    for (let k = 0; k < 3; k++) box(0.062 + k * 0.004, 0.0004, 0.02 + k * 0.003, 0.0012, 0.0008, 0.004, 0x2a1a12, 'white', k);
+    for (let k = 0; k < 3; k++)
+      box(0.062 + k * 0.004, 0.0004, 0.02 + k * 0.003, 0.0012, 0.0008, 0.004, 0x2a1a12, 'white', k);
   });
   const [lx, lz] = at2(x, z, yaw, 0.05, 0.01);
   touch(lx, 0.058, lz, 0.01, 0.25, 'Turn up the lampmen’s wick', (audio) => {

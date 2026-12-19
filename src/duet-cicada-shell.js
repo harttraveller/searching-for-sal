@@ -1,4 +1,4 @@
-import {mm,sweep,sectioned,bands,oval} from './assets/wildlife.js';
+import { mm, sweep, sectioned, bands, oval } from './assets/wildlife.js';
 // Two cicada shells on the bark of the plane tree outside 51. In July the
 // nymphs came up out of the pit after seventeen years or four or one, no
 // one on the block knows which, climbed the trunk in the dark and split
@@ -98,33 +98,133 @@ const amber = 0xb57a33,
   eyes = 0x5b3517,
   thread = 0xf1ede2;
 
-function legs(sx,broken){
-  mm(()=>{
-    const s=sx;
-    if(!broken){
-      sweep('cicadaClaw'+s,[[s*4,5,4,1.1],[s*9,8,4,1.5],[s*8,12,2,1.1],[s*7,15,1,.8],[s*5.8,15.4,0,0]],leg);
-      for(let j=0;j<3;j++)sweep('cicadaSpur'+s+j,[[s*8,10+j*1.5,2,.67],[s*6.2,10.2+j*1.5,2,0]],band,'white',6,3);
+function legs(sx, broken) {
+  mm(() => {
+    const s = sx;
+    // Three leg roots converge on the side of the thorax.
+    sweep(
+      'coxa' + s,
+      [
+        [s * 3, 0.4, 4, 0.96],
+        [s * 3.7, 2.1, 3.7, 1.2],
+        [s * 3.9, 4.2, 4, 1.3],
+        [s * 4, 5, 4, 0.91],
+      ],
+      band,
+    );
+    if (!broken) {
+      sweep(
+        'cicadaClaw' + s,
+        [
+          [s * 4, 5, 4, 1.1],
+          [s * 9, 8, 4, 1.5],
+          [s * 8, 12, 2, 1.1],
+          [s * 7, 15, 1, 0.8],
+          [s * 5.8, 15.4, 0, 0],
+        ],
+        leg,
+      );
+      for (let j = 0; j < 3; j++)
+        sweep(
+          'cicadaSpur' + s + j,
+          [
+            [s * 8, 10 + j * 1.5, 2, 0.67],
+            [s * 6.2, 10.2 + j * 1.5, 2, 0],
+          ],
+          band,
+          'white',
+          6,
+          3,
+        );
     }
-    for(const j of [-1,1])sweep('cicadaLimb'+j+s,[[s*3,2.5+j*2,4,.8],[s*7,1+j*3,3,.85],[s*9.5,1+j*4,4,.71],[s*11,1+j*7,.6,.42],[s*12,1+j*8,0,0]],leg);
+    for (const j of [-1, 1])
+      sweep(
+        'cicadaLimb' + j + s,
+        [
+          [s * 3, 2.5 + j * 2, 4, 0.8],
+          [s * 7, 1 + j * 3, 3, 0.85],
+          [s * 9.5, 1 + j * 4, 4, 0.71],
+          [s * 11, 1 + j * 7, 0.6, 0.42],
+          [s * 12, 1 + j * 8, 0, 0],
+        ],
+        leg,
+      );
   });
 }
-function shell(broken){
-  mm(()=>{
-    sectioned('cicadaBack',[[-17,0,0,4],[-15,2.8,3,4],[-10,4.75,4.1,4.2],[-4,5.5,4.5,4.6],[-1,5.4,4.5,4.9],[2,6,5.2,5.5],[6,6,5,5.6],[9,5.1,3.9,5.4],[9.4,4.6,3.6,5.4],[7.8,4.2,3.2,5.4],[7,0,0,5]],0xffffff,bands('shellAmber','#ba7d30','#8d5726',8));
-    if(!broken)sectioned('cicadaBrow',[[7,0,0,5.3],[8.4,4.8,3.6,5.3],[11,5,4,5.4],[13,4.7,3.4,5.4],[14,2.5,2,5.2],[14.4,0,0,5]],amber);
-    else oval(0,7.98,5.4,8.4,.6,6.5,0x29150c);
-    oval(0,4.3,10.4,2.3,9,.8,0x311800);
-    for(const s of [-1,1]){
-      if(!broken){
-        oval(s*4.5,11.8,6.2,2.81,2.93,3.27,eyes);
-        sweep('cicadaFeel'+s,[[s*1.8,13,7,.24],[s*3,15,7,.2],[s*4,16,6,0]],leg);
+function shell(broken) {
+  mm(() => {
+    sectioned(
+      'cicadaBack',
+      [
+        [-17, 0, 0, 4],
+        [-15, 2.8, 3, 4],
+        [-10, 4.75, 4.1, 4.2],
+        [-4, 5.5, 4.5, 4.6],
+        [-1, 5.4, 4.5, 4.9],
+        [2, 6, 5.2, 5.5],
+        [6, 6, 5, 5.6],
+        [9, 5.1, 3.9, 5.4],
+        [9.4, 4.6, 3.6, 5.4],
+        [7.8, 4.2, 3.2, 5.4],
+        [7, 0, 0, 5],
+      ],
+      0xffffff,
+      bands('shellAmber', '#ba7d30', '#8d5726', 8),
+    );
+    if (!broken)
+      sectioned(
+        'cicadaBrow',
+        [
+          [7, 0, 0, 5.3],
+          [8.4, 4.8, 3.6, 5.3],
+          [11, 5, 4, 5.4],
+          [13, 4.7, 3.4, 5.4],
+          [14, 2.5, 2, 5.2],
+          [14.4, 0, 0, 5],
+        ],
+        amber,
+      );
+    else oval(0, 7.98, 5.4, 8.4, 0.6, 6.5, 0x29150c);
+    oval(0, 4.3, 10.4, 2.3, 9, 0.8, 0x311800);
+    for (const s of [-1, 1]) {
+      if (!broken) {
+        oval(s * 4.5, 11.8, 6.2, 2.81, 2.93, 3.27, eyes);
+        sweep(
+          'cicadaFeel' + s,
+          [
+            [s * 1.8, 13, 7, 0.24],
+            [s * 3, 15, 7, 0.2],
+            [s * 4, 16, 6, 0],
+          ],
+          leg,
+        );
       }
-      sweep('cicadaSplit'+s,[[0,-.3,9.4,0],[s*1,2,10.9,.45],[s*1.3,6,11,.48],[s*.9,8.6,10,0]],amber);
-      sweep('cicadaThread'+s,[[s*.5,2,10.8,.23],[s*1,1,12,.17],[s*1.5,-3,13,.13],[s*1,-5+s,11,0]],thread,'white',5);
-      oval(s*5,0,7.6,3.6,9,2.4,band,0,0,-s*.28);
+      sweep(
+        'cicadaSplit' + s,
+        [
+          [0, -0.3, 9.4, 0],
+          [s * 1, 2, 10.9, 0.45],
+          [s * 1.3, 6, 11, 0.48],
+          [s * 0.9, 8.6, 10, 0],
+        ],
+        amber,
+      );
+      sweep(
+        'cicadaThread' + s,
+        [
+          [s * 0.5, 2, 10.8, 0.23],
+          [s * 1, 1, 12, 0.17],
+          [s * 1.5, -3, 13, 0.13],
+          [s * 1, -5 + s, 11, 0],
+        ],
+        thread,
+        'white',
+        5,
+      );
+      oval(s * 5, 0, 7.6, 3.6, 9, 2.4, band, 0, 0, -s * 0.28);
     }
   });
-  for(const s of [-1,1])legs(s,broken&&s>0);
+  for (const s of [-1, 1]) legs(s, broken && s > 0);
 }
 
 export function cicadaShell() {

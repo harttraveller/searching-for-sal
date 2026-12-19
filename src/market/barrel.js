@@ -59,14 +59,33 @@ function barrel() {
 
 function bowls() {
   group(-11.55, 0, 2.32, 0.4, () => {
-    vessel(0,0,0,.065,.044,0x8e2e2a,'bowl');
-    for(let i=0;i<61;i++){
-      const r=.0065*Math.sqrt(i);
-      add('pebble',r*Math.cos(i*2.4),.039+.003*Math.sin(3.1*i),r*Math.sin(i*2.4),.012,.008,.011,i%2?0x734527:0x4d3018);
+    vessel(0, 0, 0, 0.065, 0.044, 0x8e2e2a, 'bowl');
+    for (let i = 0; i < 61; i++) {
+      const r = 0.0065 * Math.sqrt(i);
+      add(
+        'pebble',
+        r * Math.cos(i * 2.4),
+        0.039 + 0.003 * Math.sin(3.1 * i),
+        r * Math.sin(i * 2.4),
+        0.012,
+        0.008,
+        0.011,
+        i % 2 ? 0x734527 : 0x4d3018,
+      );
     }
     pole(0, 0.036, 0, 0.055, 0.004, 0x5b3a22);
-    for (let k = 0; k < 9; k++) add('pebble', 0.07 * Math.cos(k * 2.3) * 0.4 + 0.12, 0.004, 0.06 * Math.sin(k * 1.7), 0.01, 0.006, 0.009, 0x5b3a22);
-    vessel(0,0,.16,.06,.044,0xd9d6cc,'bowl');
+    for (let k = 0; k < 9; k++)
+      add(
+        'pebble',
+        0.07 * Math.cos(k * 2.3) * 0.4 + 0.12,
+        0.004,
+        0.06 * Math.sin(k * 1.7),
+        0.01,
+        0.006,
+        0.009,
+        0x5b3a22,
+      );
+    vessel(0, 0, 0.16, 0.06, 0.044, 0xd9d6cc, 'bowl');
     pole(0, 0.038, 0.16, 0.052, 0.002, 0x4d5d63, 'white', 'dew');
   });
 }

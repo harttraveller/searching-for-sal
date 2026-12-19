@@ -1,3 +1,5 @@
+import {cutout} from './assets/yard-details.js';
+import { bloom, vane, oval, sweep, mm, sectioned, clothFold } from "./assets/wildlife.js";
 // An honour-system flower stand against Tiny Town's bulkhead at 45, by the
 // pier it shares with 47. Vera, on the fourth floor of 47, still rides the
 // Staten Island boat most mornings to meet Dolly coming in to work, and in
@@ -9,16 +11,7 @@
 // when the wind comes down the street; lean in to smell them and a petal
 // lets go and goes off over the sidewalk. A coin can go in the can.
 import * as T from "three";
-import {
-  add,
-  plane,
-  ring,
-  group,
-  canvas,
-  shapes,
-  animateParts,
-  pi,
-} from "./render.js";
+import { add, line, plane, ring, group, canvas, shapes, animateParts, pi } from "./render.js";
 import { write } from "./handwriting.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
@@ -92,8 +85,7 @@ function canvases() {
     c.fillStyle = "#e9e1cf";
     c.fillRect(0, 0, w, h);
     for (let i = 0; i < 2400; i++) {
-      c.fillStyle =
-        r() < 0.5 ? "rgba(255,250,235,0.3)" : "rgba(120,105,80,0.1)";
+      c.fillStyle = r() < 0.5 ? "rgba(255,250,235,0.3)" : "rgba(120,105,80,0.1)";
       c.fillRect(r(0, w), r(0, h), 1.4, 1.4);
     }
     c.strokeStyle = "rgba(110,95,70,0.35)";
@@ -102,7 +94,7 @@ function canvases() {
     const ink = "#1d2a44";
     write(c, "$5 A BUNCH", 20, 92, {
       who: "vera",
-      px: 74,
+      px: 63,
       tool: "felt",
       color: "#8f2a1c",
       width: 472,
@@ -110,7 +102,7 @@ function canvases() {
     });
     write(c, "HONOR SYSTEM", 20, 172, {
       who: "vera",
-      px: 56,
+      px: 49,
       tool: "felt",
       color: ink,
       width: 472,
@@ -118,25 +110,19 @@ function canvases() {
     });
     write(c, "make your own change", 20, 238, {
       who: "vera",
-      px: 40,
+      px: 35,
       tool: "felt",
       color: ink,
       width: 472,
       align: "center",
     });
-    write(
-      c,
-      "from a yard in St. George, came|over on the 8:10 boat.  - V.",
-      34,
-      300,
-      {
-        who: "vera",
-        px: 27,
-        tool: "pencil",
-        color: "#55524c",
-        leading: 32,
-      },
-    );
+    write(c, "from a yard in St. George, came|over on the 8:10 boat.  - V.", 34, 300, {
+      who: "vera",
+      px: 27,
+      tool: "pencil",
+      color: "#55524c",
+      leading: 32,
+    });
     // A ring from the bottom of the can.
     c.strokeStyle = "rgba(120,90,50,0.18)";
     c.lineWidth = 5;
@@ -298,13 +284,7 @@ function bunch(px, pz, ox, oz, col, seed, phase) {
   for (let k = 0; k < 7; k++) {
     const a = k ? (k / 6) * pi * 2 + r(-0.3, 0.3) : 0,
       d = k ? r(0.03, 0.048) : 0;
-    heads.push([
-      ox + d * cos(a),
-      0.4 - d * 0.9 + r(-0.008, 0.008),
-      oz + d * sin(a),
-      r(0.04, 0.05),
-      r(0, 6),
-    ]);
+    heads.push([ox + d * cos(a), 0.4 - d * 0.9 + r(-0.008, 0.008), oz + d * sin(a), r(0.04, 0.05), r(0, 6)]);
   }
   animateParts(
     px,
@@ -313,61 +293,25 @@ function bunch(px, pz, ox, oz, col, seed, phase) {
     (m, t) => {
       const g = swing(t + phase),
         shiver = 0.012 * sin(t * 6.3 + phase * 3) * min(1, abs(g) * 12);
-      m.makeRotationFromEuler(
-        e.set(0.35 * g + shiver, 0, -0.8 * g - shiver),
-      ).setPosition(0, 0, 0);
+      m.makeRotationFromEuler(e.set(0.35 * g + shiver, 0, -0.8 * g - shiver)).setPosition(0, 0, 0);
     },
     () => {
       for (const [x, y, z, s, a] of heads) {
-        // Dark leaves tucked under each head, and the head itself.
-        add(
-          "pebble",
-          px + x * 1.05,
-          y - 0.03,
-          pz + z * 1.05,
-          s * 0.9,
-          s * 0.5,
-          s * 0.9,
-          0x3a4c2c,
-          "white",
-          0.3,
-          a,
-          0.2,
-        );
-        add(
-          "duetMumBall",
+        line(px + ox, 0.18, pz + oz, px + x, y, pz + z, 0.0026, 0x567331);
+        group(
           px + x,
           y,
           pz + z,
-          s,
-          s * 0.55,
-          s,
-          col,
-          "white",
-          0,
           a,
-          0,
-        );
-        plane(
-          px + x,
-          y + s * 0.26,
-          pz + z,
-          s * 1.12,
-          s * 1.12,
-          col,
-          "duetMumHead",
-          a,
-          -pi / 2,
-          0,
+          () => {
+            bloom(0, 0, 0, col, s / 0.04);
+            for (let j = 0; j < 3; j++)
+              group(0, -0.003, 0, j * 2.09, () => vane(0, -0.016, 0.014, 0.016, 0.008, 0.044, 0x4b682e, 0.73));
+          },
+          1,
+          0.2 * sin(a),
         );
       }
-      stick(
-        "twig",
-        [px + ox, 0.18, pz + oz],
-        [px + ox * 1.1, 0.34, pz + oz * 1.1],
-        0.012,
-        0x4f6a35,
-      );
     },
     6,
   );
@@ -435,171 +379,155 @@ function milkCrate() {
 }
 
 function coffeeCan() {
-  const { x, z, r, h } = can,
-    top = crate.h;
-  add(
-    "pole",
-    x,
-    top + h / 2,
-    z,
-    r * 2,
-    h,
-    r * 2,
-    0xffffff,
-    "duetCoffeeLabel",
-    0,
-    2.1,
-    0,
-    "lit",
-  );
-  // The plastic lid, a band of masking tape round its rim, and a strip
-  // over the top with the slot cut through it.
-  add(
-    "pole",
-    x,
-    top + h + 0.006,
-    z,
-    r * 2.08,
-    0.012,
-    r * 2.08,
-    0x3b3330,
-    "white",
-    0,
-    0,
-    0,
-    "glaze",
-  );
-  add("pole", x, top + h + 0.004, z, r * 2.11, 0.016, r * 2.11, 0xd9cfae);
-  add(
-    "box",
-    x,
-    top + h + 0.0125,
-    z,
-    0.03,
-    0.0012,
-    r * 2.12,
-    0xddd3b4,
-    "white",
-    0,
-    0.3,
-    0,
-  );
-  for (const s of [-1, 1])
+  const { x, z, r, h } = can;
+  group(x, crate.h, z, 0.3, () => {
+    shapes.veraTin ??= new T.CylinderGeometry(r, r, h, 48, 1, true);
+    add("veraTin", 0, h / 2, 0, 1, 1, 1, 0xffffff, "duetCoffeeLabel", 0, 1.8);
+    add("round", 0, 0.006, 0, r * 2, 0.012, r * 2, 0x372b1e);
+    for (const y of [0.003, h - 0.003, h + 0.007]) ring(0, y, 0, r, 0.0025, 0xbab6ad, pi / 2);
+    const slot = [[0, 0, 0.0032, 0.019]];
+    const edge = Array.from({ length: 52 }, (_, i) => [0.052 * cos((i * pi) / 26), 0.052 * sin((i * pi) / 26)]);
+    add(cutout("veraTop", edge, slot, 0.006), 0, h + 0.009, 0, 1, 1, 1, 0x483d35, "white", pi / 2);
     add(
-      "box",
-      x + s * (r + 0.004) * sin(0.3),
-      top + h - 0.012,
-      z + s * (r + 0.004) * cos(0.3),
-      0.03,
-      0.035,
-      0.0012,
-      0xddd3b4,
+      cutout(
+        "veraTape",
+        [
+          [-0.015, -0.052],
+          [0.015, -0.052],
+          [0.015, 0.052],
+          [-0.015, 0.052],
+        ],
+        slot,
+        0.001,
+        0.00014,
+      ),
+      0,
+      h + 0.0125,
+      0,
+      1,
+      1,
+      1,
+      0xe2d7b8,
       "white",
-      0,
-      0.3,
-      0,
+      pi / 2,
     );
-  add(
-    "box",
-    x,
-    top + h + 0.0133,
-    z,
-    0.034,
-    0.0012,
-    0.0055,
-    0x0c0b0a,
-    "white",
-    0,
-    0.3 + pi / 2,
-    0,
-  );
+    for (const s of [-1, 1])
+      add("box", 0, h - 0.009, s * (r + 0.0016), 0.03, 0.042, 0.0009, 0xddd3b4, "white", -s * 0.035);
+  });
 }
 
 function changeDish() {
-  const { x, z } = dish,
-    top = crate.h;
-  // A saucer with a blue line round it, from a set that broke years ago.
-  add(
-    "cap",
+  const { x, z } = dish;
+  canvas("veraCash", 214, 90, (c, w, h) => {
+    c.fillStyle = "#dddbbd";
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = c.fillStyle = "#425841";
+    for (let i = 0; i < 3; i++) c.strokeRect(4 + i * 2, 4 + i * 2, w - 8 - i * 4, h - 8 - i * 4);
+    c.font = "bold 10px serif";
+    c.textAlign = "center";
+    c.fillText("THE UNITED STATES", 107, 20);
+    c.fillText("ONE DOLLAR", 107, 78);
+    c.beginPath();
+    c.ellipse(109, 46, 19, 22, 0, 0, pi * 2);
+    c.fill();
+    c.font = "bold 27px serif";
+    c.fillText("1", 30, 57);
+    c.fillText("1", 187, 57);
+  });
+  mm(
+    () => {
+      sectioned(
+        "veraDish",
+        [
+          [0, 0],
+          [0, 28],
+          [1, 36],
+          [9, 49],
+          [16, 55],
+          [17, 54],
+          [16, 52],
+          [7, 41],
+          [4, 34],
+          [4, 0],
+        ],
+        0xf2efe6,
+        "white",
+        40,
+      );
+      ring(0, 15, 0, 52, 1.1, 0x3c5a8c, pi / 2);
+      for (const [i, [a, b]] of [
+        [12, 24],
+        [-16, 8],
+        [4, -20],
+        [-22, -14],
+      ].entries()) {
+        const c = i === 2 ? 0xb27a4a : 0xb9bcba;
+        add("round", a, 5, b, 22, 1.7, 22, c, "white", 0, 0, 0, "metal");
+        ring(a, 5.9, b, 10, 0.31, c, pi / 2);
+        oval(a, 5.9, b, 7, 0.71, 10, c);
+        for (let j = 0; j < 19; j++)
+          add("box", a + 8 * sin(j * 0.33), 6, b + 8 * cos(j * 0.33), 0.91, 0.2, 1.56, 0x6b675f, "white", 0, j * 0.33);
+      }
+    },
     x,
-    top + 0.008,
+    crate.h,
     z,
-    0.11,
-    0.016,
-    0.11,
-    0xf2efe6,
-    "white",
-    pi,
-    0,
-    0,
-    "glaze",
   );
-  ring(x, top + 0.016, z, 0.05, 0.002, 0x3c5a8c, pi / 2, 0, "glaze");
-  const r = variation(7349);
-  const coins = [
-    [0.012, 0.024, 0xc3c6c4],
-    [-0.016, 0.008, 0xb9bcba],
-    [0.004, -0.02, 0xb27a4a],
-    [-0.022, -0.014, 0xc3c6c4],
-  ];
-  coins.forEach(([dx, dz, col], i) =>
-    add(
-      "pole",
-      x + dx,
-      top + 0.014 + i * 0.0018,
-      z + dz,
-      0.022,
-      0.0016,
-      0.022,
-      col,
+  group(x + 0.014, crate.h + 0.007, z - 0.003, 0.44, () => {
+    clothFold(
+      "veraFold",
+      [
+        [0.001, 0.019],
+        [0.001, -0.018],
+        [0.003, -0.02],
+        [0.005, -0.019],
+        [0.007, 0.019],
+        [0.009, 0.021],
+        [0.011, 0.019],
+      ],
+      0.042,
+      0xb3b594,
       "white",
-      r(-0.08, 0.08),
-      0,
-      r(-0.08, 0.08),
-      "metal",
-    ),
-  );
-  // A dollar folded in four, opening a little.
-  for (const s of [-1, 1])
-    add(
-      "box",
-      x + 0.018 + s * 0.007,
-      top + 0.022,
-      z - 0.004,
-      0.015,
-      0.0012,
-      0.03,
-      0x9aa98c,
-      "white",
-      0,
-      0.5,
-      s * 0.35,
+      0.00042,
     );
+    clothFold(
+      "veraFace",
+      [
+        [0.018, -0.018],
+        [0.017, -0.011],
+        [0.015, 0],
+        [0.0125, 0.013],
+        [0.011, 0.019],
+      ],
+      0.042,
+      0xffffff,
+      "veraCash",
+      0.00042,
+    );
+  });
 }
 
 function card() {
-  const top = crate.h,
-    lean = 0.3,
-    tall = 0.15,
-    zb = 0.17;
-  plane(
-    -3.66,
-    top + (tall / 2) * cos(lean),
-    zb - (tall / 2) * sin(lean),
-    0.2,
-    tall,
-    0xffffff,
-    "duetHonestyCard",
-    0,
-    -lean,
-    0.02,
-  );
+  const lean = 0.3,
+    y = crate.h + 0.075 * cos(lean),
+    z = 0.168 - 0.075 * sin(lean);
+  add("box", -3.66, y, z, 0.201, 0.151, 0.001, 0xb29e80, "white", -lean);
+  plane(-3.66, y + 0.0005, z + 0.001, 0.2, 0.15, 0xffffff, "duetHonestyCard", 0, -lean);
 }
 
-// Bittersweet off a fence, in a cone of yesterday's paper.
 function bittersweet() {
-  shapes.duetCone ??= new T.CylinderGeometry(0.5, 0.14, 1, 12, 1, true);
-  shapes.duetConeIn ??= inside(shapes.duetCone);
+  if (!shapes.veraPaperCone) {
+    const g = (shapes.veraPaperCone = new T.CylinderGeometry(0.5, 0.14, 1, 34, 9, true));
+    const { position: p, uv } = g.attributes;
+    for (let i = 0; i < p.count; i++) {
+      const a = uv.getX(i) * pi * 2,
+        y = p.getY(i),
+        k = 1 + 0.09 * cos(a * 5 + y * 1.7) + 0.047 * sin(a * 9 + y * 2.2);
+      p.setXYZ(i, p.getX(i) * k, y + 0.077 * sin(2 * a) * uv.getY(i) ** 6, p.getZ(i) * k);
+    }
+    g.computeVertexNormals();
+  }
+  shapes.veraPaperConeIn ??= inside(shapes.veraPaperCone);
   const base = [-3.86, 0, 0.6],
     lean = -0.36,
     tilt = 0.14,
@@ -607,78 +535,25 @@ function bittersweet() {
   const ax = [-sin(tilt), cos(tilt) * cos(lean), cos(tilt) * sin(lean)];
   const mouth = base.map((v, i) => v + ax[i] * L);
   const mid = base.map((v, i) => v + (ax[i] * L) / 2);
-  add(
-    "duetCone",
-    mid[0],
-    mid[1],
-    mid[2],
-    0.12,
-    L,
-    0.12,
-    0xd9d3c2,
-    "white",
-    lean,
-    0,
-    tilt,
-  );
-  add(
-    "duetConeIn",
-    mid[0],
-    mid[1],
-    mid[2],
-    0.118,
-    L,
-    0.118,
-    0xc8c1ae,
-    "white",
-    lean,
-    0,
-    tilt,
-  );
+  add("veraPaperCone", mid[0], mid[1], mid[2], 0.12, L, 0.12, 0xd9d3c2, "white", lean, 0, tilt);
+  add("veraPaperConeIn", mid[0], mid[1], mid[2], 0.118, L, 0.118, 0xc8c1ae, "white", lean, 0, tilt);
   const r = variation(7333);
   for (let k = 0; k < 7; k++) {
     const a = r(-1.2, 1.2),
-      out = [
-        mouth[0] + 0.1 * sin(a) - 0.03 + r(-0.02, 0.02),
-        mouth[1] + r(0.18, 0.3),
-        mouth[2] + r(-0.06, 0.03),
-      ];
-    const from = [
-      mouth[0] + r(-0.02, 0.02),
-      mouth[1] - 0.06,
-      mouth[2] + r(-0.02, 0.02),
-    ];
+      out = [mouth[0] + 0.1 * sin(a) - 0.03 + r(-0.02, 0.02), mouth[1] + r(0.18, 0.3), mouth[2] + r(-0.06, 0.03)];
+    const from = [mouth[0] + r(-0.02, 0.02), mouth[1] - 0.06, mouth[2] + r(-0.02, 0.02)];
     stick("twig", from, out, 0.006, 0x5a4532);
     // Berries along the last two thirds, split husks yellow, seeds orange.
     for (let j = 0; j < 5; j++) {
       const f = r(0.35, 1),
         p = from.map((v, i) => v + (out[i] - v) * f);
-      const s = r(0.011, 0.015);
-      add(
-        "ball",
-        p[0] + r(-0.012, 0.012),
-        p[1] - 0.01,
-        p[2] + r(-0.012, 0.012),
-        s,
-        s,
-        s,
-        0xd8571f,
-      );
-      if (r() < 0.6)
-        add(
-          "pebble",
-          p[0] + r(-0.01, 0.01),
-          p[1] - 0.003,
-          p[2] + r(-0.01, 0.01),
-          s * 0.9,
-          s * 0.5,
-          s * 0.9,
-          0xd4a634,
-          "white",
-          r(0, 3),
-          r(0, 3),
-          0,
-        );
+      const s = r(0.011, 0.015),
+        x = p[0] + r(-0.014, 0.014),
+        z = p[2] + r(-0.014, 0.014);
+      line(...p, x, p[1] - 0.012, z, 0.0012, 0x725c37);
+      oval(x, p[1] - 0.012, z, s, s, s, 0xd8571f);
+      vane(x, p[1] - 0.006, z, 0.011, 0.005, 0.022, 0xd4a634, 0.5, j);
+      if (j % 2) group(...p, k + j, () => vane(0, 0.004, 0.019, 0.022, 0.012, 0.04, 0x8d8834, -0.16));
     }
   }
 }

@@ -12,7 +12,7 @@ export const huskAt = [1.31, -4.35];
 
 function ant(x, z, yaw, carry) {
   group(x, 0, z, yaw, () => {
-    group(0,0,0,pi/2,pavementAnt);
+    group(0, 0, 0, pi / 2, pavementAnt);
     if (carry) ball(0, 0.0007, -0.0024, 0.0012, 0.0008, 0.0011, 0xefe6cf, 'white', 'porcelain');
   });
 }

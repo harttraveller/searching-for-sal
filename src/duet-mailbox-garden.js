@@ -1,3 +1,4 @@
+import { vane, mm, sweep, sectioned, oval, coat } from './assets/wildlife.js';
 // Under the blue box at Hudson and Charles. Nobody steps under a mailbox,
 // so the crack in the flag beneath it is the one strip of the block that is
 // left alone: moss along the break, a dandelion that has gone to seed in
@@ -149,7 +150,17 @@ function soilAndMoss() {
     const [x, z] = crack[k],
       [X, Z] = crack[k + 1];
     const w = 0.004 + 0.006 * sin((pi * k) / 26) ** 2;
-    box((x + X) / 2, 0.0005, (z + Z) / 2, hypot(X - x, Z - z) + 0.002, 0.0011, w, 0x2b241d, 'white', -atan2(Z - z, X - x));
+    box(
+      (x + X) / 2,
+      0.0005,
+      (z + Z) / 2,
+      hypot(X - x, Z - z) + 0.002,
+      0.0011,
+      w,
+      0x2b241d,
+      'white',
+      -atan2(Z - z, X - x),
+    );
     for (let j = 0; j < 3; j++) {
       const u = x + (X - x) * rnd(0, 1),
         v = z + (Z - z) * rnd(0, 1) + rnd(-w, w) * 0.5,
@@ -160,7 +171,18 @@ function soilAndMoss() {
     const shade = 1 - Math.abs(x) / 0.42;
     if (rnd(0, 1) < 0.35 + 0.6 * shade) {
       const s = rnd(0.006, 0.013) * (0.6 + shade);
-      silver(x + rnd(-0.004, 0.004), 0.0004, z + rnd(-0.004, 0.004), s, s * rnd(0.7, 1), s * 0.42, [0x5f7d2a, 0x6e8b35, 0x4d6522, 0x88993f][k % 4]);
+      const a = x + rnd(-0.004, 0.004),
+        b = z + rnd(-0.004, 0.004),
+        span = s * rnd(0.7, 1);
+      const n = 3 + Math.floor((sin(k * 23) + 1) * 6);
+      for (let j = 0; j < n; j++) {
+        const v = j * 2.4 + sin(k),
+          d = span * Math.sqrt(j / n),
+          h = 0.004 + 0.004 * sin(3 * j + k) ** 2;
+        group(a + d * sin(v), 0.0004, b + d * 0.44 * cos(v), v, () =>
+          vane(0, h * 0.41, h * 0.21, 0.0036, 0.003, h, [0x617632, 0x849344, 0x40541e, 0x627e2d][j % 4], -1),
+        );
+      }
     }
   }
   // A few blades where the crack comes out into the light.
@@ -225,36 +247,113 @@ function litter() {
 
 // One pill bug rolled up against the inside of a foot, one walking a slow
 // circuit of the damp ground in the middle.
-function pillBug(walking) {
-  const slate = 0x55585d,
-    edge = 0x8a8b87;
-  for (let k = 0; k < 7; k++) {
-    const x = 0.0028 - k * 0.00095,
-      w = 0.0042 * sqrt(max(0.2, 1 - ((x + 0.0002) / 0.0046) ** 2));
-    add('seed', x, 0.0011, 0, 0.0016, 0.0021, w, k % 2 ? slate : 0x4b4e53);
-    add('seed', x - 0.0003, 0.0004, 0, 0.0009, 0.0007, w * 1.05, edge);
-  }
-  add('seed', -0.0042, 0.0009, 0, 0.0016, 0.0013, 0.0022, slate);
-  add('seed', 0.0041, 0.0008, 0, 0.0014, 0.0013, 0.0026, 0x45474b);
-  for (const s of [-1, 1]) {
-    rod([0.0046, 0.0009, 0.0008 * s], [0.0068, 0.0012, 0.0021 * s], 0.00012, 0x6c6a66);
-    rod([0.0068, 0.0012, 0.0021 * s], [0.0079, 0.0005, 0.0031 * s], 0.0001, 0x6c6a66);
-    if (walking)
-      for (let k = 0; k < 7; k++) {
-        const x = 0.0028 - k * 0.00095;
-        rod([x, 0.0005, 0.0014 * s], [x + 0.0003 * (k % 2 ? 1 : -1), 0, 0.0027 * s], 0.00011, 0xb5b0a6);
-      }
-  }
+function pillBug(walking = true) {
+  mm(() => {
+    const shell = coat('isopod', ['#313239', '#53565b', '#45484b', '#818381']);
+    group(
+      0,
+      1.03,
+      0,
+      0,
+      () => {
+        sectioned(
+          'isopodBody',
+          [
+            [-4.55, 0, 0],
+            [-4.3, 0.47, 0.81],
+            [-3, 0.78, 1.46],
+            [-0.8, 0.93, 1.94],
+            [2, 0.85, 1.75],
+            [3.7, 0.52, 1.24],
+            [4.5, 0, 0],
+          ],
+          0x333236,
+        );
+        for (let k = 0; k < 7; k++) {
+          const x = 2.82 - 0.98 * k,
+            w = 2.19 * sqrt(1 - (x / 4.52) ** 2),
+            d = 0.42 * w;
+          sectioned(
+            'tergite' + k,
+            [
+              [x - 0.65, d * 0.91, w * 0.9],
+              [x - 0.58, d * 1.12, w * 1.03],
+              [x - 0.47, d * 1.21, w * 1.06],
+              [x + 0.16, d * 1.22, w],
+              [x + 0.52, d * 0.98, w * 0.88],
+            ],
+            0xffffff,
+            shell,
+            16,
+          );
+        }
+      },
+      1,
+      0,
+      -pi / 2,
+    );
+    oval(3.88, 0.89, 0, 1.92, 1.45, 2.78, 0x494a4e);
+    for (const s of [-1, 1]) {
+      oval(4.34, 1.24, 1.08 * s, 0.39, 0.4, 0.35, 0x171315);
+      sweep(
+        'isopodFeel' + s,
+        [
+          [4.48, 1, 0.77 * s, 0.16],
+          [5.22, 1.37, 1.24 * s, 0.145],
+          [6.7, 1.7, 1.7 * s, 0.11],
+          [7.5, 1.3, 2.58 * s, 0.09],
+          [7.93, 0.41, 3.01 * s, 0.04],
+        ],
+        0x565049,
+      );
+      if (walking)
+        for (let k = 0; k < 7; k++) {
+          const x = 2.8 - k * 0.95,
+            w = 2.15 * sqrt(1 - (x / 4.52) ** 2),
+            a = k < 3 ? 1 : -1;
+          sweep(
+            'isopodLeg' + s + k,
+            [
+              [x, 0.58, w * 0.66 * s, 0.13],
+              [x + 0.46 * a, 0.3, w * s, 0.14],
+              [x + 0.17 * a, 0.36, (w + 0.36) * s, 0.09],
+              [x + 0.28 * a, 0.05, (w + 0.65) * s, 0.07],
+              [x + 0.52 * a, 0.02, (w + 0.69) * s, 0.02],
+            ],
+            0x796e5e,
+            'white',
+            6,
+            7,
+          );
+        }
+    }
+  });
 }
 
 function pillBugs() {
   // Rolled: a ball of plates with the head tucked in.
   group(0.177, 0, -0.112, 0.6, () => {
-    add('ball', 0, 0.0022, 0, 0.0044, 0.0042, 0.0045, 0x56595e);
-    for (let k = 0; k < 6; k++) {
-      const a = -1.1 + (k * 2.2) / 5;
-      ring(0, 0.0022, 0.00225 * sin(a), 0.00226 * cos(a), 0.00012, 0x7f817f, 0, 0);
-    }
+    mm(
+      () => {
+        for (let j = 0; j < 10; j++) {
+          const a = -pi / 2 + (j * pi) / 10,
+            b = a + pi / 10;
+          sectioned(
+            'rolledBug' + j,
+            [
+              [2.2 * sin(a), 2.21 * cos(a)],
+              [2.2 * sin(a + 0.05), 2.38 * cos(a + 0.05)],
+              [2.2 * sin(b - 0.03), 2.36 * cos(b - 0.03)],
+              [2.2 * sin(b), 2.21 * cos(b)],
+            ],
+            j % 2 ? 0x55585d : 0x656668,
+          );
+        }
+      },
+      0,
+      0.0022,
+      0,
+    );
   });
   const R = 0.048,
     cx = -0.01,

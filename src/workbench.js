@@ -1,4 +1,4 @@
-import { spring } from './assets/profiles.js';
+import { pipe, spring } from './assets/profiles.js';
 import { openWatch, repairTicket } from './movement.js';
 import { swivel } from './brass/answers-51.js';
 import { ledge, workshop, turnout } from './perches.js';
@@ -111,18 +111,32 @@ function lamp() {
       for (let dx of [-0.014, 0.014]) line(a + dx, b, c, x + dx, y, z, 0.011, brass);
       ball(x, y, z, 0.078, 0.079, 0.078, black, 'white', 'metal');
       add('pole', x, y, z, 0.042, 0.088, 0.042, brass, 'white', 0, 0, pi / 2);
-      if(i===2) for (const side of [-1,1]){
-        const start=.21,end=.54, len=Math.hypot(x-a,y-b,z-c);
-        const sx=a+side*.045, pitch=Math.atan2(z-c,y-b), roll=-Math.asin((x-a)/len);
-        const springArm = spring('taskLampSpring',15,.012,.0026,len*(end-start));
-        group(sx,b,c,0,()=>{
-          add(springArm,0,start*len,0,1,1,1,silver);
-          for(const t of [start,end]){
-            line(0,t*len,0,-side*.042,t*len,0,.004,brass);
-            ball(0,t*len,0,.021,.012,.021,black);
-          }
-        },1,pitch,roll);
-      }
+      if (i === 2)
+        for (const side of [-1, 1]) {
+          const start = 0.21,
+            end = 0.54,
+            len = Math.hypot(x - a, y - b, z - c);
+          const sx = a + side * 0.045,
+            pitch = Math.atan2(z - c, y - b),
+            roll = -Math.asin((x - a) / len);
+          const springArm = spring('taskLampSpring', 15, 0.012, 0.0026, len * (end - start));
+          group(
+            sx,
+            b,
+            c,
+            0,
+            () => {
+              add(springArm, 0, start * len, 0, 1, 1, 1, silver);
+              for (const t of [start, end]) {
+                line(0, t * len, 0, -side * 0.042, t * len, 0, 0.004, brass);
+                ball(0, t * len, 0, 0.021, 0.012, 0.021, black);
+              }
+            },
+            1,
+            pitch,
+            roll,
+          );
+        }
     }
     group(-0.174, 0.668, 0.287, 0, () => {
       line(0.04, 0.173, 0, 0, 0.055, 0, 0.026, black);
@@ -157,16 +171,37 @@ function tools() {
       pole(0, 0.059, 0, 0.044, 0.115, 0xb9ba9a, 'white', 'vitrine');
       ring(0, 0.113, 0, 0.043, 0.0034, 0xa1b4b6, pi / 2);
       pole(0, 0.121, 0, 0.044, 0.016, 0x967342, 'wood');
-      for (let k = 0; k < 7; k++)
-        ring(
-          0.019 * cos(k * 5),
-          0.007 + 0.006 * k,
-          0.019 * sin(k * 5),
-          0.017,
-          0.003,
-          j === 1 ? red : brass,
-          pi / 2 + 0.03 * k,
-        );
+      for (let k = 0; k < 7; k++) {
+        const a = k * 5,
+          x = 0.018 * cos(a),
+          z = 0.018 * sin(a),
+          y = 0.005 + k * 0.004;
+        if (j === 0) {
+          const spiral = Array.from({ length: 51 }, (_, i) => [
+            (0.002 + i * 0.00028) * cos(i * 0.58),
+            0,
+            (0.002 + i * 0.00028) * sin(i * 0.58),
+          ]);
+          add(pipe('balanceCoil', spiral, 0.00055, 52, 4), x, y, z, 1, 1, 1, brass, 'white', 0, a);
+        } else if (j === 1) {
+          for (let t = 0; t < 3; t++)
+            ring(
+              x + 0.008 * cos(t * 2),
+              0.005 + 0.004 * k,
+              z + 0.008 * sin(t * 2),
+              0.003,
+              0.0019,
+              red,
+              pi / 2 + 0.04 * k,
+            );
+        } else {
+          group(x, y, z, a, () => {
+            line(-0.018, 0, 0, 0.018, 0, 0, 0.0014, silver);
+            line(-0.007, 0, 0, 0.007, 0, 0, 0.0026, iron);
+            line(-0.003, 0, 0, 0.001, 0, 0, 0.004, brass);
+          });
+        }
+      }
       plane(
         0,
         0.077,
@@ -174,14 +209,7 @@ function tools() {
         0.097,
         0.034,
         0xffffff,
-        label(
-          'spares' + j,
-          ['HAIRSPRINGS', 'RUBY JEWELS', 'BALANCE STAFFS'][j],
-          '#e4d7ad',
-          '#38291a',
-          'Arial',
-          3.197,
-        ),
+        label('spares' + j, ['HAIRSPRINGS', 'RUBY JEWELS', 'BALANCE STAFFS'][j], '#e4d7ad', '#38291a', 'Arial', 3.197),
         0,
         0,
         0,

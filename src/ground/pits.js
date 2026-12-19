@@ -112,23 +112,28 @@ function bike() {
   rod(seat, head, 0.013);
   rod(crank, headLow, 0.016);
   rod(head, headLow, 0.017);
-  rod(head,P(.38,.88),.014,steel);
-  rod(P(-.02,.29,-.09),P(-.02,.29,.09),.019,steel);
-  for (const side of [-1,1]) {
-    const hub=P(-.5,R,side*.04);
-    rod(hub,crank,.008);
-    rod(hub,seat,.008);
-    rod(P(.43,.66),P(.52,R-.012,side*.04),.011,steel);
-    rod(P(.38,.88,.15*side),P(.38,.88,.25*side),.018,rubber);
-    const u=-.02+side*.12,v=.29+.1*side;
-    rod(P(-.02,.29,.09*side),P(u,v,.09*side),.013,steel);
-    rod(P(u,v,.09*side),P(u,v,.18*side),.01,steel);
-    box(...P(u,v,.145*side),.085,.027,.065,rubber,'white',yaw,0,lean);
-    rod(P(-.5,R+.04*side,.069),P(-.02,.29+.092*side,.069),.005,rubber);
+  rod(head, P(0.38, 0.88), 0.014, steel);
+  rod(P(-0.02, 0.29, -0.09), P(-0.02, 0.29, 0.09), 0.019, steel);
+  for (const side of [-1, 1]) {
+    const hub = P(-0.5, R, side * 0.04);
+    rod(hub, crank, 0.008);
+    rod(hub, seat, 0.008);
+    rod(P(0.43, 0.66), P(0.52, R - 0.012, side * 0.04), 0.011, steel);
+    rod(P(0.38, 0.88, 0.15 * side), P(0.38, 0.88, 0.25 * side), 0.018, rubber);
+    const u = -0.02 + side * 0.12,
+      v = 0.29 + 0.1 * side;
+    rod(P(-0.02, 0.29, 0.09 * side), P(u, v, 0.09 * side), 0.013, steel);
+    rod(P(u, v, 0.09 * side), P(u, v, 0.18 * side), 0.01, steel);
+    box(...P(u, v, 0.145 * side), 0.085, 0.027, 0.065, rubber, 'white', yaw, 0, lean);
+    rod(P(-0.5, R + 0.04 * side, 0.069), P(-0.02, 0.29 + 0.092 * side, 0.069), 0.005, rubber);
   }
-  for(const [u,v,r] of [[-.5,R,.04],[-.02,.29,.092]]) {
-    ring(...P(u,v,.069),r,.006,steel,-lean,PI/2+yaw,'metal');
-    for(let i=0;i<5;i++) rod(P(u,v,.069),P(u+r*sin(i*PI*.4),v+r*cos(i*PI*.4),.069),.007,steel);
+  for (const [u, v, r] of [
+    [-0.5, R, 0.04],
+    [-0.02, 0.29, 0.092],
+  ]) {
+    ring(...P(u, v, 0.069), r, 0.006, steel, -lean, PI / 2 + yaw, 'metal');
+    for (let i = 0; i < 5; i++)
+      rod(P(u, v, 0.069), P(u + r * sin(i * PI * 0.4), v + r * cos(i * PI * 0.4), 0.069), 0.007, steel);
   }
   rod(P(0.38, 0.88), P(0.38, 0.88, 0.25), 0.011, steel);
   rod(P(0.38, 0.88), P(0.38, 0.88, -0.25), 0.011, steel);
@@ -138,25 +143,34 @@ function bike() {
   // bottom: its torus is squashed and set low.
   const wheel = (centre, flat) => {
     const [x, y, z] = centre;
-    const u=flat?.52:-.5, v=flat?R-.012:R;
-    rod(P(u,v,-.07),P(u,v,.07),.016,steel);
+    const u = flat ? 0.52 : -0.5,
+      v = flat ? R - 0.012 : R;
+    rod(P(u, v, -0.07), P(u, v, 0.07), 0.016, steel);
     // Tyre and rim share the guard hoops' section of ring (one batch).
     ring(x, y, z, R - 0.012, (R - 0.012) * (0.0035 / 0.066), rubber, -lean, PI / 2 + yaw, 'metal');
     ring(x, y, z, R - 0.03, (R - 0.03) * (0.0035 / 0.066), steel, -lean, PI / 2 + yaw, 'metal');
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * 2 * PI;
-      rod(P(u,v,(k%2?1:-1)*.029),P(u+sin(a)*(R-.03),v+cos(a)*(R-.03)),.0012,steel);
+      rod(P(u, v, (k % 2 ? 1 : -1) * 0.029), P(u + sin(a) * (R - 0.03), v + cos(a) * (R - 0.03)), 0.0012, steel);
     }
     if (flat) add('ball', x, 0.012, z, 0.05, 0.022, 0.16, rubber, 'white', 0, -yaw, 0, 'metal');
   };
   wheel(rear, false);
   wheel(front, true);
   // The chain lock round the seat tube and the trunk.
-  for(let i=0;i<36;i++){
-    const a=i*PI/18;
-    const end=b=>P(-.13-.07*sin(b),.52-.095*sin(b)**2,.38-.41*cos(b));
-    rod(end(a),end(a+PI/18),.009,rubber);
-    ring(...P(-.13-.07*sin(a),.52-.095*sin(a)**2,.38-.41*cos(a)),.018,.004,0x33302c,i%2?0:PI/2,yaw+a,'metal');
+  for (let i = 0; i < 36; i++) {
+    const a = (i * PI) / 18;
+    const end = (b) => P(-0.13 - 0.07 * sin(b), 0.52 - 0.095 * sin(b) ** 2, 0.38 - 0.41 * cos(b));
+    rod(end(a), end(a + PI / 18), 0.009, rubber);
+    ring(
+      ...P(-0.13 - 0.07 * sin(a), 0.52 - 0.095 * sin(a) ** 2, 0.38 - 0.41 * cos(a)),
+      0.018,
+      0.004,
+      0x33302c,
+      i % 2 ? 0 : PI / 2,
+      yaw + a,
+      'metal',
+    );
   }
   solid(bx + 0.05, 0.45, bz, 0.16, 0.9, 1.7);
 }

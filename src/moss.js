@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { shapes, add, pi, line } from './render.js';
+import { shapes, canvas, add, pi, line } from './render.js';
 import { drop, cushions, scuppers } from './bitumen.js';
 import { variation } from './street-trees.js';
 const { sin, cos, sqrt } = Math;
@@ -17,7 +17,7 @@ function cushion() {
     const x = cos(a) * f,
       z = sin(a) * f;
     p.push(x * t, h * t, z * t);
-    uv.push(a, v);
+    uv.push(0.5 + 0.46 * x, 0.5 + 0.46 * z);
     normals.push(x, h, z);
   };
   for (let j = 0; j <= 5; j++)
@@ -26,16 +26,24 @@ function cushion() {
       crown((k * pi) / 7, sin((j * pi) / 10), r(0.92, 1.024));
       if (j < 5 && k < 14) indices.push(n, n + 15, n + 1, n + 1, n + 15, n + 16);
     }
-  for (let j = 0; j < 247; j++) {
-    const h = r(0.064, 0.998),
-      a = j * 2.399,
-      w = r(0.033, 0.137),
-      i = p.length / 3;
-    const t = r(1.04, 1.21);
-    crown(a - w, h, 0.916, 0.24 * h);
-    crown(a + 0.031, Math.min(0.9997, h + 0.086), t, r(0.724, 1.031));
-    crown(a + w, h, 0.916, 0.24 * h);
-    indices.push(i, i + 1, i + 2);
+  // Stagger crowded rosettes over the hemisphere. One triangle for
+  // each leaf keeps even a whole roof of moss in the same shared mesh.
+  for (let j = 0; j < 196; j++) {
+    const h = 0.051 + (0.935 * (j + r(0.05, 0.97))) / 196;
+    const a = j * 2.399 + r(-0.063, 0.063),
+      radius = r(0.97, 1.045);
+    for (let k = 0; k < 3; k++) {
+      const t = k * 2.094 + a,
+        w = 0.061 / Math.max(0.26, sqrt(1 - h * h)),
+        i = p.length / 3;
+      const x = a + 0.96 * w * cos(t),
+        y = Math.max(0.014, Math.min(0.999, h + 0.069 * sin(t)));
+      const d = radius + r(0.023, 0.112);
+      crown(a - w, h, radius - 0.054, 0.18);
+      crown(x, y, d, r(0.63, 1));
+      crown(a + w, h, radius - 0.054, 0.25);
+      indices.push(i, i + 1, i + 2);
+    }
   }
   for (const [k, list, size] of [
     ['position', p, 3],
@@ -43,11 +51,26 @@ function cushion() {
     ['uv', uv, 2],
   ])
     shape.setAttribute(k, new T.Float32BufferAttribute(list, size));
+  canvas('carpetMoss', 192, 192, (c, w, h) => {
+    c.fillStyle = '#67684c';
+    c.fillRect(0, 0, w, h);
+    for (let j = 0; j < 1900; j++) {
+      const x = r(0, w),
+        y = r(0, h);
+      for (let k = 0; k < 5; k++) {
+        const a = j + 2.4 * k;
+        c.fillStyle = ['#e9efcc', '#cfce9b', '#b6c47a', '#83865b', '#fbf8cb'][k];
+        c.beginPath();
+        c.ellipse(x + 2 * sin(a), y + 2 * cos(a), 0.8, 2.56, -a, 0, 2 * pi);
+        c.fill();
+      }
+    }
+  });
   shape.setIndex(indices);
 }
 export function silver(x, y, z, a, b, h, color, tilt = 0) {
   if (!shapes.silverMoss) cushion();
-  add('silverMoss', x, y, z, a, h, b, color, 'white', tilt, 0, 0, 'bryum');
+  add('silverMoss', x, y, z, a, h, b, color, 'carpetMoss', tilt, 0.36 * sin(x * 149 + z * 213), 0, 'bryum');
 }
 export function colonise(id) {
   const [u, d] = scuppers[id],

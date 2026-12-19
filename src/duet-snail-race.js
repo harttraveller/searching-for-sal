@@ -309,13 +309,28 @@ function drawing() {
 
 // Bottle caps, open side up, with lane numbers in marker on the liners.
 function caps() {
-  if(!shapes.duetSnailCap){
-    const rows=[[0,.82],[.417,.82],[.433,.71],[.473,.01],[.489,0],[.50,.1],[.46,.93],[.428,1],[.402,.96],[.37,.93],[0,.93]];
-    const cap=shapes.duetSnailCap=new T.LatheGeometry(rows.map(a=>new T.Vector2(...a)),84);
-    const p=cap.attributes.position;
-    for(let i=0;i<p.count;i++){
-      const k=1-.039*(1-p.getY(i))*cos(21*Math.atan2(p.getX(i),p.getZ(i)));
-      p.setXYZ(i,p.getX(i)*k,p.getY(i)-.5,p.getZ(i)*k);
+  if (!shapes.duetSnailCap) {
+    const rows = [
+      [0, 0.82],
+      [0.417, 0.82],
+      [0.433, 0.71],
+      [0.473, 0.01],
+      [0.489, 0],
+      [0.5, 0.1],
+      [0.46, 0.93],
+      [0.428, 1],
+      [0.402, 0.96],
+      [0.37, 0.93],
+      [0, 0.93],
+    ];
+    const cap = (shapes.duetSnailCap = new T.LatheGeometry(
+      rows.map((a) => new T.Vector2(...a)),
+      84,
+    ));
+    const p = cap.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const k = 1 - 0.039 * (1 - p.getY(i)) * cos(21 * Math.atan2(p.getX(i), p.getZ(i)));
+      p.setXYZ(i, p.getX(i) * k, p.getY(i) - 0.5, p.getZ(i) * k);
     }
     cap.computeVertexNormals();
   }
@@ -335,32 +350,8 @@ function caps() {
     });
     const x = wx(startV) + 0.05,
       z = wz(lane[i]);
-    add(
-      "duetSnailCap",
-      x,
-      0.003,
-      z,
-      0.029,
-      0.006,
-      0.029,
-      colors[i],
-      "white",
-      0,
-      0,
-      0,
-      "metal",
-    );
-    plane(
-      x,
-      0.00564,
-      z,
-      0.025,
-      0.025,
-      0xffffff,
-      "duetSnailCap" + i,
-      pi / 2,
-      -pi / 2,
-    );
+    add("duetSnailCap", x, 0.003, z, 0.029, 0.006, 0.029, colors[i], "white", 0, 0, 0, "metal");
+    plane(x, 0.00564, z, 0.025, 0.025, 0xffffff, "duetSnailCap" + i, pi / 2, -pi / 2);
   });
 }
 
@@ -370,39 +361,57 @@ function lettuce() {
   const x = wx(80),
     z = wz(240);
   group(x, 0, z, 0.5, () => {
-    if(!shapes.raceLettuce){
-      const g=shapes.raceLettuce=new T.PlaneGeometry(1,1,32,22);
-      const {position:p,uv}=g.attributes;
-      for(let i=0;i<p.count;i++){
-        const u=uv.getX(i),v=2*uv.getY(i)-1;
-        const f=sin(pi*u)**.48*(.56+.54*u);
-        const r=.003*sin(40*u+v)+.0016*sin(72*u);
-        p.setXYZ(i,.074*(u-.5)+r*v*v,.003+v*v*(.008+r*1.5)+.002*sin(6*u),v*(.029+r)*f);
+    if (!shapes.raceLettuce) {
+      const g = (shapes.raceLettuce = new T.PlaneGeometry(1, 1, 32, 22));
+      const { position: p, uv } = g.attributes;
+      for (let i = 0; i < p.count; i++) {
+        const u = uv.getX(i),
+          v = 2 * uv.getY(i) - 1;
+        const f = sin(pi * u) ** 0.48 * (0.56 + 0.54 * u);
+        const r = 0.003 * sin(40 * u + v) + 0.0016 * sin(72 * u);
+        p.setXYZ(
+          i,
+          0.074 * (u - 0.5) + r * v * v,
+          0.003 + v * v * (0.008 + r * 1.5) + 0.002 * sin(6 * u),
+          v * (0.029 + r) * f,
+        );
       }
       g.computeVertexNormals();
-      canvas('raceLettuce',512,320,(c,w,h)=>{
-        c.fillStyle='#9dca5f';c.fillRect(0,0,w,h);
-        for(let j=0;j<9;j++)for(const s of [-1,1]){
-          c.strokeStyle='#d2e894';c.lineWidth=5-j*.38;
-          c.beginPath();c.moveTo(45*j,h/2);c.quadraticCurveTo(45*j+50,h/2+s*40,45*j+90,h/2+s*150);c.stroke();
-        }
-        c.fillStyle='#ecf4c3';c.beginPath();c.moveTo(0,h/2-14);c.lineTo(w,h/2);c.lineTo(0,h/2+14);c.fill();
+      canvas("raceLettuce", 512, 320, (c, w, h) => {
+        c.fillStyle = "#9dca5f";
+        c.fillRect(0, 0, w, h);
+        for (let j = 0; j < 9; j++)
+          for (const s of [-1, 1]) {
+            c.strokeStyle = "#d2e894";
+            c.lineWidth = 5 - j * 0.38;
+            c.beginPath();
+            c.moveTo(45 * j, h / 2);
+            c.quadraticCurveTo(45 * j + 50, h / 2 + s * 40, 45 * j + 90, h / 2 + s * 150);
+            c.stroke();
+          }
+        c.fillStyle = "#ecf4c3";
+        c.beginPath();
+        c.moveTo(0, h / 2 - 14);
+        c.lineTo(w, h / 2);
+        c.lineTo(0, h / 2 + 14);
+        c.fill();
       });
     }
-    add('raceLettuce',0,0,0,1,1,1,0xffffff,'raceLettuce');
-    sweep('raceRib',[[-.038,.003,0,.0028],[-.019,.005,0,.0019],[0,.0032,0,.00135],[.019,.0013,0,.00084],[.037,.0025,0,0]],0xe8eebc);
+    add("raceLettuce", 0, 0, 0, 1, 1, 1, 0xffffff, "raceLettuce");
+    sweep(
+      "raceRib",
+      [
+        [-0.038, 0.003, 0, 0.0028],
+        [-0.019, 0.005, 0, 0.0019],
+        [0, 0.0032, 0, 0.00135],
+        [0.019, 0.0013, 0, 0.00084],
+        [0.037, 0.0025, 0, 0],
+      ],
+      0xe8eebc,
+    );
   });
   // Two stubs of chalk by the scoreboard.
-  line(
-    wx(780) + 0.005,
-    0.006,
-    wz(500),
-    wx(780) + 0.03,
-    0.006,
-    wz(530),
-    0.006,
-    0xf3de7c,
-  );
+  line(wx(780) + 0.005, 0.006, wz(500), wx(780) + 0.03, 0.006, wz(530), 0.006, 0xf3de7c);
   line(wx(820), 0.0055, wz(470), wx(830), 0.0055, wz(430), 0.0055, 0xf2b0b6);
 }
 

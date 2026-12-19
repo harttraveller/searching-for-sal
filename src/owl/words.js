@@ -48,6 +48,16 @@ cell('owlBoardNote', 1.5, (c, w) =>
   frankie(c, 'stage OFF for the ballad|in the 2nd set — June|wants it on the candles|only. 1 min. Then on.', 10, 40, 30, w - 16),
 );
 // ---- The cigarette machine's column cards (printed) ---------------------
+['PIERHEAD','GOTHAM','CAPSTAN','NORTH RIVER','TRUMP','REEDS'].forEach((name,i)=>
+  cell('owlPacket'+i,1.7,(c,w,h)=>{
+    c.textAlign='center';
+    c.font='bold 52px Georgia';
+    c.fillText(name,w/2,76,w-18);
+    c.font='italic 29px Georgia';
+    c.fillText(i===5?'2½  ·  Tenor':'Twenty  ·  Filter',w/2,126,w-24);
+    c.strokeRect(6,6,w-12,h-12);
+  })
+);
 cell('owlBrands', 6, (c, w, h) => {
   const names = ['PIERHEAD', 'GOTHAM', 'CAPSTAN', 'NORTH RIVER', 'TRUMP', 'reeds 2½'];
   names.forEach((n, i) => {
@@ -62,8 +72,13 @@ cell('owlMachine', 1.6, (c, w) => {
 });
 // ---- Matchbooks on the tables (printed) ----------------------------------
 cell('owlMatch', 1.5, (c, w, h) => {
-  set(c, ['THE NIGHT OWL'], w / 2, 70, 'bold #px Georgia', 36, 1, 'center');
-  set(c, ['49 HUDSON ST.', 'CHelsea 2-0158'], w / 2, 130, '#px Georgia', 26, 1.25, 'center');
+  c.textAlign='center';
+  c.font='bold 34px Georgia';
+  c.fillText('THE NIGHT OWL',w/2,65,w-24);
+  c.fillRect(18,77,w-36,2);
+  c.font='24px Georgia';
+  c.fillText('49 HUDSON ST.',w/2,117,w-28);
+  c.fillText('CHelsea 2-0158',w/2,151,w-28);
 });
 // ---- Bills on the back wall, letterpress in one ink ----------------------
 const bill = (key, rows) =>

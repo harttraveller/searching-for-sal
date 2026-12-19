@@ -50,8 +50,8 @@ function press(text, y, k, R, shade) {
         for (const code of stroke.split(' ')) {
           const a = (x + (+code[0] + 0.68) * k) / R;
           const p = [sin(a) * R, y - code[1] * k, cos(a) * R];
-          if (prior) line(...prior, ...p, 0.46 * k, shade, 'rod');
-          add('seed', ...p, 0.93 * k, 0.93 * k, 0.93 * k, shade, 'white', 0, 0, 0, 'bottleglass');
+          if (prior) line(...prior, ...p, 0.51 * k, shade, 'pole');
+          add('ball', ...p, 1.03*k, 1.03*k, 1.03*k, shade);
           prior = p;
         }
       }

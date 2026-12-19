@@ -44,26 +44,46 @@ export function brassBoat() {
       const brass = 0xb58d45,
         tin = 0x8a2f24;
       // Hull: a red tin body with a brass rubbing strake, bow north.
-      const keel=cutout('hudsonTug',[
-        [0,-.054],[.01,-.041],[.015,-.03],[.017,-.017],[.017,.03],
-        [.015,.037],[.01,.039],[-.01,.039],[-.015,.037],[-.017,.03],
-        [-.017,-.017],[-.015,-.03],[-.01,-.041]],1);
-      for (const [y,h,r,c] of [[.002,.006,.9,tin],[.008,.012,1,tin],[.02,.003,1.035,brass],[.023,.001,.91,0x6f5034]])
-        add(keel,X,road+y,Z,r,h,r,c,'white',0,0,0,'alloy');
-      pole(X,road+.027,Z-.032,.002,.007,brass);
-      pole(X,road+.031,Z-.032,.003,.002,brass);
+      const keel = cutout(
+        'hudsonTug',
+        [
+          [0, -0.054],
+          [0.01, -0.041],
+          [0.015, -0.03],
+          [0.017, -0.017],
+          [0.017, 0.03],
+          [0.015, 0.037],
+          [0.01, 0.039],
+          [-0.01, 0.039],
+          [-0.015, 0.037],
+          [-0.017, 0.03],
+          [-0.017, -0.017],
+          [-0.015, -0.03],
+          [-0.01, -0.041],
+        ],
+        1,
+      );
+      for (const [y, h, r, c] of [
+        [0.002, 0.006, 0.9, tin],
+        [0.008, 0.012, 1, tin],
+        [0.02, 0.003, 1.035, brass],
+        [0.023, 0.001, 0.91, 0x6f5034],
+      ])
+        add(keel, X, road + y, Z, r, h, r, c, 'white', 0, 0, 0, 'alloy');
+      pole(X, road + 0.027, Z - 0.032, 0.002, 0.007, brass);
+      pole(X, road + 0.031, Z - 0.032, 0.003, 0.002, brass);
       // Cabin and funnel.
       box(X, road + 0.03, Z + 0.012, 0.024, 0.014, 0.03, 0xd8cfb8, 'white', 0, 0, 0, 'lit');
-      box(X,road+.037,Z+.012,.027,.002,.033,tin);
-      vessel(X,road+.038,Z+.002,.0065,.022,brass,'tin','alloy');
-      pole(X,road+.05,Z+.002,.0069,.003,tin);
-      for(const s of [-1,1]) {
-        for(let i=0;i<3;i++){
-          const v=Z+.003+.009*i;
-          line(X+.012*s,road+.031,v,X+.0126*s,road+.031,v,.0033,brass);
-          line(X+.0126*s,road+.031,v,X+.0128*s,road+.031,v,.0025,0x293234);
+      box(X, road + 0.037, Z + 0.012, 0.027, 0.002, 0.033, tin);
+      vessel(X, road + 0.038, Z + 0.002, 0.0065, 0.022, brass, 'tin', 'alloy');
+      pole(X, road + 0.05, Z + 0.002, 0.0069, 0.003, tin);
+      for (const s of [-1, 1]) {
+        for (let i = 0; i < 3; i++) {
+          const v = Z + 0.003 + 0.009 * i;
+          line(X + 0.012 * s, road + 0.031, v, X + 0.0126 * s, road + 0.031, v, 0.0033, brass);
+          line(X + 0.0126 * s, road + 0.031, v, X + 0.0128 * s, road + 0.031, v, 0.0025, 0x293234);
         }
-        box(X+.005*s,road+.031,Z-.0031,.007,.006,.0005,0x293234);
+        box(X + 0.005 * s, road + 0.031, Z - 0.0031, 0.007, 0.006, 0.0005, 0x293234);
       }
     },
     12,
@@ -74,6 +94,10 @@ export function brassBoat() {
     boat.asleep = false;
     play('boat', 0);
     setTimeout(() => play('boat', 1), 4900);
-    egg('brass-boat', 'Downstream', 'Pushed the little boat up the gutter outside 46 and watched the water bring it back to the grate.');
+    egg(
+      'brass-boat',
+      'Downstream',
+      'Pushed the little boat up the gutter outside 46 and watched the water bring it back to the grate.',
+    );
   });
 }

@@ -25,7 +25,8 @@ function store() {
   mouth(0, 0, 0.05, 0.034);
   // Inside the mouth, the bobbin of wick on its side and the sampler.
   // A bobbin is 21 mm across and 9 mm long; lying, its axis along the wall.
-  for (const s of [-1, 1]) add('pole', -0.004 + s * 0.0042, 0.0108, 0.012, 0.0215, 0.0008, 0.0215, 0xb8babc, 'white', 0, 0, pi / 2, 'alloy');
+  for (const s of [-1, 1])
+    add('pole', -0.004 + s * 0.0042, 0.0108, 0.012, 0.0215, 0.0008, 0.0215, 0xb8babc, 'white', 0, 0, pi / 2, 'alloy');
   add('pole', -0.004, 0.0108, 0.012, 0.0185, 0.0076, 0.0185, 0xe8dcc0, 'white', 0, 0, pi / 2, 'petal');
   group(0.03, 0, 0.012, 0.3, () => {
     pole(0, 0.019, 0, 0.0042, 0.038, 0xe9e2c8, 'white', 'glass');
@@ -34,14 +35,72 @@ function store() {
     thread(0, 0.04, 0.003, 0, 0.034, 0.004, 0x9a2a24, 0.0003);
   });
   // The wick gauge, a slip of card with notches, and offcuts of wick.
-  const rule=cutout('wickRule',[[-14,-5],[14,-5],[14,5],[13.5,5],[12.7,2],[12,5],[.8,5],[0,2],[-.8,5],[-12,5],[-12.7,2],[-13.5,5],[-14,5]],.64);
-  group(-.035,0,.02,.2,()=>{
-    add(rule,0,0,0,.001,.001,.001,0xd8ccae,'white',0,0,0,'petal');
-    for(let i=-8;i<=8;i++) box(i*.0015875,.00068,-.0032,.00019,.00008,i%4?.0018:.0035,0x443129,'white',0,0,0,'petal');
+  const rule = cutout(
+    'wickRule',
+    [
+      [-14, -5],
+      [14, -5],
+      [14, 5],
+      [13.5, 5],
+      [12.7, 2],
+      [12, 5],
+      [0.8, 5],
+      [0, 2],
+      [-0.8, 5],
+      [-12, 5],
+      [-12.7, 2],
+      [-13.5, 5],
+      [-14, 5],
+    ],
+    0.64,
+  );
+  group(-0.035, 0, 0.02, 0.2, () => {
+    add(rule, 0, 0, 0, 0.001, 0.001, 0.001, 0xd8ccae, 'white', 0, 0, 0, 'petal');
+    for (let i = -8; i <= 8; i++)
+      box(
+        i * 0.0015875,
+        0.00068,
+        -0.0032,
+        0.00019,
+        0.00008,
+        i % 4 ? 0.0018 : 0.0035,
+        0x443129,
+        'white',
+        0,
+        0,
+        0,
+        'petal',
+      );
   });
-  for(let k=0;k<3;k++){
-    const wick=pipe('wickClipping',[[.001,0,-.006],[0,0,-.002],[.001,.00013,.001],[0,0,.005]],.00044,10,6);
-    for(let s=0;s<2;s++)add(wick,-.03+k*.006+.00055*s,.00055,.034+k*.004,1,1,.84+k*.1,0xece4d0,'white',0,.4+k*.3,0,'petal');
+  for (let k = 0; k < 3; k++) {
+    const wick = pipe(
+      'wickClipping',
+      [
+        [0.001, 0, -0.006],
+        [0, 0, -0.002],
+        [0.001, 0.00013, 0.001],
+        [0, 0, 0.005],
+      ],
+      0.00044,
+      10,
+      6,
+    );
+    for (let s = 0; s < 2; s++)
+      add(
+        wick,
+        -0.03 + k * 0.006 + 0.00055 * s,
+        0.00055,
+        0.034 + k * 0.004,
+        1,
+        1,
+        0.84 + k * 0.1,
+        0xece4d0,
+        'white',
+        0,
+        0.4 + k * 0.3,
+        0,
+        'petal',
+      );
   }
   // The book, open, a playing card's size, pinned to the skirting.
   slip('p49oil', 0.075, 0.05, 0.002, 0.05, 0xefe7d2, 0, -0.04);

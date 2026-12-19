@@ -1,3 +1,5 @@
+import { labelArc, coil } from "./assets/yard-details.js";
+import { sectioned, mm } from "./assets/wildlife.js";
 // Soap bubbles off the landing at 49. Bernice's twins left their bottle of
 // bubbles on Kay and Rosie's fire escape on Sunday, cap off, in a label
 // Rosie lettered for them in her picket-sign colours. Every few minutes
@@ -237,8 +239,7 @@ export function bubbles() {
         to = Math.floor(b * n);
       for (let k = from; k < to; k++) {
         const free = pool.find((p) => !p.live);
-        if (free)
-          release(time, free, variation(97 + S.seq * 131 + t0 * 17 + k));
+        if (free) release(time, free, variation(97 + S.seq * 131 + t0 * 17 + k));
       }
     }
     wind(time, w);
@@ -262,14 +263,7 @@ export function bubbles() {
       b.p.z += 0.06 * sin(age * 1.3 + 2 * b.wob) * dt;
       b.p.y += 0.04 * sin(age * 2.7 + b.wob) * dt;
       const ground = b.p.x > 9.72 || b.p.x < 1.58 ? 0 : -0.12;
-      if (
-        time > b.dies ||
-        b.p.y < ground + b.r ||
-        b.p.x > 15.33 - b.r ||
-        b.p.x < -3.95 ||
-        b.p.y > 14
-      )
-        b.pop = time;
+      if (time > b.dies || b.p.y < ground + b.r || b.p.x > 15.33 - b.r || b.p.x < -3.95 || b.p.y > 14) b.pop = time;
       const d = b.p.distanceTo(eye.position);
       if (d < best) {
         best = d;
@@ -281,43 +275,59 @@ export function bubbles() {
 
   const look = new T.Matrix4();
   group(jar.x, jar.y, jar.z, 0, () => {
-    // The bottle, a little squat and pink, cap off on the grating beside it.
-    add(
-      "pole",
+    mm(() => {
+      sectioned(
+        "bubbleJar",
+        [
+          [0, 0],
+          [0, 26],
+          [2, 29],
+          [6, 31],
+          [98, 31],
+          [104, 30],
+          [108, 26],
+          [112, 22],
+          [116, 21],
+          [127, 21],
+          [130, 22],
+          [131, 21],
+          [131, 19.5],
+          [116, 19.5],
+          [107, 23],
+          [101, 29],
+          [10, 29],
+          [9, 0],
+        ],
+        0xd9558f,
+        "white",
+        40,
+      );
+      add("round", 0, 58, 0, 58, 104, 58, 0xa83365);
+      coil("bubbleThread", 0, 116, 0, 21, 12, 3, 0.96, 0xc04a7e);
+    });
+    labelArc("bubblePrint", 0, 0.058, 0, 0.0314, 0.033, 0.05, "duetBubbleLabel", -pi / 2);
+    mm(
+      () => {
+        sectioned(
+          "bubbleLid",
+          [
+            [0, 0],
+            [0, 21],
+            [2, 23],
+            [21, 23],
+            [22, 21],
+            [21, 20],
+            [3, 20],
+            [3, 0],
+          ],
+          0xf3f0ea,
+        );
+        for (let k = 0; k < 30; k++)
+          add("round", 23 * sin((k * pi) / 15), 11, 23 * cos((k * pi) / 15), 1, 17, 1, 0xd2cfbf);
+      },
+      0.057,
       0,
-      bottle.h / 2 + 0.002,
-      0,
-      bottle.r * 2,
-      bottle.h,
-      bottle.r * 2,
-      0xd9558f,
-    );
-    add("pole", 0, bottle.h + 0.008, 0, 0.034, 0.016, 0.034, 0xd9558f);
-    ring(0, bottle.h + 0.016, 0, 0.0155, 0.0018, 0xc04a7e, pi / 2);
-    // Rosie's label on the street side.
-    plane(
-      -bottle.r - 0.0015,
-      0.058,
-      0,
-      0.03,
-      0.05,
-      0xffffff,
-      "duetBubbleLabel",
-      -pi / 2,
-    );
-    add(
-      "cap",
-      0.05,
-      0.012,
       0.045,
-      0.04,
-      0.022,
-      0.04,
-      0xf3f0ea,
-      "white",
-      0,
-      0.4,
-      pi / 2,
     );
 
     // The wand: a pink plastic loop on a stick, built with the loop at the
@@ -335,8 +345,25 @@ export function bubbles() {
       () => {
         ring(0, 0, 0, 0.0175, 0.0022, 0xe8649f);
         line(0, -0.019, 0, 0, -0.024, 0, 0.004, 0xe8649f);
-        line(0, 0.019, 0, 0, 0.175, 0, 0.0055, 0xe8649f);
-        add("pole", 0, 0.17, 0, 0.012, 0.012, 0.012, 0xe8649f);
+        mm(() => {
+          sectioned(
+            "bubbleStick",
+            [
+              [16, 2.8],
+              [23, 4.5],
+              [32, 2.8],
+              [117, 3],
+              [125, 4.2],
+              [130, 3.1],
+              [133, 2],
+            ],
+            0xe8649f,
+          );
+          for (let k = 0; k < 16; k++)
+            add("round", 17.5 * sin((k * pi) / 8), 17.5 * cos((k * pi) / 8), 0, 3.5, 5, 3.5, 0xe8649f, "white", pi / 2);
+          ring(0, 149, 0, 17, 3.4, 0xe8649f);
+          ring(0, 149, 0, 14.6, 1.4, 0xfc97c2);
+        });
       },
       R,
     );
@@ -349,7 +376,7 @@ export function bubbles() {
         0,
         (m, time) => {
           think(time);
-          if (!b.live) return (m.makeScale(1e-4, 1e-4, 1e-4), false);
+          if (!b.live) return m.makeScale(1e-4, 1e-4, 1e-4), false;
           let s = 2 * b.r,
             sx = 1,
             sy = 1;
@@ -364,11 +391,7 @@ export function bubbles() {
           }
           look.lookAt(eye.position, b.p, up);
           q.setFromRotationMatrix(look);
-          m.compose(
-            tmp.set(b.p.x - jar.x, b.p.y - jar.y, b.p.z - jar.z),
-            q,
-            size.set(s * sx, s * sy, s),
-          );
+          m.compose(tmp.set(b.p.x - jar.x, b.p.y - jar.y, b.p.z - jar.z), q, size.set(s * sx, s * sy, s));
           return false;
         },
         () => plane(0, 0, 0, 1, 1, 0xffffff, "duetBubble", 0, 0, 0, "powder"),
@@ -404,7 +427,10 @@ export function bubbles() {
 
   // From the landing, anyone small enough to stand by the bottle can blow
   // the next lot themselves.
-  windowReach(5, 2, 2,
+  windowReach(
+    5,
+    2,
+    2,
     jar.x,
     jar.y + bottle.h + 0.02,
     jar.z,

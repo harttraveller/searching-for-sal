@@ -226,8 +226,8 @@ export function presses(profile) {
           (u, t) => flank(lerp(endZ(rear, t), pillar(rear, t), u), t, 0.014 * sweep(u)),
           s > 0 === rear,
         );
-        seal.wire(15,t=>flank(pillar(rear,t),t,.004),.018);
-        polished.wire(15,t=>flank(pillar(rear,t)+(rear?-.014:.014),t,.017),.004);
+        seal.wire(15, (t) => flank(pillar(rear, t), t, 0.004), 0.018);
+        polished.wire(15, (t) => flank(pillar(rear, t) + (rear ? -0.014 : 0.014), t, 0.017), 0.004);
       }
       for (let j = 0; j <= spans.length; j++) {
         const get = (u, t, d = 0) => {
@@ -237,7 +237,7 @@ export function presses(profile) {
         };
         if (!(cut && s > 0 && (type === 0 || j > 0))) glass.sheet(12, 9, (u, t) => get(u, t), s > 0);
         for (const e of [0, 1]) {
-          if (e ? j < spans.length : j > 0) seal.wire(6, (t) => get(e,t,.005),.014);
+          if (e ? j < spans.length : j > 0) seal.wire(6, (t) => get(e, t, 0.005), 0.014);
           seal.wire(14, (u) => get(u, e), 0.017);
           polished.wire(12, (u) => get(u, e, 0.014), 0.0052);
         }

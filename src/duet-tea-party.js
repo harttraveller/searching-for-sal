@@ -1,3 +1,4 @@
+import { sectioned, sweep, mm, oval, coat, clothFold } from "./assets/wildlife.js";
 // Bea's tea party. Bea, from the third floor of 47, spends her afternoons
 // in Uncle Otis's room taking the long curly shavings off his bench. One
 // of them became the yellow hair on Dolly, a baked potato in a pink paper
@@ -525,115 +526,163 @@ function dolly(x, z) {
   );
 }
 
-function bear(x, z) {
-  group(x, 0, z, -0.18, () => {
-    ball(0, 0.034, 0, 0.058, 0.066, 0.048, honey, "white", "fur");
-    ball(0, 0.031, 0.017, 0.034, 0.04, 0.018, muzzle, "white", "fur");
-    for (const s of [-1, 1]) {
-      // Legs out in front, pads to the street.
-      ball(s * 0.017, 0.012, 0.024, 0.022, 0.021, 0.044, honey, "white", "fur");
-      ball(s * 0.017, 0.013, 0.046, 0.016, 0.017, 0.004, pad);
-      line(
-        s * 0.024,
-        0.052,
-        0.006,
-        s * 0.031,
-        0.029,
-        0.024,
-        0.0085,
-        honey,
-        "pole",
-        "white",
-        "fur",
+function bear(x = 0, z = 0) {
+  mm(
+    () => {
+      const mohair = coat("honeyPlush", ["#fce7bd", "#bb8945", "#e1b96e", "#ffe6ab"], undefined, true);
+      sectioned(
+        "captainBelly",
+        [
+          [3, 0],
+          [4, 14, 13],
+          [12, 23, 21],
+          [26, 27, 24],
+          [37, 26, 23],
+          [52, 22, 18],
+          [63, 17, 15],
+          [68, 0],
+        ],
+        0xffffff,
+        mohair,
       );
-      ball(s * 0.031, 0.028, 0.025, 0.017, 0.017, 0.017, honey, "white", "fur");
-    }
-    // The head, cocked towards Dolly.
-    group(
-      0,
-      0.083,
-      0.002,
-      0,
-      () => {
-        ball(0, 0, 0, 0.05, 0.045, 0.044, honey, "white", "fur");
-        ball(0, -0.007, 0.019, 0.022, 0.016, 0.016, muzzle, "white", "fur");
-        ball(0, -0.003, 0.027, 0.008, 0.005, 0.005, 0x2a1c15);
-        line(0, -0.006, 0.0272, 0, -0.011, 0.0262, 0.0005, 0x2a1c15);
-        for (const s of [-1, 1]) {
-          ball(s * 0.0105, 0.006, 0.0195, 0.0062, 0.0062, 0.004, jet);
-          ball(
-            s * 0.019,
-            0.019,
-            -0.002,
-            0.016,
-            0.016,
-            0.008,
-            honey,
-            "white",
-            "fur",
-          );
-          ball(s * 0.019, 0.0185, 0.0012, 0.01, 0.01, 0.003, muzzle);
-        }
-        // Folded from yesterday's paper, the tide table on the front.
-        add(
-          "duetPaperHat",
-          0.002,
-          0.0165,
-          0,
-          0.058,
-          0.032,
-          0.03,
+      oval(0, 31, 18, 33, 39, 16, muzzle);
+      for (const s of [-1, 1]) {
+        sweep(
+          "captainLeg" + s,
+          [
+            [12 * s, 14, -5, 7],
+            [14 * s, 13, 6, 12],
+            [16 * s, 12, 18, 11],
+            [17 * s, 12, 32, 10],
+            [17 * s, 12, 40, 11],
+            [17 * s, 12, 45, 7],
+            [17 * s, 12, 46, 0],
+          ],
           0xffffff,
-          "duetNewsprint",
-          0,
-          0,
-          -0.2,
+          mohair,
+          16,
         );
-      },
-      1,
-      0,
-      0.12,
-    );
-  });
+        oval(s * 17, 13, 45, 16, 17, 4, pad);
+        sweep(
+          "captainArm" + s,
+          [
+            [15 * s, 49, 3, 6],
+            [22 * s, 51, 6, 9],
+            [27 * s, 46, 11, 9.5],
+            [30 * s, 36, 18, 8],
+            [30 * s, 30, 24, 9],
+            [30 * s, 27, 29, 6],
+            [30 * s, 26, 32, 0],
+          ],
+          0xffffff,
+          mohair,
+          16,
+        );
+        oval(30 * s, 27, 30, 10, 9, 4, pad);
+        for (let j = -2; j <= 2; j++) line(s * 17 + j * 2, 19, 46.5, s * 17 + j * 2 + 1, 20, 46.3, 0.36, 0x906436);
+      }
+      group(
+        0,
+        83,
+        2,
+        0,
+        () => {
+          sectioned(
+            "captainHead",
+            [
+              [-23, 0],
+              [-21, 11, 12],
+              [-14, 21, 19],
+              [-5, 25, 22],
+              [5, 25, 22],
+              [14, 21, 18],
+              [21, 13, 12],
+              [23, 0],
+            ],
+            0xffffff,
+            mohair,
+          );
+          oval(0, -6, 19, 24, 17, 16, muzzle);
+          oval(0, -3, 27, 8, 5, 5, jet);
+          for (const s of [-1, 1]) {
+            sweep(
+              "captainSmile" + s,
+              [
+                [0, -4, 27, 0.42],
+                [0, -10, 26, 0.5],
+                [4 * s, -11, 24.8, 0.5],
+                [6 * s, -9, 24, 0.42],
+              ],
+              jet,
+            );
+            oval(10.5 * s, 6, 19.5, 6.2, 6.2, 4, jet);
+            oval(10.5 * s - 0.9, 7.2, 21.4, 1.1, 1.1, 0.8, 0xfff8e1);
+            oval(22 * s, 14, -5, 17, 17, 9, honey);
+            oval(22 * s, 14, -1, 11, 11, 3, muzzle);
+          }
+          add("duetPaperHat", 0, 19, 7, 46, 31, 19, 0xffffff, "duetNewsprint", 0, 0, -0.04);
+          add("box", 0, 21, 16.3, 45, 5, 0.82, 0xffffff, "duetNewsprint", -0.26, 0, -0.04);
+        },
+        1,
+        0,
+        0.12,
+      );
+    },
+    x,
+    0,
+    z,
+    -0.18,
+  );
 }
 
-function vera(x, z) {
+function vera(x = 0, z = 0) {
   group(x, 0, z, 0.1, () => {
-    box(0, 0.003, 0, 0.052, 0.006, 0.05, 0xf3efe5);
-    plane(0, 0.0063, 0, 0.052, 0.05, 0xffffff, "duetHanky", 0, -pi / 2);
+    for (let i = 0; i < 3; i++) {
+      const k = i * 0.00185;
+      group(0, k, 0, i * 0.034, () =>
+        clothFold(
+          "teaHanky",
+          [
+            [0.00036, 0.024],
+            [0.00036, 0],
+            [0.0004, -0.024],
+            [0.001, -0.025],
+            [0.00165, -0.024],
+            [0.00172, -0.012],
+            [0.0018, 0.024],
+          ],
+          0.051,
+          i === 1 ? 0xe8e1ce : 0xf9f5ed,
+          "white",
+          0.00024,
+        ),
+      );
+    }
+    clothFold(
+      "teaEmbroidered",
+      Array.from({ length: 12 }, (_, j) => [0.006 + 0.0004 * cos(j * 0.6), -0.025 + j * 0.0045]),
+      0.052,
+      0xffffff,
+      "duetHanky",
+      0.00026,
+    );
   });
 }
 
 // The thimble pot, built about its own base.
 const SPOUT = new T.Vector3(0.016, 0.017, 0);
 function pot() {
-  add(
-    "duetThimble",
-    0,
-    0,
-    0,
-    1,
-    1,
-    1,
-    0xffffff,
-    "duetThimble",
-    0,
-    0,
-    0,
-    "metal",
-  );
+  add("duetThimble", 0, 0, 0, 1, 1, 1, 0xffffff, "duetThimble", 0, 0, 0, "metal");
   pole(0, 0.0211, 0, 0.0081, 0.0012, 0xeee9df);
   plane(0, 0.0218, 0, 0.0162, 0.0162, 0xffffff, "duetButtonLid", 0, -pi / 2);
   ball(0, 0.0236, 0, 0.0048, 0.0042, 0.0048, 0xc2262a);
   // An elbow of macaroni for the spout.
-  const bend = new T.QuadraticBezierCurve3(
-    new T.Vector3(0.006,0.007,0), new T.Vector3(0.015,0.01,0), SPOUT,
-  );
-  shapes.teaSpout ??= new T.TubeGeometry(bend,18,0.0018,18,false);
-  shapes.teaBore ??= new T.TubeGeometry(bend,18,0.00125,18,false);
-  add('teaSpout',0,0,0,1,1,1,0xe9cf7a);
-  add('teaBore',0,0,0,1,1,1,0x956029);
-  ring(SPOUT.x,SPOUT.y,0,0.00153,0.00028,0xf9e098,pi/2,0.142);
+  const bend = new T.QuadraticBezierCurve3(new T.Vector3(0.006, 0.007, 0), new T.Vector3(0.015, 0.01, 0), SPOUT);
+  shapes.teaSpout ??= new T.TubeGeometry(bend, 18, 0.0018, 18, false);
+  shapes.teaBore ??= new T.TubeGeometry(bend, 18, 0.00125, 18, false);
+  add("teaSpout", 0, 0, 0, 1, 1, 1, 0xe9cf7a);
+  add("teaBore", 0, 0, 0, 1, 1, 1, 0x956029);
+  ring(SPOUT.x, SPOUT.y, 0, 0.00153, 0.00028, 0xf9e098, pi / 2, 0.142);
   // A bobby pin bent round for the handle.
   ring(-0.0105, 0.012, 0, 0.0045, 0.0007, 0x3a3330);
 }

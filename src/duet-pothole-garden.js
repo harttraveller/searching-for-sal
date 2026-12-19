@@ -1,3 +1,4 @@
+import { mm, oval, vane, sweep, sectioned } from "./assets/wildlife.js";
 // A pothole at the east curb, in the gap between the blue car and the
 // place the station wagon left. The city filled it twice and twice it came
 // back, so in September Mrs Park on the fourth floor of 45 (she can see it
@@ -14,16 +15,7 @@
 // garden and the little can lifts, tips, sprinkles, and the soil goes dark
 // where the water lands, drying back over a minute or so.
 import * as T from "three";
-import {
-  add,
-  ball,
-  line,
-  plane,
-  group,
-  canvas,
-  animateParts,
-  pi,
-} from "./render.js";
+import { shapes, add, ball, line, plane, group, canvas, animateParts, pi } from "./render.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { variation } from "./street-trees.js";
@@ -71,21 +63,13 @@ function canvases() {
       const r = variation(seed),
         pts = [],
         n = 46;
-      const bumps = Array.from({ length: 5 }, (_, j) => [
-        j + 2,
-        r(0, 2 * pi),
-        r(0.4, 1),
-      ]);
+      const bumps = Array.from({ length: 5 }, (_, j) => [j + 2, r(0, 2 * pi), r(0.4, 1)]);
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 2 * pi;
         let k = 1;
-        for (const [f, ph, amp] of bumps)
-          k += (rough * amp * sin(f * a + ph)) / 3;
+        for (const [f, ph, amp] of bumps) k += (rough * amp * sin(f * a + ph)) / 3;
         k += rough * 0.4 * (r() - 0.5);
-        pts.push([
-          w / 2 + (w / 2) * scale * k * cos(a),
-          h / 2 + (h / 2) * scale * k * sin(a),
-        ]);
+        pts.push([w / 2 + (w / 2) * scale * k * cos(a), h / 2 + (h / 2) * scale * k * sin(a)]);
       }
       c.beginPath();
       pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
@@ -99,12 +83,7 @@ function canvases() {
       const a = rand(0, 2 * pi),
         k = rand(0.8, 0.95);
       c.fillStyle = rand() < 0.5 ? "#6d675f" : "#38352f";
-      c.fillRect(
-        w / 2 + (w / 2) * k * cos(a),
-        h / 2 + (h / 2) * k * sin(a),
-        rand(1, 4),
-        rand(1, 4),
-      );
+      c.fillRect(w / 2 + (w / 2) * k * cos(a), h / 2 + (h / 2) * k * sin(a), rand(1, 4), rand(1, 4));
     }
     // The wall of the hole, in shade.
     edge(0.85, 0.14, 23);
@@ -120,15 +99,8 @@ function canvases() {
     for (let i = 0; i < 700; i++) {
       const a = rand(0, 2 * pi),
         k = sqrt(rand()) * 0.76;
-      c.fillStyle = ["#2a1d15", "#5d4835", "#463326", "#6b6158"][
-        (rand() * 4) | 0
-      ];
-      c.fillRect(
-        w / 2 + (w / 2) * k * cos(a),
-        h / 2 + (h / 2) * k * sin(a),
-        rand(1, 3),
-        rand(1, 3),
-      );
+      c.fillStyle = ["#2a1d15", "#5d4835", "#463326", "#6b6158"][(rand() * 4) | 0];
+      c.fillRect(w / 2 + (w / 2) * k * cos(a), h / 2 + (h / 2) * k * sin(a), rand(1, 3), rand(1, 3));
     }
   });
   // The card on the stick, in Mrs Park's careful hand, in green felt pen.
@@ -152,17 +124,19 @@ function canvases() {
     const ink = "#1f5a3a";
     write(c, "PLEASE DON’T", w / 2, 72, {
       who: "park",
-      px: 46,
+      px: 42,
       tool: "felt",
       color: ink,
       align: "center",
+      width: 0,
     });
     write(c, "PARK ON MY", w / 2, 128, {
       who: "park",
-      px: 46,
+      px: 42,
       tool: "felt",
       color: ink,
       align: "center",
+      width: 0,
     });
     write(c, "GARDEN", w / 2, 186, {
       who: "park",
@@ -170,6 +144,7 @@ function canvases() {
       tool: "felt",
       color: ink,
       align: "center",
+      width: 0,
     });
     c.strokeStyle = ink;
     c.lineWidth = 4;
@@ -208,22 +183,11 @@ function canvases() {
 
 // A leaf lying out from a crown: an ellipsoid with its length on local z,
 // turned to 'a' and tilted up by 'tilt'.
-function leaf(x, y, z, a, tilt, len, wide, thick, col) {
-  const ca = cos(tilt);
-  add(
-    "ball",
-    x + 0.5 * len * sin(a) * ca,
-    y + 0.5 * len * sin(tilt),
-    z + 0.5 * len * cos(a) * ca,
-    wide,
-    thick,
-    len,
-    col,
-    "white",
-    -tilt,
-    a,
-    0,
-  );
+function leaf(x = 0, y = 0, z = 0, a = 0, tilt = 0.35, len = 0.05, wide = 0.028, thick = 0.009, col = 0x708a43) {
+  group(x, y, z, a, () => {
+    line(0, 0, 0, 0, len * sin(tilt) * 0.34, len * cos(tilt) * 0.34, wide * 0.045, col);
+    vane(0, len * 0.56 * sin(tilt), len * 0.56 * cos(tilt), wide, Math.max(wide * 0.36, thick), len, col, -tilt);
+  });
 }
 
 // A pansy, its face on local +z of its own little frame.
@@ -233,47 +197,47 @@ const varieties = [
   [0x3b2470, 0x5a3a9a, 0x1d1030], // deep violet
   [0xf4f0f2, 0xf4f0f2, 0x5b2a74], // white with a purple face
 ];
-function pansy(x, y, z, yaw, pitch, kind, scale = 1) {
-  const [upper, lower, blotch] = varieties[kind];
+function pansy(x = 0, y = 0, z = 0, yaw = 0, pitch = 0, kind = 0, scale = 1) {
+  const [upper, lower, blotch] = varieties[kind] ?? Object.values(varieties)[0];
+  if (!shapes.parkPetal) {
+    const g = (shapes.parkPetal = new T.PlaneGeometry(1, 1, 12, 10));
+    const { position: p, uv } = g.attributes;
+    for (let j = 0; j < p.count; j++) {
+      const x = uv.getX(j) - 0.5,
+        v = uv.getY(j);
+      p.setXYZ(
+        j,
+        x * (0.08 + sin(pi * v) ** 0.38 * (0.74 + v * 0.56)),
+        v,
+        v * 0.16 + 0.52 * x * x + sin(19 * x) * 0.05 * v,
+      );
+    }
+    g.computeVertexNormals();
+  }
   group(
     x,
     y,
     z,
     yaw,
     () => {
-      for (const s of [-1, 1])
+      for (const [j, a] of [-0.53, 0.53, -1.69, 1.69, pi].entries()) {
         add(
-          "ball",
-          s * 0.0062,
-          0.0075,
-          -0.0004,
-          0.0135,
-          0.0125,
-          0.0022,
-          upper,
+          "parkPetal",
+          0,
+          0,
+          0.00032 * j,
+          0.014,
+          j === 4 ? 0.014 : 0.015,
+          0.005,
+          j < 2 ? upper : lower,
           "white",
           0,
           0,
-          s * 0.3,
+          a,
         );
-      for (const s of [-1, 1])
-        add(
-          "ball",
-          s * 0.0095,
-          -0.0008,
-          0.0004,
-          0.011,
-          0.0095,
-          0.0022,
-          lower,
-          "white",
-          0,
-          0,
-          s * 0.5,
-        );
-      add("ball", 0, -0.0085, 0.0009, 0.0155, 0.012, 0.0022, lower, "white");
-      add("ball", 0, -0.0028, 0.0021, 0.0095, 0.008, 0.0012, blotch, "white");
-      ball(0, 0.0006, 0.0028, 0.0028, 0.0026, 0.0022, 0xf2c63a);
+        if (j > 1) add("parkPetal", 0, 0, 0.00042 * j + 0.0003, 0.007, 0.007, 0.003, blotch, "white", 0, 0, a);
+      }
+      oval(0, 0.0006, 0.0027, 0.004, 0.003, 0.0024, 0xf2c63a);
     },
     scale,
     pitch,
@@ -493,38 +457,67 @@ function swan(x, z) {
       const tights = 0xf2c9c0,
         skin = 0xf0d2c3,
         white = 0xfaf8f3;
-      line(0, 0.003, 0.0005, 0, 0.03, 0, 0.0011, tights);
-      line(0, 0.03, 0, 0, 0.034, -0.017, 0.0011, tights);
-      ball(0, 0.0035, 0.0008, 0.0022, 0.0018, 0.003, white);
-      ball(0, 0.031, 0, 0.026, 0.0045, 0.026, white);
-      ball(0, 0.0335, 0, 0.02, 0.003, 0.02, 0xffffff);
-      ball(0, 0.037, 0, 0.0062, 0.0105, 0.005, 0xf4b8c6);
-      ball(0, 0.0445, 0, 0.0052, 0.0058, 0.0052, skin);
-      ball(0, 0.0455, -0.0026, 0.0026, 0.0026, 0.0026, 0x3a2a20);
-      for (const s of [-1, 1]) {
-        // Feathers over the ears, and the arms in a ring over the head.
-        ball(
-          s * 0.0028,
-          0.0465,
-          -0.0006,
-          0.0026,
-          0.0016,
-          0.0034,
-          white,
-          "white",
+      mm(() => {
+        sweep(
+          "dancerLeg",
+          [
+            [0, 3, 0.5, 0.75],
+            [0, 7, 0, 0.85],
+            [0, 13, -0.5, 1.3],
+            [0, 17, 0.5, 1.1],
+            [0, 26, 0, 1.8],
+            [0, 31, 0, 1.6],
+          ],
+          tights,
         );
-        line(s * 0.003, 0.04, 0, s * 0.0072, 0.047, 0.001, 0.0008, skin);
-        line(
-          s * 0.0072,
-          0.047,
-          0.001,
-          s * 0.0018,
-          0.0535,
-          0.0012,
-          0.0008,
-          skin,
+        sweep(
+          "dancerKick",
+          [
+            [0, 30, 0, 2],
+            [0, 31, -6, 1.5],
+            [0, 31, -10, 1.2],
+            [0, 33, -16, 0.65],
+            [0, 34, -18, 0.55],
+          ],
+          tights,
         );
-      }
+        oval(0, 4, 0.7, 2.3, 3, 3, white);
+        sectioned(
+          "dancerTorso",
+          [
+            [29, 0],
+            [30, 3.6, 2],
+            [33, 3, 2],
+            [36, 2.3, 2],
+            [40, 3.3, 2.7],
+            [41, 2, 1.5],
+            [43, 1],
+          ],
+          0xf4b8c6,
+        );
+        for (let j = 0; j < 20; j++)
+          group(0, 32, 0, (j * pi) / 10, () => {
+            vane(0, -0.9, 6, 6, 3, 13, j % 2 ? white : 0xf8dee0, 0.23);
+          });
+        oval(0, 44.5, 0, 5.3, 6, 5.4, skin);
+        oval(0, 46, -1, 5.4, 3.8, 4.5, 0x41291e);
+        oval(0, 47.6, -2.8, 3, 3, 3, 0x41291e);
+        for (const s of [-1, 1]) {
+          oval(s * 1.1, 44.7, 2.4, 0.41, 0.46, 0.35, 0x492f20);
+          sweep(
+            "dancerArm" + s,
+            [
+              [2.5 * s, 40, 0, 1.16],
+              [5 * s, 42, 0, 1],
+              [7.1 * s, 46, 0.4, 0.78],
+              [6 * s, 49, 1, 0.86],
+              [2 * s, 53, 1, 0.57],
+              [0.6 * s, 54, 1, 0.5],
+            ],
+            skin,
+          );
+        }
+      });
     },
     1,
     -0.06,

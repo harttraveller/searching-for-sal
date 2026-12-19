@@ -1,6 +1,7 @@
 import { rampHeight } from './curb.js';
 import {
   pi,
+  animateParts,
   add,
   plane,
   group,
@@ -160,16 +161,45 @@ function munimeter() {
       0,
       'display',
     );
-    for (let k = 0; k < 33; k++)
-      box(
-        0.031 * ((k % 11) - 5),
-        1.306 - 0.034 * Math.floor(k / 11),
-        0.205,
-        0.026,
-        0.024,
-        0.014,
-        k < 30 ? steel : 0x52ab69,
+    // Print the key legends as one sheet and retain the key travel relief.
+    canvas(
+      'plateKeys',
+      960,
+      284,
+      (c, w, h) => {
+        const keys = '1234567890QWERTYUIOPASDFGHJKLZXCVBNM';
+        c.font = 'bold 48px Arial';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = '#1d2729';
+        for (let k = 0; k < 36; k++)
+          c.fillText(keys[k], (w * ((k % 12) + 0.5)) / 12, (h * (Math.floor(k / 12) + 0.5)) / 3);
+      },
+      false,
+      153000,
+    );
+    for (let k = 0; k < 36; k++)
+      box(0.028 * ((k % 12) - 5.5), 1.324 - 0.031 * Math.floor(k / 12), 0.205, 0.024, 0.023, 0.014, steel);
+    plane(0, 1.293, 0.2127, 0.336, 0.093, 0xffffff, 'plateKeys', 0, 0, 0, 'sign');
+    for (const s of [-1, 1]) {
+      const col = s < 0 ? 0x397556 : 0xad412b;
+      box(s * 0.12, 1.228, 0.205, 0.06, 0.025, 0.014, col);
+      plane(
+        s * 0.12,
+        1.228,
+        0.213,
+        0.054,
+        0.022,
+        0xffffff,
+        label('payControl' + s, s < 0 ? 'OK' : 'DEL', s < 0 ? '#27693c' : '#a43424', '#f6eed9', 'Arial', 2.24),
+        0,
+        0,
+        0,
+        'sign',
       );
+    }
+    box(0, 1.226, 0.201, 0.134, 0.019, 0.007, 0x0b1114);
+    for (let j = 0; j < 4; j++) box(0.047 - j * 0.031, 1.226, 0.205, 0.017, 0.012, 0.002, 0x604935);
     box(-0.031, 1.151, 0.206, 0.19, 0.015, 0.018, iron);
     for (let x of [-0.12, 0.12]) ball(x, 1.197, 0.199, 0.033, 0.033, 0.028, x > 0 ? 0x267d47 : 0xb2391b);
     eased(0, 1.712, 0, 0.438, 0.207, 0.303, blue);
@@ -217,13 +247,27 @@ function stripped() {
       [1, 2],
       [1, 3],
       [0, 3],
-      [0, 4],
-      [3, 4],
     ]) {
       const [x, y] = frame[a],
         [X, Y] = frame[b];
       line(x, y, 0.109, X, Y, 0.109, 0.017, paint);
     }
+    for (const side of [-1, 1]) {
+      const z = 0.109 + side * 0.059;
+      for (const k of [0, 3]) {
+        const [x, y] = frame[k];
+        line(x, y, 0.109 + side * 0.018, -0.524, 0.213, z, 0.012, paint);
+      }
+      ring(-0.524, 0.213, z, 0.014, 0.006, iron);
+      line(-0.39, 0.592, 0.109 + side * 0.018, -0.386, 0.565, 0.109 + side * 0.018, 0.021, paint);
+      line(-0.124, 0.098, 0.109 + side * 0.057, -0.204, 0.105, 0.109 + side * 0.057, 0.009, iron);
+    }
+    for (let j = 0; j < 5; j++) {
+      const a = (j * 2 * pi) / 5;
+      line(-0.124, 0.103, 0.177, -0.124 + 0.086 * sin(a), 0.103 + 0.086 * cos(a), 0.177, 0.006, steel);
+    }
+    line(-0.386, 0.566, 0.109, -0.409, 0.622, 0.109, 0.014, iron);
+    ring(-0.409, 0.623, 0.109, 0.016, 0.004, steel, pi / 2 + 0.32);
     line(0.165, 0.662, 0.109, 0.417, 0.038, 0.109, 0.01, iron);
     line(0.253, 0.424, 0.107, 0.456, 0.028, 0.121, 0.011, paint);
     add('pole', -0.124, 0.102, 0.106, 0.061, 0.163, 0.061, iron, 'white', pi / 2);
@@ -236,7 +280,10 @@ function stripped() {
     }).arm = true;
     touch(0.001, 0.688, 0.06, 0.06, 1.3, 'Turn the tag over', (audio, notify) => {
       audio.hand('paper');
-      notify('On the back, in marker: DSNY · DERELICT · TAGGED 10/19 · REMOVAL ON OR AFTER 11/2. Initials, and a badge number, 4471.', 4200);
+      notify(
+        'On the back, in marker: DSNY · DERELICT · TAGGED 10/19 · REMOVAL ON OR AFTER 11/2. Initials, and a badge number, 4471.',
+        4200,
+      );
     }).arm = true;
     box(-0.311, 0.624, 0.137, 0.216, 0.027, 0.043, 0xdba549, 'white', 0.248);
     for (let j = -1; j <= 1; j++) solid(0.228 * j, 0.323, 0.109, 0.223, 0.548, 0.084);
@@ -274,27 +321,41 @@ function standpipe(x, z) {
         add('pole', 0, 0, 0.076, 0.175, 0.195, 0.175, 0xb49862, 'white', pi / 2, 0, 0, 'alloy');
         ring(0, 0, 0.151, 0.088, 0.009, brass, 0, 0, 'alloy');
         // One cap of each pair comes off: src/street-answers/fittings.js.
-        (s > 0 ? standpipeCap : (b) => b())(() => {
+        const cap = (s > 0 ? standpipeCap : (b) => b())(() => {
           add('pole', 0, 0, 0.181, 0.171, 0.026, 0.171, red, 'white', pi / 2);
           box(0, 0, 0.208, 0.047, 0.047, 0.031, brass);
         });
-        for (let j = 0; j < 21; j++) {
-          const t = j / 20;
-          add(
-            'chain',
-            0,
-            -0.079 - 0.245 * sin(t * pi),
-            0.186 - 0.144 * t,
-            0.031,
-            0.018,
-            0.021,
-            0xa08e65,
-            'white',
-            j % 2 ? 0.385 : 1.898,
-            pi / 2,
-            -1.311 * cos(t * pi),
-            'metal',
-          );
+        // Two straight runs and a half-circle. Equal distances along this
+        // path keep the links interlocked through the cap's pull and drop.
+        const length = 0.568,
+          links = 30;
+        shapes.fdcLink ??= new T.TorusGeometry(1, 0.19, 5, 14);
+        const ease = (t) => t * t * (3 - 2 * t);
+        const pose = (m, d, t) => {
+          const out = Math.min(1, 3 * t),
+            drop = Math.max(0, 1.5 * t - 0.5),
+            turn = 1.2 * drop;
+          const y0 = -0.083 * cos(turn) - 0.17 * drop;
+          const z0 = 0.19 - 0.083 * sin(turn) + 0.06 * out + 0.04 * drop;
+          const y1 = -0.083,
+            z1 = 0.042;
+          const r = (z0 - z1) / 2,
+            bottom = (y0 + y1 + pi * r - length) / 2;
+          const q = d - (y0 - bottom);
+          if (q < 0) m.makeRotationX(0).setPosition(0, y0 - d, z0);
+          else if (q > pi * r) m.makeRotationX(pi).setPosition(0, y1 - length + d, z1);
+          else m.makeRotationX(q / r).setPosition(0, bottom - r * sin(q / r), z1 + r + r * cos(q / r));
+        };
+        for (let j = 0; j < links; j++) {
+          const d = (length * j) / (links - 1);
+          const link = () =>
+            add('fdcLink', 0, 0, 0, 0.008, 0.0121, 0.008, 0xa89062, 'white', 0, ((j % 2) * pi) / 2, 0, 'metal');
+          if (cap) animateParts(0, 0, 0, (m) => pose(m, d, ease(ease(cap.state.s))), link, 8);
+          else {
+            const m = new T.Matrix4();
+            pose(m, d, 0);
+            group(0, m.elements[13], m.elements[14], 0, link, 1, Math.atan2(m.elements[6], m.elements[5]));
+          }
         }
       });
     }

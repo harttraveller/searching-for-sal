@@ -1,4 +1,4 @@
-import {mm,coat,oval,sweep} from './assets/wildlife.js';
+import { mm, coat, oval, sweep } from './assets/wildlife.js';
 // A grey squirrel in the tree pit outside the Night Owl. It is October, so
 // it is burying acorns: digging at one end of the pit, sitting up to look
 // round, scampering to the other end, then a turn up the trunk to hang head
@@ -247,29 +247,111 @@ function shaped() {
   shapes.duetSquirrel = g;
 }
 function body() {
-  const pelt=coat('greySquirrel',['#8b7866','#847264','#695548','#8b7f6e'],(c,w,h)=>{
-    c.fillStyle='#cec2aa';c.fillRect(.62*w,0,.26*w,h);
-  },true);
-  add('duetSquirrel',0,0,0,1,1,1,0xffffff,pelt,0,0,0,'fur');
+  const pelt = coat(
+    'greySquirrel',
+    ['#8b7866', '#847264', '#695548', '#8b7f6e'],
+    (c, w, h) => {
+      c.fillStyle = '#cec2aa';
+      c.fillRect(0.62 * w, 0, 0.26 * w, h);
+    },
+    true,
+  );
+  add('duetSquirrel', 0, 0, 0, 1, 1, 1, 0xffffff, pelt, 0, 0, 0, 'fur');
   ball(0.168, 0.099, 0, 0.008, 0.007, 0.011, dark, 'white', 'alloy');
   for (const s of [-1, 1]) {
     // Eyes ringed pale, small rounded ears.
     ball(0.137, 0.113, s * 0.02, 0.018, 0.015, 0.008, cream, 'white', 'fur');
     ball(0.139, 0.114, s * 0.0225, 0.011, 0.011, 0.007, dark, 'white', 'alloy');
-    mm(()=>{
-      oval(109,132,0,18,31,12,brown,0,0,.32);
-      oval(112,134,3*s,13,21,9,0x846454,0,0,.32);
-      sweep('squirrelFore',[[61,70,0,14],[54,41,0,11],[70,20,0,7],[77,7,0,5.5],[86,5,0,4]],grey);
-      sweep('squirrelHeel',[[-48,65,0,19],[-32,38,0,22],[-64,12,0,10],[-31,7,0,7],[-13,5,0,4]],grey);
-      for(const x of [-20,81])for(const j of [-1.5,-.5,.5,1.5])group(x,3,3*j,0,()=>{
-        sweep('squirrelToe',[[0,2,0,2],[5,1,0,1.9],[11,0,0,1.4],[14,-2,0,0]],cream);
-      },1,0,0);
-      for(let j=-1;j<=1;j++)sweep('treeWhisker'+s+j,[[151,96+j*2,0,.42],[160,98+3*j,12*s,.28],[164,95+7*j,29*s,0]],0xdcccb9,'white',5);
-    },0,0,.02*s);
+    mm(
+      () => {
+        oval(109, 132, 0, 18, 31, 12, brown, 0, 0, 0.32);
+        oval(112, 134, 3 * s, 13, 21, 9, 0x846454, 0, 0, 0.32);
+        sweep(
+          'squirrelFore',
+          [
+            [61, 70, 0, 14],
+            [54, 41, 0, 11],
+            [70, 20, 0, 7],
+            [77, 7, 0, 5.5],
+            [86, 5, 0, 4],
+          ],
+          grey,
+        );
+        sweep(
+          'squirrelHeel',
+          [
+            [-48, 65, 0, 19],
+            [-32, 38, 0, 22],
+            [-64, 12, 0, 10],
+            [-31, 7, 0, 7],
+            [-13, 5, 0, 4],
+          ],
+          grey,
+        );
+        for (const x of [-20, 81])
+          for (const j of [-1.5, -0.5, 0.5, 1.5])
+            group(
+              x,
+              3,
+              3 * j,
+              0,
+              () => {
+                sweep(
+                  'squirrelToe',
+                  [
+                    [0, 2, 0, 2],
+                    [5, 1, 0, 1.9],
+                    [11, 0, 0, 1.4],
+                    [14, -2, 0, 0],
+                  ],
+                  cream,
+                );
+              },
+              1,
+              0,
+              0,
+            );
+        for (let j = -1; j <= 1; j++)
+          sweep(
+            'treeWhisker' + s + j,
+            [
+              [151, 96 + j * 2, 0, 0.42],
+              [160, 98 + 3 * j, 12 * s, 0.28],
+              [164, 95 + 7 * j, 29 * s, 0],
+            ],
+            0xdcccb9,
+            'white',
+            5,
+          );
+      },
+      0,
+      0,
+      0.02 * s,
+    );
   }
 }
-function tail(){
-  mm(()=>sweep('squirrelPlume',[[-69,54,0,0],[-85,55,0,15],[-135,70,0,26],[-165,120,0,39],[-168,185,0,46],[-145,240,0,42],[-100,262,0,35],[-66,240,0,23],[-60,215,0,9],[-64,202,0,0]],0xffffff,coat('squirrelTail',['#cbbba0','#8b7e6b','#554b42','#786959','#625748'],undefined,true),18,44));
+function tail() {
+  mm(() =>
+    sweep(
+      'squirrelPlume',
+      [
+        [-69, 54, 0, 0],
+        [-85, 55, 0, 15],
+        [-135, 70, 0, 26],
+        [-165, 120, 0, 39],
+        [-168, 185, 0, 46],
+        [-145, 240, 0, 42],
+        [-100, 262, 0, 35],
+        [-66, 240, 0, 23],
+        [-60, 215, 0, 9],
+        [-64, 202, 0, 0],
+      ],
+      0xffffff,
+      coat('squirrelTail', ['#cbbba0', '#8b7e6b', '#554b42', '#786959', '#625748'], undefined, true),
+      18,
+      44,
+    ),
+  );
 }
 
 // ---- Putting it in the pit -----------------------------------------------

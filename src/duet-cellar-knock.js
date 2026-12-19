@@ -1,3 +1,4 @@
+import { clothFold, sweep } from "./assets/wildlife.js";
 // The cellar doors outside Luca's. In front of the left-hand window of
 // Luca's Pizza at 47 Hudson, a pair of steel sidewalk doors is set in the
 // flag against the bulkhead: diamond plate gone dull green-grey, a faded
@@ -755,76 +756,76 @@ function bag() {
   const r = variation(6707);
   const y = H0,
     bh = 0.034;
-  add(
-    "box",
-    0,
-    y + bh / 2,
-    0.015,
-    0.14,
-    bh,
-    0.19,
-    0xffffff,
-    "duetKraft",
-    0,
-    0,
-    0,
-    "lit",
-  );
-  plane(
-    0,
-    y + bh + 0.0005,
-    0.015,
-    0.138,
-    0.188,
-    0xffffff,
-    "duetKnotBag",
-    0,
-    -pi / 2,
-    0,
-    "lit",
-  );
-  // The gussets, pressed in along the sides.
-  for (const s of [-1, 1])
-    line(
-      s * 0.0705,
-      y + bh / 2,
-      -0.075,
-      s * 0.0705,
-      y + bh / 2,
-      0.105,
-      0.0012,
-      0x7e5b38,
+  group(0, y, 0.015, 0, () => {
+    clothFold(
+      "kraftWrap",
+      [
+        [0.003, -0.094],
+        [0.001, -0.052],
+        [0, 0.043],
+        [0.002, 0.088],
+        [0.009, 0.095],
+        [0.026, 0.093],
+        [0.032, 0.088],
+        [0.034, 0.066],
+        [0.034, 0.024],
+        [0.033, -0.015],
+        [0.035, -0.043],
+        [0.037, -0.082],
+        [0.033, -0.096],
+        [0.007, -0.093],
+      ],
+      0.14,
+      0xc39f6d,
+      "duetKraft",
+      0.0015,
     );
-  // The roll at the top end.
-  add(
-    "box",
-    0,
-    y + bh + 0.004,
-    -0.058,
-    0.142,
-    0.008,
-    0.048,
-    0xb58757,
-    "duetKraft",
-    0,
-    0,
-    0,
-    "lit",
-  );
-  line(
-    -0.071,
-    y + bh + 0.008,
-    -0.035,
-    0.071,
-    y + bh + 0.008,
-    -0.035,
-    0.0035,
-    0xa77a4b,
-  );
-  // The note, tucked under the roll and sticking out, a little askew.
+    clothFold(
+      "kraftGrease",
+      Array.from({ length: 12 }, (_, i) => [0.0352, -0.094 + 0.017 * i]),
+      0.138,
+      0xffffff,
+      "duetKnotBag",
+      0.0006,
+    );
+    for (const s of [-1, 1]) {
+      group(s * 0.07, 0, 0, pi / 2, () =>
+        clothFold(
+          "kraftEdge" + s,
+          [
+            [0.034, 0],
+            [0.027, 0],
+            [0.017, -s * 0.007],
+            [0.012, -s * 0.004],
+            [0.002, 0],
+          ],
+          0.182,
+          0xd5ae79,
+          "duetKraft",
+          0.001,
+        ),
+      );
+    }
+    clothFold(
+      "kraftRoll",
+      [
+        [0.035, -0.046],
+        [0.038, -0.055],
+        [0.04, -0.094],
+        [0.042, -0.095],
+        [0.043, -0.076],
+        [0.042, -0.05],
+        [0.039, -0.046],
+      ],
+      0.141,
+      0xd2ae7a,
+      "duetKraft",
+      0.0014,
+    );
+  });
   plane(
     0.006,
-    y + bh + 0.0018,
+    y + bh + 0.0032,
     -0.008,
     0.085,
     0.0625,

@@ -1,4 +1,4 @@
-import {cockSparrow,bloom,vane} from './assets/wildlife.js';
+import { cockSparrow, bloom, vane } from "./assets/wildlife.js";
 // The skeleton bike at the last lamp before the corner, on the east
 // sidewalk. Somebody cable-locked a red city bike to the lamp post one
 // June and never came back. The city tied an orange notice to it: seven
@@ -187,7 +187,7 @@ function art() {
     c.fillStyle = "rgba(150,60,40,0.4)";
     c.fillRect(20, 158, w - 40, 2);
     write(c, "it's a garden", 7, 196, {
-      width:w-14,
+      width: w - 14,
       who: "june",
       px: 21,
       tool: "felt",
@@ -195,7 +195,7 @@ function art() {
       align: "center",
     });
     write(c, "now", 7, 230, {
-      width:w-14,
+      width: w - 14,
       who: "june",
       px: 21,
       tool: "felt",
@@ -316,55 +316,20 @@ function bag(top, r) {
 
 function drive() {
   const cz = Z0 + 0.048;
-  shapes.bikeRing??=new T.CylinderGeometry(.082,.082,.004,64,1,true);
-  add('bikeRing',BB[0],BB[1],cz,1,1,1,rustDark,'white',pi/2,0,0,'metal');
-  ring(BB[0],BB[1],cz,.08,.004,rustDark,0,0,'metal');
-  for(let j=0;j<44;j++){
-    const a=2*pi*j/44;
-    add('box',BB[0]+.085*cos(a),BB[1]+.085*sin(a),cz,.009,.005,.0035,rustDark,'white',0,0,a);
+  shapes.bikeRing ??= new T.CylinderGeometry(0.082, 0.082, 0.004, 64, 1, true);
+  add("bikeRing", BB[0], BB[1], cz, 1, 1, 1, rustDark, "white", pi / 2, 0, 0, "metal");
+  ring(BB[0], BB[1], cz, 0.08, 0.004, rustDark, 0, 0, "metal");
+  for (let j = 0; j < 44; j++) {
+    const a = (2 * pi * j) / 44;
+    add("box", BB[0] + 0.085 * cos(a), BB[1] + 0.085 * sin(a), cz, 0.009, 0.005, 0.0035, rustDark, "white", 0, 0, a);
   }
   for (let k = 0; k < 5; k++) {
     const a = 0.3 + (k * 2 * pi) / 5;
-    line(
-      BB[0],
-      BB[1],
-      cz,
-      BB[0] + 0.079 * cos(a),
-      BB[1] + 0.079 * sin(a),
-      cz,
-      0.004,
-      rustDark,
-    );
+    line(BB[0], BB[1], cz, BB[0] + 0.079 * cos(a), BB[1] + 0.079 * sin(a), cz, 0.004, rustDark);
   }
   // Both pedals and the left crank are gone; the right crank points ahead.
-  line(
-    BB[0],
-    BB[1],
-    cz + 0.012,
-    BB[0] + 0.165,
-    BB[1] + 0.004,
-    cz + 0.022,
-    0.009,
-    steel,
-    "pole",
-    "white",
-    "metal",
-  );
-  add(
-    "pole",
-    BB[0] + 0.165,
-    BB[1] + 0.004,
-    cz + 0.035,
-    0.012,
-    0.03,
-    0.012,
-    rustDark,
-    "white",
-    pi / 2,
-    0,
-    0,
-    "metal",
-  );
+  line(BB[0], BB[1], cz + 0.012, BB[0] + 0.165, BB[1] + 0.004, cz + 0.022, 0.009, steel, "pole", "white", "metal");
+  add("pole", BB[0] + 0.165, BB[1] + 0.004, cz + 0.035, 0.012, 0.03, 0.012, rustDark, "white", pi / 2, 0, 0, "metal");
   // The chain: off its missing sprocket, over the top of the ring and
   // down into the grit at both ends, rusted the colour of a fox.
   const at = (deg, rr = 0.088) => {
@@ -387,15 +352,32 @@ function drive() {
     new T.Vector3(BB[0] + 0.22, 0.006, cz + 0.1),
     new T.Vector3(BB[0] + 0.19, 0.006, cz + 0.15),
   ];
-  const curve=new T.CatmullRomCurve3(points);
-  const path=curve.getSpacedPoints(Math.round(curve.getLength()/.0127));
-  shapes.bikeLinkPin??=new T.CylinderGeometry(.003,.003,.009,9);
-  for(let i=1;i<path.length;i++){
-    const a=path[i-1],b=path[i];
-    const pin=i%2?.0037:.0026,dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
-    for(const s of [-1,1])add('box',(a.x+b.x)*.5,(a.y+b.y)*.5,(a.z+b.z)*.5+s*pin,
-      a.distanceTo(b)+.002,.006,.0012,i%2?rust:0xbe6328,'white',0,-atan2(dz,hypot(dx,dy)),atan2(dy,dx));
-    add('bikeLinkPin',b.x,b.y,b.z,1,1,1,rustDark,'white',pi/2);
+  const curve = new T.CatmullRomCurve3(points);
+  const path = curve.getSpacedPoints(Math.round(curve.getLength() / 0.0127));
+  shapes.bikeLinkPin ??= new T.CylinderGeometry(0.003, 0.003, 0.009, 9);
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      b = path[i];
+    const pin = i % 2 ? 0.0037 : 0.0026,
+      dx = b.x - a.x,
+      dy = b.y - a.y,
+      dz = b.z - a.z;
+    for (const s of [-1, 1])
+      add(
+        "box",
+        (a.x + b.x) * 0.5,
+        (a.y + b.y) * 0.5,
+        (a.z + b.z) * 0.5 + s * pin,
+        a.distanceTo(b) + 0.002,
+        0.006,
+        0.0012,
+        i % 2 ? rust : 0xbe6328,
+        "white",
+        0,
+        -atan2(dz, hypot(dx, dy)),
+        atan2(dy, dx),
+      );
+    add("bikeLinkPin", b.x, b.y, b.z, 1, 1, 1, rustDark, "white", pi / 2);
   }
 }
 
@@ -405,9 +387,7 @@ function cable() {
   const pts = [];
   for (let k = 0; k <= 12; k++) {
     const b = ((50 + (260 * k) / 12) * pi) / 180;
-    pts.push(
-      new T.Vector3(0.172 * sin(b), 0.58 - 0.05 * (k / 12), 0.172 * cos(b)),
-    );
+    pts.push(new T.Vector3(0.172 * sin(b), 0.58 - 0.05 * (k / 12), 0.172 * cos(b)));
   }
   const D = lerp(BB, HB, 0.42);
   pts.push(
@@ -417,27 +397,13 @@ function cable() {
     new T.Vector3(D[0] + 0.035, D[1] - 0.05, Z0 - 0.035),
     new T.Vector3(0.14, 0.42, 0.18),
   );
-  const curve=new T.CatmullRomCurve3(pts,true);
-  const path=curve.getSpacedPoints(90);
-  shapes.bikeLock??=new T.TubeGeometry(curve,124,.0058,10,true);
-  add('bikeLock',0,0,0,1,1,1,0x8ea0ae);
+  const curve = new T.CatmullRomCurve3(pts, true);
+  const path = curve.getSpacedPoints(90);
+  shapes.bikeLock ??= new T.TubeGeometry(curve, 124, 0.0058, 10, true);
+  add("bikeLock", 0, 0, 0, 1, 1, 1, 0x8ea0ae);
   // The padlock hanging where the two ends meet.
   const L = path[Math.floor(path.length * 0.93)];
-  add(
-    "box",
-    L.x,
-    L.y - 0.045,
-    L.z,
-    0.042,
-    0.05,
-    0.02,
-    0x6f6252,
-    "white",
-    0,
-    0.5,
-    0,
-    "metal",
-  );
+  add("box", L.x, L.y - 0.045, L.z, 0.042, 0.05, 0.02, 0x6f6252, "white", 0, 0.5, 0, "metal");
   ring(L.x, L.y - 0.017, L.z, 0.015, 0.003, steel, 0, 0.5, "metal");
 }
 
@@ -552,30 +518,10 @@ function notice() {
   const t = lerp(ST, HT, 0.55);
   ring(t[0], t[1], Z0, 0.017, 0.0022, 0x1c1c1c, 0, pi / 2);
   add("box", t[0], t[1] - 0.004, Z0 + 0.019, 0.007, 0.007, 0.006, 0x1c1c1c);
-  line(
-    t[0],
-    t[1] - 0.01,
-    Z0 + 0.018,
-    t[0] + 0.004,
-    t[1] - 0.037,
-    Z0 + 0.030,
-    0.0016,
-    0x1c1c1c,
-  );
-  ring(t[0]+.008,t[1]-.037,Z0+.029,.0038,.0009,0x9e824f,.08);
-  add('box',t[0]+.006,t[1]-.09,Z0+.0233,.085,.12,.001,0xd0a387,'white',.08,0,-.05);
-  plane(
-    t[0] + 0.006,
-    t[1] - 0.09,
-    Z0 + 0.024,
-    0.085,
-    0.12,
-    0xffffff,
-    "duetBikeNotice",
-    0,
-    0.08,
-    -0.05,
-  );
+  line(t[0], t[1] - 0.01, Z0 + 0.018, t[0] + 0.004, t[1] - 0.037, Z0 + 0.03, 0.0016, 0x1c1c1c);
+  ring(t[0] + 0.008, t[1] - 0.037, Z0 + 0.029, 0.0038, 0.0009, 0x9e824f, 0.08);
+  add("box", t[0] + 0.006, t[1] - 0.09, Z0 + 0.0233, 0.085, 0.12, 0.001, 0xd0a387, "white", 0.08, 0, -0.05);
+  plane(t[0] + 0.006, t[1] - 0.09, Z0 + 0.024, 0.085, 0.12, 0xffffff, "duetBikeNotice", 0, 0.08, -0.05);
 }
 
 // The front end, built about a vertical axis through the head tube so it
@@ -592,67 +538,24 @@ function front(r, state) {
     ];
     const path = new T.CatmullRomCurve3(pts).getPoints(8);
     for (let i = 1; i < path.length; i++)
-      line(
-        path[i - 1].x,
-        path[i - 1].y,
-        path[i - 1].z,
-        path[i].x,
-        path[i].y,
-        path[i].z,
-        0.0105,
-        paint,
-      );
+      line(path[i - 1].x, path[i - 1].y, path[i - 1].z, path[i].x, path[i].y, path[i].z, 0.0105, paint);
   }
   add("box", 0, HB[1] - 0.02, 0, 0.05, 0.03, 0.085, paint);
   // Wheel: a perished tyre, a rusted rim, a few spokes gone.
   ring(W[0], W[1], 0, 0.317, 0.0165, 0x2c2826);
   ring(W[0], W[1], 0, 0.301, 0.0055, 0x847262, 0, 0, "metal");
-  add(
-    "pole",
-    W[0],
-    W[1],
-    0,
-    0.034,
-    0.1,
-    0.034,
-    steel,
-    "white",
-    pi / 2,
-    0,
-    0,
-    "metal",
-  );
+  add("pole", W[0], W[1], 0, 0.034, 0.1, 0.034, steel, "white", pi / 2, 0, 0, "metal");
   for (let k = 0; k < 28; k++) {
     if (k === 5 || k === 13 || k === 22) continue;
     const a = (k * 2 * pi) / 28,
       side = k % 2 ? 1 : -1;
-    const end = [
-      W[0] + 0.297 * cos(a + 0.05 * side),
-      W[1] + 0.297 * sin(a + 0.05 * side),
-      0,
-    ];
+    const end = [W[0] + 0.297 * cos(a + 0.05 * side), W[1] + 0.297 * sin(a + 0.05 * side), 0];
     if (k === 17) {
       // One broken spoke, bent out and dangling from the hub.
-      line(
-        W[0],
-        W[1],
-        side * 0.022,
-        W[0] + 0.12 * cos(a),
-        W[1] + 0.12 * sin(a),
-        0.03,
-        0.0011,
-        steel,
-      );
+      line(W[0], W[1], side * 0.022, W[0] + 0.12 * cos(a), W[1] + 0.12 * sin(a), 0.03, 0.0011, steel);
       continue;
     }
-    line(
-      W[0] + 0.02 * cos(a),
-      W[1] + 0.02 * sin(a),
-      side * 0.022,
-      ...end,
-      0.0011,
-      steel,
-    );
+    line(W[0] + 0.02 * cos(a), W[1] + 0.02 * sin(a), side * 0.022, ...end, 0.0011, steel);
   }
   // The U-lock that saved the wheel: shackle over the rim, through the
   // fork, bar under it between the spokes.
@@ -661,20 +564,7 @@ function front(r, state) {
     R = 0.066;
   const ug = W[0] - 0.19;
   add("pole", ug, uy0, 0, 0.034, 0.17, 0.034, 0x1d1c1b, "white", pi / 2);
-  for (const s of [-1, 1])
-    line(
-      ug,
-      uy0,
-      s * R,
-      ug,
-      uy1,
-      s * R,
-      0.008,
-      0x9d9a92,
-      "pole",
-      "white",
-      "metal",
-    );
+  for (const s of [-1, 1]) line(ug, uy0, s * R, ug, uy1, s * R, 0.008, 0x9d9a92, "pole", "white", "metal");
   let prev = [ug, uy1, -R];
   for (let k = 1; k <= 10; k++) {
     const a = pi - (k * pi) / 10;
@@ -696,38 +586,14 @@ function front(r, state) {
       [sc[0] - 0.14, sc[1] + 0.02, s * 0.22],
       [sc[0] - 0.24, sc[1], s * 0.24],
     ];
-    for (let i = 1; i < pts.length; i++)
-      line(...pts[i - 1], ...pts[i], 0.011, steel, "pole", "white", "metal");
+    for (let i = 1; i < pts.length; i++) line(...pts[i - 1], ...pts[i], 0.011, steel, "pole", "white", "metal");
     bars.push(pts);
   }
   // The bell, on the right of the bars where a thumb finds it.
   const bell = [sc[0] - 0.05, sc[1] + 0.035, 0.13];
-  ball(
-    bell[0],
-    bell[1],
-    bell[2],
-    0.05,
-    0.034,
-    0.05,
-    0x8c8172,
-    "white",
-    "metal",
-  );
+  ball(bell[0], bell[1], bell[2], 0.05, 0.034, 0.05, 0x8c8172, "white", "metal");
   ball(bell[0], bell[1] + 0.015, bell[2], 0.012, 0.012, 0.012, rust);
-  add(
-    "box",
-    bell[0] + 0.03,
-    bell[1] - 0.006,
-    bell[2] + 0.005,
-    0.022,
-    0.005,
-    0.01,
-    rustDark,
-    "white",
-    0,
-    0.4,
-    0,
-  );
+  add("box", bell[0] + 0.03, bell[1] - 0.006, bell[2] + 0.005, 0.022, 0.005, 0.01, rustDark, "white", 0, 0.4, 0);
 
   // The basket, hooked over the bars and hanging level, packed with soil.
   const bx = sc[0] + 0.17,
@@ -743,40 +609,49 @@ function front(r, state) {
     add("box", bx + (s * bw) / 2, top, 0, 0.016, 0.014, bd + 0.016, 0x9b7a4c);
     add("box", bx, top, (s * bd) / 2, bw + 0.016, 0.014, 0.016, 0x9b7a4c);
     // The wire hooks over the bars.
-    line(
-      bx - bw / 2,
-      top,
-      s * 0.08,
-      sc[0] - 0.02,
-      sc[1] + 0.012,
-      s * 0.08,
-      0.003,
-      steel,
-    );
+    line(bx - bw / 2, top, s * 0.08, sc[0] - 0.02, sc[1] + 0.012, s * 0.08, 0.003, steel);
   }
   const soil = top - 0.03;
-  if(!shapes.basketSoil){
-    const g=shapes.basketSoil=new T.PlaneGeometry(bw-.007,bd-.007,18,20);
-    g.rotateX(-pi/2);
-    const p=g.attributes.position;
-    for(let j=0;j<p.count;j++)p.setY(j,.003*sin(3.75*j)+.002*cos(.3*j));
+  if (!shapes.basketSoil) {
+    const g = (shapes.basketSoil = new T.PlaneGeometry(bw - 0.007, bd - 0.007, 18, 20));
+    g.rotateX(-pi / 2);
+    const p = g.attributes.position;
+    for (let j = 0; j < p.count; j++) p.setY(j, 0.003 * sin(3.75 * j) + 0.002 * cos(0.3 * j));
     g.computeVertexNormals();
   }
-  add('basketSoil',bx,soil,0,1,1,1,0x422b1a,'stone');
-  for(let i=0;i<58;i++)add('pebble',bx+(r()-.5)*(bw-.03),soil+.001,(r()-.5)*(bd-.03),.018,.007,.011,i%2?0x352316:0x533822);
+  add("basketSoil", bx, soil, 0, 1, 1, 1, 0x422b1a, "stone");
+  for (let i = 0; i < 58; i++)
+    add(
+      "pebble",
+      bx + (r() - 0.5) * (bw - 0.03),
+      soil + 0.001,
+      (r() - 0.5) * (bd - 0.03),
+      0.018,
+      0.007,
+      0.011,
+      i % 2 ? 0x352316 : 0x533822,
+    );
   // Marigolds, a bronze one gone over, and their feathery leaves.
-  const golds = [
-    0xf08a1c, 0xf6b52a, 0xe2701a, 0xf3a01f, 0xd8641c, 0xf6b52a, 0x8a5a2c,
-  ];
+  const golds = [0xf08a1c, 0xf6b52a, 0xe2701a, 0xf3a01f, 0xd8641c, 0xf6b52a, 0x8a5a2c];
   for (let k = 0; k < golds.length; k++) {
     const fx = bx + (r() - 0.5) * (bw - 0.06),
       fz = (r() - 0.5) * (bd - 0.06),
       fh = soil + 0.045 + 0.04 * r();
     line(fx, soil, fz, fx + 0.005, fh, fz, 0.0022, 0x4d6b2f);
-    bloom(fx+.005,fh,fz,golds[k]);
-    for(let j=0;j<6;j++){
-      const a=j*2.4;
-      vane(fx+.003+.012*sin(a),soil+.016+.005*j,fz+.012*cos(a),.014,.004,.04,0x527331,-.45,a);
+    bloom(fx + 0.005, fh, fz, golds[k]);
+    for (let j = 0; j < 6; j++) {
+      const a = j * 2.4;
+      vane(
+        fx + 0.003 + 0.012 * sin(a),
+        soil + 0.016 + 0.005 * j,
+        fz + 0.012 * cos(a),
+        0.014,
+        0.004,
+        0.04,
+        0x527331,
+        -0.45,
+        a,
+      );
     }
   }
   return { bell, bx, soil, top, bw };
@@ -854,7 +729,7 @@ function sparrow(spot, state) {
       return false;
     },
     () => {
-      cockSparrow(x,y,z);
+      cockSparrow(x, y, z);
     },
     14,
   );

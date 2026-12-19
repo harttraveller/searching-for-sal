@@ -67,69 +67,203 @@ function hull() {
     g.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z);
     parts.push(g);
   };
-  const L = 1.3;
-  const body = new T.CylinderGeometry(0.052, 0.052, L * 0.72, 10, 1);
-  put(body, 0, 0, 0, 0, 0, -Math.PI / 2);
-  put(new T.SphereGeometry(0.052, 10, 6), L * 0.36, 0, 0);
-  const tail = new T.CylinderGeometry(0.052, 0.016, L * 0.22, 10);
-  put(tail, -L * 0.47, 0.018, 0, 0, 0, -Math.PI / 2);
-  const wing = (span, root, tip, sweep, y, z0) => {
-    const s = new T.Shape();
-    s.moveTo(0, 0);
-    s.lineTo(-root, 0);
-    s.lineTo(-sweep - tip, span);
-    s.lineTo(-sweep, span);
-    s.closePath();
-    for (const sgn of [1, -1]) {
-      const g = new T.ShapeGeometry(s);
-      g.rotateX(sgn * Math.PI / 2);
-      g.translate(z0, y, 0);
+  const pi = Math.PI;
+  const lathe = (rows, x = 0, y = 0, z = 0, tone = 0xf0f3f4) => {
+    const g = new T.LatheGeometry(
+      rows.map(([h, r]) => new T.Vector2(r, h)),
+      28,
+    );
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setX(i, p.getX(i) - (rows[i % rows.length][2] || 0));
+    g.computeVertexNormals();
+    g.userData.tone = tone;
+    put(g, x, y, z, 0, 0, -pi / 2);
+  };
+  lathe([
+    [-0.753, 0, 0.038],
+    [-0.743, 0.011, 0.037],
+    [-0.677, 0.02, 0.032],
+    [-0.567, 0.035, 0.017],
+    [-0.492, 0.048, 0.004],
+    [-0.42, 0.052],
+    [0.368, 0.052],
+    [0.421, 0.049, -0.002],
+    [0.462, 0.039, -0.008],
+    [0.502, 0.026, -0.014],
+    [0.521, 0.014, -0.018],
+    [0.529, 0, -0.02],
+  ]);
+  const dark = 0x15304b;
+  function detail(x, y, z, w, h, d, tone = dark, rx = 0, ry = 0, rz = 0) {
+    const g = new T.BoxGeometry(w, h, d);
+    g.userData.tone = tone;
+    put(g, x, y, z, rx, ry, rz);
+  }
+  // Closed aerofoils lofted through root, kink, tip and winglet stations.
+  const wing = (rows, tone) => {
+    for (const s of [-1, 1]) {
+      const positions = [],
+        index = [];
+      const foil = [
+        [0, 0],
+        [0.028, 0.33],
+        [0.12, 0.5],
+        [0.41, 0.46],
+        [0.78, 0.21],
+        [1, 0],
+        [0.81, -0.07],
+        [0.39, -0.19],
+        [0.12, -0.23],
+        [0.02, -0.16],
+      ];
+      for (const [j, [x, y, z, chord, thick, r = 0]] of rows.entries()) {
+        for (const [i, [u, v]] of foil.entries()) {
+          positions.push(x - u * chord, y + v * thick * cos(r), s * (z - v * thick * sin(r)));
+          if (j) {
+            const a = j * foil.length + i,
+              b = j * foil.length + ((i + 1) % foil.length);
+            index.push(a, b, b - foil.length, a, b - foil.length, a - foil.length);
+          }
+        }
+      }
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+      g.setIndex(index);
+      g.computeVertexNormals();
+      g.userData.tone = tone;
       parts.push(g);
     }
   };
-  wing(0.6, 0.27, 0.07, 0.26, -0.022, 0.08);
-  wing(0.22, 0.12, 0.05, 0.12, 0.024, -L * 0.45);
+  wing(
+    [
+      [0.138, -0.024, 0, 0.355, 0.052],
+      [0.116, -0.023, 0.064, 0.33, 0.042],
+      [0.033, -0.018, 0.215, 0.235, 0.035],
+      [-0.166, 0.017, 0.578, 0.075, 0.013],
+      [-0.18, 0.022, 0.592, 0.068, 0.01, 0.51],
+      [-0.2, 0.039, 0.602, 0.061, 0.009, 1.3],
+      [-0.224, 0.088, 0.609, 0.035, 0.002, 1.53],
+    ],
+    0xb6c6d3,
+  );
+  wing(
+    [
+      [-0.551, 0.027, 0, 0.139, 0.024],
+      [-0.664, 0.049, 0.207, 0.055, 0.009],
+      [-0.675, 0.05, 0.22, 0.041, 0.001],
+    ],
+    0xc4d2dd,
+  );
   const fin = new T.Shape();
-  fin.moveTo(0, 0);
-  fin.lineTo(-0.17, 0);
-  fin.lineTo(-0.22, 0.25);
-  fin.lineTo(-0.15, 0.25);
+  fin.moveTo(-0.477, 0.025);
+  fin.lineTo(-0.59, 0.097);
+  fin.lineTo(-0.693, 0.266);
+  fin.lineTo(-0.759, 0.269);
+  fin.lineTo(-0.724, 0.031);
   fin.closePath();
-  put(new T.ShapeGeometry(fin), -L * 0.43, 0.04, 0);
-  for (const z of [0.21, -0.21]) {
-    put(new T.CylinderGeometry(0.03, 0.026, 0.16, 8), 0.16, -0.06, z, 0, 0, -Math.PI / 2);
+  const tail = new T.ExtrudeGeometry(fin, { depth: 0.008, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 2 });
+  tail.userData.tone = 0x21678a;
+  put(tail, 0, 0, -0.004);
+  for (const s of [-1, 1]) {
+    detail(-0.685, 0.182, s * 0.0065, 0.106, 0.021, 0.002, 0xe29f52, 0, 0, -0.3);
+    for (let j = 0; j < 38; j++) {
+      if ([1, 18, 36].includes(j)) continue;
+      const g = new T.CircleGeometry(0.005, 9);
+      g.scale(0.84, 1.4, 1);
+      g.userData.tone = dark;
+      put(g, -0.392 + j * 0.019, 0.012, s * 0.0513, -s * 0.23);
+    }
+    detail(-0.04, -0.004, s * 0.052, 0.773, 0.004, 0.0018, 0x1f6388);
+    for (const x of [-0.373, -0.05, 0.292]) {
+      detail(x, 0.006, s * 0.052, 0.014, 0.044, 0.001, 0xa3aeb4);
+      detail(x, 0.006, s * 0.0528, 0.012, 0.04, 0.001, 0xe9eff1);
+      detail(x, 0.015, s * 0.0534, 0.006, 0.008, 0.001);
+    }
+    detail(0.431, 0.018, s * 0.041, 0.035, 0.015, 0.004, dark, -s * 0.42, s * 0.32, -0.19);
+    detail(0.457, 0.012, s * 0.033, 0.025, 0.016, 0.005, dark, -s * 0.51, s * 0.49, -0.35);
+    const z = s * 0.21;
+    detail(0.025, -0.042, z, 0.145, 0.042, 0.014, 0x8394a1, 0, 0, -0.18);
+    lathe(
+      [
+        [-0.092, 0.018],
+        [-0.057, 0.027],
+        [-0.039, 0.034],
+        [0.018, 0.038],
+        [0.047, 0.036],
+        [0.054, 0.033],
+        [0.055, 0.03],
+        [0.049, 0.028],
+        [0.02, 0.028],
+      ],
+      0.082,
+      -0.079,
+      z,
+      0x357795,
+    );
+    lathe(
+      [
+        [0.021, 0],
+        [0.021, 0.028],
+        [0.048, 0.028],
+      ],
+      0.082,
+      -0.079,
+      z,
+      0x1e242b,
+    );
+    lathe(
+      [
+        [0.022, 0.008],
+        [0.033, 0.005],
+        [0.035, 0],
+      ],
+      0.082,
+      -0.079,
+      z,
+      0x9aa1a4,
+    );
+    for (let j = 0; j < 14; j++) {
+      const a = (tau * j) / 14;
+      detail(0.105, -0.079 + 0.017 * cos(a), z + 0.017 * sin(a), 0.002, 0.021, 0.002, 0x626872, a);
+    }
+    detail(-0.094, -0.025, z, 0.19, 0.005, 0.012, 0x879aa7);
   }
   const merged = mergeAll(parts);
-  merged.computeVertexNormals();
+
   return merged;
 }
 function mergeAll(list) {
   const pos = [],
-    nor = [];
+    nor = [],
+    tones = [];
   for (const g of list) {
     const n = g.index ? g.toNonIndexed() : g;
-    n.computeVertexNormals();
+    if (!n.attributes.normal) n.computeVertexNormals();
+    const c = new T.Color(g.userData.tone ?? 0xffffff);
+    for (let j = 0; j < n.attributes.position.count; j++) tones.push(c.r, c.g, c.b);
     pos.push(...n.attributes.position.array);
     nor.push(...n.attributes.normal.array);
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+  g.setAttribute('paint', new T.Float32BufferAttribute(tones, 3));
   return g;
 }
 
 const bodyMaterial = new T.ShaderMaterial({
   side: T.DoubleSide,
   uniforms: { sun: { value: sun }, fade: { value: 1 } },
-  vertexShader: `varying vec3 N;varying vec3 W;
-void main(){N=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader: `uniform vec3 sun;uniform float fade;varying vec3 N;varying vec3 W;
+  vertexShader: `attribute vec3 paint; varying vec3 C; varying vec3 N;varying vec3 W;
+void main(){C=paint;N=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: `uniform vec3 sun;uniform float fade;varying vec3 C; varying vec3 N;varying vec3 W;
 void main(){
  vec3 n=normalize(N);vec3 v=normalize(cameraPosition-W);
  if(dot(n,v)<0.)n=-n;
  // The low sun from the side, the blue sky from above, the warm haze below.
  float key=max(0.,dot(n,sun));
  vec3 c=vec3(.6,.6,.64)*(.16+.3*max(0.,n.y))+vec3(1.,.79,.55)*key*1.05+vec3(.52,.38,.3)*.25*max(0.,-n.y);
+ c*=C;
  c+=vec3(1.,.9,.75)*pow(max(0.,dot(reflect(-sun,n),v)),40.)*2.4;
  // Seven miles of air between: the speck takes on the colour of the sky.
  vec3 sky=vec3(.46,.58,.76);
@@ -196,7 +330,10 @@ export function airliner() {
   craft.visible = false;
   craft.name = 'duet / airliner';
   const lights = new T.BufferGeometry();
-  lights.setAttribute('position', new T.BufferAttribute(new Float32Array([0, 0.06, 0, -0.12, -0.02, 0.6, -0.12, -0.02, -0.6]), 3));
+  lights.setAttribute(
+    'position',
+    new T.BufferAttribute(new Float32Array([0, 0.06, 0, -0.214, 0.042, 0.603, -0.214, 0.042, -0.603]), 3),
+  );
   lights.setAttribute('tone', new T.BufferAttribute(new Float32Array(12), 4).setUsage(T.DynamicDrawUsage));
   const lamps = new T.Points(lights, lightMaterial);
   lamps.frustumCulled = false;
@@ -245,14 +382,22 @@ export function airliner() {
       const spread = 0.03 + 0.05 * sqrt(age) + 0.012 * age;
       // Faint where it forms, full a few lengths back, then fading.
       const born = min(1, (age - 0.35) / 0.9);
-      where(f, max(0, min(f.length, s - (age + 0.5) * f.speed)), q).addScaledVector(f.wind, age + 0.5).sub(p);
+      where(f, max(0, min(f.length, s - (age + 0.5) * f.speed)), q)
+        .addScaledVector(f.wind, age + 0.5)
+        .sub(p);
       view.copy(p).sub(eye);
       // Never finer than about a pixel, or it breaks up into dashes; a
       // line held wider is drawn fainter to keep the same brightness.
       const least = 0.0027 * view.length();
       const thin = spread < least ? spread / least : 1;
       across.crossVectors(q, view).normalize().multiplyScalar(max(spread, least));
-      const left = thin * born * min(1, sqrt(0.2 / spread)) * exp(-age / f.life) * (at < 0 || at > f.length ? 0 : 1) * min(1, (f.length - at) / 30, at / 30 + 0.02);
+      const left =
+        thin *
+        born *
+        min(1, sqrt(0.2 / spread)) *
+        exp(-age / f.life) *
+        (at < 0 || at > f.length ? 0 : 1) *
+        min(1, (f.length - at) / 30, at / 30 + 0.02);
       const o = i * 6;
       pos[o] = p.x - across.x;
       pos[o + 1] = p.y - across.y;

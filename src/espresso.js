@@ -42,16 +42,22 @@ export function bentwood(x, z) {
         solid(1.17 * u, 0.211, v * 1.26, 0.044, 0.422, 0.061);
       }
     ring(0, 0.194, 0, 0.197, 0.009, iron, pi / 2);
-    add('round',0,.446,0,.416,.042,.416,0x8e4019,'wood');
+    add('round', 0, 0.446, 0, 0.416, 0.042, 0.416, 0x8e4019, 'wood');
     ring(0, 0.427, 0, 0.208, 0.01, iron, pi / 2);
     solid(0, 0.447, 0, 0.376, 0.04, 0.38);
     for (let r of [0.095, 0.18]) {
-      const arc=Array.from({length:13},(_,j)=>{
-        const a=j*pi/12;
-        return [r*cos(a),.731+r*sin(a),.209+.18*r*sin(a)];
+      const arc = Array.from({ length: 13 }, (_, j) => {
+        const a = (j * pi) / 12;
+        return [r * cos(a), 0.731 + r * sin(a), 0.209 + 0.18 * r * sin(a)];
       });
-      const bent=pipe('bentwood'+r,[[.139,.41,.118],[r,.68,.198],...arc,[-r,.68,.198],[-.139,.41,.118]],.011,48,10);
-      add(bent,0,0,0,1,1,1,iron);
+      const bent = pipe(
+        'bentwood' + r,
+        [[0.139, 0.41, 0.118], [r, 0.68, 0.198], ...arc, [-r, 0.68, 0.198], [-0.139, 0.41, 0.118]],
+        0.011,
+        48,
+        10,
+      );
+      add(bent, 0, 0, 0, 1, 1, 1, iron);
     }
     solid(0, 0.676, 0.192, 0.36, 0.441, 0.059);
   });
@@ -59,7 +65,15 @@ export function bentwood(x, z) {
 // A broken spring, a slit in the facing and a service opening in the skirt.
 // Seat cushions above retain their own collision and legs support the rail.
 export function seam() {
-  wall(4.219, 0.173, -2.974, 0.915, 0.346, 5.013, 0x784c29, 'wood');
+  solid(4.219, 0.173, -2.974, 0.915, 0.346, 5.013);
+  // Five bays of frame and panel, with rails haunched into the stiles.
+  box(4.243, 0.173, -2.974, 0.867, 0.346, 5.013, 0x784c29, 'wood');
+  for (const y of [0.034, 0.308]) box(3.785, y, -2.974, 0.047, 0.068, 5.013, 0x6d3e25, 'wood');
+  for (let j = 0; j < 6; j++) {
+    const z = -0.505 - j * 0.987;
+    box(3.785, 0.171, z, 0.048, 0.206, 0.074, 0x94592e, 'wood');
+    if (j < 5) box(3.794, 0.171, z - 0.4935, 0.032, 0.206, 0.913, 0x7c492a, 'wood');
+  }
   wall(4.624, 0.167, -6.415, 0.105, 0.334, 1.869, 0x473121, 'wood');
   wall(4.223, 0.17, -7.311, 0.911, 0.34, 0.08, 0x825132, 'wood');
   for (let [z, d] of [
@@ -71,6 +85,7 @@ export function seam() {
   for (let i = 0; i < 11; i++) {
     let z = -5.564 - i * 0.159;
     box(4.177, 0.313, z, 0.823, 0.036, 0.102, 0x8f6030, 'wood');
+    for (const x of [3.817, 4.572]) pole(x, 0.331, z, 0.006, 0.002, 0x4b3722);
   }
   for (let j of [0, 1, 2, 3, 4]) {
     let x = 3.936 + 0.131 * j,
@@ -94,29 +109,11 @@ export function seam() {
   // A second dime balances against the torn lip of the panel.
   add('round', 3.749, 0.009, -6.512, 0.021, 0.002, 0.021, 0xdabda3, 'white', 0.471, 0, 1.211, 'alloy');
   for (let i = 0; i < 12; i++)
-    ball(
-      3.777 + i * 0.029,
-      0.003,
-      -6.542 + 0.018 * sin(i * 5),
-      0.009,
-      0.006,
-      0.012,
-      i % 3 ? 0xecba6c : 0xffe2a1,
-    );
+    ball(3.777 + i * 0.029, 0.003, -6.542 + 0.018 * sin(i * 5), 0.009, 0.006, 0.012, i % 3 ? 0xecba6c : 0xffe2a1);
   // torn strip of cotton backing
   for (let j = 0; j < 29; j++) {
     let x = 3.767 + 0.014 * j;
-    line(
-      x,
-      0.179,
-      -6.55,
-      x + 0.004 * sin(j),
-      0.147 - 0.018 * cos(j * 7),
-      -6.541 - 0.009 * j,
-      0.0014,
-      0xd8ac76,
-      'twig',
-    );
+    line(x, 0.179, -6.55, x + 0.004 * sin(j), 0.147 - 0.018 * cos(j * 7), -6.541 - 0.009 * j, 0.0014, 0xd8ac76, 'twig');
   }
   group(4.143, 0, -6.506, 0.313, () => {
     box(0, 0.00076, 0, 0.092, 0.00143, 0.054, 0xf8ddac);
@@ -149,19 +146,7 @@ export function seam() {
     flat('wheatCent', 'ONE|CENT|1944', 0, 0.00183, 0, 0.011, 0.012, '#ae6835', '#63391f', 'Georgia');
     for (let i = 0; i <= 33; i++) {
       let a = i * 0.19;
-      add(
-        'ball',
-        0.0076 * sin(a),
-        0.00199,
-        0.0076 * cos(a),
-        0.00071,
-        0.00056,
-        0.001,
-        0xe69855,
-        'white',
-        0,
-        a,
-      );
+      add('ball', 0.0076 * sin(a), 0.00199, 0.0076 * cos(a), 0.00071, 0.00056, 0.001, 0xe69855, 'white', 0, a);
     }
   });
   group(4.26, 0, -6.631, -0.517, () => {
@@ -191,11 +176,11 @@ function clubTable() {
   // rooks is pinned by the back stairs. The next move is on the page.
   group(0, 0.778, 0, -pi / 2, () => {
     const b = 0.043;
-    box(0,.006,0,.344,.012,.344,0x63351c,'wood');
-    for(const s of [-1,1]){
-      box(.18375*s,.006,0,.0235,.012,.391,0x63351c,'wood');
-      box(0,.006,.18375*s,.344,.012,.0235,0x63351c,'wood');
-      for(const t of [-1,1])pole(.184*s,.012,.184*t,.003,.001,brass);
+    box(0, 0.006, 0, 0.344, 0.012, 0.344, 0x63351c, 'wood');
+    for (const s of [-1, 1]) {
+      box(0.18375 * s, 0.006, 0, 0.0235, 0.012, 0.391, 0x63351c, 'wood');
+      box(0, 0.006, 0.18375 * s, 0.344, 0.012, 0.0235, 0x63351c, 'wood');
+      for (const t of [-1, 1]) pole(0.184 * s, 0.012, 0.184 * t, 0.003, 0.001, brass);
     }
     ledge(point(0, 0, 0), point(1, 0, 0), 0.391, 0.391, 0.012);
     for (let i = 0; i < 8; i++)
@@ -400,21 +385,35 @@ export function machine() {
     eased(0, 0.043, 0.031, 0.327, 0.089, 0.411, green);
     eased(0, 0.282, -0.047, 0.281, 0.448, 0.253, green);
     // The dose wheel turns while the burrs run (coffee/bar.js works it).
-    grinding.wheel = animateParts(0, 0.513, -0.047, (m) => {
-      const t = performance.now() / 1000 - grinding.since;
-      m.makeRotationY(t < 2.4 ? t * 7 : 0);
-      return t > 2.4;
-    }, () => {
-      pole(0, 0.514, -0.047, 0.145, 0.039, silver);
-      for (let i = 0; i < 28; i++)
-        pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
-    });
-    touch(0, 0.45, 0.05, 0.16, 1.5, () => (performance.now() / 1000 - grinding.since < 2.4 ? 'Grinding' : 'Grind a dose'), (audio) => {
-      if (performance.now() / 1000 - grinding.since < 2.4) return;
-      grinding.since = performance.now() / 1000;
-      grinding.wheel.asleep = false;
-      audio.coffee?.('grind');
-    });
+    grinding.wheel = animateParts(
+      0,
+      0.513,
+      -0.047,
+      (m) => {
+        const t = performance.now() / 1000 - grinding.since;
+        m.makeRotationY(t < 2.4 ? t * 7 : 0);
+        return t > 2.4;
+      },
+      () => {
+        pole(0, 0.514, -0.047, 0.145, 0.039, silver);
+        for (let i = 0; i < 28; i++)
+          pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
+      },
+    );
+    touch(
+      0,
+      0.45,
+      0.05,
+      0.16,
+      1.5,
+      () => (performance.now() / 1000 - grinding.since < 2.4 ? 'Grinding' : 'Grind a dose'),
+      (audio) => {
+        if (performance.now() / 1000 - grinding.since < 2.4) return;
+        grinding.since = performance.now() / 1000;
+        grinding.wheel.asleep = false;
+        audio.coffee?.('grind');
+      },
+    );
     add('cap', 0, 0.69, -0.047, 0.285, 0.331, 0.285, 0xe9ebe7, 'white', pi, 0, 0, 'bottleglass');
     add('cap', 0, 0.618, -0.047, 0.225, 0.181, 0.225, 0x472b1f, 'white', pi);
     pole(0, 0.86, -0.047, 0.151, 0.034, ebony);
@@ -422,25 +421,75 @@ export function machine() {
       let a = i * 2.4,
         r = i < 119 ? 0.113 * Math.sqrt(i / 119) : 0.111;
       let y = i < 119 ? 0.731 - 0.024 * (r / 0.113) ** 2 : 0.691 + 0.013 * cos(a * 43);
-      add(
-        'ball',
-        r * cos(a),
-        y,
-        -0.047 + r * sin(a),
-        0.018,
-        0.012,
-        0.012,
-        i % 3 ? 0x65321a : 0x472412,
-        'white',
-        0,
-        a,
-      );
+      add('ball', r * cos(a), y, -0.047 + r * sin(a), 0.018, 0.012, 0.012, i % 3 ? 0x65321a : 0x472412, 'white', 0, a);
     }
-    add(loft('grinderDose',[[0,0],[0,.066],[.009,.086],[.166,.089],[.173,.084],[.173,.08],[.01,.077],[.008,0]],32),0,.235,.162,1,1,1,silver,'white',0,0,0,'alloy');
-    pole(0,.228,.153,.075,.025,ebony);
-    add(pipe('burrChute',[[0,.451,.074],[0,.45,.128],[0,.431,.15],[0,.407,.155]],.022),0,0,0,1,1,1,ebony);
-    add(loft('knockBin',[[0,0],[0,.115],[.011,.121],[.14,.121],[.14,.113],[.009,.113],[.009,0]]),.34,0,.137,1,1,1,iron);
-    pole(.34,.044,.137,.112,.068,0x4b2919);
+    add(
+      loft(
+        'grinderDose',
+        [
+          [0, 0],
+          [0, 0.066],
+          [0.009, 0.086],
+          [0.166, 0.089],
+          [0.173, 0.084],
+          [0.173, 0.08],
+          [0.01, 0.077],
+          [0.008, 0],
+        ],
+        32,
+      ),
+      0,
+      0.235,
+      0.162,
+      1,
+      1,
+      1,
+      silver,
+      'white',
+      0,
+      0,
+      0,
+      'alloy',
+    );
+    pole(0, 0.228, 0.153, 0.075, 0.025, ebony);
+    add(
+      pipe(
+        'burrChute',
+        [
+          [0, 0.451, 0.074],
+          [0, 0.45, 0.128],
+          [0, 0.431, 0.15],
+          [0, 0.407, 0.155],
+        ],
+        0.022,
+      ),
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      ebony,
+    );
+    add(
+      loft('knockBin', [
+        [0, 0],
+        [0, 0.115],
+        [0.011, 0.121],
+        [0.14, 0.121],
+        [0.14, 0.113],
+        [0.009, 0.113],
+        [0.009, 0],
+      ]),
+      0.34,
+      0,
+      0.137,
+      1,
+      1,
+      1,
+      iron,
+    );
+    pole(0.34, 0.044, 0.137, 0.112, 0.068, 0x4b2919);
     line(0.211, 0.156, 0.137, 0.47, 0.156, 0.137, 0.014, ebony);
   });
 }
@@ -474,8 +523,7 @@ export function pastry() {
     for (let i = -1; i <= 1; i++) {
       let x = i * 0.141;
       ball(x, 0.259, -0.091, 0.126, 0.089, 0.136, 0xb26524);
-      for (let j = 0; j < 3; j++)
-        ring(x, 0.302 - 0.0036 * j, -0.091, 0.017 + j * 0.013, 0.0059, 0xe5a557, pi / 2);
+      for (let j = 0; j < 3; j++) ring(x, 0.302 - 0.0036 * j, -0.091, 0.017 + j * 0.013, 0.0059, 0xe5a557, pi / 2);
     }
     for (let i of [-1, 1])
       for (let j = -4; j <= 4; j++) {
@@ -515,18 +563,28 @@ export function pastry() {
     add('sack', 0, 0, 0, 0.943, 0.964, 0.991, 0xb6a888, 'burlap', 0, pi);
     ball(0, 0.553, 0, 0.377, 0.076, 0.373, 0x99734a);
     ring(0, 0.573, 0, 0.176, 0.021, 0x64451c, pi / 2);
-    const tag=paper('coffeeLot','YIRGACHEFFE|E T H I O P I A|washed     22 kg',.271,.164,'#d6b37b','#56351c','Courier');
-    if(!shapes.beanPatch){
-      const g=shapes.beanPatch=new T.PlaneGeometry(.271,.164,18,8);
-      const p=g.attributes.position;
-      for(let i=0;i<p.count;i++){
-        const a=p.getX(i)/.252,y=p.getY(i)+.285;
-        const f=sin(11*(a+pi)+sin(9*y)) + sin(5*(a+pi)-.4);
-        const R=.266-Math.max(0,y-.26)*.16+.014*cos(4*a)+.01*f*(.14+Math.abs(y-.24)*2);
-        p.setXYZ(i,R*.943*sin(a),y,(R*.87+.003)*cos(a));
+    const tag = paper(
+      'coffeeLot',
+      'YIRGACHEFFE|E T H I O P I A|washed     22 kg',
+      0.271,
+      0.164,
+      '#d6b37b',
+      '#56351c',
+      'Courier',
+    );
+    if (!shapes.beanPatch) {
+      const g = (shapes.beanPatch = new T.PlaneGeometry(0.271, 0.164, 18, 8));
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const a = p.getX(i) / 0.252,
+          y = p.getY(i) + 0.285;
+        const f = sin(11 * (a + pi) + sin(9 * y)) + sin(5 * (a + pi) - 0.4);
+        const R =
+          0.266 - Math.max(0, y - 0.26) * 0.16 + 0.014 * cos(4 * a) + 0.01 * f * (0.14 + Math.abs(y - 0.24) * 2);
+        p.setXYZ(i, R * 0.943 * sin(a), y, (R * 0.87 + 0.003) * cos(a));
       }
       g.computeVertexNormals();
     }
-    add('beanPatch',0,0,0,1,1,1,0xffffff,tag,0,0,0,'sign');
+    add('beanPatch', 0, 0, 0, 1, 1, 1, 0xffffff, tag, 0, 0, 0, 'sign');
   });
 }

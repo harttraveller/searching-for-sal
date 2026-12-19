@@ -93,8 +93,16 @@ function ratchet(x, z, r, teeth) {
 }
 function screw(x, y, z, r, a) {
   pole(x, y + 0.127, z, r, 0.283, gun, 'white', 'metal');
-  pole(x, y + 0.293, z, r * 0.826, 0.078, nickel, 'white', 'metal');
-  box(x, y + 0.342, z, 1.477 * r, 0.044, r * 0.191, black, 'white', a);
+  if (!shapes.halfScrew) {
+    const half = new T.Shape();
+    const start = Math.asin(0.095 / 0.826);
+    half.absarc(0, 0, 0.826, start, pi - start, false);
+    half.closePath();
+    shapes.halfScrew = new T.ExtrudeGeometry(half, { depth: 0.064, curveSegments: 16, bevelEnabled: false }).rotateX(
+      -pi / 2,
+    );
+  }
+  for (const angle of [a, a + pi]) add('halfScrew', x, y + 0.268, z, r, 1, r, nickel, 'white', 0, angle, 0, 'metal');
 }
 // Movement, bezel and pendant measured in millimetres. The case back is
 // off for cleaning. The small hole near the balance is deliberately empty.

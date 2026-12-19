@@ -1,4 +1,4 @@
-import {mm,songBody,songFace,songWing,vane,oval} from './assets/wildlife.js';
+import { mm, songBody, songFace, songWing, vane, oval } from "./assets/wildlife.js";
 // A pine cone bird feeder in the tree outside 44. Room 104 at P.S. 3 made
 // them on the last Friday before the clocks went back: a pine cone from the
 // park, a plastic knife of peanut butter, a paper plate of seed to roll it
@@ -68,22 +68,37 @@ const yarn = 0xc02a2c,
   scaleTip = 0x8a6239;
 
 function shapesFor() {
-  shapes.duetChickBeak ??= new T.CylinderGeometry(0.05,0.5,1,16);
+  shapes.duetChickBeak ??= new T.CylinderGeometry(0.05, 0.5, 1, 16);
 }
 const ell = (...args) => oval(...args);
-const quill = (...args) => vane(...args);
+const quill = (x, y, z, w, h, d, c, rx = 0, ry = 0, rz = 0) => {
+  group(
+    x,
+    y,
+    z,
+    ry,
+    () => {
+      vane(0, 0, 0, w, h, d, c);
+      line(0, h * 0.08, -d * 0.61, 0, h * 0.25, 0, w * 0.027, 0xd4c5aa);
+      line(0, h * 0.25, 0, 0, h * 0.13, d * 0.44, w * 0.013, 0xe8d8bc);
+    },
+    1,
+    rx,
+    rz,
+  );
+};
 const neck = new T.Vector3(0, 0.05, 0.022);
 function body() {
-  mm(()=>songBody(true));
+  mm(() => songBody(true));
 }
 function perchedParts() {
-  mm(()=>songWing(true,false,0,true));
+  mm(() => songWing(true, false, 0, true));
 }
 function head() {
-  mm(()=>songFace(true));
+  mm(() => songFace(true));
 }
 function wings(up) {
-  mm(()=>songWing(true,true,up?.8:-.6));
+  mm(() => songWing(true, true, up ? 0.8 : -0.6));
 }
 
 // ---- The cone, hanging from the origin, tip down ------------------------

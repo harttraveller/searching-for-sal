@@ -133,6 +133,8 @@ export function returns(b) {
         );
         xs.forEach((u, k) => sash(b, u, j, k));
       });
+    // Mortar bed inside the joint, clear of both outer faces.
+    for (const floor of floors.slice(1, 4)) box(0, floor, 0.044, w, 0.024, 0.105, b.wall, b.map);
     box(0, 4.037, 0.079, w, 0.157, 0.201, b.stone);
     box(0, 13.496, 0.08, w, 0.298, 0.348, b.cap);
     if (id === 6 || id === 7) box(0, 7.14, 0.103, w, 0.141, 0.225, b.stone);
@@ -153,14 +155,7 @@ export function returns(b) {
         5.201,
         k ? 0.786 : 1.89,
         0xe9c6a6,
-        label(
-          'faded' + id + k,
-          word,
-          null,
-          id === 7 || id === 6 ? '#73452c' : '#f5d3a3',
-          'Georgia',
-          k ? 7 : 3,
-        ),
+        label('faded' + id + k, word, null, id === 7 || id === 6 ? '#73452c' : '#f5d3a3', 'Georgia', k ? 7 : 3),
         0,
         0,
         0,
@@ -182,8 +177,7 @@ export function returns(b) {
           box(x + 1.983 * t, y + 0.953, 0.748, 0.028, 0.041, 1.071, metal);
           box(x + s * 1.553 + t * 0.213, y + 1.642, 1.361, 0.027, 3.424, 0.066, metal);
         }
-        for (let i = 0; i < 11; i++)
-          box(x + s * 1.551, y + 0.131 + i * 0.287, 1.357, 0.482, 0.031, 0.041, metal);
+        for (let i = 0; i < 11; i++) box(x + s * 1.551, y + 0.131 + i * 0.287, 1.357, 0.482, 0.031, 0.041, metal);
       }
     }
   });

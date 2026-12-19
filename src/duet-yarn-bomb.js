@@ -1,3 +1,4 @@
+import { sweep, vane, oval } from "./assets/wildlife.js";
 // A sock for the pole. Overnight somebody knitted the parking sign pole on
 // the west curb (street-furniture.js: regulations(1.022, 7.987)) a cozy and
 // sewed it on: stripes of rust, mustard, plum and pumpkin, one stripe of the
@@ -288,125 +289,75 @@ const down = new T.Vector3(0, -1, 0),
 function cozy() {
   shapes.duetCozy ??= new T.CylinderGeometry(0.5, 0.5, 1, 28, 1, true);
   // Turned so the seam faces the road.
-  add(
-    "duetCozy",
-    0,
-    (y0 + y1) / 2,
-    0,
-    2 * R,
-    y1 - y0,
-    2 * R,
-    0xffffff,
-    "duetYarnCozy",
-    0,
-    pi,
-    0,
-  );
+  add("duetCozy", 0, (y0 + y1) / 2, 0, 2 * R, y1 - y0, 2 * R, 0xffffff, "duetYarnCozy", 0, pi, 0);
   // The rolled cast-on and cast-off edges.
   ring(0, y1, 0, R + 0.0006, 0.0034, 0x5a3a26, pi / 2);
   ring(0, y0, 0, R + 0.0006, 0.0034, 0x93401c, pi / 2);
   // Six cables round the cream band, each two strands crossing over.
   const band0 = y1 - 22 * rowH,
     band1 = y1 - 13 * rowH;
-  for (let c = 0; c < 6; c++) {
-    const th = pi / 6 + (c * pi) / 3;
-    for (let j = 0; j < 6; j++) {
-      const y = band0 + 0.006 + j * ((band1 - band0 - 0.012) / 5);
+  for (let c = 0; c < 6; c++)
+    group(0, band0, 0, pi / 6 + (c * pi) / 3, () => {
       for (const s of [-1, 1]) {
-        const a = th + s * 0.11 * (j % 2 ? 1 : -1);
-        add(
-          "ball",
-          (R + 0.0022) * sin(a),
-          y,
-          (R + 0.0022) * cos(a),
-          0.0105,
-          0.0145,
-          0.0065,
-          s > 0 ? 0xe9dfc7 : 0xdcd0b4,
-          "white",
-          0,
-          a,
-          s * (j % 2 ? 0.55 : -0.55),
-        );
+        const points = Array.from({ length: 33 }, (_, i) => {
+          const u = i / 32,
+            a = u * pi * 5;
+          return [0.006 * s * cos(a), u * (band1 - band0), R + 0.003 + 0.0025 * s * sin(a), 0.0032];
+        });
+        sweep("yarnTwist" + s, points, s > 0 ? 0xe9dfc7 : 0xdcd0b4, "white", 8, 48);
       }
-    }
-  }
+    });
 }
 
 function pumpkin() {
-  // Stitched on the sidewalk side, a little toward the north.
-  group(0, 0, 0, 0.42, () => {
-    const z = R + 0.0105,
-      y = 0.8;
-    add(
-      "ball",
-      0,
-      y,
-      z,
-      0.05,
-      0.038,
-      0.024,
-      0xffffff,
-      "duetYarnPumpkin",
-      0,
-      0,
-      0,
-    );
-    // An i-cord stem, a knitted leaf and a curl of green tendril.
-    line(
-      0,
-      y + 0.016,
-      z + 0.001,
-      0.003,
-      y + 0.029,
-      z + 0.004,
-      0.0035,
-      0x4a5a2a,
-    );
-    add(
-      "ball",
-      0.011,
-      y + 0.021,
-      z + 0.003,
-      0.018,
-      0.0035,
-      0.011,
-      0x557a35,
-      "white",
-      0.4,
-      0.3,
-      -0.5,
-    );
-    let px = -0.003,
-      py = y + 0.024,
-      pz = z + 0.004;
-    for (let k = 0; k < 6; k++) {
-      const a = 1.2 * k;
-      const nx = px - 0.0045 + 0.003 * cos(a),
-        ny = py + 0.003 * sin(a),
-        nz = pz + 0.0008;
-      line(px, py, pz, nx, ny, nz, 0.0009, 0x4a6a2c);
-      px = nx;
-      py = ny;
-      pz = nz;
-    }
-    // The big tacking stitches that hold it on.
-    for (const [x, yy] of [
-      [-0.024, 0],
-      [0.024, 0.002],
-      [0, -0.018],
-    ])
-      line(
-        x * 1.05,
-        y + yy * 1.1,
-        z - 0.006,
-        x * 1.25,
-        y + yy * 1.35,
-        z - 0.009,
-        0.0011,
-        0xe3d8bf,
+  group(0, 0, 0, 0.42, () =>
+    group(0, 0.8, R + 0.007, 0, () => {
+      for (let j = -2; j <= 2; j++)
+        add(
+          "ball",
+          j * 0.008,
+          0,
+          -0.0015 * j * j,
+          0.018,
+          0.039 - 0.0015 * j * j,
+          0.024 - 0.002 * j * j,
+          0xffffff,
+          "duetYarnPumpkin",
+        );
+      sweep(
+        "yarnStem",
+        [
+          [0, 0.013, 0.003, 0.004],
+          [0, 0.021, 0.005, 0.003],
+          [0.005, 0.028, 0.006, 0.002],
+        ],
+        0x4a5a2a,
       );
-  });
+      sweep(
+        "yarnVine",
+        [
+          [0.002, 0.023, 0.005, 0.0014],
+          [-0.01, 0.024, 0.004, 0.0013],
+          [-0.015, 0.03, 0.004, 0.0011],
+          [-0.01, 0.033, 0.003, 0.001],
+          [-0.009, 0.029, 0.004, 0.0008],
+        ],
+        0x4a6a2c,
+      );
+      vane(0.011, 0.023, 0.005, 0.012, 0.006, 0.02, 0x557a35, 0.4, pi / 2);
+      for (const s of [-1, 1])
+        sweep(
+          "yarnStitch" + s,
+          [
+            [s * 0.017, 0, 0.002, 0.00094],
+            [s * 0.021, 0.002, 0.003, 0.001],
+            [s * 0.026, 0.003, -0.007, 0.001],
+            [s * 0.027, 0.001, -0.016, 0.001],
+          ],
+          0xe3d8bf,
+        );
+    }),
+  );
 }
 
 function tag() {

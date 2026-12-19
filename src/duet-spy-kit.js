@@ -1,3 +1,5 @@
+import {cutout} from './assets/yard-details.js';
+import { vane, clothFold } from "./assets/wildlife.js";
 // Agent B's dead drop. On the third-floor landing of the fire escape at 47
 // (The Ferrara), outside Bea's window, stands a herb box: rosemary that has
 // gone woody, a mound of thyme and a sage gone silver, with popsicle-stick
@@ -411,62 +413,34 @@ function herbs() {
     const tx = bx + sin(a) * lean * hgt,
       tz = bz + cos(a) * lean * hgt * 0.6;
     line(bx, SOIL, bz, tx, SOIL + hgt, tz, 0.0028, 0x6a5a44);
-    for (let k = 1; k <= 5; k++) {
-      const u = 0.2 + k * 0.16;
-      add(
-        "ball",
-        bx + (tx - bx) * u,
-        SOIL + hgt * u,
-        bz + (tz - bz) * u,
-        0.016,
-        0.034,
-        0.016,
-        k % 2 ? 0x3f5a45 : 0x4b6650,
-        "white",
-        0.3 * sin(i + k),
-        a + k,
-        0.25 * cos(i * 3 + k),
+    for (let k = 1; k <= 22; k++) {
+      const u = 0.22 + k * 0.035;
+      group(bx + (tx - bx) * u, SOIL + hgt * u, bz + (tz - bz) * u, a + k * 2.4, () => {
+        vane(0, 0.009, 0.008, 0.004, 0.003, 0.026, k % 2 ? 0x3f5a45 : 0x617952, -0.84);
+      });
+    }
+  }
+  for (let i = 0; i < 15; i++) {
+    const a = i * 2.4,
+      r = 0.054 * Math.sqrt((i + 0.5) / 15),
+      h = 0.061 - r * 0.56;
+    line(0, SOIL, -0.005, r * sin(a), SOIL + h, r * cos(a) - 0.005, 0.0009, 0x797642);
+    for (let j = 1; j <= 7; j++) {
+      const u = 0.15 + j * 0.12;
+      group(r * sin(a) * u, SOIL + h * u, r * cos(a) * u - 0.005, a + j * 2.4, () =>
+        vane(0, 0.003, 0.006, 0.01, 0.005, 0.015, i % 3 ? 0x617440 : 0x839957, -0.46),
       );
     }
   }
-  // Thyme: a low grey-green mound, a few stalks gone to seed.
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 10; i++) {
     const a = i * 2.4,
-      r = 0.045 * Math.sqrt((i + 0.5) / 18);
-    add(
-      "ball",
-      0.0 + r * cos(a),
-      SOIL + 0.012 + 0.012 * (1 - r / 0.045),
-      -0.005 + r * sin(a) * 0.9,
-      0.032,
-      0.024,
-      0.032,
-      i % 3 ? 0x6a7b5a : 0x7d8a68,
-    );
+      h = 0.033 + 0.012 * (i % 3);
+    group(0.13, SOIL, -0.01, a, () => {
+      line(0, 0, 0, 0, h, 0.028, 0.0016, 0x78836c);
+      vane(0, h + 0.012, 0.05, 0.028, 0.014, 0.055, i % 2 ? 0x95a089 : 0x8a9680, -0.43);
+      vane(0, h * 0.76, 0.034, 0.019, 0.01, 0.035, 0x6e8360, -0.18, 0.34);
+    });
   }
-  // Sage: soft silver leaves on short stems.
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 9) * tau,
-      x = 0.13 + 0.028 * cos(a),
-      z = -0.01 + 0.03 * sin(a),
-      h = 0.035 + 0.012 * (i % 3);
-    line(0.13, SOIL, -0.01, x, SOIL + h, z, 0.002, 0x7d8670);
-    add(
-      "ball",
-      x + 0.012 * cos(a),
-      SOIL + h + 0.006,
-      z + 0.012 * sin(a),
-      0.026,
-      0.007,
-      0.05,
-      i % 2 ? 0x95a089 : 0x8a9680,
-      "white",
-      -0.35,
-      -a + pi / 2,
-      0,
-    );
-  }
-  // The labels, stuck in at the front, leaning a little.
   [-0.135, 0.0, 0.13].forEach((x, i) =>
     plane(
       x + 0.035,
@@ -593,44 +567,26 @@ function drawer() {
     h = SLOT.y1 - SLOT.y0 - 0.002,
     fy = (SLOT.y0 + SLOT.y1) / 2;
   // Front, flush with the box, and the knot hole for a pull.
-  add("box", 0, fy, D / 2 - T_ / 2, w, h, T_, cedar, "duetSpyDrawer");
-  add(
-    "pole",
-    w * 0.3,
-    fy,
-    D / 2 - 0.0008,
-    0.021,
-    0.002,
-    0.015,
-    0x1c140d,
-    "white",
-    pi / 2,
+  const key = cutout(
+    "spyPull",
+    [
+      [-w / 2, -h / 2],
+      [w / 2, -h / 2],
+      [w / 2, h / 2],
+      [-w / 2, h / 2],
+    ],
+    [[w * 0.3, 0, 0.013, 0.009]],
+    T_,
+    0.0008,
   );
-  // Bottom, sides and back, on the runners.
+  const { position: p, uv } = shapes[key].attributes;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / w, 0.5 + p.getY(i) / h);
+  add(key, 0, fy, D / 2 - T_ / 2, 1, 1, 1, cedar, "duetSpyDrawer");
   const inner = D - T_ - 0.022;
   const cz = D / 2 - T_ - inner / 2;
   add("box", 0, SLOT.y0 + 0.003, cz, w - 0.004, 0.006, inner, cedarDark);
-  for (const s of [-1, 1])
-    add(
-      "box",
-      s * (w / 2 - 0.006),
-      fy - 0.004,
-      cz,
-      0.008,
-      h - 0.012,
-      inner,
-      cedarDark,
-    );
-  add(
-    "box",
-    0,
-    fy - 0.004,
-    cz - inner / 2 + 0.004,
-    w - 0.02,
-    h - 0.012,
-    0.008,
-    cedarDark,
-  );
+  for (const s of [-1, 1]) add("box", s * (w / 2 - 0.006), fy - 0.004, cz, 0.008, h - 0.012, inner, cedarDark);
+  add("box", 0, fy - 0.004, cz - inner / 2 + 0.004, w - 0.02, h - 0.012, 0.008, cedarDark);
   tray();
 }
 
@@ -914,10 +870,26 @@ function tray() {
 
 // The folded note, in its own frame: centred, lying flat.
 function foldedNote() {
-  add("box", 0, 0, 0, 0.07, 0.003, 0.055, paper);
-  // The folded edges, a shade darker.
-  add("box", -0.0348, 0, 0, 0.0008, 0.0032, 0.055, 0xd9cfb5);
-  add("box", 0, 0, -0.0272, 0.07, 0.0032, 0.0008, 0xd9cfb5);
+  clothFold(
+    "spyFold",
+    [
+      [0.0018, 0.027],
+      [0.0015, 0.018],
+      [0.0012, -0.012],
+      [0.0017, -0.026],
+      [0.0012, -0.027],
+      [0, -0.0275],
+      [-0.0012, -0.027],
+      [-0.0015, -0.025],
+      [-0.0015, 0.027],
+    ],
+    0.07,
+    paper,
+    "white",
+    0.00015,
+  );
+  for (let j = 0; j < 3; j++)
+    add("box", 0, -0.0008 + j * 0.00068, 0, 0.069 - 0.0003 * j, 0.00031, 0.054, j % 2 ? paper : 0xd8cdb5);
 }
 
 // ---------------------------------------------------------------- working it

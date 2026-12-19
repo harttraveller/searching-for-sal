@@ -50,10 +50,24 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0) {
   sheet();
   add('plane', x, y, z, w, w / entry[1], 1, entry[0], 'small4446', rx, yaw, rz, 'edition');
 }
-export function bottleTag(key,y,r,height){
+export function bottleTag(key, y, r, height) {
   sheet();
-  add(wrap('bottleLabel',1.8),0,y,0,r,height,r,0xece2c8,'white',0,0,0,'petal');
-  add(wrap('bottleInk',1.68),0,y,0,r+.0001,height*.95,r+.0001,cells.get(key)[0],'small4446',0,0,0,'edition');
+  add(wrap('bottleLabel', 1.8), 0, y, 0, r, height, r, 0xece2c8, 'white', 0, 0, 0, 'petal');
+  add(
+    wrap('bottleInk', 1.68),
+    0,
+    y,
+    0,
+    r + 0.0001,
+    height * 0.95,
+    r + 0.0001,
+    cells.get(key)[0],
+    'small4446',
+    0,
+    0,
+    0,
+    'edition',
+  );
 }
 // The same on a patch of paper. Lying flat: rx = -pi / 2.
 export function slip(key, x, y, z, w, paper = 0xeee2c6, yaw = 0, rx = 0, rz = 0, mode) {
@@ -79,7 +93,7 @@ export function lamp(x, y, z, r = 0.004, hang = 0.012) {
   ball(x, y, z, r * 1.2, r * 1.6, r * 1.2, 0xffd890, 'white', 'glow');
   ball(x, y - r * 0.2, z, r * 2.6, r * 3.4, r * 2.6, 0xe8eef0, 'white', 'glass');
   pole(x, y - r * 1.9, z, r * 1.5, r * 0.8, 0x6a5a3a, 'white', 'alloy');
-  if (hang) pole(x,y+r*1.49,z,r*.66,r*.72,0x957447,'white','alloy');
+  if (hang) pole(x, y + r * 1.49, z, r * 0.66, r * 0.72, 0x957447, 'white', 'alloy');
   if (hang) line(x, y + r * 1.7, z, x, y + r * 1.7 + hang, z, 0.0003, 0x2a2622);
 }
 // The light it throws on the floor: a soft warm disc added over the boards

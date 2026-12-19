@@ -18,10 +18,23 @@ export function swivel(top, colour) {
       then: (on, audio) => audio.westAnswers?.('stool', on ? 1 : 0),
     },
     () => {
-      const cushion=loft('sideBSeat',[[-.024,0],[-.024,.149],[-.021,.163],[-.015,.169],
-        [-.004,.17],[.009,.168],[.017,.157],[.02,.133],[.02,0]],48);
-      add(cushion,0,top,0,1,1,1,colour,'white',0,0,0,'velvet');
-      add('round',0,top-.01,0,.343,.004,.343,0x371c18);
+      const cushion = loft(
+        'sideBSeat',
+        [
+          [-0.024, 0],
+          [-0.024, 0.149],
+          [-0.021, 0.163],
+          [-0.015, 0.169],
+          [-0.004, 0.17],
+          [0.009, 0.168],
+          [0.017, 0.157],
+          [0.02, 0.133],
+          [0.02, 0],
+        ],
+        48,
+      );
+      add(cushion, 0, top, 0, 1, 1, 1, colour, 'white', 0, 0, 0, 'velvet');
+      add('round', 0, top - 0.01, 0, 0.343, 0.004, 0.343, 0x371c18);
       // The split, and the black tape across it.
       box(0.06, top + 0.021, 0.02, 0.13, 0.002, 0.045, 0x1b1a1a, 'white', 0.5);
       box(0.075, top + 0.0205, 0.03, 0.09, 0.002, 0.004, 0x3a1410, 'white', 0.5);
@@ -67,7 +80,22 @@ export function sideBDoor() {
   doorMat(0, -0.67, 0, () => {
     add('round', 0.18, 0.0008, 0.06, 0.028, 0.0012, 0.03, 0x9a3a22, 'white', 0, 0.6, 0, 'petal');
     add('round', -0.22, 0.0009, -0.1, 0.038, 0.0016, 0.038, 0xf0bd1c, 'white', 0, 0.2, 0, 'petal');
-    for (let k = 0; k < 9; k++) add('pebble', -0.35 + k * 0.085, 0.0006, 0.24 + 0.012 * Math.sin(k * 2.1), 0.012, 0.001, 0.008, 0x6a5a48, 'white', 0, k, 0, 'petal');
+    for (let k = 0; k < 9; k++)
+      add(
+        'pebble',
+        -0.35 + k * 0.085,
+        0.0006,
+        0.24 + 0.012 * Math.sin(k * 2.1),
+        0.012,
+        0.001,
+        0.008,
+        0x6a5a48,
+        'white',
+        0,
+        k,
+        0,
+        'petal',
+      );
   });
-  lightSwitch(-0.875, 1.25, -0.345, pi);
+  lightSwitch(-0.875, 1.25, -0.345, pi, { plate: 0xd1baa2, rocker: 0x36302b });
 }

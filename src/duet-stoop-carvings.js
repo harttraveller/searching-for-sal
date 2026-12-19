@@ -169,18 +169,8 @@ function paintings() {
         heartPath(cc, ox, oy, 168, 5, variation(77));
         cc.stroke();
       });
-      cut(
-        c,
-        worn,
-        5,
-        letters(c, "LG+ES", ox, oy - 26, 38, "bold SIZEpx Arial", r, 1.4),
-      );
-      cut(
-        c,
-        worn,
-        5,
-        letters(c, "1962", ox, oy + 18, 32, "bold SIZEpx Arial", r, 1.4),
-      );
+      cut(c, worn, 5, letters(c, "LG+ES", ox, oy - 26, 38, "bold SIZEpx Arial", r, 1.4));
+      cut(c, worn, 5, letters(c, "1962", ox, oy + 18, 32, "bold SIZEpx Arial", r, 1.4));
       c.restore();
       // Weather: the cut has crumbled away in places, and what is left of
       // it holds grime and a little lichen.
@@ -189,24 +179,13 @@ function paintings() {
       for (let i = 0; i < 340; i++) {
         c.fillStyle = "rgba(0,0,0," + (0.5 + r() * 0.5).toFixed(2) + ")";
         c.beginPath();
-        c.arc(
-          span[0] + r() * span[2],
-          span[1] + r() * span[3],
-          1 + r() * 3.2,
-          0,
-          2 * PI,
-        );
+        c.arc(span[0] + r() * span[2], span[1] + r() * span[3], 1 + r() * 3.2, 0, 2 * PI);
         c.fill();
       }
       c.globalCompositeOperation = "source-atop";
       for (let i = 0; i < 260; i++) {
         c.fillStyle = ["#2a2722", "#4d4a3c", "#6f7560", "#8a8676"][i % 4];
-        c.fillRect(
-          span[0] + r() * span[2],
-          span[1] + r() * span[3],
-          1 + r() * 3,
-          1 + r() * 2,
-        );
+        c.fillRect(span[0] + r() * span[2], span[1] + r() * span[3], 1 + r() * 3, 1 + r() * 2);
       }
       c.globalCompositeOperation = "source-over";
 
@@ -221,12 +200,7 @@ function paintings() {
       const firm = "bold SIZEpx Georgia";
       cut(c, fresh, 5, letters(c, "LG + ES", nx, ny - 50, 42, firm, r, 0.5));
       cut(c, fresh, 5, letters(c, "50 YEARS", nx, ny - 4, 38, firm, r, 0.5));
-      cut(
-        c,
-        fresh,
-        4,
-        letters(c, "6\u00b716\u00b72012", nx, ny + 34, 27, firm, r, 0.5),
-      );
+      cut(c, fresh, 4, letters(c, "6\u00b716\u00b72012", nx, ny + 34, 27, firm, r, 0.5));
       // Bruises: little pale flakes where the point skidded or the edge
       // spalled, close round the new work.
       for (let i = 0; i < 70; i++) {
@@ -276,17 +250,38 @@ function paintings() {
           [-PI / 2 + 1.75, 26],
         ];
         c.beginPath();
-        const pts = [];
-        for (let i = 0; i <= 120; i++) {
-          const a = -PI / 2 + (i / 120) * 2 * PI;
-          let rad = 14;
-          for (const [la, len] of lobes) {
-            const d = Math.atan2(sin(a - la), cos(a - la));
-            rad = max(rad, len * Math.exp(-(d * d) / 0.06));
-          }
-          rad *= 0.94 + 0.08 * r();
-          pts.push([cos(a) * rad, sin(a) * rad]);
-        }
+        const side = [
+          [0, -54],
+          [6, -40],
+          [13, -44],
+          [11, -28],
+          [20, -33],
+          [15, -17],
+          [25, -21],
+          [26, -31],
+          [32, -27],
+          [43, -32],
+          [39, -19],
+          [48, -20],
+          [39, -9],
+          [44, -6],
+          [22, 1],
+          [32, 5],
+          [39, 2],
+          [35, 11],
+          [41, 15],
+          [22, 16],
+          [13, 21],
+          [5, 16],
+          [0, 12],
+        ];
+        const pts = [
+          ...side,
+          ...side
+            .slice(1, -1)
+            .reverse()
+            .map(([x, y]) => [-x, y]),
+        ].map(([x, y]) => [x + 2 * r(), y + 2 * r()]);
         pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
         c.closePath();
         const g = c.createRadialGradient(0, -6, 4, 0, -6, 56);
@@ -354,7 +349,7 @@ const ease = (u) => {
   return u * u * (3 - 2 * u);
 };
 
-function leaf(L, i) {
+function leaf(L = LEAVES[0], i = 0) {
   const layer = 0.0028 + 0.0011 * i; // keeps the leaves off each other
   const base = {
     x: L.x,
@@ -378,29 +373,13 @@ function leaf(L, i) {
       const u = ease((now - state.start - delay) / time);
       const k = state.from + (state.to - state.from) * u;
       // Along an arc out of the corner and down onto the gutter.
-      vp.set(
-        (flat.x - base.x) * k,
-        (flat.y - base.y) * k + 0.035 * sin(PI * k),
-        (flat.z - base.z) * k,
-      );
+      vp.set((flat.x - base.x) * k, (flat.y - base.y) * k + 0.035 * sin(PI * k), (flat.z - base.z) * k);
       qc.slerpQuaternions(from, to, k);
       qi.multiplyQuaternions(qc, fromInv);
       m.compose(vp, qi, one);
       return u >= 1;
     },
-    () =>
-      plane(
-        base.x,
-        base.y,
-        base.z,
-        L.s,
-        L.s,
-        0xffffff,
-        "duetKerbLeaf" + L.v,
-        0,
-        rx,
-        L.spin,
-      ),
+    () => plane(base.x, base.y, base.z, L.s * 0.81, L.s * 0.81, 0xffffff, "duetKerbLeaf" + L.v, 0, rx, L.spin),
     6,
   );
   rigs.push(rig);

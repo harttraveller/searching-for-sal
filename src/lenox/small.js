@@ -30,13 +30,34 @@ export function underCounter() {
   });
   // The wastebasket: wire, with the day's slips.
   group(-0.75, 0, -0.3, 0, () => {
-    add('round',0,.004,0,.188,.008,.188,0x453b33);
-    for(let j=0;j<6;j++) ring(0,.005+j*.0625,0,.092+j*.0076,.003,0x55504a,pi/2);
-    for(let j=0;j<28;j++){
-      const a=j*pi/14;
-      line(.092*Math.cos(a),.005,.092*Math.sin(a),.13*Math.cos(a),.318,.13*Math.sin(a),.0018,0x55504a);
+    add('round', 0, 0.004, 0, 0.188, 0.008, 0.188, 0x453b33);
+    for (let j = 0; j < 6; j++) ring(0, 0.005 + j * 0.0625, 0, 0.092 + j * 0.0076, 0.003, 0x55504a, pi / 2);
+    for (let j = 0; j < 28; j++) {
+      const a = (j * pi) / 14;
+      line(
+        0.092 * Math.cos(a),
+        0.005,
+        0.092 * Math.sin(a),
+        0.13 * Math.cos(a),
+        0.318,
+        0.13 * Math.sin(a),
+        0.0018,
+        0x55504a,
+      );
     }
-    for(let k=0;k<14;k++) eased(.043*Math.cos(k*2.1),.033+.019*k,.043*Math.sin(k*2.1),.095,.061,.074,k%3?0xf2ead8:0xd9c9a0,k*.61,k*.9,.4);
+    for (let k = 0; k < 14; k++)
+      eased(
+        0.043 * Math.cos(k * 2.1),
+        0.033 + 0.019 * k,
+        0.043 * Math.sin(k * 2.1),
+        0.095,
+        0.061,
+        0.074,
+        k % 3 ? 0xf2ead8 : 0xd9c9a0,
+        k * 0.61,
+        k * 0.9,
+        0.4,
+      );
   });
 }
 

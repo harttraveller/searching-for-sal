@@ -52,7 +52,7 @@ export function tag(key, x, y, z, w, yaw = 0, rx = 0, rz = 0) {
 // The same on a patch of paper.
 export function slip(key, x, y, z, w, paper = 0xf3e6c8, yaw = 0, rx = 0, rz = 0, margin = 1.08) {
   const [, aspect] = cells.get(key);
-  if(key==='lxBooks')paper=0xccac7f;
+  if (key === 'lxBooks') paper = 0xccac7f;
   group(
     x,
     y,

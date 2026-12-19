@@ -1,7 +1,10 @@
+import { bottle } from '../assets/household.js';
 // On the bar, in the shop frame: the ice bucket with its lid, the house
 // rye that pours, the board where somebody was cutting limes and went to
 // answer the phone, the tabs on the spike.
-import { ball, box, group, line, pi, pole } from '../render.js';
+import { add, shapes, ball, box, group, line, pi, pole } from '../render.js';
+import * as T from 'three';
+import { paper } from '../printshop.js';
 import { mover, swing } from '../works.js';
 import { touch } from '../touch.js';
 import { brass } from '../block.js';
@@ -21,7 +24,20 @@ export function bar() {
   for (let k = 0; k < 9; k++) {
     const a = k * 2.4,
       r = 0.03 + 0.025 * (k % 3);
-    box(ix + r * Math.sin(a), top + 0.215 + 0.008 * (k % 2), iz + r * Math.cos(a), 0.03, 0.026, 0.03, 0xe8f2f6, 'white', a, 0.3 * k, 0, 'bottleglass');
+    box(
+      ix + r * Math.sin(a),
+      top + 0.215 + 0.008 * (k % 2),
+      iz + r * Math.cos(a),
+      0.03,
+      0.026,
+      0.03,
+      0xe8f2f6,
+      'white',
+      a,
+      0.3 * k,
+      0,
+      'bottleglass',
+    );
   }
   // Tongs down on the bar beside it.
   line(ix - 0.02, top + 0.005, iz + 0.14, ix + 0.17, top + 0.005, iz + 0.2, 0.004, silver);
@@ -38,7 +54,16 @@ export function bar() {
       ball(ix, top + 0.245, iz, 0.03, 0.022, 0.03, brass, 'white', 'metal');
     },
   );
-  touch(ix + 0.02, top + 0.22, iz, 0.06, 1.6, 'Take some ice', (audio) => audio.owl?.('ice'), () => lid.state.goal === 1);
+  touch(
+    ix + 0.02,
+    top + 0.22,
+    iz,
+    0.06,
+    1.6,
+    'Take some ice',
+    (audio) => audio.owl?.('ice'),
+    () => lid.state.goal === 1,
+  );
 
   // ---- The house rye, uncorked, beside the glasses -----------------------
   const bx = 2.33,
@@ -61,10 +86,10 @@ export function bar() {
       then: (poured, audio) => poured && audio.owl?.('pour'),
     },
     () => {
-      pole(bx, top + 0.1, bz, 0.04, 0.2, 0x5a2a10, 'white', 'bottleglass');
-      pole(bx, top + 0.075, bz, 0.041, 0.08, 0xe8d6a8);
-      line(bx, top + 0.2, bz, bx, top + 0.29, bz, 0.014, 0x5a2a10, 'pole', 'white', 'bottleglass');
-      pole(bx, top + 0.3, bz, 0.012, 0.016, 0x2a2a2a);
+      bottle(bx, top, bz, 0.04, 0.305, 0x662f14);
+      const label = paper('owlRye', 'HUDSON|RYE|90  PROOF', 0.093, 0.091, '#e8d6a8', '#4c2416', 'Georgia');
+      shapes.ryeBand ??= new T.CylinderGeometry(0.0407, 0.0407, 0.091, 18, 1, true, -1.16, 2.32);
+      add('ryeBand', bx, top + 0.096, bz, 1, 1, 1, 0xffffff, label, 0, -1.1, 0, 'sign');
     },
   );
 
@@ -90,7 +115,8 @@ export function bar() {
   group(2.42, top, -3.75, 0, () => {
     pole(0, 0.01, 0, 0.03, 0.02, 0x2a2a2a);
     line(0, 0.02, 0, 0, 0.16, 0, 0.002, silver);
-    for (let k = 0; k < 4; k++) slip('owlTab', 0.004 * k, 0.03 + 0.006 * k, 0.003 * k, 0.065, 0xf2ead8, 0.6 * k, -pi / 2);
+    for (let k = 0; k < 4; k++)
+      slip('owlTab', 0.004 * k, 0.03 + 0.006 * k, 0.003 * k, 0.065, 0xf2ead8, 0.6 * k, -pi / 2);
   });
   flatSlip('owlMatch', 2.1, top + 0.001, -5.3, 0.036, 0x7c1c1e, 0.7);
 }

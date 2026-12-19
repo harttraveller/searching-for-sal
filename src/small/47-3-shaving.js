@@ -14,12 +14,16 @@ const tones = [0xe8c890, 0xdcb478, 0xf0d4a0, 0xd4a868];
 // A helix of ribbon about local x: radius r, from x0 to x1, ribbon width
 // 'band', the turns opened a little so daylight shows between them.
 function curl(x0, x1, r, band, seed = 0) {
-  const turns=(x1-x0)/(band*1.45);
-  ribbon('ashRibbon'+seed,Math.ceil(turns*28),(t,side)=>{
-    const a=t*turns*2*pi;
-    return [x0+t*(x1-x0)+(side-.5)*band,r+r*Math.cos(a),r*Math.sin(a)];
-  },tones[seed]);
-
+  const turns = (x1 - x0) / (band * 1.45);
+  ribbon(
+    'ashRibbon' + seed,
+    Math.ceil(turns * 28),
+    (t, side) => {
+      const a = t * turns * 2 * pi;
+      return [x0 + t * (x1 - x0) + (side - 0.5) * band, r + r * Math.cos(a), r * Math.sin(a)];
+    },
+    tones[seed],
+  );
 }
 
 export function shaving47(x, z, yaw) {
@@ -30,7 +34,21 @@ export function shaving47(x, z, yaw) {
     group(0.05, 0, 0.06, 0.5, () => curl(-0.05, 0.05, 0.007, 0.01, 1));
     group(-0.06, 0, -0.05, -0.3, () => curl(-0.04, 0.04, 0.005, 0.008, 2));
     // A flat one, lying where it was trodden.
-    ribbon('flatAsh',20,(t,s)=>[-.18+.144*t,.00028+.00014*Math.sin(18*t),.09+.004*Math.sin(8*t)+.024*(s-.5)],tones[1]);
+    ribbon(
+      'flatAsh',
+      20,
+      (t, s) => [
+        -0.18 + 0.144 * t,
+        0.00028 + 0.00014 * Math.sin(18 * t),
+        0.09 + 0.004 * Math.sin(8 * t) + 0.024 * (s - 0.5),
+      ],
+      tones[1],
+    );
   });
-  found(around(x, z, 0.12, [0.008], 0.03), '47-3-shaving', 'Daylight through a shaving', 'You walked into a curl of ash off Otis’s plane at 8 mm.');
+  found(
+    around(x, z, 0.12, [0.008], 0.03),
+    '47-3-shaving',
+    'Daylight through a shaving',
+    'You walked into a curl of ash off Otis’s plane at 8 mm.',
+  );
 }

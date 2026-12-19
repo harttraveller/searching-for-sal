@@ -237,7 +237,7 @@ function seedling(x, z, scale, n) {
       pole(0, 0.013, 0, 0.147, 0.026, pot);
       pole(0, 0.019, 0, 0.132, 0.009, 0x817464, 'white', 'porcelain');
       ring(0, 0.024, 0, 0.139, 0.009, pot, half);
-      flowerPot(0,.022,0,.151,.258,pot);
+      flowerPot(0, 0.022, 0, 0.151, 0.258, pot);
       ring(0, 0.273, 0, 0.145, 0.006, 0xe28358, half);
       pole(0, 0.267, 0, 0.133, 0.019, 0x493329);
       for (let j = 0; j < 80; j++) {
@@ -271,20 +271,7 @@ function seedling(x, z, scale, n) {
           v = sin(a) * d,
           y = 0.486 + t * 0.282;
         line(0.01, y, 0.01, u, y + 0.077, v, 0.0035, green, 'twig');
-        add(
-          'blade',
-          u,
-          y + 0.076,
-          v,
-          0.107,
-          0.234,
-          0.121,
-          i % 2 ? 0x718640 : 0x3c6533,
-          'white',
-          0.897,
-          a,
-          -0.196,
-        );
+        add('blade', u, y + 0.076, v, 0.107, 0.234, 0.121, i % 2 ? 0x718640 : 0x3c6533, 'white', 0.897, a, -0.196);
       }
       box(0.071, 0.364, 0.064, 0.074, 0.164, 0.006, 0xe6ddc6, 'white', 0, 0.174);
       paperOnWall(
@@ -304,14 +291,12 @@ function seedling(x, z, scale, n) {
         0,
         0.065,
         0.147,
-        (m, t) =>
-          m.makeTranslation(0.016 * cos(6.644 * t), 0.039 + 0.039 * sin(t * 3.41), 0.017 * cos(4.331 * t)),
+        (m, t) => m.makeTranslation(0.016 * cos(6.644 * t), 0.039 + 0.039 * sin(t * 3.41), 0.017 * cos(4.331 * t)),
         () => {
           ball(0, 0.065, 0.147, 0.002, 0.0023, 0.005, iron);
           for (let s of [-1, 1]) {
             add('ball', 0.002 * s, 0.066, 0.145, 0.0023, 0.0004, 0.0046, 0xcfd1c5, 'white', 0, 0.736 * s);
-            for (let i = 0; i < 3; i++)
-              line(0, 0.065, 0.146, 0.003 * s, 0.062, 0.144 + i * 0.002, 0.00021, iron);
+            for (let i = 0; i < 3; i++) line(0, 0.065, 0.146, 0.003 * s, 0.062, 0.144 + i * 0.002, 0.00021, iron);
           }
         },
         3,
@@ -376,11 +361,9 @@ export function fern() {
 }
 export function darkroom() {
   // A blackout shade on the exposed end of the block.
-  for (let i = 0; i < 18; i++)
-    pole(4.742, 0.996, -3.036 - 0.123 * i, 0.093, 1.968, i % 2 ? 0x371d19 : 0x271616);
+  for (let i = 0; i < 18; i++) pole(4.742, 0.996, -3.036 - 0.123 * i, 0.093, 1.968, i % 2 ? 0x371d19 : 0x271616);
   wall(4.77, 1.462, -4.085, 0.046, 2.89, 2.3, 0x331718);
-  for (let i = 0; i < 18; i++)
-    pole(4.742, 2.391, -3.036 - 0.123 * i, 0.093, 0.861, i % 2 ? 0x371d19 : 0x271616);
+  for (let i = 0; i < 18; i++) pole(4.742, 2.391, -3.036 - 0.123 * i, 0.093, 0.861, i % 2 ? 0x371d19 : 0x271616);
 
   // Five-second exposures along a strip, printed from the same negative
   // as the picture in the tray under the enlarger.
@@ -422,16 +405,7 @@ export function darkroom() {
       'metal',
     );
   }
-  handhold(
-    'developing trays',
-    point(3.671, 0, -4.936),
-    point(4.671, 0, -4.936),
-    1.94,
-    0.661,
-    0.901,
-    false,
-    0.019,
-  );
+  handhold('developing trays', point(3.671, 0, -4.936), point(4.671, 0, -4.936), 1.94, 0.661, 0.901, false, 0.019);
   // Enlarger, bellows, easel and focus crank. The head is adjustable.
   group(4.402, 0, -3.856, -half, () => {
     wall(0, 0.824, 0, 1.074, 0.062, 0.616, wood, 'wood');
@@ -470,8 +444,8 @@ export function darkroom() {
   });
   for (let j = 0; j < 3; j++) {
     let x = 3.163 + j * 0.519;
-    box(x,.952,-4.896,.412,.009,.376,0x484b54);
-    box(x,.966,-4.896,.383,.019,.345,0x979c8d,'white',0,0,0,'bottleglass');
+    box(x, 0.952, -4.896, 0.412, 0.009, 0.376, 0x484b54);
+    box(x, 0.966, -4.896, 0.383, 0.019, 0.345, 0x979c8d, 'white', 0, 0, 0, 'bottleglass');
     for (let s of [-1, 1]) {
       box(x + s * 0.199, 0.977, -4.896, 0.016, 0.059, 0.377, 0x484b54);
       box(x, 0.977, -4.896 + s * 0.18, 0.414, 0.059, 0.017, 0x484b54);

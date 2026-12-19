@@ -97,29 +97,48 @@ function tumbler() {
   const flat = [0, 0, 0];
   // Closed transverse sections of a tumbler in flight. The shader
   // receives zero beat weight on these vertices, including the neck.
-  const profile=rows=>{
+  const profile = (rows) => {
     let prev;
-    for(const [x,y,h,w,k] of rows){
-      const row=Array.from({length:14},(_,i)=>[x,y+h*sin(i*tau/14),w*cos(i*tau/14)]);
-      if(prev)for(let i=0;i<14;i++){
-        const j=(i+1)%14;
-        tri(prev[i],prev[j],row[i],flat,k);
-        tri(prev[j],row[j],row[i],flat,k);
-      }
-      prev=row;
+    for (const [x, y, h, w, k] of rows) {
+      const row = Array.from({ length: 14 }, (_, i) => [x, y + h * sin((i * tau) / 14), w * cos((i * tau) / 14)]);
+      if (prev)
+        for (let i = 0; i < 14; i++) {
+          const j = (i + 1) % 14;
+          tri(prev[i], prev[j], row[i], flat, k);
+          tri(prev[j], row[j], row[i], flat, k);
+        }
+      prev = row;
     }
   };
-  profile([[-.109,.012,0,0,0],[-.084,.014,.018,.02,0],[-.047,.01,.04,.038,0],[.018,.007,.048,.045,0],[.064,.011,.044,.04,0],[.086,.021,.038,.034,1],[.103,.039,.035,.028,1],[.124,.051,.029,.024,1],[.139,.053,.024,.02,1],[.15,.052,.015,.014,1],[.156,.051,0,0,1]]);
-  profile([[.146,.05,.01,.009,5],[.158,.05,.007,.006,5],[.176,.045,0,0,5]]);
-  for(const s of [-1,1]){
-    const eye=new T.SphereGeometry(.005,8,5).translate(.134,.058,s*.021).toNonIndexed().attributes.position;
-    const v=i=>[eye.getX(i),eye.getY(i),eye.getZ(i)];
-    for(let i=0;i<eye.count;i+=3)tri(v(i),v(i+1),v(i+2),flat,6);
+  profile([
+    [-0.109, 0.012, 0, 0, 0],
+    [-0.084, 0.014, 0.018, 0.02, 0],
+    [-0.047, 0.01, 0.04, 0.038, 0],
+    [0.018, 0.007, 0.048, 0.045, 0],
+    [0.064, 0.011, 0.044, 0.04, 0],
+    [0.086, 0.021, 0.038, 0.034, 1],
+    [0.103, 0.039, 0.035, 0.028, 1],
+    [0.124, 0.051, 0.029, 0.024, 1],
+    [0.139, 0.053, 0.024, 0.02, 1],
+    [0.15, 0.052, 0.015, 0.014, 1],
+    [0.156, 0.051, 0, 0, 1],
+  ]);
+  profile([
+    [0.146, 0.05, 0.01, 0.009, 5],
+    [0.158, 0.05, 0.007, 0.006, 5],
+    [0.176, 0.045, 0, 0, 5],
+  ]);
+  for (const s of [-1, 1]) {
+    const eye = new T.SphereGeometry(0.005, 8, 5).translate(0.134, 0.058, s * 0.021).toNonIndexed().attributes.position;
+    const v = (i) => [eye.getX(i), eye.getY(i), eye.getZ(i)];
+    for (let i = 0; i < eye.count; i += 3) tri(v(i), v(i + 1), v(i + 2), flat, 6);
   }
-  for(let j=-4;j<=4;j++){
-    const base=[-.049,.016,j*.004],a=[-.168,.008,j*.009-.01],b=[-.168,.008,j*.009+.01];
-    tri(base,a,b,flat,0);
-    tri(a,b,[-.197,.006,j*.01],flat,2);
+  for (let j = -4; j <= 4; j++) {
+    const base = [-0.049, 0.016, j * 0.004],
+      a = [-0.168, 0.008, j * 0.009 - 0.01],
+      b = [-0.168, 0.008, j * 0.009 + 0.01];
+    tri(base, a, b, flat, 0);
+    tri(a, b, [-0.197, 0.006, j * 0.01], flat, 2);
   }
   // Wings: the inner panel with two bars across it, then the pointed hand.
   for (const s of [-1, 1]) {
@@ -148,14 +167,16 @@ function tumbler() {
     quad(r2, r3, e2, e3, 0);
     quad(r3, r4, e3, e4, 4);
     quad(r4, rb, e4, eb, 0);
-    for(let j=0;j<13;j++){
-      const u=j/12,root=mid(ef,eb,u);
-      const point=[.02-.15*u,.023,s*(.329-.088*u*u)];
-      const edge=mid(root,point,.69);
-      const a=[edge[0]-.014,.024,edge[2]],b=[edge[0]+.014,.024,edge[2]];
-      tri(mid(ef,eb,max(0,u-.15)),a,b,[.5,.85,.85],3);
-      tri(mid(ef,eb,min(1,u+.15)),mid(ef,eb,max(0,u-.15)),a,[.5,.5,.85],3);
-      tri(a,point,b,[.85,1,.85],3);
+    for (let j = 0; j < 13; j++) {
+      const u = j / 12,
+        root = mid(ef, eb, u);
+      const point = [0.02 - 0.15 * u, 0.023, s * (0.329 - 0.088 * u * u)];
+      const edge = mid(root, point, 0.69);
+      const a = [edge[0] - 0.014, 0.024, edge[2]],
+        b = [edge[0] + 0.014, 0.024, edge[2]];
+      tri(mid(ef, eb, max(0, u - 0.15)), a, b, [0.5, 0.85, 0.85], 3);
+      tri(mid(ef, eb, min(1, u + 0.15)), mid(ef, eb, max(0, u - 0.15)), a, [0.5, 0.5, 0.85], 3);
+      tri(a, point, b, [0.85, 1, 0.85], 3);
     }
   }
   const g = new T.BufferGeometry();

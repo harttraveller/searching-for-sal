@@ -67,34 +67,58 @@ function glove() {
   if (!shapes.lostGlove) {
     // A single outline keeps the gauge continuous through the finger webs.
     const s = new T.Shape();
-    s.moveTo(-27,-38);
-    s.bezierCurveTo(-28,-18,-32,5,-31,24);
-    for (const [x,y,dx] of [[-24,65,-5],[-8,77,-2],[8,74,1],[24,61,4]]) {
-      s.lineTo(x+dx-4,y);
-      s.bezierCurveTo(x+dx-4,y+7,x+dx+4,y+7,x+dx+4,y);
-      s.lineTo(x+4,28);
-      if(x<24) s.quadraticCurveTo(x+8,22,x+12,28);
+    s.moveTo(-27, -38);
+    s.bezierCurveTo(-28, -18, -32, 5, -31, 24);
+    for (const [x, y, dx] of [
+      [-24, 65, -5],
+      [-8, 77, -2],
+      [8, 74, 1],
+      [24, 61, 4],
+    ]) {
+      s.lineTo(x + dx - 4, y);
+      s.bezierCurveTo(x + dx - 4, y + 7, x + dx + 4, y + 7, x + dx + 4, y);
+      s.lineTo(x + 4, 28);
+      if (x < 24) s.quadraticCurveTo(x + 8, 22, x + 12, 28);
     }
-    s.lineTo(32,9);
-    s.quadraticCurveTo(34,4,39,8);
-    s.lineTo(51,19);
-    s.bezierCurveTo(56,24,63,17,58,10);
-    s.bezierCurveTo(34,-18,32,-2,27,-38);
+    s.lineTo(32, 9);
+    s.quadraticCurveTo(34, 4, 39, 8);
+    s.lineTo(51, 19);
+    s.bezierCurveTo(56, 24, 63, 17, 58, 10);
+    s.bezierCurveTo(34, -18, 32, -2, 27, -38);
     s.closePath();
-    const g = new T.ExtrudeGeometry(s,{depth:6,bevelSize:3.2,bevelThickness:4.2,bevelSegments:5,curveSegments:9});
-    const {position:p,uv}=g.attributes;
-    for(let i=0;i<p.count;i++){
-      const x=p.getX(i),y=p.getY(i);
-      uv.setXY(i,x/28,y/28);
-      p.setZ(i,p.getZ(i)+Math.max(0,y-42)**2*0.005+Math.sin(x*0.18)*0.6);
+    const g = new T.ExtrudeGeometry(s, {
+      depth: 6,
+      bevelSize: 3.2,
+      bevelThickness: 4.2,
+      bevelSegments: 5,
+      curveSegments: 9,
+    });
+    const { position: p, uv } = g.attributes;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i),
+        y = p.getY(i);
+      uv.setXY(i, x / 28, y / 28);
+      p.setZ(i, p.getZ(i) + Math.max(0, y - 42) ** 2 * 0.005 + Math.sin(x * 0.18) * 0.6);
     }
     g.computeVertexNormals();
-    shapes.lostGlove=g;
+    shapes.lostGlove = g;
   }
-  add('lostGlove',0,0.005,0,0.001,0.001,0.001,0xffffff,'duetKnit',-pi/2,0,0,mode);
-  const cuff=loft('woolCuff',[[30,31,8],[35,32,9],[75,32,9],[83,34,10],[85,33,10],
-    [85,30,7],[82,30,6],[36,28,5]],48);
-  add(cuff,0,0.01,0,0.001,0.001,0.001,0xffffff,'duetRib',pi/2,0,0,mode);
+  add('lostGlove', 0, 0.005, 0, 0.001, 0.001, 0.001, 0xffffff, 'duetKnit', -pi / 2, 0, 0, mode);
+  const cuff = loft(
+    'woolCuff',
+    [
+      [30, 31, 8],
+      [35, 32, 9],
+      [75, 32, 9],
+      [83, 34, 10],
+      [85, 33, 10],
+      [85, 30, 7],
+      [82, 30, 6],
+      [36, 28, 5],
+    ],
+    48,
+  );
+  add(cuff, 0, 0.01, 0, 0.001, 0.001, 0.001, 0xffffff, 'duetRib', pi / 2, 0, 0, mode);
   // A loose end of yarn from the cuff.
   line(-0.026, 0.004, 0.083, -0.036, 0.0012, 0.104, 0.0011, 0xb32025, 'pole', 'white', mode);
 }

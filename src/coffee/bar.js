@@ -100,7 +100,8 @@ function fridge() {
   box(mid, 0.03, zc, depth, 0.06, len, 0x2b2a28);
   box(mid, 0.07, zc, depth - 0.02, 0.02, len - 0.02, 0xe8e6df);
   box(back + 0.01, 0.47, zc, 0.02, 0.8, len, 0xe8e6df);
-  for (const z of [z0, zc, z1]) box(mid, 0.47, z, depth, 0.8, 0.02, z === zc ? 0xe8e6df : steel, 'white', 0, 0, 0, z === zc ? 'lit' : 'metal');
+  for (const z of [z0, zc, z1])
+    box(mid, 0.47, z, depth, 0.8, 0.02, z === zc ? 0xe8e6df : steel, 'white', 0, 0, 0, z === zc ? 'lit' : 'metal');
   box(mid, 0.875, zc, depth + 0.01, 0.05, len + 0.01, 0x6f6b64, 'white', 0, 0, 0, 'metal');
   box(mid, 0.44, zc, depth - 0.03, 0.012, len - 0.04, 0xd6d4cc, 'white', 0, 0, 0, 'metal');
   // Inside: the dairy's half gallons, the oat cartons, the cold brew.
@@ -133,12 +134,43 @@ function fridge() {
   ]) {
     const w = len / 2 - 0.01,
       cz = hz - (sgn === -1 ? w / 2 : -w / 2);
-    swing(front + 0.012, 0, hz, sgn * 1.75, { title: ['Open the fridge', 'Shut the fridge'], sound: 'fridge', kind: 'fridge', reach: 1.6, time: 0.5 }, () => {
-      box(front + 0.012, 0.46, cz, 0.024, 0.78, w, steel, 'white', 0, 0, 0, 'metal');
-      eased(front+.025,.444,cz,.012,.51,w-.054,0x858987,0,0,0,'metal');
-      add(pipe('fridgePull',[[0,0,-.21],[.041,0,-.189],[.044,0,0],[.041,0,.189],[0,0,.21]],.012),front+.021,.766,cz,1,1,1,0xc7c7bd,'white',0,0,0,'metal');
-      box(front + 0.026, 0.12, cz, 0.004, 0.1, w - 0.04, 0x2b2a28);
-    });
+    swing(
+      front + 0.012,
+      0,
+      hz,
+      sgn * 1.75,
+      { title: ['Open the fridge', 'Shut the fridge'], sound: 'fridge', kind: 'fridge', reach: 1.6, time: 0.5 },
+      () => {
+        box(front + 0.012, 0.46, cz, 0.024, 0.78, w, steel, 'white', 0, 0, 0, 'metal');
+        eased(front + 0.025, 0.444, cz, 0.012, 0.51, w - 0.054, 0x858987, 0, 0, 0, 'metal');
+        add(
+          pipe(
+            'fridgePull',
+            [
+              [0, 0, -0.21],
+              [0.041, 0, -0.189],
+              [0.044, 0, 0],
+              [0.041, 0, 0.189],
+              [0, 0, 0.21],
+            ],
+            0.012,
+          ),
+          front + 0.021,
+          0.766,
+          cz,
+          1,
+          1,
+          1,
+          0xc7c7bd,
+          'white',
+          0,
+          0,
+          0,
+          'metal',
+        );
+        box(front + 0.026, 0.12, cz, 0.004, 0.1, w - 0.04, 0x2b2a28);
+      },
+    );
   }
 }
 function sink() {
@@ -152,55 +184,89 @@ function sink() {
   box(mid, top - 0.02, (sz - 0.2 + z1) / 2, depth, 0.04, sz - 0.2 - z1, 0xdedbd3, 'white', 0, 0, 0, 'metal');
   box(back + 0.08, top - 0.02, sz, 0.16, 0.04, 0.4, 0xdedbd3, 'white', 0, 0, 0, 'metal');
   box(front - 0.04, top - 0.02, sz, 0.08, 0.04, 0.4, 0xdedbd3, 'white', 0, 0, 0, 'metal');
-  const sx=mid+.04;
-  for(const s of [-1,1]){
-    box(sx+s*.22,top-.111,sz,.01,.222,.4,steel,'white',0,0,0,'metal');
-    box(sx,top-.111,sz+s*.195,.43,.222,.01,steel,'white',0,0,0,'metal');
+  const sx = mid + 0.04;
+  for (const s of [-1, 1]) {
+    box(sx + s * 0.22, top - 0.111, sz, 0.01, 0.222, 0.4, steel, 'white', 0, 0, 0, 'metal');
+    box(sx, top - 0.111, sz + s * 0.195, 0.43, 0.222, 0.01, steel, 'white', 0, 0, 0, 'metal');
   }
-  eased(sx,top-.224,sz,.45,.013,.4,steel,0,0,0,'metal');
-  pole(sx,top-.217,sz,.026,.002,0x383630);
-  ring(sx,top-.216,sz,.026,.003,steel,pi/2);
+  eased(sx, top - 0.224, sz, 0.45, 0.013, 0.4, steel, 0, 0, 0, 'metal');
+  pole(sx, top - 0.217, sz, 0.026, 0.002, 0x383630);
+  ring(sx, top - 0.216, sz, 0.026, 0.003, steel, pi / 2);
   solid(mid, top - 0.02, zc, depth, 0.04, len);
   box(back, top + 0.06, zc, 0.012, 0.12, len, 0xdedbd3, 'white', 0, 0, 0, 'metal');
   // Four legs and a shelf. Below the shelf, room for a cat.
-  for (const x of [back + 0.03, front - 0.03]) for (const z of [z0 - 0.03, z1 + 0.03]) {
-    pole(x, 0.44, z, 0.018, 0.88, steel, 'white', 'metal');
-    solid(x, 0.44, z, 0.04, 0.88, 0.04);
-  }
+  for (const x of [back + 0.03, front - 0.03])
+    for (const z of [z0 - 0.03, z1 + 0.03]) {
+      pole(x, 0.44, z, 0.018, 0.88, steel, 'white', 'metal');
+      solid(x, 0.44, z, 0.04, 0.88, 0.04);
+    }
   box(mid, 0.375, zc, depth, 0.03, len - 0.06, 0xc4c1ba, 'white', 0, 0, 0, 'metal');
   solid(mid, 0.375, zc, depth, 0.03, len - 0.06);
   // Gooseneck and a lever; the water runs when it is pulled.
-  const arch = pipe('coffeeFaucet',[[0,0,0],[0,.16,0],[.03,.22,0],[.11,.238,0],[.2,.218,0],[.22,.17,0]],.011);
-  add(arch,back+.05,top,sz,1,1,1,steel,'white',0,0,0,'alloy');
-  pole(back+.05,top+.008,sz,.032,.016,steel,'white','metal');
-  pole(back+.27,top+.175,sz,.015,.022,steel,'white','metal');
+  const arch = pipe(
+    'coffeeFaucet',
+    [
+      [0, 0, 0],
+      [0, 0.16, 0],
+      [0.03, 0.22, 0],
+      [0.11, 0.238, 0],
+      [0.2, 0.218, 0],
+      [0.22, 0.17, 0],
+    ],
+    0.011,
+  );
+  add(arch, back + 0.05, top, sz, 1, 1, 1, steel, 'white', 0, 0, 0, 'alloy');
+  pole(back + 0.05, top + 0.008, sz, 0.032, 0.016, steel, 'white', 'metal');
+  pole(back + 0.27, top + 0.175, sz, 0.015, 0.022, steel, 'white', 'metal');
   const tap = { on: false };
-  const stream = animateParts(back + 0.27, top, sz, (m) => {
-    if (tap.on) m.identity();
-    else m.makeScale(.01,.01,.01).setPosition(0,.176,0);
-    return true;
-  }, () => pole(back + 0.27, top - 0.022, sz, 0.0035, 0.386, 0xd9e6ea, 'white', 'glass'));
-  const lever = animateParts(back + 0.05, top + 0.12, sz, (m) => {
-    m.makeRotationZ(tap.on ? -0.7 : 0);
-    return true;
-  }, () => line(back + 0.05, top + 0.12, sz, back + 0.13, top + 0.15, sz + 0.05, 0.006, steel, 'pole', 'white', 'alloy'));
-  touch(back + 0.12, top + 0.12, sz, 0.12, 1.6, () => (tap.on ? 'Turn off the tap' : 'Turn on the tap'), (audio) => {
-    tap.on = !tap.on;
-    stream.asleep = lever.asleep = false;
-    const p = stream.origin;
-    audio.coffee?.('tap', tap.on ? 1 : 0, [p.x, p.y, p.z]);
-  });
+  const stream = animateParts(
+    back + 0.27,
+    top,
+    sz,
+    (m) => {
+      if (tap.on) m.identity();
+      else m.makeScale(0.01, 0.01, 0.01).setPosition(0, 0.176, 0);
+      return true;
+    },
+    () => pole(back + 0.27, top - 0.022, sz, 0.0035, 0.386, 0xd9e6ea, 'white', 'glass'),
+  );
+  const lever = animateParts(
+    back + 0.05,
+    top + 0.12,
+    sz,
+    (m) => {
+      m.makeRotationZ(tap.on ? -0.7 : 0);
+      return true;
+    },
+    () => line(back + 0.05, top + 0.12, sz, back + 0.13, top + 0.15, sz + 0.05, 0.006, steel, 'pole', 'white', 'alloy'),
+  );
+  touch(
+    back + 0.12,
+    top + 0.12,
+    sz,
+    0.12,
+    1.6,
+    () => (tap.on ? 'Turn off the tap' : 'Turn on the tap'),
+    (audio) => {
+      tap.on = !tap.on;
+      stream.asleep = lever.asleep = false;
+      const p = stream.origin;
+      audio.coffee?.('tap', tap.on ? 1 : 0, [p.x, p.y, p.z]);
+    },
+  );
   // The drain under the basin, the trap, and a floor drain.
   line(mid + 0.04, top - 0.23, sz, mid + 0.04, 0.6, sz, 0.02, 0xd6d3cb, 'pole', 'white', 'metal');
   ring(mid + 0.04, 0.55, sz + 0.05, 0.06, 0.016, 0xd6d3cb, 0, pi / 2, 'metal');
   line(mid + 0.04, 0.52, sz + 0.1, back + 0.02, 0.52, sz + 0.1, 0.02, 0xd6d3cb, 'pole', 'white', 'metal');
   ring(mid + 0.1, 0.004, -4.1, 0.07, 0.008, brass, pi / 2);
-  for (let k = -3; k <= 3; k++) box(mid + 0.1 + 0.018 * k, 0.003, -4.1, 0.006, 0.004, 0.13 - 0.02 * Math.abs(k), 0x6a5a3a);
+  for (let k = -3; k <= 3; k++)
+    box(mid + 0.1 + 0.018 * k, 0.003, -4.1, 0.006, 0.004, 0.13 - 0.02 * Math.abs(k), 0x6a5a3a);
   // What only a cat or a plumber sees: the underside of the shelf.
   slip('cfPlumber', mid, 0.358, -3.6, 0.3, 0xa9a69f, pi / 2, pi / 2, 0, 1.02);
   // Lost down here: a lid, beans, a quarter, a hair tie, a straw.
   add('round', front - 0.15, 0.003, -3.0, 0.09, 0.006, 0.09, 0xf7f5f0, 'white', 0.1, 0, 0.05);
-  for (let k = 0; k < 5; k++) ball(mid + 0.12 * Math.sin(k * 2.3), 0.004, -3.9 + 0.08 * Math.cos(k * 1.7), 0.011, 0.007, 0.008, 0x3d1d0d);
+  for (let k = 0; k < 5; k++)
+    ball(mid + 0.12 * Math.sin(k * 2.3), 0.004, -3.9 + 0.08 * Math.cos(k * 1.7), 0.011, 0.007, 0.008, 0x3d1d0d);
   add('round', mid - 0.1, 0.001, -4.35, 0.024, 0.002, 0.024, 0xc9c7bf, 'white', 0, 0, 0, 'metal');
   ring(front - 0.2, 0.004, -4.5, 0.022, 0.004, 0x1c1c22, pi / 2);
   line(mid - 0.05, 0.003, -3.2, mid + 0.12, 0.003, -3.05, 0.003, 0xd03a2a);
@@ -215,7 +281,8 @@ function sink() {
         box(0, 0.13, 0.16 * s, 0.33, 0.26, 0.012, c);
       }
       box(0, 0.006, 0, 0.33, 0.012, 0.33, c);
-      for (let k = 0; k < 4; k++) box(-0.08 + 0.16 * (k % 2), 0.11, -0.08 + 0.16 * (k >> 1), 0.095, 0.2, 0.095, 0xf4f1e6);
+      for (let k = 0; k < 4; k++)
+        box(-0.08 + 0.16 * (k % 2), 0.11, -0.08 + 0.16 * (k >> 1), 0.095, 0.2, 0.095, 0xf4f1e6);
     });
   }
   group(mid + 0.02, 0.39, -4.48, 0, () => {
@@ -225,7 +292,21 @@ function sink() {
   // The rack of washed cups, upside down to drain.
   box(mid + 0.05, top + 0.004, -3.72, 0.3, 0.008, 0.36, 0x3e4a48);
   for (let k = 0; k < 6; k++)
-    add('cap', mid - 0.04 + 0.13 * (k % 2), top + 0.04, -3.6 - 0.11 * (k >> 1), 0.085, 0.065, 0.085, porcelain, 'white', 0, 0, 0, 'porcelain');
+    add(
+      'cap',
+      mid - 0.04 + 0.13 * (k % 2),
+      top + 0.04,
+      -3.6 - 0.11 * (k >> 1),
+      0.085,
+      0.065,
+      0.085,
+      porcelain,
+      'white',
+      0,
+      0,
+      0,
+      'porcelain',
+    );
   // Dana's job: refilling the sugar pourers. Two done, one with the
   // funnel in it, one empty. The bag, the list, her cup.
   const pz = -4.0;
@@ -237,7 +318,8 @@ function sink() {
     if (k < 2) {
       add('cap', front - 0.1, top + 0.135, z, 0.066, 0.03, 0.066, steel, 'white', 0, 0, 0, 'alloy');
       line(front - 0.1, top + 0.15, z, front - 0.07, top + 0.18, z, 0.005, steel, 'pole', 'white', 'alloy');
-    } else add('cap', front - 0.1 - 0.1, top + 0.016, z + 0.02 * k, 0.066, 0.03, 0.066, steel, 'white', 0, 0, 0, 'alloy');
+    } else
+      add('cap', front - 0.1 - 0.1, top + 0.016, z + 0.02 * k, 0.066, 0.03, 0.066, steel, 'white', 0, 0, 0, 'alloy');
   }
   add('cap', front - 0.1, top + 0.15, pz - 0.18, 0.08, 0.06, 0.08, steel, 'white', pi, 0, 0, 'alloy');
   // The four-pound bag, folded open, and what spilled.
@@ -247,7 +329,21 @@ function sink() {
     box(0, 0.12, 0.046, 0.1, 0.06, 0.001, 0x2563a8);
     pole(0, 0.225, 0, 0.05, 0.005, 0xfbfaf6);
   });
-  for (let k = 0; k < 40; k++) box(front - 0.2 + 0.08 * Math.sin(k * 2.7), top + 0.0006, pz - 0.15 + 0.07 * Math.cos(k * 1.3), 0.0012, 0.0012, 0.0012, 0xfdfcf8, 'white', k, k * 0.7, 0, 'porcelain');
+  for (let k = 0; k < 40; k++)
+    box(
+      front - 0.2 + 0.08 * Math.sin(k * 2.7),
+      top + 0.0006,
+      pz - 0.15 + 0.07 * Math.cos(k * 1.3),
+      0.0012,
+      0.0012,
+      0.0012,
+      0xfdfcf8,
+      'white',
+      k,
+      k * 0.7,
+      0,
+      'porcelain',
+    );
   flatSlip('cfClose', front - 0.16, top + 0.001, pz - 0.42, 0.14, 0xf0e7cf, 0.2);
   pole(front - 0.1, top + 0.004, pz - 0.36, 0.004, 0.12, 0x1b1b1b);
   cup(front - 0.12, pz - 0.6, false, top);
@@ -257,9 +353,9 @@ function samples() {
   for (let k = 0; k < 4; k++) {
     const z = -1.72 - 0.12 * k;
     group(mid - 0.12, top, z, 0.08 * Math.sin(k * 2), () => {
-      eased(0,.052,0,.06,.104,.09,kraft);
-      for(const s of [-1,1])box(.015*s,.115,0,.04,.002,.087,kraft,'white',0,0,-s*.69);
-      eased(0,.133,0,.011,.015,.087,0xb28a55);
+      eased(0, 0.052, 0, 0.06, 0.104, 0.09, kraft);
+      for (const s of [-1, 1]) box(0.015 * s, 0.115, 0, 0.04, 0.002, 0.087, kraft, 'white', 0, 0, -s * 0.69);
+      eased(0, 0.133, 0, 0.011, 0.015, 0.087, 0xb28a55);
       slip('cfBag' + k, 0.0305, 0.06, 0, 0.07, 0xefe3c6, pi / 2, 0, 0, 1.02);
     });
   }
@@ -291,7 +387,7 @@ function mugShelves() {
         tall = 0.09 + 0.02 * ((i * 7) % 3),
         rad = 0.04 + 0.006 * ((i * 5) % 3);
       const col = [0x2f5d7c, 0xe7dcc4, 0x8c3a2a, 0x3d6b4f, 0xd9a441, 0x1f1f22, 0xc98a6b, 0x6b4d8a][(i * 3) % 8];
-      group(-4.68,y+.011,z,-pi/2+i*.029,()=>mug(0,0,0,rad,tall,col));
+      group(-4.68, y + 0.011, z, -pi / 2 + i * 0.029, () => mug(0, 0, 0, rad, tall, col));
       slip('cfMug' + i, -4.594, y - 0.001, z, 0.09, 0xece4cf, pi / 2, 0, 0, 1.04);
     }
   }
@@ -308,17 +404,77 @@ function lostBox() {
     slip('cfLost', 0, 0.2, 0.156, 0.26, kraft, 0, 0, 0, 1.0);
     // The red glove from the hydrant, a paperback, an umbrella, a scarf.
     group(0.05, 0.27, 0.02, 0.4, () => {
-      eased(0,0,0,.095,.027,.109,0xb8231c,0,0,0,'lit','white',.36);
-      for(let k=0;k<4;k++)eased(-.033+.022*k,.002,.075,.021,.019,.064-.006*Math.abs(k-1),0xb8231c,0,0,0,'lit','white',.39);
-      eased(.054,.003,.018,.022,.021,.062,0xb8231c,.76,0,0,'lit','white',.36);
+      eased(0, 0, 0, 0.095, 0.027, 0.109, 0xb8231c, 0, 0, 0, 'lit', 'white', 0.36);
+      for (let k = 0; k < 4; k++)
+        eased(
+          -0.033 + 0.022 * k,
+          0.002,
+          0.075,
+          0.021,
+          0.019,
+          0.064 - 0.006 * Math.abs(k - 1),
+          0xb8231c,
+          0,
+          0,
+          0,
+          'lit',
+          'white',
+          0.39,
+        );
+      eased(0.054, 0.003, 0.018, 0.022, 0.021, 0.062, 0xb8231c, 0.76, 0, 0, 'lit', 'white', 0.36);
     });
-    folio(-.09,.238,-.05,.12,.025,.18,0x2b4d6b,.2);
-    group(-.14,.018,.109,0,()=>{
-      add(loft('cafeUmbrella',[[0,.007],[.097,.012],[.31,.031],[.34,.027],[.49,.049],[.48,0]]),0,0,0,1,1,1,0x20394b);
-      pole(0,.325,0,.035,.028,0x1c2227);
-      add(pipe('cafeHook',[[0,.437,0],[0,.597,0],[.022,.651,0],[.056,.648,0],[.071,.603,0]],.011),0,0,0,1,1,1,0x59321e);
-    },1,-.108,-.083);
-    for(let j=0;j<3;j++)eased(.099,.202+j*.024,-.064,.166,.026,.128,0x5a6e3a,j*.06,0,0,'lit','white',.31);
+    folio(-0.09, 0.238, -0.05, 0.12, 0.025, 0.18, 0x2b4d6b, 0.2);
+    group(
+      -0.14,
+      0.018,
+      0.109,
+      0,
+      () => {
+        add(
+          loft('cafeUmbrella', [
+            [0, 0.007],
+            [0.097, 0.012],
+            [0.31, 0.031],
+            [0.34, 0.027],
+            [0.49, 0.049],
+            [0.48, 0],
+          ]),
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0x20394b,
+        );
+        pole(0, 0.325, 0, 0.035, 0.028, 0x1c2227);
+        add(
+          pipe(
+            'cafeHook',
+            [
+              [0, 0.437, 0],
+              [0, 0.597, 0],
+              [0.022, 0.651, 0],
+              [0.056, 0.648, 0],
+              [0.071, 0.603, 0],
+            ],
+            0.011,
+          ),
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0x59321e,
+        );
+      },
+      1,
+      -0.108,
+      -0.083,
+    );
+    for (let j = 0; j < 3; j++)
+      eased(0.099, 0.202 + j * 0.024, -0.064, 0.166, 0.026, 0.128, 0x5a6e3a, j * 0.06, 0, 0, 'lit', 'white', 0.31);
   });
 }
 // ---- On the bar: the till, the tips, the tab book, the pass ------------
@@ -330,7 +486,7 @@ function counter() {
   group(-2.86, t, -5.72, 0, () => {
     pole(0, 0.012, 0, 0.06, 0.024, brass, 'white', 'metal');
     pole(0, 0.2, 0, 0.008, 0.38, brass, 'white', 'metal');
-    shade(0,.34,0,.1,.1,0x1f5a3c);
+    shade(0, 0.34, 0, 0.1, 0.1, 0x1f5a3c);
     ball(0, 0.36, 0, 0.065, 0.065, 0.065, 0xffe2a0, 'white', 'glow');
   });
   // The tip jar, a quarter going in at a touch.
@@ -338,32 +494,76 @@ function counter() {
   group(-2.12, t, -5.22, 0, () => {
     pole(0, 0.07, 0, 0.055, 0.14, glass, 'white', 'bottleglass');
     ring(0, 0.14, 0, 0.055, 0.004, glass, pi / 2, 0, 'bottleglass');
-    for (let k = 0; k < 7; k++) box(0.01 * Math.sin(k), 0.02 + 0.012 * k, 0.01 * Math.cos(k * 2), 0.07, 0.0012, 0.035, k % 3 ? 0x9fb08f : 0xc1cfae, 'white', k * 0.9, 0.3, 0.2 * Math.sin(k), 'petal');
-    for (let k = 0; k < 9; k++) add('round', 0.025 * Math.sin(k * 2.2), 0.006 + 0.002 * k, 0.025 * Math.cos(k * 2.2), 0.024, 0.0017, 0.024, k % 4 ? 0xc9c7bf : 0xb27a4a, 'white', 0.3 * k, 0, 0, 'metal');
+    for (let k = 0; k < 7; k++)
+      box(
+        0.01 * Math.sin(k),
+        0.02 + 0.012 * k,
+        0.01 * Math.cos(k * 2),
+        0.07,
+        0.0012,
+        0.035,
+        k % 3 ? 0x9fb08f : 0xc1cfae,
+        'white',
+        k * 0.9,
+        0.3,
+        0.2 * Math.sin(k),
+        'petal',
+      );
+    for (let k = 0; k < 9; k++)
+      add(
+        'round',
+        0.025 * Math.sin(k * 2.2),
+        0.006 + 0.002 * k,
+        0.025 * Math.cos(k * 2.2),
+        0.024,
+        0.0017,
+        0.024,
+        k % 4 ? 0xc9c7bf : 0xb27a4a,
+        'white',
+        0.3 * k,
+        0,
+        0,
+        'metal',
+      );
     slip('cfTips', 0, 0.08, 0.0565, 0.08, 0xe9dcb8, 0, 0, 0, 1.0);
     // Each coin comes to rest on the pile. Keep it there when the next
     // quarter goes in, and leave the jar alone until the last one settles.
     const coins = Array.from({ length: 5 }, (_, k) =>
-      animateParts(0, 0.2, 0, (m) => {
-        if (jar.n <= k) {
-          m.makeScale(0.001, 0.001, 0.001).setPosition(0, -0.19, 0);
-          return true;
-        }
-        const age = now() - jar.since,
-          s = Math.min(1, age / 0.35),
-          drop = 0.23 - k * 0.0017;
-        m.makeRotationX(2 * pi * (s - 1));
-        m.setPosition(0.014 + 0.004 * Math.cos(k * 2), 0.05 - drop * s * s, 0.004 * Math.sin(k * 2));
-        return s === 1;
-      }, () => add('round', 0, 0.2, 0, 0.024, 0.0017, 0.024, 0xc9c7bf, 'white', 0, 0, 0, 'metal')),
+      animateParts(
+        0,
+        0.2,
+        0,
+        (m) => {
+          if (jar.n <= k) {
+            m.makeScale(0.001, 0.001, 0.001).setPosition(0, -0.19, 0);
+            return true;
+          }
+          const age = now() - jar.since,
+            s = Math.min(1, age / 0.35),
+            drop = 0.23 - k * 0.0017;
+          m.makeRotationX(2 * pi * (s - 1));
+          m.setPosition(0.014 + 0.004 * Math.cos(k * 2), 0.05 - drop * s * s, 0.004 * Math.sin(k * 2));
+          return s === 1;
+        },
+        () => add('round', 0, 0.2, 0, 0.024, 0.0017, 0.024, 0xc9c7bf, 'white', 0, 0, 0, 'metal'),
+      ),
     );
     const ready = () => jar.n < coins.length && (!jar.n || coins[jar.n - 1].asleep) && now() - jar.since > 0.5;
-    touch(0, 0.12, 0, 0.09, 1.5, 'Drop a quarter in', (audio) => {
-      if (!ready()) return;
-      jar.since = now();
-      coins[jar.n++].asleep = false;
-      audio.coffee?.('coin', jar.n);
-    }, ready);
+    touch(
+      0,
+      0.12,
+      0,
+      0.09,
+      1.5,
+      'Drop a quarter in',
+      (audio) => {
+        if (!ready()) return;
+        jar.since = now();
+        coins[jar.n++].asleep = false;
+        audio.coffee?.('coin', jar.n);
+      },
+      ready,
+    );
   });
   // A tin of biscuits for the regulars' dogs, the list taped on.
   group(-2.13, t, -5.62, 0, () => {
@@ -380,11 +580,39 @@ function counter() {
   // Four paper cups on the pass, each with a name.
   [-2.24, -2.35, -2.46, -2.88].forEach((z, i) => {
     group(-2.02, t, z, pi / 2 + 0.2 * Math.sin(i * 3), () => {
-      add(loft('toGoCup',[[0,0],[0,.032],[.11,.041],[.11,.039],[.006,.03],[.006,0]]),0,0,0,1,1,1,0xf4efe4);
-      ring(0,.11,0,.041,.002,0xf4efe4,pi/2);
-      add('round',0,.096,0,.076,.001,.076,0x553222);
-      add(loft('cupBand',[[.018,.034],[.081,.039]]),0,0,0,1,1,1,0xd6b384);
-      tag('cfCup'+i,0,.05,.0385,.049);
+      add(
+        loft('toGoCup', [
+          [0, 0],
+          [0, 0.032],
+          [0.11, 0.041],
+          [0.11, 0.039],
+          [0.006, 0.03],
+          [0.006, 0],
+        ]),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0xf4efe4,
+      );
+      ring(0, 0.11, 0, 0.041, 0.002, 0xf4efe4, pi / 2);
+      add('round', 0, 0.096, 0, 0.076, 0.001, 0.076, 0x553222);
+      add(
+        loft('cupBand', [
+          [0.018, 0.034],
+          [0.081, 0.039],
+        ]),
+        0,
+        0,
+        0,
+        1,
+        1,
+        1,
+        0xd6b384,
+      );
+      tag('cfCup' + i, 0, 0.05, 0.0385, 0.049);
     });
   });
 }

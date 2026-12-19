@@ -2,19 +2,27 @@ import { add, box, group, line, pi, ring } from '../../../render.js';
 import { eased } from '../../../edges.js';
 import { mover } from '../../../works.js';
 
-const steel = 0xc3cac9, rubber = 0x24262b;
+const steel = 0xc3cac9,
+  rubber = 0x24262b;
 
 export function wheel(x, y, z, r, col = rubber, along = 'z') {
-  group(x, y, z, along === 'z' ? pi / 2 : 0, () => {
-    ring(0, 0, 0, 0.84, 0.16, col);
-    ring(0, 0, 0, 0.68, 0.06, steel);
-    for (let k = 0; k < 6; k++) {
-      const a = k * pi / 3;
-      line(0, 0, 0, 0.68 * Math.sin(a), 0.68 * Math.cos(a), 0, 0.053, steel);
-    }
-    line(0, 0, -0.24, 0, 0, 0.24, 0.21, steel);
-    line(0, 0, -0.39, 0, 0, 0.39, 0.104, rubber);
-  }, r);
+  group(
+    x,
+    y,
+    z,
+    along === 'z' ? pi / 2 : 0,
+    () => {
+      ring(0, 0, 0, 0.84, 0.16, col);
+      ring(0, 0, 0, 0.68, 0.06, steel);
+      for (let k = 0; k < 6; k++) {
+        const a = (k * pi) / 3;
+        line(0, 0, 0, 0.68 * Math.sin(a), 0.68 * Math.cos(a), 0, 0.053, steel);
+      }
+      line(0, 0, -0.24, 0, 0, 0.24, 0.21, steel);
+      line(0, 0, -0.39, 0, 0, 0.39, 0.104, rubber);
+    },
+    r,
+  );
 }
 
 export function scooter(col, spin = false) {
@@ -30,7 +38,7 @@ export function scooter(col, spin = false) {
   }
   for (let j = 0; j < 8; j++) {
     const a = j * 0.22 - 0.84;
-    box(0, 0.05 + Math.cos(a)*0.058, 0.66 + Math.sin(a)*0.058, 0.029, 0.006, 0.014, steel, 'white', 0, a);
+    box(0, 0.05 + Math.cos(a) * 0.058, 0.66 + Math.sin(a) * 0.058, 0.029, 0.006, 0.014, steel, 'white', 0, a);
   }
   line(0, 0.067, 0.239, 0, 0.146, 0.129, 0.018, col);
   line(-0.045, 0.081, 0.217, 0.045, 0.081, 0.217, 0.013, steel);
@@ -42,7 +50,14 @@ export function scooter(col, spin = false) {
   line(0.033, 0.061, 0.47, 0.092, 0.004, 0.49, 0.005, steel);
   wheel(0, 0.05, 0.66, 0.05);
   const front = () => wheel(0, 0.05, 0.14, 0.05);
-  if (spin) mover(0, 0.05, 0.14, (m, s) => m.makeRotationX(s * pi * 6),
-    { title: ['Spin the wheel', 'Spin the wheel'], sound: 'drawer', time: 1.4, kind: 'thing', reach: 1.3 }, front);
+  if (spin)
+    mover(
+      0,
+      0.05,
+      0.14,
+      (m, s) => m.makeRotationX(s * pi * 6),
+      { title: ['Spin the wheel', 'Spin the wheel'], sound: 'drawer', time: 1.4, kind: 'thing', reach: 1.3 },
+      front,
+    );
   else front();
 }

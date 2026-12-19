@@ -1,3 +1,4 @@
+import { loft, pipe } from '../assets/profiles.js';
 // The wall of wooden animals over the tunnel on the left of Tiny Town, and
 // the kites tied up under its ceiling.
 import * as T from 'three';
@@ -11,11 +12,43 @@ const dyes = [paint.red, paint.blue, paint.gold, paint.olive, 0x2d7a5a, 0xd86a2a
 // One animal, facing +z, its feet at the origin, about 'u' metres long.
 function animal(kind, u, wood, dye) {
   const leg = (x, z, h, c = wood) => pole(x, h / 2, z, 0.07 * u, h, c, 'wood');
+  if (kind !== 7) {
+    const [dx, y, z, r] = [
+      [0.127, 0.56, 0.542, 0.046],
+      [0.057, 1.35, 0.396, 0.026],
+      [0.086, 0.516, 0.292, 0.042],
+      [0.17, 0.244, 0.263, 0.061],
+      [0.071, 0.708, 0.151, 0.033],
+      [0.068, 0.886, 0.437, 0.033],
+      [0.061, 0.392, 0.373, 0.028],
+    ][kind];
+    for (const s of [-1, 1]) ball(s * dx * u, y * u, z * u, r * u, r * u, r * u, paint.ink);
+  }
   if (kind === 0) {
     // elephant
     ball(0, 0.42 * u, 0, 0.55 * u, 0.45 * u, 0.85 * u, wood, 'wood');
     ball(0, 0.5 * u, 0.45 * u, 0.36 * u, 0.36 * u, 0.32 * u, wood, 'wood');
-    line(0, 0.45 * u, 0.6 * u, 0, 0.1 * u, 0.7 * u, 0.05 * u, wood, 'pole', 'wood');
+    add(
+      pipe(
+        'carvedTrunk',
+        [
+          [0, 0.486, 0.546],
+          [0, 0.4, 0.61],
+          [0, 0.202, 0.658],
+          [0, 0.128, 0.72],
+          [0, 0.186, 0.8],
+        ],
+        0.047,
+        16,
+      ),
+      0,
+      0,
+      0,
+      u,
+      u,
+      u,
+      wood,
+    );
     for (const s of [-1, 1]) {
       add('ball', s * 0.2 * u, 0.52 * u, 0.4 * u, 0.06 * u, 0.32 * u, 0.26 * u, dye, 'white', 0, s * 0.4);
       for (const z of [-0.25, 0.25]) leg(s * 0.15 * u, z * u, 0.25 * u);
@@ -25,20 +58,31 @@ function animal(kind, u, wood, dye) {
     ball(0, 0.6 * u, 0, 0.3 * u, 0.3 * u, 0.6 * u, wood, 'wood');
     line(0, 0.65 * u, 0.2 * u, 0, 1.3 * u, 0.32 * u, 0.06 * u, wood, 'pole', 'wood');
     ball(0, 1.33 * u, 0.4 * u, 0.13 * u, 0.12 * u, 0.24 * u, wood, 'wood');
-    for (let k = 0; k < 5; k++) ball(0.13 * u * (k % 2 ? 1 : -1), 0.62 * u, (-0.2 + 0.1 * k) * u, 0.08 * u, 0.08 * u, 0.04 * u, dye, 'white');
+    for (const s of [-1, 1]) {
+      line(0.031 * u * s, 1.37 * u, 0.35 * u, 0.04 * u * s, 1.45 * u, 0.33 * u, 0.012 * u, dye);
+      ball(0.04 * u * s, 1.45 * u, 0.33 * u, 0.046 * u, 0.046 * u, 0.046 * u, dye);
+    }
+    for (let k = 0; k < 5; k++)
+      ball(0.13 * u * (k % 2 ? 1 : -1), 0.62 * u, (-0.2 + 0.1 * k) * u, 0.08 * u, 0.08 * u, 0.04 * u, dye, 'white');
     for (const s of [-1, 1]) for (const z of [-0.2, 0.2]) leg(s * 0.08 * u, z * u, 0.5 * u);
   } else if (kind === 2) {
     // duck on wheels
+    for (const z of [-0.18, 0.18]) {
+      line(-0.22 * u, 0.09 * u, z * u, 0.22 * u, 0.09 * u, z * u, 0.025 * u, paint.brass);
+      pole(0, 0.126 * u, z * u, 0.035 * u, 0.081 * u, wood);
+    }
     ball(0, 0.25 * u, 0, 0.4 * u, 0.3 * u, 0.6 * u, dye, 'white');
     ball(0, 0.48 * u, 0.22 * u, 0.24 * u, 0.24 * u, 0.24 * u, dye, 'white');
     add('cap', 0, 0.46 * u, 0.38 * u, 0.1 * u, 0.12 * u, 0.1 * u, paint.gold, 'white', pi / 2);
     for (const s of [-1, 1])
-      for (const z of [-0.18, 0.18]) add('pole', s * 0.2 * u, 0.09 * u, z * u, 0.18 * u, 0.03 * u, 0.18 * u, wood, 'wood', 0, 0, pi / 2);
+      for (const z of [-0.18, 0.18])
+        add('pole', s * 0.2 * u, 0.09 * u, z * u, 0.18 * u, 0.03 * u, 0.18 * u, wood, 'wood', 0, 0, pi / 2);
   } else if (kind === 3) {
     // whale
     ball(0, 0.22 * u, 0, 0.42 * u, 0.38 * u, 0.95 * u, dye, 'white');
     ball(0, 0.12 * u, 0.05 * u, 0.36 * u, 0.12 * u, 0.8 * u, paint.cream, 'white');
-    for (const s of [-1, 1]) add('ball', s * 0.12 * u, 0.32 * u, -0.5 * u, 0.3 * u, 0.04 * u, 0.12 * u, dye, 'white', 0, s * 0.6);
+    for (const s of [-1, 1])
+      add('ball', s * 0.12 * u, 0.32 * u, -0.5 * u, 0.3 * u, 0.04 * u, 0.12 * u, dye, 'white', 0, s * 0.6);
     pole(0, 0.42 * u, 0.15 * u, 0.02 * u, 0.06 * u, paint.cream);
   } else if (kind === 4) {
     // bear, sitting
@@ -56,13 +100,118 @@ function animal(kind, u, wood, dye) {
       for (let k = 0; k < 6; k++) {
         const a = -0.75 + 0.25 * k,
           b = a + 0.25;
-        line(s * 0.12 * u, (0.62 - 0.6 * cos(a)) * u, 0.75 * sin(a) * u, s * 0.12 * u, (0.62 - 0.6 * cos(b)) * u, 0.75 * sin(b) * u, 0.025 * u, paint.walnut, 'pole', 'wood');
+        line(
+          s * 0.12 * u,
+          (0.62 - 0.6 * cos(a)) * u,
+          0.75 * sin(a) * u,
+          s * 0.12 * u,
+          (0.62 - 0.6 * cos(b)) * u,
+          0.75 * sin(b) * u,
+          0.025 * u,
+          paint.walnut,
+          'pole',
+          'wood',
+        );
       }
-    box(0, 0.5 * u, 0, 0.18 * u, 0.2 * u, 0.6 * u, wood, 'wood');
-    line(0, 0.55 * u, 0.25 * u, 0, 0.85 * u, 0.38 * u, 0.07 * u, wood, 'pole', 'wood');
-    box(0, 0.88 * u, 0.45 * u, 0.1 * u, 0.12 * u, 0.22 * u, wood, 'wood');
-    box(0, 0.62 * u, 0, 0.2 * u, 0.04 * u, 0.2 * u, dye);
-    for (const s of [-1, 1]) for (const z of [-0.22, 0.22]) line(s * 0.07 * u, 0.42 * u, z * u, s * 0.12 * u, 0.12 * u, z * 1.3 * u, 0.03 * u, wood, 'pole', 'wood');
+    add(
+      loft(
+        'horseBarrel',
+        [
+          [-0.32, 0],
+          [-0.28, 0.082, 0.085],
+          [-0.17, 0.124, 0.124],
+          [0.08, 0.102, 0.106],
+          [0.22, 0.116, 0.137],
+          [0.31, 0.072, 0.084],
+          [0.33, 0],
+        ],
+        14,
+      ),
+      0,
+      0.494 * u,
+      0,
+      u,
+      u,
+      u,
+      wood,
+      'white',
+      pi / 2,
+    );
+    add(
+      loft(
+        'horseNeck',
+        [
+          [0.466, 0.092, 0.117, 0.2],
+          [0.618, 0.092, 0.137, 0.227],
+          [0.765, 0.073, 0.105, 0.302],
+          [0.907, 0.068, 0.084, 0.36],
+          [0.933, 0, 0, 0.36],
+        ],
+        14,
+      ),
+      0,
+      0,
+      0,
+      u,
+      u,
+      u,
+      wood,
+    );
+    add(
+      loft(
+        'horseMuzzle',
+        [
+          [0.302, 0],
+          [0.34, 0.071, 0.084],
+          [0.427, 0.081, 0.091],
+          [0.52, 0.061, 0.059, 0.044],
+          [0.576, 0.054, 0.062, 0.062],
+          [0.592, 0, 0, 0.063],
+        ],
+        14,
+      ),
+      0,
+      0.863 * u,
+      0,
+      u,
+      u,
+      u,
+      wood,
+      'white',
+      pi / 2,
+    );
+    add(
+      pipe(
+        'horseTail',
+        [
+          [0, 0.547, -0.243],
+          [0, 0.52, -0.365],
+          [0, 0.276, -0.397],
+          [0, 0.233, -0.465],
+        ],
+        0.036,
+        12,
+      ),
+      0,
+      0,
+      0,
+      u,
+      u,
+      u,
+      paint.walnut,
+    );
+    for (let i = 0; i < 6; i++)
+      ball(0, (0.651 + 0.045 * i) * u, (0.101 + 0.034 * i) * u, 0.096 * u, 0.085 * u, 0.09 * u, paint.walnut);
+    box(0, 0.61 * u, 0, 0.225 * u, 0.063 * u, 0.23 * u, dye);
+    line(-0.18 * u, 0.771 * u, 0.34 * u, 0.18 * u, 0.771 * u, 0.34 * u, 0.021 * u, paint.walnut);
+    for (const s of [-1, 1]) {
+      ball(s * 0.043 * u, 0.95 * u, 0.372 * u, 0.046 * u, 0.131 * u, 0.053 * u, wood);
+      ball(s * 0.034 * u, 0.815 * u, 0.577 * u, 0.018 * u, 0.021 * u, 0.017 * u, paint.ink);
+      for (const z of [-0.22, 0.22]) {
+        line(s * 0.07 * u, 0.434 * u, z * u, s * 0.12 * u, 0.077 * u, z * 1.3 * u, 0.034 * u, wood);
+        pole(s * 0.12 * u, 0.106 * u, z * 1.3 * u, 0.044 * u, 0.075 * u, paint.walnut);
+      }
+    }
   } else if (kind === 6) {
     // fox
     ball(0, 0.25 * u, 0, 0.26 * u, 0.22 * u, 0.55 * u, 0xd86a2a, 'white');
@@ -143,7 +292,8 @@ function kite(x, y, z, yaw, tilt, size, a, b, seed) {
         const q = [0.25 * sin(k * 0.7 + seed), -1.6 - k * 0.32, 0.15 * sin(k * 0.45)];
         line(...p, ...q, 0.006, 0xe9e2d0);
         if (k % 2 === 0) {
-          for (const s of [-1, 1]) add('ball', q[0] + 0.05 * s, q[1], q[2], 0.12, 0.05, 0.02, k % 4 ? a : b, 'white', 0, 0, s * 0.4);
+          for (const s of [-1, 1])
+            add('ball', q[0] + 0.05 * s, q[1], q[2], 0.12, 0.05, 0.02, k % 4 ? a : b, 'white', 0, 0, s * 0.4);
         }
         p = q;
       }

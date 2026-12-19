@@ -78,7 +78,7 @@ function shutters() {
       for (const s of [-1, 1]) box((s * (w - 0.05)) / 2, 0.98, 0, 0.05, 1.86, 0.035, c, 'wood');
       for (const y of [0.1, 0.95, 1.88]) box(0, y, 0, w, 0.06, 0.035, c, 'wood');
       for (let j = 0; j < 44; j++) {
-        const y=j<21?.15+j*.037:.996+(j-21)*.037;
+        const y = j < 21 ? 0.15 + j * 0.037 : 0.996 + (j - 21) * 0.037;
         if (y > 1.84) break;
         box(0, y, 0, w - 0.08, 0.032, 0.008, j === 7 && k === 2 ? 0x9a9488 : c, 'wood', 0, 0.55);
       }
@@ -126,11 +126,13 @@ function wicket() {
     () =>
       group(gate.x, 0, gate.z0, pi / 2, () => {
         // Pickets on two rails, the bottom ones stopping short for the cats.
-        for (let j = 0; j < 9; j++) box(0.06 + j * 0.122, 0.66, 0, 0.075, 1.02 - (j % 2) * 0.05, 0.022, 0xc8c4b0, 'wood');
-        for(let j=0;j<9;j++){
-          const x=.06+j*.122;
-          box(x,1.171-(j%2)*.025,0,.074,.002,.021,0xb19f80,'white');
-          for(const y of [.34,.98]) add('pole',x,y,-.011,.01,.004,.01,0x5d5443,'white',pi/2,0,0,'metal');
+        for (let j = 0; j < 9; j++)
+          box(0.06 + j * 0.122, 0.66, 0, 0.075, 1.02 - (j % 2) * 0.05, 0.022, 0xc8c4b0, 'wood');
+        for (let j = 0; j < 9; j++) {
+          const x = 0.06 + j * 0.122;
+          box(x, 1.171 - (j % 2) * 0.025, 0, 0.074, 0.002, 0.021, 0xb19f80, 'white');
+          for (const y of [0.34, 0.98])
+            add('pole', x, y, -0.011, 0.01, 0.004, 0.01, 0x5d5443, 'white', pi / 2, 0, 0, 'metal');
         }
         for (const y of [0.34, 0.98]) box(w / 2, y, 0.02, w - 0.02, 0.07, 0.022, 0xb8b4a0, 'wood');
         line(0.06, 0.34, 0.03, w - 0.06, 0.98, 0.03, 0.012, 0x7a8a76, 'pole', 'wood');
@@ -285,9 +287,9 @@ function stoneBench() {
     box(0.25, 0.48, 0.02, 0.36, 0.05, 0.3, 0x6a3a32, 'velvet');
     box(0.25, 0.51, 0.02, 0.34, 0.012, 0.28, 0x7a4a3a, 'velvet');
     // A tin mug, cold, and the window envelope used as a bookmark.
-    vessel(-.3,.465,.05,.035,.08,0xe8e2d4,'mug','metal');
-    ring(-.26,.506,.05,.018,.004,0xe8e2d4,0,0,'metal');
-    ring(-.3,.544,.05,.033,.002,0x354258,pi/2,0,'metal');
+    vessel(-0.3, 0.465, 0.05, 0.035, 0.08, 0xe8e2d4, 'mug', 'metal');
+    ring(-0.26, 0.506, 0.05, 0.018, 0.004, 0xe8e2d4, 0, 0, 'metal');
+    ring(-0.3, 0.544, 0.05, 0.033, 0.002, 0x354258, pi / 2, 0, 'metal');
     pole(-0.3, 0.54, 0.05, 0.03, 0.002, 0x3a2418, 'white', 'dew');
   });
   solid(bench.x, 0.23, bench.z, 0.4, 0.46, 1.15);
@@ -300,9 +302,9 @@ function lantern() {
   line(x - 0.02, y + 0.26, z, x - 0.02, y + 0.2, z, 0.002, 0x2a2622, 'twig');
   pole(x - 0.02, y + 0.02, z, 0.05, 0.03, 0x8a2a22, 'white', 'metal');
   pole(x - 0.02, y + 0.18, z, 0.03, 0.02, 0x8a2a22, 'white', 'metal');
-  vessel(x-.02,y+.033,z,.041,.14,0xe8eee8,'tin','bottleglass');
-  pole(x-.02,y+.044,z,.022,.018,0x865124,'white','metal');
-  pole(x-.02,y+.06,z,.004,.023,0xa99168);
+  vessel(x - 0.02, y + 0.033, z, 0.041, 0.14, 0xe8eee8, 'tin', 'bottleglass');
+  pole(x - 0.02, y + 0.044, z, 0.022, 0.018, 0x865124, 'white', 'metal');
+  pole(x - 0.02, y + 0.06, z, 0.004, 0.023, 0xa99168);
   ring(x - 0.02, y + 0.2, z, 0.04, 0.003, 0x2a2622, 0, 0, 'metal');
   let lit = true;
   const flame = capture(() => {
@@ -312,21 +314,30 @@ function lantern() {
     floorPool(4.2, 0, -15.9, 2.2, 2.0, 0x5a3814);
     floorPool(bench.x, 0.46, bench.z, 0.6, 1.3, 0x5a3814);
   });
-  touch(x - 0.02, y + 0.1, z, 0.1, 1.7, () => (lit ? 'Turn down the lamp' : 'Light the lamp'), (audio) => {
-    lit = !lit;
-    for (const p of flame) tintPart(p, lit ? 1 : 0.0);
-    audio.hand(lit ? 'key' : 'metal', lit);
-    worked.listen?.('lamp', { yard: 50, on: lit });
-  });
+  touch(
+    x - 0.02,
+    y + 0.1,
+    z,
+    0.1,
+    1.7,
+    () => (lit ? 'Turn down the lamp' : 'Light the lamp'),
+    (audio) => {
+      lit = !lit;
+      for (const p of flame) tintPart(p, lit ? 1 : 0.0);
+      audio.hand(lit ? 'key' : 'metal', lit);
+      worked.listen?.('lamp', { yard: 50, on: lit });
+    },
+  );
 }
 
 // A deer-scarer on the stone basin: a cane rocks under the spout, fills,
 // tips, and knocks on the stone. Touched, it tips once and comes back.
 function scarer() {
   const { x, z } = basin;
-  vessel(x,0,z,.28,.28,0x8a867e,'bowl','lit','stone');
+  vessel(x, 0, z, 0.28, 0.28, 0x8a867e, 'bowl', 'lit', 'stone');
   pole(x, 0.27, z, 0.22, 0.004, 0x5a6a64, 'white', 'dew');
-  for (let k = 0; k < 6; k++) ball(x + 0.15 * cos(k * 1.1), 0.27, z + 0.12 * sin(k * 1.1), 0.05, 0.02, 0.04, 0x3a4a2a, 'white', 'sprig');
+  for (let k = 0; k < 6; k++)
+    ball(x + 0.15 * cos(k * 1.1), 0.27, z + 0.12 * sin(k * 1.1), 0.05, 0.02, 0.04, 0x3a4a2a, 'white', 'sprig');
   solid(x, 0.14, z, 0.5, 0.28, 0.46);
   // The feed: a cane pipe out of the back wall, the pump cord down the brick.
   line(x - 0.05, 0.62, -17.84, x - 0.05, 0.62, z, 0.014, 0xa89a5a, 'pole', 'white');
@@ -354,7 +365,28 @@ function scarer() {
     },
     () => {
       // The cane, open at the spout end, its node closing the far end.
-      line(px - 0.3, 0.5, z, px + 0.16, 0.38, z, 0.022,0xb8a65e,loft('bambooSpout',[[-.5,.5],[.5,.5],[.5,.41],[-.5,.41],[-.5,.5]],18),'white');
+      line(
+        px - 0.3,
+        0.5,
+        z,
+        px + 0.16,
+        0.38,
+        z,
+        0.022,
+        0xb8a65e,
+        loft(
+          'bambooSpout',
+          [
+            [-0.5, 0.5],
+            [0.5, 0.5],
+            [0.5, 0.41],
+            [-0.5, 0.41],
+            [-0.5, 0.5],
+          ],
+          18,
+        ),
+        'white',
+      );
       ring(px - 0.3, 0.5, z, 0.022, 0.003, 0x8a7a3a, 0, pi / 2);
       ring(px + 0.02, 0.42, z, 0.024, 0.003, 0x8a7a3a, 0, pi / 2);
     },
@@ -377,16 +409,26 @@ function readingBench() {
     // A cushion with the dent in it, and a cardigan over the arm.
     box(-0.2, 0.47, 0.01, 0.48, 0.035, 0.34, 0x6e7a5a, 'velvet');
     box(-0.2, 0.488, 0.02, 0.3, 0.006, 0.22, 0x5e6a4c, 'velvet');
-    box(.64,.67,0,.068,.038,.37,0x5e4938,'wood');
-    box(.64,.561,.15,.044,.215,.046,0x5e4938,'wood');
-    group(.64,.693,0,0,()=>{
-      for(let j=0;j<16;j++){
-        ribbon('cardiganFold'+j,18,(t,s)=>{
-          const v=(s+j)/16,a=pi*t;
-          return [.075*cos(a)+.007*sin(v*25),-.38*Math.abs(2*t-1)**3+.007*sin(v*25+3*t),v*.34-.17];
-        },j%4?0x9a8565:0x876e54);
+    box(0.64, 0.67, 0, 0.068, 0.038, 0.37, 0x5e4938, 'wood');
+    box(0.64, 0.561, 0.15, 0.044, 0.215, 0.046, 0x5e4938, 'wood');
+    group(0.64, 0.693, 0, 0, () => {
+      for (let j = 0; j < 16; j++) {
+        ribbon(
+          'cardiganFold' + j,
+          18,
+          (t, s) => {
+            const v = (s + j) / 16,
+              a = pi * t;
+            return [
+              0.075 * cos(a) + 0.007 * sin(v * 25),
+              -0.38 * Math.abs(2 * t - 1) ** 3 + 0.007 * sin(v * 25 + 3 * t),
+              v * 0.34 - 0.17,
+            ];
+          },
+          j % 4 ? 0x9a8565 : 0x876e54,
+        );
       }
-      add('ball',.082,-.233,.06,.066,.386,.078,0x998465,'white',-.28,0,0,'velvet');
+      add('ball', 0.082, -0.233, 0.06, 0.066, 0.386, 0.078, 0x998465, 'white', -0.28, 0, 0, 'velvet');
     });
     // A pencil and the stamp pad from the desk.
     line(0.25, 0.462, 0.1, 0.38, 0.462, 0.05, 0.0035, 0xd9a33a);
@@ -395,9 +437,13 @@ function readingBench() {
   solid(x, 0.23, z, 0.38, 0.46, 1.4);
   // The book, face down and open on the seat; turned over, it is a ledger
   // of the Bank Street boxes in pencil.
-  const bx = x + 0.02, bz = z + 0.2, by = 0.491 + 0.0103;
+  const bx = x + 0.02,
+    bz = z + 0.2,
+    by = 0.491 + 0.0103;
   mover(
-    bx, by, bz,
+    bx,
+    by,
+    bz,
     (m, s) => {
       // Lift by at least the sweep of the longer edge about the spine.
       m.makeRotationZ(-pi * s);
@@ -429,12 +475,16 @@ function dryingRack() {
   const r = variation(5031);
   const x = 2.55,
     z = -14.68;
-  for (const s of [-1, 1]) for (const t of [-1, 1]) line(x + 0.6 * s, 0, z + 0.18 * t, x + 0.6 * s, 1.5, z + 0.18 * t, 0.009, 0x4a4a46, 'pole', 'white', 'metal');
+  for (const s of [-1, 1])
+    for (const t of [-1, 1])
+      line(x + 0.6 * s, 0, z + 0.18 * t, x + 0.6 * s, 1.5, z + 0.18 * t, 0.009, 0x4a4a46, 'pole', 'white', 'metal');
   const covers = [0x2a4a6a, 0x7a2a22, 0x2f4a32, 0x8a7a5a, 0x1d1d22, 0x6a5a8a, 0x9a6a3a];
   for (let k = 0; k < 4; k++) {
     const y = 0.12 + k * 0.42;
-    for(const side of [-1,1]) line(x+side*.6,y,z-.18,x+side*.6,y,z+.18,.006,0x63635c,'pole','white','metal');
-    for (let j = 0; j < 8; j++) line(x - 0.6, y, z - 0.17 + j * 0.05, x + 0.6, y, z - 0.17 + j * 0.05, 0.003, 0x5a5a56, 'pole', 'white', 'metal');
+    for (const side of [-1, 1])
+      line(x + side * 0.6, y, z - 0.18, x + side * 0.6, y, z + 0.18, 0.006, 0x63635c, 'pole', 'white', 'metal');
+    for (let j = 0; j < 8; j++)
+      line(x - 0.6, y, z - 0.17 + j * 0.05, x + 0.6, y, z - 0.17 + j * 0.05, 0.003, 0x5a5a56, 'pole', 'white', 'metal');
     if (k === 0) continue;
     const n = 4 + (k % 2);
     for (let j = 0; j < n; j++) {
@@ -447,7 +497,19 @@ function dryingRack() {
           // Cover and page block, fanned about the spine.
           box(s * 0.04, hgt / 2, 0, 0.004, hgt, 0.15, c, 'white', 0, 0, s * spread);
           for (let p = 0; p < 4; p++)
-            box(s * (0.015 + p * 0.006), hgt / 2 - 0.004, 0, 0.002, hgt - 0.01, 0.14, p % 2 ? 0xe8dcc0 : 0xd8ccae, 'white', 0, 0, s * spread * (0.25 + p * 0.18));
+            box(
+              s * (0.015 + p * 0.006),
+              hgt / 2 - 0.004,
+              0,
+              0.002,
+              hgt - 0.01,
+              0.14,
+              p % 2 ? 0xe8dcc0 : 0xd8ccae,
+              'white',
+              0,
+              0,
+              s * spread * (0.25 + p * 0.18),
+            );
         }
         // A sheet of paper towel standing out of the leaves.
         if (j % 2) box(0.004, hgt * 0.55, 0.01, 0.002, hgt * 0.6, 0.13, 0xf4f2ec, 'white', 0, 0, 0.1);
@@ -466,7 +528,19 @@ function dryingRack() {
     const t = k / 8 + r(-0.02, 0.02),
       p = a.map((u, i) => u + t * (b[i] - u) - (i === 1 ? 0.18 * 4 * t * (1 - t) : 0));
     const yaw = Math.atan2(b[0] - a[0], b[2] - a[2]) + pi / 2;
-    plane(p[0], p[1] - 0.11, p[2], 0.15, 0.22, k % 3 ? 0xece2c8 : 0xe2d4b0, 'white', yaw, 0, r(-0.05, 0.05), 'porcelain');
+    plane(
+      p[0],
+      p[1] - 0.11,
+      p[2],
+      0.15,
+      0.22,
+      k % 3 ? 0xece2c8 : 0xe2d4b0,
+      'white',
+      yaw,
+      0,
+      r(-0.05, 0.05),
+      'porcelain',
+    );
     // A tide line across each, where the water got to.
     plane(p[0] + 0.001, p[1] - 0.17, p[2], 0.15, 0.06, 0xc8b48a, 'white', yaw, 0, 0, 'porcelain');
     group(p[0], p[1] - 0.005, p[2], yaw + pi / 2, () => peg(0, 0, 0));
@@ -480,10 +554,10 @@ function looseBrick() {
     y = 0.68,
     z = -16.08;
   // The hole, dark, and the tin in it.
-  box(x+.107,y,z,.006,.065,.2,0x231710);
-  for(const side of [-1,1]){
-    box(x+.059,y+.031*side,z,.099,.004,.2,0x362920);
-    box(x+.059,y,z+.095*side,.099,.06,.009,0x292017);
+  box(x + 0.107, y, z, 0.006, 0.065, 0.2, 0x231710);
+  for (const side of [-1, 1]) {
+    box(x + 0.059, y + 0.031 * side, z, 0.099, 0.004, 0.2, 0x362920);
+    box(x + 0.059, y, z + 0.095 * side, 0.099, 0.06, 0.009, 0x292017);
   }
   group(x + 0.05, y - 0.01, z, 0, () => {
     box(0, 0, 0, 0.06, 0.03, 0.1, 0x8a6a3a, 'white', 0, 0, 0, 'metal');
@@ -602,23 +676,48 @@ function pots() {
 function smallWorlds() {
   const r = variation(5051);
   // Grey fur caught on the board end over the gap (the gap is 48's fence).
-  for (let k = 0; k < 6; k++) line(-4.95, 0.15, -14.3 + k * 0.004, -4.93 + r(-0.01, 0.01), 0.13 + r(0, 0.02), -14.3 + k * 0.005, 0.0006, 0x8a847a, 'twig', 'white', 'fur');
+  for (let k = 0; k < 6; k++)
+    line(
+      -4.95,
+      0.15,
+      -14.3 + k * 0.004,
+      -4.93 + r(-0.01, 0.01),
+      0.13 + r(0, 0.02),
+      -14.3 + k * 0.005,
+      0.0006,
+      0x8a847a,
+      'twig',
+      'white',
+      'fur',
+    );
   // A run of pressed-flat leaves where the cats go, cleaner flags either side.
   for (let k = 0; k < 18; k++) {
     const t = k / 18;
-    plane(-4.5 + t * 1.6 + r(-0.05, 0.05), 0.0012, -14.3 - t * 2.6 + r(-0.05, 0.05), 0.05, 0.05, 0x6a5a3a, 'maple', r(0, 6), -pi / 2, 0, 'petal');
+    plane(
+      -4.5 + t * 1.6 + r(-0.05, 0.05),
+      0.0012,
+      -14.3 - t * 2.6 + r(-0.05, 0.05),
+      0.05,
+      0.05,
+      0x6a5a3a,
+      'maple',
+      r(0, 6),
+      -pi / 2,
+      0,
+      'petal',
+    );
   }
   // A saucer under the last fence pot, holding rain, a leaf afloat.
   pole(-4.4, 0.004, -17.6, 0.12, 0.006, 0x9a5a3e, 'stone', 'porcelain');
   pole(-4.4, 0.0075, -17.6, 0.105, 0.001, 0x6a7a7e, 'white', 'dew');
-  plane(-4.37,.0085,-17.58,.056,.049,0xd0b03a,'maple',.7,-pi/2,0,'petal');
+  plane(-4.37, 0.0085, -17.58, 0.056, 0.049, 0xd0b03a, 'maple', 0.7, -pi / 2, 0, 'petal');
   // A snail on the screen's foot and its silver going up a slat.
   group(4.5, 0, -14.9, 0, () => {
     for (let k = 0; k < 24; k++) {
       const t = k / 24;
       plane(0.1 * sin(t * 4), 0.04 + t * 0.4, 0.004, 0.007, 0.02, 0xc8d2d4, 'white', 0, 0, 0.5 * cos(t * 4), 'dew');
     }
-    group(.1*sin(4),.44,.004,0,()=>gardenSnail(0,0,0,pi),1,pi/2);
+    group(0.1 * sin(4), 0.44, 0.004, 0, () => gardenSnail(0, 0, 0, pi), 1, pi / 2);
   });
 }
 
@@ -644,10 +743,32 @@ function borders() {
 function ground() {
   const r = variation(5071);
   // The grove floor: earth, not flags.
-  plane((grove.x0 + grove.x1) / 2, 0.0012, (grove.z0 + grove.z1) / 2, grove.x1 - grove.x0, grove.z0 - grove.z1, 0x594334,'humus',0,-pi/2);
-  for(let i=0;i<65;i++){
-    const t=i/64;
-    add('pebble',grove.x0+(grove.x1-grove.x0)*t,.002,grove.z0,.125,.013,.071+.041*sin(i*3.62),0x453325,'humus',0,i);
+  plane(
+    (grove.x0 + grove.x1) / 2,
+    0.0012,
+    (grove.z0 + grove.z1) / 2,
+    grove.x1 - grove.x0,
+    grove.z0 - grove.z1,
+    0x594334,
+    'humus',
+    0,
+    -pi / 2,
+  );
+  for (let i = 0; i < 65; i++) {
+    const t = i / 64;
+    add(
+      'pebble',
+      grove.x0 + (grove.x1 - grove.x0) * t,
+      0.002,
+      grove.z0,
+      0.125,
+      0.013,
+      0.071 + 0.041 * sin(i * 3.62),
+      0x453325,
+      'humus',
+      0,
+      i,
+    );
   }
   // Two beds cut into the paving, right of the path from the door, and
   // between the path and the back wall.
@@ -657,7 +778,7 @@ function ground() {
   ];
   for (const [cx, cz, w, d] of beds) {
     plane(cx, 0.0015, cz, w, d, 0x34281c, 'white', 0, -pi / 2, 0, 'petal');
-    for (let k = 0; k < Math.round((w + d) * 2 / 0.23); k++) {
+    for (let k = 0; k < Math.round(((w + d) * 2) / 0.23); k++) {
       const t = (k * 0.23) / (2 * (w + d));
       let x, z, yaw;
       if (t < w / (2 * (w + d))) [x, z, yaw] = [cx - w / 2 + t * 2 * (w + d), cz + d / 2, 0];
@@ -667,17 +788,40 @@ function ground() {
       box(x, 0.02, z, 0.21, 0.04, 0.09, [0x8a3a2a, 0x9a4a32, 0x7a3428][k % 3], 'stone', yaw + r(-0.08, 0.08));
     }
     // Planting: moss and thyme over the whole, hellebores and ferns in it.
-    for (let k = 0; k < (w * d * 40) | 0; k++) {
+    for (let k = 0; (k < w * d * 40) | 0; k++) {
       const x = cx + r(-w / 2 + 0.06, w / 2 - 0.06),
         z = cz + r(-d / 2 + 0.06, d / 2 - 0.06);
       if (k % 2) silver(x, 0.002, z, r(0.03, 0.08), r(0.03, 0.06), 0.02, [0x4d6420, 0x5d7a2a, 0x6f8a36][k % 3]);
       else blade(x, 0.004, z, r(0.04, 0.07), 0.02, r(0, 6.3), -1.25, 0x6b7f56, 'lanceolate');
     }
-    for (let k = 0; k < (w * d * 1.6) | 0; k++) {
+    for (let k = 0; (k < w * d * 1.6) | 0; k++) {
       const x = cx + r(-w / 2 + 0.2, w / 2 - 0.2),
         z = cz + r(-d / 2 + 0.2, d / 2 - 0.2);
-      for (let j = 0; j < 8; j++) blade(x, 0.01, z, r(0.16, 0.26), 0.12, j * 0.8 + r(-0.2, 0.2), r(-0.9, -0.3), [0x2f5a2e, 0x3f6a34, 0x2a4a2a][j % 3], 'cordate');
-      if (k % 2) for (let j = 0; j < 3; j++) ball(x + 0.06 * cos(j * 2), 0.2, z + 0.06 * sin(j * 2), 0.04, 0.03, 0.04, [0xd8c8d0, 0x8a4a6a, 0xe0d8c0][j], 'white', 'petal');
+      for (let j = 0; j < 8; j++)
+        blade(
+          x,
+          0.01,
+          z,
+          r(0.16, 0.26),
+          0.12,
+          j * 0.8 + r(-0.2, 0.2),
+          r(-0.9, -0.3),
+          [0x2f5a2e, 0x3f6a34, 0x2a4a2a][j % 3],
+          'cordate',
+        );
+      if (k % 2)
+        for (let j = 0; j < 3; j++)
+          ball(
+            x + 0.06 * cos(j * 2),
+            0.2,
+            z + 0.06 * sin(j * 2),
+            0.04,
+            0.03,
+            0.04,
+            [0xd8c8d0, 0x8a4a6a, 0xe0d8c0][j],
+            'white',
+            'petal',
+          );
     }
   }
   // Leaves drifted into the corners and along the fence.
