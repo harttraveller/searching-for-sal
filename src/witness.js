@@ -54,7 +54,7 @@ export const curbWitnesses = [
       'Jules',
       'Still in the market, I think. Back aisle, where it comes out by the deli. I went in for milk. I was half asleep, but it was him.',
     ),
-    t('Fern Dalton', 'The chalkboard outside the market. His cap was over the top of the Macouns, and then it wasn’t.'),
+    t('Fern Dalton', 'The chalkboard outside the market. His cap was over the top of the apples, and then it wasn’t.'),
     t(
       'Ken',
       'Down by the bike chained outside the market, at the front wheel. Checked shirt, cap. I didn’t stop, I was late.',

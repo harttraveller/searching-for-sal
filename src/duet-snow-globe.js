@@ -1,8 +1,8 @@
 // Snow on request. In the left-hand window of Brass & Bell at 51 Hudson,
 // the bay south of the door (shopfronts.js: bay(7, -4.5, -1.125, -1), its
 // brass sill box 0.669 high and 0.328 deep, half of it inside the glass),
-// a snow globe stands on the inside of the sill among the clocks, about the
-// size of a pocket watch's tin: a turned ebony base, a glass ball eight
+// a snow globe stands on the inside of the sill among the clocks:
+// a turned ebony base, a glass ball twenty-four
 // centimetres across, and the whole thing hung on two brass pins in a
 // little walnut cradle, like a bell in a belfry.
 //
@@ -18,12 +18,12 @@
 //
 // What is in it is this block. Clara on the third floor of 44, who once
 // built the whole of Canal Street under her workbench, surveyed Hudson
-// Street for it at about 1:830 (her keepsake card: "Perry St. survey, 4th
+// Street for it at about 1:300 (her keepsake card: "Perry St. survey, 4th
 // fl., sills still to measure"). Both rows are there, four houses a side in
 // their own brick and limewash, each with its cornice and its shop under
 // it; the three water tanks stand on the roofs where the real ones do (44,
-// 47 and 51, eaves.js: tanks); Sal's cab waits at the curb outside 46,
-// where it always did. She backed every window in black except one, her
+// 47 and 51, eaves.js: tanks). Even the parking on both sides is copied
+// from the street. She backed every window in black except one, her
 // own, which she did in gold with the point of a needle. And on the flags
 // in front of the little Brass & Bell there is one figure in a rust coat
 // with a pack on its back, looking in the window. Clara told the repairer
@@ -32,9 +32,9 @@
 //
 // Built in 51's frame, group(15.35, 0, -18, -pi/2) (block.js): world x =
 // 15.35 - local z, world z = -18 + local x. The cradle stands at local
-// (-2.05, 0.705, -0.075), world (15.425, 0.705, -20.05); the bell-push is
+// (-2.05, 0.705, -0.144), world (15.494, 0.705, -20.05); the bell-push is
 // on the sill's street face at local (-2.05, 0.669, 0.2), world (15.15,
-// 0.669, -20.05). Everything in the cradle rocks about the pins, 0.03
+// 0.669, -20.05). Everything in the cradle rocks about the pins, 0.084
 // above the sill; the flakes, the figure and the globe are separate rigs
 // round the same pivot and sleep when they are still.
 import * as T from "three";
@@ -45,6 +45,8 @@ import {
   group,
   canvas,
   animateParts,
+  shapes,
+  solid,
   eye,
   pi,
 } from "./render.js";
@@ -52,13 +54,19 @@ import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { hand } from "./handwriting.js";
 import { variation } from "./street-trees.js";
+import { parking } from "./curb.js";
+import { tanks } from "./eaves.js";
+import { beds } from "./garden-height.js";
+import { roof, world, rearFace } from "./geography.js";
+import { row, baysFor } from "./addresses.js";
 
 const { sin, cos, min, max, sqrt, hypot, atan2, abs, PI } = Math;
 const tau = 2 * PI;
 
 const SHOP = { x: 15.35, z: -18, yaw: -pi / 2 };
 const SILL = 0.705; // top of the brass sill box (0.669 + 0.036)
-const G = { x: -2.05, z: -0.075 }; // the cradle, inside the glass
+const G = { x: -2.05, z: -0.144 };
+const SCALE = 2.8;
 const PUSH = { y: 0.669, z: 0.197 }; // the sill box's street face
 
 // The cradle and the globe, in the cradle's own frame (y up from the sill).
@@ -70,14 +78,18 @@ const C = BASE.y1 + 0.55 * R; // its centre
 const FL = BASE.y1 + 0.0015; // the top of the snow it stands in
 const INNER = R - 0.004; // where the flakes are kept
 
-// The model: local x along the block, z across it. The east row (45-51,
-// the far side of the globe from the street) has its fronts at -0.008, the
-// west row at +0.008, and each is 0.010 deep.
+// A small geometry pass over the same surveys used to build the street.
+// No second scene render and no copy of the globe inside itself.
 const SX = 0.0012;
-const DZ = 0.016 / 19.35;
-const H = 0.0163;
+const H = roof * SX;
+const facade = 19.35 * SX / 2, rear = facade + rearFace * SX;
+// Look down the avenue from the window instead of at the backs of a row
+// of houses. The figure and resting snow follow the same turn.
+const bearing = -1.32;
+const streetTurn = new T.Matrix4().makeRotationY(bearing);
 const mx = (lx) => (lx - 15) * SX;
-const mz = (lz) => -0.008 + lz * DZ;
+const mz = (lz) => -facade + lz * SX;
+const miniature = ([x, z]) => [mx(z - SHOP.z), mz(SHOP.x - x)];
 
 const walnut = 0x4a2e1d,
   ebony = 0x231b17,
@@ -85,24 +97,8 @@ const walnut = 0x4a2e1d,
   ivory = 0xf1e8d2,
   snow = 0xf3f6f8;
 
-// The eight houses, by building id (block.js): 44, 45 ... 51.
-// [front, back, cornice, shop, bays]
-const HOUSES = [
-  ["#a8573f", "#94523e", "#344337", "#315067", 4], // 44 The Carmody, Side B
-  ["#c9a983", "#b59572", "#594136", "#437771", 3], // 45 Ruggiero, Tiny Town
-  ["#a0603f", "#8e563c", "#634436", "#224b45", 3], // 46 Hudson, the market
-  ["#c69a62", "#b0895a", "#485545", "#983024", 4], // 47 The Ferrara, Luca's
-  ["#efe6d2", "#d9cfbb", "#e5d5b8", "#92322a", 3], // 48 A. Schulte, the coffee
-  ["#9c5a4c", "#8a5145", "#41343e", "#3b2c50", 4], // 49 The Night Owl
-  ["#bf9264", "#a98159", "#bfa789", "#244337", 5], // 50 The Perry, Lenox Books
-  ["#e6dcc6", "#cfc4ad", "#43867c", "#73513d", 4], // 51 The Auerbach, Brass & Bell
-];
-// Tanks (eaves.js: tanks) as [id, model x, model z, radius, legs, height].
-const TANKS = [
-  [0, mx(30 + 2.271), mz(19.35 + 3.016), 0.0018, 0.0028, 0.0036],
-  [3, mx(20 + 1.981), mz(-3.032), 0.002, 0.0041, 0.0045],
-  [7, mx(2.066), mz(-3.106), 0.0017, 0.0025, 0.0039],
-];
+const awnings = ["#315067", "#437771", "#224b45", "#983024", "#92322a", "#3b2c50", "#244337", "#73513d"];
+const hex = (col) => "#" + col.toString(16).padStart(6, "0");
 
 const state = { shaken: false, t0: null, count: 0, seen: false, tau: 0 };
 const rigs = [];
@@ -111,7 +107,8 @@ let pushRig = null;
 const SHAKE = 1.15;
 
 function paints() {
-  HOUSES.forEach(([front, back, cornice, shop, bays], id) => {
+  row.forEach(({ wall, stone, cap, id }) => {
+    const front = hex(wall), back = hex(stone), cornice = hex(cap), shop = awnings[id];
     const west = id % 2 === 0;
     canvas("duetGlobeF" + id, 40, 56, (c, w, h) => {
       c.fillStyle = front;
@@ -123,8 +120,8 @@ function paints() {
       // Three floors of windows over the shop.
       for (let f = 0; f < 3; f++) {
         const y = 7 + f * 11;
-        for (let b = 0; b < bays; b++) {
-          const x = ((b + 0.5) / bays) * w - 2.5;
+        for (const [b, u] of baysFor(id, 3 - f).entries()) {
+          const x = (u / 10 + 0.5) * w - 2.5;
           c.fillStyle = "rgba(255,255,255,0.35)";
           c.fillRect(x - 0.5, y - 1, 6, 1);
           // Clara's own window: gold, done with a needle.
@@ -149,7 +146,7 @@ function paints() {
         c.fillRect(8, 52, 1, 1);
       }
     });
-    if (west)
+    if (west || id === 1 || id === 7)
       canvas("duetGlobeB" + id, 40, 56, (c, w, h) => {
         c.fillStyle = back;
         c.fillRect(0, 0, w, h);
@@ -204,7 +201,7 @@ function paints() {
     c.fillRect(60, 166, w - 120, 1.5);
     c.fillStyle = "#5a3a22";
     c.font = hand("clara", 21, "pencil");
-    c.fillText("Hudson St. at 1:830  —  Clara, no. 44", w / 2, 196);
+    c.fillText("Hudson St. at 1:300  —  Clara, no. 44", w / 2, 196, w - 18);
   });
 }
 
@@ -234,6 +231,11 @@ function rock(time) {
 function cradle() {
   // The walnut plinth, with its plaque to the street.
   add("box", 0, PLINTH / 2, 0, 0.1, PLINTH, 0.094, walnut, "wood");
+  for (const y of [0.0009, PLINTH - 0.0009])
+    add("box", 0, y, 0, 0.101, 0.0006, 0.0946, brass, "white", 0, 0, 0, "metal");
+  for (const x of [-0.046, 0.046])
+    for (const z of [-0.043, 0.043])
+      add("pole", x, PLINTH, z, 0.0038, 0.0007, 0.0038, brass, "white", 0, 0, 0, "metal");
   plane(
     0,
     PLINTH / 2,
@@ -297,21 +299,29 @@ function cradle() {
     );
   }
 }
-function house(id, lx, west) {
-  const x = mx(lx),
-    w = 10 * SX - 0.0002,
-    z0 = west ? 0.008 : -0.018,
-    z1 = west ? 0.018 : -0.008,
+function house(id, x, west) {
+  const w = 10 * SX - 0.0002,
+    z0 = west ? facade : -rear,
+    z1 = west ? rear : -facade,
     zc = (z0 + z1) / 2,
     d = z1 - z0;
-  const [, , cornice] = HOUSES[id];
-  const col = parseInt(cornice.slice(1), 16);
-  add("box", x, FL + H / 2, zc, w, H, d, parseInt(HOUSES[id][1].slice(1), 16));
+  const { cap: col, stone } = row[id];
+  add("box", x, FL + H / 2, zc, w, H, d, stone);
   // The street front, and for the near row the back as well.
-  const front = west ? 0.008 - 0.00006 : -0.008 + 0.00006;
-  plane(x, FL + H / 2, front, w, H, 0xffffff, "duetGlobeF" + id, west ? pi : 0);
+  const front = (west ? 1 : -1) * (facade - 0.00006);
+  plane(x, FL + H / 2, front, w, H, 0xffffff, "duetGlobeF" + id, west ? pi : 0, 0, 0, "label");
   if (west)
-    plane(x, FL + H / 2, 0.018 + 0.00006, w, H, 0xffffff, "duetGlobeB" + id);
+    plane(x, FL + H / 2, rear + 0.00006, w, H, 0xffffff, "duetGlobeB" + id, 0, 0, 0, "label");
+  if (id < 2 || id > 5) {
+    const s = id < 2 ? 1 : -1;
+    plane(x + s * (w / 2 + 0.00006), FL + H / 2, zc, d, H, 0xffffff,
+      "duetGlobeB" + id, s * pi / 2, 0, 0, "label");
+  }
+  for (const s of [-1, 1]) {
+    const awning = parseInt(awnings[id].slice(1), 16);
+    add("box", x + s * 0.0032, FL + 0.0038, front + (west ? -0.0005 : 0.0005),
+      0.0043, 0.0005, 0.0012, awning, "white", west ? -0.24 : 0.24);
+  }
   // The cornice, a lip on the street side, and snow on the roof.
   add(
     "box",
@@ -324,8 +334,10 @@ function house(id, lx, west) {
     col,
   );
   add("box", x, FL + H + 0.0003, zc, w, 0.0006, d, snow);
+  add("box", x + 0.0034, FL + H + 0.0013, zc, 0.0011, 0.0016, 0.0022, 0x763d2f);
+  add("box", x + 0.0034, FL + H + 0.0022, zc, 0.0013, 0.0004, 0.0024, snow);
 }
-function tank([, x, z, r, legs, ht]) {
+function tank(x, z, r, legs, ht) {
   const y0 = FL + H + 0.0006;
   for (const s of [-1, 1])
     add(
@@ -387,15 +399,12 @@ function tank([, x, z, r, legs, ht]) {
     0xe9eef1,
   );
 }
-function cab() {
-  // Sal's cab at the west curb outside 46.
-  const x = mx(20),
-    z = mz(15.35 - 1.58) - 0.0011,
-    y = FL + 0.0003;
-  add("box", x, y + 0.0005, z, 0.0058, 0.0008, 0.0018, 0xf0b51e);
-  add("box", x - 0.0002, y + 0.0012, z, 0.0029, 0.0007, 0.0016, 0xf0b51e);
+function vehicle(car) {
+  const [x, z] = miniature(car), [, , paint, , taxi] = car, y = FL + 0.0003;
+  add("box", x, y + 0.0005, z, 0.0058, 0.0008, 0.0018, paint);
+  add("box", x - 0.0002, y + 0.0012, z, 0.0029, 0.0007, 0.0016, paint);
   add("box", x - 0.0002, y + 0.0012, z, 0.003, 0.0004, 0.0017, 0x1d2228);
-  add("box", x - 0.0002, y + 0.0017, z, 0.0008, 0.0003, 0.0004, 0xfbf3d8);
+  if (taxi) add("box", x - 0.0002, y + 0.0017, z, 0.0008, 0.0003, 0.0004, 0xfbf3d8);
   // The wheels, a pair to a block.
   for (const s of [-1, 1])
     add(
@@ -429,11 +438,27 @@ function model() {
       0.0005,
       0x3c3e41,
     );
-  for (let i = -1; i <= 2; i++)
-    for (const west of [true, false])
-      house(2 * (i + 1) + Number(!west), 20 - 10 * i, west);
-  TANKS.forEach(tank);
-  cab();
+  for (const { id } of row) {
+    const i = Math.floor(id / 2) - 1, west = id % 2 === 0;
+    const [x] = miniature(world(i, west, 0, 0));
+    house(id, x, west);
+    if (tanks[id]) {
+      const [u, v, r, legs, ht] = tanks[id];
+      const [tx, tz] = miniature(world(i, west, u, -v));
+      tank(tx, tz, r * SX, legs * SX, ht * SX);
+    }
+  }
+  Object.values(parking).forEach(vehicle);
+  for (const bed of beds) {
+    const [x, z] = miniature(bed);
+    add("pole", x, FL + 0.003, z, 0.0004, 0.006, 0.0004, walnut);
+    for (const s of [-1, 1]) {
+      const tip = x + s * 0.0015;
+      line(x, FL + 0.003, z, tip, FL + 0.007, z, 0.00014, walnut);
+      add("ball", tip, FL + 0.007, z, 0.0036, 0.0034, 0.003, 0x385941);
+      add("ball", tip, FL + 0.008, z, 0.0035, 0.0019, 0.003, snow);
+    }
+  }
 }
 function globe() {
   // The base, turned and wider at the top, with brass bands.
@@ -496,9 +521,10 @@ function globe() {
       0,
       "metal",
     );
-  model();
+  group(0, 0, 0, bearing, model);
+  shapes.snowGlass ??= new T.SphereGeometry(0.5, 48, 32);
   add(
-    "ball",
+    "snowGlass",
     0,
     C,
     0,
@@ -510,7 +536,7 @@ function globe() {
     0,
     0,
     0,
-    "glass",
+    "vitrine",
   );
 }
 
@@ -540,6 +566,7 @@ function figureRig() {
         eye.getWorldDirection(look);
         const yaw = atan2(-look.z, look.x);
         m.copy(rock(time))
+          .multiply(streetTurn)
           .multiply(stepM.makeTranslation(mx(lx), FL - PIN, mz(lz)))
           .multiply(turnM.makeRotationY(yaw))
           .multiply(backM.makeTranslation(-P0.x, -P0.y, -P0.z));
@@ -554,7 +581,7 @@ function figureRig() {
 // ---- The snow --------------------------------------------------------------
 function inRow(x, z) {
   return (
-    abs(x) < 0.0238 && ((z > 0.008 && z < 0.018) || (z < -0.008 && z > -0.018))
+    abs(x) < 0.0238 && abs(z) > facade && abs(z) < rear
   );
 }
 function flake(r) {
@@ -562,9 +589,9 @@ function flake(r) {
   let x, z, y;
   const a = r() * tau,
     d = 0.033 * sqrt(r());
-  x = d * cos(a);
-  z = d * sin(a);
-  y = inRow(x, z) ? FL + H + 0.0008 : FL + 0.0004;
+  x = d * cos(a - bearing);
+  z = d * sin(a - bearing);
+  y = inRow(d * cos(a), d * sin(a)) ? FL + H + 0.0008 : FL + 0.0004;
   const f = {
     rest: new T.Vector3(x, y, z),
     from: new T.Vector3(x, y, z),
@@ -682,9 +709,9 @@ function bellPush() {
     G.x,
     PUSH.y,
     PUSH.z + 0.0018,
-    0.024,
+    0.043,
     0.0036,
-    0.024,
+    0.043,
     brass,
     "white",
     pi / 2,
@@ -709,9 +736,9 @@ function bellPush() {
         G.x,
         PUSH.y,
         PUSH.z + 0.0028,
-        0.01,
-        0.01,
-        0.005,
+        0.023,
+        0.023,
+        0.009,
         ivory,
         "white",
         0,
@@ -722,13 +749,13 @@ function bellPush() {
     4,
   );
   // The card, propped in its clip inside the glass, leaning back a little.
-  const cx = G.x + 0.088;
+  const cx = G.x + 0.222;
   add(
     "box",
     cx,
     SILL + 0.003,
     -0.016,
-    0.03,
+    0.074,
     0.006,
     0.009,
     brass,
@@ -740,10 +767,10 @@ function bellPush() {
   );
   plane(
     cx,
-    SILL + 0.0055 + 0.0275,
-    -0.0155,
-    0.075,
-    0.055,
+    SILL + 0.0055 + 0.0495,
+    -0.021,
+    0.135,
+    0.099,
     0xffffff,
     "duetGlobeCard",
     0,
@@ -797,12 +824,18 @@ export function snowGlobe() {
   paints();
   const r = variation(4407);
   group(SHOP.x, 0, SHOP.z, SHOP.yaw, () => {
+    // The rear half of the enlarged cradle bears on a bracketed extension
+    // to the sill. The front clears the window even at full swing.
+    add("box", G.x, SILL - 0.012, -0.212, 0.31, 0.024, 0.162, walnut, "wood");
+    for (const s of [-1, 1])
+      line(G.x + 0.109 * s, 0.539, -0.102, G.x + 0.109 * s, 0.69, -0.264, 0.009, brass);
+    solid(G.x, SILL + 0.128, G.z, 0.28, 0.304, 0.266);
     group(G.x, SILL, G.z, 0, () => {
       cradle();
       globeRig();
       figureRig();
-      for (let i = 0; i < 44; i++) flake(r);
-    });
+      for (let i = 0; i < 80; i++) flake(r);
+    }, SCALE);
     bellPush();
     touch(
       G.x,

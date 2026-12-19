@@ -23,6 +23,7 @@ import { label, brass, cream, iron, glow } from './block.js';
 import { variation } from './street-trees.js';
 import { courtyard } from './court-life.js';
 import { swing, worked } from './works.js';
+import { write } from './handwriting.js';
 import { yard44 } from './yards/yard-44.js';
 import { yard45 } from './yards/yard-45.js';
 import { yard46 } from './yards/yard-46.js';
@@ -64,7 +65,7 @@ function rearExit(id) {
       low = (0.871 + gap) / 2,
       foot = (gap + 2.313) / 2,
       tall = 2.313 - gap,
-      words = ['KEEP LATCHED', '', 'SORT GLASS', 'BINS OUT MON & THU', '', 'NO BIKES IN THE HALL', 'NO SMOKING', 'DON’T LET THE CAT OUT'][id];
+      words = ['KEEP LATCHED', '', 'SORT GLASS', 'BINS OUT MON & THU', '', 'NO BIKES IN THE HALL', 'NO SMOKING', ''][id];
     swing(
       -0.5385 * s,
       0,
@@ -96,7 +97,19 @@ function rearExit(id) {
         for (let i = 0; i <= 3; i++) box(0, 0.882 + 0.417 * i, 0, 0.877, 0.051, 0.078, c);
         for (let k of [-1, 1]) box(k * 0.131, 1.51, 0, 0.026, 1.28, 0.035, c);
         plane(0, 1.51, 0, 0.881, 1.299, 0xd0e3df, 'white', 0, 0, 0, 'vitrine');
-        if (words) {
+        if (id === 7) {
+          // Taped to the central light, with a plain paper back to the yard.
+          canvas('yard-cat', 384, 288, (g, w, h) => {
+            g.fillStyle = '#fdf0c2';
+            g.fillRect(0, 0, w, h);
+            write(g, 'Don’t let|the cat out!', 18, 113, {
+              who: 'asha', tool: 'felt', color: '#273769', px: 53, width: w - 36, leading: 81, align: 'center', underline: 'out!',
+            });
+          });
+          box(0, 1.51, 0.002, 0.207, 0.155, 0.002, 0xfdf0c2, 'white', 0, 0, 0.05);
+          plane(0, 1.51, 0.004, 0.207, 0.155, 0xffffff, 'yard-cat', 0, 0, 0.05, 'sign');
+          box(-0.004, 1.586, 0.005, 0.085, 0.023, 0.001, 0xd7c799, 'white', 0, 0, -0.032);
+        } else if (words) {
           box(0, 1.521, 0.057, 0.63, 0.198, 0.023, metal);
           plane(0, 1.521, 0.071, 0.603, 0.171, 0xffffff, label('yard-' + id, words, '#363a35', '#e7d8b8', 'Arial', 3.6), 0, 0, 0, 'sign');
         }
@@ -147,9 +160,7 @@ function back(id) {
       h = floors[k + 1] + seam;
     let left = -5;
     const windows = [{ x, door: k === 0 }];
-    const space = 4.833 - p.end - (p.turn ? 1.19 : 0);
-    if (k && space > 1.115) windows.push({ x: dir * (4.82 - space / 2), wide: space > 1.56 });
-    windows.sort((a, b) => a.x - b.x);
+    // The bay beyond the stairs houses the freight lift on every floor.
     for (const { x, door, wide } of windows) {
       const r = door ? 0.536 : wide ? 0.612 : 0.473;
       const mid = floors[k] + 1.589;

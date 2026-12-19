@@ -8,7 +8,7 @@ export function shelve(texture, mesh, redraw) {
   if (!redraw || !texture || !mesh.frustumCulled) return;
   const { width, height } = texture.image;
   const area = width * height;
-  if (area < 11800) return;
+  if (area < 11800 || texture.userData.shopSign) return;
   let sheet = sheets.get(texture);
   if (!sheet) {
     sheet = {
@@ -17,7 +17,11 @@ export function shelve(texture, mesh, redraw) {
       origin: [],
       wide: false,
       large: area > 520000,
-      scale: area > 68000 ? 0.247 : 0.36,
+      // A quarter-sized copy matches the second mip level. Switch
+      // while the print is still too small to resolve a stroke.
+      type: !!texture.userData.print,
+      ink: !!texture.userData.ink,
+      scale: area > 68000 ? 0.25 : 0.36,
     };
     sheets.set(texture, sheet);
   }
@@ -53,8 +57,12 @@ export function readNearby(eye, reading) {
     if (!sheet.origin.length || sheet.hold) continue;
     let near = false;
     for (const sphere of sheet.origin) {
-      const radius =
-        Math.min(sphere.radius * 2.3, 2.9) + (sheet.large ? 1.3 : 0.89) + (sheet.wide ? 0.84 : 0);
+      // Large single-ink shop signs must resolve from the other side
+      // of the room. Keep the expensive colour sheets local.
+      const radius = (sheet.ink && !sheet.large
+        ? Math.min(sphere.radius * 4.6, 7.4) + 1.67
+        : Math.min(sphere.radius * 2.3, 2.9) + (sheet.large ? 1.3 : sheet.type ? 1.18 : 0.89))
+        + (sheet.wide ? 0.84 : 0);
       if (
         sphere.center.distanceToSquared(eye) < radius * radius ||
         (reading && sphere.center.distanceToSquared(reading) < radius * radius)

@@ -96,6 +96,8 @@ try {
     jpg = files.find((f) => f.endsWith('.jpg'));
   const text = md ? readFileSync(path.join(dir, md), 'utf8') : '';
   check('the page has the words, the kind, the place and a retake line', /^# The shelf boxes repeat/.test(text) && text.includes('**Kind:** idea') && /\*\*Feet:\*\* x \S+, y \S+, z \S+/.test(text) && /\*\*Retake:\*\* `\{"name":"note-/.test(text) && text.includes('](' + jpg + ')') && /\*\*Looking at:\*\*/.test(text));
+  const retake = JSON.parse(text.match(/\*\*Retake:\*\* `([^`]+)`/)?.[1] ?? '{}');
+  check('the retake includes street time and the hour of day', Number.isFinite(retake.t) && retake.hour >= 0 && retake.hour <= 24);
   console.log(text.split('\n').map((l) => '        | ' + l).join('\n'));
   if (jpg) {
     const [w, h] = dimensions(path.join(dir, jpg));

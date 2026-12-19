@@ -682,19 +682,27 @@ function flightOf(id, p, f, st) {
   return { U, nosing, throat, railAt, board, under, m };
 }
 
-// The spine of a return stair: a knee wall under the near flight's inner
-// rail, rising with it, so the far flight looks down over it.
+// Both sides of the return have open balusters. A narrow string
+// carries the inner rail while the capping remains a path for small feet.
 function spineOf(id, p, f, st) {
-  const { nosing, throat, board } = along(p, f);
+  const { U, nosing, throat, board } = along(p, f);
   const [a, b] = p.spine,
     z = (a + b) / 2;
   const x0 = 0.1,
     x1 = f.run + 0.02;
   const top = (x) => nosing(x) + railHeight;
   const bottom = (x) => throat(x) - soffitDepth / Math.cos(Math.atan(f.rise / f.going));
-  const height = (top(x0) - bottom(x0)) * Math.cos(Math.atan(f.rise / f.going));
-  board(x0, x1, top(x0), height, z, b - a, plaster[id], 'white');
-  board(x0 - 0.02, x1 + 0.02, top(x0) + 0.04, 0.045, z, b - a + 0.05, st.rail[0], 'wood');
+  const foot = 0.03, head = f.run;
+  const string = (x) => nosing(x) + stringCap;
+  board(x0, x1, string(x0), (string(x0) - bottom(x0)) * Math.cos(Math.atan(f.rise / f.going)), z, b - a, st.dado, 'wood');
+  for (let k = 0; k < f.n - 1; k++) {
+    for (let i = 0; i < st.bar[3]; i++) {
+      const x = (k + (i + 0.5) / st.bar[3]) * f.going;
+      baluster(st, U(x), string(x) - 0.012, top(x) - st.rail[2] / 2, -z);
+    }
+  }
+  rail(st, [U(foot), top(foot)], [U(head), top(head)], -z);
+  newelPost(st, U(foot), f.base, top(foot) + 0.1, -z, false);
   for (let k = 0; k < f.n; k += 4) {
     const xa = Math.max(0, k * f.going - 0.05),
       xb = Math.min(f.run + 0.1, (k + 4) * f.going);
@@ -706,16 +714,15 @@ function spineOf(id, p, f, st) {
   }
 }
 
-// A painted floor number, the way a super paints one after the third
-// delivery to the wrong floor.
+// Stencilled numerals, consistent across all of the landings.
 function floorNumber(n) {
   const key = 'hallNumber' + n;
   if (!textures[key])
     lettering(key, 160, 220, null, '#ffffff', (c, w, h) => {
-      c.font = hand('W. Brannigan, super, painting with a brush', 210, 'bold');
+      c.font = 'bold 196px Arial';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillText(String(n), w / 2, h * 0.56);
+      c.fillText(String(n), w / 2, h * 0.52);
     }, 24000);
   return key;
 }
@@ -829,15 +836,23 @@ function landingOf(id, j, p, st) {
   // Pendants down the corridor.
   if (j < 4) for (const v of [-1.7, 1.7]) light(p.dir * v, -p.hall, (floors[j + 1] ?? roof) - y, paint[id], id % 3);
   // Where the floor stops over the well, a guard rail along its edge.
-  const guardFrom = starts[Math.min(j, 3)] + 1.6;
+  // On the roof there is no next flight to leave an entrance for.
+  const guardFrom = j === 4 ? starts[3] + 0.03 : starts[j] + 1.6;
   if (j > 0) {
     const to = turn ? end + halfLanding - 0.05 : end;
-    if (to > guardFrom) levelGuard(st, p.dir * guardFrom, p.dir * to, 0, -divide);
+    if (to > guardFrom) {
+      levelGuard(st, p.dir * guardFrom, p.dir * to, 0, -divide);
+      if (j === 4) {
+        solid(p.dir * (guardFrom + to) / 2, railHeight / 2, -divide, to - guardFrom, railHeight, 0.035);
+        for (const v of [guardFrom, to]) newelPost(st, p.dir * v, 0, railHeight + 0.1, -divide, false);
+      }
+    }
   }
   if (j === 4) {
     // At the top, across the head of the open well.
     const a = divide,
       b = turn ? spine[0] : R;
+    solid(p.dir * guardFrom, railHeight / 2, -(a + b) / 2, 0.035, railHeight, b - a);
     const n = Math.round((b - a) / 0.125);
     for (let k = 1; k < n; k++) baluster(st, p.dir * (starts[3] + 0.03), 0, railHeight - 0.03, -(a + ((b - a) * k) / n));
     box(p.dir * (starts[3] + 0.03), railHeight, -(a + b) / 2, st.rail[1], st.rail[2], b - a, st.rail[0], 'wood');
@@ -934,6 +949,9 @@ export function stairs(i, left, id) {
       mid = -(spine[1] + rearFace) / 2,
       uf = dir * starts[0],
       dadoTop = 1.1;
+    // Close the cupboard under the return all the way to the first
+    // riser. Otherwise the camera can enter through its side panel.
+    solid(uf, fy / 2, mid, 0.044, fy, lane);
     box(uf, dadoTop / 2, mid, 0.024, dadoTop, lane, st.dado, 'white');
     box(uf, (dadoTop + fy) / 2, mid, 0.024, fy - dadoTop, lane, plaster[id], 'white');
     box(uf - dir * 0.015, dadoTop, mid, 0.024, 0.04, lane, paint[id], 'wood');

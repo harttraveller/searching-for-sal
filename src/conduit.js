@@ -12,6 +12,9 @@ export const crossing = -3.46,
 export const feederY = -0.327,
   bridgeLength = 0.83;
 export const hatchX = 3.324;
+// The low iron skirting starts 17.5 mm off centre. Leave room for the
+// traveller and the outer corners of the near plane, even at wide aspect.
+const runRadius = 0.014;
 export function station(x, z) {
   const west = x < 0;
   let id = west ? 0 : 1;
@@ -30,7 +33,7 @@ export function lip(d) {
 }
 export function underfoot(x, z, from, h) {
   if (from > 0 || x < -13 || x > 24.35 || (from === 0 && h > 0.012)) return;
-  if (from < -0.137 && Math.abs(z - crossing) < 0.017 && branchDistance(x) >= 0)
+  if (from < -0.137 && Math.abs(z - crossing) < runRadius && branchDistance(x) >= 0)
     return h > 0.012 ? NaN : branchLevel(branchDistance(x));
   if (x >= -4 && x <= 15.35) return from < -0.137 ? NaN : undefined;
   if (from < -0.167) return NaN;
@@ -43,9 +46,24 @@ export function underfoot(x, z, from, h) {
   if (d <= slot && from > -0.006) return 0;
   if (d < end && d >= slot && offset < lip(d)) return (invert * (d - slot)) / (end - slot);
   const room = offset < 0.114 && d >= end && d < track + 0.053;
-  const tube = Math.abs(d - track) < 0.016 && z <= stops[id % 2] + 0.114 && z >= stops[6 + (id % 2)] - 0.114;
+  const tube = Math.abs(d - track) < runRadius && z <= stops[id % 2] + 0.114 && z >= stops[6 + (id % 2)] - 0.114;
   if (room || tube) return invert;
   return NaN;
+}
+// The air carries you along the pipe, not across it. Dampen stray sideways
+// input, then centre gradually per metre travelled (independent of frame
+// rate and the boost). Keep full steering for turns at a T or a station.
+function drift(offset, along, across) {
+  const stride = Math.abs(along);
+  return 0.09 * across - offset * Math.min(1, stride / 0.046);
+}
+export function guideTube(x, z, dx, dz) {
+  const run = branchDistance(x);
+  if (run > 0.018 && Math.abs(z - crossing) <= 0.018)
+    return [dx, drift(z - crossing, dx, dz)];
+  if (Math.abs(z - crossing) > 0.021 && Math.abs(run) <= 0.018 && station(x, z).offset > 0.114)
+    return [drift(x - (x < 0 ? westJunction : eastJunction), dz, dx), dz];
+  return [dx, dz];
 }
 // Walking into either funnel: spend part of the forward stride following
 // the brass rail. Deliberate lateral motion still lets you walk away.
@@ -85,7 +103,7 @@ export const relayLight = `
    float shutter=mod(time+12.,25.)*.04;
    float tram=west?mix(8.303,-17.753,shutter):mix(-15.853,14.803,shutter);
    float passLamp=(1.-smoothstep(.019,.236,abs(P.z-tram)))*smoothstep(7.41,7.545,depth);
-   float buzz=(1.-smoothstep(.005,.063,abs(P.z-tram)))*(.73+.27*cos(time*128.));
+   float buzz=(1.-smoothstep(.005,.063,abs(P.z-tram)))*(.73+.27*cos(time*128.))*smoothstep(7.41,7.545,depth);
    int shop=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(!west);
    float positions[8]=float[8](${stops.join(',')});
    vec3 colours[8]=vec3[8](vec3(.95,.54,.295),vec3(.483,.957,.981),vec3(.81,.94,.476),vec3(1.,.478,.181),vec3(1.,.69,.369),vec3(1.,.364,.414),vec3(.731,.897,.992),vec3(.979,.35,.263));
@@ -99,7 +117,7 @@ export const relayLight = `
    vec3 localLight=vec3(.356,.276,.231)*(.79+.31*n.y);
    localLight+=colours[shop]*(.196+direct*.46)/(.982+525.*dot(L,L));
    vec3 reflected=reflect(dir,n);
-   float band=fract((depth<7.126?P.x:P.z)*6.53595+.705);
+   float band=fract((abs(P.z+3.46)<.029?P.x:P.z)*6.53595+.705);
    float pool=pow(max(0.,1.-2.*abs(band-.5)),2.);
    vec3 tubeLight=soft+vec3(.324,.21,.107)*(.51+pool)*(.47+.53*max(0.,n.y));
    float sky=smoothstep(-.08,-.005,P.y)*(1.-smoothstep(7.267,7.382,depth));
@@ -108,7 +126,9 @@ export const relayLight = `
    float mottled=texture2D(grain,xy*29.91).g-.5;
    col=albedo*bounce*(.931+.294*mottled+.19*detail+.16*fine);
    #ifdef METAL
-     float spark=pow(max(.0,dot(reflected,normalize(L))),23.);
+     // A station lamp only reflects inside its chamber. At grazing angles
+     // a distant, unattenuated reflection filled the bore with white light.
+     float spark=room*pow(max(.0,dot(reflected,normalize(L))),23.);
      col+=vec3(.359,.233,.128)*(spark+.547*pow(abs(reflected.y),13.))+.044*vec3(.61,.82,1.)*pow(1.-abs(dot(dir,n)),2.);
    #endif
    #if defined(SIGN)||defined(LABEL)

@@ -93,7 +93,7 @@ export function flatWashroom(sink, tub, s, c, key) {
   pump(tub + s * 0.415, 0.4235, -7.232, amber, s);
 }
 
-export function suiteWashroom(sink, tub, seat, s, c, people) {
+export function suiteWashroom(sink, tub, seat, s, c, people, tray) {
   const key = people[0];
   tumbler(sink - s * 0.313, 0.87, -7.623, c, people);
   pump(sink + s * 0.312, 0.87, -7.629, people.length > 1 ? amber : c, s);
@@ -103,11 +103,16 @@ export function suiteWashroom(sink, tub, seat, s, c, people) {
     for (const t of [-1, 1]) box(sink + t * 0.163, 0.093, -6.947, 0.034, 0.178, 0.223, ivory);
     for (let j = -1; j <= 1; j++) box(sink, 0.215, -6.947 + j * 0.067, 0.342, 0.004, 0.02, ivory);
     const x = tub - 0.227;
-    ball(x, 0.532, -6.628, 0.12, 0.081, 0.116, 0xffbb21);
-    ball(x, 0.591, -6.595, 0.08, 0.08, 0.08, 0xffc024);
-    ball(x, 0.58, -6.555, 0.061, 0.022, 0.043, 0xea5926);
-    for (const t of [-1, 1]) ball(x + t * 0.021, 0.6, -6.563, 0.012, 0.012, 0.012, dark);
+    ball(x, 0.546, -6.628, 0.12, 0.081, 0.116, 0xffbb21);
+    ball(x, 0.605, -6.595, 0.08, 0.08, 0.08, 0xffc024);
+    ball(x, 0.594, -6.555, 0.061, 0.022, 0.043, 0xea5926);
+    for (const t of [-1, 1]) ball(x + t * 0.021, 0.614, -6.563, 0.012, 0.012, 0.012, dark);
+  } else if (tray) {
+    kit(tub - s * 0.229, 0.506, -6.621, key, c);
   } else {
-    kit(tub - s * 0.229, 0.495, -6.621, key, c);
+    // A little wall shelf keeps the toiletries within reach of the bath.
+    const x = tub + s * 0.4;
+    box(x, 0.897, -6.62, 0.21, 0.026, 0.425, ivory);
+    kit(x, 0.91, -6.62, key, c);
   }
 }

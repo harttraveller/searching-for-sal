@@ -241,7 +241,7 @@ function coldFrame() {
       }
       for (const s of [-1, 1]) box(x + (s * w) / 6, 0.245, z, 0.02, 0.025, d, 0xd8d2c2, 'wood');
       box(x, 0.245, z, w, 0.025, 0.02, 0xd8d2c2, 'wood');
-      plane(x, 0.24, z, w - 0.02, d - 0.02, 0xd6e2e0, 'white', 0, -pi / 2, 0, 'glass');
+      plane(x, 0.24, z, w - 0.02, d - 0.02, 0xd6e2e0, 'white', 0, -pi / 2, 0, 'vitrine');
     },
   );
 }

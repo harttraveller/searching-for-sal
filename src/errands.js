@@ -29,8 +29,18 @@ const plans = [
     [-2.94, 10.47, -1.57, 10, 'window', [-2.73, 12.91]],
     [-0.87, -0.23, 2.26, 6, 'watch', [-0.83, 7.77], [-1.01, 4.34]],
     [-0.18, 9.26, 1.32, 5, 'stretch', [-0.49, 3.73]],
-    [-2.19, 4.66, -1.17, 7, 'window', [-1.33, 6.73]],
+    // Pass the low pumpkin crate before cutting in toward the window.
+    [-2.19, 4.66, -1.17, 7, 'window', [-1.09, 6.37], [-1.42, 5.5]],
     [-2, 0.28, 2.85, 8, 'stretch', [-1.02, 3.17], [-1.19, 1.34]],
+    // A final interval to the café. Come in between the tables on the
+    // shop side, greet the writer, then walk back after catching her breath.
+    [-0.23, -1.85, -0.78, 3, 'watch'],
+    [-1.85, -7.27, -1.17, 12, 'recover', [-0.74, -3.13], [-0.99, -4.86], [-1.34, -6.47]],
+    [-2.8, -9.12, 2.15, 4, 'wave', [-2.34, -7.65], [-2.88, -7.75]],
+    [-2.9, -10.15, -1.54, 17, 'window'],
+    [-1.85, -7.27, 1.25, 8, 'stretch', [-2.8, -9.12], [-2.88, -7.75], [-2.34, -7.65]],
+    [-0.23, -1.85, 2.13, 4, 'traffic', [-1.34, -6.47], [-0.99, -4.86], [-0.74, -3.13]],
+    [-2, 0.28, 2.85, 13, 'watch'],
   ],
 ];
 const { clamp, smoothstep } = MathUtils;
@@ -40,13 +50,15 @@ const bearing = (v) => Math.atan2(v.x, v.z);
 const schedules = plans.map((plan, i) => {
   let time = 0,
     distance = 0;
+  const recovery = plan.findIndex((stop) => stop[4] === 'recover');
   const stages = plan.map(([x, z, yaw, pause, gesture, ...via], j) => {
     const from = plan[(j + plan.length - 1) % plan.length];
     const curve = new CatmullRomCurve3([at(from), ...via.map(at), at([x, z])]);
     const length = curve.getLength();
-    const speed = Math.min([0.96, 1.21, 2.14][i], length * 0.9);
+    const jogging = j <= recovery;
+    const speed = Math.min(jogging ? 2.14 : i === 0 ? 0.96 : 1.21, length * 0.9);
     const walk = length / speed + 0.57;
-    const stage = { curve, time, distance, walk, speed, gesture, yaw, pause, prior: from[2] };
+    const stage = { curve, time, distance, walk, speed, gesture, yaw, pause, jogging, prior: from[2] };
     time += walk + pause;
     distance += length;
     return stage;
@@ -54,13 +66,22 @@ const schedules = plans.map((plan, i) => {
   return { stages, duration: time };
 });
 
+// The two west-side paths cross in the gap between the market and
+// café. A longer browse at Side B fits two of her outings into three
+// commuter circuits and keeps them from reaching that gap together.
+const [, commuter, runner] = schedules;
+const browse = Math.max(0, 1.5 * commuter.duration - runner.duration);
+runner.stages[1].pause += browse;
+for (const stage of runner.stages.slice(2)) stage.time += browse;
+runner.duration += browse;
+
 // Ramp the velocity on arrival and departure. Stride follows arc length
 // along each curved route, so the feet also come to rest at the destination.
 export function errand(id, t) {
   const { stages, duration } = schedules[id - 3];
   const local = t % duration;
   const stage = stages.findLast((s) => s.time <= local);
-  const { curve, time, distance, walk, speed, gesture, yaw, pause, prior } = stage;
+  const { curve, time, distance, walk, speed, gesture, yaw, pause, jogging, prior } = stage;
   const age = local - time;
   const u = Math.min(age, walk),
     ramp = 0.57;
@@ -77,5 +98,5 @@ export function errand(id, t) {
   const stop = age - walk;
   const action = smoothstep(stop, 0, 0.89) * (1 - smoothstep(stop, pause - 1.11, pause));
   const { x, z } = curve.getPointAt(f);
-  return { x, z, heading, drive, action, gesture, stop, meters: distance + run };
+  return { x, z, heading, drive, action, gesture, stop, jogging, meters: distance + run };
 }

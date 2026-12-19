@@ -111,6 +111,28 @@ window.probe = {
   roofWalk() {
     const checks = [];
     for (const h of [0.07, 0.008]) {
+      // Walk all the way out to the cornice and back, then across
+      // the coping and down from the slate onto the terrace at 46.
+      let y = footing(-4.035, -7.723, 11.413, h);
+      for (let k = 0; k <= 600; k++) {
+        const x = -4.035 + Math.min(k, 600 - k) / 1000;
+        if (!fits(x, -7.723, h, y)) {
+          checks.push(['front cornice', h, x, y]);
+          break;
+        }
+        y = footing(x, -7.723, y, h);
+      }
+      if (fits(-3.69, -7.723, h, y)) checks.push(['beyond cornice', h]);
+      y = footing(-7.8, -3.141, 14.067, h);
+      for (let k = 0; k <= 360; k++) {
+        const z = -3.141 + k / 1000;
+        if (!fits(-7.8, z, h, y)) {
+          checks.push(['slate to terrace', h, z, y]);
+          break;
+        }
+        y = footing(-7.8, z, y, h);
+      }
+      if (Math.abs(y - floors[4]) > 0.02) checks.push(['terrace landing', h, y]);
       for (const [i, left, u, d0, d1] of [
         [1, true, 0, 5.55, 0.061],
         [2, false, -2.115, 5.345, 2.31],
@@ -334,7 +356,7 @@ window.probe = {
     stature = heights[n];
     yaw = a;
     pitch = b;
-    eye.near = Math.min(0.078, stature * 0.113);
+    eye.near = Math.min(0.032, stature * 0.04);
     eye.updateProjectionMatrix();
     const floor = aerial ? level : footing(x, z, level, stature);
     if (!Number.isFinite(floor)) throw Error('No support at ' + [x, z, level]);
@@ -622,8 +644,12 @@ window.probe = {
           if (!ride.atTank || !hatch?.fromLadder || hatch.title !== 'Lift the hatch')
             failures.push('water tank hatch from the last rung');
         }
+        for (let k = 0; k < 180; k++)
+          from = ride.travel(p, 1 / 60, h, false, side * Math.PI * 0.5, 1, 0);
+        if (from < top + 0.22 || (x - p.x) * side < 0.12)
+          failures.push(['walk on tank', id, h, from]);
         ride.engage();
-        for (let k = 0; k < 360 && ride.active; k++) from = ride.travel(p, 1 / 60, h, false);
+        for (let k = 0; k < 510 && ride.active; k++) from = ride.travel(p, 1 / 60, h, false);
         if (Math.abs(from - yRoof) > 0.001 || ride.active || Math.abs(p.x - origin) > 0.001)
           failures.push('descent ' + id);
       }
@@ -780,7 +806,7 @@ window.probe = {
     const walkers = scene.children.filter((o) => ['Commuter', 'Runner', 'Shopping'].includes(o.name));
     if (walkers.length !== 3) failures.add('Missing walkers');
     this.at(5.674, -2.1, 0, 0);
-    for (let k = 0; k < 920; k++) {
+    for (let k = 0; k < 1600; k++) {
       updateStreet(0.1 * k, characterTime, true);
       for (const {
         name,

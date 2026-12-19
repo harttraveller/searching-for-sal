@@ -13,6 +13,7 @@
 import { point, solids, pi } from '../render.js';
 import { fineFits } from '../contact.js';
 import { entryPaths } from '../route.js';
+import { everyMover } from '../works.js';
 import { places } from '../homes/places.js';
 import { decal, laid, drift, felt, tuft, grain, fallen, lost, left as things } from './kit.js';
 import { commons } from './commons.js';
@@ -386,10 +387,22 @@ export function floorsFlat(id, j) {
     if (clearOf(x, z, 0.05) && inRoom(x, z, 0.05)) decal('heel', x, z, 0.07, 0.07, r(0, 6), 0.0009);
   }
 
+  // An open door's solid is parked out of the way. Keep loose belongings
+  // clear of its whole swing, including the approach to the bathroom.
+  const swings = [];
+  for (const { kind, rests, motion } of everyMover()) {
+    if (kind !== 'door' || !rests[0]) continue;
+    const { min, max } = rests[0];
+    if (max.y < floorY + 1.8 || max.y > floorY + 2.8) continue;
+    const { x, z } = motion.origin;
+    swings.push([...room(x, z), Math.max(max.x - min.x, max.z - min.z)]);
+  }
   // What the household left on the floor today.
   const placed = [];
   for (const [what, where, c] of home.things) {
     const rad = what === 'fort' ? 0.7 : what === 'basket' || what === 'parcel' ? 0.5 : what === 'paper' ? 0.42 : 0.32;
+    // The second shoe can lie a full foot beyond the first.
+    const reach = ['shoes', 'clogs', 'slippers'].includes(what) ? 0.48 : rad;
     let tries = [];
     if (where === 'door') {
       for (const [dx, dz] of doors.slice(0, 1))
@@ -407,7 +420,10 @@ export function floorsFlat(id, j) {
       }
     }
     for (let k = 0; k < 60; k++) tries.push([r(-3.9, 3.9), r(-6.9, -0.8)]);
-    const at = tries.find(([x, z]) => free(x, z, rad, where === 'door' ? 0.55 : 0.85) && placed.every(([px, pz]) => hypot(px - x, pz - z) > 0.9));
+    const at = tries.find(([x, z]) =>
+      free(x, z, rad, where === 'door' ? 0.55 : 0.85) &&
+      swings.every(([hx, hz, width]) => hypot(hx - x, hz - z) > width + reach) &&
+      placed.every(([px, pz]) => hypot(px - x, pz - z) > 0.9));
     if (!at) continue;
     placed.push(at);
     const [x, z] = at,

@@ -524,10 +524,13 @@ export function soundscape() {
     const depth = Math.max(0, -4 - p.x, p.x - 15.35);
     const vault = feet < -0.404,
       pipe = below(p.x, feet);
-    const roof = p.y > 13.49,
-      room = roof ? 0 : clamp(depth / 2.98) * (1 - 0.68 * clamp((depth - 10.502) / 1.438));
+    // The last flight and the open roof door gradually let the street in.
+    // Use the feet as reference so shrinking on the landing keeps the mix.
+    const rise = clamp((feet - 11.18) / 2.37),
+      openSky = rise * rise * (3 - 2 * rise),
+      room = (1 - openSky) * clamp(depth / 2.98) * (1 - 0.68 * clamp((depth - 10.502) / 1.438));
     const quiet = vault || pipe,
-      up = p.y > 3.94 && !roof;
+      up = p.y > 3.94;
     for (let i = beds.length - 1; i >= 0; i--) if (start(...beds[i])) beds.splice(i, 1);
     tend();
     const air = airing(p);
@@ -557,15 +560,15 @@ export function soundscape() {
               ? 0.83 + 0.277 * Math.sin(0.137 * t)
               : 1;
         gain *=
-          m * (quiet ? 0.041 : roof ? 0.698 : (1 - 0.741 * room) * (up ? 0.74 : 1)) * (1 - 0.113 * level);
+          m * (quiet ? 0.041 : (1 - 0.741 * room) * (up ? 0.74 - 0.042 * openSky : 1)) * (1 - 0.113 * level);
         lp = quiet ? 263 : 15350 / (1 + room * (up ? 17 : 11) + level * 0.32);
         gain *= 1 + 2.6 * air;
         lp *= 1 + 5 * air;
         if (!point)
           side = key === 'motors' ? -0.263 + 0.16 * Math.cos(0.127 * t) : 0.229 * Math.sin(0.19 * t);
       } else if (space === 'radio') {
-        gain *= roof ? 1 : 0.019;
-        lp = roof ? 2038 : 351;
+        gain *= 0.019 + 0.981 * openSky;
+        lp = 351 + 1687 * openSky;
       } else if (space === 'train') {
         const distance = Math.hypot(p.x - 5.4, p.y + 1.53);
         gain *= vault ? 0.937 : pipe ? 0.487 : 0.239 / (1 + (distance / 8.41) ** 2);
@@ -586,13 +589,13 @@ export function soundscape() {
         const house = (z) => Math.round((2 - z) / 10);
         const sameSide = p.x < 5.675 === point[0] < 5.675,
           doors = Math.abs(house(p.z) - house(point[2]));
-        const open = !roof && storey(p.y) === storey(point[1]);
+        const open = storey(p.y) === storey(point[1]);
         const outside = depth === 0 || !open;
-        const indoors = depth > 0 && !roof;
+        const indoors = depth > 0;
         const nextDoor = !quiet && indoors && sameSide && doors === 1 && open;
         const wall =
           quiet || (depth > 0 && !sameSide) || (indoors ? doors > 0 : Math.abs(p.z - point[2]) > 5.24);
-        gain *= nextDoor ? 0.05 : wall ? 0.015 : !open ? 0.063 : outside ? 0.42 : 1;
+        let transmission = nextDoor ? 0.05 : wall ? 0.015 : !open ? 0.063 : outside ? 0.42 : 1;
         lp = nextDoor
           ? 300
           : wall
@@ -606,6 +609,13 @@ export function soundscape() {
                 : space === 'telly'
                   ? 2510
                   : 12900;
+        if (openSky && indoors) {
+          // Sounds in the flat below also fade through the stair door.
+          const throughWall = !sameSide || Math.abs(p.z - point[2]) > 5.24;
+          transmission += openSky * ((throughWall ? 0.015 : 0.063) - transmission);
+          lp += openSky * ((throughWall ? 507 : 650) - lp);
+        }
+        gain *= transmission;
       }
       voice.gain = gain;
       voice.lp = lp;
@@ -624,8 +634,8 @@ export function soundscape() {
     later = [],
     airs = new Map();
   const beds3 = {
-    tap: ['water', 'room', 0.09, 1.5, 1],
-    bath: ['water', 'room', 0.18, 2.2, 0.62],
+    tap: ['faucet', 'room', 0.067, 1.5, 1],
+    bath: ['faucet', 'room', 0.11, 2.2, 0.78],
     refill: ['water', 'room', 0.05, 1.6, 1.45],
     gas: ['water', 'room', 0.03, 0.9, 1.9],
     hum: ['hum', 'room', 0.1, 1.1, 1],
@@ -654,7 +664,29 @@ export function soundscape() {
   }
   function make(key) {
     if (samples[key] || !ac) return;
-    if (key === 'water') {
+    if (key === 'faucet') {
+      // A low continuous stream punctuated by little collapsing bubbles.
+      // Each starts a short rising resonance. Wrap the tails into the start
+      // of the loop, leaving the steam wand and gas jets on their own wash.
+      const sample = (samples.faucet = wash(4.3, 0.93, 4)),
+        d = sample.getChannelData(0);
+      let low = 0;
+      for (let i = 0; i < d.length; i++) {
+        low += 0.23 * (d[i] - low);
+        d[i] = 0.38 * low;
+      }
+      for (let i = 0; i < 865; i++) {
+        const start = Math.floor(rand(0, d.length)),
+          frequency = 360 + 2280 * Math.pow(Math.random(), 1.71),
+          life = 0.002 + 3.4 / frequency,
+          volume = rand(0.013, 0.079);
+        for (let j = 0; j < life * 5 * sample.sampleRate; j++) {
+          const s = j / sample.sampleRate;
+          d[(start + j) % d.length] += volume * Math.sin(6.283185 * frequency * s * (1 + 5 * s)) *
+            Math.min(1, 1800 * s) * Math.exp(-s / life);
+        }
+      }
+    } else if (key === 'water') {
       // Running water, its hiss rolled off above about 3.5 kHz. Two poles,
       // run twice round the loop so that the end leads into the start.
       const sample = (samples.water = wash(1.6, 0.35, 40)),
@@ -1232,8 +1264,8 @@ export function soundscape() {
         if (k > 2) chime(f * 0.92, 0.41, 0.3, 0.005);
       } else if (kind === 'tap') {
         knock('latch', 0.06, 1.7);
-        make('water');
-        if (!coffeeTap && at) coffeeTap = start('water', 'cafe', 0.12, at, 2.6, 1.35, true);
+        make('faucet');
+        if (!coffeeTap && at) coffeeTap = start('faucet', 'cafe', 0.083, at, 2.6, 1.35, true);
       } else if (kind === 'clock') {
         knock('snap', 0.16, k ? 0.62 : 0.7);
         knock('tock', 0.06, 1.6, 0.01);

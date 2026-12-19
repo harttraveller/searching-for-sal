@@ -17,6 +17,7 @@ import {
   animateParts,
 } from '../render.js';
 import { handhold } from '../perches.js';
+import { artFor } from './editions.js';
 import { hand } from '../handwriting.js';
 import { hands } from '../time.js';
 import { eased } from '../edges.js';
@@ -641,7 +642,7 @@ export function halls(n, s) {
         cup(0.094, 0.001, 0.133, 0x984837);
       });
     } else {
-      framed(5, -4.812, 1.871, -2.142, 0.584, half);
+      framed(artFor('zoe', 10), -4.812, 1.871, -2.54, 0.584, half);
       stack([26, 20, 6, 84], -3.943, 0, -4.239, 0.18, 1.061);
     }
   } else if (n === 4 && s > 0) {

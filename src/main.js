@@ -22,7 +22,7 @@ import { lens } from './lens.js';
 import { stepMotion } from './footstep.js';
 import { fineFits, fineFooting } from './contact.js';
 import { railFloor, trainStep, railPrompt, railUse } from './railway.js';
-import { safeRoof, fitsAttic } from './eaves.js';
+import { safeRoof, fitsAttic, sideStep } from './eaves.js';
 import { additionalHides } from './beyond.js';
 import { ladderControl } from './climb.js';
 import { nextTo, plugs } from './curb.js';
@@ -33,6 +33,7 @@ import {
   track,
   invert,
   tunnelGuide,
+  guideTube,
   steerPost,
   branchDistance,
   crossing,
@@ -60,7 +61,7 @@ import { liftFloor, carry, liftPlace } from './lifts.js';
 import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
 import { inkwell } from './handwriting.js';
-import { cityRate } from './time.js';
+import { cityRate, keepDaylight } from './time.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
 import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
@@ -326,6 +327,12 @@ function newRound(d, forced) {
 // World units are metres. The player is a vertical capsule approximated by a
 // footprint and a height interval. Resolve the two axes separately to slide.
 function floorAt(x, z, from, h) {
+  // The coping between 48 and its two neighbours carries the visitor
+  // across the parapet before the final drop to the lower deck.
+  if (h <= 0.071 && from >= floors[4] + 0.36 && sideStep(-4 - x)) {
+    const over = Math.abs(z + 8) - 5;
+    if (over >= 0 && over <= 0.136 + 0.157 * h) return floors[4] + 0.3685;
+  }
   const base =
     liftFloor(x, z, from, h) ??
     lineFloor(x, z, from, h) ??
@@ -345,7 +352,13 @@ function fits(x, z, h, from = 0) {
     base = floorAt(x, z, from, h),
     y = fineFooting(x, z, base, h);
   if (!Number.isFinite(y)) return false;
-  if (Math.abs(y - from) > 0.161) return false;
+  if (Math.abs(y - from) > 0.161) {
+    // A one-way drop from the exposed end of the pitched roof onto
+    // the neighbouring deck. Test the landing against all its solids.
+    const overEdge = Math.abs(z + 8) - 5;
+    if (!(h <= 0.071 && from > floors[4] && from - y < 0.71 && y >= floors[4] &&
+          sideStep(-4 - x) && overEdge >= 0 && overEdge < 0.16)) return false;
+  }
   // Back courts are open air at apartment height.
   if (y >= floors[1] && y < floors[4] && (x < -15.02 || x > 26.37 || z > 17 || z < -23)) return false;
   if (base === floors[3] && !fitsAttic(address(x, z), h)) return false;
@@ -497,8 +510,10 @@ function move(dt) {
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
+  const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
+  const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   if (climb.active) {
-    feet = climb.travel(p, dt, stature, !reduced);
+    feet = climb.travel(p, dt, stature, !reduced, yaw, forward, strafe);
     p.y = feet + stature * 0.923;
     carry(p, feet, true, dt, audio); // the lifts keep running
     if (climb.atTank) climb.tankPrompt(withinReach(eye));
@@ -519,8 +534,6 @@ function move(dt) {
     feet = carried.feet;
     if (carried.turn) look(-carried.turn, 0);
   }
-  const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
-  const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   const moving = !strideMotion.busy && !!(strafe || forward);
   if (moving) {
     let speed =
@@ -538,8 +551,9 @@ function move(dt) {
     }
     const dist = (dt * speed) / Math.max(1, Math.hypot(strafe, forward));
     const n = Math.ceil((speed * dt) / (0.091 * cm));
-    const x = ((Math.cos(yaw) * strafe - Math.sin(yaw) * forward) * dist) / n;
-    const z = ((-Math.sin(yaw) * strafe - Math.cos(yaw) * forward) * dist) / n;
+    const inTube = cm < 0.012 && feet <= invert && feet > -0.39;
+    const stepX = ((Math.cos(yaw) * strafe - Math.sin(yaw) * forward) * dist) / n;
+    const stepZ = ((-Math.sin(yaw) * strafe - Math.cos(yaw) * forward) * dist) / n;
     const anchor = sal.position,
       clearance = 0.157 * cm + 0.114 * sal.scale.y;
     const away = (x, z) =>
@@ -559,6 +573,8 @@ function move(dt) {
       feet = next;
     };
     for (let i = 0; i < n; i++) {
+      let x = stepX, z = stepZ;
+      if (inTube) [x, z] = guideTube(p.x, p.z, x, z);
       if (z && feet > -2.12 && feet < -1.72 && p.x > 11.497 && p.x < 12.05 && p.z > 10.436 && p.z < 12.454) {
         const [mid, y] = stem(p.z + z);
         if (
@@ -574,13 +590,13 @@ function move(dt) {
     }
     const greeting = greetManny(p.x, p.z);
     if (greeting) notify(greeting, 4800);
-    stride += (dist * 6.6) / stature;
+    stride += ((inTube ? Math.min(dist, dt * stature * 5) : dist) * 6.6) / stature;
     playing = true;
   }
   feet = lineTick(p, feet, cm, dt, clock) ?? feet;
   const bob = moving && !reduced ? 0.009 * Math.sin(stride) : 0;
   p.y = strideMotion.tick(p, dt, feet, stature) + stature * (0.923 + bob);
-  eye.near = Math.min(0.078, stature * 0.113);
+  eye.near = Math.min(0.032, stature * 0.04);
   easeZoom(dt);
   eye.updateProjectionMatrix();
   const near = withinReach(eye);
@@ -786,10 +802,19 @@ $('#climb').onclick = () => {
   use();
   $('#climb').blur();
 };
+// Quick notes and the live frame must use the same optical path.
+function drawView() {
+  const stepBack = peep.on && peep.aim();
+  try {
+    draw(clock);
+  } finally {
+    if (stepBack) stepBack();
+  }
+}
 // Debug mode: B files a note about the view, with its place and a picture.
 fieldNotes({
   view,
-  redraw: () => draw(clock),
+  redraw: drawView,
   held: () => paused,
   say: notify,
   hold(on) {
@@ -812,6 +837,7 @@ fieldNotes({
     const at = far < 300 ? ray.ray.at(far, new T.Vector3()) : null;
     return {
       ...f,
+      hour: day.hour,
       at: at && [at.x, at.y, at.z, far],
       mode: modes[difficulty],
       hide: spot?.[0],
@@ -895,7 +921,10 @@ function frame(now) {
       // Keep movement, the search timer and Sal's response in real seconds.
       const rate = cityRate(stature);
       attempt('the lamps', () => photocells(dt, reduced));
-      if (streetMotion) clock += dt * rate;
+      if (streetMotion) {
+        clock += dt * rate;
+        keepDaylight(dt * (1 - rate));
+      }
       characterTime += dt * (won ? 1 : rate);
       attempt('sound', () => audio.listen(eye.position, feet, rate, yaw, clock, streetMotion));
       attempt('the route', () =>
@@ -912,9 +941,7 @@ function frame(now) {
       lens.height = stature;
       lens.quality = quality;
       attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
-      const stepBack = peep.on && peep.aim();
-      draw(clock);
-      if (stepBack) stepBack();
+      drawView();
       // Resolution reduction only after sustained slow frames, not during shader startup.
       if (playing && quality > 0.64) {
         slow = Math.max(0, slow + (now - last > 39 ? 1 : -2));

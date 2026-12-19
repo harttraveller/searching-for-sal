@@ -167,7 +167,9 @@ export function lampPedestal(open) {
         for (const s of [-1, 1])
           add('cutEdges', 0, 0, 0, 1, 1, 1, 0x4e4035, 'white', 0, s * cut - pi / 2, 0, 'metal');
       }
-      add(key, 0, 0, 0, 1, 1, 1, iron, 'white', 0, 0, 0, 'metal');
+      // Blackened cast iron inside the hollow post must not mirror
+      // the street probe into the shaft.
+      add(key, 0, 0, 0, 1, 1, 1, iron, 'white');
     };
     arc(
       'ironFoot',

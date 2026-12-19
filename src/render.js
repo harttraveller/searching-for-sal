@@ -766,6 +766,9 @@ void main(){
   // texels, and plain filtering smears its edge. Steepen the edge so it
   // stays about a pixel wide. Flat tints have no edge and are left alone.
   vec2 texel=(tiling>0.?xy*tiling:U)*vec2(textureSize(diffuseTex,0));
+  #ifdef EDITION
+   texel*=.0974;
+  #endif
   float zoom=1./max(max(length(dFdx(texel)),length(dFdy(texel))),1e-4);
   float edge=smoothstep(.06,.24,fwidth(coverage)*zoom);
   coverage=clamp((coverage-.5)*mix(1.,clamp(zoom,1.,6.),edge)+.5,0.,1.);
@@ -779,8 +782,11 @@ void main(){
   if(tex.a+powder*.46<.689)discard;
   tex.rgb=(.378+powder*.85)*tex.rgb;
  #endif
- #ifdef POWDER
-   if(baking||!gl_FrontFacing||tex.a<.018)discard;
+ #if defined(INK) || defined(POWDER)
+   if(tex.a<.018)discard;
+   #ifdef POWDER
+    if(baking||!gl_FrontFacing)discard;
+   #endif
  #else
    if(tex.a<.47)discard;
  #endif
@@ -1331,6 +1337,14 @@ ${streetNight}
     vec3 ember=vec3(21.307,.09,-2.293)-P;
     irradiance+=vec3(.68,.344,.137)*(.154+.097/(.057+dot(ember,ember)));
  }
+ // Two path lights beneath the bamboo in the yard at 50.
+ if(P.x< -19.05&&P.x> -21.87&&P.z< -19.&&P.z> -22.88&&P.y>=0.&&P.y<1.48){
+   for(int i=0;i<2;i++){
+     vec3 bulb=(i==0?vec3(-20.62,.275,-19.54):vec3(-20.89,.275,-21.17))-P;
+     float fall=1.-smoothstep(.17,1.16,length(bulb));
+     irradiance+=vec3(.69,.48,.223)*fall*(.32+.68*max(.0,dot(n,normalize(bulb))));
+   }
+ }
  // Light spill from the tubed set. The partition blocks it in the bedroom.
  if(P.y>10.4 && P.x>15.48 && P.z>11.31 && P.z<15.92){
     vec3 toTV=vec3(17.176,11.356,11.337)-P;
@@ -1342,9 +1356,12 @@ ${streetNight}
  #ifdef PORCELAIN
    vec3 ray=reflect(dir,n);
    float specular=.057+.52*pow(1.-abs(dot(n,dir)),4.);
-   if(captured) col=mix(col,textureLod(streetscape,ray,1.37).rgb,specular);
-   col+=pow(max(0.,dot(ray,sun)),131.)*shade*vec3(.975,.734,.459);
-   col+=.174*smoothstep(.92,.998,dot(ray,normalize(vec3(.528,.759,.026))));
+   // White glaze has a broad, soft highlight and takes its colour
+   // from the room. The street camera cannot see into a washroom.
+   vec3 bounce=mix(vec3(.23,.17,.12),vec3(.59,.65,.68),smoothstep(-.6,.75,ray.y));
+   col=mix(col,bounce*clamp(irradiance+roomDirect,.0,1.),specular*.52);
+   col+=pow(max(0.,dot(ray,sun)),131.)*shade*vec3(.975,.734,.459)*(1.-inside);
+   col+=.087*clamp(irradiance,.0,1.)*smoothstep(.92,.998,dot(ray,normalize(vec3(.528,.759,.026))));
  #endif
  ${roofing}
  #ifdef GROUND
@@ -1516,6 +1533,19 @@ ${streetNight}
    col+=vec3(.11,.104,.104)*gloss*(1.+.29*fine)+vec3(.26,.213,.171)*spec;
  #endif
  ${enamel}
+ #ifdef TAPWATER
+  // One transparent skin. Longitudinal streaks run towards the sink.
+  if(!gl_FrontFacing)discard;
+  float run=P.y*84.+time*17.;
+  float waves=sin(run+3.*sin(run*.371+P.x*83.))+sin(P.z*147.+run*.73);
+  vec3 ray=reflect(dir,normalize(n+vec3(.067,.114,.036)*waves));
+  float rim=pow(1.-clamp(abs(dot(dir,n)),0.,1.),2.);
+  float band=smoothstep(.75,.981,abs(ray.x*.79+ray.y*.61));
+  vec3 light=clamp(irradiance+roomDirect,vec3(.07),vec3(1.));
+  vec3 water=mix(vec3(.21,.36,.42),vec3(.89,.96,1.),.23+.64*band+.19*rim);
+  gl_FragColor=vec4(water*light*min(1.6,exposure),.27+.46*rim+.14*band+.029*waves);
+  return;
+ #endif
  #ifdef GLASS
   float windowLight=smoothstep(.34,.66,g.r);
   col=mix(col,vec3(.49,.53,.59),.16+.22*windowLight);
@@ -1567,9 +1597,12 @@ ${streetNight}
     col=col*(.74+.156*g.r+.095*detail)+albedo*(bounce+vec3(.474,.389,.25)*slot);
     col+=vec3(.069,.082,.094)*fresnel;
   }
-  if(captured&&P.y>.25){
-   vec3 surroundings=textureLod(streetscape,reflect(dir,n),1.77).rgb;
-   col=col*(.79+.32*surroundings)+surroundings*surroundings*(.15+.46*fresnel);
+  // Only the kerbside metal shares the street probe. Fade out
+  // towards the upper floors, back from the shopfront and near grade.
+  float streetProbe=(1.-smoothstep(1.9,4.1,P.y))*(1.-smoothstep(-.25,.08,depth))*smoothstep(.19,.35,P.y);
+  if(captured&&streetProbe>0.){
+   vec3 surroundings=textureLod(streetscape,reflect(dir,n),3.2).rgb;
+   col=mix(col,col*(.91+.15*surroundings)+surroundings*surroundings*(.042+.137*fresnel),streetProbe);
   }
  #endif
  #ifndef GLOW
@@ -1601,9 +1634,20 @@ ${streetNight}
  // cool veil the other way.
  float toward=pow(align,hazeSpread);
  float fog=1.-exp(-(hazeNear+hazeSun*toward)*max(0.,dist-5.));
+ if(cameraPosition.y<-.09&&cameraPosition.y>-.39&&P.y<-.09&&P.y>-.39&&
+    (cameraPosition.y<-.13||P.y<-.13)){
+   col=mix(col,vec3(.035,.019,.011),1.-exp(-.54*dist));
+ }else{
  col=mix(col,mix(vec3(.74,.66,.7),vec3(1.22,.86,.52)*mix(vec3(1.),sunHue,.6),toward)*fogHue,fog);
  col+=vec3(1.,.62,.24)*pow(align,19.)*.15*smoothstep(0.,14.,dist)*(sunGain/1.75);
+ }
 
+ #if defined(SIGN) || defined(LABEL)
+  // Expose the sheet, including both layers of a typed and annotated
+  // letter, for its paper white. Keep black strokes legible under a lamp.
+  float pageWhite=max(irradiance.r,max(irradiance.g,irradiance.b))*exposure;
+  col*=mix(1.,min(1.,.855/max(.001,pageWhite)),inside*night);
+ #endif
  col*=exposure*eyeWhite;
  #ifdef GLOW
   // After dark the eye is open and a lit shade ran off the scale to a flat
@@ -1646,6 +1690,8 @@ ${streetNight}
  #ifdef POWDER
    float grains=texture2D(grain,xy*47.).g-.5;
    gl_FragColor=vec4(col*(1.+.18*grains),tex.a);
+ #elif defined(INK)
+   gl_FragColor=vec4(col,tex.a);
  #else
    gl_FragColor=vec4(col,1.);
  #endif
@@ -1655,6 +1701,7 @@ export function material(map, mode = 'lit', service = null) {
   const gap = mode === 'haze' || mode === 'lightgap' || mode === 'projected' || mode === 'warmpool';
   const glass =
     mode === 'glass' ||
+    mode === 'tapwater' ||
     mode === 'powder' ||
     mode === 'bottleglass' ||
     mode === 'prism' ||
@@ -1668,7 +1715,7 @@ export function material(map, mode = 'lit', service = null) {
     mode === 'vitrine' ||
     mode === 'frontage';
   return new T.ShaderMaterial({
-    transparent: glass,
+    transparent: glass || ink?.[0].w === 0,
     blending: gap ? T.AdditiveBlending : T.NormalBlending,
     depthWrite: !glass,
     uniforms: {
@@ -2180,7 +2227,7 @@ export function draw(t) {
   for (const s of sections) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
-      const visible = underground && (!moving || (nose > -49 && nose < 128));
+      const visible = underground && (!moving || (nose > -112 && nose < 167));
       s.shown = visible;
       for (const m of s.meshes) {
         m.visible = visible;

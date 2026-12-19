@@ -50,8 +50,11 @@ function drift(r, x, z, len, yaw, width, open, n, mix, y = 0, wet = false) {
       pz = z + c * t - s * d * open;
     const pile = (1 - d / width) * (1 - abs(t / len - 0.5) * 1.4);
     const lay = y + 0.0003 + 0.006 * pile * r(0, 1);
-    const tiltX = pile * r(-0.35, 0.35),
-      tiltZ = pile * r(-0.35, 0.35),
+    // Wet blades rest on the water instead of cutting through the road.
+    // A 22 cm maple leaf at full tilt needs as much headroom as the pile.
+    const tilt = wet ? Math.min(pile * 0.35, (lay - y + 0.0005) / 0.16) : pile * 0.35;
+    const tiltX = tilt * r(-1, 1),
+      tiltZ = tilt * r(-1, 1),
       a = r(0, 2 * PI),
       p = r(0, 1);
     // Wet leaves in the gutter are darker and flatter, in the same batch

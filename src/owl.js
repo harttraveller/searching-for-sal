@@ -447,23 +447,13 @@ export function club() {
     213444,
   );
   print(-1.606, 0.00071, -4.018, 1.332, 4.976, 'wineRunner', 0.042, -pi / 2);
-  // The amber sign faces out through the glass.
-  sign('owlGlass', 'LIVE  JAZZ', 2.811, 2.28, -0.284, 1.879, 0.427, '#34121d', '#ff893f', 'cursive');
-  sign(
-    'owlGlassIn',
-    'LATE   SET   •   11',
-    2.811,
-    2.28,
-    -0.29,
-    1.879,
-    0.427,
-    '#34121d',
-    '#ffe4b8',
-    'cursive',
-    pi,
-  );
-  box(2.811, 2.28, -0.287, 1.886, 0.434, 0.002, black);
-  for (let x of [2.035, 3.586]) line(x, 2.482, -0.285, x, 3.328, -0.285, 0.007, black);
+  // The outermost pane runs from x 2.218 to 3.48. Keep the entire
+  // two-sided sign behind this pane, clear of the mullion and doorpost.
+  const pane = 2.849;
+  sign('owlGlass', 'LIVE|JAZZ', pane, 2.23, -0.092, 1.03, 0.72, '#34121d', '#ffab62', 'cursive');
+  sign('owlGlassIn', 'LATE SET|11 PM', pane, 2.23, -0.098, 1.03, 0.72, '#34121d', '#ffe4b8', 'Georgia', pi);
+  box(pane, 2.23, -0.095, 1.046, 0.736, 0.004, black);
+  for (const dx of [-0.43, 0.43]) line(pane + dx, 2.59, -0.095, pane + dx, 2.79, -0.095, 0.007, black);
 }
 
 // From the drummer's stool the paper is the right way up. One singer

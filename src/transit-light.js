@@ -28,6 +28,10 @@ vec3 glint(vec3 r,vec3 l,vec3 tint,float amount){
 float lambert(vec3 n,vec3 L){return .137+.863*max(.0,dot(n,normalize(L)));}
 void main(){
  if(baking)discard;
+ #ifdef TRAIN
+   // An empty seat has all its rider's instances switched off together.
+   if(C.r<0.)discard;
+ #endif
  #if defined(SIGN)||defined(EDITION)
   if(!gl_FrontFacing)discard;
  #endif
@@ -59,8 +63,14 @@ void main(){
  float pulse=smoothstep(5.5,8.5,phase)*(1.-smoothstep(13.9,16.5,phase));
  float passing=smoothstep(-2.2,.4,coach)*(1.-smoothstep(90.,93.,coach));
  float panes=passing*(.21+.79*smoothstep(.37,.72,cos(gap*3.09+.093*P.x)));
- vec3 head=vec3(10.46,-4.33,nose)-P;
- float sweep=(1.-smoothstep(-.4,1.5,coach))*smoothstep(-19.,.15,coach)*(.28+.772*smoothstep(-.4,.72,head.z*-.4));
+ // Two pools from the actual cab lenses, spreading down the bore. Fade
+ // both ends beyond the dark stretch of track before the train is culled.
+ float run=smoothstep(-110.,-65.,nose)*(1.-smoothstep(134.,166.,nose));
+ vec3 head=vec3(P.x<11.427?10.383:12.471,-4.853,nose-.022)-P;
+ float ahead=max(.0,-head.z);
+ float radius=.87+.218*ahead;
+ float sweep=run*(1.-smoothstep(-.08,.54,coach))*exp(-dot(head.xy,head.xy)/(radius*radius));
+ sweep*=3.4/(1.+.004*ahead*ahead);
  vec3 noise=texture2D(grain,xy*.364).rgb;
  vec3 speck=texture2D(grain,xy*4.1).rgb-.5;
  vec3 pore=texture2D(grain,xy*27.4).rgb-.5;
@@ -128,6 +138,26 @@ void main(){
      base*=1.-.179*streak;
    }
    sheen=.081+.285*slip+.144*chipped;
+   // At ankle height the cast slabs resolve into exposed aggregate, sand
+   // and small air pockets. Fade out each chip before it becomes a pixel.
+   if(abs(h)<.00006 && n.y>.78 && dist<.49 && P.x<9.83){
+     vec2 q=xy*627.+.41*speck.br;
+     vec3 seed=fract(floor(q).xyx*vec3(.1031,.1030,.0973));
+     seed+=dot(seed,seed.yxz+33.33);
+     seed=fract((seed.xxy+seed.yzz)*seed.zyx);
+     vec2 local=fract(q)-.5+.43*(seed.gb-.5);
+     vec3 sand=texture2D(grain,xy*38.).rgb-.5;
+     float border=length(local*vec2(1.,1.23))+.092*sand.g+.097*pore.r;
+     float radius=.034+.218*seed.r*seed.r;
+     float pixel=min(.42,length(fwidth(q)));
+     float visible=1.-smoothstep(.1,.39,pixel);
+     float chip=(1.-smoothstep(radius-.027,radius+.027+pixel,border))*visible;
+     vec3 fleck=mix(vec3(.49,.437,.4),vec3(1.77,1.71,1.53),smoothstep(.24,.72,seed.g));
+     float pores=smoothstep(.18,.38,sand.r+.3*pore.g);
+     base*=mix(vec3(1.),fleck,chip)*(1.03+.49*sand.g-.48*pores+.29*pore.r);
+     n=normalize(n+vec3(local.x,0.,local.y)*chip*(seed.g-.53)*2.2+.145*sand);
+     sheen+=.18*chip;
+   }
  #endif
  vec3 reflected=reflect(dir,n);
  float rim=pow(1.-saturate(-dot(dir,n)),3.);
@@ -190,8 +220,11 @@ void main(){
  // glazed back wall and spill into the culvert through the vents.
  float gateway=min(abs(P.z+.094),min(abs(P.z+10.374),abs(P.z-5.89)));
  float rail=P.x<4.52?(.092+.523*(1.-smoothstep(.82,1.49,gateway))):1.;
- vec3 spill=vec3(.748,.885,1.)*(.178*passing+.409*panes)+vec3(1.,.854,.627)*sweep;
+ vec3 spill=vec3(.748,.885,1.)*(.178*passing+.409*panes);
  light+=rail*spill*(.183+.817*max(.0,n.x+n.y*.415));
+ vec3 amber=vec3(1.,.801,.52)*sweep;
+ light+=rail*amber*(.24+lambert(n,head));
+ spill+=amber;
  spec+=glint(reflected,head,vec3(1.,.91,.76),sweep*rail*2.602);
  #ifdef STREAM
    float contour=cos(reflected.z*31.+P.z*4.59);
@@ -210,7 +243,11 @@ void main(){
  #ifdef GLASS
     gl_FragColor=vec4(vec3(.438,.67,.733)+spec*.194,.064+rim*.29+min(.19,length(spec)*.18));return;
  #endif
- #ifdef HAZE
+ #if defined(HAZE) && defined(TRAIN)
+    float r=length(2.*U-1.);
+    float halo=.24*exp(-6.*r*r)+1.41*exp(-34.*r*r);
+    gl_FragColor=vec4(C,halo*run*max(.0,-dir.z));return;
+ #elif defined(HAZE)
     float soft=pow(max(0.,1.-abs(2.*U.x-1.)),1.04)*(1.-smoothstep(.53,1.,1.-U.y));
     gl_FragColor=vec4(C,soft*(.043+.031*pore.r)*(.52+.55*shafts));return;
  #endif
@@ -226,6 +263,9 @@ void main(){
     colour+=base*.088;
  #endif
  float fog=1.-exp(-.033*max(.0,dist-2.46));
+ #ifdef TRAIN
+   fog=1.-(1.-fog)*run;
+ #endif
  colour=mix(colour,vec3(.031,.044,.064)+spill*.039,fog);
  colour*=min(1.86,exposure);
  colour=colour/(1.+.26*colour);

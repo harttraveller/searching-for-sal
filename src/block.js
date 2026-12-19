@@ -102,8 +102,8 @@ export function prepare() {
       'MARKET',
       '—  ✦  —',
       'FALL PRODUCE',
-      'Macouns   $2 / lb',
-      'Sugar pumpkins  3 for $10',
+      'Apples   $2 / lb',
+      'Pumpkins  3 for $10',
       'Cider • hot or cold',
       'Mums   2 for $9',
       '~ From Red Hook ~',
@@ -254,7 +254,7 @@ function fitLights(id) {
       id === 1
         ? 3.03
         : id === 5
-          ? 2.427
+          ? (i < 2 ? 2.97 : 2.427) // Raise the two stage shades above the house rules.
           : id === 6
             ? 2.745
             : id === 4 && i === 2
@@ -360,6 +360,10 @@ function retail(i, left) {
     );
     for (const x of [-3.61, -1.54, -0.15, 1.41, 2.96]) wall(x, 1.68, 0, 0.14, 3.36, 0.23, c);
     for (const x of [-3.36, -1.12, 1.12, 3.36]) pendant(x, 2.51, -0.48);
+    // The Market's corner post, just above the delivery man's cap.
+    box(4.73, 2.031, 0.288, 0.367, 0.211, 0.011, brass);
+    plane(4.73, 2.031, 0.295, 0.357, 0.201, 0xffffff,
+      label('marketNoSmoking', 'NO|SMOKING', '#fff3db', '#a92d22', 'Arial', 1.78), 0, 0, 0, 'sign');
     plane(-4.614, 1.52, 0.303, 0.325, 0.43, 0xfffaff, 'flyer', 0, 0, -0.086);
     plane(
       -4.614,

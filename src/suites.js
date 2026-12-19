@@ -344,8 +344,10 @@ function books(x, y, z, n) {
 function lamp(x, y, z, c) {
   rod(x, y + 0.02, z, 0.107, 0.031, brass);
   rod(x, y + 0.199, z, 0.013, 0.393, brass);
-  add('cap', x, y + 0.36, z, 0.292, 0.213, 0.292, c);
-  bulb(x, y + 0.252, z, 0.095);
+  // Put the light inside the shade. Its fabric dims along with the bulb
+  // when the switch is worked, as on the standing lamps.
+  add('cap', x, y + 0.36, z, 0.292, 0.213, 0.292, c, 'white', 0, 0, 0, 'glow');
+  bulb(x, y + 0.339, z, 0.095);
 }
 function roller(x, y, z, s, c) {
   group(
@@ -391,29 +393,33 @@ function bath(s, c) {
   lightSwitch(s * 2.5, 1.32, -7.27, (s * pi) / 2, { into: 1.0, within: 1.4 });
   const tub = s * 4.343;
   // Hollow enamel tub, soap tray, mixer taps and riser.
-  bathtub(tub, -6.609, s, 1.984, 2, residence);
+  const { outlet, basin } = bathtub(tub, -6.609, s, 1.984, 2, residence);
   rod(tub, 0.993, -7.689, 0.021, 1.926, steel);
   rod(tub, 1.941, -7.543, 0.017, 0.321, steel, half);
   rod(tub, 1.877, -7.391, 0.078, 0.095, steel);
   // A short spout between the two mixer handles, which turn.
-  rod(tub, 0.6, -7.66, 0.016, 0.07, steel, half);
+  line(tub, 0.6, -7.689, tub, 0.6, outlet, 0.016, steel);
+  rod(tub, 0.593, outlet, 0.019, 0.04, steel);
   taps(
     tub,
     0.592,
-    -7.622,
-    0.42,
+    outlet,
+    0.592 - basin,
     sides.map((t) => [tub + t * 0.088, 0.644, -7.641, () => disc(tub + t * 0.088, 0.644, -7.641, 0.043, 0.117, steel), t * s < 0 ? 'hot tap' : 'cold tap', 1.6, 'z']),
     'bath',
     0.011,
   );
-  box(tub, 0.483, -6.621, 0.887, 0.024, 0.187, walnut, 'wood');
-  round(tub, 0.522, -6.62, 0.113, 0.051, 0.088, tea);
+  const tray = residence === 2 || residence === 8;
+  if (tray) {
+    box(tub, 0.494, -6.621, 0.887, 0.024, 0.187, walnut, 'wood');
+    round(tub, 0.532, -6.62, 0.113, 0.051, 0.088, tea);
+  }
   // Sink and tiled medicine cabinet.
   const sink = s * 2.917;
   const seat = s * 3.593;
   const people = homes[residence][0] === studios ? household(residence, s) : upper[residence];
   bathroom(people[0], s, sink, seat, tub, X, -6.642, 2.35, 2.375);
-  suiteWashroom(sink, tub, seat, s, c, people);
+  suiteWashroom(sink, tub, seat, s, c, people, tray);
   rod(s * 3.348, 1.472, -5.557, 0.019, 0.91, brass, 0, half);
   box(s * 3.361, 1.129, -5.592, 0.611, 0.728, 0.043, c, 'pinetwill');
   for (let j = 0; j < 2; j++) box(s * 3.361, 0.837 + j * 0.059, -5.618, 0.607, 0.027, 0.009, enamel);
@@ -1164,6 +1170,11 @@ function studio(n, s) {
     title = s < 0 ? t : u;
   const c = s < 0 ? homes[n][2] : [navy, scarlet, tea, rose][Math.floor(n / 2) % 4];
   bath(s, c);
+  if (n === 4 && s < 0) {
+    // Jules enters along the narrow passage beside the kitchen. Aim down
+    // it to the pendant over the rug, well past the bathroom light.
+    lightSwitch(-0.061, 1.32, -7.21, -half, { into: 2.4, within: 4.1 });
+  }
 
   group(0.426 * s, 0, -4.57, s * half, () => kitchen(3.016, c, n + s, s));
   workshop(n, s, c, title);
@@ -1706,7 +1717,8 @@ function penthouse(n, c, title) {
       for (let j = 0; j < 5; j++) box(2.931 + j * 0.429, 1.409, -2.624, 0.016, 2.802, 0.023, brass);
       friday(c);
       group(3.409, 0, -2.051, -half, () => sofa(0, 0, -1, c));
-      archive(-4.56, -4.109, half, n, title);
+      // Leave the whole Perry Street sash, including its casing, clear.
+      archive(-4.56, -5.45, half, n, title);
 
       // Separate counter seating leaves the telescope sight line clear.
       handhold('breakfast counter', point(-2.388, 0, -5.719), point(-1.388, 0, -5.719), 1.932, 0.688, 0.899);
@@ -1765,7 +1777,7 @@ function refractor() {
   const along = (t) => [0, 1.695 + Math.sin(tilt) * t, Math.cos(tilt) * t],
     dark = () => day.hour % 24 >= 18.6 || day.hour % 24 < 6.6,
     // The eye is set down past the object glass, clear of the tube.
-    glass = { box: [0.16, 0.16, 0.2], reach: 1.5, at: along(0.8) };
+    glass = { box: [0.28, 0.4, 0.42], reach: 1.85, at: along(0.8), fine: 0.11 };
   scope(...along(-0.99), {
     ...glass,
     title: ['Look through the telescope', 'Step back'],

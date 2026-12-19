@@ -43,18 +43,11 @@ export function ballast(id) {
       const a = i * 2.4 + id,
         w = r(0.084, 0.213),
         radius = 0.144 + 0.009 * i;
-      plane(
-        sin(a) * radius,
-        0.008 + r(0.0, 0.014),
-        radius * cos(a),
-        w,
-        w,
-        [0xeb9428, 0xb65121, 0xba862d, 0x853024][i % 4],
-        'maple',
-        a,
-        -1.436 + r(-0.081, 0.061),
-        r(-0.044, 0.043),
-      );
+      // The tips of a curled maple leaf rest on the wet membrane.
+      const reach = Math.max(radius, 0.131 + 0.38 * w);
+      add('mapleDome', sin(a) * reach, 0.00029, reach * cos(a),
+        w, r(0.002, 0.006), w, [0xeb9428, 0xb65121, 0xba862d, 0x853024][i % 4],
+        'maple', 0, a + r(-0.37, 0.37) + r(-0.11, 0.11), 0, 'petal');
     }
     for (let i = 0; i < 9; i++) {
       const a = r(0, 6.283);

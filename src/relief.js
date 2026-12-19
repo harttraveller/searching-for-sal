@@ -191,7 +191,9 @@ export const closeSurface = `
    vec3 r1=cross(a2,n),r2=cross(n,a1);
    float area=dot(a1,r1);
    vec3 bump=(r1*dFdx(h)+r2*dFdy(h))*(sign(area)/max(abs(area),2.e-12));
-   vec3 perturb=clamp(bump,vec3(-.63),vec3(.63));
+   // Derivatives are unreliable on quads straddling the distance cutoff.
+   // Fade after differentiation so even a saturated spike dies inside it.
+   vec3 perturb=clamp(bump,vec3(-.63),vec3(.63))*(1.-smoothstep(1.26,1.49,dist));
    // Small ridges still face the sky and the opposite shop window in
    // open shade. Use that soft direction for shallow relief.
    float sideLight=dot(perturb,normalize(vec3(-.623,.397,.641)));
@@ -213,5 +215,10 @@ export const leavesOfPaper = `
    float back=max(0.,dot(-n,sun));
    irradiance=max(irradiance,vec3(.501,.412,.31))+vec3(.29,.218,.14)*(.44+.68*back)*(1.-.67*ink);
    albedo=mix(albedo,tex.rgb*C,.8)*(1.+macro*rough-.325*rim);
+   // Keep ink and stock on the same side of the film shoulder at night.
+   float white=max(irradiance.r,max(irradiance.g,irradiance.b));
+   float limit=mix(1.21,.82,night)/max(.5,exposure);
+   irradiance*=min(1.,limit/max(.001,white));
+   roomDirect*=1.-.84*night;
    spec*=.14;
  #endif`;

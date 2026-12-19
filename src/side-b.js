@@ -25,7 +25,7 @@ import { paperFish } from './sideb/fish.js';
 import { reelDeck } from './sideb/reel.js';
 import { windows, tearOffs } from './sideb/window.js';
 import { slip } from './sideb/sheet.js';
-import { brolly, sideBDoor } from './sideb/answers.js';
+import { sideBDoor } from './sideb/answers.js';
 import { drawOut } from './sideb/first-bins.js';
 import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
@@ -584,7 +584,7 @@ function rainCheck() {
     pole(0, 0.201, 0, 0.118, 0.004, 0x251d1b);
     solid(0, 0.43, 0, 0.19, 0.855, 0.191);
     for (let j = 0; j < 2; j++) ring(0, 0.172 - j * 0.118, 0, 0.127, 0.008, brass, pi / 2);
-    brolly(() => group(
+    group(
       0,
       0.204,
       0,
@@ -623,7 +623,7 @@ function rainCheck() {
       1,
       0,
       -0.117,
-    ));
+    );
   });
 }
 export function sideB() {

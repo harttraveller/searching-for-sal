@@ -1,7 +1,8 @@
 // The working parts of a kitchen, a bathroom and a room, built once and
 // used by every flat: see flats.js, suites.js and plumbing.js for where
 // each is stood. What is found inside comes from larder.js.
-import { add, ball, box, group, line, pi, plane, pole, ring, solid } from '../render.js';
+import { CylinderGeometry, Vector3 } from 'three';
+import { add, animateParts, ball, box, group, line, pi, plane, pole, ring, shapes, solid } from '../render.js';
 import {
   appear,
   brass,
@@ -285,18 +286,48 @@ export function kettleSteam(x, y, z) {
 export function taps(sx, sy, sz, fall, handles, voice = 'tap', r = 0.0075) {
   let open = 0;
   const at = spot(sx, sy, sz);
+  const water = 0xdcecf0, floor = sy - fall;
+  // The jet narrows as it accelerates. Its open ends meet the aerator
+  // and a small splash on the basin, without a pair of bright end caps.
+  shapes.tapJet ??= new CylinderGeometry(0.5, 0.33, 1, 12, 1, true);
   const wake = appear(
     sx,
     sy,
     sz,
     () => open > 0,
     () => {
-      pole(sx, sy - fall / 2, sz, r, fall, 0xcfe3ea, 'white', 'dew');
-      pole(sx, sy - fall + 0.002, sz, r * 4.5, 0.004, 0xdcecf0, 'white', 'dew');
+      add('tapJet', sx, sy - fall / 2, sz, 2 * r, fall, 2 * r, water, 'white', 0, 0, 0, 'tapwater');
+      ball(sx, floor, sz, 5 * r, 2.4 * r, 5 * r, water, 'white', 'tapwater');
     },
     0.12,
     true,
   );
+  // Staggered groups of droplets follow short ballistic arcs. They sleep
+  // with the tap off and start only after the jet has reached the bowl.
+  let start = 0;
+  const radius = new Vector3();
+  const spray = [0, 1, 2].map((j) => animateParts(
+    sx, floor, sz,
+    (m) => {
+      const elapsed = (performance.now() - start) / 1000 - 0.12;
+      if (!open || elapsed < 0) {
+        m.makeScale(0.00001, 0.00001, 0.00001);
+        return !open;
+      }
+      const flight = 0.12 + 0.024 * j,
+        f = (elapsed / flight + j / 3) % 1,
+        size = 0.35 + 1.25 * f;
+      m.makeRotationY(elapsed * (j + 2)).scale(radius.set(size, 1, size));
+      m.setPosition(0, 4.905 * flight * flight * f * (1 - f), 0);
+    },
+    () => {
+      for (let i = 0; i < 3; i++) {
+        const a = 2.1 * i + j, d = r * (2.1 + 0.54 * i);
+        ball(sx + Math.cos(a) * d, floor, sz + Math.sin(a) * d, 0.003, 0.005, 0.003, water, 'white', 'tapwater');
+      }
+    },
+    12,
+  ));
   for (const [x, y, z, build, title = 'tap', turn = 1.5, axis = 'y'] of handles)
     swing(
       x,
@@ -313,6 +344,8 @@ export function taps(sx, sy, sz, fall, handles, voice = 'tap', r = 0.0075) {
         reach: 1.5,
         then: (on, audio) => {
           open += on ? 1 : -1;
+          if (on && open === 1) start = performance.now();
+          for (const motion of spray) motion.asleep = false;
           wake();
           audio.fixture(voice, open > 0, at);
         },

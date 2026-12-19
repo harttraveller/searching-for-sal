@@ -22,7 +22,7 @@ import { benchAndBasket } from './streetworks/bench.js';
 import { touch } from './touch.js';
 import { leadAndBowl } from './streetworks/lead.js';
 import * as T from 'three';
-import { loosePlate, standpipeCap } from './street-answers/fittings.js';
+import { standpipeCap } from './street-answers/fittings.js';
 const { cos, sin } = Math;
 const steel = 0xb5b5ac,
   dark = 0x242328,
@@ -122,25 +122,22 @@ function regulations(x, z, side, meter) {
     pole(0, 0.059, 0, 0.104, 0.118, iron);
     for (let k = 0; k < 52; k++)
       add('pole', 0, 0.176 + 0.038 * k, 0.039, 0.012, 0.009, 0.012, 0x171916, 'white', pi / 2);
-    // The plate hangs on its top bolt: src/street-answers/fittings.js.
-    loosePlate(0, 2.852, 0, () => {
-      box(0, 2.655, 0, 0.459, 0.641, 0.017, steel);
-      plane(0, 2.655, 0.0098, 0.451, 0.631, 0xffffff, 'streetClean', 0, 0, 0, 'sign');
-      plane(0, 2.655, -0.0098, 0.451, 0.631, 0xffffff, 'streetClean', pi, 0, 0, 'sign');
-    });
+    // Both signs bolt to the pavement side of the post, just clear of its face.
+    box(0, 2.655, 0.05, 0.459, 0.641, 0.017, steel);
+    plane(0, 2.655, 0.059, 0.451, 0.631, 0xffffff, 'streetClean', 0, 0, 0, 'sign');
+    for (const j of [2.424, 2.956]) add('nut', 0, j, 0.062, 0.015, 0.009, 0.015, iron, 'white', pi / 2);
     if (meter) {
-      box(0, 2.098, 0, 0.449, 0.441, 0.018, green);
+      box(0, 2.098, 0.05, 0.449, 0.441, 0.018, green);
       plane(
         0,
         2.098,
-        0.012,
+        0.06,
         0.433,
         0.421,
         0xffffff,
         label('parking', '2 HOUR|METERED|8 am – 7 pm|MON – SAT', '#e9e5da', '#1d573f', 'Arial', 1.1),
       );
     }
-    for (let j of [2.459, 2.852]) add('nut', 0, j, 0.013, 0.024, 0.019, 0.024, iron, 'white', pi / 2);
   });
 }
 function munimeter() {

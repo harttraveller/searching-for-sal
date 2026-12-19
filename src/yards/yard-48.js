@@ -70,6 +70,7 @@ function ivyWall() {
       const lx = x + r(-0.2, 0.2),
         ly = y + r(-0.14, 0.12);
       if (Math.abs(lx - nest.x) < 0.3 && Math.abs(ly - nest.y) < 0.26) continue;
+      if (Math.hypot(lx - bulkhead.x, ly - bulkhead.y) < 0.29) continue;
       const s = r(0.13, 0.24),
         red = ly > 1.6 || r() < 0.5;
       blade(lx, ly, face - r(0.02, 0.14), s, s * 1.05, pi + r(-0.9, 0.9), r(0.2, 1.4), red ? ivyRed[Math.floor(r(0, 7))] : ivyGreen[Math.floor(r(0, 3))], 'figLeaf', r(-0.5, 0.5));
@@ -178,15 +179,15 @@ function web() {
 function lamp() {
   const { x, y } = bulkhead;
   group(x, y, face, 0, () => {
-    box(0, 0, -0.03, 0.22, 0.16, 0.06, 0x2a2e2a, 'white', 0, 0, 0, 'metal');
-    for (let k = 0; k < 3; k++) box(0, -0.05 + k * 0.05, -0.068, 0.2, 0.008, 0.008, 0x1f221f, 'white', 0, 0, 0, 'metal');
+    box(0, 0, -0.07, 0.22, 0.16, 0.14, 0x2a2e2a, 'white', 0, 0, 0, 'metal');
+    for (let k = 0; k < 3; k++) box(0, -0.05 + k * 0.05, -0.173, 0.2, 0.008, 0.008, 0x1f221f, 'white', 0, 0, 0, 'metal');
     line(0.11, 0, -0.02, 0.4, 0, -0.02, 0.012, 0x6a6a62, 'pole', 'white', 'metal');
     line(0.4, 0, -0.02, 0.4, -0.25, -0.02, 0.012, 0x6a6a62, 'pole', 'white', 'metal');
   });
   let on = true;
   const bulb = capture(() => {
-    box(x, y, face - 0.05, 0.17, 0.12, 0.03, 0xffd59a, 'white', 0, 0, 0, 'glow');
-    wallPool(x, y - 0.2, face - 0.2, 1.9, 1.8, 0x6a4418, pi);
+    box(x, y, face - 0.152, 0.17, 0.12, 0.036, 0xffd59a, 'white', 0, 0, 0, 'glow');
+    wallPool(x, y - 0.2, face - 0.04, 1.65, 1.55, 0x513416, pi);
     floorPool(x, 0.0, -11.9, 1.6, 1.4, 0x3a2410);
   });
   // The pull cord, a bootlace with a cotton reel on the end.
@@ -483,8 +484,14 @@ function ground() {
   // The warm centre: the bulb strings over the crates and the walk.
   floorPool(0.2, 0, -13.5, 8.4, 2.6, 0x5a3a14);
   floorPool(0.0, 0, -15.6, 7.4, 3.6, 0x3a2610);
-  floorPool(4.3, 0.31, -12.8, 1.2, 1.4, 0x6a4418);
-  wallPool(4.9, 1.2, -13.2, 2.8, 2.0, 0x4a3012, -pi / 2);
+  // A shaded work light screwed to the fence over the milk crates.
+  box(4.865, 1.58, -13.1, 0.065, 0.23, 0.14, 0x273633, 'white', 0, 0, 0, 'metal');
+  line(4.86, 1.64, -13.1, 4.598, 1.64, -13.1, 0.016, 0x263732);
+  pole(4.598, 1.603, -13.1, 0.031, 0.1, 0x182f29);
+  add('cap', 4.598, 1.52, -13.1, 0.301, 0.12, 0.301, 0x385047, 'white', 0, 0, 0, 'metal');
+  ball(4.598, 1.465, -13.1, 0.123, 0.124, 0.123, 0xffdc99, 'white', 'glow');
+  floorPool(4.3, 0.31, -12.8, 1.36, 1.4, 0x483214);
+  wallPool(4.864, 1.08, -13.1, 1.88, 1.48, 0x42290f, -pi / 2);
   doorLampPools(2.517, -1);
 }
 

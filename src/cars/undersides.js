@@ -11,7 +11,8 @@
 // under it) or is in a mode that does not collide ('alloy', 'vinyl', the
 // oil's own modes), so the hiding places under three of the cars and the
 // ways to them are as they were.
-import { add, ball, box, line, plane, ring, animateParts, eye, point } from '../render.js';
+import { add, ball, box, line, plane, ring, animateParts, group } from '../render.js';
+import { tabby } from '../tabby.js';
 import { touch } from '../touch.js';
 import { worked } from '../works.js';
 
@@ -88,48 +89,11 @@ export function underside(index, type, taxi) {
 function cat() {
   const x = 0.25,
     z = 0.55,
-    fur = [0x2a1d16, 0x6e3d1e, 0x1a1411, 0x9b5a2b, 0x3a2a20];
-  ball(x, 0.06, z, 0.17, 0.11, 0.3, fur[0], 'white', 'vinyl');
-  for (let k = 0; k < 9; k++) {
-    const u = ((k * 37) % 11) / 11 - 0.5,
-      v = ((k * 53) % 13) / 13 - 0.5;
-    ball(x + u * 0.1, 0.085 + 0.02 * Math.cos(k), z + v * 0.24, 0.07, 0.05, 0.09, fur[k % 5], 'white', 'vinyl');
-  }
-  for (const s of [-1, 1]) ball(x + 0.045 * s, 0.018, z + 0.16, 0.04, 0.03, 0.06, fur[2], 'white', 'vinyl');
-  // The tail wrapped round her side.
-  for (let k = 0; k < 7; k++) {
-    const a = -0.4 + k * 0.32;
-    add('ball', x - 0.1 * Math.cos(a), 0.022, z - 0.12 + 0.12 * Math.sin(a), 0.035, 0.03, 0.06, fur[k % 2 ? 0 : 3], 'white', 0, a, 0, 'vinyl');
-  }
-  const st = { goal: 0, s: 0, last: 0 };
-  const head = animateParts(
-    x,
-    0.11,
-    z + 0.17,
-    (m) => {
-      const t = performance.now() / 1000,
-        dt = Math.min(0.05, Math.max(0, t - st.last));
-      st.last = t;
-      st.s += Math.sign(st.goal - st.s) * Math.min(Math.abs(st.goal - st.s), dt * 2.5);
-      m.makeRotationY(st.s * 0.9);
-      return st.s === st.goal;
-    },
-    () => {
-      ball(x, 0.11, z + 0.19, 0.11, 0.09, 0.1, fur[1], 'white', 'vinyl');
-      ball(x + 0.02, 0.1, z + 0.235, 0.05, 0.04, 0.04, fur[4], 'white', 'vinyl');
-      for (const s of [-1, 1]) {
-        add('cap', x + 0.035 * s, 0.165, z + 0.18, 0.035, 0.045, 0.02, fur[s > 0 ? 2 : 3], 'white', 0, 0, -0.25 * s, 'vinyl');
-        // Eyes that catch the street's light.
-        ball(x + 0.027 * s, 0.12, z + 0.236, 0.016, 0.011, 0.008, 0xc8d24a, 'white', 'glow');
-        ball(x + 0.027 * s, 0.12, z + 0.2405, 0.004, 0.01, 0.004, 0x0a0806, 'white', 'alloy');
-      }
-    },
-    3,
-  );
+    st = { goal: 0, s: 0, last: 0 };
+  group(x, 0, z, 0, () => tabby(st));
   let found = false;
   touch(x, 0.1, z + 0.15, 0.14, 1.2, () => (st.goal ? 'Leave her be' : 'Hold out a hand to the cat'), (audio, notify) => {
     st.goal = st.goal ? 0 : 1;
-    head.asleep = false;
     audio.cars?.('mew');
     if (st.goal) notify('She looks at the hand and does not come out. Tortoiseshell, the poster said.', 3600);
     if (!found) {

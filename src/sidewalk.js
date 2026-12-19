@@ -16,10 +16,9 @@ export const writer = [-1.94, -9.65],
   phone = [-3.452, -2.676],
   reader = [12.802, -0.044];
 // The three who stand on the block keep hours, as the shops do (hours.js):
-// the writer packs up when Village Coffee shuts and chains its tables, the
-// Market's man has a last cigarette after closing, and nobody reads a paper
-// on the pavement once the light has gone. `here` says who is out now, and
-// each one's collision goes home with them.
+// the writer packs up before Village Coffee shuts, the Market's man takes
+// short breaks, and the paper is brought out in the evening. `here` says
+// who is out now, and each one's collision goes home with them.
 export const here = [true, true, true],
   bodies = new Set();
 const stood = [[], [], []];

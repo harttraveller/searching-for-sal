@@ -738,7 +738,7 @@ function weights() {
       { who: 'lucy', head: 'TAXI & LIMOUSINE COMMISSION|Lost Property Unit • City of New York|INQUIRY RECEIPT', pen: 'felt' },
       0.02,
     );
-    framed(9, 0.603, 1.417, -0.127, 0.462, 0, wood, -0.062);
+    framed(artFor('sol', 11), 0.603, 1.417, -0.127, 0.462, 0, wood, -0.062);
   });
   armchair(-2.167, -3.399, 0.41, 0x8f4422, true);
   standardLamp(-2.897, -3.855, 1.652);
@@ -865,7 +865,7 @@ function artie() {
       ],
     );
     if (!hangOn('artie:wall0', 0.494, 1.618, -0.16, 0, 0.671, 0.671)) framed(13, 0.494, 1.618, -0.164, 0.671, 0, wood);
-    framed(15, -0.241, 1.676, -0.164, 0.561, 0, wood, -0.027);
+    framed(artFor('artie', 16), -0.241, 1.676, -0.164, 0.561, 0, wood, -0.027);
     // Cut from the paper in March 2017 and never taken down.
     tack(
       'artieClip',
@@ -891,7 +891,7 @@ function artie() {
         const reading = Array.from({ length: 28 }, (_, k) => (k * 17 + i * 37) % 98);
         books(reading, -1.001, y + 0.031, 0.168, i % 2 ? 1.41 : 1.089, 0.291);
         if (i % 2) stack([i * 11, 8, 73, 99], 0.724, y + 0.032, 0.069, 0.066);
-        else framed([6, 0, 14][i / 2], 0.618, y + 0.209, 0.063, 0.324, -0.04, brass);
+        else framed(artFor('artie', 10 + i / 2), 0.618, y + 0.209, 0.063, 0.324, -0.04, brass);
       }
     }
   });
@@ -953,7 +953,7 @@ function ed() {
   });
   if (!hangOn('ed:wall0', -4.79, 1.7, -0.53, half, 0.6, 0.6)) framed(13, -4.792, 1.86, -1.233, 0.783, half);
   // (clear of the fire-escape door's casing, which it used to overlap)
-  framed(4, -4.792, 1.75, -2.176, 0.608, half);
+  framed(13, -4.792, 1.75, -2.176, 0.608, half);
   group(-4.647, 0, -3.667, half, () => {
     wallBooks(0, 1.769, 0, 1.204, [12, 4, 6, 61, 22, 24, 33, 41, 32, 91]);
     wallBooks(0, 2.258, 0, 1.204, [10, 18, 65, 51, 52, 93, 81, 84, 23, 66, 90, 4, 3]);
@@ -1030,7 +1030,7 @@ function posterBoards() {
   group(-4.631, 0, -2.651, half, () =>
     wallBooks(0, 1.327, 0, 1.254, [25, 44, 19, 87, 93, 66, 29, 14, 3, 7, 82]),
   );
-  framed(9, 4.793, 1.936, -1.894, 0.866, -half);
+  framed(artFor('rosie', 14), 4.793, 1.936, -1.894, 0.866, -half);
 }
 function gambit() {
   // The second-hand bookcase is missing its foot rail. A captured rook
@@ -1046,7 +1046,7 @@ function gambit() {
     }
     for (let s of [-1, 1]) wall(0.897 * s, 1, 0, 0.061, 2.011, 0.318, wood, 'wood');
     wall(0, 1, -0.159, 1.758, 2.024, 0.037, wood, 'wood');
-    framed(7, -0.207, 2.356, 0, 0.677, 0.06, wood);
+    framed(artFor('gia', 10), -0.207, 2.356, 0, 0.677, 0.06, wood);
     group(0.219, 0.014, 0.141, -0.462, () => {
       line(0, 0, 0, 0, 0, 0.009, 0.0141, wood);
       line(0, 0, 0.009, 0, 0, 0.023, 0.007, wood, 'twig');
@@ -1149,7 +1149,7 @@ function barre() {
       );
     }
   });
-  framed(3, -4.817, 1.801, -1.241, 0.743, half, wood, -0.031);
+  framed(artFor('nina', 10), -4.817, 1.801, -1.241, 0.743, half, wood, -0.031);
 }
 export function evenings(id, j) {
   if (j === 1) {

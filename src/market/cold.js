@@ -5,7 +5,7 @@
 // three dozen pasticciotti for Saturday's repast that are not for sale.
 // Behind the freezer, by the warm grille, is where the cat keeps things.
 // Built in the world frame, as the rest of the shop is.
-import { add, ball, box, group, line, pi, plane, pole, ring, solid } from '../render.js';
+import { add, ball, box, group, line, pi, plane, pole, ring, solid, wall } from '../render.js';
 import { swing } from '../works.js';
 import { touch } from '../touch.js';
 import { egg, generator } from '../eggs/kit.js';
@@ -130,25 +130,44 @@ function cooler() {
 function freezer() {
   // Its back a hand off the north wall, for the compressor's air.
   group(-11.15, 0, -2.26, 0, () => {
-    solid(0, 0.43, 0, 1.2, 0.86, 0.68);
-    box(0, 0.43, 0, 1.2, 0.8, 0.68, 0xd9d4c7);
+    // An insulated chest with room for a visitor below the open lid.
+    wall(0, 0.158, 0, 1.2, 0.244, 0.68, 0xd9d4c7);
     box(0, 0.035, 0, 1.18, 0.07, 0.66, 0x3b3b38);
-    box(0, 0.82, 0, 1.21, 0.04, 0.69, 0x9a9b97, 'white', 0, 0, 0, 'metal');
-    // The well, frosted, and what is in it.
-    box(0, 0.79, 0, 1.1, 0.02, 0.58, 0xe7eef0);
+    for (const s of [-1, 1]) {
+      wall(s * 0.571, 0.57, 0, 0.058, 0.58, 0.68, 0xd9d4c7);
+      wall(0, 0.57, s * 0.311, 1.084, 0.58, 0.058, 0xd9d4c7);
+      box(s * 0.57, 0.839, 0, 0.07, 0.04, 0.69, 0x9a9b97, 'white', 0, 0, 0, 'metal');
+      box(0, 0.839, s * 0.31, 1.07, 0.04, 0.07, 0x9a9b97, 'white', 0, 0, 0, 'metal');
+    }
+    // A raised shelf at the back, two rows of pints above the deep bin.
+    wall(0, 0.29, 0, 1.084, 0.02, 0.564, 0xe7eef0);
+    wall(0, 0.66, -0.152, 1.084, 0.02, 0.26, 0xe7eef0);
+    // The lid light catches the shelf and its stock, as in the dairy case.
+    plane(0, 0.671, -0.152, 1.082, 0.258, 0x788c97, 'white', 0, -pi / 2, 0, L);
+    solid(0, 0.713, -0.15, 1.012, 0.086, 0.212);
+    box(0, 0.681, -0.024, 1.084, 0.022, 0.008, 0x9a9b97);
     const r = generator(4646);
     for (let k = 0; k < 18; k++) {
       const x = -0.46 + (k % 9) * 0.115,
-        z = -0.2 + Math.floor(k / 9) * 0.12;
-      pole(x, 0.83, z, 0.045, 0.08, [0xf0e6cf, 0x6b3f2a, 0xd88aa0, 0xece3b8][Math.floor(r() * 4)]);
-      pole(x, 0.871, z, 0.046, 0.006, [0x8c2a24, 0x284a76, 0x3d6a3a][k % 3]);
+        z = -0.21 + Math.floor(k / 9) * 0.12;
+      pole(x, 0.71, z, 0.045, 0.08, dim([0xf0e6cf, 0x6b3f2a, 0xd88aa0, 0xece3b8][Math.floor(r() * 4)], 0.71), 'white', L);
+      pole(x, 0.753, z, 0.046, 0.006, dim([0x8c2a24, 0x284a76, 0x3d6a3a][k % 3], 0.75), 'white', L);
+    }
+    for (let k = 0; k < 3; k++)
+      add('ball', -0.05 + k * 0.14, 0.34, 0.13, 0.12, 0.08, 0.17, k % 2 ? 0x4f8a3c : 0x5d9a48, 'white', 0, 0.1 * k, 0);
+    add('cap', 0.416, 0.35, 0.13, 0.19, 0.1, 0.2, 0xdfe9ee, 'white', 0, 0.4, 0, 'petal');
+    // A foil tray with the tape on it, for after Saturday's Mass.
+    // Its wire basket hooks over the front edge, clear of the lid gasket.
+    for (const x of [-0.5, -0.16]) {
+      line(x, 0.582, 0.032, x, 0.817, 0.28, 0.004, wire);
+      pole(x, 0.7, 0.267, 0.004, 0.236, wire);
+      line(x, 0.58, 0.032, x, 0.58, 0.267, 0.004, wire);
     }
     for (let k = 0; k < 6; k++)
-      add('ball', -0.4 + k * 0.14, 0.82, 0.18, 0.12, 0.04, 0.17, k % 2 ? 0x4f8a3c : 0x5d9a48, 'white', 0, 0.2 * k, 0);
-    add('cap', 0.32, 0.83, 0.0, 0.24, 0.07, 0.3, 0xdfe9ee, 'white', 0, 0.4, 0, 'petal');
-    // A foil tray with the tape on it, for after Saturday's Mass.
-    box(-0.3, 0.84, 0.02, 0.3, 0.03, 0.2, 0xb7bbbd, 'white', 0, 0.1, 0, 'metal');
-    group(-0.3, 0.8565, 0.02, 0.1, () => slip('mkTray', 0, 0, 0, 0.16, 0xe9dcb4, 0, -pi / 2, 0, 1.02));
+      line(-0.5, 0.58, 0.032 + k * 0.047, -0.16, 0.58, 0.032 + k * 0.047, 0.004, wire);
+    solid(-0.33, 0.595, 0.14, 0.32, 0.038, 0.215);
+    box(-0.33, 0.599, 0.13, 0.3, 0.03, 0.2, 0xb7bbbd, 'white', 0.1, 0, 0, 'metal');
+    group(-0.33, 0.6155, 0.13, 0.1, () => slip('mkTray', 0, 0, 0, 0.16, 0xe9dcb4, 0, -pi / 2, 0, 1.02));
     // The power lamp, green, on the front.
     box(0.5, 0.74, 0.342, 0.012, 0.012, 0.004, 0x7cf06a, 'white', 0, 0, 0, 'glow');
     // The lid lifts on its hinges at the back.
@@ -159,6 +178,7 @@ function freezer() {
       -1.2,
       {
         axis: 'x',
+        shut: [0, 0.895, 0, 1.22, 0.07, 0.7],
         title: ['Lift the freezer lid', 'Shut the freezer lid'],
         sound: 'none',
         kind: 'lid',
@@ -169,6 +189,7 @@ function freezer() {
       () => {
         box(0, 0.895, 0, 1.22, 0.07, 0.7, 0xd9d4c7);
         box(0, 0.86, 0, 1.12, 0.004, 0.6, 0x9aa0a0);
+        box(0, 0.85, 0.17, 0.48, 0.016, 0.04, icy, 'white', 0, 0, 0, L);
         box(0, 0.9, 0.355, 0.4, 0.03, 0.025, 0x9a9b97, 'white', 0, 0, 0, 'metal');
       },
     );

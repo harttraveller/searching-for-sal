@@ -85,15 +85,54 @@ for (const g of [G1, G2, G3]) g.r = (g.n * PITCH) / tau;
 G1.a0 = G2.line;
 G2.a0 = G2.line + pi + pi / G2.n - (G1.a0 - G2.line) * (G1.n / G2.n);
 G3.a0 = G3.line + pi + pi / G3.n - (G2.a0 - G3.line) * (G2.n / G3.n);
-const BELT_Z = 1.885;
+// Run the belt along the rear lip, clear of the view up into the wheel.
+const BELT_Z = 1.824;
 const P1 = { x: G3.x, y: G3.y, r: 0.022 };
-const SHAFT = { x: -0.075, y: 0.2, z0: BAY.z0 - 0.01, z1: 1.975 };
+const SHAFT = { x: -0.122, y: 0.2, z0: BAY.z0 - 0.01, z1: 1.975 };
 const P2 = { x: SHAFT.x, y: SHAFT.y, r: 0.03 };
 
 // ---- Pools of instances drawn after the street ---------------------------
 const pools = [];
+// Inside the sealed bay the sources are the caged lamp and the opening,
+// not the sun above the car. Keep this small lighting pass on its own
+// meshes, after the depth mask, so the light cannot spill onto the road.
+const compartment = `
+uniform sampler2D diffuseTex, grain;
+uniform bool baking;
+uniform float exposure;
+varying vec3 P, N, C;
+varying vec2 U;
+void main(){
+  if(baking)discard;
+  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
+  vec3 eye=normalize(cameraPosition-P);
+  vec3 lamp=vec3(${CX - 0.13},.33,${CZ - 1.86})-P;
+  vec3 hatch=vec3(${CX},.018,${CZ - 1.97})-P;
+  float reach=1./(.42+12.*dot(lamp,lamp));
+  float hit=max(0.,dot(n,normalize(lamp)));
+  float cool=max(0.,dot(n,normalize(hatch)));
+  vec3 light=vec3(.37,.32,.27)+vec3(1.,.75,.42)*reach*(.19+.74*hit)+vec3(.39,.45,.53)*cool;
+  vec4 surface=texture2D(diffuseTex,U);
+  if(surface.a<.46)discard;
+  vec3 tint=C*surface.rgb;
+  float rim=pow(1.-clamp(dot(eye,n),0.,1.),3.);
+  float grainy=texture2D(grain,U*vec2(1.93,.32)).r-.5;
+  vec3 colour=tint*light*(.96+.16*grainy);
+  #ifdef FLEECE
+    float pile=texture2D(grain,U*vec2(.94,2.28)).g-.5;
+    colour*=1.+.28*pile;
+    colour+=vec3(.25,.165,.071)*rim;
+  #else
+    vec3 r=reflect(-eye,n);
+    float gleam=pow(max(0.,dot(r,normalize(lamp))),23.);
+    colour+=tint*(.55*gleam*reach+.12*rim);
+  #endif
+  colour*=clamp(exposure,.91,1.22);
+  gl_FragColor=vec4(colour/(1.+.18*colour),1.);
+}`;
 function pool(geometry, map, mode, n, order, gated, side) {
   const mat = material(map, mode);
+  if (gated && mode === "label") mat.fragmentShader = compartment;
   if (side !== undefined) mat.side = side;
   const mesh = new T.InstancedMesh(geometry, mat, n);
   mesh.count = 0;
@@ -196,6 +235,27 @@ function beltPath() {
 
 // ---- Pictures --------------------------------------------------------------
 function pictures() {
+  canvas("duetGerbilGauge", 192, 192, (c) => {
+    c.translate(96, 96);
+    c.fillStyle = "#f9e6af";
+    c.beginPath();
+    c.arc(0, 0, 94, 0, tau);
+    c.fill();
+    c.fillStyle = "#392214";
+    c.textAlign = "center";
+    c.font = "bold 21px Georgia";
+    c.fillText("RPM", 0, 44);
+    c.font = "bold 15px Georgia";
+    for (let k = 0; k <= 30; k++) {
+      const a = -2.24 + k * 4.48 / 30;
+      c.fillStyle = k > 25 ? "#9d2415" : "#392214";
+      c.save();
+      c.rotate(a);
+      c.fillRect(-1.5, -83, 3, k % 5 ? 8 : 17);
+      c.restore();
+      if (!(k % 5)) c.fillText(String(k * 2), 54 * sin(a), 5 - 54 * cos(a));
+    }
+  });
   canvas("duetGerbilPanel", 520, 220, (c, w, h) => {
     c.fillStyle = "#8f8c86";
     c.fillRect(0, 0, w, h);
@@ -320,11 +380,14 @@ export function gerbilEngine() {
   // Shown with the flap open, from under the car.
   const walls = pool(plane, "white", "label", 6, 6, true);
   const parts = pool(box, "white", "label", 220, 6, true);
-  const rods = pool(pole, "white", "label", 90, 6, true);
-  const balls = pool(ball, "white", "label", 60, 6, true);
-  const rims = pool(rim, "white", "label", 4, 6, true);
+  const rods = pool(pole, "white", "label", 100, 6, true);
+  const balls = pool(ball, "white", "label", 72, 6, true);
+  const fur = pool(new T.SphereGeometry(0.5, 24, 16), "white", "label", 24, 6, true);
+  fur.mesh.material.defines.FLEECE = 1;
+  const rims = pool(rim, "white", "label", 8, 6, true);
   const bulb = pool(ball, "white", "glow", 1, 6, true);
   const card = pool(plane, "duetGerbilEmployee", "label", 1, 6, true);
+  const gauge = pool(plane, "duetGerbilGauge", "label", 1, 6, true);
   const guard = pool(pole, "white", "lit", 2, 7, true);
   const belt = beltPath();
 
@@ -431,7 +494,7 @@ export function gerbilEngine() {
       deep = BAY.z1 - BAY.z0,
       tall = BAY.y1 - BAY.y0;
     walls.put(M(0, BAY.y1, midZ, 2 * W, deep, 1, pi / 2), 0x4f4740); // ceiling
-    walls.put(M(0, midY, BAY.z1, 2 * W, tall, 1, 0, pi), 0x6e6255); // radiator side
+    walls.put(M(0, midY, BAY.z1, 2 * W, tall, 1, 0, pi), 0x315755); // radiator side
     walls.put(M(0, midY, BAY.z0, 2 * W, tall, 1), 0x5e554b); // bulkhead
     walls.put(M(-W, midY, midZ, deep, tall, 1, 0, pi / 2), 0x665b50);
     walls.put(M(W, midY, midZ, deep, tall, 1, 0, -pi / 2), 0x665b50);
@@ -446,6 +509,45 @@ export function gerbilEngine() {
     state.belt += w1 * (G1.n / G3.n) * P1.r * dt;
     const thP2 = state.belt / P2.r;
 
+    // Folded seams, brass rivets and the radiator grille behind the cage.
+    const back = BAY.z1 - 0.004;
+    for (const s of [-1, 1]) {
+      parts.put(M(s * (W - 0.009), midY, back, 0.018, tall, 0.009), 0x203638);
+      parts.put(M(s * (W - 0.004), midY, 1.89, 0.008, tall, 0.017), 0x3d4646);
+      for (let j = 0; j < 7; j++) {
+        const y = 0.175 + j * 0.055;
+        balls.put(M(s * (W - 0.009), y, back - 0.004, 0.008, 0.008, 0.006), BRASS);
+        balls.put(M(s * (W - 0.009), y, 1.89, 0.006, 0.008, 0.008), STEEL);
+      }
+      const x = s * (W - 0.006);
+      for (let j = 0; j < 8; j++)
+        parts.put(M(x, 0.199 + j * 0.013, 2.008, 0.008, 0.006, 0.149, 0, 0, s * 0.31), 0x242929);
+    }
+    for (let k = -7; k <= 7; k++) {
+      const x = k * 0.012;
+      parts.put(M(x, 0.373, back, 0.0064, 0.249, 0.004), 0x162d2f);
+      parts.put(M(x + 0.003, 0.373, back - 0.002, 0.0012, 0.249, 0.002), 0x739187);
+    }
+    for (const y of [0.245, 0.498])
+      parts.put(M(0, y, back - 0.002, 0.191, 0.008, 0.008), 0x7d5635);
+    // The dial reads the actual wheel speed in revolutions per minute.
+    const gx = 0.138, gy = 0.252, gz = back - 0.014;
+    rod(rods, [gx, gy, back], [gx, gy, gz], 0.047, 0x262423);
+    rims.put(M(gx, gy, gz, 0.044, 0.044, 0.044), BRASS);
+    gauge.put(M(gx, gy, gz - 0.001, 0.086, 0.086, 1, 0, pi), 0xffffff);
+    const needle = 2.24 - 4.48 * w1 / tau;
+    rod(rods, [gx, gy, gz - 0.002], [gx + 0.032 * sin(needle), gy + 0.032 * cos(needle), gz - 0.002], 0.00146, 0xa92012);
+    balls.put(M(gx, gy, gz - 0.003, 0.009, 0.009, 0.005), BRASS_DARK);
+    // Insulated supply to the lamp and a pair of metal clips.
+    for (const s of [-1, 1]) {
+      const y = 0.175 + s * 0.006;
+      rod(rods, [-0.21, y, back], [0.203, y, back], 0.0036, s > 0 ? 0xa94723 : RUBBER);
+      rod(rods, [0.203, y, back], [0.203, y, 1.86], 0.0036, s > 0 ? 0xa94723 : RUBBER);
+      parts.put(M(s * 0.112, 0.175, back - 0.004, 0.007, 0.028, 0.004), STEEL);
+    }
+    rod(rods, [0.203, 0.169, 1.86], [0.203, 0.52, 1.86], 0.006, RUBBER);
+    rod(rods, [0.203, 0.52, 1.86], [0.13, 0.52, 1.86], 0.006, RUBBER);
+
     // The wire wheel: two rims, rungs, spokes on the far side, a hub.
     const zf = WHEEL.z - WHEEL.half,
       zb = WHEEL.z + WHEEL.half;
@@ -455,7 +557,7 @@ export function gerbilEngine() {
       const a = th1 + (k / 28) * tau,
         x = WHEEL.x + WHEEL.r * cos(a),
         y = WHEEL.y + WHEEL.r * sin(a);
-      rod(rods, [x, y, zf], [x, y, zb], 0.0014, WIRE);
+      rod(rods, [x, y, zf], [x, y, zb], 0.00108, k % 7 ? WIRE : BRASS);
     }
     for (let k = 0; k < 6; k++) {
       const a = th1 + (k / 6) * tau;
@@ -478,7 +580,7 @@ export function gerbilEngine() {
     // The axle runs from a bracket on the radiator side through the wheel
     // to the first gear.
     rod(rods, [0, WHEEL.y, GEAR_Z - 0.008], [0, WHEEL.y, BAY.z1], 0.003, STEEL);
-    parts.put(M(0, WHEEL.y, BAY.z1 - 0.004, 0.04, 0.04, 0.008), 0x3e3a35);
+    parts.put(M(0, WHEEL.y, BAY.z1 - 0.011, 0.04, 0.04, 0.008), 0x3e3a35);
 
     // The gears.
     function gear(g, th, z) {
@@ -513,8 +615,8 @@ export function gerbilEngine() {
           BRASS,
         );
       }
-      // Two holes painted on the face, so the turning shows.
-      for (const s of [0, pi]) {
+      rims.put(M(g.x, g.y, z - 0.004, g.r * 0.8, g.r * 0.8, g.r * 0.8), BRASS_DARK);
+      for (const s of [0, pi / 2, pi, 3 * pi / 2]) {
         const a = th + s + 0.4;
         parts.put(
           M(
@@ -651,7 +753,7 @@ export function gerbilEngine() {
       psi = -pi / 2 + lean,
       rin = WHEEL.r - 0.003,
       stride = time * 15,
-      bob = 0.004 * abs(sin(stride)) * go,
+      bob = 0.0024 * abs(sin(stride)) * go,
       look = looking(time);
     const G = new T.Matrix4()
       .makeTranslation(
@@ -663,44 +765,49 @@ export function gerbilEngine() {
       .multiply(shift.makeTranslation(0, bob, 0))
       .premultiply(CAR);
     // Facing -x in its own frame, y up from the rungs.
-    balls.put(
-      M(0.004, 0.026, 0, 0.078, 0.046, 0.046, 0, 0, 0.04 * go * sin(stride), G),
+    fur.put(
+      M(0.004, 0.028, 0, 0.079, 0.046, 0.046, 0, 0, 0.04 * go * sin(stride), G),
       FUR,
     );
-    balls.put(M(0.006, 0.036, 0, 0.066, 0.028, 0.04, 0, 0, 0, G), FUR_BACK);
-    balls.put(M(0.002, 0.016, 0, 0.06, 0.024, 0.036, 0, 0, 0, G), BELLY);
-    balls.put(M(0.028, 0.02, 0, 0.04, 0.036, 0.05, 0, 0, 0, G), FUR); // haunches
+    fur.put(M(0.006, 0.039, 0, 0.069, 0.028, 0.04, 0, 0, 0, G), FUR_BACK);
+    fur.put(M(0.002, 0.018, 0, 0.059, 0.026, 0.039, 0, 0, 0, G), BELLY);
+    fur.put(M(0.026, 0.029, 0, 0.041, 0.039, 0.048, 0, 0, 0, G), FUR);
+    fur.put(M(-0.027, 0.031, 0, 0.034, 0.034, 0.039, 0, 0, -0.14, G), BELLY);
     // The head turns and tips down to look at whoever opened the flap.
     const H = new T.Matrix4()
-      .makeTranslation(-0.036, 0.036, 0)
-      .multiply(turn.makeRotationY(-0.7 * look))
-      .multiply(shift.makeRotationZ(0.55 * look + 0.03 * go * sin(stride * 2)))
+      .makeTranslation(-0.034, 0.043, 0)
+      .multiply(turn.makeRotationY(-0.29 - 0.49 * look))
+      .multiply(shift.makeRotationZ(0.18 + 0.41 * look + 0.03 * go * sin(stride * 2)))
       .premultiply(G);
-    balls.put(M(-0.012, 0.002, 0, 0.042, 0.034, 0.034, 0, 0, 0, H), FUR);
-    balls.put(M(-0.031, -0.003, 0, 0.018, 0.016, 0.018, 0, 0, 0, H), BELLY);
-    balls.put(M(-0.04, -0.003, 0, 0.006, 0.005, 0.006, 0, 0, 0, H), PINK); // nose
+    fur.put(M(-0.012, 0.002, 0, 0.044, 0.039, 0.039, 0, 0, 0, H), FUR);
+    fur.put(M(-0.024, -0.007, 0, 0.026, 0.019, 0.024, 0, 0, 0, H), BELLY);
+    balls.put(M(-0.039, -0.002, 0, 0.006, 0.006, 0.008, 0, 0, 0, H), 0xd47469);
+    const blink = 1 - Math.exp(-(((time + 0.4) % 3.14 - 1.57) ** 2) / 0.0015);
     for (const s of [-1, 1]) {
+      fur.put(M(-0.03, -0.006, s * 0.007, 0.018, 0.016, 0.017, 0, 0, 0, H), BELLY);
+      fur.put(M(-0.013, -0.004, s * 0.014, 0.021, 0.02, 0.014, 0, 0, 0, H), 0xe6c389);
       balls.put(
-        M(-0.024, 0.007, s * 0.013, 0.007, 0.007, 0.006, 0, 0, 0, H),
+        M(-0.023, 0.006, s * 0.016, 0.009, 0.001 + 0.008 * blink, 0.006, 0, 0, 0, H),
         0x161210,
       ); // eye
-      balls.put(
-        M(-0.026, 0.009, s * 0.0155, 0.002, 0.002, 0.002, 0, 0, 0, H),
+      if (blink > 0.55) balls.put(
+        M(-0.025, 0.0076, s * 0.0185, 0.0026, 0.0026, 0.0026, 0, 0, 0, H),
         0xffffff,
       ); // glint
-      balls.put(
-        M(-0.002, 0.019, s * 0.012, 0.012, 0.016, 0.004, 0, 0, s * 0.2, H),
+      const tilt = s * (0.38 + 0.11 * sin(time * 8 + s));
+      fur.put(
+        M(-0.003, 0.019, s * 0.012, 0.016, 0.021, 0.006, tilt, 0, -0.25, H),
         FUR_BACK,
       ); // ear
       balls.put(
-        M(-0.0025, 0.019, s * 0.0135, 0.008, 0.011, 0.002, 0, 0, s * 0.2, H),
+        M(-0.0035, 0.019, s * 0.0145, 0.011, 0.015, 0.003, tilt, 0, -0.25, H),
         PINK,
       );
-      rod(
+      for (let k = -1; k <= 1; k++) rod(
         rods,
-        [-0.036, -0.004, s * 0.006],
-        [-0.03, -0.006, s * 0.026],
-        0.0004,
+        [-0.034, -0.005, s * 0.011],
+        [-0.033 + 0.008 * k, -0.009 + 0.006 * k, s * 0.025],
+        0.00026,
         0xf4efe6,
         H,
       ); // whiskers
@@ -712,12 +819,19 @@ export function gerbilEngine() {
       [0.026, -1, pi],
       [0.026, 1, 0],
     ]) {
+      // Trace the curvature of the wheel on the planted half of each
+      // step. Bend the forearms and haunches to meet the moving paws.
       const swing = go * sin(stride + ph),
-        lift = max(0, swing) * 0.006;
+        lift = go * max(0, -cos(stride + ph)) * 0.005,
+        tx = x + 0.009 * swing,
+        ty = 0.003 + rin - Math.sqrt(rin * rin - tx * tx) + lift - bob;
+      const front = x < 0;
+      fur.put(M(x - 0.003 * swing, 0.022, s * 0.015, front ? 0.011 : 0.023, 0.023, 0.014, 0, 0, -0.25 * swing, G), front ? BELLY : FUR_BACK);
+      rod(rods, [x, 0.019, s * 0.015], [tx + 0.003, ty, s * 0.014], 0.0037, BELLY, G);
       balls.put(
         M(
-          x + 0.009 * swing,
-          0.003 + lift,
+          tx,
+          ty,
           s * 0.014,
           0.014,
           0.006,
@@ -822,15 +936,16 @@ export function gerbilEngine() {
     }
 
     // The employee of the month, pinned up on the radiator side.
-    card.put(M(0.15, 0.39, BAY.z1 - 0.003, 0.06, 0.075, 1, 0, pi), 0xffffff);
-    balls.put(M(0.15, 0.423, BAY.z1 - 0.006, 0.006, 0.006, 0.006), 0xc8322a);
+    parts.put(M(-0.149, 0.3, back, 0.093, 0.116, 0.006), 0x6d4128);
+    card.put(M(-0.149, 0.3, back - 0.004, 0.084, 0.105, 1, 0, pi), 0xffffff);
+    balls.put(M(-0.149, 0.347, back - 0.005, 0.006, 0.006, 0.006), 0xc8322a);
 
     // Guard wires across the opening.
     for (const s of [-1, 1])
       rod(
         guard,
-        [s * 0.05, HOLE.y + 0.006, HOLE.z0],
-        [s * 0.05, HOLE.y + 0.006, HOLE.z1],
+        [s * 0.109, HOLE.y + 0.006, HOLE.z0],
+        [s * 0.109, HOLE.y + 0.006, HOLE.z1],
         0.0016,
         0x8a8c8e,
       );

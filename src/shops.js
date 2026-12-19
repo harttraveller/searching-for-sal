@@ -100,7 +100,7 @@ function crate(x, y, z, k) {
       0.32,
       0.142,
       0xffefd3,
-      label('cost' + k, ['MACOUN $2', 'PEARS  $1', 'SUGAR PIE $3'][k], '#dec398', '#281d10', 'hand:benny at the deli counter:felt', 2.4),
+      label('cost' + k, ['APPLES $2', 'PEARS  $1', 'PUMPKINS $3'][k], '#dec398', '#281d10', 'hand:benny at the deli counter:felt', 2.4),
       pi / 2,
       0,
       -0.04,
@@ -534,6 +534,22 @@ function market() {
       }
     burrow();
     cozy();
+    // At full height the lowest shelf hides the entrance. The book club's
+    // porch light spills out beyond it onto the trail of dropped oats.
+    line(0, 0.194, 0.005, 0, 0.194, 0.064, 0.003, brass);
+    line(0, 0.194, 0.064, 0, 0.168, 0.064, 0.003, brass);
+    add('cap', 0, 0.168, 0.064, 0.054, 0.026, 0.054, red);
+    ball(0, 0.151, 0.064, 0.028, 0.033, 0.028, 0xffd178, 'white', 'glow');
+    glow(0, 0.147, 0.064, 0.088);
+    plane(0, 0.0012, 0.113, 0.5, 0.96, 0xf3a24b, 'white', 0, -pi / 2, 0, 'warmpool');
+    box(0.254, 0.14, 0.008, 0.171, 0.109, 0.006, 0x804025, 'wood');
+    plane(0.254, 0.14, 0.012, 0.16, 0.099, 0xffffff,
+      label('burrowBookClub', 'THURSDAY BOOK CLUB|Mrs. Frisby and the|Rats of NIMH|7 p.m. inside', '#ffe9b4', '#532224', 'Georgia', 1.62),
+      0, 0, 0, 'label');
+    for (let k = 0; k < 14; k++) {
+      const t = k / 14;
+      add('pebble', 0.09 * Math.sin(7 * k) + 0.23 * t, 0.004, 0.086 + 0.52 * t, 0.013, 0.008, 0.025, 0xe8bd76, 'white', 0, k * 2.4);
+    }
   });
   for (let k = 0; k < 11; k++)
     add('pebble', -11.01 + rand(0, 0.142), 0.002, 4.46 + rand(-0.159, 0.115), 0.008, 0.004, 0.006, 0xb79861);

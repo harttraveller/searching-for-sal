@@ -71,11 +71,13 @@ const styles = {
 const index = Object.keys(styles);
 export function artFor(key, variant = 0) {
   if (!archive[key]) return 'print0';
+  // A desk, headboard and hall can all request the same tenant's first
+  // print. Pick another impression from their series for each placement.
+  while (textures['edition' + key + variant]) variant++;
   const id = 'edition' + key + variant;
-  if (textures[id]) return id;
   const [name, , , , ink] = archive[key],
     i = index.indexOf(key),
-    style = (styles[key] + 3 * variant) % 10;
+    style = variant >= 10 ? 10 + ((styles[key] + variant) % 5) : (styles[key] + 3 * variant) % 10;
   let seed = 13 + i * 30111 + variant * 79;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const night = '#14222e',
@@ -106,7 +108,7 @@ export function artFor(key, variant = 0) {
       c.textAlign = 'center';
       c.fillText(str, x, y, m);
     };
-    const dark = [0, 1, 2, 4, 9].includes(style);
+    const dark = [0, 1, 2, 4, 9, 10, 14].includes(style);
     rect(0, 0, w, h, dark ? night : paper);
     c.save();
     c.beginPath();
@@ -265,6 +267,86 @@ export function artFor(key, variant = 0) {
             shape(ink, -18, 5, 0, -14, 15, 5);
             c.restore();
           }
+        break;
+      }
+      case 10: {
+        // Star trails from different exposures. A water tower cuts the sky.
+        const x = 55 + 235 * rand(), y = 80 + 156 * rand();
+        for (let k = 0; k < 130; k++) {
+          const a = rand() * pi * 2;
+          c.strokeStyle = k % 7 ? paper : gold;
+          c.lineWidth = 0.6 + 1.7 * rand();
+          c.beginPath();
+          c.arc(x, y, 8 + rand() * 270, a, a + 0.15 + 0.47 * rand());
+          c.stroke();
+        }
+        for (let k = 0; k < 10; k++) rect(k * 38, 284 + rand() * 95, 39, 123, ink);
+        rect(0, 387, 360, 96, night);
+        c.translate(68 + rand() * 220, 248);
+        shape(rust, -45, 0, 0, -31, 45, 0);
+        rect(-39, 0, 78, 68, gold);
+        for (let j = -3; j <= 3; j++) rect(11 * j, 0, 4, 68, rust);
+        for (const s of [-1, 1]) rect(30 * s, 66, 4, 77, night);
+        break;
+      }
+      case 11: {
+        // Wet-on-wet bouquets, one impression for each colour.
+        for (let j = 0; j < 11; j++) {
+          const x = 34 + rand() * 290, y = 43 + rand() * 194;
+          shape(ink, 174, 339, x, y, x + 5, y, 186, 339);
+          const n = 5 + Math.floor(rand() * 5);
+          for (let k = 0; k < n; k++) {
+            const a = k * 2 * pi / n;
+            oval(x + 16 * Math.cos(a), y + 16 * Math.sin(a), 21, 9, j % 3 ? rust : gold, a);
+          }
+          oval(x, y, 11, 11, night);
+        }
+        oval(180, 398, 135, 12, gold);
+        shape(ink, 106, 256, 254, 256, 228, 397, 132, 397);
+        for (let j = 0; j < 7; j++) rect(131 + 14 * j, 275, 5, 94, paper);
+        break;
+      }
+      case 12: {
+        // Birds over the piers.
+        oval(70 + rand() * 230, 150, 105, 105, gold);
+        for (let j = 0; j < 9; j++) {
+          c.save();
+          c.translate(rand() * 330, 66 + rand() * 203);
+          c.rotate(rand() - 0.5);
+          shape(night, -42, -18, -12, -12, 0, -3, 24, -24, 45, -27, 14, -7, 0, 11);
+          c.restore();
+        }
+        rect(0, 285, 360, 119, ink);
+        for (let j = 0; j < 79; j++) rect(rand() * 350, 289 + rand() * 109, 30 * rand(), 3, paper);
+        for (let j = 0; j < 6; j++) rect(11 + 38 * j, 255 + j * 9, 19, 77, night);
+        break;
+      }
+      case 13: {
+        // A study of the same row of storefronts at different hours.
+        for (let j = 0; j < 5; j++) {
+          const x = j * 74 - 4, y = 45 + rand() * 135;
+          rect(x, y, 74, 396 - y, j % 2 ? ink : rust);
+          rect(x, y, 74, 13, night);
+          for (let k = y + 25; k < 279; k += 41)
+            for (const dx of [9, 41]) rect(x + dx, k, 23, 30, rand() < 0.18 ? gold : night);
+          rect(x + 5, 320, 64, 77, night);
+          for (let k = 0; k < 7; k++) rect(x + k * 11, 303, 10, 28, k % 2 ? gold : paper);
+        }
+        break;
+      }
+      case 14: {
+        // Night ferry. The wakes are cut back into the dark plate.
+        const x = rand() * 190;
+        oval(278 - x, 108, 72, 72, gold);
+        for (let j = 0; j < 33; j++) {
+          const y = 127 + rand() * 101;
+          rect(j * 11, y, 12, 252 - y, ink);
+          rect(j * 11 + 3, y + 7, 5, 7, paper);
+        }
+        shape(rust, x, 284, x + 170, 284, x + 135, 310, x + 23, 310);
+        rect(x + 26, 254, 107, 28, paper);
+        for (let k = 0; k < 8; k++) rect(x + 34 + 12 * k, 261, 7, 14, ink);
+        for (let j = 0; j < 40; j++) rect(rand() * 334, 323 + rand() * 78, 40 * rand(), 3, j % 4 ? ink : gold);
         break;
       }
     }

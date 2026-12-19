@@ -43,7 +43,7 @@ export function fixture(e) {
     return stray;
   }
   const power = h > 1.9 ? (level ? 2.58 : 3.47) : h > 1.5 ? 0.68 : 0.56;
-  const lamp = { at: [x, y - 0.07, z], power, on: true, glows: [], row: b + 8 * level };
+  const lamp = { at: [x, y - (h > 1.9 ? 0.07 : 0), z], power, on: true, glows: [], row: b + 8 * level };
   row.push(lamp);
   return lamp;
 }
@@ -422,7 +422,7 @@ export const interiorLight = `
     float cone=smoothstep(.4,.97,L.y);
     float beam=light.w>1.?.05+.95*cone*cone+.14*smoothstep(.3,.98,-L.y):.22+.78*smoothstep(-.4,.6,L.y);
     float tile=texelFetch(lamps,ivec2(9+j,row),0).x;
-    float e=light.w*lambert*beam/(.2+l2);
+    float e=light.w*lambert*beam/((light.w>1.?.2:.38)+l2);
     // A shadow is only looked up where it would show.
     if(tile>-.5&&e>.004)e*=lampShadow(P,n,light.xyz,tile);
     roomLamp+=e;

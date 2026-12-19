@@ -208,7 +208,14 @@ function bowl(which, color, seat, lid, suspended) {
     f,
   );
   if (lid) surface(cover, 0, h + 0.037, 0.005, seat);
-  else surface(cover, 0, h + 0.041 + d * 0.499, -d * 0.485, seat, 'porcelain', -pi * 0.5 - 0.022);
+  else {
+    // The tank lid projects to z = -0.2455. Allow for the full thickness
+    // and lean of the open cover even on the long bowls.
+    const hinge = -0.196;
+    for (const s of [-1, 1])
+      line(s * 0.069, h + 0.011, -d * 0.475, s * 0.069, h + 0.055, hinge - 0.012, 0.009, chrome);
+    surface(cover, 0, h + 0.041 + d * 0.499, hinge - d * 0.011, seat, 'porcelain', -pi * 0.5 - 0.022);
+  }
   return h;
 }
 // Pulling the chain, pressing the lever or the button flushes: the
@@ -549,7 +556,7 @@ function vanity(x, kind, metal, color, tile, i, flat) {
       0,
       0.152,
       -0.032,
-      0.24,
+      0.283,
       [-1, 1].map((t) => [
         t * 0.133,
         0.086,
@@ -790,4 +797,6 @@ export function bathtub(x, z, s, length, story, variant) {
       pole(x + s * 0.356, h + 0.0055, z + length * 0.278 + (j - 3) * 0.05, 0.008, 0.002, brass);
     box(x + 0.415 * s, 0.417, -7.232, 0.139, 0.014, 0.194, brass);
   }
+  // Just inside the sloping end, on the profile ring at y + 36 mm.
+  return { outlet: z - length * 0.386, basin: y + 0.036 };
 }

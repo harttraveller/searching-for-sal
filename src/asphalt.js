@@ -48,15 +48,18 @@ float bike(vec2 p){
 #endif
 `;
 export const roadPaint = `
+ ${roadWear}
  if(a.y>.8 && abs(tiling-.21)<.002 && P.x>1.69 && P.x<9.59 && (abs(P.y+.12)<.003)){
    float x=basin.x,z=basin.y;
    float px=clamp(.624*length(fwidth(basin)),.001,.129);
    float rough=(detail+.5)*.61+.39*pore.r;
    float white=max(abs(abs(x-6.461)-1.117)-.046,abs(mod(z+1.27,3.527)-1.764)-.64);
    if(x<3.43){
-     float emerald=max(abs(x-2.311)-.537,min(abs(z+22.743)-6.15,abs(z-17.06)-5.325));
+     // A continuous, worn green cycle lane. Stencil and lane colour
+     // cover the tar repairs, including the crossing by the bookshop.
+     float emerald=abs(x-2.311)-.537+.022*(rough-.5);
      float chip=clamp(.428+.35*g.r+rough*.49-.46*smoothstep(.607,.75,rough),0.,1.);
-     col=mix(col,col*vec3(.29,1.23,1.147)+irradiance*vec3(.004,.105,.052),chip*(1.-smoothstep(-px,px,emerald)));
+     col=mix(col,col*vec3(.42,1.06,.82)+irradiance*vec3(.006,.044,.023),chip*(1.-smoothstep(-px,px,emerald)));
      float q=x-3.084;
      float diagonal=max(abs(q)-.224,abs(mod(1.2*q+z,.764)-.382)-.069);
      white=min(diagonal,abs(abs(q)-.223)-.045);
@@ -79,7 +82,7 @@ export const roadPaint = `
      rain=rain+.145*fresh+.083*edge-.497*dry;
      col*=1.+.265*dry-.141*edge-.144*fresh;
    }
- }${roadWear}${pavementPaint}`;
+ }${pavementPaint}`;
 
 // Same little relief field for the near mesh, grains and footsteps.
 const { min, max, abs, sqrt, sin, floor } = Math;

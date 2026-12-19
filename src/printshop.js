@@ -145,6 +145,8 @@ const dark = 0x202123;
 export function photograph(i, x, y, z, width, yaw = 0, pitch = 0, roll = 0) {
   plane(x, y, z, width, width, i, 'neighbours', yaw, pitch, roll, 'silverprint');
 }
+// A number is a square silver print. A named edition has a portrait
+// opening cut into the same mount, without stretching the artwork.
 export function framed(i, x, y, z, w, yaw = 0, color = 0x53301d, roll = 0) {
   group(
     x,
@@ -154,7 +156,8 @@ export function framed(i, x, y, z, w, yaw = 0, color = 0x53301d, roll = 0) {
     () => {
       box(0, 0, 0, w, w, 0.038 * w, color, 'wood');
       box(0, 0, 0.022 * w, 0.926 * w, 0.926 * w, 0.009 * w, 0xf4ebd8);
-      photograph(i, 0, 0.016 * w, 0.027 * w, 0.791 * w);
+      if (typeof i === 'string') print(0, 0.012 * w, 0.027 * w, 0.616 * w, 0.821 * w, i);
+      else photograph(i, 0, 0.016 * w, 0.027 * w, 0.791 * w);
     },
     1,
     0,

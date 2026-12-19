@@ -57,9 +57,7 @@ function endwall(front, lead, tail) {
       0,
       lead || tail ? 'glow' : 'lit',
     );
-    if (lead)
-      for (let k = 0; k < 3; k++)
-        plane(s * 1.044, 0.636, 0.117, 0.964, 0.902, 0xffd7a4, 'white', 0.12 * k, 0, 0, 'haze');
+    if (lead) plane(s * 1.044, 0.636, 0.119, 1.97, 1.97, 0xffd7a4, 'white', 0, 0, 0, 'haze');
     for (let j = 0; j < 5; j++) metal(0.921 * s, 0.092 + 0.064 * j, 0.082, 0.832, 0.021, 0.049, steel);
     if (!front) box(s * 0.964, 0.862, 0.148, 0.18, 0.074, 0.097, tail ? 0xc8110b : 0x59423b);
   }

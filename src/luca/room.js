@@ -10,6 +10,7 @@ import { add, ball, box, group, line, pi, plane, pole, ring, solid, wall } from 
 import { mover, swing } from '../works.js';
 import { tag, slip } from './sheet.js';
 import { photograph, framed } from '../printshop.js';
+import { label } from '../block.js';
 import { steam } from '../yards/yard-ground.js';
 import { worked } from '../works.js';
 import { variation } from '../street-trees.js';
@@ -220,11 +221,12 @@ function highShelf() {
       z -= 0.2 * s;
     }
   }
-  // Three team photographs where the wall over the first booth was bare.
+  // The neighbourhood league's three framed scorecards above the booth.
   for (let k = 0; k < 3; k++) {
     const z = -0.85 - k * 0.48,
-      y = 2.0 + 0.36 * (k % 2);
-    framed([4, 11, 12][k], 4.918, y, z, 0.38, -pi / 2, 0x2a1a12);
+      y = 2.0 + 0.36 * (k % 2),
+      game = ['PIER 40|1976|LUCA’S 9|LIONS 7', 'FINAL|1981|LUCA’S 4|6th PCT 3', 'PLAYOFF|1984|LUCA’S 8|LADDER 5 6'][k];
+    framed(label('luca-score' + k, game, ['#803625', '#345745', '#263449'][k], '#ffe4b8', 'Georgia', 0.75), 4.918, y, z, 0.38, -pi / 2, 0x2a1a12);
   }
 }
 

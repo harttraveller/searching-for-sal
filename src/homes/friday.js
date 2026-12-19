@@ -2,7 +2,7 @@ import { books, stack, armchair, standardLamp, carpet } from './interiors.js';
 import { group, pi, pole, box, line, ball, ring, add, solid, point, wall, animateParts } from '../render.js';
 import { eased } from '../edges.js';
 import { handhold } from '../perches.js';
-import { keepsake } from './editions.js';
+import { artFor, keepsake } from './editions.js';
 import { ellipse, framed, flat } from '../printshop.js';
 import { pencil, cup, jot } from './post.js';
 const wood = 0x88522e,
@@ -201,10 +201,11 @@ export function friday(c) {
   armchair(-1.887, -3.822, 2.496, 0x2d6059, true);
   standardLamp(-2.463, -2.9, 1.406);
   stack([6, 20, 13, 39, 36, 50, 46], -2.594, 0.001, -3.699, -0.17, 1.136);
-  // Family photos and the ladder folded into the narrow end of the room.
+  // A family photo between prints and the ladder folded into the narrow end.
+  const headboard = [artFor('asha', 11), 14, artFor('asha', 13)];
   for (let j = 0; j < 3; j++)
     framed(
-      [9, 12, 14][j],
+      headboard[j],
       3.157 + j * 0.574,
       1.844 + (j === 1 ? 0.083 : 0),
       -2.562,
@@ -213,8 +214,10 @@ export function friday(c) {
       wood,
       [0.032, -0.021, 0.011][j],
     );
-  framed(10, 3.78, 1.731, -2.786, 0.918, pi, bronze);
-  for (let j = 0; j < 2; j++) framed([11, 14][j], -4.799, 2.029, -4.49 + 0.738 * j, 0.594, half);
+  framed(artFor('asha', 10), 3.78, 1.731, -2.786, 0.918, pi, bronze);
+  // One print between the windows and one beyond the bookcase.
+  framed(artFor('asha', 14), -4.799, 2.029, -2.59, 0.594, half);
+  framed(artFor('asha', 17), -4.799, 2.029, -6.756, 0.49, half);
   group(1.139, 0, -5.109, -0.18, () => {
     for (let s of [-1, 1]) {
       const x = s * 0.233;

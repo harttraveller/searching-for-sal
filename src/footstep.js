@@ -14,7 +14,7 @@ export function stepMotion(land, reduced = false) {
     },
     begin(p, x, z, base, goal, h) {
       const rise = goal - base;
-      if (Math.abs(rise) <= Math.max(0.35 * h, 0.0052) || Math.abs(rise) > 0.161) return false;
+      if (Math.abs(rise) <= Math.max(0.35 * h, 0.0052) || rise > 0.161) return false;
       const duration =
         rise < 0 ? Math.sqrt((-2 * rise) / 9.81) : 0.251 + 0.356 * (1 - Math.exp(-0.39 * (rise / h - 0.35)));
       step = { startX: p.x, startZ: p.z, x, z, rise, base, goal, duration, age: 0 };

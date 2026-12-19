@@ -89,6 +89,26 @@ function coat(name, face) {
         c.restore();
       }
       c.restore();
+      // Flecks and larger patches of orange over the dark coat of the
+      // tortoiseshell. Keep the pale muzzle and the line of each eye.
+      if (name.startsWith('tortie')) {
+        c.save();
+        c.globalCompositeOperation = 'multiply';
+        c.fillStyle = '#755956';
+        c.fillRect(0, 0, w, h);
+        for (let j = 0; j < 42; j++) {
+          const x = r(0, w), y = r(0, h);
+          if (face && Math.abs(x - w / 2) < 78 && y > 220) continue;
+          c.globalCompositeOperation = 'source-over';
+          c.fillStyle = j % 3 ? '#ca662a50' : '#211a1bb0';
+          for (let k = 0; k < 17; k++) {
+            c.beginPath();
+            c.ellipse(x + r(-26, 26), y + r(-33, 33), r(3, 20), r(8, 34), x / w - .5, 0, 2 * pi);
+            c.fill();
+          }
+        }
+        c.restore();
+      }
       for (let i = 0; i < 29500; i++) {
         const x = r(0, w),
           y = r(0, h),
@@ -170,12 +190,15 @@ function pelt(name, profile, hairs, face) {
   coat(name, face);
   add(name, 0, 0, 0, 1, 1, 1, 0xffffff, name, 0, 0, 0, 'fur');
 }
-export function tabby() {
-  const o = point(0, 0.263, 0.055),
-    front = point(0, 0.263, 1.055).sub(o);
+// A second pose for the cat sheltering under the sedan. Both cats
+// share the same facial proportions, lids, whiskers and gaze controller.
+export function tabby(hand = null) {
+  const neck = hand ? [0, 0.071, 0.139] : [0, 0.263, 0.055],
+    o = point(...neck),
+    front = point(0, neck[1], neck[2] + 1).sub(o);
   const R = new T.Matrix4(),
     turn = new T.Euler(0, 0, 0, 'YXZ');
-  canvas(
+  if (!hand) canvas(
     'brindle',
     288,
     512,
@@ -211,185 +234,211 @@ export function tabby() {
     0,
     0,
     () => {
-      pelt(
-        'barnCoat',
-        [
-          [6, 1, 1, -57],
-          [25, 79, 93, -57],
-          [95, 94, 136, -40],
-          [162, 91, 126, -16],
-          [217, 78, 103, 6],
-          [261, 68, 71, 41],
-          [306, 51, 51, 62],
-          [329, 1, 1, 65],
-        ],
-        4250,
-        false,
-      );
-      for (const s of [-1, 1]) {
-        add('ball', s * 59, 110, -66, 106, 173, 125, 0xc5b4a3, 'brindle', 0.44, 0, s * 0.15, 'fur');
-        fur(s * 72, 29, -10, 45, 50, 121, cream);
-        add('ball', s * 43, 112, 78, 53, 191, 58, 0xfff4df, 'brindle', 0.086, s * 0.37, s * 0.026, 'fur');
-        fur(s * 43, 44, 86, 51, 72, 57, cream);
-        fur(s * 43, 20, 97, 54, 39, 80, cream);
-        for (let i = 0; i < 4; i++) {
-          fur(s * 43 + 12 * (i - 1.5), 15, 123 - abs(i - 1.5) * 4, 16, 27, 34, 0xf8e9d7);
+      if (hand) {
+        // Low shoulders, tucked hind legs and two forepaws on the asphalt.
+        pelt('tortieBody', [
+          [3, 6, 12, 0], [8, 71, 126, -4], [37, 89, 162, 4],
+          [72, 91, 158, 2], [107, 79, 145, 3], [134, 51, 107, 1],
+          [144, 8, 12, 17],
+        ], 3200, false);
+        for (const s of [-1, 1]) {
+          fur(s * 64, 57, -82, 74, 98, 125, s > 0 ? 0x74402b : coal, -0.28);
+          fur(s * 48, 32, 107, 53, 51, 129, coal, 0.22);
+          fur(s * 44, 17, 168, 47, 32, 64, s < 0 ? sepia : 0xb06c43);
+          for (let i = -1; i <= 1; i++)
+            fur(s * 44 + i * 12, 13, 192 - Math.abs(i) * 3, 16, 21, 25, i ? sepia : bronze);
+        }
+      } else {
+        pelt(
+          'barnCoat',
+          [
+            [6, 1, 1, -57],
+            [25, 79, 93, -57],
+            [95, 94, 136, -40],
+            [162, 91, 126, -16],
+            [217, 78, 103, 6],
+            [261, 68, 71, 41],
+            [306, 51, 51, 62],
+            [329, 1, 1, 65],
+          ],
+          4250,
+          false,
+        );
+        for (const s of [-1, 1]) {
+          add('ball', s * 59, 110, -66, 106, 173, 125, 0xc5b4a3, 'brindle', 0.44, 0, s * 0.15, 'fur');
+          fur(s * 72, 29, -10, 45, 50, 121, cream);
+          add('ball', s * 43, 112, 78, 53, 191, 58, 0xfff4df, 'brindle', 0.086, s * 0.37, s * 0.026, 'fur');
+          fur(s * 43, 44, 86, 51, 72, 57, cream);
+          fur(s * 43, 20, 97, 54, 39, 80, cream);
+          for (let i = 0; i < 4; i++) {
+            fur(s * 43 + 12 * (i - 1.5), 15, 123 - abs(i - 1.5) * 4, 16, 27, 34, 0xf8e9d7);
+          }
         }
       }
       // The head and both eyelids share a frame at the base of the neck.
       // Ease into the glance as the player gets close. Break eye contact
       // when they go behind him, so his neck can only turn to one side.
-      animateParts(
-        0,
-        263,
-        55,
-        (m, t) => {
-          const dx = eye.position.x - o.x,
-            dz = eye.position.z - o.z;
-          const d = Math.hypot(dx, dz);
-          const angle = Math.atan2(dx * front.z - dz * front.x, dx * front.x + dz * front.z);
-          const ease = (a) => {
-            const x = Math.min(1, Math.max(0, a));
-            return x * x * (3 - 2 * x);
-          };
-          attention =
-            ease((2 - d) * 1.6) * ease((0.297 - eye.position.y) * 6) * ease((2.345 - abs(angle)) / 0.75);
-          turn.y =
-            attention * T.MathUtils.clamp(angle, -1.23, 1.23) +
-            (1 - attention) * (0.23 * sin(0.712 * t) + 0.14 * cos(1.381 * t));
-          turn.x =
-            attention * Math.min(0.916, Math.atan2(o.y + 0.06 - eye.position.y, d)) +
-            0.09 +
-            0.039 * sin(t * 1.971);
-          turn.z = 0.045 * sin(t * 0.673) + attention * 0.088;
-          lids = (1 - 0.78 * attention) * Math.pow(0.5 + 0.5 * sin(t * 1.336), 27);
-          m.copy(R.makeRotationFromEuler(turn));
-        },
-        () => {
-          pelt(
-            'tomFace',
-            [
-              [258, 3, 5, 91],
-              [265, 36, 39, 92],
-              [276, 54, 49, 86],
-              [297, 70, 60, 84],
-              [316, 69, 63, 83],
-              [335, 61, 55, 81],
-              [354, 49, 41, 76],
-              [364, 31, 23, 71],
-              [368, 2, 2, 71],
-            ],
-            4700,
-            true,
-          );
-          shapes.tipped = new T.CylinderGeometry(0.182, 0.5, 1, 24);
-          shapes.pinna = new T.CylinderGeometry(0.034, 0.5, 1, 24);
-          for (const s of [-1, 1]) {
-            const cut = s > 0;
-            add(
-              cut ? 'tipped' : 'pinna',
-              s * 51,
-              cut ? 360 : 369,
-              76,
-              56,
-              cut ? 47 : 68,
-              41,
-              sepia,
-              'white',
-              -0.25,
-              s * 0.4,
-              cut ? 0 : -s * 0.245,
-              'fur',
-            );
-            add(
-              cut ? 'tipped' : 'pinna',
-              s * 52,
-              cut ? 360 : 369,
-              81,
-              42,
-              cut ? 46 : 62,
-              36,
-              0xcf8b7d,
-              'white',
-              -0.25,
-              s * 0.4,
-              cut ? 0 : -s * 0.245,
-              'fur',
-            );
-            for (let i = 0; i < 24; i++) {
-              let a = 4.12 * i;
-              line(
-                s * (48 + 12 * cos(a)),
-                345 + 9 * sin(a),
-                97,
-                s * (52 + 16 * cos(a)),
-                359 + 15 * sin(a),
-                92 + 6 * cos(i),
-                0.47,
-                cream,
-                'twig',
-              );
-            }
-            // Cheeks and the lower jaw. Whiskers sweep back towards the ears.
-            fur(15 * s, 288, 142, 39, 30, 28, cream, 0, 0.093 * s);
-            for (let i = 0; i < 5; i++) {
-              const y = 280 + i * 4;
-              fur(s * (19 + (i % 2) * 4), y, 154, 2, 1.6, 2, sepia);
-              const q = (j) => [
-                s * (20 + (56 + 6 * i) * j),
-                y + sin(j * 2.5) * 9 + j * (i * 12 - 31),
-                153 + 19 * j - 36 * j * j,
-              ];
-              for (let k = 0; k < 4; k++)
-                line(...q(k / 4), ...q((k + 1) / 4), 0.38 - 0.05 * k, 0xfff2da, 'twig');
-            }
-            for (let i = 0; i < 3; i++)
-              line(26 * s, 335, 133, (44 + i * 9) * s, 379 - i * 6, 142, 0.31, cream, 'twig');
-            line(0, 283, 153, 12 * s, 277, 151, 0.89, coal);
-          }
-          fur(0, 274, 132, 39, 24, 32, cream);
-          fur(0, 304, 141, 22, 39, 19, 0xd5a677, -0.33);
-          fur(0, 298, 153, 21, 12, 8, 0x7b4133);
-          fur(0, 299, 155, 18, 8, 6, 0xcb776a);
-          line(0, 297, 156, 0, 283, 153, 0.891, coal);
-          for (const s of [-1, 1]) fur(6 * s, 297, 158, 4, 3.5, 2, coal);
-        },
-        12,
-      );
-      for (const s of [-1, 1]) {
-        const up = new T.Matrix4().makeTranslation(28 * s, 55, 84),
-          down = up.clone().invert(),
-          squint = new T.Matrix4();
-        const blink = (pupil) => (m) =>
-          m
-            .copy(R)
-            .multiply(up)
-            .multiply(squint.makeScale(pupil ? 1 + attention * 1.086 : 1, 1 - 0.911 * lids, 1))
-            .multiply(down);
+      const head = () => {
         animateParts(
           0,
           263,
           55,
-          blink(false),
+          (m, t) => {
+            const dx = eye.position.x - o.x,
+              dz = eye.position.z - o.z;
+            const d = Math.hypot(dx, dz);
+            const angle = Math.atan2(dx * front.z - dz * front.x, dx * front.x + dz * front.z);
+            const ease = (a) => {
+              const x = Math.min(1, Math.max(0, a));
+              return x * x * (3 - 2 * x);
+            };
+            attention =
+              ease((2 - d) * 1.6) * ease((0.297 - eye.position.y) * 6) * ease((2.345 - abs(angle)) / 0.75);
+            turn.y =
+              attention * T.MathUtils.clamp(angle, -1.23, 1.23) +
+              (1 - attention) * (0.23 * sin(0.712 * t) + 0.14 * cos(1.381 * t));
+            turn.x =
+              attention * Math.min(0.916, Math.atan2(o.y + 0.06 - eye.position.y, d)) +
+              0.09 +
+              0.039 * sin(t * 1.971);
+            if (hand) {
+              hand.s += (hand.goal - hand.s) * (1 - Math.exp(-5 * Math.min(.1, Math.max(0, t - hand.last))));
+              hand.last = t;
+              turn.y = turn.y * .48 + (.3 + .22 * hand.s) * T.MathUtils.clamp(angle, -1.28, 1.28);
+              turn.x = .18 - .16 * hand.s + .04 * sin(t * 2.4);
+            }
+            turn.z = 0.045 * sin(t * 0.673) + attention * 0.088;
+            lids = (1 - 0.78 * attention) * Math.pow(0.5 + 0.5 * sin(t * 1.336), 27);
+            m.copy(R.makeRotationFromEuler(turn));
+          },
           () => {
-            const oval = (w, h, d, z, c) =>
-              add('ball', s * 28, 318, z, w, h, d, c, 'white', 0, s * 0.27, s * 0.18, 'fur');
-            oval(34, 25, 16, 137, 0x301e16);
-            oval(29, 22, 15, 139, 0xc28f41);
-            oval(25, 20, 14, 140.6, 0xffdf77);
-            fur(28 * s + 4, 322, 148.5, 3, 2, 1, 0xfafcff);
+            pelt(
+              hand ? 'tortieFace' : 'tomFace',
+              [
+                [258, 3, 5, 91],
+                [265, 36, 39, 92],
+                [276, 54, 49, 86],
+                [297, 70, 60, 84],
+                [316, 69, 63, 83],
+                [335, 61, 55, 81],
+                [354, 49, 41, 76],
+                [364, 31, 23, 71],
+                [368, 2, 2, 71],
+              ],
+              4700,
+              true,
+            );
+            shapes.tipped = new T.CylinderGeometry(0.182, 0.5, 1, 24);
+            shapes.pinna = new T.CylinderGeometry(0.034, 0.5, 1, 24);
+            for (const s of [-1, 1]) {
+              const cut = !hand && s > 0;
+              add(
+                cut ? 'tipped' : 'pinna',
+                s * 51,
+                cut ? 360 : 369,
+                76,
+                56,
+                cut ? 47 : 68,
+                41,
+                sepia,
+                'white',
+                -0.25,
+                s * 0.4,
+                cut ? 0 : -s * 0.245,
+                'fur',
+              );
+              add(
+                cut ? 'tipped' : 'pinna',
+                s * 52,
+                cut ? 360 : 369,
+                81,
+                42,
+                cut ? 46 : 62,
+                36,
+                0xcf8b7d,
+                'white',
+                -0.25,
+                s * 0.4,
+                cut ? 0 : -s * 0.245,
+                'fur',
+              );
+              for (let i = 0; i < 24; i++) {
+                let a = 4.12 * i;
+                line(
+                  s * (48 + 12 * cos(a)),
+                  345 + 9 * sin(a),
+                  97,
+                  s * (52 + 16 * cos(a)),
+                  359 + 15 * sin(a),
+                  92 + 6 * cos(i),
+                  0.47,
+                  cream,
+                  'twig',
+                );
+              }
+              // Cheeks and the lower jaw. Whiskers sweep back towards the ears.
+              fur(15 * s, 288, 142, 39, 30, 28, cream, 0, 0.093 * s);
+              for (let i = 0; i < 5; i++) {
+                const y = 280 + i * 4;
+                fur(s * (19 + (i % 2) * 4), y, 154, 2, 1.6, 2, sepia);
+                const q = (j) => [
+                  s * (20 + (56 + 6 * i) * j),
+                  y + sin(j * 2.5) * 9 + j * (i * 12 - 31),
+                  153 + 19 * j - 36 * j * j,
+                ];
+                for (let k = 0; k < 4; k++)
+                  line(...q(k / 4), ...q((k + 1) / 4), 0.38 - 0.05 * k, 0xfff2da, 'twig');
+              }
+              for (let i = 0; i < 3; i++)
+                line(26 * s, 335, 133, (44 + i * 9) * s, 379 - i * 6, 142, 0.31, cream, 'twig');
+              line(0, 283, 153, 12 * s, 277, 151, 0.89, coal);
+            }
+            fur(0, 274, 132, 39, 24, 32, cream);
+            fur(0, 304, 141, 22, 39, 19, 0xd5a677, -0.33);
+            fur(0, 298, 153, 21, 12, 8, 0x7b4133);
+            fur(0, 299, 155, 18, 8, 6, 0xcb776a);
+            line(0, 297, 156, 0, 283, 153, 0.891, coal);
+            for (const s of [-1, 1]) fur(6 * s, 297, 158, 4, 3.5, 2, coal);
           },
           12,
         );
-        animateParts(
-          0,
-          263,
-          55,
-          blink(true),
-          () => add('ball', s * 28, 318, 146, 4, 21, 6, 0x241812, 'white', 0, s * 0.18, 0),
-          12,
-        );
-      }
+        for (const s of [-1, 1]) {
+          const up = new T.Matrix4().makeTranslation(28 * s, 55, 84),
+            down = up.clone().invert(),
+            squint = new T.Matrix4();
+          const blink = (pupil) => (m) =>
+            m
+              .copy(R)
+              .multiply(up)
+              .multiply(squint.makeScale(pupil ? 1 + attention * 1.086 : 1, 1 - 0.911 * lids, 1))
+              .multiply(down);
+          animateParts(
+            0,
+            263,
+            55,
+            blink(false),
+            () => {
+              const oval = (w, h, d, z, c) =>
+                add('ball', s * 28, 318, z, w, h, d, c, 'white', 0, s * 0.27, s * 0.18, 'fur');
+              oval(34, 25, 16, 137, 0x301e16);
+              oval(29, 22, 15, 139, hand ? 0x91a54c : 0xc28f41);
+              oval(25, 20, 14, 140.6, hand ? 0xdbea79 : 0xffdf77);
+              fur(28 * s + 4, 322, 148.5, 3, 2, 1, 0xfafcff);
+            },
+            12,
+          );
+          animateParts(
+            0,
+            263,
+            55,
+            blink(true),
+            () => add('ball', s * 28, 318, 146, 4, 21, 6, 0x241812, 'white', 0, s * 0.18, 0),
+            12,
+          );
+        }
+      };
+      if (hand) group(0, 71 - 263 * .78, 139 - 55 * .78, 0, head, .78);
+      else head();
       const trail = [
         [-47, 51, -132],
         [-106, 40, -158],
@@ -424,5 +473,5 @@ export function tabby() {
     },
     0.001,
   );
-  solid(0, 0.164, -0.008, 0.178, 0.322, 0.288);
+  if (!hand) solid(0, 0.164, -0.008, 0.178, 0.322, 0.288);
 }

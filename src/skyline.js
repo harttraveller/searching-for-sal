@@ -61,7 +61,9 @@ export function skyline() {
     const start = dir < 0 ? 31.19 : 25.29;
     // The roadway past the crossing; the ground either side of it is the
     // far city's (far/river.js).
-    tower(5.6, dir * (start + 100), 21, 200, -0.43, 0.19, 0x5a504a, 'ledge');
+    // Continue at the grade of the cross street. The old slab was below
+    // the cars and had no markings or lamp pools beyond the first block.
+    tower(5.65, dir * (start + 106), 21, 212, -0.314, 0.19, 0x615751, 'ledge');
     for (let s of [-1, 1])
       for (let j = 0; j < 13; j++) {
         const x = 5.5 + s * (17.65 + rand(-0.5, 2.8)),
@@ -105,6 +107,12 @@ export function skyline() {
             );
         }
       }
+    // Cars thin out along the next two stretches beyond the intersection.
+    for (let j = 0; j < 12; j++) {
+      const x = (j % 3 ? 3.4 : 7.96) + 0.25 * Math.sin(j * 35);
+      parked(x, dir * (start + 70 + j * 9.1 + (j > 6 ? 8 : 0)), Math.PI,
+        [0x543939, 0x292c33, 0x777574, 0xc49647, 0x49585b][j % 5], j % 3, false);
+    }
     // Two avenue lanes well beyond the walkable block. Keep the
     // sightline between the cars open all the way to the towers.
     for (let j = 0; j < 32; j++) {
@@ -512,11 +520,24 @@ function corner(x, z, dir, s, j, h) {
 }
 function moreStreet(dir) {
   const start = dir < 0 ? 31.26 : 25.36;
+  // Carry the centre stripe through a second crossing and on into haze.
+  for (let j = 0; j < 34; j++) {
+    if (j === 10 || j === 22) continue;
+    trim(5.65, -0.12, dir * (start + 2.7 + 5.8 * j), 0.127, 0.009, 2.7, 0xdad1bb);
+  }
+  for (let crossing of [61, 131]) {
+    for (let k = -4; k <= 4; k++)
+      for (let end of [-1, 1])
+        trim(5.65 + 0.87 * k, -0.12, dir * (start + crossing + end * 3.8), 0.46, 0.012, 1.51, 0xede3ce);
+  }
   for (const s of [-1, 1]) {
     const x = 5.65 + s * 5.142;
     // Extend the sidewalk to meet the varying building setbacks.
     trim(5.65 + s * 9.432, -0.114, dir * (start + 30), 10.427, 0.178, 60, 0xb9aaa0);
-    for (let j = 0; j < 25; j++) {
+    for (const [distance, span] of [[98, 66], [163, 56]])
+      trim(5.65 + s * 9.432, -0.114, dir * (start + distance), 10.427, 0.178, span, 0xa79b8f);
+    for (let j = 0; j < 95; j++) {
+      if ((j >= 30 && j <= 32) || (j >= 64 && j <= 67)) continue;
       const z = dir * (start + 0.99 + j * 1.993);
       trim(5.65 + s * 4.124, -0.041, z, 0.139, 0.095, 1.983, 0xe3cbb0);
       trim(5.65 + s * 6.981, 0.004, z, 5.61, 0.006, 0.019, 0x5b4d44);

@@ -305,8 +305,26 @@ function channel() {
     const x = 1.659 + 0.29 * j,
       y = 1.73 + 0.467 * j,
       r = j === 0 ? 0.148 : 0.066;
-    line(x, y, north, x, y, south, r, j === 1 ? green : 0x663c28, 'pole', 'white', 'metal');
+    // Both west ladders descend through the old route of the high pipe.
+    // Offset it toward the wall through the whole width of each opening.
+    const bypass = j === 2 ? grates.filter(([gx]) => Math.abs(gx - x) < 0.2) : [];
+    const pipe = (a, b, c, d) =>
+      line(a, y, b, c, y, d, r, j === 1 ? green : 0x663c28, 'pole', 'white', 'metal');
+    let start = north;
+    for (const [, z] of bypass) {
+      pipe(x, start, x, z - 0.849);
+      pipe(x, z - 0.849, 1.77, z - 0.38);
+      pipe(1.77, z - 0.38, 1.77, z + 0.38);
+      pipe(1.77, z + 0.38, x, z + 0.849);
+      for (const s of [-1, 1]) {
+        ball(x, y, z + s * 0.849, 0.147, 0.147, 0.147, bronze, 'white', 'metal');
+        ball(1.77, y, z + s * 0.38, 0.147, 0.147, 0.147, bronze, 'white', 'metal');
+      }
+      start = z + 0.849;
+    }
+    pipe(x, start, x, south);
     for (let z = north + 0.643; z < south; z += 2.099) {
+      if (bypass.some(([, gz]) => Math.abs(z - gz) < 0.95)) continue;
       ring(x, y, z, r * 1.06, r * 0.181, iron, 0, 0, 'metal');
       line(x, y, z, 1.412, y, z, 0.018, iron);
       for (let k = 0; k < 8; k++)

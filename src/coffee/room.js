@@ -29,13 +29,19 @@ function tables() {
       handhold('Marble café table', point(0, 0, 0), point(1, 0, 0), 0.932, 0.932, table, true);
       ring(0, 0.76, 0, 0.466, 0.006, brass, pi / 2);
       if (!i) {
-        // The crossword, half done in pen; the glasses folded beside it.
+        // The crossword, half done in pen; the glasses open beside it.
         flatSlip('cfCross', 0.05, table + 0.0012, 0.05, 0.2, 0xf1ead8, 0.25);
         line(0.17, table + 0.004, 0.16, 0.27, table + 0.004, 0.08, 0.0035, 0x1d2a4a);
-        group(-0.16, table + 0.006, 0.18, 0.7, () => {
-          for (const s of [-1, 1]) ring(0.026 * s, 0, 0, 0.021, 0.0025, 0x2b2420, pi / 2 - 0.2);
-          line(-0.006, 0.002, 0, 0.006, 0.002, 0, 0.0015, 0x2b2420);
-          for (const s of [-1, 1]) line(0.046 * s, 0.002, 0, 0.04 * s, 0.004, -0.11, 0.0013, 0x2b2420);
+        group(-0.16, table, 0.18, 0.7, () => {
+          const frame = 0x2b2420;
+          line(-0.007, 0.031, 0, 0.007, 0.031, 0, 0.0016, frame);
+          for (const s of [-1, 1]) {
+            ring(0.026 * s, 0.0235, 0, 0.021, 0.0025, frame);
+            ball(0.026 * s, 0.0235, 0, 0.041, 0.041, 0.001, 0xcad9db, 'white', 'bottleglass');
+            line(0.046 * s, 0.029, 0, 0.049 * s, 0.026, -0.084, 0.0014, frame);
+            line(0.049 * s, 0.026, -0.084, 0.044 * s, 0.003, -0.115, 0.0024, frame);
+            ball(0.044 * s, 0.003, -0.115, 0.005, 0.006, 0.006, frame);
+          }
         });
         cup(-0.12, -0.17, true, table);
       } else {

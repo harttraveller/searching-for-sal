@@ -20,6 +20,7 @@ import {
 } from '../render.js';
 import { flat, paperOnWall, framed, photograph, stains, ink } from '../printshop.js';
 import { hand } from '../handwriting.js';
+import { artFor } from './editions.js';
 import { variation } from '../street-trees.js';
 import { pencil, envelope, cup, jot, tack } from './post.js';
 import { books, wallBooks, stack, armchair, standardLamp, carpet } from './interiors.js';
@@ -389,7 +390,7 @@ function cordage() {
 export function lou() {
   cordage();
   framed(15, -4.794, 1.758, -1.206, 0.613, half, wood);
-  framed(12, -4.794, 1.541, -1.864, 0.518, half, wood, 0.017);
+  framed(artFor('lou', 10), -4.794, 1.541, -1.864, 0.518, half, wood, 0.017);
   group(-4.677, 0, -3.045, half, () => {
     wallBooks(
       0,
@@ -556,9 +557,9 @@ function survey() {
   group(-4.68, 0, -2.732, half, () => {
     wallBooks(0, 1.137, 0, 1.097, [5, 28, 33, 74, 63, 71, 57, 19, 11, 27]);
     wallBooks(0, 1.552, 0, 1.097, [16, 96, 65, 71, 25, 15, 62]);
-    framed(5, 0, 2.19, -0.115, 0.533);
+    framed(artFor('architect', 10), 0, 2.19, -0.115, 0.533);
   });
-  framed(15, 4.792, 1.813, -1.227, 0.802, -half);
+  framed(artFor('theo', 11), 4.792, 1.813, -1.227, 0.802, -half);
   group(4.682, 0, -2.64, -half, () => wallBooks(0, 1.263, 0, 0.953, [43, 54, 13, 16, 4, 8, 77, 56, 22, 13]));
 }
 function signal(x, reverse = false) {
@@ -652,8 +653,8 @@ function sailmaker() {
       }
     });
   });
-  framed(4, -4.793, 1.904, -2.574, 0.736, half, wood);
-  framed(10, -4.793, 1.699, -1.438, 0.948, half, wood, 0.041);
+  framed(artFor('bea', 11), -4.793, 1.904, -2.574, 0.736, half, wood);
+  framed(artFor('otis', 10), -4.793, 1.699, -1.438, 0.948, half, wood, 0.041);
 }
 function vera() {
   signal(3.57, true);

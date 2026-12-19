@@ -360,22 +360,29 @@ function counter() {
     for (let k = 0; k < 7; k++) box(0.01 * Math.sin(k), 0.02 + 0.012 * k, 0.01 * Math.cos(k * 2), 0.07, 0.0012, 0.035, k % 3 ? 0x9fb08f : 0xc1cfae, 'white', k * 0.9, 0.3, 0.2 * Math.sin(k), 'petal');
     for (let k = 0; k < 9; k++) add('round', 0.025 * Math.sin(k * 2.2), 0.006 + 0.002 * k, 0.025 * Math.cos(k * 2.2), 0.024, 0.0017, 0.024, k % 4 ? 0xc9c7bf : 0xb27a4a, 'white', 0.3 * k, 0, 0, 'metal');
     slip('cfTips', 0, 0.08, 0.0565, 0.08, 0xe9dcb8, 0, 0, 0, 1.0);
-    const coin = animateParts(0, 0.2, 0, (m) => {
-      const s = now() - jar.since;
-      if (s > 0.6) {
-        m.makeTranslation(0, -0.18, 0);
-        return true;
-      }
-      m.makeRotationX(s * 14);
-      m.setPosition(0, 0.05 - 0.33 * Math.min(1, (s / 0.4) ** 2), 0);
-      return false;
-    }, () => add('round', 0, 0.2, 0, 0.024, 0.0017, 0.024, 0xc9c7bf, 'white', 1.4, 0, 0, 'metal'));
+    // Each coin comes to rest on the pile. Keep it there when the next
+    // quarter goes in, and leave the jar alone until the last one settles.
+    const coins = Array.from({ length: 5 }, (_, k) =>
+      animateParts(0, 0.2, 0, (m) => {
+        if (jar.n <= k) {
+          m.makeScale(0.001, 0.001, 0.001).setPosition(0, -0.19, 0);
+          return true;
+        }
+        const age = now() - jar.since,
+          s = Math.min(1, age / 0.35),
+          drop = 0.23 - k * 0.0017;
+        m.makeRotationX(2 * pi * (s - 1));
+        m.setPosition(0.014 + 0.004 * Math.cos(k * 2), 0.05 - drop * s * s, 0.004 * Math.sin(k * 2));
+        return s === 1;
+      }, () => add('round', 0, 0.2, 0, 0.024, 0.0017, 0.024, 0xc9c7bf, 'white', 0, 0, 0, 'metal')),
+    );
+    const ready = () => jar.n < coins.length && (!jar.n || coins[jar.n - 1].asleep) && now() - jar.since > 0.5;
     touch(0, 0.12, 0, 0.09, 1.5, 'Drop a quarter in', (audio) => {
+      if (!ready()) return;
       jar.since = now();
-      jar.n++;
-      coin.asleep = false;
+      coins[jar.n++].asleep = false;
       audio.coffee?.('coin', jar.n);
-    });
+    }, ready);
   });
   // A tin of biscuits for the regulars' dogs, the list taped on.
   group(-2.13, t, -5.62, 0, () => {

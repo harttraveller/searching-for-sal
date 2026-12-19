@@ -377,6 +377,9 @@ function cafe(rand) {
 }
 function night() {
   box(0, 0.012, 2.96, 20.442, 0.024, 5.732, 0x7a213e);
+  // Embroidered edge to the carpet, just clear of the painted aisle.
+  for (const z of [5.34, 5.62]) box(0, 0.026, z, 20.32, 0.006, 0.045, gold);
+  for (let j = -31; j <= 31; j++) box(j * 0.32, 0.027, 5.48, 0.089, 0.006, 0.089, cream, 'white', pi / 4);
   for (let j = -6; j <= 6; j++) {
     const x = -6.162 + j * 0.541;
     add('ball', x, 2.23, 0.351, 0.734, 4.718, 0.472, j % 2 ? 0x761435 : 0x561225);
@@ -405,18 +408,44 @@ function night() {
       4,
     );
   }
-  // Piano hammer still bearing the tool number. Three velvet pads.
+  // The velvet seats stand on wide, turned spool feet. Brass tacks pick
+  // out the edges and hold the button tufts on the backs.
   for (let j = -1; j <= 1; j++)
     group(5.916 + j * 3.261, 0, 1.982, -0.19 * j, () => {
-      ball(0, 0.614, 0, 2.709, 1.241, 2.38, 0xceae7c);
-      add('ball', 0, 1.221, -0.71, 2.832, 2.399, 0.897, 0x9d2244, 'white', -0.43);
-      for (const s of [-1, 1]) ball(s * 1.125, 1.044, 0, 0.556, 0.517, 1.982, 0x88283d);
+      pole(0, 0.118, 0, 0.986, 0.197, iron, 'wood');
+      pole(0, 0.264, 0, 0.818, 0.18, bronze, 'white', 'metal');
+      ring(0, 0.359, 0, 1.006, 0.067, gold, half);
+      pole(0, 0.456, 0, 1.054, 0.231, 0x472a29, 'wood');
+      ball(0, 0.781, 0, 2.403, 0.619, 2.37, 0xb2314e);
+      ring(0, 0.803, 0, 1.19, 0.022, gold, half);
+      add('ball', 0, 1.255, -0.71, 2.682, 2.149, 0.897, 0x78243d, 'white', -0.31);
+      for (let k = -1; k <= 1; k++)
+        ball(k * 0.49, 1.623, -0.386 - 0.042 * Math.abs(k), 0.119, 0.119, 0.126, gold);
+      for (const s of [-1, 1]) {
+        for (const z of [-0.65, 0.65]) pole(s * 1.065, 0.795, z, 0.057, 0.57, bronze);
+        ball(s * 1.125, 1.044, 0, 0.556, 0.517, 1.982, 0x88283d);
+        ball(s * 1.125, 1.044, 0.981, 0.132, 0.132, 0.074, gold);
+      }
       solid(0, 0.602, 0, 2.482, 1.204, 2.08);
     });
+  // A scale keyboard made of slivers of ivory and a hand-set music stand.
   const x = -5.756;
   pole(x, 0.322, 1.321, 1.064, 0.612, iron);
   add('cap', x, 1.373, 1.321, 1.649, 1.462, 1.649, gold, 'white', 0, 0, 0, 'metal');
   ring(x, 1.982, 1.321, 0.596, 0.063, bronze, half);
+  box(x, 0.894, 2.109, 3.084, 0.184, 0.871, iron, 'wood');
+  for (let i = 0; i < 21; i++) {
+    const u = x + (i - 10) * 0.136;
+    box(u, 1.013, 2.238, 0.13, 0.081, 0.612, cream);
+    if (![2, 6].includes(i % 7)) box(u + 0.069, 1.094, 2.131, 0.072, 0.119, 0.403, iron);
+  }
+  for (const s of [-1, 1]) {
+    pole(x + 1.351 * s, 0.438, 2.31, 0.068, 0.876, iron, 'wood');
+    ring(x + 1.351 * s, 0.163, 2.31, 0.077, 0.019, gold, half);
+  }
+  box(x, 1.451, 1.988, 1.56, 0.727, 0.067, 0x55272b, 'wood');
+  label('owlKeys', 'OWL  ·  No. 49', x, 1.446, 2.032, 1.388, 0.344, '#5b2325', '#ffd68b');
+  solid(x, 0.532, 2.109, 3.084, 1.064, 0.871);
   solid(x, 0.821, 1.321, 1.941, 1.642, 1.941);
   pennant(5, 'SET  II   •   9:30', -0.51, 1.373, 3.031, gold);
   for (const x of [-8.91, -3.514, 4.585, 8.62]) bulb(x, 2.953, 2.05, 0xff905c);

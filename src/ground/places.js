@@ -21,8 +21,9 @@
 //   the pins: dressmaker's pins pushed into the joint of two kerb stones,
 //     a ladder from the gutter to the pavement, and it can be climbed;
 //   the tyre: the leaves and water held back by a parked car's tyre.
-import { add, box, line, plane, point, ring } from '../render.js';
+import { add, box, line, point, ring } from '../render.js';
 import { handhold } from '../perches.js';
+import { puddle } from '../october.js';
 import { silver } from '../moss.js';
 import { found } from '../small/kit-48-50.js';
 import { variation, butt, cap, earring, groundAt } from './finds.js';
@@ -190,7 +191,8 @@ export function openPlaces() {
     z = 8.95;
   add('mapleLeanDome', 1.725, y + 0.0016, z + 0.03, 0.055, 0.004, 0.055, 0x8c6a3e, 'maple', 0.22, 0.5, 0.08, 'petal');
   add('oakLeanDome', 1.705, y + 0.0028, z + 0.04, 0.04, 0.003, 0.04, 0x6e3a1c, 'oakLeaf', 0.35, 2.1, -0.2, 'petal');
-  plane(9.42, -0.1168, 9.1, 0.34, 0.3, 0x47505a, 'white', 0.2, -PI / 2, 0, 'rainpool');
+  // Keep the water on the asphalt, below the bank of leaves.
+  puddle(9.42, -0.1194, 9.1, 0.345, 0.311);
 }
 export function places() {
   const r = variation(88001);

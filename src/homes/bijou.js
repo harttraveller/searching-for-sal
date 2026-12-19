@@ -458,6 +458,6 @@ export function bijou() {
     }
   });
   stack([67, 23, 79, 33, 15, 42], -0.178, 0, -2.522, -0.088);
-  for (let i = 0; i < 4; i++)
-    framed([6, 0, 4, 14][i], -4.802, 1.891, -1.427 - i * 0.872, 0.691, half, wood, 0.024 * cos(i));
+  // Ruth's workprint hangs on the pier between the two sash windows.
+  framed(6, -4.802, 1.891, -2.606, 0.691, half, wood, 0.024);
 }

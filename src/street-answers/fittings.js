@@ -1,15 +1,5 @@
-// Pieces of the street's own furniture that a hand can work, wrapped round
-// the pieces where they are built (street-furniture.js): the loose plate
-// on each parking sign, and a cap on each standpipe at 45 and 49.
-import { Matrix4 } from 'three';
-import { flicked, hinged, lifted, posed } from './kit.js';
+import { hinged, lifted, posed } from './kit.js';
 
-const r = new Matrix4();
-// A sign plate hanging from its top bolt, the lower bolt long gone: a push
-// sets it swinging in its own plane. (x, y, z) is the top bolt.
-export function loosePlate(x, y, z, build) {
-  flicked(x, y, z, { title: ['Push the sign', 'Push the sign again'], axis: 'z', amp: 0.16, swings: 3, time: 2.2, reach: 2.9, sound: 'tin', kind: 'street-flick' }, build);
-}
 // A standpipe's cap, pulled off its thread and let hang on its chain:
 // behind it, the bronze inlet's thread and the cap's gasket.
 export function standpipeCap(build) {
@@ -27,7 +17,6 @@ export function standpipeCap(build) {
     build,
   );
 }
-void r;
 // A handbill pasted round a lamp post's foot, held now only by its two top
 // tapes: lifted, it shows the older bills' scraps and paste under it. In
 // the frame of the bill's own group (municipal.js bulletin), which faces

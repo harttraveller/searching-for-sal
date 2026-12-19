@@ -190,11 +190,28 @@ function bamboo() {
     const h = min(1.15, 0.3 + dw * 0.7 + r(-0.12, 0.18));
     culms.push([x, z, h]);
   }
+  // A pair of low path lights tucked clear of the small trail. Kept
+  // separate from the hurricane lamp, which can be turned down.
+  for (const [x, z] of [[1.54, -16.62], [3.17, -16.89]]) {
+    pole(x, .035, z, .086, .07, 0x595743, 'stone');
+    pole(x, .14, z, .029, .17, 0x453628, 'wood');
+    pole(x, .212, z, .077, .023, 0x443d31);
+    pole(x, .275, z, .057, .105, 0xffdd99, 'white', 'glow');
+    for (let i = 0; i < 6; i++)
+      pole(x + .06 * cos(i * pi / 3), .276, z + .06 * sin(i * pi / 3), .005, .119, 0x382b20);
+    add('cap', x, .351, z, .194, .061, .194, 0x38483f, 'white', 0, 0, 0, 'metal');
+    ball(x, .395, z, .032, .041, .032, 0x594129);
+  }
   for (const [x, z, h] of culms) {
+    if (hypot(x - 1.54, z + 16.62) < .13 || hypot(x - 3.17, z + 16.89) < .13) continue;
     const lean = r(-0.12, 0.12),
       tip = [x + lean, h, z + r(-0.12, 0.12)],
       c = culmGreens[Math.floor(r(0, 5))];
-    const rad = 0.0022 + h * 0.0022;
+    const rad = 0.0037 + h * 0.0038;
+    // Pale dry sheaths at the foot of the cane.
+    for (let j = 0; j < 3; j++)
+      blade(x, .003, z, .043 + h*.024, rad*1.8, 2.094*j+lean*21, -1.19,
+        [0x978248,0x796438,0xaf945e][j], 'lanceolate');
     const nodes = Math.max(3, Math.round(h / 0.11));
     let px = x,
       py = 0,
@@ -207,19 +224,22 @@ function bamboo() {
         nz = z + (tip[2] - z) * bend;
       line(px, py, pz, nx, ny, nz, rad * (1 - 0.4 * t), c, 'twig');
       // A node ring on the lower culm, where it can be seen at 7 cm.
-      if (k < 3) ring(nx, ny, nz, rad * 1.25, rad * 0.35, c - 0x101008, pi / 2, 0, 'sprig');
+      if (k < 4) ring(nx, ny, nz, rad * (1.03 - .38*t), rad * .28, 0xb1a265, pi / 2, 0, 'sprig');
       // Leaves in fans from the upper nodes.
       if (t > 0.25) {
         const fan = t > 0.7 ? 6 : 3;
+        const direction = x * 76 + z * 34 + k * 2.4;
+        const endX = nx + .066 * sin(direction), endZ = nz + .066 * cos(direction);
+        line(nx, ny, nz, endX, ny + .038, endZ, rad*.28, c, 'twig');
         for (let j = 0; j < fan; j++) {
           const len = r(0.11, 0.2) * (0.75 + h * 0.25);
           blade(
-            nx,
-            ny,
-            nz,
+            endX,
+            ny + .038,
+            endZ,
             len,
-            len * 0.26,
-            r(0, 2 * pi),
+            len * 0.18,
+            direction + r(-1.44, 1.44),
             r(-0.25, 0.35),
             leafGreens[Math.floor(r(0, 6))],
             'lanceolate',
@@ -352,26 +372,29 @@ function readingBench() {
   solid(x, 0.23, z, 0.38, 0.46, 1.4);
   // The book, face down and open on the seat; turned over, it is a ledger
   // of the Bank Street boxes in pencil.
+  const bx = x + 0.02, bz = z + 0.2, by = 0.491 + 0.0103;
   mover(
-    x + 0.01,
-    0.47,
-    z + 0.3,
-    (m, s) => m.makeRotationZ(-pi * s * 0.98),
+    bx, by, bz,
+    (m, s) => {
+      // Lift by at least the sweep of the longer edge about the spine.
+      m.makeRotationZ(-pi * s);
+      m.setPosition(0, 0.19 * sin(pi * s), 0);
+    },
     {
       title: ['Turn the book over', 'Put the book face down'],
       sound: 'paper',
       kind: 'book',
-      time: 0.5,
+      time: 0.75,
       reach: 1.5,
-      hit: [x + 0.01, 0.49, z + 0.3, 0.3, 0.08, 0.24],
     },
     () => {
-      group(x + 0.01, 0.47, z + 0.3, 0, () => {
+      group(bx, by, bz, 0, () => {
         for (const s of [-1, 1]) {
-          box(0.075 * s, 0.012, 0, 0.15, 0.016, 0.22, 0xf0e8d4, 'white', 0, 0, 0.18 * s);
-          box(0.078 * s, 0.022, 0, 0.155, 0.003, 0.225, 0x2a4a5a, 'white', 0, 0, 0.18 * s);
+          box(0.073 * s, -0.0015, 0, 0.145, 0.017, 0.22, 0xf0e8d4);
+          box(0.075 * s, 0.0085, 0, 0.15, 0.003, 0.225, 0x2a4a5a);
         }
-        plane(-0.072, 0.0035, 0, 0.14, 0.2, 0xffffff, 'y50list', 0, pi / 2, 0.18, 'sign');
+        box(0, 0.004, 0, 0.005, 0.012, 0.225, 0x243745);
+        plane(-0.073, -0.0103, 0, 0.14, 0.2, 0xffffff, 'y50list', 0, pi / 2, pi, 'sign');
       });
     },
   );

@@ -1,7 +1,7 @@
 import { flagHeight } from './ripples.js';
 import { paneHeight } from './subgrade.js';
 import { rampHeight } from './curb.js';
-import { roofProfile } from './eaves.js';
+import { roofProfile, valley } from './eaves.js';
 import { raisedTar } from './bitumen.js';
 import { gardenHeight } from './garden-height.js';
 // Storefronts use local +Z towards the street, local +X to the right on approach.
@@ -32,7 +32,7 @@ export const floorIndex = (y) => (y < top / 2 ? 0 : y < 5.675 ? 1 : y < 8.825 ? 
 // wall; every flight tops out at `end`, so the taller ground storey's flight
 // starts further back. A return stair climbs two half flights a storey: the
 // near one up to a half landing beyond `end`, the far one back along the
-// rear wall. A knee wall (the spine) parts the two lanes.
+// rear wall. A shared railing parts the two lanes.
 export const nose = 0.025,
   stringCap = 0.045,
   stringPath = 0.1,
@@ -137,24 +137,18 @@ export function stringTop(x, f) {
 export const yardDoor = [-4.147, 3.997, 3.697, -3.057, 2.517, 4.127, -3.817, -3.607];
 export const yardOpen = [false, true, false, false, true, false, false, false];
 // The openings in a house's rear wall, as back() in yards.js cuts them:
-// the yard door, the sash over it on each upper storey, and the second
-// sash where the stair leaves room. [u0, u1, y0, y1] each. From indoors a
+// the yard door, the sash over it on each upper storey, with solid masonry
+// behind the lift. [u0, u1, y0, y1] each. From indoors a
 // yard can be seen through these and through nothing else (render.js).
 const rears = [];
 export function rearOpenings(id) {
   if (rears[id]) return rears[id];
   const p = plans[id],
     x = yardDoor[id],
-    space = 4.833 - p.end - (p.turn ? 1.19 : 0),
     out = [[x - 0.536, x + 0.536, 0, 2.363]];
   for (let k = 1; k < 4; k++) {
     const mid = floors[k] + 1.589;
     out.push([x - 0.473, x + 0.473, mid - 0.876, mid + 0.876]);
-    if (space > 1.115) {
-      const r = space > 1.56 ? 0.612 : 0.473,
-        c = p.dir * (4.82 - space / 2);
-      out.push([c - r, c + r, mid - 0.876, mid + 0.876]);
-    }
   }
   return (rears[id] = out);
 }
@@ -229,7 +223,7 @@ export function onSlate(room, from) {
   return (
     room.i === 1 &&
     room.left &&
-    room.depth > 0 &&
+    room.depth >= valley &&
     room.depth < 5.12 &&
     from > 11.29 &&
     from >= roof + (roofProfile(4, room.u, room.depth) ?? 0) - 0.17
@@ -320,6 +314,8 @@ export const onFlight = (room, from = 0) => !!flightAt(room, from);
 export const flightIndex = (room, from) => flightAt(room, from)?.j ?? 0;
 export function elevation(x, z, from = 0, h = 1.75) {
   if (x >= -4 && x <= 15.35) {
+    if (x <= -4 - valley && from > 11.29 && Math.abs(z + 8) <= 5 && h <= 0.071)
+      return roof + roofProfile(4, -z - 8, -4 - x);
     if (x > 1.66 && x < 9.64) return -0.12;
     return (
       flagHeight(x, z) ??

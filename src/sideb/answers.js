@@ -1,29 +1,5 @@
-// Things at Side B Records that answered nothing: Celeste's umbrella comes
-// a hand's length up out of the stand by the door and goes back; the
-// counter stool's seat turns on its pin, the split in its vinyl going
-// round with it. Each wraps what was built before, in the frame it was
-// built in.
 import { add, box, group, pi } from '../render.js';
-import { lightSwitch, mover, slide } from '../works.js';
-
-// The umbrella, drawn up by its crook. 'build' is the umbrella as it was.
-export function brolly(build) {
-  slide(
-    0,
-    0.2,
-    0,
-    [0, 0.17, 0],
-    {
-      title: ['Lift the umbrella out', 'Drop it back in the stand'],
-      sound: 'none',
-      kind: 'thing',
-      time: 0.4,
-      reach: 1.6,
-      then: (up, audio) => audio.westAnswers?.('umbrella', up ? 1 : 0),
-    },
-    build,
-  );
-}
+import { lightSwitch, mover } from '../works.js';
 
 // The stool's seat, a red vinyl round on a pin, with a split taped over.
 export function swivel(top, colour) {

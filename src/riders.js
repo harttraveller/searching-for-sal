@@ -16,9 +16,11 @@ import {
   shapes,
   pi,
   animateParts,
+  capture,
 } from './render.js';
 import { paperOnWall as label, print, editions, plate } from './printshop.js';
 import { express } from './survey.js';
+import { variation } from './street-trees.js';
 const { sin, cos } = Math;
 const half = pi / 2,
   gold = 0xd8ab4c,
@@ -29,6 +31,7 @@ const half = pi / 2,
   cream = 0xf4e3c4,
   terra = 0xa14a21;
 const faces = [];
+const seats = [];
 const skins = [0xdca681, 0x995937, 0xd2997b, 0xbb8669, 0xd69872, 0xe3ae87, 0xc88661, 0xbd8560];
 // Portrait, overcoat, lining, scale, motion and the item in their hands.
 // Eight groups per car. The Kleins share a single two-seat window.
@@ -604,9 +607,32 @@ export function riders(car) {
   const distances = [2.891, 3.591, 4.922, 7.971, 8.641, 10.147, 13.157, 15.092];
   for (let j = 0; j < 8; j++) {
     const index = 8 * car + j;
-    person(index, distances[j]);
-    if (index === 21) person(40, 10.643);
+    seats.push(capture(() => {
+      person(index, distances[j]);
+      if (index === 21) person(40, 10.643);
+    }));
   }
+}
+// Make one draw per service, stable through the pass and when revisiting
+// a recorded time. Keep the two Kleins together. A negative red channel
+// marks an absent passenger, since even black is a valid book-cover index.
+function manifest(service) {
+  const rand = variation(Math.imul(0x9e3779b1, service + 1));
+  const aboard = new Set();
+  for (let base = 0; base < seats.length; base += 8) {
+    const choices = Array.from({ length: 8 }, (_, i) => base + i);
+    const count = Math.floor(rand(4, 8));
+    for (let j = 0; j < count; j++)
+      aboard.add(choices.splice(Math.floor(rand(0, choices.length)), 1)[0]);
+  }
+  for (const [seat, parts] of seats.entries()) {
+    const occupied = aboard.has(seat);
+    for (const { mesh, i, rgb } of parts) {
+      mesh.instanceColor.setX(i, occupied ? rgb[0] : -1);
+      mesh.instanceColor.needsUpdate = true;
+    }
+  }
+  return aboard;
 }
 export function riderFaces(neighbors) {
   const objects = faces.map(({ id, i }) => {
@@ -619,7 +645,13 @@ export function riderFaces(neighbors) {
     return head;
   });
   const rotation = new T.Matrix4();
+  let lastService, aboard;
   return (t) => {
+    const service = Math.floor((t + 15) / 60);
+    if (service !== lastService) {
+      aboard = manifest(service);
+      lastService = service;
+    }
     const nose = express(t),
       p = eye.position,
       active = p.y < -0.25 && nose > -38 && nose < 124;
@@ -627,7 +659,7 @@ export function riderFaces(neighbors) {
       const { i, spine, wave, head } = faces[j],
         o = objects[j];
       const z = spine.elements[14] + nose;
-      o.visible = active && Math.abs(p.z - z) < 12.97;
+      o.visible = active && aboard.has(i === 40 ? 21 : i) && Math.abs(p.z - z) < 12.97;
       if (!o.visible) continue;
       const m = o.matrix;
       m.copy(spine).multiply(wave(rotation, t)).multiply(head);

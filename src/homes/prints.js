@@ -25,6 +25,7 @@ import { handhold } from '../perches.js';
 import { armchair, carpet, wallBooks, stack, standardLamp } from './interiors.js';
 import { pencil, envelope, cup, jot } from './post.js';
 import { eased } from '../edges.js';
+import { artFor } from './editions.js';
 const half = pi / 2,
   tau = pi * 2,
   { sin, cos } = Math;
@@ -220,7 +221,7 @@ export function iris() {
   standardLamp(0.439, -4.278, 1.694, 0xe4c97a);
   group(4.628, 0, -3.781, -half, () => {
     wallBooks(0, 1.233, 0, 1.261, [12, 16, 9, 25, 78, 72, 29, 44, 83, 38, 92, 3]);
-    framed(14, 0, 2.08, -0.146, 0.738);
+    framed(artFor('iris', 13), 0, 2.08, -0.146, 0.738);
   });
 }
 function seedling(x, z, scale, n) {
@@ -370,7 +371,7 @@ export function fern() {
   );
   group(-4.648, 0, -4.661, half, () => {
     wallBooks(0, 1.688, 0, 1.676, [28, 16, 33, 14, 74, 75, 12, 51, 87, 68, 33, 26, 88, 92, 11, 7, 31]);
-    framed(9, 0, 2.368, -0.14, 0.537);
+    framed(artFor('fern', 10), 0, 2.368, -0.14, 0.537);
   });
 }
 export function darkroom() {

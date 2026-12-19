@@ -29,11 +29,16 @@ const { sin, cos } = Math;
 // One local track was taken up. The remaining through line still
 // carries the express, on ties, four-hole bars and copper signal bonds.
 function way() {
-  box(11.643, -1.348, -1.24, 3.833, 0.266, 88, 0x794d39, 'stone');
-  box(13.591, 0.716, -1.24, 0.17, 3.944, 88, 0x683c2a, 'brick');
-  box(11.65, 2.659, -1.24, 3.963, 0.09, 88, 0x70645a, 'stone');
-  for (let dir of [-1, 1]) box(11.599, 0.711, -1.24 + dir * 43.97, 4.087, 4.024, 0.18, 0x040707);
-  for (let i = -64; i <= 58; i++) {
+  // Keep the end walls beyond the train's fade. The sight line from the
+  // platform used to stop dead on a black wall just 45 metres up the line.
+  const start = -116, finish = 80, run = finish - start, centre = (start + finish) / 2;
+  box(11.643, -1.348, centre, 3.833, 0.266, run, 0x794d39, 'stone');
+  box(13.591, 0.716, centre, 0.17, 3.944, run, 0x683c2a, 'brick');
+  box(11.65, 2.659, centre, 3.963, 0.09, run, 0x70645a, 'stone');
+  for (const end of [start, finish]) box(11.599, 0.711, end, 4.087, 4.024, 0.18, 0x040707);
+  for (const [a, b] of [[start, north], [south, finish]])
+    box(9.714, 0.62, (a + b) / 2, 0.219, 3.931, b - a, 0x654d44, 'brick');
+  for (let i = Math.ceil(start / 0.657); i <= finish / 0.657; i++) {
     const z = i * 0.657;
     box(11.441, -1.155, z, 2.726, 0.175, 0.238, i % 4 ? 0x553125 : 0x422c25, 'wood');
     if (z > south + 1 || z < north - 1) continue;
@@ -46,11 +51,11 @@ function way() {
   for (let x of [10.673, 12.181, 13.052]) {
     const power = x > 12.83,
       y = power ? -0.881 : -0.974;
-    box(x, y - 0.051, -1.24, 0.156, 0.023, 85, rust, 'white', 0, 0, 0, 'metal');
-    box(x, y, -1.24, 0.021, 0.115, 85, 0x935330, 'white', 0, 0, 0, 'metal');
-    box(x, y + 0.057, -1.24, 0.075, 0.033, 85, 0xaea194, 'white', 0, 0, 0, 'metal');
+    box(x, y - 0.051, centre, 0.156, 0.023, run, rust, 'white', 0, 0, 0, 'metal');
+    box(x, y, centre, 0.021, 0.115, run, 0x935330, 'white', 0, 0, 0, 'metal');
+    box(x, y + 0.057, centre, 0.075, 0.033, run, 0xaea194, 'white', 0, 0, 0, 'metal');
     if (power) {
-      box(x, y + 0.184, -1.24, 0.437, 0.059, 85, 0x8c6441, 'wood');
+      box(x, y + 0.184, centre, 0.437, 0.059, run, 0x8c6441, 'wood');
       for (let i = -6; i < 5; i++) {
         const z = i * 2.475;
         for (let j = 0; j < 4; j++)
@@ -284,9 +289,6 @@ export function platformWorks() {
         'Arial',
         side > 0 ? pi : 0,
       );
-  }
-  for (let z of [north - 16.03, south + 16.03]) {
-    box(9.714, 0.62, z, 0.219, 3.931, 32.06, 0x654d44, 'brick');
   }
   way();
   mosaic();

@@ -131,51 +131,30 @@ function deckAndTable() {
     box(-0.55, 0.3, 0.17, 0.12, 0.34, 0.03, 0x9a4a2c, 'velvet', 0.1);
   });
   solid(4.36, top + 0.24, -15.1, 0.36, 0.48, 1.5);
-  // Two chairs drawn up; the third is worked below.
-  group(table.x + 0.02, top, table.z - 0.72, pi, () => chair(0x3f6a5e));
-  group(table.x - 0.05, top, table.z + 0.74, 0.12, () => chair(0x8a3a2e));
-  solid(table.x + 0.02, top + 0.23, table.z - 0.72, 0.42, 0.46, 0.42);
-  solid(table.x - 0.05, top + 0.23, table.z + 0.74, 0.42, 0.46, 0.42);
+  // The chair backs face out. Keep the seat fronts clear of the table
+  // legs, with room for the lead over the back of Ken's chair.
+  for (const [dx, dz, angle, paint] of [
+    [0.02, -0.72, 0, 0x3f6a5e],
+    [-0.05, 0.74, pi - 0.06, 0x8a3a2e],
+    [-0.79, 0, pi / 2, 0xc9b98f],
+  ]) {
+    group(table.x + dx, top, table.z + dz, angle, () => {
+      chair(paint);
+      solid(0, 0.23, 0, 0.42, 0.46, 0.42);
+      solid(0, 0.66, -0.2, 0.38, 0.42, 0.06);
+      if (dz !== 0) return;
+      // Beans's lead, looped over the back.
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * pi,
+          b = ((k + 1) / 8) * pi;
+        line(0.12 * cos(a) - 0.04, 0.84 - 0.25 * sin(a), -0.225, 0.12 * cos(b) - 0.04, 0.84 - 0.25 * sin(b), -0.225, 0.006, 0x7a2a22);
+      }
+      box(0.08, 0.62, -0.225, 0.02, 0.05, 0.012, 0x9a9a92, 'white', 0, 0, 0, 'metal');
+    });
+  }
   // Beans's water bowl under the table.
   pole(table.x + 0.1, top + 0.03, table.z + 0.1, 0.09, 0.06, 0x56606a, 'white', 'metal');
   pole(table.x + 0.1, top + 0.05, table.z + 0.1, 0.082, 0.002, 0x5a6a6e, 'white', 'dew');
-}
-
-// The writer's chair, pushed back and half turned as he stood up.
-function pushedChair() {
-  const home = [table.x - 0.62, table.z],
-    aside = [table.x - 1.0, table.z + 0.3];
-  const dx = home[0] - aside[0],
-    dz = home[1] - aside[1];
-  mover(
-    aside[0],
-    deck.top,
-    aside[1],
-    (m, s) => {
-      m.makeRotationY(-0.62 * s);
-      m.setPosition(dx * s, 0, dz * s);
-    },
-    {
-      title: ['Push the chair in', 'Pull the chair out'],
-      sound: 'thud',
-      kind: 'chair',
-      time: 0.6,
-      reach: 1.6,
-      shut: [aside[0], deck.top + 0.23, aside[1], 0.42, 0.46, 0.42],
-      ajar: [home[0], deck.top + 0.23, home[1], 0.42, 0.46, 0.42],
-    },
-    () =>
-      group(aside[0], deck.top, aside[1], -pi / 2 + 0.62, () => {
-        chair(0xc9b98f);
-        // Beans's lead, looped over the back.
-        for (let k = 0; k < 8; k++) {
-          const a = (k / 8) * pi,
-            b = ((k + 1) / 8) * pi;
-          line(0.12 * cos(a) - 0.04, 0.84 - 0.25 * sin(a), -0.225, 0.12 * cos(b) - 0.04, 0.84 - 0.25 * sin(b), -0.225, 0.006, 0x7a2a22);
-        }
-        box(0.08, 0.62, -0.225, 0.02, 0.05, 0.012, 0x9a9a92, 'white', 0, 0, 0, 'metal');
-      }),
-  );
 }
 
 // Ken's second draft, written on a yellow pad in his own hand.
@@ -608,7 +587,6 @@ function smallWorlds() {
 
 export function yard44() {
   deckAndTable();
-  pushedChair();
   papers();
   tableTop();
   candles();

@@ -536,32 +536,48 @@ function fern(x, z, size) {
 // Each scene occupies the strip of soil beyond the exposed roots. Avoid
 // placing landmarks in front of them. Their scale is the invitation to look.
 function web() {
-  const silk = 0xc3b9ac;
-  const knots = [];
-  for (let s of [-1, 1]) {
-    line(s * 0.117, 0, 0, s * 0.096, 0.227, 0, 0.0088, oak, 'twig');
-    line(s * 0.106, 0.137, 0, s * 0.14, 0.214, 0, 0.005, oak, 'twig');
-  }
-  for (let i = 0; i < 11; i++) {
-    const a = (tau * i) / 11,
-      dx = Math.cos(a),
-      dy = Math.sin(a),
-      r = 0.09 / Math.max(Math.abs(dx), Math.abs(dy));
-    const reach = 0.096 / Math.abs(dx);
-    knots.push([r * dx, 0.115 + r * dy, 0]);
-    stem([0, 0.115, -0.008], [r * dx, 0.115 + r * dy, 0], 0.00046, silk);
-    if (reach < 0.157) stem([r * dx, 0.115 + r * dy, 0], [reach * dx, 0.115 + reach * dy, 0], 0.00053, silk);
-  }
-  for (let i = 0; i < 11; i++)
-    for (let j = 1; j < 7; j++) {
-      const points = [i, (i + 1) % 11].map((n) => {
-        const [x, y] = knots[n],
-          a = j / 6;
-        return [x * a, 0.115 + a * (y - 0.115), -0.008 * (1 - a)];
-      });
-      stem(points[0], points[1], 0.00038, silk);
-      if ((i * j) % 3 === 0) seed(...points[0], 0.0032, 0.0041, 0.0032, 0xebe3c9);
+  // A low fork on a volunteer sapling, a broken sprig and a guy line
+  // to the soil. The silk ends at actual bends in the wood.
+  const left = [-0.158, 0.083, 0.018],
+    fork = [-0.119, 0.159, -0.014],
+    top = [-0.088, 0.247, -0.033],
+    right = [0.103, 0.068, 0.012],
+    crook = [0.157, 0.135, -0.01],
+    tip = [0.182, 0.178, -0.024];
+  const twig = (a, b, r, tint = 0x614129) => line(...a, ...b, r, tint, 'twig', 'wood');
+  twig([-0.193, -0.012, -0.032], left, 0.011);
+  twig(left, fork, 0.007);
+  twig(fork, top, 0.0051);
+  twig(fork, [-0.183, 0.196, 0.019], 0.0032);
+  twig(top, [-0.098, 0.279, -0.044], 0.0026);
+  twig([0.083, -0.015, 0.03], right, 0.006, 0x826043);
+  twig(right, crook, 0.0041, 0x754c26);
+  twig(crook, tip, 0.0027);
+  twig(crook, [0.216, 0.128, -0.037], 0.0023);
+  for (const [x, y, z, a, tint] of [
+    [-0.105, 0.287, -0.044, 0.38, 0xa67521],
+    [-0.074, 0.264, -0.033, -0.71, 0x84752a],
+    [-0.193, 0.207, 0.019, 0.82, 0x8c5323],
+    [0.227, 0.123, -0.037, -1.96, 0x977431],
+  ]) add('seed', x, y, z, 0.021, 0.048, 0.005, tint, 'white', 0.41, 0.15, a);
+  const silk = 0xc3b9ac, hub = [0, 0.115, -0.005];
+  const anchors = [right, crook, tip, top, fork, left, [-0.067, 0.001, 0.007]];
+  const knots = anchors.flatMap((p, i) => {
+    const q = anchors[(i + 1) % anchors.length];
+    // Tension pulls each span of the outer frame slightly inward.
+    return [p, p.map((v, j) => 0.42 * (v + q[j]) + 0.16 * hub[j])];
+  });
+  const along = (p, f) => p.map((v, j) => hub[j] + f * (v - hub[j]));
+  for (let i = 0; i < knots.length; i++) {
+    const p = knots[i], q = knots[(i + 1) % knots.length];
+    stem(hub, p, 0.00038, silk);
+    for (let j = 1; j <= 7; j++) {
+      const f = j / 7;
+      const a = along(p, f), b = along(q, f);
+      stem(a, b, j === 7 ? 0.00046 : 0.00029, silk);
+      if ((i * 11 + j * 3) % 9 === 1) seed(...a, 0.0024, 0.003, 0.0024, 0xebe3c9);
     }
+  }
   seed(0, 0.125, 0.003, 0.019, 0.02, 0.012, iron);
   seed(0, 0.113, 0.003, 0.011, 0.014, 0.009, 0x813022);
   for (const s of [-1, 1])

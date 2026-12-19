@@ -2,6 +2,10 @@ import { focused, opticsPass } from './lens.js';
 import * as T from 'three';
 import { hourFilm } from './weather.js';
 
+// Optional print-like colour steps, selected at load. The HUD and text
+// outside the scene stay at the display's normal resolution.
+const pixelArt = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pixel');
+
 // Use the camera depth buffer in metres. Reconstruct the normal from the
 // nearer of two neighbours at silhouettes to avoid a halo on thin railings.
 const vert = `
@@ -137,7 +141,15 @@ const develop =
   col=clamp(col,0.,1.);
   col=mix(col,col*col*(3.-2.*col),vec3(.25,.24,.2));
   col+=vec3(.006,.017,.031)*(1.-col)*(1.-col);
-  col+=.011*(random(gl_FragCoord.xy)-.5);
+  ${pixelArt ? `
+  // A two-pixel grid, softened with the original sample to protect
+  // fine strokes. Preserve more tones in the street's dark corners.
+  vec2 cell=floor(gl_FragCoord.xy*.5);
+  vec3 block=texture2D(frame,(2.*cell+1.)*pixel).rgb;
+  col+=.57*(block-base)*(1.-lensBlur);
+  float screen=dot(mod(cell,2.),vec2(.5,.25));
+  col=pow(floor(sqrt(clamp(col,0.,1.))*39.+screen+.125)/39.,vec3(2.));
+  ` : 'col+=.011*(random(gl_FragCoord.xy)-.5);'}
   gl_FragColor=vec4(col,1.);
  }
 `;

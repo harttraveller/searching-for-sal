@@ -50,8 +50,24 @@ vec3 litWindow(float b,vec2 uv,float t){
   float slats=.86+.14*step(.5,fract(uv.y*26.));
   room=mix(room,room*vec3(.95,.82,.62)*.55*slats,step(line,uv.y));
  }
+ // The silhouettes are set back from the glass. Vary the height of
+ // the furniture, the books on it and which side has a standing lamp.
+ if(s>.35){
+   vec2 p=vec2(s3<.5?uv.x:1.-uv.x,uv.y);
+   float ledge=.17+.18*s;
+   float table=step(p.y,ledge)*step(.38,p.x);
+   float books=step(p.y,ledge+.04+.14*fract(floor(14.*p.x)*s2))*step(.56,p.x);
+   float frame=step(abs(p.x-.32),.147)*step(abs(p.y-.72),.106);
+   room*=1.-.42*frame;
+   room*=1.-.71*max(table,books);
+   if(s>.65){
+     float stem=step(abs(p.x-.24),.013)*step(p.y,.44);
+     float shade=step(abs(p.y-.48),.083)*step(abs(p.x-.24),.1+.31*(.48-p.y));
+     room=mix(room*(1.-.72*stem),vec3(1.,.78,.44),shade);
+   }
+ }
  // The sash: a meeting rail across the middle, a bar down each half.
- vec2 w=fwidth(uv)*1.2+.012;
+ vec2 w=min(vec2(.06),fwidth(uv)*.48+.012);
  float bar=max(1.-smoothstep(w.y,w.y*2.,abs(uv.y-.5)),1.-smoothstep(w.x,w.x*2.,abs(uv.x-.5)));
  bar=max(bar,(1.-smoothstep(.0,w.x*2.,min(uv.x,1.-uv.x)))+(1.-smoothstep(.0,w.y*2.,min(uv.y,1.-uv.y))));
  return room*(1.-.85*clamp(bar,0.,1.));
@@ -85,10 +101,19 @@ export const cityLight = `
  vec3 shine=vec3(0.);
  ${farGround}
  #ifdef LEDGE
+  // Pools along the continuation of Hudson, including the curbs.
+  if(P.y<.06&&a.y>.9&&abs(P.x-5.65)<10.42){
+    float farZ=abs(P.z)-(P.z<0.?31.26:25.36);
+    if(farZ>0.){
+      vec2 lamp=vec2(abs(P.x-5.65)-5.142,mod(farZ+2.996,11.958)-5.979);
+      shine+=cityNight*vec3(.355,.218,.119)*exp(-.059*dot(lamp,lamp));
+      hue*=.92+.16*texture2D(grain,P.xz*.83).r;
+    }
+  }
   // The switched windows of src/city/near.js: colour (1, 0, b), lit once lampPower passes b.
   if(C.r>.99&&C.g<.004){
    hue=vec3(.12,.13,.155)+vec3(.2,.17,.13)*facing*hour;
-   if(windowShare>C.b)own=litWindow(C.b,U,time);
+   if(windowShare>C.b)own=litWindow(C.b,U,time)*(.78*cityNight);
   }
  #endif
  vec3 bodyHue=hue;
@@ -179,6 +204,13 @@ export const cityLight = `
     float w2=fract(state*41.3+.37);
     if(vary>=0.)bulb=w2<.6?vec3(1.,.62,.31):w2<.82?vec3(1.,.8,.58):w2<.94?vec3(.62,.74,1.):vec3(.52,.86,.46);
     lit*=mix(step(fract(state*7.13+.5),windowShare*1.2)*(.4+.6*fract(state*13.7)),1.,faint);
+    // In the next blocks a window still spans enough pixels to show
+    // a room. Further away the same pane resolves to a point of light.
+    float nearRoom=1.-smoothstep(44.,119.,D);
+    vec2 local=(st-.5)/vec2(2.*mix(.218,.337,tone),.562)+.5;
+    vec3 apartment=litWindow(state,clamp(local,0.,1.),time);
+    bulb=mix(bulb,apartment*.84,nearRoom);
+    vary=mix(abs(vary),.87,nearRoom);
     float floorLit=step(.9,fract(52.9*fract((floor(xy.y/3.2)+tone*17.)*.0671)))*step(.35,windowShare);
     lit=mix(lit,(.05+.45*floorLit)*(1.-top),faint);
    }
@@ -208,14 +240,26 @@ export const cityLight = `
     float band=step(.955,farHash(vec2(fi.y*1.7,lot.x+lot.y*7.)))*step(.35,windowShare)*step(lod,1.);
     float on=max(step(1.-share,h1),band)*(1.-top);
     vec3 col=h2<.42?vec3(1.,.68,.38):h2<.74?vec3(.93,.92,.85):h2<.9?vec3(1.,.82,.56):h2<.96?vec3(.55,.82,.8):vec3(.35,.5,1.)*(.6+.4*sin(time*6.+h1*50.));
-    shine+=col*on*pane*(.7+.5*h2)*cityNight*1.6;
+    // A tower can be as close as the other side of the cross street.
+    // Resolve the interior of a large pane before reducing it to a light.
+    float visibleRoom=1.-smoothstep(56.,166.,D);
+    vec2 roomUV=(ff-vec2(.18,.22))/.64;
+    vec3 lamps=litWindow(h2,clamp(roomUV,0.,1.),time);
+    col=mix(col*(.7+.5*h2)*1.23,lamps*.64,visibleRoom);
+    shine+=col*on*pane*cityNight;
+    shine+=vec3(.024,.019,.021)*visibleRoom*cityNight*(1.-top)*(1.-.68*pane);
     // The street's light on the lowest storeys, warm, where the blocks meet
     // the avenues: from a roof a glowing band between the dark masses.
     shine+=vec3(1.,.6,.3)*.32*exp(-max(P.y,0.)/4.)*(1.-top)*cityNight*smoothstep(150.,300.,D);
     if(P.y>110.&&top>.5)shine+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;
    }
   #endif
-  hue=mix(hue,hue*vec3(.07,.075,.11)+bulb*lit*(.5+.5*warmth)*abs(vary),cityNight);
+  vec3 ambient=vec3(.07,.075,.11);
+  #if defined(CITY)||defined(LEDGE)
+   float nearBlock=1.-smoothstep(41.,156.,D);
+   ambient+=nearBlock*(vec3(.094,.109,.137)+vec3(.29,.197,.114)*(1.-smoothstep(1.,10.,P.y)));
+  #endif
+  hue=mix(hue,hue*ambient+bulb*lit*(.5+.5*warmth)*abs(vary),cityNight);
   // A red light on the top of each tall tower, for the aircraft.
   #ifdef CROWN
    if(P.y>120.&&top>.5)hue+=vec3(1.,.08,.04)*cityNight*step(.5,fract(time*.55+tone))*2.;

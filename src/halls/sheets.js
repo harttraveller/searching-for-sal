@@ -5,8 +5,8 @@
 import { atlas } from './papers.js';
 import { write, hand, typed } from '../handwriting.js';
 
-export const post = atlas('hallPostSheet', 128);
-export const tags = atlas('hallTagSheet', 80);
+export const post = atlas('hallPostSheet', 240);
+export const tags = atlas('hallTagSheet', 128);
 
 // ---- How printed and written things are drawn ------------------------------
 export function print(c, text, x, y, px, { bold = false, face = 'Georgia', align = 'left', italic = false } = {}) {

@@ -148,6 +148,8 @@ body.unframed #fieldhud{display:none}
       n: f.n,
       level: +f.y.toFixed(3),
       t: +f.clock.toFixed(1),
+      // The street slows when small, daylight keeps its own pace.
+      hour: +f.hour.toFixed(5),
     };
     return [
       '# ' + (lines[0] || 'A view, no words'),

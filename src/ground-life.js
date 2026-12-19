@@ -375,7 +375,7 @@ export function groundLife(scene, shapes, material, textures, onTrail = () => fa
       }
   }
   return (p, feet) => {
-    const active = p.y - feet < 0.0125 && feet >= -0.12 - 0.007 && p.y - feet > 0;
+    const active = p.y - feet < 0.084 && feet >= -0.12 - 0.007 && p.y - feet > 0;
     if (!active) {
       if (last !== null) {
         for (const m of field) m.visible = false;

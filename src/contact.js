@@ -79,6 +79,7 @@ export function registerContact(kind, mode, e) {
   // Components of the local coordinate frame. Cylinders and spheres
   // retain their curved profiles. A tilted leg remains a tilted leg.
   const solid = {
+    pebble: kind === 'pebble',
     x,
     y,
     z,
@@ -185,9 +186,9 @@ export function fineFooting(x, z, y, h) {
       dz = z - s.z;
     // A toe already lands on a thin twig before the ankle is above
     // its centre line. Give it a contact patch instead of a point.
-    const toe = h <= 0.009 && (s.halfW < 0.004 || s.halfH < 0.004 || s.halfD < 0.004) ? 0.00395 : 0;
+    const toe = h <= 0.009 && (s.pebble || s.halfW < 0.004 || s.halfH < 0.004 || s.halfD < 0.004) ? 0.00395 : 0;
     if (abs(dx) > s.ex + toe || abs(dz) > s.ez + toe) continue;
-    if (range(s, dx, dz, toe) && top > step) step = Math.min(top, s.high);
+    if (range(s, dx, dz, toe) && top > step) step = s.pebble ? s.high : Math.min(top, s.high);
   }
   return step;
 }

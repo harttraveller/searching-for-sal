@@ -12,7 +12,7 @@ export const ladders = Object.entries(tanks).map(([n, [u, v, r, h, t]]) => {
     west = id % 2 === 0,
     side = west ? -1 : 1;
   const [x, z] = world(Math.floor(id / 2) - 1, west, u, r + 0.235 - v);
-  return { id, x, z, side, top: roof + h + t - 0.16 };
+  return { id, x, z, side, radius: r, top: roof + h + t - 0.16 };
 });
 // A way too small for the visitor is offered where they could walk to its
 // foot at the smaller size, so nobody is drawn through a bench. Sample the
@@ -32,9 +32,8 @@ function openWalk(fits, p, feet, [x, z], h) {
   walked = [p.x, p.z, x, z, ok];
   return ok;
 }
-// The folding handrail is a lookout, not another flat walkable storey.
-// Stay on the rungs while looking around. Either F or a tap reverses the
-// whole path, including the small horizontal step onto the ladder.
+// A visitor can walk the conical cap while still tethered to the ladder.
+// F retraces the way to the handrails before starting the descent.
 export function ladderControl(button) {
   let route = null,
     near = null;
@@ -121,12 +120,61 @@ export function ladderControl(button) {
     return y;
   }
   const approachLength = 0.567;
-  function travel(p, dt, h, bob) {
+  function capWalk(p, dt, h, yaw, forward, strafe) {
+    const a = route, rim = a.radius + 0.1315;
+    const cx = a.x - a.side * (a.radius + 0.235);
+    const speed = Math.min(1.92, 0.28 + 1.4 * h);
+    const pace = speed * dt / Math.max(1, Math.hypot(forward, strafe));
+    const trail = a.trail ??= [[a.foot, a.z]];
+    if (a.dir < 0) {
+      // Spend this frame's travel budget walking the path backwards.
+      let left = Math.max(1.4, speed) * dt;
+      while (trail.length) {
+        const [x, z] = trail.at(-1);
+        const distance = Math.hypot(x - p.x, z - p.z);
+        if (distance > left) {
+          p.x += (x - p.x) * left / distance;
+          p.z += (z - p.z) * left / distance;
+          break;
+        }
+        p.x = x;
+        p.z = z;
+        trail.pop();
+        left -= distance;
+      }
+      if (!trail.length) a.trail = null;
+    } else {
+      const dx = (Math.cos(yaw) * strafe - Math.sin(yaw) * forward) * pace;
+      const dz = (-Math.sin(yaw) * strafe - Math.cos(yaw) * forward) * pace;
+      const safe = (x, z) => {
+        const d = Math.hypot(x - cx, z - a.z);
+        const onRungs = a.side * (x - cx) > rim - 0.36 && a.side * (x - a.foot) <= 0 && Math.abs(z - a.z) < 0.18;
+        if (!onRungs && (d > rim - 0.055 || d < 0.19 + 0.09 * h)) return false;
+        // The duck hatch at 44 sits just left of the stiles.
+        return a.id !== 0 || Math.hypot(x - cx + 1.024, z - a.z - 0.234) > 0.206;
+      };
+      if (safe(p.x + dx, p.z)) p.x += dx;
+      if (safe(p.x, p.z + dz)) p.z += dz;
+      const [lastX, lastZ] = trail.at(-1);
+      if (Math.hypot(p.x - lastX, p.z - lastZ) > 0.065) {
+        // Erase loops so a long exploration still has a short return.
+        const previous = trail.findIndex(([x, z]) => Math.hypot(x - p.x, z - p.z) < 0.12);
+        if (previous >= 0) trail.length = previous + 1;
+        if (Math.hypot(p.x - trail.at(-1)[0], p.z - trail.at(-1)[1]) > 0.065) trail.push([p.x, p.z]);
+      }
+    }
+    const d = Math.hypot(p.x - cx, p.z - a.z);
+    const step = Math.min(1, Math.max(0, (rim + 0.5145 - d) / 0.5145));
+    return a.top + 0.222 * step + 0.576 * Math.min(1, Math.max(0, (rim - d) / (0.896 * rim)));
+  }
+  function travel(p, dt, h, bob, yaw = 0, forward = 0, strafe = 0) {
     if (route.upper) return scramble(p, dt, bob);
     const a = route,
       base = a.base ?? roof,
       length = a.top - base;
     const end = length + approachLength;
+    if (a.tank && a.t === end && (a.trail || (a.dir > 0 && (forward || strafe))))
+      return capWalk(p, dt, h, yaw, forward, strafe);
     a.t = Math.min(end, Math.max(0, a.t + dt * a.dir * (a.mast ? 0.92 : h < 0.3 ? 1.47 : 1.992)));
     const u = Math.min(1, a.t / approachLength),
       q = u * u * (3 - 2 * u);

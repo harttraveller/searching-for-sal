@@ -1,4 +1,5 @@
 import { hand } from '../handwriting.js';
+import { artFor } from './editions.js';
 import { terrain } from '../perches.js';
 // Mrs Park is two flights up from the toy shop. Robin traces her quilt
 // pattern onto a birthday card. Lou has turned it into a station roof.
@@ -162,7 +163,7 @@ export function twins() {
     ball(0.45, 0.856, -0.191, 0.143, 0.144, 0.154, 0xe7b551);
     line(0.449, 0.899, -0.176, 0.48, 0.958, -0.16, 0.005, wood);
   });
-  framed(12, -4.796, 1.65, -2.297, 0.608, half);
+  framed(artFor('robin', 15), -4.796, 1.65, -2.297, 0.608, half);
   stack([13, 14, 16, 25, 65, 32], 2.955, 0, -2.668, 0.178, 0.82);
   // Clipped pass to the roof. The same coloured squares are on the yard chalk.
   pinned(
@@ -286,7 +287,7 @@ export function sewing() {
   frozenGeese();
   standardLamp(0.91, -1.168, 1.548, 0xf4bb77);
   wallBooks(1.247, 1.707, -7.673, 1.315, [7, 63, 62, 33, 78, 12, 5, 44, 11, 36, 23, 79]);
-  framed(12, 4.791, 1.442, -4.642, 0.79, -half, wood);
+  framed(artFor('park', 10), 4.791, 1.442, -4.866, 0.68, -half, wood);
 }
 function frozenGeese() {
   // Pins, basted edges, and the last two triangles on the roll.

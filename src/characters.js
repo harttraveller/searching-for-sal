@@ -14,7 +14,7 @@ import { groceries } from './parcels.js';
 import { hat } from './headwear.js';
 import { cigaretteSmoke } from './smoke.js';
 import { errand } from './errands.js';
-import { writer, manny, phone, reader, typePage, paperMesh, writingTime, bodies } from './sidewalk.js';
+import { writer, manny, phone, reader, typePage, paperMesh, writingTime, bodies, here } from './sidewalk.js';
 export { furnishSidewalk } from './sidewalk.js';
 export const actors = [],
   neighbors = [];
@@ -760,7 +760,10 @@ function read(r, t) {
 // Moving and stationary poses blend over the last step. A glance leads
 // the shoulders. Hands keep their own jobs while listening or waiting.
 function walk(r, t) {
-  const { x, z, heading, drive, action, gesture, stop, meters } = errand(r.id, t + r.start);
+  const { x, z, heading, drive, action, gesture: planned, stop, jogging, meters } = errand(r.id, t + r.start);
+  // At the café or the Market, only greet someone who's still there.
+  const absent = (planned === 'wave' && z < -8 && !here[0]) || (planned === 'nod' && r.id === 4 && !here[1]);
+  const gesture = absent ? 'watch' : planned;
   const dt = clamp(t - r.last, 0, 0.1);
   r.last = t;
   const dx = x - eye.position.x;
@@ -774,10 +777,11 @@ function walk(r, t) {
   if (abs(r.offset) > 0.001 && blocked(next, z)) next = x;
   r.target.position.set(next, 0, z);
   r.body.rotation.y = heading;
-  const step = [1.069, 1.224, 1.64][r.id - 3];
+  const step = jogging ? 1.64 : r.id === 3 ? 1.069 : 1.224;
   const phase = meters / ((step * r.target.scale.y) / 1.75);
   const k = phase * PI * 2;
-  const run = r.id === 5 ? drive : 0;
+  const run = jogging ? drive : 0;
+  const rest = gesture === 'recover' ? action * (0.9 + 0.1 * sin(stop * 3.4)) : 0;
   const look = gesture === 'window' ? action : 0;
   const checking = gesture === 'watch' ? action : 0;
   const wave = gesture === 'wave' ? action : 0;
@@ -787,14 +791,14 @@ function walk(r, t) {
   const hip = 878 - drive * (15 + 29 * cos(2 * k - 0.31)) - run * 24 + 2 * sin(2 * t);
   r.spine.position.set(17 * sin(k) * drive + 13 * action, hip, 0);
   r.spine.rotation.set(
-    0.022 + 0.046 * drive + 0.095 * run + 0.115 * look + 0.09 * checking + 0.012 * sin(2 * t),
+    0.022 + 0.046 * drive + 0.095 * run + 0.115 * look + 0.09 * checking + 0.28 * rest + 0.012 * sin(2 * t),
     0.071 * sin(k) * drive + 0.13 * checking + 0.07 * nod,
     0.025 * cos(k) * drive + 0.17 * stretch * sin(t * 1.9),
   );
   r.head.rotation.set(
     0.021 +
       0.034 * sin(k * 2 + 0.46) * drive +
-      0.42 * checking +
+      0.42 * checking - 0.19 * rest +
       0.125 * look * cos(0.71 * t) +
       0.133 * nod * sin(t * 4.3) +
       0.14 * wave -
@@ -829,13 +833,13 @@ function walk(r, t) {
       const lift = sign < 0 ? wave + hail : 0;
       const watch = sign < 0 ? checking : 0;
       shoulder.rotation.set(
-        0.11 + 0.33 * swing + 0.43 * run - lift * 1.38 - 0.24 * watch - 1.86 * stretch,
+        0.11 + 0.33 * swing + 0.43 * run - lift * 1.38 - 0.24 * watch - 1.86 * stretch + 0.52 * rest,
         0.71 * watch,
         sign * (0.091 + 0.41 * lift + 0.68 * stretch),
         'ZXY',
       );
       elbow.rotation.set(
-        -0.333 + 0.159 * swing - 1.03 * run - lift * 1.18 - 1.73 * watch - 0.43 * stretch,
+        -0.333 + 0.159 * swing - 1.03 * run - lift * 1.18 - 1.73 * watch - 0.43 * stretch - 0.78 * rest,
         0,
         lift * (0.36 + 0.21 * sin(t * 6)),
       );

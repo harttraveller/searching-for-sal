@@ -4,7 +4,7 @@
 // crack sealer poured in lines along the old cracks, a concrete collar
 // round each iron cover, and a drip of oil under the engine of every car
 // that has stood here long enough. Painted in the street's 'ground' mode,
-// after the lane paint, before damp and wet darken the colour.
+// under the lane paint, before damp and wet darken the colour.
 import { parking, vents } from '../curb.js';
 
 const v = (x, z) => 'vec2(' + x.toFixed(3) + ',' + z.toFixed(3) + ')';

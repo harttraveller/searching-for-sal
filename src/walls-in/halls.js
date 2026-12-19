@@ -111,7 +111,12 @@ function byRule(id, j) {
   const list = [];
   // Keep clear of each door frame by 0.4 m, where the switch plates and
   // the letter boxes go.
-  const zones = j ? entrances[id][j - 1].map((e) => (e.side ? [-studioLobby - 0.5, studioLobby + 0.5] : [e.u - 0.97, e.u + 0.97])) : [];
+  // Ground-floor openings are cut by shopBack, not the flat entrances.
+  // Corner shops have a wider opening extending to the end of the wall.
+  const { entry, street } = plans[id];
+  const zones = j
+    ? entrances[id][j - 1].map((e) => (e.side ? [-studioLobby - 0.5, studioLobby + 0.5] : [e.u - 0.97, e.u + 0.97]))
+    : [[street < 0 ? -4.85 : entry - 0.97, street > 0 ? 4.85 : entry + 0.97]];
   const clip = (a, c) => {
     let out = [[a, c]];
     for (const [z0, z1] of zones)

@@ -15,7 +15,9 @@ const frontTop = 0.044 * Math.hypot(1, slope),
   backTop = 0.053 * Math.hypot(1, rear);
 export const slatePitch = 0.188;
 const ridgeline = peak - 3.15;
-export const valley = 0.024;
+// The front cornice projects beyond the building line.
+export const valley = -0.286;
+export const sideStep = (d) => d > 3.38 && d < 3.98;
 export const slotWidth = 0.473;
 export const skylight = { u: -2.115, d: 3.14, span: 0.727, edge: 1.052, seat: 0.363 };
 // One last shim for lifting the rolled copper flashing. Its foot is
@@ -34,6 +36,7 @@ export function roofProfile(id, u, d) {
       return k < 0.116 && Math.abs(u - x) < 1.0365 * r ? 0.059 : 0.056;
   }
   if (id === 4 && d < roofRun(4)) {
+    if (d < 0) return height - 3.15 + Math.max(-0.003, frontTop + d * 0.46);
     let h = d > run ? ridgeline - (d - run) * rear + backTop : height - 3.15 + d * slope + frontTop;
     if (Math.abs(d - run) < 0.084) h = Math.max(h, ridgeline + 0.0565);
     return h;
@@ -60,7 +63,7 @@ export function safeRoof({ i, left, u, depth: d }, h) {
   if (i === 1) {
     if (!left) return d >= roofRun(5) + r;
     if (d >= roofRun(4) + 0.251 + r) return true;
-    if (h > 0.071 || d < valley + r || Math.abs(u) > 4.87 - r) return false;
+    if (h > 0.071 || d < valley + r || (!sideStep(d) && Math.abs(u) > 4.87 - r)) return false;
     if (d < 2.842 + r && baysFor(4, 3).some((x) => Math.abs(u - x) < 0.958 + r)) return false;
     if (d >= roofRun(4) - 0.007 - r && Math.abs(u) > 0.312 - r) return false;
   }

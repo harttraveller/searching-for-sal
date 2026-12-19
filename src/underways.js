@@ -63,6 +63,39 @@ function sign(id) {
     c.fillText(messages[id], 240, 145, 420);
   });
 }
+// The leasing papers are on the chute wall. Hang the line diagram beside
+// the other exit, showing the real order of the stops and the transfer.
+function lineDiagram() {
+  canvas('tubePlan', 640, 400, (c, w, h) => {
+    c.fillStyle = '#ecd59f';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = c.fillStyle = '#3e2922';
+    c.lineWidth = 4;
+    c.strokeRect(8, 8, w - 16, h - 16);
+    c.textAlign = 'center';
+    c.font = 'bold 34px Georgia';
+    c.fillText('HUDSON  ·  PNEUMATIC', 320, 55);
+    c.fillStyle = '#a44427';
+    c.fillRect(226, 221, 188, 9);
+    c.font = 'bold 20px Georgia';
+    c.fillText('CROSS POST', 320, 211);
+    c.fillText('↓  LOCAL', 320, 255);
+    for (const s of [-1, 1]) {
+      const x = 320 + s * 94;
+      c.fillStyle = s < 0 ? '#205555' : '#703436';
+      c.fillRect(x - 5, 103, 10, 245);
+      c.font = 'bold 26px Georgia';
+      c.textAlign = s < 0 ? 'right' : 'left';
+      for (let k = 0; k < 4; k++) {
+        const id = 2 * k + (s > 0 ? 1 : 0), y = 103 + k * 82;
+        c.fillText(44 + id + '  ' + shops[id], x + 24 * s, y + 9);
+        c.beginPath();
+        c.arc(x, y, 12, 0, 2 * pi);
+        c.fill();
+      }
+    }
+  });
+}
 
 // Screw heads serve as bollards. A single flared sheet slopes under a
 // raised envelope-shaped rain cowl. The mouth is open for 8 mm travellers.
@@ -114,13 +147,33 @@ function chute(id) {
       for (const s of [-1, 1])
         ball(x, 0.004 + invert * a, s * lip(x), 0.0026, 0.00196, 0.0029, 0xffcf7a, 'white', 'glow');
   }
-  for (let i = 0; i < 25; i++) box(slot + 0.047 + i * 0.00761, 0.0004, 0, 0.003, 0.001, 0.056, iron);
-  box(mid + 0.021, -0.008, 0, length - 0.043, 0.001, 0.071, 0x503c33);
-  // The opened vent tab and enamel emboss.
-  box(slot + 0.031, 0.013, 0, 0.036, 0.002, 0.066, 0x823329, 'white', 0, 0, -0.139, 'metal');
+  // A closed copper lining follows the descent from the first vent bar to
+  // the lintel. No exposed edge of the shop floor or floating shelf below it.
+  const first = slot + 0.041,
+    ceiling = (x) => -0.002 + ((invert + 0.026) * (x - first)) / (end - first),
+    slope = Math.atan2(ceiling(end) - ceiling(first), end - first);
+  box((first + end) / 2, ceiling((first + end) / 2), 0,
+    Math.hypot(end - first, ceiling(end) - ceiling(first)), 0.0028, 0.073, 0x663823, 'white', 0, 0, slope);
+  for (let i = 0; i < 25; i++) {
+    const x = first + 0.0015 + i * 0.00761;
+    box(x, 0.00012, 0, 0.003, 0.0022, 2 * (lip(x) + 0.002), iron);
+    if (i % 4 === 1) {
+      box(x, ceiling(x) - 0.0016, 0, 0.0024, 0.0012, 2 * (lip(x) + 0.002), brass, 'white', 0, 0, slope, 'metal');
+      box(x, ceiling(x) - 0.0022, 0, 0.0012, 0.0005, 0.009, 0xffca82, 'white', 0, 0, slope, 'glow');
+    }
+  }
+  // The cheeks and folded rain lip share the tilt of the enamel lid.
+  group(slot + 0.031, 0.013, 0, 0, () => {
+    box(0, 0, 0, 0.036, 0.002, 0.068, 0x823329, 'white', 0, 0, 0, 'metal');
+    box(-0.018, 0, 0, 0.0007, 0.0022, 0.068, brass);
+    for (const s of [-1, 1]) {
+      box(0, -0.008, s * 0.031, 0.035, 0.014, 0.002, brass, 'white', 0, 0, 0, 'metal');
+      box(0, -0.0015, s * 0.031, 0.035, 0.0015, 0.004, iron);
+    }
+  }, 1, 0, -0.139);
   for (const s of [-1, 1]) {
-    box(slot + 0.032, 0.006, s * 0.0307, 0.038, 0.012, 0.002, brass, 'white', s * 0.16);
-    ball(slot + 0.013, 0.009, s * 0.029, 0.0026, 0.0031, 0.0026, 0xffbd52, 'white', 'glow');
+    box(slot + 0.03, 0.0008, s * 0.031, 0.04, 0.0016, 0.005, brass);
+    ball(slot + 0.012, 0.009, s * 0.03, 0.0026, 0.0031, 0.0026, 0xffbd52, 'white', 'glow');
     line(slot + 0.012, 0.016, s * 0.008, slot + 0.012, 0.012, 0, 0.00037, brass);
     line(slot + 0.012, 0.01, s * 0.008, slot + 0.012, 0.016, s * 0.008, 0.00032, brass);
   }
@@ -175,6 +228,22 @@ function chamber(id) {
     'wood',
   );
   box(-0.011, 0.047, 0, 0.144, 0.003, 0.235, 0x68402c, 'wood');
+  box(-0.048, 0.024, -0.1139, 0.055, 0.035, 0.0016, iron, 'wood');
+  print(-0.048, 0.024, -0.113, 0.052, 0.0325, 'tubePlan');
+  // A red map pin at the current stop.
+  ball(-0.048 + (east ? 1 : -1) * 0.00764, 0.03188 - Math.floor(id / 2) * 0.00666,
+    -0.1128, 0.0019, 0.0019, 0.0019, red);
+  // Copper service rails and hanging saddles for the overhead carrier.
+  for (const x of [-0.039, 0.012])
+    line(x, 0.042, -0.114, x, 0.042, 0.114, 0.0012, brass, 'pole', 'white', 'metal');
+  for (let k = -2; k <= 2; k++) {
+    const z = k * 0.046;
+    box(-0.012, 0.0443, z, 0.136, 0.0026, 0.0028, 0x402921, 'wood');
+    if (!k) continue; // Keep the stop name legible from the chute.
+    ring(-0.0062, 0.0274, z, 0.00536, 0.00048, brass);
+    line(-0.0062, 0.0326, z, -0.0062, 0.0435, z, 0.00054, iron);
+    for (const x of [-0.039, 0.012]) ring(x, 0.042, z, 0.00139, 0.00038, iron);
+  }
   for (const s of [-1, 1]) {
     const next = id + s * (east ? -2 : 2),
       terminal = next < 0 || next >= 8;
@@ -203,6 +272,8 @@ function chamber(id) {
       const z = s * (0.0186 + j * 0.012);
       box(-0.012, 0.00004, z, 0.00063, 0.00008, 0.0094, cream);
       box(0.012, 0.00004, z, 0.00063, 0.00008, 0.0094, cream);
+      box(-0.021, 0.00003, z + s * 0.006, 0.113, 0.00006, 0.00023, 0x372128);
+      for (const x of [-0.067, 0.017]) pole(x, 0.00008, z, 0.00046, 0.00016, brass);
     }
     // Visible from the slope in both directions.
     const arrow = terminal ? '●' : s > 0 ? '→' : '←';
@@ -235,7 +306,11 @@ function chamber(id) {
     -pi / 2,
     () => {
       box(0, 2.16, -0.11, 23, 4.72, 0.24, 0xb57253, 'brick');
-      print(0, 3.28, 0.027, 6.32, 2.51, 'tube' + id);
+      box(0, 3.25, 0.064, 5.59, 2.32, 0.107, iron, 'wood');
+      box(0, 3.25, 0.124, 5.49, 2.23, 0.027, brass, 'white', 0, 0, 0, 'metal');
+      print(0, 3.25, 0.141, 5.3, 2.12, 'tube' + id);
+      for (const x of [-2.69, 2.69])
+        for (const y of [2.19, 4.31]) ball(x, y, 0.146, 0.074, 0.074, 0.056, iron);
       stalls(id);
     },
     0.01,
@@ -305,7 +380,11 @@ function tube(len, skip = 0) {
     );
   }
   for (const s of [-1, 1]) {
-    if (skip !== s) box(s * 0.019, 0.004, 0, 0.003, 0.01, len, iron);
+    if (skip !== s) {
+      box(s * 0.019, 0.004, 0, 0.003, 0.01, len, iron);
+      box(s * 0.019, 0.0088, 0, 0.0036, 0.00078, len, brass, 'white', 0, 0, 0, 'metal');
+      box(s * 0.01742, 0.0058, 0, 0.00021, 0.00057, len, green);
+    }
     box(s * 0.009, 0.00011, 0, 0.00068, 0.00022, len, brass);
   }
   for (let i = 0; i < len / 0.153; i++) {
@@ -313,7 +392,11 @@ function tube(len, skip = 0) {
     if (!skip) ring(0, 0.013, z, 0.021, 0.00148, i % 3 ? iron : brass);
     box(0, 0.00025, z, 0.031, 0.0005, 0.002, brass);
     const s = i % 2 ? 1 : -1;
+    if (skip === s) continue;
+    box(s * 0.01727, 0.0041, z, 0.00056, 0.0081, 0.0043, 0x7d442d);
+    for (const y of [0.002, 0.0062]) box(s * 0.01689, y, z, 0.00031, 0.0009, 0.0009, brass);
     box(0.01925 * s, 0.019, z, 0.0042, 0.00298, 0.00315, brass, 'white', 0, 0, 0, 'metal');
+    box(0.0165 * s, 0.021, z, 0.0051, 0.00057, 0.0052, iron);
     ball(0.016 * s, 0.019, z, 0.004, 0.004, 0.004, 0xffc958, 'white', 'glow');
   }
 }
@@ -387,6 +470,7 @@ function exchange() {
   });
 }
 export function underways() {
+  lineDiagram();
   for (const [id, z] of stops.entries()) {
     const east = id % 2,
       x = east ? 15.35 : -4,

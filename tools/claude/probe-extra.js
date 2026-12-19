@@ -100,7 +100,7 @@ import { slim as claudeSlim } from './visibility.js';
     // a picture taken at once would have half the street's lanterns off.
     hours: {
       setHour: (h) => {
-        const r = setHour(h);
+        const r = setHour(h, clock);
         // hours.js sets the lanterns' hour at the next redraw: the same sum here.
         const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
         const hh = ((h % 24) + 24) % 24;
@@ -1524,7 +1524,7 @@ import { slim as claudeSlim } from './visibility.js';
       stature = heights[n];
       yaw = a;
       pitch = b;
-      eye.near = Math.min(0.078, stature * 0.113);
+      eye.near = Math.min(0.032, stature * 0.04);
       eye.updateProjectionMatrix();
       const floor = footing(x, z, level, stature);
       if (!Number.isFinite(floor)) return false;
@@ -1555,7 +1555,10 @@ import { slim as claudeSlim } from './visibility.js';
           move(dt);
           featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: document.querySelector('h1').textContent, yaw, pitch, clock });
           const rate = cityRate(stature);
-          if (streetMotion) clock += dt * rate;
+          if (streetMotion) {
+            clock += dt * rate;
+            keepDaylight(dt * (1 - rate));
+          }
           characterTime += dt * rate;
           if (i % 6 === 0) {
             tryGet(() => photocells(dt * 6, reduced));

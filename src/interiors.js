@@ -216,7 +216,7 @@ function type(text, bg = '#26201d', fg = '#f8dfa5', aspect = 4, font = 'Georgia'
   signs.set(key, id);
   const w = Math.min(640, Math.ceil(512 * aspect)),
     h = Math.round(w / aspect);
-  lettering(id, w, h, bg, fg, (c, w, h) => {
+  const board = lettering(id, w, h, bg, fg, (c, w, h) => {
     if (bg) {
       c.lineWidth = 1.5;
       c.strokeRect(5, 5, w - 10, h - 10);
@@ -224,14 +224,17 @@ function type(text, bg = '#26201d', fg = '#f8dfa5', aspect = 4, font = 'Georgia'
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const lines = text.split('|');
-    let size = Math.min((h / lines.length) * 0.67, w * (text.length === 1 ? 0.78 : 0.31));
+    const size = Math.min((h / lines.length) * 0.67, w * (text.length === 1 ? 0.78 : 0.31));
     c.font = 'bold ' + size + 'px ' + font;
     // A long line is set smaller. Squeezing it to fit made thin, tall
     // letters that no sign painter would draw.
     const widest = Math.max(...lines.map((s) => c.measureText(s).width));
-    if (widest > w * 0.92) c.font = 'bold ' + (size *= Math.max(0.5, (w * 0.92) / widest)) + 'px ' + font;
+    if (widest > w * 0.92) c.font = 'bold ' + (size * w * 0.92) / widest + 'px ' + font;
     lines.forEach((s, i) => c.fillText(s, w / 2, (h * (i + 0.535)) / lines.length, w * 0.92));
   });
+  // The seven shop boards are read from across whole rooms. Keep their
+  // single-channel lettering in the mip chain even from the doorway.
+  board.userData.shopSign = true;
   return id;
 }
 // The board over the back bar, 3.3 m long, lettered the way a cafe
@@ -696,6 +699,10 @@ function books() {
       rail(mid + (half ? 0.035 : 0), 3.11, 0, span + (half ? 0.07 : 0.139), 0.604);
       if (half) hiddenCase(w);
     });
+  // The apparent doorway between the rear cases is a solid wall above
+  // the catalogue. The actual passage to the stairs is at the far left.
+  wallArt(0.16, 1.914, -7.842, 1.374, 1.286,
+    type('LENOX BOOKS|—  •  —|Looking for a title?|Leave a request|at the desk.|We search by author.', '#f5e3b5', '#322220', 1.07));
   table(2.54, -2.119, 2.262, 1.153, 0.85);
   newYork();
   ladder();

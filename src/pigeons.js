@@ -25,9 +25,7 @@ const spots = [
 const taken = new Set([0, 1, 2]);
 const { atan2, hypot, min, max } = Math;
 const ease = (s) => s * s * (3 - 2 * s);
-const B = new T.Matrix4(),
-  M = new T.Matrix4(),
-  E = new T.Euler();
+const blendYaw = (a, b, u) => a + atan2(sin(b - a), cos(b - a)) * u;
 // A spot to go to: away from the visitor, not too far, not held by another.
 function nextSpot(from, p) {
   let best = -1,
@@ -56,9 +54,38 @@ function bird(x, z, yaw, seed, scale, home = null) {
     spot: home,
     pitch: 0,
     flap: 0,
-    still: 0,
+    step: 0,
+    drive: 0,
+    bob: 0,
+    startled: false,
+    anchor: [0, 0, 0],
+    landed: -seed * 1.33,
+    bearing: yaw,
   };
   let body = null;
+  const B = new T.Matrix4(), M = new T.Matrix4(), E = new T.Euler(), world = new T.Vector3();
+  const forage = (t) => {
+    // Walk a few strides, plant both feet, look around and peck. A full
+    // stride advances 11 cm. Its phase drives the legs, neck and body.
+    const elapsed = max(0, t - me.landed),
+      period = 3.95 + seed * 0.41,
+      progress = max(0, elapsed - 0.45) / period,
+      lap = Math.floor(progress),
+      u = min(1, (progress - lap) * period / 1.67),
+      r = 0.125 * scale,
+      start = me.bearing - pi / 2;
+    const perched = me.anchor[1] > 0;
+    me.step = perched ? 0 : 2 * (lap + ease(u));
+    me.drive = perched ? 0 : 4 * u * (1 - u);
+    const g = start + me.step * 0.11 * scale / r;
+    me.at[0] = me.anchor[0] + r * (sin(g) - sin(start));
+    me.at[1] = me.anchor[1];
+    me.at[2] = me.anchor[2] + r * (cos(g) - cos(start));
+    me.heading = g + pi / 2;
+    me.pitch = 0;
+    me.flap = 0;
+    me.bob = 0.005 * me.drive * sin(2 * pi * me.step) ** 2;
+  };
   // The body's move in world terms, for the parts that follow it.
   const follow = (part, m, R) => {
     if (!body) return m.copy(R);
@@ -66,73 +93,71 @@ function bird(x, z, yaw, seed, scale, home = null) {
     m.copy(part.inverse).multiply(M).multiply(part.pivot).multiply(R);
   };
   const place = (t) => {
-    const p = eye.position,
-      o = body.origin,
-      h = lens.height;
-    const wx = o.x + me.at[0],
-      wz = o.z + me.at[2];
+    const p = eye.position, o = body.origin, h = lens.height;
     if (!me.flight) {
-      const near = hypot(p.x - wx, p.z - wz),
+      forage(t);
+      // The rooftop pair were built in a frame turned 90 degrees from
+      // street north. Startle only near the bird and on the same floor.
+      world.fromArray(me.at).applyMatrix4(body.pivot);
+      const near = hypot(p.x - world.x, p.z - world.z),
         feet = p.y - 0.923 * h;
-      if ((h > 1 && near < 1.45) || (h > 0.3 && h < 1 && near < 0.75 && Math.abs(feet - o.y - me.at[1]) < 1)) {
-        // Off: to another spot, or for a turn round and back.
-        const from = [...me.at];
-        let to = from;
-        if (me.spot !== null) {
-          const k = nextSpot([wx, o.y + from[1], wz], p);
-          if (k >= 0) {
-            taken.delete(me.spot);
-            taken.add(k);
-            me.spot = k;
-            to = [spots[k][0] - o.x, spots[k][1] - o.y, spots[k][2] - o.z];
-          }
+      if (near > 1.8 || Math.abs(feet - world.y) > 1.5) me.startled = false;
+      if (me.startled || h <= 0.3 || near >= (h > 1 ? 1.45 : 0.75) || Math.abs(feet - world.y) > 1.4) return;
+      me.startled = true;
+      const from = [...me.at];
+      let to = from;
+      if (me.spot !== null) {
+        const k = nextSpot(world.toArray(), p);
+        if (k >= 0) {
+          taken.delete(me.spot);
+          taken.add(k);
+          me.spot = k;
+          to = [spots[k][0] - o.x, spots[k][1] - o.y, spots[k][2] - o.z];
         }
-        const d = hypot(to[0] - from[0], to[2] - from[2]);
-        me.flight = { t0: t, from, to, d, time: 1.4 + d / 3.4, loop: d < 0.5 };
-        takeoffs.push([wx, o.y + from[1] + 0.2, wz]);
-        if (!flown) {
-          flown = true;
-          worked.listen?.('egg', {
-            id: 'pigeons-up',
-            name: 'Put up',
-            line: 'Walked into the pigeons on Hudson Street and watched them settle somewhere else.',
-          });
-        }
-      } else {
-        // Walking: a few steps, a stop to peck, a few more, round its crumbs.
-        const u = t * 0.45 + seed * 1.9,
-          g = u + 0.35 * Math.sin(u * 2.7);
-        const r = 0.16 + 0.05 * seed,
-          base =
-            me.spot !== null ? [spots[me.spot][0] - o.x, spots[me.spot][1] - o.y, spots[me.spot][2] - o.z] : [0, 0, 0];
-        const g0 = seed * 1.9;
-        me.at = [base[0] + r * (Math.sin(g) - Math.sin(g0)), base[1], base[2] + r * (Math.cos(g) - Math.cos(g0))];
-        if (base[1] > 0) me.at = [...base];
-        const step = Math.cos(u * 2.7) * 0.35 + 1;
-        me.heading = base[1] > 0 ? yaw + 0.6 * Math.sin(t * 0.3) : g + pi / 2;
-        me.pitch = 0;
-        me.flap = 0;
-        me.bob = 0.004 * Math.max(0, Math.sin(t * 9)) * step;
-        return;
+      }
+      const d = hypot(to[0] - from[0], to[2] - from[2]);
+      me.flight = { t0: t, from, to, d, time: d < 0.5 ? 2.9 : 1.4 + d / 3.4, loop: d < 0.5, heading: me.heading };
+      takeoffs.push([world.x, world.y + 0.2, world.z]);
+      if (!flown) {
+        flown = true;
+        worked.listen?.('egg', {
+          id: 'pigeons-up',
+          name: 'Put up',
+          line: 'Walked into the pigeons on Hudson Street and watched them settle somewhere else.',
+        });
       }
     }
     const f = me.flight,
-      s = min(1, (t - f.t0) / f.time),
+      s = t < f.t0 ? 1 : min(1, (t - f.t0) / f.time),
       e = ease(s);
     if (f.loop) {
-      // Up, a turn about the roof, and down where it was.
-      const a = 2 * pi * e;
-      me.at = [f.from[0] + 1.6 * Math.sin(a), f.from[1] + 2.2 * Math.sin(pi * s), f.from[2] + 1.6 * (1 - Math.cos(a))];
-      me.heading = a + pi / 2;
+      // The tangent is the bird's heading both on departure and return.
+      const a = f.heading + 2 * pi * e;
+      me.at[0] = f.from[0] + 1.31 * (cos(f.heading) - cos(a));
+      me.at[1] = f.from[1] + 2.2 * sin(pi * s);
+      me.at[2] = f.from[2] + 1.31 * (sin(a) - sin(f.heading));
+      me.heading = a;
     } else {
-      me.at = f.from.map((v, k) => v + (f.to[k] - v) * e);
-      me.at[1] += (0.9 + 0.22 * f.d) * Math.sin(pi * s);
-      me.heading = atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
+      for (let k = 0; k < 3; k++) me.at[k] = f.from[k] + (f.to[k] - f.from[k]) * e;
+      me.at[1] += (0.9 + 0.22 * f.d) * sin(pi * s);
+      const direction = atan2(f.to[0] - f.from[0], f.to[2] - f.from[2]);
+      me.heading = blendYaw(f.heading, direction, ease(min(1, s * f.time / 0.23)));
     }
-    me.pitch = 0.5 * Math.sin(pi * s) * (s < 0.5 ? 1 : -0.4);
-    me.flap = s < 0.92 ? 1 : 0;
-    me.bob = 0;
-    if (s >= 1) me.flight = null;
+    me.pitch = 0.38 * sin(2 * pi * s);
+    me.flap = ease(min(1, min(s, 1 - s) * f.time / 0.21));
+    me.bob = me.drive = 0;
+    if (s >= 1) {
+      me.flight = null;
+      if (f.loop) {
+        // Resume the same patch of crumbs. Repeated scares must not
+        // gradually walk a rooftop bird over the parapet.
+        me.landed += t - f.t0;
+      } else {
+        me.landed = t;
+        me.anchor = [...me.at];
+        me.bearing = me.heading;
+      }
+    }
   };
   const ash = [0xaab2bb, 0x74778b, 0xd8d4cc][seed],
     slate = [0x5e6677, 0x404055, 0x89858a][seed];
@@ -169,17 +194,36 @@ function bird(x, z, yaw, seed, scale, home = null) {
   crumbs();
   // Wings: the folded primaries and coverts of one side, about the shoulder.
   const wing = (s, build) => {
+    const spread = new T.Matrix4(), beat = new T.Matrix4();
     const part = animateParts(
       s * 0.04,
       0.125,
       -0.02,
       (m, t) => {
-        const a = me.flap ? 1.15 * Math.sin(t * 44 + seed) + 0.35 : 0;
-        follow(part, m, M.clone().makeRotationZ(-s * a));
+        const a = me.flap * (0.94 * sin(t * 39 + seed) + 0.23);
+        // Unfold the primaries sideways from the tail before beating.
+        spread.makeRotationY(-s * me.flap * 1.36);
+        beat.makeRotationZ(s * a).multiply(spread);
+        follow(part, m, beat);
       },
       build,
       40,
     );
+  };
+  const leg = (s, build) => {
+    const stride = new T.Matrix4();
+    const part = animateParts(s * 0.019, 0.081, 0, (m) => {
+      const phase = (me.step + (s < 0 ? 0.5 : 0)) % 1,
+        swing = max(0, 2 * phase - 1),
+        advance = (0.25 - phase + ease(swing)) * 0.11 * me.drive,
+        lift = 0.019 * sin(pi * swing) * me.drive - me.bob / scale;
+      // The toe advances on the swing and trails on the planted step.
+      // Shear about the hip so the top of the leg stays in the body.
+      stride.makeRotationX(1.27 * me.flap);
+      stride.elements[5] -= lift / 0.081;
+      stride.elements[6] -= advance / 0.081;
+      follow(part, m, stride);
+    }, build, 40);
   };
   body = animateParts(
     x,
@@ -189,17 +233,19 @@ function bird(x, z, yaw, seed, scale, home = null) {
       place(t);
       E.set(-me.pitch, me.heading, 0, 'YXZ');
       B.makeRotationFromEuler(E).multiply(M.makeRotationY(-yaw));
-      B.setPosition(me.at[0], me.at[1] + (me.bob ?? 0), me.at[2]);
+      B.setPosition(me.at[0], me.at[1] + me.bob, me.at[2]);
       m.copy(B);
     },
     () =>
+      // animateParts declares a pivot; it does not translate the build.
+      // Keep the geometry on it so turning never orbits the world origin.
       group(
+        x,
         0,
-        0,
-        0,
+        z,
         yaw,
         () => {
-          for (let s of [-1, 1]) {
+          for (let s of [-1, 1]) leg(s, () => {
             const a = s * 0.019,
               b = s * 0.012;
             line(a, 0.081, b, a, 0.033, b - 0.017, 0.0046, rose, 'twig');
@@ -212,7 +258,7 @@ function bird(x, z, yaw, seed, scale, home = null) {
               line(q, 0.003, r, q + 0.002 * j, 0.001, r + 0.005, 0.0012, ink, 'twig');
             }
             line(a, 0.006, b, a, 0.003, b - 0.014, 0.0022, rose, 'twig');
-          }
+          });
           // The primaries overshoot the folded wing and lie on top of the fan.
           for (let j = -3; j <= 3; j++) {
             quill(j * 0.008, 0.117, -0.133, 0.023, 0.008, 0.15, ink, 0.18, -0.049 * j);
@@ -258,9 +304,10 @@ function bird(x, z, yaw, seed, scale, home = null) {
           const peck = (m, t) => {
             const u = (t * (1 + seed * 0.047) + phase) % 5.74;
             // Two quick dips, a glance over the shoulder and a longer pause.
-            const dip = exp(-((u - 1.17) ** 2) / 0.059) + exp(-((u - 1.85) ** 2) / 0.031);
+            const dip = me.flight ? 0 : (1 - me.drive) * (exp(-((u - 1.17) ** 2) / 0.059) + exp(-((u - 1.85) ** 2) / 0.031));
             const turn = (1 - dip) * (0.149 * sin(t * 1.72 + phase) + 0.63 * exp(-((u - 3.65) ** 2) / 0.56));
-            m.makeRotationFromEuler(euler.set(0.04 * sin(t * 3 + phase) * (1 - dip) + 1.306 * dip, turn, 0, 'YXZ'));
+            m.makeRotationFromEuler(euler.set(0.04 * sin(t * 3 + phase) * (1 - dip) + 1.306 * dip, turn * (1 - me.flap), 0, 'YXZ'));
+            m.setPosition(0, -dip * 0.003, 0.016 * sin(4 * pi * me.step) * me.drive + me.flap * 0.019);
           };
           const euler = new T.Euler();
           const head = animateParts(

@@ -18,6 +18,7 @@ import {
 } from '../render.js';
 import { eased } from '../edges.js';
 import { framed, paperOnWall, stains, flat, ellipse } from '../printshop.js';
+import { artFor } from './editions.js';
 import { lookingGlass } from '../mirrors.js';
 import { ginkgo } from '../lenox.js';
 import { variation } from '../street-trees.js';
@@ -82,9 +83,10 @@ function tailor(t, [y, w, d, z], i) {
   return [x, y, z + c * d - eye];
 }
 function form(n) {
+  // The indoor form and the pinned hem must keep the same frame as their seams.
   const body = 'duckBust';
   loft(body, stations, tailor);
-  add(body, 0, 0, 0, 1, 1, 1, 0xe1c59c, 'velvet', 0, 0, 0, 'linen');
+  add(body, 0, 0, 0, 1, 1, 1, 0xe1c59c, 'velvet');
   for (let u of [0, 0.489, -0.489, 1.56, -1.56, pi])
     for (let i = 1; i < stations.length - 1; i++)
       line(
@@ -135,7 +137,7 @@ function form(n) {
     hem,
     128,
   );
-  add(key, 0, 0, 0, 1, 1, 1, shade, 'velvet', 0, 0, 0, 'linen');
+  add(key, 0, 0, 0, 1, 1, 1, shade, 'velvet');
   for (let i = 0; i < 97; i++) {
     let a = (pi * 2 * i) / 96,
       b = (pi * 2 * (i + 1)) / 96;
@@ -481,7 +483,7 @@ export function hearth(x, z, yaw, n) {
     add('cushion', 0, 0.118, 0.172, 0.336, 0.095, 0.19, 0xb0a28e);
     mirror(0, 2.036, 0.033, 0, 0.903, 1.216);
     for (let i = 0; i < 2; i++)
-      framed(n ? [8, 2][i] : [3, 9][i], i ? 0.486 : -0.442, 1.451, 0.131, 0.303, i ? -0.256 : 0.218);
+      framed(n ? artFor(i ? 'ari' : 'luis', 10) : artFor('june', 10 + i), i ? 0.486 : -0.442, 1.451, 0.131, 0.303, i ? -0.256 : 0.218);
     for (let s of [1, -1]) {
       pole(0.669 * s, 1.412, 0.091, 0.021, 0.224, gold);
       pole(0.669 * s, 1.308, 0.091, 0.061, 0.019, gold);

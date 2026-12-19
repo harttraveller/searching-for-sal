@@ -219,25 +219,34 @@ function apply(home, h) {
 }
 
 // ---- The street's people -------------------------------------------------
-// The three who walk the block: the shopper goes home at ten, the runner
-// at half past, the commuter keeps coming off late trains until one and
-// is back for the first at half past five. Hours: [gone, back].
-const away = { 3: [22, 7], 5: [22.5, 6], 4: [1, 5.5] };
-// The three who stand keep hours too. The writer leaves her table when
-// Village Coffee shuts at nine and is back for the morning; the Market's
-// man smokes his last after it closes at eleven; the evening paper is read
-// while there is light to read it by. Manny Ortiz is out all night.
-const home = { 0: [21, 7.5], 1: [23.25, 7.25], 2: [20.5, 8.5] };
+// Out on Hudson [start, end]. Visits are shorter than shop opening
+// hours. The last smoke break follows the Market's close. Manny keeps
+// his spot and the commuter catches the early and late trains.
+const visits = [
+  [[7.5, 11.75], [14.5, 20.75]], // writer
+  [[7.25, 7.5], [10.75, 11], [13.5, 13.75], [17, 17.5], [20.5, 20.75], [23, 23.25]],
+  [[16, 19.25]], // evening edition
+  [[10.5, 12.75], [16.75, 18.75]], // shopper
+  [[5.5, 9], [12.5, 14.5], [16.5, 19.5], [22, 23.5]], // commuter
+  [[6.25, 7.25], [17, 18]], // runner
+];
+const watching = new T.Vector3();
 function streetPeople(h) {
   for (const r of neighbors) {
-    const span = away[r.id] ?? home[r.id];
-    if (!span) continue;
-    let gone = ahead(span[0], h) < ahead(span[0], span[1]);
-    if (home[r.id]) {
-      attend(r.id, !gone, eye.position);
-      gone = !here[r.id];
+    const times = visits[r.id];
+    if (!times) continue;
+    const out = times.some(([start, end]) => h >= start && h < end);
+    if (r.target.visible === out) continue;
+    // Let the visitor look away before someone close leaves or returns.
+    // A fresh world or a deliberate change of hour sets the cast at once.
+    if (!Number.isNaN(previous) && ahead(previous, h) < 0.1 && eye.position.distanceToSquared(r.target.position) < 64) {
+      watching.copy(r.target.position);
+      watching.y += 1;
+      watching.project(eye);
+      if (Math.abs(watching.x) < 1.15 && Math.abs(watching.y) < 1.45 && watching.z < 1) continue;
     }
-    if (r.target.visible === gone) r.target.visible = !gone;
+    if (r.id < 3) attend(r.id, out, eye.position);
+    r.target.visible = r.id < 3 ? here[r.id] : out;
   }
 }
 
@@ -253,8 +262,8 @@ const sunDir = new T.Vector3(),
 // Light-class of the hour for the street's reflection cube: day, dusk,
 // night. The cube is drawn again when the class changes.
 const cubeClass = (h) => (h > 8.2 && h < 17.4 ? 0 : (h >= 18.75 || h < 6.4) ? 2 : 1);
-export function setHour(h) {
-  setClockHour(h, day.clock);
+export function setHour(h, t = day.clock) {
+  setClockHour(h, t);
   previous = NaN;
   homesReady = false;
   lastBake = -1e9;

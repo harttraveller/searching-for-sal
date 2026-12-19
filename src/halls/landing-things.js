@@ -110,20 +110,27 @@ function plant(scale = 1, pot = 0xb5653f, leaf = 0x3e6b34, kind = 'rubber') {
   pole(0, 0.17 * scale, 0, 0.17 * scale, 0.34 * scale, pot, 'white');
   pole(0, 0.335 * scale, 0, 0.18 * scale, 0.03 * scale, pot);
   pole(0, 0.33 * scale, 0, 0.155 * scale, 0.012, 0x3a2a1e);
-  const H = 1.75 * scale;
+  const H = 1.75 * scale, base = 0.33 * scale;
+  const stems = [];
   for (let k = 0; k < 3; k++) {
-    const a = k * 2.1 + 0.4;
-    line(0, 0.33 * scale, 0, Math.cos(a) * 0.12, H * (0.75 + 0.12 * k), Math.sin(a) * 0.12, 0.012, 0x5b4630);
+    const a = k * 2.1 + 0.4,
+      tip = [Math.cos(a) * 0.12 * scale, H * (0.75 + 0.12 * k), Math.sin(a) * 0.12 * scale];
+    stems.push(tip);
+    line(0, base, 0, ...tip, 0.012 * scale, 0x5b4630);
   }
-  for (let k = 0; k < 26; k++) {
-    const t = k / 26,
+  for (let k = 0; k < 27; k++) {
+    const t = Math.min(1, k / 24),
       a = k * 2.39,
-      y = 0.6 * scale + t * (H - 0.6 * scale),
+      [tx, ty, tz] = stems[k % 3],
+      joint = 0.52 * scale + t * (ty - 0.52 * scale),
+      y = joint + 0.084 * scale,
       r = (0.14 + 0.22 * Math.sin(t * 3.0)) * scale;
     const x = Math.cos(a) * r,
-      z = Math.sin(a) * r;
-    if (kind === 'rubber') ball(x, y, z, 0.11, 0.025, 0.2, leaf, 'white', 'leaf');
-    else ball(x, y, z, 0.17, 0.02, 0.09, leaf, 'white', 'leaf');
+      z = Math.sin(a) * r,
+      u = (joint - base) / (ty - base);
+    line(tx * u, joint, tz * u, x, y, z, 0.004 * scale, 0x546339);
+    const rubber = kind === 'rubber';
+    add('ball', x, y, z, (rubber ? 0.11 : 0.09) * scale, 0.023 * scale, (rubber ? 0.2 : 0.17) * scale, leaf, 'white', -0.21, pi / 2 - a, 0, 'leaf');
   }
 }
 
@@ -626,9 +633,9 @@ const landings = {
     ['flat', 2.75, cakeBoxes],
   ],
   '2-3': (p) => [
-    ['rear', -4.45, () => plant(1.05)],
+    ['rear', -4.32, () => group(0, 0, 0.49, 0, () => plant(1.05))],
     ['rear', -3.2, () => (pole(0, 0.09, 0.14, 0.11, 0.18, 0xb5653f), pole(0, 0.24, 0.14, 0.1, 0.14, 0xb86a44), pole(0.22, 0.07, 0.12, 0.09, 0.14, 0xa85a38))],
-    ['side', 9.25, () => plant(0.5, 0x8a8f94, 0x4a7a3a, 'spider')],
+    ['side', 9.25, () => group(0, 0, 0.24, 0, () => plant(0.5, 0x8a8f94, 0x4a7a3a, 'spider'))],
   ],
   '3-1': (p) => [
     ['side', 9.85, () => bicycle(p)],

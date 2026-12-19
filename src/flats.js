@@ -88,6 +88,7 @@ function galley(id, s, accent) {
   bathroom(second[id], s, (mid - 0.623) * s, (mid + 0.141) * s, tubX, mid * s, z - d / 2, len, d, true);
   flatWashroom((mid - 0.623) * s, tubX, s, accent, second[id]);
   // Exposed copper riser and ceramic cross handles above the bath.
+  const { outlet, basin } = bathtub(tubX, z - d / 2, s, d - 0.277, 1, id);
   line(tubX, 0.47, -7.77, tubX, 2.211, -7.77, 0.014, tin);
   line(tubX, 2.211, -7.77, tubX, 2.211, -7.458, 0.014, tin);
   add('cap', tubX, 2.166, -7.431, 0.19, 0.088, 0.19, tin, 'white', -0.301);
@@ -95,8 +96,8 @@ function galley(id, s, accent) {
   taps(
     tubX,
     0.585,
-    -7.556,
-    0.45,
+    outlet,
+    0.585 - basin,
     [-1, 1].map((a) => [
       tubX + s * a * 0.161,
       0.717,
@@ -113,8 +114,8 @@ function galley(id, s, accent) {
     'bath',
     0.011,
   );
-  line(tubX, 0.59, -7.764, tubX, 0.59, -7.549, 0.024, tin);
-  bathtub(tubX, z - d / 2, s, d - 0.277, 1, id);
+  line(tubX, 0.59, -7.764, tubX, 0.59, outlet, 0.024, tin);
+  pole(tubX, 0.584, outlet, 0.024, 0.046, tin);
   // The curtain runs the length of the bath on its rings.
   const rail = spot(tubX - s * 0.454, 2.42, z - d / 2);
   mover(

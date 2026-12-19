@@ -165,14 +165,14 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.silverCenter.value.set(0, -200, 0);
     uniforms.wetImage.value = uniforms.westImage.value = uniforms.eastImage.value = null;
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
-    if (!lost && y > -0.015 && x >= -11.5 && x <= 22.85) {
+    if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
       for (const [i, w] of windows.entries()) {
         const inside = i === 0 ? x < w.x : x > w.x;
         const visible = w.panes.filter((p) => frustum.intersectsBox(p));
         if (!visible.length) continue;
         if (view('x', w.x, w.texture, inside, visible, i)) available.setComponent(i, 1);
       }
-      if (y < roof && frustum.intersectsBox(street)) {
+      if (y > -0.015 && y < roof && frustum.intersectsBox(street)) {
         const inBed = Math.abs(x - 1.06) < 0.65 || Math.abs(x - 10.6) < 0.598;
         const height = y > 0.51 ? -0.04 : inBed ? 0.0192 : x > 1.66 && x < 9.64 ? -0.12 : 0;
         if (y > height + 0.003 && view('y', height, pools, false, [street], 2)) available.z = 1;

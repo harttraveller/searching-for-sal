@@ -42,17 +42,21 @@ Each note lands in `notes/reports/` as a page and a picture. The page records yo
 
 Without the catcher, add `?debug` to the address of `index.html`. B works the same way and the two files download.
 
+The [December field report review](notes/report-review.md) links each of the first 100 reports to its picture and records what changed.
+
 ## Exploring the block
 
-Try Q three times. You can walk at 1.75 m, 34 cm, 7 cm and 8 mm. The world slows down as you get smaller. The timer keeps real time. Audio starts on the first movement or look gesture. Press M to mute it. The [recording credits and edit list](docs/field-recordings.md) cover the CC0 New York soundwalk, subway, café and other location sounds.
+For a subtle pixel-art treatment, open `index.html?pixel`. Leave off `?pixel` for the regular view.
+
+Try Q three times. You can walk at 1.75 m, 34 cm, 7 cm and 8 mm. Motion and sound slow down as you get smaller. The search timer and daylight cycle keep the same pace at all four sizes. Audio starts on the first movement or look gesture. Press M to mute it. The [recording credits and edit list](docs/field-recordings.md) cover the CC0 New York soundwalk, subway, café and other location sounds.
 
 Most things a hand would work answer it. Doors open and shut. A few are locked, and the gap under a locked door is wide enough at 7 cm. Each apartment door has a viewer at eye height. From the room it shows the hall, and from the hall it works backwards, as a real one does. Switch plates work the ceiling lights and every lamp is its own switch. Drawers, cupboards, fridges, taps, ovens, tills, telephones, radios and record players do what they do.
 
 Each house has a freight lift at the back of its stair hall, put in between 1897 and 1926. Call the car from a landing with the bell cord or the button, raise the gate, step in and work the rope, the car switch or the buttons. A small visitor uses the toe plate by the gate.
 
-The search starts at 5:05 pm on a clock that runs. The sun is down within seven minutes of play and it is dark by ten. The street lanterns come on one by one, the households light their lamps, and the shops keep their hours: the Night Owl is open until three, the market until eleven, the toy shop shuts at seven. The evening lasts: it is half past ten after twenty-five minutes. The small hours pass in seven minutes, sunrise takes nine, and a whole day about fifty-three. A shut shop keeps one lamp on at the back.
+The search starts at 5:05 pm. The sun sets about five minutes into a walk and it is dark after nine minutes. The street lanterns come on one by one and the households light their lamps. The toy shop shuts at seven, the market at eleven and the Night Owl at three. A shut shop keeps one lamp on at the back. It’s 10:30 pm after thirteen minutes of play. Dawn begins around minute seventeen and a full day takes just over thirty-nine minutes.
 
-At the top of the stairs, step out onto the roof. You can cross to the other buildings on your side of the street. Look for the view from the tanks at 44, 47 and 51. Each building also has a yard beyond the back stairs. Some service doors are shut and leave a small gap.
+At the top of the stairs, step out onto the roof. You can cross to the other buildings on your side of the street. At 44, 47 and 51 you can climb the tank ladder and walk onto its cap. Press F to retrace your steps down the ladder. Each building also has a yard beyond the back stairs. Some service doors are shut and leave a small gap.
 
 For a first walk, look for a concert listing at the newsstand, then see where the band ended up. Bring the volume up near a clock. Try the piano or the meter when the action prompt appears. You can follow the lives of the neighbors without starting a new search. Their letters, belongings and appointments stay where they were when Sal moves.
 
