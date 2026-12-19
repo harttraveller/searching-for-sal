@@ -8,7 +8,8 @@ export function shelve(texture, mesh, redraw) {
   if (!redraw || !texture || !mesh.frustumCulled) return;
   const { width, height } = texture.image;
   const area = width * height;
-  if (area < 11800 || texture.userData.shopSign) return;
+  // A mirror can magnify lettering or artwork far from the player.
+  if (area < 11800 || texture.userData.shopSign || texture.userData.reflected) return;
   let sheet = sheets.get(texture);
   if (!sheet) {
     sheet = {

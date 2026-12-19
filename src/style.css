@@ -738,6 +738,13 @@ kbd {
 #climb.far kbd {
   display: none;
 }
+body.at-ball #aim,
+body.at-ball #how {
+  display: none;
+}
+body.at-ball #climb {
+  left: max(94px, 50% - 53vh);
+}
 body.unframed :is(header, footer, #aim, #guide, #note, #climb) {
   display: none;
 }

@@ -14,9 +14,18 @@ import { worked } from './works.js';
 // viewer's is.
 const span = (70 * Math.PI) / 180,
   brass = [0.21, 0.15, 0.07];
-export const peep = { on: null, since: 0 };
+let active = null;
+export const peep = {
+  since: 0,
+  get on() { return active; },
+  set on(view) {
+    active = view;
+    document.body.classList.toggle('at-ball', !!view?.rimSpot);
+  },
+};
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const from = new T.Vector3();
-const kinds = { lens: 0, fisheye: 0, kaleidoscope: 1, keyhole: 2, slide: 3 };
+const kinds = { lens: 0, fisheye: 0, kaleidoscope: 1, keyhole: 2, slide: 3, mirror: 4 };
 
 // Stood in the frame of a door built shut across its opening, the room on
 // the +z side. 'leaf' is the door as works.js returns it.
@@ -70,6 +79,7 @@ export function viewer(y, leaf) {
 //     slides: ['name', …],   // for 'slide': textures by name; F goes on
 //                            // to the next, walking off steps back
 //     mirrors: 6,            // for 'kaleidoscope'; the hand turns the tube
+//     rimSpot: {x,y,span},   // 'mirror': magnified region in ball radii
 //     box: [w, h, d],        // the place to aim at, about x, y, z
 //     reach: 1.4, near: 0.02, fill: 0.9, rim: [r, g, b], sound: 'key',
 //     id: 'telescope',       // told to worked.listen('scope', { id, kind })
@@ -98,6 +108,7 @@ export function scope(x, y, z, o = {}) {
     rim: o.rim ?? (kind === 'keyhole' ? [0, 0, 0] : brass),
     swing: o.swing ?? (kind === 'lens' ? 0.08 : 0),
     mirrors: o.mirrors ?? 6,
+    rimSpot: o.rimSpot,
     slides,
     slide: 0,
     dx: 0,
@@ -119,6 +130,7 @@ export function scope(x, y, z, o = {}) {
         return;
       }
       peep.on = peep.on === view ? null : view;
+      if (view.rimSpot) view.dx = view.dy = 0;
       peep.since = performance.now();
       from.copy(eye.position);
       audio.hand(o.sound ?? 'key', !!peep.on);
@@ -142,6 +154,14 @@ const aim = new T.Vector3(),
 peep.turn = (dx, dy) => {
   const view = peep.on;
   if (!view) return;
+  if (view.rimSpot) {
+    const { x, y } = view.rimSpot;
+    const px = x + view.dx + dx * 0.5, py = y + view.dy - dy * 0.5;
+    const scale = Math.max(1, Math.hypot(px, py) / 0.89);
+    view.dx = px / scale - x;
+    view.dy = py / scale - y;
+    return;
+  }
   if (view.kind === 1) view.turn += dx * 2.4;
   if (!view.swing) return;
   const slow = Math.min(1, view.span / 0.6);
@@ -200,7 +220,10 @@ void main(){
  float d=length(p),r=d/R;
  vec3 col=vec3(0.);
  vec2 dir=p/max(d,1e-5);
- if(kind>2.5){
+ if(kind>3.5){
+  // The glass itself reflects the scene. Just mask the magnified view.
+  if(r<1.)col=texture2D(frame,v).rgb*(1.-smoothstep(.965,1.,r));
+ }else if(kind>2.5){
   // A picture held in the instrument: no room comes through.
   if(r<1.){
    vec2 uv=p/R*vec2(1./wide,1.)*.5+.5;
@@ -266,10 +289,23 @@ peep.aim = () => {
   kept.near = eye.near;
   const tanV = Math.tan(view.span) / Math.min(1, eye.aspect);
   eye.position.copy(view.at);
-  eye.rotation.set(view.pitch + (view.dy ?? 0), view.yaw + (view.dx ?? 0), 0, 'YXZ');
+  const spot = view.rimSpot;
+  eye.rotation.set(view.pitch + (spot ? 0 : view.dy ?? 0), view.yaw + (spot ? 0 : view.dx ?? 0), 0, 'YXZ');
   eye.fov = (Math.atan(tanV) * 360) / Math.PI;
   eye.near = view.near;
-  eye.updateProjectionMatrix();
+  if (spot) {
+    // Zoom into the rim without rotating the eye or changing the angle
+    // of reflection. Opening the glass shows the whole ball first.
+    const t = Math.min(1, Math.max(0, (performance.now() - peep.since - 320) / 820));
+    const ease = reduceMotion.matches ? 1 : t * t * (3 - 2 * t);
+    // Pull back as the player pans toward the centre of the sphere.
+    const x = spot.x + view.dx, y = spot.y + view.dy;
+    const span = Math.max(spot.span, 1 - Math.hypot(x, y));
+    const zoom = view.fill / (1 + (span - 1) * ease);
+    // The depth pass rebuilds the projection. Keep the crop on the camera.
+    const w = eye.aspect, unit = Math.min(w, 1) * ease;
+    eye.setViewOffset(w, 1, (w - w / zoom + x * unit) / 2, (1 - 1 / zoom - y * unit) / 2, w / zoom, 1 / zoom);
+  } else eye.updateProjectionMatrix();
   u.tanV.value = tanV;
   u.span.value = view.span;
   u.back.value = view.back ? 1 : 0;
@@ -294,7 +330,8 @@ peep.aim = () => {
     eye.quaternion.copy(kept.quaternion);
     eye.fov = kept.fov;
     eye.near = kept.near;
-    eye.updateProjectionMatrix();
+    if (spot) eye.clearViewOffset();
+    else eye.updateProjectionMatrix();
     renderer.getDrawingBufferSize(size);
     if (!copy || copy.image.width !== size.x || copy.image.height !== size.y) {
       copy?.dispose();

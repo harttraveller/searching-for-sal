@@ -242,6 +242,36 @@ try {
     linked.held && linked.pixel && linked.clock === retake.t && linked.spot === original.spot);
   await page.keyboard.press('KeyW');
   check('a movement key also releases the view', !(await view()).held);
+
+  // 8. B must capture the magnified reflection, even when the normal
+  // camera outside the ball is still aimed down at the pedestal.
+  await page.evaluate(() => window.retake({
+    x: -19.013, z: -7.264, yaw: -3.894, pitch: -0.676, level: 0, n: 0, t: 391.6, pixel: false,
+  }));
+  await sleep(450);
+  await page.keyboard.press('KeyF');
+  await sleep(1600);
+  await page.keyboard.press('KeyB');
+  const colors = await page.$eval('#fieldnote img', async (img) => {
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 320;
+    canvas.height = 180;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, 320, 180);
+    const { data } = ctx.getImageData(90, 20, 140, 140);
+    let fish = 0, wave = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const x = (i / 4) % 140, r = data[i], g = data[i + 1], b = data[i + 2];
+      if (x < 70 && r > 85 && r > 2 * g && r > 2 * b) fish++;
+      if (x >= 70 && g > 65 && g > 1.6 * r && b > 1.6 * r) wave++;
+    }
+    return { fish, wave };
+  });
+  check('the gazing ball note shows the fish and wave', colors.fish > 150 && colors.wave > 150, JSON.stringify(colors));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('KeyF');
+  check('F steps back from the glass', await page.evaluate(() => !document.body.classList.contains('at-ball')));
   check('nothing on the console', errors.length === 0, errors.join(' | '));
 } finally {
   await page.close();
