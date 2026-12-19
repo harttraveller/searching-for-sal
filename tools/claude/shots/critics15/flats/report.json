@@ -1,0 +1,1190 @@
+[
+ {
+  "name": "00-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/00-flats-175cm.jpg",
+  "ms": 17531,
+  "xyz": [
+   -9.861,
+   12.015,
+   10.359
+  ],
+  "yaw": 0.27,
+  "pitch": 0.19,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 1.641,
+   "depth": 5.861000000000001
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 973,
+   "textures": 1712,
+   "programs": 109,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 233.1
+  },
+  "errors": []
+ },
+ {
+  "name": "01-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/01-flats-175cm.jpg",
+  "ms": 20762,
+  "xyz": [
+   23.834,
+   5.715,
+   -22.05
+  ],
+  "yaw": 3.01,
+  "pitch": 0.22,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -4.050000000000001,
+   "depth": 8.484
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1036,
+   "textures": 1720,
+   "programs": 111,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 234.4
+  },
+  "errors": []
+ },
+ {
+  "name": "02-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/02-flats-175cm.jpg",
+  "ms": 11950,
+  "xyz": [
+   16.821,
+   5.715,
+   -21.38
+  ],
+  "yaw": 3.97,
+  "pitch": -0.04,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -3.379999999999999,
+   "depth": 1.4710000000000019
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1040,
+   "textures": 1715,
+   "programs": 111,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 235.9
+  },
+  "errors": []
+ },
+ {
+  "name": "04-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/04-flats-175cm.jpg",
+  "ms": 26967,
+  "xyz": [
+   -9.869,
+   5.715,
+   10.993
+  ],
+  "yaw": 4.8,
+  "pitch": 0.16,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 1.0069999999999997,
+   "depth": 5.869
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1057,
+   "textures": 1720,
+   "programs": 111,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 234.5
+  },
+  "errors": []
+ },
+ {
+  "name": "05-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/05-flats-34cm.jpg",
+  "ms": 15220,
+  "xyz": [
+   -7.606,
+   7.564,
+   0.69
+  ],
+  "yaw": 2.03,
+  "pitch": 0.11,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 1.31,
+   "depth": 3.606
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1057,
+   "textures": 1723,
+   "programs": 114,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 234.9
+  },
+  "errors": []
+ },
+ {
+  "name": "06-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/06-flats-175cm.jpg",
+  "ms": 4697,
+  "xyz": [
+   -13.525,
+   8.865,
+   -10.125
+  ],
+  "yaw": 1.86,
+  "pitch": 0.06,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 2.125,
+   "depth": 9.525
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1057,
+   "textures": 1708,
+   "programs": 114,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 235.3
+  },
+  "errors": []
+ },
+ {
+  "name": "08-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/08-flats-175cm.jpg",
+  "ms": 10050,
+  "xyz": [
+   -12.662,
+   5.715,
+   -0.241
+  ],
+  "yaw": 1.43,
+  "pitch": 0.05,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 2.241,
+   "depth": 8.662
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1057,
+   "textures": 1706,
+   "programs": 114,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 235.1
+  },
+  "errors": []
+ },
+ {
+  "name": "09-flats-7cm",
+  "file": "tools/claude/shots/critics15/flats/09-flats-7cm.jpg",
+  "ms": 3696,
+  "xyz": [
+   -14.109,
+   7.315,
+   14.64
+  ],
+  "yaw": 2.39,
+  "pitch": 0.43,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -2.6400000000000006,
+   "depth": 10.109
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1058,
+   "textures": 1704,
+   "programs": 115,
+   "children": 7924,
+   "pixelRatio": 1,
+   "heapMB": 235.8
+  },
+  "errors": []
+ },
+ {
+  "name": "10-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/10-flats-8mm.jpg",
+  "ms": 24100,
+  "xyz": [
+   20.247,
+   10.407,
+   10.018
+  ],
+  "yaw": 2.12,
+  "pitch": -0.28,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -1.9819999999999993,
+   "depth": 4.897
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1065,
+   "textures": 1723,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 245.8
+  },
+  "errors": []
+ },
+ {
+  "name": "12-flats-7cm",
+  "file": "tools/claude/shots/critics15/flats/12-flats-7cm.jpg",
+  "ms": 12497,
+  "xyz": [
+   -9.735,
+   7.315,
+   -19.154
+  ],
+  "yaw": 0.3,
+  "pitch": -0.32,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": 1.154,
+   "depth": 5.734999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1066,
+   "textures": 1712,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 245.9
+  },
+  "errors": []
+ },
+ {
+  "name": "13-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/13-flats-175cm.jpg",
+  "ms": 20865,
+  "xyz": [
+   -14.032,
+   6.271,
+   0.764
+  ],
+  "yaw": 4.09,
+  "pitch": 0.03,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.656,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 1.236,
+   "depth": 10.032
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1066,
+   "textures": 1719,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 246.6
+  },
+  "errors": []
+ },
+ {
+  "name": "14-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/14-flats-34cm.jpg",
+  "ms": 12317,
+  "xyz": [
+   -7.612,
+   7.564,
+   -8.743
+  ],
+  "yaw": 1.34,
+  "pitch": 0.31,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 0.7430000000000003,
+   "depth": 3.612
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1067,
+   "textures": 1714,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 246.6
+  },
+  "errors": []
+ },
+ {
+  "name": "16-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/16-flats-34cm.jpg",
+  "ms": 22667,
+  "xyz": [
+   -5.526,
+   10.714,
+   -20.228
+  ],
+  "yaw": 4.62,
+  "pitch": 0.13,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": 2.2280000000000015,
+   "depth": 1.5259999999999998
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1067,
+   "textures": 1711,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 246.3
+  },
+  "errors": []
+ },
+ {
+  "name": "17-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/17-flats-8mm.jpg",
+  "ms": 7548,
+  "xyz": [
+   26.066,
+   10.407,
+   -4.435
+  ],
+  "yaw": 3.46,
+  "pitch": -0.22,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": 3.5650000000000004,
+   "depth": 10.716
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1067,
+   "textures": 1704,
+   "programs": 116,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 246.3
+  },
+  "errors": []
+ },
+ {
+  "name": "18-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/18-flats-8mm.jpg",
+  "ms": 10133,
+  "xyz": [
+   -12.5,
+   7.257,
+   9.994
+  ],
+  "yaw": 3.13,
+  "pitch": 0.46,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 2.0060000000000002,
+   "depth": 8.5
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1068,
+   "textures": 1701,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 246.4
+  },
+  "errors": []
+ },
+ {
+  "name": "20-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/20-flats-175cm.jpg",
+  "ms": 27483,
+  "xyz": [
+   -13.067,
+   5.715,
+   0.452
+  ],
+  "yaw": 4.54,
+  "pitch": -0.34,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 1.548,
+   "depth": 9.067
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1068,
+   "textures": 1705,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 247.2
+  },
+  "errors": []
+ },
+ {
+  "name": "21-flats-7cm",
+  "file": "tools/claude/shots/critics15/flats/21-flats-7cm.jpg",
+  "ms": 20114,
+  "xyz": [
+   -10.191,
+   10.465,
+   2.709
+  ],
+  "yaw": 0.2,
+  "pitch": -0.42,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": -0.7090000000000001,
+   "depth": 6.191000000000001
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1068,
+   "textures": 1701,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 247.2
+  },
+  "errors": []
+ },
+ {
+  "name": "22-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/22-flats-175cm.jpg",
+  "ms": 10317,
+  "xyz": [
+   17.078,
+   5.715,
+   -17.003
+  ],
+  "yaw": 4.63,
+  "pitch": -0.38,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 0.9969999999999999,
+   "depth": 1.7279999999999998
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1068,
+   "textures": 1693,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 247.3
+  },
+  "errors": []
+ },
+ {
+  "name": "24-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/24-flats-34cm.jpg",
+  "ms": 11598,
+  "xyz": [
+   19.144,
+   4.414,
+   0.472
+  ],
+  "yaw": 4.7,
+  "pitch": 0.19,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": -1.528,
+   "depth": 3.7939999999999987
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1070,
+   "textures": 1686,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 231.3
+  },
+  "errors": []
+ },
+ {
+  "name": "25-flats-7cm",
+  "file": "tools/claude/shots/critics15/flats/25-flats-7cm.jpg",
+  "ms": 11767,
+  "xyz": [
+   -11.002,
+   7.315,
+   3.053
+  ],
+  "yaw": 1.36,
+  "pitch": -0.09,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": -1.053,
+   "depth": 7.002000000000001
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1070,
+   "textures": 1682,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 231
+  },
+  "errors": []
+ },
+ {
+  "name": "26-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/26-flats-8mm.jpg",
+  "ms": 10015,
+  "xyz": [
+   -8.857,
+   10.407,
+   -15.045
+  ],
+  "yaw": 1.64,
+  "pitch": 0.03,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": -2.9549999999999983,
+   "depth": 4.856999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1070,
+   "textures": 1674,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.1
+  },
+  "errors": []
+ },
+ {
+  "name": "28-flats-7cm",
+  "file": "tools/claude/shots/critics15/flats/28-flats-7cm.jpg",
+  "ms": 10332,
+  "xyz": [
+   21.661,
+   10.465,
+   11.808
+  ],
+  "yaw": 4.99,
+  "pitch": 0.25,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -0.19200000000000017,
+   "depth": 6.311000000000002
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1071,
+   "textures": 1674,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.1
+  },
+  "errors": []
+ },
+ {
+  "name": "29-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/29-flats-175cm.jpg",
+  "ms": 14317,
+  "xyz": [
+   -13.208,
+   8.865,
+   -15.226
+  ],
+  "yaw": 5.7,
+  "pitch": -0.21,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": -2.774000000000001,
+   "depth": 9.208
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1071,
+   "textures": 1684,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.4
+  },
+  "errors": []
+ },
+ {
+  "name": "30-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/30-flats-34cm.jpg",
+  "ms": 4247,
+  "xyz": [
+   25.926,
+   4.414,
+   16.48
+  ],
+  "yaw": 4.93,
+  "pitch": -0.14,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": 4.48,
+   "depth": 10.575999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1071,
+   "textures": 1679,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 231.9
+  },
+  "errors": []
+ },
+ {
+  "name": "32-flats-34cm",
+  "file": "tools/claude/shots/critics15/flats/32-flats-34cm.jpg",
+  "ms": 6018,
+  "xyz": [
+   -14.719,
+   4.414,
+   -11.997
+  ],
+  "yaw": 6.12,
+  "pitch": -0.07,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 3.997,
+   "depth": 10.719
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1071,
+   "textures": 1677,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.3
+  },
+  "errors": []
+ },
+ {
+  "name": "33-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/33-flats-8mm.jpg",
+  "ms": 21365,
+  "xyz": [
+   16.223,
+   4.107,
+   -14.26
+  ],
+  "yaw": 1.13,
+  "pitch": 0.1,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 3.740000000000002,
+   "depth": 0.8729999999999993
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1073,
+   "textures": 1706,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 231.9
+  },
+  "errors": []
+ },
+ {
+  "name": "34-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/34-flats-175cm.jpg",
+  "ms": 27765,
+  "xyz": [
+   22.378,
+   12.015,
+   -7.974
+  ],
+  "yaw": 2,
+  "pitch": 0.05,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": 0.0259999999999998,
+   "depth": 7.0280000000000005
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1074,
+   "textures": 1712,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.4
+  },
+  "errors": []
+ },
+ {
+  "name": "36-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/36-flats-8mm.jpg",
+  "ms": 5450,
+  "xyz": [
+   -13.565,
+   4.107,
+   15.945
+  ],
+  "yaw": 3.12,
+  "pitch": 0.25,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -3.9450000000000003,
+   "depth": 9.565
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1074,
+   "textures": 1704,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.5
+  },
+  "errors": []
+ },
+ {
+  "name": "37-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/37-flats-8mm.jpg",
+  "ms": 29600,
+  "xyz": [
+   -10.139,
+   7.257,
+   12.411
+  ],
+  "yaw": 5.66,
+  "pitch": -0.39,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -0.4109999999999996,
+   "depth": 6.138999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1074,
+   "textures": 1719,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.8
+  },
+  "errors": []
+ },
+ {
+  "name": "38-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/38-flats-175cm.jpg",
+  "ms": 3499,
+  "xyz": [
+   -13.416,
+   12.015,
+   15.478
+  ],
+  "yaw": 3.08,
+  "pitch": 0.04,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -3.4779999999999998,
+   "depth": 9.416
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1074,
+   "textures": 1716,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.6
+  },
+  "errors": []
+ },
+ {
+  "name": "40-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/40-flats-175cm.jpg",
+  "ms": 8383,
+  "xyz": [
+   22.007,
+   5.715,
+   -21.245
+  ],
+  "yaw": 4.91,
+  "pitch": 0.26,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -3.245000000000001,
+   "depth": 6.657000000000002
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1074,
+   "textures": 1714,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.6
+  },
+  "errors": []
+ },
+ {
+  "name": "41-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/41-flats-175cm.jpg",
+  "ms": 28235,
+  "xyz": [
+   16.734,
+   12.015,
+   -20.4
+  ],
+  "yaw": 2.56,
+  "pitch": -0.19,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -2.3999999999999986,
+   "depth": 1.3840000000000021
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1076,
+   "textures": 1722,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.1
+  },
+  "errors": []
+ },
+ {
+  "name": "42-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/42-flats-8mm.jpg",
+  "ms": 15613,
+  "xyz": [
+   19.714,
+   4.107,
+   -16.809
+  ],
+  "yaw": 3.38,
+  "pitch": 0.16,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 1.190999999999999,
+   "depth": 4.363999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1076,
+   "textures": 1718,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.7
+  },
+  "errors": []
+ },
+ {
+  "name": "44-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/44-flats-8mm.jpg",
+  "ms": 24831,
+  "xyz": [
+   -14.207,
+   10.407,
+   -12.804
+  ],
+  "yaw": 4.48,
+  "pitch": -0.02,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 4.804,
+   "depth": 10.207
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1078,
+   "textures": 1720,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.6
+  },
+  "errors": []
+ },
+ {
+  "name": "45-flats-8mm",
+  "file": "tools/claude/shots/critics15/flats/45-flats-8mm.jpg",
+  "ms": 12251,
+  "xyz": [
+   21.076,
+   10.407,
+   -18.071
+  ],
+  "yaw": 3.28,
+  "pitch": 0.31,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 10.4,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -0.0710000000000015,
+   "depth": 5.726000000000001
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1078,
+   "textures": 1717,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.7
+  },
+  "errors": []
+ },
+ {
+  "name": "46-flats-175cm",
+  "file": "tools/claude/shots/critics15/flats/46-flats-175cm.jpg",
+  "ms": 11265,
+  "xyz": [
+   21.983,
+   5.715,
+   -10.387
+  ],
+  "yaw": 3.76,
+  "pitch": 0.43,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": -2.3870000000000005,
+   "depth": 6.633000000000001
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1078,
+   "textures": 1714,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.9
+  },
+  "errors": []
+ }
+]

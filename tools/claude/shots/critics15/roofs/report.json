@@ -1,0 +1,596 @@
+[
+ {
+  "name": "00-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/00-roof-175cm.jpg",
+  "ms": 12296,
+  "xyz": [
+   -9.905,
+   15.165,
+   -10.639
+  ],
+  "yaw": 3.12,
+  "pitch": -0.08,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 2.6389999999999993,
+   "depth": 5.904999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1094,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.5
+  },
+  "errors": []
+ },
+ {
+  "name": "01-roof-7cm",
+  "file": "tools/claude/shots/critics15/roofs/01-roof-7cm.jpg",
+  "ms": 10713,
+  "xyz": [
+   19.36,
+   13.615,
+   14.254
+  ],
+  "yaw": 2.33,
+  "pitch": -0.28,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": 2.2539999999999996,
+   "depth": 4.01
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1094,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.3
+  },
+  "errors": []
+ },
+ {
+  "name": "02-roof-34cm",
+  "file": "tools/claude/shots/critics15/roofs/02-roof-34cm.jpg",
+  "ms": 30598,
+  "xyz": [
+   -6.285,
+   13.864,
+   10.302
+  ],
+  "yaw": 5.99,
+  "pitch": -0.49,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 13.55,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 1.6980000000000004,
+   "depth": 2.285
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1719,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.7
+  },
+  "errors": []
+ },
+ {
+  "name": "04-roof-8mm",
+  "file": "tools/claude/shots/critics15/roofs/04-roof-8mm.jpg",
+  "ms": 16332,
+  "xyz": [
+   -6.301,
+   13.174,
+   -3.295
+  ],
+  "yaw": 5.12,
+  "pitch": 0.17,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 13.167,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": -4.705,
+   "depth": 2.301
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1719,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.7
+  },
+  "errors": []
+ },
+ {
+  "name": "05-roof-34cm",
+  "file": "tools/claude/shots/critics15/roofs/05-roof-34cm.jpg",
+  "ms": 9501,
+  "xyz": [
+   19.81,
+   13.864,
+   -13.503
+  ],
+  "yaw": 0.49,
+  "pitch": 0.13,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 4.497,
+   "depth": 4.459999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1710,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.1
+  },
+  "errors": []
+ },
+ {
+  "name": "06-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/06-roof-175cm.jpg",
+  "ms": 27085,
+  "xyz": [
+   21.253,
+   15.165,
+   -22.046
+  ],
+  "yaw": 2.8,
+  "pitch": -0.29,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -4.045999999999999,
+   "depth": 5.9030000000000005
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1715,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234
+  },
+  "errors": []
+ },
+ {
+  "name": "08-roof-7cm",
+  "file": "tools/claude/shots/critics15/roofs/08-roof-7cm.jpg",
+  "ms": 7581,
+  "xyz": [
+   17.991,
+   13.615,
+   -8.41
+  ],
+  "yaw": 6,
+  "pitch": 0.23,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": -0.41000000000000014,
+   "depth": 2.641
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1717,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.5
+  },
+  "errors": []
+ },
+ {
+  "name": "09-roof-34cm",
+  "file": "tools/claude/shots/critics15/roofs/09-roof-34cm.jpg",
+  "ms": 11316,
+  "xyz": [
+   17.278,
+   13.864,
+   -7.803
+  ],
+  "yaw": 1.23,
+  "pitch": 0.21,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": 0.19699999999999918,
+   "depth": 1.927999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1719,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.5
+  },
+  "errors": []
+ },
+ {
+  "name": "10-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/10-roof-175cm.jpg",
+  "ms": 7350,
+  "xyz": [
+   20.223,
+   15.165,
+   -17.056
+  ],
+  "yaw": 6.08,
+  "pitch": -0.4,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 0.9439999999999991,
+   "depth": 4.872999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1717,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 235
+  },
+  "errors": []
+ },
+ {
+  "name": "12-roof-8mm",
+  "file": "tools/claude/shots/critics15/roofs/12-roof-8mm.jpg",
+  "ms": 5648,
+  "xyz": [
+   -8.841,
+   13.557,
+   -19.198
+  ],
+  "yaw": 6.15,
+  "pitch": 0.03,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 13.55,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": 1.1980000000000004,
+   "depth": 4.840999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1714,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.9
+  },
+  "errors": []
+ },
+ {
+  "name": "13-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/13-roof-175cm.jpg",
+  "ms": 14716,
+  "xyz": [
+   -5.049,
+   13.813,
+   -7.76
+  ],
+  "yaw": 3.82,
+  "pitch": 0.14,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 12.198,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": -0.2400000000000002,
+   "depth": 1.0490000000000004
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1717,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.7
+  },
+  "errors": []
+ },
+ {
+  "name": "14-roof-34cm",
+  "file": "tools/claude/shots/critics15/roofs/14-roof-34cm.jpg",
+  "ms": 16802,
+  "xyz": [
+   17.087,
+   13.864,
+   -1.839
+  ],
+  "yaw": 2.37,
+  "pitch": -0.05,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": -3.839,
+   "depth": 1.737
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1715,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.5
+  },
+  "errors": []
+ },
+ {
+  "name": "16-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/16-roof-175cm.jpg",
+  "ms": 3533,
+  "xyz": [
+   -10.921,
+   15.165,
+   -8.904
+  ],
+  "yaw": 3.16,
+  "pitch": 0.49,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 0.9039999999999999,
+   "depth": 6.920999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1715,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.2
+  },
+  "errors": []
+ },
+ {
+  "name": "17-roof-8mm",
+  "file": "tools/claude/shots/critics15/roofs/17-roof-8mm.jpg",
+  "ms": 23513,
+  "xyz": [
+   -7.275,
+   13.557,
+   16.099
+  ],
+  "yaw": 5.01,
+  "pitch": -0.19,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 13.55,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -4.099,
+   "depth": 3.2750000000000004
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1095,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 235
+  },
+  "errors": []
+ },
+ {
+  "name": "18-roof-8mm",
+  "file": "tools/claude/shots/critics15/roofs/18-roof-8mm.jpg",
+  "ms": 17200,
+  "xyz": [
+   -4.568,
+   11.833,
+   -8.249
+  ],
+  "yaw": 2.19,
+  "pitch": -0.08,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 11.825,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": 0.24900000000000055,
+   "depth": 0.5679999999999996
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1096,
+   "textures": 1716,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 235
+  },
+  "errors": []
+ },
+ {
+  "name": "20-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/20-roof-175cm.jpg",
+  "ms": 5834,
+  "xyz": [
+   16.072,
+   15.165,
+   2.543
+  ],
+  "yaw": 2.81,
+  "pitch": 0.17,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 0.5430000000000001,
+   "depth": 0.7219999999999995
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1096,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 234.9
+  },
+  "errors": []
+ },
+ {
+  "name": "21-roof-175cm",
+  "file": "tools/claude/shots/critics15/roofs/21-roof-175cm.jpg",
+  "ms": 8015,
+  "xyz": [
+   20.997,
+   15.165,
+   10.191
+  ],
+  "yaw": 2.02,
+  "pitch": 0.24,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -1.8089999999999993,
+   "depth": 5.647
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1096,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 235.1
+  },
+  "errors": []
+ },
+ {
+  "name": "22-roof-8mm",
+  "file": "tools/claude/shots/critics15/roofs/22-roof-8mm.jpg",
+  "ms": 13781,
+  "xyz": [
+   -7.395,
+   14.021,
+   -4.009
+  ],
+  "yaw": 5.92,
+  "pitch": -0.14,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 14.013,
+  "here": {
+   "left": true,
+   "i": 1,
+   "center": -8,
+   "u": -3.9909999999999997,
+   "depth": 3.3949999999999996
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1097,
+   "textures": 1717,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 235.5
+  },
+  "errors": []
+ }
+]

@@ -1,0 +1,596 @@
+[
+ {
+  "name": "00-street-34cm",
+  "file": "tools/claude/shots/critics15/street/00-street-34cm.jpg",
+  "ms": 12299,
+  "xyz": [
+   10.212,
+   0.314,
+   -0.246
+  ],
+  "yaw": 3.29,
+  "pitch": -0.46,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": -2.246,
+   "depth": -5.138
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1078,
+   "textures": 1708,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.2
+  },
+  "errors": []
+ },
+ {
+  "name": "01-street-7cm",
+  "file": "tools/claude/shots/critics15/street/01-street-7cm.jpg",
+  "ms": 31481,
+  "xyz": [
+   -2.149,
+   0.065,
+   12.126
+  ],
+  "yaw": 5.86,
+  "pitch": 0.11,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 0,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": -0.12599999999999945,
+   "depth": -1.851
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1079,
+   "textures": 1718,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.2
+  },
+  "errors": []
+ },
+ {
+  "name": "02-street-34cm",
+  "file": "tools/claude/shots/critics15/street/02-street-34cm.jpg",
+  "ms": 25266,
+  "xyz": [
+   -1.283,
+   0.314,
+   1.263
+  ],
+  "yaw": 5.09,
+  "pitch": -0.11,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 0.7370000000000001,
+   "depth": -2.717
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1081,
+   "textures": 1719,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232
+  },
+  "errors": []
+ },
+ {
+  "name": "04-street-8mm",
+  "file": "tools/claude/shots/critics15/street/04-street-8mm.jpg",
+  "ms": 28432,
+  "xyz": [
+   12.507,
+   0.007,
+   8.863
+  ],
+  "yaw": 6.1,
+  "pitch": 0.21,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -3.1370000000000005,
+   "depth": -2.843
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1081,
+   "textures": 1716,
+   "programs": 117,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.3
+  },
+  "errors": []
+ },
+ {
+  "name": "05-street-8mm",
+  "file": "tools/claude/shots/critics15/street/05-street-8mm.jpg",
+  "ms": 13930,
+  "xyz": [
+   7.302,
+   -0.113,
+   -5.096
+  ],
+  "yaw": 5.4,
+  "pitch": -0.29,
+  "size": 3,
+  "stature": 0.008,
+  "feet": -0.12,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": 2.904,
+   "depth": -8.048
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1085,
+   "textures": 1715,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.5
+  },
+  "errors": []
+ },
+ {
+  "name": "06-street-175cm",
+  "file": "tools/claude/shots/critics15/street/06-street-175cm.jpg",
+  "ms": 19654,
+  "xyz": [
+   -0.595,
+   1.615,
+   8.461
+  ],
+  "yaw": 1.98,
+  "pitch": 0.23,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 0,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 3.5389999999999997,
+   "depth": -3.4050000000000002
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1715,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.6
+  },
+  "errors": []
+ },
+ {
+  "name": "08-street-34cm",
+  "file": "tools/claude/shots/critics15/street/08-street-34cm.jpg",
+  "ms": 28029,
+  "xyz": [
+   11.967,
+   0.314,
+   7.793
+  ],
+  "yaw": 0.31,
+  "pitch": -0.11,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -4.207,
+   "depth": -3.382999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1714,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.4
+  },
+  "errors": []
+ },
+ {
+  "name": "09-street-175cm",
+  "file": "tools/claude/shots/critics15/street/09-street-175cm.jpg",
+  "ms": 32000,
+  "xyz": [
+   9.126,
+   1.495,
+   -9.531
+  ],
+  "yaw": 1.87,
+  "pitch": 0.02,
+  "size": 0,
+  "stature": 1.75,
+  "feet": -0.12,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": -1.5310000000000006,
+   "depth": -6.224
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1719,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.1
+  },
+  "errors": []
+ },
+ {
+  "name": "10-street-34cm",
+  "file": "tools/claude/shots/critics15/street/10-street-34cm.jpg",
+  "ms": 22664,
+  "xyz": [
+   -0.47,
+   0.323,
+   10.746
+  ],
+  "yaw": 0.33,
+  "pitch": -0.19,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0.009,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 1.2539999999999996,
+   "depth": -3.5300000000000002
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1716,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.7
+  },
+  "errors": []
+ },
+ {
+  "name": "12-street-175cm",
+  "file": "tools/claude/shots/critics15/street/12-street-175cm.jpg",
+  "ms": 29217,
+  "xyz": [
+   11.396,
+   1.615,
+   -15.449
+  ],
+  "yaw": 2.29,
+  "pitch": 0.15,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 2.551000000000002,
+   "depth": -3.953999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1719,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.7
+  },
+  "errors": []
+ },
+ {
+  "name": "13-street-175cm",
+  "file": "tools/claude/shots/critics15/street/13-street-175cm.jpg",
+  "ms": 3814,
+  "xyz": [
+   12.381,
+   1.615,
+   13.358
+  ],
+  "yaw": 2.75,
+  "pitch": 0.11,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": 1.3580000000000005,
+   "depth": -2.9689999999999994
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1087,
+   "textures": 1717,
+   "programs": 118,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.8
+  },
+  "errors": []
+ },
+ {
+  "name": "14-street-7cm",
+  "file": "tools/claude/shots/critics15/street/14-street-7cm.jpg",
+  "ms": 23316,
+  "xyz": [
+   -2.689,
+   0.065,
+   -17.976
+  ],
+  "yaw": 2.46,
+  "pitch": 0.16,
+  "size": 2,
+  "stature": 0.07,
+  "feet": 0,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": -0.02400000000000091,
+   "depth": -1.311
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1088,
+   "textures": 1719,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.8
+  },
+  "errors": []
+ },
+ {
+  "name": "16-street-34cm",
+  "file": "tools/claude/shots/critics15/street/16-street-34cm.jpg",
+  "ms": 31299,
+  "xyz": [
+   12.223,
+   0.314,
+   -21.823
+  ],
+  "yaw": 3.21,
+  "pitch": 0.14,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": -3.8230000000000004,
+   "depth": -3.126999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1088,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.9
+  },
+  "errors": []
+ },
+ {
+  "name": "17-street-175cm",
+  "file": "tools/claude/shots/critics15/street/17-street-175cm.jpg",
+  "ms": 28934,
+  "xyz": [
+   6.162,
+   1.495,
+   -11.32
+  ],
+  "yaw": 3.1,
+  "pitch": 0.1,
+  "size": 0,
+  "stature": 1.75,
+  "feet": -0.12,
+  "here": {
+   "left": false,
+   "i": 1,
+   "center": -8,
+   "u": -3.3200000000000003,
+   "depth": -9.187999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1088,
+   "textures": 1717,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.3
+  },
+  "errors": []
+ },
+ {
+  "name": "18-street-175cm",
+  "file": "tools/claude/shots/critics15/street/18-street-175cm.jpg",
+  "ms": 21897,
+  "xyz": [
+   -0.783,
+   1.615,
+   -19.205
+  ],
+  "yaw": 3.35,
+  "pitch": -0.48,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 0,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": 1.2049999999999983,
+   "depth": -3.217
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1088,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.8
+  },
+  "errors": []
+ },
+ {
+  "name": "20-street-8mm",
+  "file": "tools/claude/shots/critics15/street/20-street-8mm.jpg",
+  "ms": 8601,
+  "xyz": [
+   12.212,
+   0.007,
+   -17.188
+  ],
+  "yaw": 5.31,
+  "pitch": -0.19,
+  "size": 3,
+  "stature": 0.008,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 0.8120000000000012,
+   "depth": -3.138
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1093,
+   "textures": 1719,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 232.9
+  },
+  "errors": []
+ },
+ {
+  "name": "21-street-34cm",
+  "file": "tools/claude/shots/critics15/street/21-street-34cm.jpg",
+  "ms": 15864,
+  "xyz": [
+   5.32,
+   0.194,
+   0.405
+  ],
+  "yaw": 3.88,
+  "pitch": -0.04,
+  "size": 1,
+  "stature": 0.34,
+  "feet": -0.12,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 1.595,
+   "depth": -9.32
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1094,
+   "textures": 1718,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.4
+  },
+  "errors": []
+ },
+ {
+  "name": "22-street-34cm",
+  "file": "tools/claude/shots/critics15/street/22-street-34cm.jpg",
+  "ms": 13384,
+  "xyz": [
+   12.403,
+   0.314,
+   3.914
+  ],
+  "yaw": 5.51,
+  "pitch": -0.23,
+  "size": 1,
+  "stature": 0.34,
+  "feet": 0,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 1.9140000000000001,
+   "depth": -2.946999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1094,
+   "textures": 1720,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.2
+  },
+  "errors": []
+ }
+]

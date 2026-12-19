@@ -1,0 +1,101 @@
+[
+ {
+  "name": "e45-chair-crate",
+  "file": "tools/claude/shots/night2/roofs21/e45-chair-crate.jpg",
+  "ms": 33810,
+  "xyz": [
+   17.6,
+   15.165,
+   9.6
+  ],
+  "yaw": 0.97,
+  "pitch": -0.35,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": -1,
+   "center": 12,
+   "u": -2.4000000000000004,
+   "depth": 2.2500000000000018
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1098,
+   "textures": 1725,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.2
+  },
+  "errors": []
+ },
+ {
+  "name": "e47-door-bulbs-bench",
+  "file": "tools/claude/shots/night2/roofs21/e47-door-bulbs-bench.jpg",
+  "ms": 24062,
+  "xyz": [
+   22.75,
+   15.165,
+   3.38
+  ],
+  "yaw": 1.571,
+  "pitch": -0.15,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 1.38,
+   "depth": 7.4
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1098,
+   "textures": 1723,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.3
+  },
+  "errors": []
+ },
+ {
+  "name": "e51-lamp-turret",
+  "file": "tools/claude/shots/night2/roofs21/e51-lamp-turret.jpg",
+  "ms": 22232,
+  "xyz": [
+   20.9,
+   15.165,
+   -17
+  ],
+  "yaw": 2.07,
+  "pitch": 0.05,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 13.55,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 1,
+   "depth": 5.549999999999999
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1098,
+   "textures": 1720,
+   "programs": 119,
+   "children": 7930,
+   "pixelRatio": 1,
+   "heapMB": 233.9
+  },
+  "errors": []
+ }
+]
