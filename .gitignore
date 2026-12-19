@@ -12,6 +12,8 @@ tools/*/.chrome-profile/
 tools/claude/out/bundle.js
 tools/claude/out/review.html
 tools/claude/out/chrome.pid
+tools/claude/out/sheets.html
+tools/claude/out/sheets-render.js
 # Working pictures. A picture a ticket cites goes in tools/claude/shots/<name>/.
 tools/claude/shots/tmp/
 

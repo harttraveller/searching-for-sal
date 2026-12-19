@@ -1,0 +1,266 @@
+[
+ {
+  "name": "L1-flat44-2-windows",
+  "file": "tools/claude/shots/hours/h3/L1-flat44-2-windows.jpg",
+  "ms": 34150,
+  "xyz": [
+   -9.6,
+   5.715,
+   12
+  ],
+  "yaw": -1.571,
+  "pitch": 0.22,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 0,
+   "depth": 5.6
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1026,
+   "textures": 1713,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 205.8
+  },
+  "errors": []
+ },
+ {
+  "name": "L2-flat44-2-back",
+  "file": "tools/claude/shots/hours/h3/L2-flat44-2-back.jpg",
+  "ms": 9365,
+  "xyz": [
+   -6.2,
+   5.715,
+   12
+  ],
+  "yaw": 1.571,
+  "pitch": 0.18,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": true,
+   "i": -1,
+   "center": 12,
+   "u": 0,
+   "depth": 2.2
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1026,
+   "textures": 1709,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 206.3
+  },
+  "errors": []
+ },
+ {
+  "name": "L3-flat47-2-windows",
+  "file": "tools/claude/shots/hours/h3/L3-flat47-2-windows.jpg",
+  "ms": 26380,
+  "xyz": [
+   21,
+   5.715,
+   2
+  ],
+  "yaw": 1.571,
+  "pitch": 0.22,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 0,
+   "depth": 5.65
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1043,
+   "textures": 1714,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 207.7
+  },
+  "errors": []
+ },
+ {
+  "name": "L4-flat47-2-back",
+  "file": "tools/claude/shots/hours/h3/L4-flat47-2-back.jpg",
+  "ms": 8233,
+  "xyz": [
+   17.6,
+   5.715,
+   2
+  ],
+  "yaw": -1.571,
+  "pitch": 0.18,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 4.1,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 0,
+   "depth": 2.2500000000000018
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1043,
+   "textures": 1712,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 206.5
+  },
+  "errors": []
+ },
+ {
+  "name": "L5-flat46-3-windows",
+  "file": "tools/claude/shots/hours/h3/L5-flat46-3-windows.jpg",
+  "ms": 22767,
+  "xyz": [
+   -9.6,
+   8.865,
+   2
+  ],
+  "yaw": -1.571,
+  "pitch": 0.3,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 7.25,
+  "here": {
+   "left": true,
+   "i": 0,
+   "center": 2,
+   "u": 0,
+   "depth": 5.6
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1043,
+   "textures": 1713,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 206.9
+  },
+  "errors": []
+ },
+ {
+  "name": "L6-flat51-3-windows",
+  "file": "tools/claude/shots/hours/h3/L6-flat51-3-windows.jpg",
+  "ms": 19483,
+  "xyz": [
+   21,
+   8.865,
+   -18
+  ],
+  "yaw": 1.571,
+  "pitch": 0.3,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 7.25,
+  "here": {
+   "left": false,
+   "i": 2,
+   "center": -18,
+   "u": 0,
+   "depth": 5.65
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1043,
+   "textures": 1715,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 206.3
+  },
+  "errors": []
+ },
+ {
+  "name": "L7-flat50-4-windows",
+  "file": "tools/claude/shots/hours/h3/L7-flat50-4-windows.jpg",
+  "ms": 17913,
+  "xyz": [
+   -9.6,
+   12.015,
+   -18
+  ],
+  "yaw": -1.571,
+  "pitch": 0.3,
+  "size": 0,
+  "stature": 1.75,
+  "feet": 10.4,
+  "here": {
+   "left": true,
+   "i": 2,
+   "center": -18,
+   "u": 0,
+   "depth": 5.6
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1045,
+   "textures": 1715,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 206.5
+  },
+  "errors": []
+ },
+ {
+  "name": "L8-street-up-west",
+  "file": "tools/claude/shots/hours/h3/L8-street-up-west.jpg",
+  "ms": 23686,
+  "xyz": [
+   7.5,
+   1.495,
+   4
+  ],
+  "yaw": 1.2,
+  "pitch": 0.5,
+  "size": 0,
+  "stature": 1.75,
+  "feet": -0.12,
+  "here": {
+   "left": false,
+   "i": 0,
+   "center": 2,
+   "u": 2,
+   "depth": -7.85
+  },
+  "info": {
+   "calls": 1,
+   "triangles": 2,
+   "geometries": 1045,
+   "textures": 1715,
+   "programs": 109,
+   "children": 6943,
+   "pixelRatio": 1,
+   "heapMB": 207.2
+  },
+  "errors": []
+ }
+]
