@@ -177,6 +177,24 @@ export function lendingBay(end, h) {
 // spine. The gallery is the height of an eight-millimetre visitor.
 function directoryPage() {
   if (textures.lenoxTrow) return;
+  lettering('lenoxTrowCover', 280, 414, null, '#dbb270', (c, w, h) => {
+    for (const i of [7, 12, 21]) {
+      c.lineWidth = i === 12 ? 3 : 1;
+      c.strokeRect(i, i, w - 2 * i, h - 2 * i);
+    }
+    c.textAlign = 'center';
+    c.font = 'bold 44px Georgia';
+    c.fillText('TROW’S', w / 2, 104);
+    c.font = '21px Georgia';
+    c.fillText('NEW YORK CITY', w / 2, 143);
+    c.font = 'bold 27px Georgia';
+    c.fillText('DIRECTORY', w / 2, 180);
+    c.fillRect(83, 212, 114, 1);
+    c.font = 'italic 41px Georgia';
+    c.fillText('1890', w / 2, 275);
+    c.font = '15px Georgia';
+    c.fillText('TROW’S  PRINTING  CO.', w / 2, 369);
+  });
   lettering('lenoxTrow', 400, 600, '#ecdcb6', '#2a2016', (c, w, h) => {
     const names = [
       'Carmody Patrick, builder, 31 Chambers, h 44 Hudson',
@@ -243,6 +261,17 @@ export function directory() {
     box(0, block - board / 2, 0, W + 0.006, board, D + 0.006, 0x5a3b28);
     box(-W / 2 - 0.002, block / 2, 0, 0.006, block, D + 0.006, 0x4a2f20);
     box(0.0, (low + block - board) / 2, 0, W, block - board - low, D, 0xe6d2a6);
+    print(0.004, block + 0.00025, 0, 0.151, 0.228, 'lenoxTrowCover', 0, -pi / 2);
+    box(-0.076, block, 0, 0.0015, 0.0006, D + 0.005, 0x301e19);
+    for (const z of [-0.104, -0.098, 0.098, 0.104]) {
+      box(-0.0856, block / 2, z, 0.001, block - 0.001, 0.002, 0xbc8e47);
+    }
+    // Only the upper gatherings run continuously above the beetle tunnel.
+    for (let j = 1; j < 8; j++) {
+      const y = low + j * 0.0027;
+      box(W / 2, y, 0, 0.0003, 0.00028, D, 0xbf9f74);
+      box(0, y, D / 2, W, 0.00028, 0.0003, 0xbf9f74);
+    }
     print(0, low - 0.0002, 0, W, D, 'lenoxTrow', 0, pi / 2);
     // The lower gatherings, cell by cell: whole runs where nothing shows,
     // leaf by leaf beside the gallery.

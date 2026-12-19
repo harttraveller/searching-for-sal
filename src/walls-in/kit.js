@@ -24,10 +24,15 @@ export function rail(a, b, y, col, hook) {
   box((a + b) / 2, y, 0.011, b - a, 0.038, 0.022, col);
   box((a + b) / 2, y + 0.021, 0.019, b - a, 0.006, 0.01, col);
   if (hook != null) {
-    box(hook, y + 0.02, 0.026, 0.006, 0.03, 0.006, brassCol);
-    box(hook, y - 0.028, 0.03, 0.006, 0.05, 0.004, brassCol);
+    // Bent flat brass hooks over the raised lip and curls back to catch the cord.
+    box(hook, y + 0.022, 0.013, 0.009, 0.009, 0.003, brassCol);
+    box(hook, y + 0.026, 0.021, 0.009, 0.004, 0.02, brassCol);
+    box(hook, y - 0.012, 0.029, 0.009, 0.077, 0.004, brassCol);
+    box(hook, y - 0.051, 0.034, 0.009, 0.004, 0.014, brassCol);
+    box(hook, y - 0.046, 0.04, 0.009, 0.01, 0.003, brassCol);
+    line(hook, y - 0.052, 0.033, hook, y - 0.04, 0.033, 0.003, 0x786645);
     // A length of picture cord still on it, cut.
-    line(hook, y - 0.05, 0.031, hook + 0.012, y - 0.2, 0.033, 0.0016, 0x8c7a5e);
+    line(hook, y - 0.05, 0.033, hook + 0.012, y - 0.2, 0.033, 0.0016, 0x8c7a5e);
   }
 }
 export function nail(x, y) {
@@ -105,9 +110,21 @@ export function bell(x, y, col) {
 }
 // A gas bracket's stub from before the wiring, capped at head height.
 export function gas(x, y, col = 0x3e3a35) {
-  line(x, y, 0, x, y, 0.07, 0.0085, col);
-  line(x, y, 0.07, x, y, 0.082, 0.011, col);
+  shapes.gasStop ??= new T.CylinderGeometry(0.5, 0.5, 1, 6);
   box(x, y, 0.006, 0.05, 0.05, 0.012, col);
+  const band = (z, length, r, tint) => line(x, y, z, x, y, z + length, r, tint);
+  band(0.012, 0.004, 0.018, 0x695641);
+  band(0.016, 0.008, 0.0145, col);
+  band(0.024, 0.046, 0.0085, col);
+  for (let n = 0; n < 4; n++) band(0.061 + n * 0.002, 0.001, 0.0092, 0x776452);
+  band(0.068, 0.004, 0.012, 0x937450);
+  add('gasStop', x, y, 0.076, 0.026, 0.01, 0.026, col, 'white', pi / 2);
+  band(0.081, 0.001, 0.009, 0x635746);
+  for (const s of [-1, 1]) {
+    const u = x + s * 0.017, v = y - s * 0.017;
+    line(u, v, 0.012, u, v, 0.0136, 0.0035, brassCol);
+    box(u, v, 0.0137, 0.0053, 0.0008, 0.0004, nailCol, 'white', 0, 0, s * 0.38);
+  }
 }
 // A phone wire stapled along the top of a skirting and up a casing.
 export function wire(points, col = 0xe8e2d2) {
@@ -115,6 +132,17 @@ export function wire(points, col = 0xe8e2d2) {
     const [a, b, c] = points[k - 1],
       [d, e, f] = points[k];
     line(a, b, c, d, e, f, 0.0022, col);
+    // Discrete staples also anchor the run at both sides of a bend.
+    const span = Math.hypot(d - a, e - b);
+    if (span < 0.08) continue;
+    const n = Math.ceil(span / 0.55);
+    for (let i = 0; i <= n; i++) {
+      const t = (0.022 + (span - 0.044) * i / n) / span;
+      const x = a + (d - a) * t, y = b + (e - b) * t, z = c + (f - c) * t;
+      box(x, y, z + 0.0023, 0.003, 0.012, 0.0022, 0x716757, 'white', 0, 0, Math.atan2(e - b, d - a));
+      for (const s of [-1, 1])
+        box(x - s * 0.005 * (e - b) / span, y + s * 0.005 * (d - a) / span, z / 2, 0.002, 0.002, z + 0.003, nailCol);
+    }
   }
 }
 export function thermostat(x, y, col = 0xe6dfcd) {

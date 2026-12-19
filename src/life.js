@@ -195,7 +195,7 @@ function particleLayer(haze) {
       time: { value: 0 },
       lampPower,
       diffuse: { value: haze ? textures.mist : textures.pool },
-      tone: { value: new T.Color(haze ? 0xffecd8 : 0xffb348) },
+      tone: { value: new T.Color(haze ? 0xffecd8 : 0xffc576) },
     },
     defines: haze ? { STEAM: 1 } : {},
     vertexShader: `
@@ -214,8 +214,10 @@ function particleLayer(haze) {
        st=mat2(cos(angle*.19),-sin(angle*.19),sin(angle*.19),cos(angle*.19))*(uv-.5)+.5;
        strength=.31*min(f*8.,1.)*(1.-f);
      #else
-       p+=normalize(cameraPosition-p)*size.x*.17;
-       strength=(.29+.029*sin(6.*time+p.x))*(i<0.?lanternPower(source.z):1.);
+       // A wide halo is still centred on a small filament. Advancing
+       // the whole quad through the shade cuts bright wedges into it.
+       p+=normalize(cameraPosition-p)*(i<0.?size.x*.17:min(size.x*.07,.025));
+       strength=i<0.?(.29+.029*sin(6.*time+p.x))*lanternPower(source.z):.29;
      #endif
      vec4 pos=viewMatrix*vec4(p,1.);
      pos.xy+=position.xy*size;
@@ -223,7 +225,14 @@ function particleLayer(haze) {
     }`,
     fragmentShader: `
     uniform sampler2D diffuse;uniform vec3 tone;varying vec2 st;varying float strength;
-    void main(){gl_FragColor=vec4(tone,strength*texture2D(diffuse,st).a);}
+    void main(){
+      float spread=texture2D(diffuse,st).a;
+      #ifndef STEAM
+       // The small, bright core bleeds more light than the outer veil.
+       spread*=1.+1.84*spread*spread;
+      #endif
+      gl_FragColor=vec4(tone,strength*spread);
+    }
    `,
   });
   const obj = new T.Mesh(g, mat);

@@ -12,44 +12,55 @@ const { sin, cos, max, min, floor } = Math;
 const ivory = 0xe9d7a8,
   ebony = 0x2b1d15;
 
-// One Staunton piece, about 6 cm for a king, on a 3.75 cm square.
-function piece(kind, white, x, z, lying = 0) {
+// Turned pieces share the same foot. Measurements in millimetres keep
+// the captive king's pivot and the pieces lying next to the board aligned.
+function piece(kind, white, x, z) {
   const c = white ? ivory : ebony;
+  const foot = [[0, 0], [0, 11], [1, 12], [3, 12], [5, 10.4], [5.5, 8.6], [6.4, 9.6], [7.4, 9.4]];
   group(x, 0, z, white ? pi : 0, () => {
-    pole(0, 0.003, 0, 0.012, 0.006, c, 'white', 'velvet');
+    const turn = (rows) => add(loft('staunton' + kind, [...foot, ...rows], 20), 0, 0, 0, 1, 1, 1, c);
     if (kind === 'P') {
-      add('cap', 0, 0.014, 0, 0.016, 0.018, 0.016, c);
-      ball(0, 0.027, 0, 0.012, 0.012, 0.012, c);
-      return;
+      turn([[9, 7], [14, 4.2], [18, 3.8], [19, 6.1], [21, 6.1], [22, 3.5], [22, 0]]);
+      ball(0, 27, 0, 12.6, 12.6, 12.6, c);
+    } else if (kind === 'R') {
+      turn([[9, 8.6], [28, 6.9], [29, 8.5], [31, 8.5], [34, 11], [38, 11], [38, 7.5], [35, 7.5], [35, 0]]);
+      for (let k = 0; k < 6; k++) {
+        const a = k * pi / 3;
+        box(9 * sin(a), 40, 9 * cos(a), 5.5, 4.6, 3.7, c, 'white', a);
+      }
+    } else if (kind === 'N') {
+      turn([[10, 7], [12, 9.4], [14, 9.4], [15, 7], [15, 0]]);
+      // A swept neck, a sloped muzzle and a pair of pricked ears.
+      add(loft('knightNeck', [[14, 7, 8], [20, 6, 8, -1], [29, 4.2, 6, -2.4],
+        [36, 5, 6.4, -0.4], [39, 4, 5, 0], [40, 0]], 12), 0, 0, 0, 1, 1, 1, c);
+      add(loft('knightNose', [[25, 0, 0, 12], [26, 3, 4, 11], [29, 4, 5, 10],
+        [34, 5, 6, 5], [38, 4, 5, 3], [39, 0, 0, 2]], 12), 0, 0, 0, 1, 1, 1, c);
+      for (const s of [-1, 1]) {
+        add('cap', 2.7 * s, 40, -1, 3, 8, 4, c, 'white', -0.14, 0, -0.15 * s);
+        ball(s * 4.5, 34, 6, 1.5, 1.6, 1.6, white ? ebony : 0xb99059);
+      }
+      for (let i = 0; i < 5; i++) ball(0, 19 + 4 * i, -8.8 + i * i * 0.13, 4, 5.8, 4.5, c);
+    } else {
+      const h = kind === 'B' ? 30 : kind === 'K' ? 50 : 46;
+      turn([[10, 7.1], [h * 0.56, 4.4], [h - 6, 4.1], [h - 4, 5.6], [h - 3, 8],
+        [h - 1.4, 8], [h, 6.1], [h, 0]]);
+      if (kind === 'B') {
+        add(loft('bishopMitre', [[29, 4], [34, 6], [39, 6.8], [44, 4.4], [49, 0]], 16), 0, 0, 0, 1, 1, 1, c);
+        line(-2, 45, 3.1, 3, 38, 6.2, 0.6, white ? ebony : 0x92683a);
+        ball(0, 50, 0, 4, 4, 4, c);
+      } else {
+        add(loft('chessCrown', [[0, 5.3], [3, 5], [9, 8.7], [11, 9], [12, 8], [12, 0]], 20), 0, h, 0, 1, 1, 1, c);
+        if (kind === 'Q') {
+          for (let i = 0; i < 8; i++) ball(7 * sin(i * pi / 4), h + 12, 7 * cos(i * pi / 4), 3, 4, 3, c);
+          ball(0, h + 15, 0, 8, 9, 8, c);
+        } else {
+          ball(0, h + 13, 0, 8, 5, 8, c);
+          box(0, h + 20, 0, 3, 12, 3, c);
+          box(0, h + 22, 0, 10, 3, 3, c);
+        }
+      }
     }
-    if (kind === 'R') {
-      pole(0, 0.019, 0, 0.0085, 0.026, c);
-      pole(0, 0.035, 0, 0.011, 0.008, c);
-      for (let k = 0; k < 4; k++)
-        box(0.007 * cos((k * pi) / 2), 0.041, 0.007 * sin((k * pi) / 2), 0.005, 0.005, 0.005, c);
-      return;
-    }
-    if (kind === 'N') {
-      pole(0, 0.012, 0, 0.009, 0.014, c);
-      add('box', 0, 0.026, 0.002, 0.011, 0.024, 0.018, c, 'white', -0.35);
-      add('box', 0, 0.034, 0.009, 0.009, 0.01, 0.016, c, 'white', 0.3);
-      return;
-    }
-    add('cap', 0, 0.02, 0, 0.018, 0.03, 0.018, c);
-    if (kind === 'B') {
-      ball(0, 0.04, 0, 0.012, 0.018, 0.012, c);
-      ball(0, 0.051, 0, 0.004, 0.004, 0.004, c);
-      return;
-    }
-    const tall = kind === 'K' ? 0.012 : 0.008;
-    pole(0, 0.04 + tall / 2, 0, 0.006, 0.012 + tall, c);
-    pole(0, 0.05 + tall, 0, 0.009, 0.004, c);
-    if (kind === 'Q') ball(0, 0.056 + tall, 0, 0.007, 0.007, 0.007, c);
-    else {
-      box(0, 0.06 + tall, 0, 0.003, 0.012, 0.003, c);
-      box(0, 0.062 + tall, 0, 0.009, 0.003, 0.003, c);
-    }
-  });
+  }, 0.001);
 }
 
 // Paris, 1858, the opera box: the position after White's seventeenth move,

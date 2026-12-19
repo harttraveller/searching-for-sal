@@ -460,7 +460,7 @@ export function newsstand() {
       box(0.485 * s, 0.032, 0, 0.107, 0.064, 0.743, iron);
       for (const d of [-1, 1])
         add('nut', 0.489 * s, 0.035, 0.374 * d, 0.026, 0.022, 0.026, brass, 'white', pi / 2);
-      wall(0.496 * s, 1.271, -0.083, 0.048, 1.821, 0.574, edge);
+      wall(0.496 * s, 1.52525, -0.083, 0.048, 1.3125, 0.574, edge);
       for (let j = 0; j < 4; j++) box(0.493 * s, 0.497 + j * 0.507, 0.218, 0.051, 0.026, 0.101, shadow);
     }
     cutBands();
@@ -523,6 +523,31 @@ export function newsstand() {
         );
     }
     box(0, 2.157, 0.063, 1.418, 0.063, 1.003, shadow);
+    // Standing seams bent over the roof and two rolled drip edges.
+    for (let j = -4; j <= 4; j++)
+      box(j * 0.165, 2.192, 0.063, 0.008, 0.014, 0.993, edge);
+    for (const s of [-1, 1]) {
+      line(-0.712, 2.182, 0.063 + 0.501 * s, 0.712, 2.182, 0.063 + 0.501 * s, 0.011, edge);
+      box(0.692 * s, 2.086, 0.574, 0.03, 0.169, 0.009, 0x6b6753);
+      for (const t of [-1, 1])
+        ball(0.692 * s, 2.086 + t * 0.062, 0.58, 0.014, 0.014, 0.009, brass);
+    }
+    // Recessed stock doors on the pavement side, clear of the side covers.
+    for (const s of [-1, 1]) {
+      const x = 0.243 * s;
+      box(x, 1.457, -0.379, 0.478, 1.238, 0.014, shadow);
+      box(x, 1.457, -0.391, 0.457, 1.214, 0.02, teal);
+      for (let j = 0; j < 5; j++)
+        box(x, 1.977 - j * 0.047, -0.403, 0.319, 0.031, 0.021, edge, 'white', 0, 0.46);
+      for (const y of [1.008, 1.87]) {
+        box(0.448 * s, y, -0.403, 0.083, 0.054, 0.011, iron);
+        pole(0.481 * s, y, -0.408, 0.011, 0.103, iron);
+        for (const t of [-1, 1])
+          ball(0.426 * s, y + t * 0.014, -0.409, 0.01, 0.01, 0.008, brass);
+      }
+      for (const y of [1.297, 1.444]) line(s * 0.074, y, -0.397, s * 0.074, y, -0.435, 0.009, iron);
+      line(s * 0.074, 1.29, -0.435, s * 0.074, 1.451, -0.435, 0.012, 0x887156);
+    }
     for (const s of [-1, 1]) {
       line(0.479 * s, 2.141, 0.55, 0.479 * s, 1.842, 0.189, 0.012, iron);
       box(0.514 * s, 1.921, -0.043, 0.067, 0.326, 0.614, teal);

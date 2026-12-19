@@ -1,7 +1,7 @@
 // The street after dark. A real street at night is a chain of pools: each
 // lantern's pool with a soft edge reaching towards the next, each lit shop
 // window throwing a warm trapezoid across the flags and on to the kerb,
-// the signs adding their own colour close to, and a dim brown sky glow
+// the signs adding their own colour close to, and a dim cool sky glow
 // over everything so that nothing out of doors is quite black. All of it
 // is gated by `night` and `streetGlow`, which are 0 at 5:05 pm, so the
 // opening moment is lit exactly as before.
@@ -232,70 +232,122 @@ vec3 yardStrings(vec3 P,vec3 n,int b){
  for(int i=0;i<8;i++)if(i==b)lit=yardLit[i];
  return sum*lit;
 }
+// The eight down-facing street views occupy one strip of the indoor
+// depth atlas. The projection packs the strip offset (pixels), focal
+// length and the two depth coefficients from the same camera used to bake.
+uniform vec4 streetProjection;
+float lanternVisibility(vec3 v,vec3 n,int i){
+ if(v.y<1.08||streetProjection.y<=0.)return 1.;
+ float width=2.*lampAtlas.z;
+ float tilt=length(n.xz);
+ vec3 ray=v-n*(.006+tilt*3.6*v.y/(width*streetProjection.y));
+ vec2 plane=vec2(-ray.x,ray.z)*streetProjection.y/ray.y;
+ float edge=max(abs(plane.x),abs(plane.y));
+ if(edge>.98)return 1.;
+ vec2 texel=1./(lampAtlas.xy*lampAtlas.z);
+ vec2 uv=(vec2(float(i)*width,streetProjection.x)+(.5+.5*plane)*width)*texel;
+ float depth=streetProjection.z+streetProjection.w/max(1.08,ray.y-.009);
+ vec2 a=vec2(.78,.34)*texel,b=vec2(-.34,.78)*texel;
+ float light=.25*(texture(lampShade,vec3(uv+a,depth))+texture(lampShade,vec3(uv-a,depth))
+                 +texture(lampShade,vec3(uv+b,depth))+texture(lampShade,vec3(uv-b,depth)));
+ // Near the axis the globe wraps around the shaft, softening its
+ // shadow. The darker collar is accounted for by the lamp profile.
+ float wrap=1.-smoothstep(.032,.12,length(plane));
+ return mix(.09+.91*light,1.,max(.52*wrap,smoothstep(.8,.98,edge)));
+}
 // Light reaching P (normal n) out of doors after dark.
 vec3 streetNightLight(vec3 P,vec3 n,float glow,float dusk){
  vec3 sum=vec3(0.);
- // The lanterns: 4.05 m up on the kerbs. A broad soft pool with a
- // brighter core under the head, reaching towards the next lantern.
- if(glow>0.){
+ float street=1.-smoothstep(.03,.56,max(-4.-P.x,P.x-15.35));
+ if(glow>0.&&street>0.){
   float s=0.;
   for(int i=0;i<8;i++){
    float lz=i==0?3.15:i==1?-5.81:i==2?-14.77:i==3?-18.27:i==4?6.:i==5?-3.31:i==6?-12.62:-20.49;
-   vec3 v=vec3(i<4?1.11:10.26,4.05,lz)-P;
+   vec3 v=vec3(i<4?1.11:10.26,4.166,lz)-P;
    float l2=dot(v,v);
-   vec3 L=v*inversesqrt(l2);
-   float down=.1+.9*smoothstep(-.35,.5,L.y);
-   s+=lanternPower(lz)*down*(.06+.94*max(0.,dot(L,n)))*(1./(.5+.13*l2)+1.6/(1.+l2*l2*.02));
+   if(l2>=256.)continue;
+   vec3 L=v*inversesqrt(l2+.002);
+   // The hood sends most light below the horizon. Keep the near
+   // pavement bright and leave cooler gaps between successive lanterns.
+   float down=.058+.942*smoothstep(-.04,.79,L.y);
+   // The metal seat cuts out a soft cone immediately below the glass.
+   down*=1.-.33*smoothstep(.91,1.,L.y);
+   float e=lanternPower(lz)*down*(.026+.974*max(0.,dot(L,n)))*
+     (1./(.68+.136*l2+.0016*l2*l2)+1.58/(1.+l2*l2*.018))*(1.-smoothstep(81.,256.,l2));
+   if(e>.004)e*=lanternVisibility(v,n,i);
+   s+=e;
   }
-  sum+=vec3(1.,.7,.42)*s*glow*1.7;
+  sum+=vec3(1.,.735,.475)*s*glow*1.67*street;
  }
- // The shop windows. Each throws a trapezoid that widens away from the
- // glass, barred by the mullions, falling off over the width of the street.
- if(dusk>0.&&P.y<6.){
+ // Shopfront spill. Project back to the sill from an effective source
+ // two metres inside. The light under an open door reaches the threshold,
+ // while display windows light the pavement only beyond their low walls.
+ if(dusk>0.&&P.y<6.&&street>0.){
   for(int i=0;i<8;i++){
    vec2 f=shopFront(i);
    float side=(i&1)==0?1.:-1.;
    float d=side*(P.x-f.x);
-   if(d<-.05)continue;
-   float u=abs(P.z-f.y);
-   if(u>5.+d)continue;
    float open=shopOpen[i];
-   if(open<.01)continue;
-   float hw=3.7;
-   float across=1.-smoothstep(hw-.7+.3*d,hw+.5+.85*d,u);
-   float high=1.-smoothstep(3.1+.35*d,3.9+.9*d,P.y);
-   vec3 q=vec3(f.x,1.85,clamp(P.z,f.y-hw*.8,f.y+hw*.8))-P;
-   vec3 L=normalize(q);
-   float lambert=.12+.88*max(0.,dot(n,L));
-   float bars=.78+.22*smoothstep(.12,.3,abs(fract((P.z-f.y)/(1.24*(1.+.42*max(d,0.))))-.5));
-   sum+=shopTint(i)*open*across*high*lambert*bars*dusk/(1.+.16*d*d);
+   if(d<-.05||d>11.||abs(P.z-f.y)>5.+.7*d||open<.01)continue;
+   // The display goes dark when its lamps do, even during shop hours.
+   float power=texelFetch(lamps,ivec2(8,i),0).y;
+   open*=smoothstep(0.,.038,power);
+   float door=i==1?-.3:i==2?-2.58:i==3?.3:i==4?.22:i==5?.08:i==7?-.25:0.;
+   float sill=i==0?.567:i==1?.462:i==2?.788:i==3?.741:i==4?.464:i==5?.68:i==6?.542:.669;
+   float left=(i==0||i==6)?-3.48:-4.5;
+   float right=(i==1||i==5)?3.48:4.5;
+   float u=side*(f.y-P.z);
+   float across=1.-smoothstep(-.1+.14*d,.25+.66*d,max(left-u,u-right));
+   float t=d/(2.+d);
+   float y=mix(P.y,2.66,t);
+   float soft=.065+.82*t;
+   float entrance=1.-smoothstep(.8-soft,.89+soft,abs(u-door));
+   float clear=mix(smoothstep(sill-soft,sill+soft,y),1.,entrance);
+   float high=(1.-smoothstep(3.15,3.37+soft,y))*(1.-smoothstep(4.,6.,P.y));
+   vec3 q=vec3(-side*(d+.3),1.85-P.y,side*(u-clamp(u,left+.38,right-.38)));
+   float lambert=.036+.964*max(0.,dot(n,normalize(q)));
+   float fade=street*(1.-smoothstep(7.,11.,d));
+   sum+=shopTint(i)*open*across*high*lambert*(.17+.83*clear)*dusk*fade/(1.+.16*d*d);
   }
  }
- // The awning bulbs of the market and the coffee house: a line of small
- // lamps 2.6 m up, which light the fruit and the flags under them.
- if(dusk>0.&&P.x< 0.5&&P.x> -4.3&&P.y<3.){
-  for(int k=0;k<2;k++){
-   int shop=k==0?2:4;
-   float open=shopOpen[shop];
-   if(open<.01)continue;
-   vec3 a=k==0?vec3(-2.34,2.6,6.5):vec3(-2.986,2.55,-3.75);
-   vec3 b=k==0?vec3(-2.34,2.6,-2.5):vec3(-2.986,2.55,-12.25);
-   vec3 ab=b-a;
-   vec3 c=a+ab*clamp(dot(P-a,ab)/dot(ab,ab),0.,1.)-P;
-   float l2=dot(c,c);
-   sum+=vec3(1.,.74,.42)*open*dusk*.42*(.1+.9*max(0.,dot(n,c*inversesqrt(l2+1e-4))))/(.25+l2);
-  }
- }
- // Signs: the MARKET blade, the PIZZA tubes, the Night Owl's name.
- if(dusk>0.&&P.y<8.){
+ // Resolve the closest bulb and feather its neighbours on the actual
+ // sag of the wire. Keep the sum continuous as the nearest bulb changes.
+ if(dusk>0.&&P.x<.5&&P.x> -4.3&&P.y<3.4&&P.z> -15.&&P.z<9.){
   for(int k=0;k<3;k++){
-   vec3 at=k==0?vec3(-2.8,5.1,6.2):k==1?vec3(15.1,2.2,1.6):vec3(15.05,4.5,-6.5);
-   vec3 tint=k==0?vec3(.85,.9,1.)*.5:k==1?vec3(1.,.3,.16)*.55:vec3(1.,.55,.4)*.4;
+   float open=shopOpen[k==0?2:4];
+   if(open<.01)continue;
+   float center=k==0?2.:k==1?-5.505:-10.704;
+   float pitch=k==0?.45:k==1?.437646:.385434;
+   float limit=k==0?10.:4.;
+   float slot=clamp((center-P.z)/pitch,-limit,limit);
+   for(int j=-1;j<=1;j++){
+    float ix=floor(slot+.5)+float(j);
+    if(abs(ix)>limit)continue;
+    float weight=1.-smoothstep(.5,1.5,abs(ix-slot));
+    float y=k==0?2.69-.18*abs(sin(ix*.63)):2.41+.016*ix*ix;
+    vec3 c=vec3(k==0?-2.34:-2.986,y,center-ix*pitch)-P;
+    float l2=dot(c,c);
+    float fall=(1.-smoothstep(4.,8.,l2))*(1.-smoothstep(2.8,3.4,P.y));
+    sum+=vec3(1.,.692,.358)*open*dusk*street*fall*weight*.17*
+     (.038+.962*max(0.,dot(n,c*inversesqrt(l2+.001))))/(.089+l2);
+   }
+  }
+ }
+ // The MARKET blade, Luca's window tubes, the Night Owl sign and
+ // its projecting blade. Closest point on the tube, in world space.
+ if(dusk>0.&&P.y<9.&&street>0.){
+  for(int k=0;k<4;k++){
+   vec3 at=k==0?vec3(-2.806,clamp(P.y,4.06,6.22),6.208):
+           k==1?vec3(15.147,2.208,clamp(P.z,4.93,6.23)):
+           k==2?vec3(14.99,3.574,clamp(P.z,-11.4,-5.2)):vec3(14.103,3.676,-11.964);
+   vec3 tint=k==0?vec3(.65,.49,.304):k==1?vec3(.52,.089,.035):
+             k==2?vec3(.31,.145,.049):vec3(.45,.202,.071);
    float open=shopOpen[k==0?2:k==1?3:5];
    vec3 c=at-P;
    float l2=dot(c,c);
-   if(l2>60.)continue;
-   sum+=tint*open*dusk*(.15+.85*max(0.,dot(n,c*inversesqrt(l2+1e-4))))/(.4+l2);
+   if(l2>20.)continue;
+   float fade=street*(1.-smoothstep(8.,20.,l2))*(1.-smoothstep(7.,9.,P.y));
+   sum+=tint*open*dusk*fade*(.06+.94*max(0.,dot(n,c*inversesqrt(l2+.001))))/(.18+l2);
   }
  }
  // The yards: the backs of the houses. The stair hall's windows and the
@@ -332,8 +384,8 @@ export const streetNight = `
  float nightDim=1.-.85*night*(1.-inside);
  if((streetGlow>0.||night>0.)&&inside<1.){
   lampsOut=streetNightLight(P,n,streetGlow,night)*(1.-inside);
-  // The sky over Manhattan is never black: a brown glow from below.
-  amb+=vec3(.066,.056,.05)*night*(1.-inside)*(.4+.6*up);
+  // The sky over Manhattan is never black: a cool fill between the pools.
+  amb+=vec3(.043,.061,.097)*night*(1.-inside)*(.4+.6*up);
   // On a roof the whole dome of that glow is overhead, where the street
   // sees a strip of it: the tar is a dull warm grey, never black, and a
   // wall facing the open city takes some of it too.
@@ -346,6 +398,8 @@ export const streetNight = `
 // the day it was lit by goes out and the street's light comes in.
 export const figureNight = `
 uniform float night,streetGlow;
+uniform highp sampler2DShadow lampShade;
+uniform vec4 lampAtlas;
 ${switchLight}
 ${nightCommon}
 `;

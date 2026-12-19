@@ -78,7 +78,11 @@ const lighting =
     for(int i=0;i<15;i++){
       float r=(float(i)+1.)/15.;
       disk=mat2(-.737,.675,-.675,-.737)*disk;
-      vec3 diff=pos(v+disk*stepUV*(.023+r*r))-p;
+      // A clamped sample beyond the screen repeats the border texel.
+      // At silhouettes this painted a dashed dark band along the frame.
+      vec2 tap=v+disk*stepUV*(.023+r*r);
+      if(any(lessThan(tap,vec2(0.)))||any(greaterThan(tap,vec2(1.))))continue;
+      vec3 diff=pos(tap)-p;
       float d=length(diff)+.00001;
       occ+=max(0.,dot(n,diff)/d-.067)*(1.-smoothstep(.0,radius,d));
     }

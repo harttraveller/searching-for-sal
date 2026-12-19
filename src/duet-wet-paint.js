@@ -8,6 +8,7 @@
 // the drip and off towards the curb, leaving a line of small red feet that
 // fade out a metre on. The quart can sits on the paper with its lid laid
 // on top and the brush across the lid, for a second coat.
+import { eased } from "./edges.js";
 import * as T from "three";
 import {
   add,
@@ -508,6 +509,12 @@ export function wetPaint() {
         "alloy",
       );
       add("pole", 0, 0.058, 0, 0.1095, 0.082, 0.1095, 0xffffff, "duetWetCan");
+      ring(0, 0.003, 0, 0.054, 0.0021, tin, pi / 2, 0, "alloy");
+      for (const s of [-1, 1])
+        add("round", s * 0.055, 0.096, 0, 0.014, 0.009, 0.014, tin, "white", 0, 0, pi / 2, "alloy");
+      // Wire bail folded down, sitting just outside the rolled body.
+      shapes.duetPaintBail ??= new T.TorusGeometry(0.059, 0.0012, 6, 24, pi);
+      add("duetPaintBail", 0, 0.096, 0, 1, 1, 1, tin, "white", -1.92, 0, 0, "metal");
       ring(0, 0.12, 0, 0.054, 0.0025, tin, pi / 2, 0, "alloy");
       group(
         0.006,
@@ -537,7 +544,18 @@ export function wetPaint() {
         0.035,
       );
       group(0, 0.133, 0, 0.9, () => {
-        add("box", 0.02, 0, 0, 0.13, 0.008, 0.024, 0xa8703f, "wood"); // handle
+        // The brush's shoulder extends into the crimp of the ferrule.
+        eased(0.016, 0, 0, 0.139, 0.009, 0.022, 0xa8703f, 0, 0, 0, "lit", "wood");
+        eased(-0.037, 0, 0, 0.033, 0.01, 0.037, 0xa8703f, 0, 0, 0, "lit", "wood");
+        add("round", 0.075, 0.0046, 0, 0.008, 0.0005, 0.008, 0x573425);
+        for (const x of [-0.075, -0.071, -0.055])
+          add("box", x, 0.006, 0, 0.001, 0.001, 0.046, 0x767064, "white", 0, 0, 0, "alloy");
+        for (let k = 0; k < 15; k++) {
+          const z = (k - 7) * 0.0032;
+          add("box", -0.093, 0.0046, z, 0.022, 0.00068, 0.001, k % 3 ? 0x624834 : 0x281b11);
+          add("box", -0.111 + 0.0016 * sin(k * 8), 0.0045, z, 0.015, 0.0008, 0.0032,
+            k % 3 ? fresh : dripped, "white", 0, 0, 0, "enamel");
+        }
         add(
           "box",
           -0.065,

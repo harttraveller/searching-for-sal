@@ -40,6 +40,7 @@
 import * as T from "three";
 import {
   add,
+  ring,
   plane,
   line,
   group,
@@ -249,9 +250,16 @@ function cradle() {
     0,
     "metal",
   );
+  // Slotted heads secure the four corners of the veneer.
+  for (const x of [-0.046, 0.046])
+    for (const z of [-0.043, 0.043])
+      add("box", x, PLINTH + 0.00036, z, 0.0029, 0.00009, 0.00036, 0x6b441c, "white", 0, x * 16 + z * 8);
   // Two brass uprights, front and back, with the pins between them.
   for (const s of [-1, 1]) {
     const h = PIN + 0.004 - PLINTH;
+    add("box", 0, PLINTH + 0.001, s * 0.042, 0.014, 0.002, 0.008, brass, "white", 0, 0, 0, "metal");
+    add("round", 0, PIN, s * 0.044, 0.006, 0.002, 0.006, 0x77512d, "white", pi / 2, 0, 0, "metal");
+    add("round", 0, PIN, s * 0.045, 0.0044, 0.001, 0.0044, brass, "white", pi / 2, 0, 0, "metal");
     add(
       "box",
       0,
@@ -321,6 +329,14 @@ function house(id, x, west) {
     const awning = parseInt(awnings[id].slice(1), 16);
     add("box", x + s * 0.0032, FL + 0.0038, front + (west ? -0.0005 : 0.0005),
       0.0043, 0.0005, 0.0012, awning, "white", west ? -0.24 : 0.24);
+  }
+  // Small ledges catch snow on the street side of the row. Keep the
+  // windows painted on the card so Clara's one lit room remains legible.
+  const sign = west ? -1 : 1;
+  for (const s of [-1, 1]) {
+    const u = x + s * 0.0032;
+    add("box", u, FL + 0.0039, front + sign * 0.00092, 0.0044, 0.00021, 0.00052, snow);
+    add("box", u, FL + H - 0.00048, front + sign * 0.00028, 0.00058, 0.0012, 0.0006, col);
   }
   // The cornice, a lip on the street side, and snow on the roof.
   add(
@@ -531,6 +547,18 @@ function figure() {
   add("pole", x, y + 0.0037, z, 0.0009, 0.0003, 0.0009, 0xe9d38a);
   add("ball", x, y + 0.0043, z, 0.0011, 0.0012, 0.0011, 0xd8ab86);
   add("ball", x, y + 0.0048, z, 0.00115, 0.0006, 0.00115, 0x2c3038);
+  // The painted figure faces -z. The back and profile are usually visible
+  // through the globe, so carry the scarf and pack straps round the sides.
+  add("ball", x, y + 0.00465, z - 0.00044, 0.00105, 0.00017, 0.00068, 0x23272d);
+  add("box", x, y + 0.00325, z + 0.00112, 0.00113, 0.00054, 0.00012, 0x546c51);
+  add("box", x + 0.00023, y + 0.00334, z - 0.00048, 0.00032, 0.00084, 0.00026, 0xe9d38a, "white", 0, 0, 0.18);
+  for (const s of [-1, 1]) {
+    add("ball", x + s * 0.00025, y + 0.00016, z - 0.0001, 0.00045, 0.00032, 0.0007, 0x241f1a);
+    add("ball", x + s * 0.00021, y + 0.00429, z - 0.0005, 0.00009, 0.0001, 0.00008, 0x392621);
+    add("box", x + s * 0.00031, y + 0.00293, z + 0.00119, 0.00013, 0.00059, 0.00009, 0x9d7841);
+    line(x + s * 0.00039, y + 0.00335, z, x + s * 0.0008, y + 0.0024, z - 0.00014, 0.00022, 0xaf5135);
+    add("ball", x + s * 0.0008, y + 0.00231, z - 0.00014, 0.0004, 0.00046, 0.0004, 0x342f2b);
+  }
 }
 function figureRig() {
   const P0 = new T.Vector3(FIG0.x, FIG0.y - PIN, FIG0.z);
@@ -699,6 +727,13 @@ function bellPush() {
     0,
     "metal",
   );
+  ring(G.x, PUSH.y, PUSH.z + 0.0036, 0.019, 0.0012, brass, 0, 0, "metal");
+  ring(G.x, PUSH.y, PUSH.z + 0.0036, 0.012, 0.0011, 0x664022, 0, 0, "metal");
+  for (const s of [-1, 1]) {
+    const x = G.x + s * 0.0155;
+    add("round", x, PUSH.y, PUSH.z + 0.0037, 0.0034, 0.001, 0.0034, 0xb48247, "white", pi / 2, 0, 0, "metal");
+    add("box", x, PUSH.y, PUSH.z + 0.00425, 0.0026, 0.00048, 0.00018, 0x54391e, "white", 0, 0, s * 0.61);
+  }
   pushRig = animateParts(
     G.x,
     PUSH.y,

@@ -138,6 +138,11 @@ function press() {
 }
 function rotaryKey() {
   line(0, 0, 0, 18, 0, 0, 1.39, brass);
+  line(0, 0, 0, 2.6, 0, 0, 3.64, iron);
+  line(2.6, 0, 0, 4.4, 0, 0, 2.23, brass);
+  for (const x of [5, 6.1, 7.2]) line(x, 0, 0, x + 0.53, 0, 0, 1.63, 0x846234);
+  line(14, 0, 0, 18.9, 0, 0, 2.05, 0x95673f);
+  ball(18.8, 0, 0, 4.4, 3.5, 4.5, brass);
   for (let s of [-1, 1]) {
     ring(23, 0, 5 * s, 4.45, 1.12, brass, pi / 2);
     line(16, 0, 0, 19, 0, 5 * s, 0.94, brass);
@@ -231,6 +236,15 @@ export function tinVan() {
         box(48.2, 46.4, 0, 2, 32.93, 49.264, 0x384248, 'white', 0, 0, 0.498);
         for (let s of [-1, 0, 1]) line(39.3, 63, s * 24.137, 57.819, 33, s * 24.137, 1.527, ivory);
         eased(58.63, 23, 0, 10.592, 19.342, 51, ivory, 0, 0, 0.196, 'metal');
+        // Stamped grille surround and a pair of wire wipers on the cab glass.
+        for (const s of [-1, 1]) {
+          line(65.1, 15.2, 10 * s, 65.1, 27.1, 10 * s, 0.62, steel);
+          line(65.1, 21 + s * 5.9, -10, 65.1, 21 + s * 5.9, 10, 0.62, steel);
+          line(57.3, 33.1, 6 * s, 49.3, 47.8, 15 * s, 0.49, iron);
+          line(53.1, 41.1, 18 * s, 45.9, 54.5, 12 * s, 0.61, iron);
+          ball(57.3, 33.1, 6 * s, 2.2, 2.1, 2.2, steel);
+          line(60.2, 18.3, s * 25.7, 60.2, 18.3, s * 26.6, 1.28, red);
+        }
         for (let j = 0; j < 9; j++) box(64.49, 21, 2.13 * (j - 4), 1.417, 11.659, 1.065, iron);
         for (let s of [-1, 1]) eased(s * 64, 12.88, 0, 5.6, 5.2, 57.541, steel, 0, 0, 0, 'metal');
         solid(0, 36, 0, 125, 52, 49);

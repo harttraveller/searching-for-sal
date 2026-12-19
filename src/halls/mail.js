@@ -6,7 +6,8 @@
 //
 // Called by mail() in landings.js in the column's own frame: its back is on
 // the wall at z = +0.071, its face looks along -z, y is up from the floor.
-import { add, box, plane, pi } from '../render.js';
+import { loft } from '../assets/profiles.js';
+import { add, box, line, plane, pi } from '../render.js';
 import { swing } from '../works.js';
 import { entrances } from '../geography.js';
 import { egg } from '../eggs/kit.js';
@@ -235,6 +236,9 @@ export function letterBoxes(id, floor = 0) {
       },
       () => {
         box(0, cy, -0.0745, 0.298, 0.158, 0.006, brass, 'white', 0, 0, 0, 'metal');
+        // Rolled hinge knuckles share the moving drop-front axis.
+        for (const s of [-1, 1])
+          line(-0.15, cy + s * 0.031, -0.0745, -0.15, cy + s * 0.064, -0.0745, 0.005, worn, 'pole', 'white', 'metal');
         // Two raised fillets, top and bottom.
         for (const s of [-1, 1]) box(0, cy + s * 0.066, -0.0785, 0.27, 0.006, 0.003, 0x8d7142, 'white', 0, 0, 0, 'metal');
         // The card slot: a brass frame and the card behind its lips.
@@ -263,5 +267,8 @@ export function letterBoxes(id, floor = 0) {
   }
 }
 function add0(x, y, z, r, h, c) {
-  add('pole', x, y, z, 2 * r, h, 2 * r, c, 'white', pi / 2, 0, 0, 'metal');
+  add(loft('mailCylinder', [
+    [-0.5, 0], [-0.5, 1], [0.42, 1], [0.64, 0.91], [0.64, 0.76],
+    [0.32, 0.70], [0.32, 0.65], [0.5, 0.61], [0.5, 0],
+  ]), x, y, z, r, h, r, c, 'white', -pi / 2, 0, 0, 'metal');
 }

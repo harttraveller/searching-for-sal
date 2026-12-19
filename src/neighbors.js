@@ -14,8 +14,12 @@ function stile(x, y, z, w, h, color) {
   trim(x, y, z, w, h, w, color);
 }
 function crown(x, y, z, w, paint) {
-  for (let i = -2; i <= 2; i++)
-    trim(x + i * w * 0.193, y + 0.12 - 0.03 * i * i, z, 0.214 * w, 0.141, 0.259, paint, 0, -i * 0.127);
+  for (let i = -2; i <= 2; i++) {
+    const cx = x + i * w * 0.193, cy = y + 0.12 - 0.03 * i * i;
+    trim(cx, cy, z, 0.214 * w, 0.141, 0.259, paint, 0, -i * 0.127);
+    trim(cx, cy + 0.081, z + 0.035, 0.214 * w, 0.034, 0.283, paint, 0, -i * 0.127);
+  }
+  trim(x, y + 0.087, z + 0.132, 0.128 * w, 0.262, 0.082, paint);
 }
 function entrance(x, y, paint, tall) {
   trim(x, y + 1.27, 0.038, 1.433, 2.67, 0.127, iron);
@@ -23,7 +27,9 @@ function entrance(x, y, paint, tall) {
     trim(x + s * 0.316, y + 1.047, 0.121, 0.622, 2.094, 0.112, walnut);
     for (const a of [0.463, 1.437])
       trim(x + s * 0.316, y + a, 0.187, 0.423, a > 1 ? 1.09 : 0.594, 0.06, 0x371e1c);
-    trim(x + s * 0.127, y + 1.132, 0.209, 0.076, 0.223, 0.075, 0xe3b463);
+    trim(x + s * 0.127, y + 1.132, 0.224, 0.076, 0.223, 0.018, 0xa6763b);
+    for (const d of [-1, 1]) trim(x + s * 0.127, y + 1.132 + 0.071 * d, 0.247, 0.023, 0.022, 0.036, 0xe3b463);
+    trim(x + s * 0.127, y + 1.132, 0.267, 0.023, 0.167, 0.024, 0xe3b463);
     trim(x + s * 0.752, y + 1.224, 0.163, 0.157, 2.642, 0.277, paint);
     trim(x + s * 0.771, y + 2.426, 0.242, 0.266, 0.218, 0.412, paint);
     trim(x + s * 0.788, y + 0.109, 0.226, 0.285, 0.218, 0.375, paint);

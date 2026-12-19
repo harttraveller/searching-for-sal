@@ -40,7 +40,15 @@ export function awning(sign, color, striped) {
     'sign',
   );
   box(0, 2.715, 0.072, 9.46, 0.092, 0.19, color);
+  // The rear spar rides in two cheeks at each bracket. A continuous
+  // hem rod tensions the canvas along the front of the valance.
+  line(-4.715, 3.75, 0.083, 4.715, 3.75, 0.083, 0.044, iron);
+  line(-4.715, 2.989, 1.83, 4.715, 2.989, 1.83, 0.032, color);
   for (const x of [-4.64, -2.4, 0, 2.4, 4.64]) {
+    for (const s of [-1, 1])
+      box(x + s * 0.038, 3.657, 0.115, 0.017, 0.269, 0.208, iron);
+    line(x - 0.058, 3.586, 0.192, x + 0.058, 3.586, 0.192, 0.021, brass);
+    line(x - 0.042, 2.932, 1.763, x + 0.042, 2.932, 1.763, 0.029, brass);
     line(x, 2.713, 0.109, x, 2.93, 1.801, 0.024, iron);
     line(x, 3.586, 0.192, x, 2.939, 1.764, 0.019, iron);
     add('pole', x, 2.713, 0.174, 0.105, 0.036, 0.105, iron, 'white', pi / 2);
@@ -52,6 +60,8 @@ export function awning(sign, color, striped) {
       const x = k * 0.45 - 4.5,
         y = 2.69 - 0.18 * Math.abs(Math.sin(x * 1.4));
       ball(x, y, 1.66, 0.083, 0.115, 0.083, 0xffd787, 'white', 'glow');
+      pole(x, y + 0.057, 1.66, 0.024, 0.038, iron);
+      pole(x, y + 0.042, 1.66, 0.029, 0.012, brass);
       line(x, y + 0.04, 1.66, x, 2.78, 1.66, 0.012, iron);
       glow(x, y, 1.66, 0.45);
     }

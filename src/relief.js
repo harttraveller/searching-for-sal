@@ -213,12 +213,17 @@ export const leavesOfPaper = `
    float ink=1.-dot(albedo,vec3(.257,.658,.085));
    if(!gl_FrontFacing)albedo=mix(parchment,albedo,.49);
    float back=max(0.,dot(-n,sun));
-   irradiance=max(irradiance,vec3(.501,.412,.31))+vec3(.29,.218,.14)*(.44+.68*back)*(1.-.67*ink);
+   // Paper takes the local colour of the room. Preserve legibility in
+   // dark corners without lighting the sheet from an outdoor sun.
+   vec3 daylight=max(irradiance,vec3(.501,.412,.31))+vec3(.29,.218,.14)*(.44+.68*back)*(1.-.67*ink);
+   irradiance=mix(daylight,.055+irradiance,inside);
    albedo=mix(albedo,tex.rgb*C,.8)*(1.+macro*rough-.325*rim);
    // Keep ink and stock on the same side of the film shoulder at night.
    float white=max(irradiance.r,max(irradiance.g,irradiance.b));
    float limit=mix(1.21,.82,night)/max(.5,exposure);
    irradiance*=min(1.,limit/max(.001,white));
-   roomDirect*=1.-.84*night;
+   // Direct light on a page and on its supporting surface share the
+   // same visibility. Limit the received light before the ink is applied.
+   roomDirect*=mix(vec3(1.-.84*night),1./(1.+.24*roomDirect*exposure),inside);
    spec*=.14;
  #endif`;

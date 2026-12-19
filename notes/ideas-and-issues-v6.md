@@ -16,10 +16,13 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - it would be really awesome if you could talk to an agent while in the world and ask it to modify stuff and see the change take place in the world around you without resetting the state of the environment, as though the changes were actually happening in the game
     - this actually already seems to be working? strangely enough. wasn't expecting it, but even in the index.html file, it seems to be refreshing automatically without losing state or resetting the game and stuff is just changing in the environment while the agent is working, which is really strange and insanely cool
 - the doll house in the toy shop is amazing and super cool, but its a bit bare and it would be nice if there was more stuff
+- stuff clipping through other stuff is a major recurring issue. happens a lot when an object that is interactive enters a new state, which would've have been accounted for when just screenshotting an object without interacting with it
 
 ## issues
 
 - cash register opening in book store clipping through book
+- turtle next to tree clipping through root
+- lift door clips through floor when going up
 - framerate extremely low, ~20fps and jittery, significant optimization needed
 - pigeons are absolutely terrible. their legs don't move when they walk, and they go in circles without changing angle, often backwards. when they take off the unchanging pigeon asset just launches into the air. comically bad.
 - remove all references to "things that answer" as a way of refering to things that are interactive. "things that answer" is annoying claudish.

@@ -40,8 +40,13 @@ worked.hear((kind, detail) => {
 // dolly points up when the light is on.
 export function hallPlate(x, y, z, yaw, id) {
   group(x, y, z, yaw, () => {
-    add('pole', 0, 0, 0.004, 0.074, 0.008, 0.074, 0x5a3f24, 'wood', pi / 2);
-    add('pole', 0, 0, 0.01, 0.058, 0.005, 0.058, brass, 'white', pi / 2, 0, 0, 'metal');
+    add(loft('hallSwitchBase', [
+      [0, 0], [0, 0.037], [0.003, 0.037], [0.006, 0.035], [0.008, 0.031], [0.008, 0],
+    ], 24), 0, 0, 0, 1, 1, 1, 0x5a3f24, 'wood', pi / 2);
+    add('round', 0, 0, 0.01, 0.058, 0.005, 0.058, brass, 'white', pi / 2, 0, 0, 'metal');
+    torus(0, 0, 0.0124, 0.027, 0.0012, 0xd8b56a, 0, 0, 'metal');
+    torus(0, 0, 0.013, 0.015, 0.001, 0x76502d);
+    for (const s of [-1, 1]) box(s * 0.021, 0, 0.0136, 0.0054, 0.0008, 0.0004, 0x302318, 'white', 0, 0, 0.64 * s);
     ball(0, 0, 0.013, 0.03, 0.03, 0.014, 0xc9a35a, 'white', 'metal');
     for (const s of [-1, 1]) add('pole', s * 0.021, 0, 0.0128, 0.006, 0.0015, 0.006, 0x6d5326, 'white', pi / 2, 0, 0, 'metal');
     const item = mover(
@@ -65,7 +70,7 @@ export function hallPlate(x, y, z, yaw, id) {
         },
       },
       () => {
-        box(0, 0, 0.026, 0.0075, 0.0075, 0.022, 0xd8b56a, 'white', 0, 0, 0, 'metal');
+        line(0, 0, 0.016, 0, 0, 0.037, 0.0035, 0xd8b56a, 'pole', 'white', 'metal');
         ball(0, 0, 0.037, 0.011, 0.011, 0.011, 0xe2c27c, 'white', 'metal');
       },
     );

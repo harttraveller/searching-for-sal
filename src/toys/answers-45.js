@@ -5,6 +5,8 @@
 // Everything is built in the shop's own frame (x along the street, z into
 // the shop negative), like the rest of src/toys.
 import * as T from 'three';
+import { eased } from '../edges.js';
+import { lettering, textures } from '../render.js';
 import { animateParts, box, ball, pole, line, group, point, pi } from '../render.js';
 import { doormat, pinwheels } from '../doorways.js';
 import { mover, slide, worked } from '../works.js';
@@ -50,6 +52,24 @@ export function ferrisRim() {
 // ------------------------------------------------------------ the domino run
 // The arc of tall dominoes on the floor by the corner, as it stood: all of
 // them standing now, set up for a push.
+// One print for each half, so all 33 falling pieces share six little masks.
+function spots(n, y) {
+  const id = 'toyPips' + n;
+  if (!textures[id]) lettering(id, 64, 64, null, '#fff5d1', (c) => {
+    const dot = (x, y) => {
+      c.beginPath();
+      c.arc(x, y, 4.8, 0, pi * 2);
+      c.fill();
+    };
+    if (n % 2) dot(32, 32);
+    for (const s of [-1, 1]) {
+      if (n >= 2) dot(32 + 17 * s, 32 + 17 * s);
+      if (n >= 4) dot(32 + 17 * s, 32 - 17 * s);
+      if (n === 6) dot(32 + 17 * s, 32);
+    }
+  });
+  print(0, y, 0.0107, 0.061, 0.061, id);
+}
 export function dominoes(bands) {
   const n = 33,
     gap = (j) => 0.085 - 0.0012 * min(j, 25),
@@ -94,7 +114,12 @@ export function dominoes(bands) {
           .multiply(back);
         return e > starts[n - 1] + 1 || !Number.isFinite(e);
       },
-      () => box(x, 0.066, z, 0.068, 0.132, d, bands[Math.floor(j / 3) % 5], 'white', yaw),
+      () => group(x, 0.066, z, yaw, () => {
+        eased(0, 0, 0, 0.068, 0.132, d, bands[Math.floor(j / 3) % 5]);
+        box(0, 0, 0.0105, 0.059, 0.002, 0.0005, 0x462e29);
+        spots(1 + j % 6, -0.032);
+        spots(1 + (j + 1) % 6, 0.032);
+      }),
       6,
     );
     parts.push(part);
@@ -362,12 +387,21 @@ export function abcBlocks(colours) {
       },
       () =>
         group(x, y + S / 2, z, yaw, () => {
-          box(0, 0, 0, S, S, S, colours[(first + 1) % colours.length]);
+          const ink = colours[(first + 1) % colours.length];
+          eased(0, 0, 0, S, S, S, 0xe8bc82, 0, 0, 0, 'lit', 'wood', 0.07);
+          for (const s of [-1, 1]) {
+            eased(s * 0.035, 0, 0, 0.001, 0.055, 0.055, ink);
+            for (const t of [-1, 1]) {
+              ball(s * 0.0356, t * 0.009, 0, 0.001, 0.019, 0.007, 0xffe4af);
+              ball(s * 0.0356, 0, t * 0.009, 0.001, 0.007, 0.019, 0xffe4af);
+            }
+          }
           for (let f = 0; f < 4; f++) {
             const ch = letters[(first + f) % 6],
               id = paper('ABC' + ch, ch, 0.161, 0.158, null, '#fff1ce', 'Georgia');
             // front, top, back, bottom: each a quarter turn on from the last
             const a = (f * pi) / 2;
+            eased(0, 0.035 * sin(a), 0.035 * cos(a), 0.058, 0.058, 0.001, ink, 0, -a);
             print(0, (S / 2 + 0.0008) * sin(a), (S / 2 + 0.0008) * cos(a), S * 0.82, S * 0.82, id, 0, -a);
           }
         }),

@@ -581,6 +581,13 @@ function paints() {
       c.fillRect(r(0, w), r(0, h), r(1, 3), r(1, 3));
     }
     c.save();
+    // Waxed thread and a creased hinge down the cloth binding.
+    c.fillStyle = "#193863";
+    c.fillRect(0, 0, 12, h);
+    c.fillStyle = "#7591b1";
+    c.fillRect(12, 0, 1.5, h);
+    c.fillStyle = "#d6c7a3";
+    for (let y = 6; y < h - 4; y += 8) c.fillRect(7, y, 1.3, 4);
     c.translate(w / 2, 140);
     c.rotate(-0.03);
     c.fillStyle = "#e6d9b0";
@@ -964,6 +971,8 @@ function book() {
       () => {
         box(0, 0.0009, 0, W + 0.002, 0.0008, H + 0.002, blue);
         box(0, 0.0033, 0, W, 0.004, H, edge);
+        for (const y of [0.0022, 0.0033, 0.0044])
+          box(W / 2, y, 0, 0.00017, 0.00016, H, 0xc6b99c);
         box(-W / 2 - 0.0008, 0.003, 0, 0.0016, 0.005, H + 0.002, 0x1d2f55);
       },
       6,

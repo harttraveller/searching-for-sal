@@ -173,6 +173,9 @@ function letters(id, text, x, y, z, w, h, color, font = 'Georgia', mode = 'sign'
   plane(x, y, z, w, h, 0xffffff, key, 0, 0, 0, mode);
 }
 function rosette(x, y, z, metal) {
+  // Stamped petals over an oxidised bronze backing plate.
+  add('pole', x, y, z - 0.015, 0.214, 0.031, 0.214, 0x60412b, 'white', pi / 2);
+  ring(x, y, z - 0.004, 0.108, 0.006, metal);
   for (let k = 0; k < 9; k++) {
     const a = (k * 2 * pi) / 9;
     add(
@@ -190,7 +193,10 @@ function rosette(x, y, z, metal) {
       -a,
     );
   }
+  ring(x, y, z + 0.033, 0.04, 0.006, 0x775632);
   ball(x, y, z + 0.046, 0.078, 0.078, 0.061, metal);
+  add('pole', x, y, z + 0.076, 0.024, 0.005, 0.024, 0x90673b, 'white', pi / 2);
+  box(x, y, z + 0.0787, 0.019, 0.003, 0.001, iron, 'white', 0, 0, -0.48);
 }
 function pier(id, s) {
   const col = finish[id],

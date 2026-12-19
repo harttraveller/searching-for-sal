@@ -7,7 +7,7 @@
 // one reads their backs, in Sun's pen. One window has a picture of her
 // thumb. Built in the storey's frame; the row's middle against a wall at
 // (x, z), the street side of the houses toward local +z after 'yaw'.
-import { box, group, plane, point, pole } from '../render.js';
+import { ball, box, group, line, plane, point, pole } from '../render.js';
 import { terrain } from '../perches.js';
 import { photograph } from '../printshop.js';
 import { cell, ink, pen, pi, found, region } from './kit-45-47.js';
@@ -54,8 +54,7 @@ function house(i, cx) {
     dw = 0.045,
     dh = 0.09,
     f = D - 0.003;
-  const win = (wx, y0) => [wx - 0.02, wx + 0.02, y0, y0 + 0.062];
-  const floorsY = [P + 0.012, P + 0.125, P + 0.215];
+  const floorsY = [P + 0.012, P + 0.125, P + 0.202];
   // Solid parts of the facade: columns between openings, the base, bands.
   const cols = [cx - W / 2, cx - 0.075, cx - 0.035, cx - 0.005, door - dw / 2, door + dw / 2, cx + W / 2];
   // The base, under the parlour floor, broken where the stoop meets the door.
@@ -74,10 +73,10 @@ function house(i, cx) {
     const top = y0 + 0.062,
       next = floorsY[k + 1] ?? H;
     box(cx - 0.055, (next + top) / 2, f, 0.04, next - top, 0.006, b);
-    if (k) box(cx - 0.055, (y0 + floorsY[k - 1] + 0.062) / 2, f, 0.04, 0.0001 + y0 - floorsY[k - 1] - 0.062, 0.006, b);
     // Upper floors have a window over the door too.
     if (k) {
       box(door, (next + top) / 2, f, dw, next - top, 0.006, b);
+      box(door, top + 0.004, f + 0.004, dw + 0.008, 0.006, 0.01, t);
       box(door, y0 - 0.006, f + 0.004, dw + 0.008, 0.004, 0.01, t);
     }
     box(cx - 0.055, y0 - 0.004, f + 0.004, 0.048, 0.004, 0.012, t);
@@ -90,7 +89,10 @@ function house(i, cx) {
     for (const wx of k ? [cx - 0.055, door] : [cx - 0.055]) {
       const n = (i * 7 + k * 3 + (wx > cx ? 1 : 0)) % 16;
       const thumb = open && k === 1 && wx > cx;
-      box(wx, y0 + 0.031, f - 0.002, 0.04, 0.062, 0.002, 0x2a2622);
+      const span = wx > cx ? dw : 0.04;
+      for (const s of [-1, 1])
+        box(wx + s * (span / 2 - 0.001), y0 + 0.031, f + 0.003, 0.002, 0.062, 0.003, t);
+      box(wx, y0 + 0.031, f - 0.002, span, 0.062, 0.002, 0x2a2622);
       if (thumb) {
         plane(wx, y0 + 0.031, f + 0.0012, 0.032, 0.046, 0xd8987a);
         plane(wx + 0.006, y0 + 0.024, f + 0.0016, 0.016, 0.026, 0xe8b496);
@@ -106,6 +108,18 @@ function house(i, cx) {
   box(cx, H + 0.006, f + 0.008, W + 0.004, 0.012, 0.022, t);
   box(cx, H - 0.006, f + 0.004, W, 0.008, 0.012, t);
   box(cx, H + 0.001, D / 2, W, 0.002, D, 0x3a3634);
+  for (const s of [-1, 1]) {
+    box(cx + s * 0.081, H - 0.008, f + 0.01, 0.009, 0.021, 0.012, t);
+    box(cx + s * 0.091, H + 0.006, D / 2, 0.007, 0.008, D, b);
+  }
+  const chimneyX = cx + (i % 2 ? -0.063 : 0.063);
+  box(chimneyX, H + 0.016, 0.057, 0.023, 0.032, 0.04, b);
+  box(chimneyX, H + 0.033, 0.057, 0.027, 0.004, 0.044, t);
+  for (const z of [0.049, 0.065]) pole(chimneyX, H + 0.035, z, 0.006, 0.001, 0x2a2420);
+  // Glued scraps of card make up the door case and transom.
+  for (const s of [-1, 1])
+    box(door + s * (dw / 2 + 0.0015), P + dh / 2, f + 0.004, 0.003, dh, 0.006, t);
+  box(door, P + dh + 0.004, f + 0.005, dw + 0.014, 0.008, 0.013, t);
   // The stoop: treads and risers as planes, so they are not walls.
   const steps = 7,
     rise = P / steps,
@@ -118,8 +132,14 @@ function house(i, cx) {
   }
   for (const s of [-1, 1]) {
     // The stoop's cheek walls and iron rails.
-    plane(door + s * (dw / 2 + 0.005), P / 2, f + (steps * going) / 2, steps * going, P, 0x8a7a64, 'white', (s * pi) / 2);
-    pole(door + s * (dw / 2 + 0.004), P + 0.02, f + 0.004, 0.0012, 0.04, 0x1a1a1a);
+    const railX = door + s * (dw / 2 + 0.005);
+    for (let k = 0; k < steps; k++) {
+      const height = P - k * rise, zt = f + (k + 0.5) * going;
+      plane(railX, height / 2, zt, going, height, 0x8a7a64, 'white', (s * pi) / 2);
+      if (k % 2 === 0) pole(railX, height + 0.019, zt, 0.00115, 0.04, 0x272729);
+    }
+    line(railX, P + 0.039, f + going / 2, railX, rise + 0.039, f + going * (steps - 0.5), 0.0016, 0x222222);
+    ball(railX, rise + 0.04, f + going * (steps - 0.5), 0.005, 0.005, 0.005, 0x615344);
   }
   // The parlour door, open, and the parlour floor and ceiling beyond it.
   if (open) {
@@ -131,7 +151,13 @@ function house(i, cx) {
     ink('row45b', door, floorsY[1] + 0.031, f - 0.0039, 0.028, pi);
     // A cardboard staircase going up, as in the real house.
     for (let k = 0; k < 8; k++) box(cx - 0.06, P + 0.006 + k * 0.012, 0.03 + k * 0.014, 0.03, 0.012, 0.014, 0xc8b49a);
-  } else box(door, P + dh / 2, f - 0.001, dw, dh, 0.004, t);
+  } else {
+    box(door, P + dh / 2, f - 0.001, dw, dh, 0.004, t);
+    box(door, P + 0.062, f + 0.0013, 0.033, 0.041, 0.0009, 0x273339);
+    box(door, P + 0.062, f + 0.002, 0.002, 0.041, 0.001, t);
+    box(door, P + 0.022, f + 0.002, 0.033, 0.025, 0.002, t);
+    ball(door + 0.016, P + 0.038, f + 0.004, 0.006, 0.006, 0.006, 0xbd904e);
+  }
 }
 // The middle stoop and the parlour floor, for a visitor of 7 cm or less.
 function stoopTerrain(cx) {

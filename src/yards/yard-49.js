@@ -403,9 +403,18 @@ function wireBand() {
 
 // ---- pots: the club's containers, dozens -----------------------------------
 function tin(x, y, z, r, col) {
-  pole(x, y + r * 1.1, z, r, r * 2.2, 0x8a8a84, 'white', 'metal');
-  pole(x, y + r * 1.05, z, r * 1.01, r * 1.2, col, 'white');
-  pole(x, y + r * 2.18, z, r * 0.95, 0.006, 0x3a2b1f, 'stone');
+  const shell = loft('clubHerbTin', [
+    [0, 0], [0, 1], [0.012, 1.025], [0.066, 1.025], [0.09, 0.997],
+    [0.19, 0.997], [0.22, 1.016], [0.25, 0.997], [0.31, 0.997], [0.34, 1.016],
+    [0.37, 0.997], [1.73, 0.997], [1.76, 1.016], [1.79, 0.997], [1.85, 0.997],
+    [1.88, 1.016], [1.91, 0.997], [2.13, 0.997], [2.16, 1.03], [2.21, 1.03],
+    [2.23, 0.99], [2.21, 0.966], [2.12, 0.966],
+  ]);
+  add(shell, x, y, z, r, r, r, 0x8a8a84, 'white', 0, 0, 0, 'metal');
+  add('round', x, y + r * 1.05, z, r * 2.04, r * 1.2, r * 2.04, col);
+  for (const offset of [0.53, 1.57])
+    add('round', x, y + r * offset, z, r * 2.052, r * 0.037, r * 2.052, 0xe6cb8c);
+  add('round', x, y + r * 2.15, z, r * 1.963, r * 0.074, r * 1.963, 0x3a2b1f, 'stone');
   return y + r * 2.2;
 }
 function pots() {

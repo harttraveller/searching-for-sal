@@ -487,6 +487,12 @@ export function crossword() {
         "white",
         "alloy",
       );
+      line(...at(0.001), ...at(0.051), 0.0061, 0x28232a, "round", "white", "metal");
+      for (const f of [0.002, 0.047, n - 0.001])
+        line(...at(f), ...at(f + 0.0015), 0.00625, 0xccaa61, "round", "white", "alloy");
+      line(...at(n + 0.017), ...at(n + 0.023), 0.00165, 0xd4bc80, "twig", "white", "alloy");
+      const nib = at(n + 0.023);
+      add("ball", ...nib, 0.0016, 0.0016, 0.0016, 0x38343a);
       const c0 = at(0.006),
         c1 = at(0.046);
       line(

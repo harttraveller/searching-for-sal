@@ -118,6 +118,12 @@ function coinReturn() {
     group(0, 0, 0.075, 0, () => {
       eased(0, 0.042, -0.013, 0.054, 0.043, 0.0027, bright, 0, 0.774, 0, 'alloy');
       line(-0.028, 0.056, 0.002, 0.028, 0.056, 0.002, 0.0023, black);
+      for (const s of [-1, 1]) {
+        line(0.018 * s, 0.056, 0.002, 0.027 * s, 0.056, 0.002, 0.0034, pewter);
+        line(0.038 * s, 0.056, 0.002, 0.039 * s, 0.056, 0.002, 0.0038, bright);
+        // Cheeks rise to the hinge on either side of the clear mouth.
+        edge(0.033 * s, 0.053, 0.002, 0.011, 0.014, 0.016, pewter);
+      }
       box(0, 0.025, -0.031, 0.054, 0.003, 0.004, iron);
       for (let j = 0; j < 6; j++)
         box(0, 0.027 + j * 0.0035, -0.026 + j * 0.0035, 0.051, 0.00093, 0.001, bright);
@@ -207,28 +213,29 @@ function keys() {
     // The city's line, posted on the pay station across the street.
     311: 'A recording: “New York City, 311. If you are calling about a parking meter, have the six-digit number on the meter ready.” Then a hold tune, and “Your wait time is more than twenty minutes.”',
   };
-  canvas('dialPad', 272, 347, (c, w, h) => {
-    c.fillStyle = '#3f4446';
-    c.fillRect(0, 0, w, h);
+  // One ink atlas, a separate moving cap per digit. The silver shoulder
+  // and its legend travel together into the dark recess when pressed.
+  lettering('dialPad', 800, 160, null, '#202427', (c) => {
     c.textAlign = 'center';
     const legend = ['', 'ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ', '', 'OPER', ''];
     for (let j = 0; j < 12; j++) {
-      const x = (((j % 3) + 0.5) * w) / 3,
-        y = ((Math.floor(j / 3) + 0.5) * h) / 4;
-      const g = c.createLinearGradient(x - 42, y - 32, x + 42, y + 32);
-      g.addColorStop(0, '#fcfcf3');
-      g.addColorStop(0.66, '#aaa69f');
-      g.addColorStop(1, '#d7d5ce');
-      c.fillStyle = g;
-      c.fillRect(x - 39, y - 37, 78, 74);
+      const x = (j % 10) * 80 + 40,
+        y = Math.floor(j / 10) * 80 + 40;
       c.font = 'bold 46px Arial';
-      c.fillStyle = '#252729';
-      c.fillText('123456789*0#'[j], x, y + 8);
+      c.fillText('123456789*0#'[j], x, y + (j === 9 ? 24 : legend[j] ? 7 : 16));
       c.font = 'bold 19px Arial';
-      c.fillText(legend[j], x, y + 30);
+      c.fillText(legend[j], x, y + 30, 70);
     }
-  });
-  plane(0.036, 1.361, 0.093, 0.131, 0.168, 0xffffff, 'dialPad', 0, 0, 0, 'label');
+  }).userData.editionRows = 2;
+  edge(0.036, 1.361, 0.074, 0.149, 0.19, 0.012, pewter);
+  edge(0.036, 1.361, 0.079, 0.136, 0.172, 0.006, black);
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) {
+      const x = 0.036 + s * 0.065, y = 1.361 + t * 0.09;
+      sleeve(x, y, 0.08, 0.0031, 0.002, bright);
+      box(x, y, 0.0811, 0.0046, 0.0007, 0.0003, iron, 'white', 0, 0, s * 0.45 + t);
+    }
+  }
   for (let i = 0; i < 12; i++) {
     const key = '123456789*0#'[i],
       row = Math.floor(i / 3),
@@ -236,13 +243,19 @@ function keys() {
     const x = 0.036 + 0.04366 * (col - 1),
       y = 1.361 + 0.042 * (1.5 - row);
     let stamped = -Infinity;
-    edge(x, y, 0.084, 0.039, 0.038, 0.016);
     animateParts(
       x,
       y,
       0.094,
-      (m) => m.makeTranslation(0, 0, performance.now() - stamped < 114 ? 0.0015 : -0.002),
-      () => box(x, y, 0.093, 0.038, 0.038, 0.0003, 0xbfa269, 'white', 0, 0, 0, 'vitrine'),
+      (m) => {
+        const progress = Math.min(1, (performance.now() - stamped) / 145);
+        m.makeTranslation(0, 0, -0.005 * sin(pi * progress));
+      },
+      () => {
+        eased(x, y, 0.086, 0.039, 0.038, 0.016, bright, 0, 0, 0, 'alloy', 'white', 0.195);
+        plane(x, y, 0.0942, 0.032, 0.032, i, 'dialPad', 0, 0, 0, 'edition');
+        if (key === '5') ball(x, y + 0.0138, 0.094, 0.0032, 0.0032, 0.002, pewter);
+      },
       1.55,
     );
     touch(x, y, 0.094, 0.0208, 0.958, 'Dial ' + key, (audio, tell) => {

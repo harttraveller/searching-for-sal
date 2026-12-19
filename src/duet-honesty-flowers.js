@@ -231,6 +231,9 @@ function pail(px, pz, gap) {
     0,
     "metal",
   );
+  // A pressed base and rolled seam close the shell below the water.
+  add("round", px, 0.003, pz, 0.8 * d, 0.005, 0.8 * d, 0x8c9093, "white", 0, 0, 0, "metal");
+  ring(px, 0.004, pz, pailR * 0.8, 0.004, 0x9da3a5, pi / 2, 0, "metal");
   // Water, dark in the bottom, where the stems stand.
   add(
     "duetPailBottom",
@@ -272,6 +275,11 @@ function pail(px, pz, gap) {
   group(px, pailH - 0.03, pz, 0, () => {
     shapes.duetBail ??= new T.TorusGeometry(1, 0.026, 5, 20, pi);
     const R = pailR * 1.12;
+    // Rivet pins join the ends of the wire to the sheet-metal ears.
+    for (const s of [-1, 1]) {
+      add("round", s * (pailR + 0.006), 0, 0, 0.012, 0.027, 0.012, zinc, "white", 0, 0, pi / 2, "metal");
+      add("round", s * (R + 0.003), 0, 0, 0.016, 0.004, 0.016, 0xa5a8a5, "white", 0, 0, pi / 2, "metal");
+    }
     add("duetBail", 0, 0, 0, R, R, R, 0x8e9496, "white", -2.0, 0, 0, "metal");
   });
 }
@@ -358,15 +366,22 @@ function milkCrate() {
       cz = z + az * (half - b / 2);
     for (const y of [0.012, h * 0.52, h - 0.03])
       add("box", cx, y, cz, w - 0.03, 0.02, b, blue, "white", 0, ry, 0);
+    // Handholds in the lower band of the inverted crate. A second lip
+    // stiffens the grip, with narrow diagonal webs out to the corners.
+    add("box", cx, 0.031, cz, w - 0.032, 0.012, b * 1.3, 0x315e90, "white", 0, ry);
+    for (const side of [-1, 1])
+      line(cx + az * side * 0.054, h * 0.51, cz + ax * side * 0.054,
+        cx + az * side * (half - 0.02), h - 0.026, cz + ax * side * (half - 0.02),
+        0.005, blue, "box");
     for (let k = 1; k < 6; k++) {
       const f = -half + (k * w) / 6;
       add(
         "box",
         cx + (ax ? 0 : f),
-        h / 2,
+        k === 3 ? h * 0.75 : h / 2,
         cz + (az ? 0 : f),
         0.011,
-        h - 0.02,
+        k === 3 ? h * 0.5 - 0.02 : h - 0.02,
         b * 0.8,
         blue,
         "white",

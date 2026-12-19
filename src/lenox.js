@@ -247,7 +247,17 @@ export function banker(x, y, z, s = 1) {
 function parcel() {
   group(0.547, 0.85, -0.211, -0.129, () => {
     box(0, 0.042, 0, 0.281, 0.084, 0.312, 0xb48455);
-    for (let x of [-0.103, 0.103]) box(x, 0.084, 0, 0.002, 0.001, 0.313, 0x743e26);
+    // The postal twine goes all the way round. Keep it clear of both labels.
+    for (const x of [-0.121, 0.121]) {
+      for (const z of [-0.156, 0.156]) line(x, 0.002, z, x, 0.084, z, 0.0016, 0x87512b);
+      line(x, 0.084, -0.156, x, 0.084, 0.156, 0.0016, 0x87512b);
+    }
+    line(-0.141, 0.085, -0.099, 0.141, 0.085, -0.099, 0.0015, 0x87512b);
+    for (const s of [-1, 1]) {
+      line(0.141 * s, 0, -0.099, 0.141 * s, 0.084, -0.099, 0.0015, 0x87512b);
+      ring(0.121 + 0.009 * s, 0.089, -0.099, 0.009, 0.0013, 0xa97643, pi / 2);
+      line(0.121, 0.088, -0.099, 0.121 + 0.013 * s, 0.085, -0.074, 0.0014, 0xa97643);
+    }
     flat(
       'minReserve',
       'HOLD   •   ELLISON  44|Brownlow  /  The Parade’s Gone By|PAID   29.95   10/22|called 10/28',

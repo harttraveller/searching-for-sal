@@ -117,12 +117,31 @@ function escape(x, span, base, storeys, storey) {
       for (const s of [-1, 1]) ledge(b + s * 0.22, y - 1.1, 1.05, 0.04, 2.2, 0.04, iron);
       for (let j = 0; j < 7; j++) ledge(b, y - 0.15 - j * 0.3, 1.05, 0.44, 0.025, 0.03, iron);
     }
-    // Pots and a chair kept out on the landings.
-    if (r() < 0.5) add('cap', x - t * (span / 2 - 0.3), y + 0.2, 0.7, 0.3, 0.32, 0.3, 0xa65a36, 'white', pi, 0, 0, 'ledge');
-    if (r() < 0.4) add('ball', x - t * (span / 2 - 0.3), y + 0.48, 0.7, 0.42, 0.36, 0.38, pick([0x6c8a3b, 0x8a9a44, 0xb5652a]), 'white', 0, 0, 0, 'ledge');
+    // Keep the sequence of neighbourhood draws stable. Pots and chairs
+    // occupy the short landing beyond the stair, clear of its stringers.
+    const pot = r() < 0.5,
+      planted = r() < 0.4,
+      px = x - t * (span / 2 - 0.27);
+    if (pot || planted) {
+      add('cap', px, y + 0.176, 0.32, 0.31, 0.298, 0.31, 0xa65a36, 'white', pi, 0, 0, 'ledge');
+      add('pole', px, y + 0.309, 0.32, 0.34, 0.045, 0.34, 0xc77850, 'white', 0, 0, 0, 'ledge');
+      add('pole', px, y + 0.332, 0.32, 0.294, 0.01, 0.294, 0x433329, 'white', 0, 0, 0, 'ledge');
+    }
+    if (planted) {
+      const green = pick([0x6c8a3b, 0x8a9a44, 0xb5652a]);
+      for (const s of [-1, 0, 1])
+        add('ball', px + s * 0.109, y + (s ? 0.436 : 0.493), 0.32 + s * 0.044,
+          0.19, 0.342, 0.277, green, 'white', 0, 0, -s * 0.89, 'ledge');
+    }
     if (r() < 0.25) {
-      ledge(x + 0.3, y + 0.25, 0.75, 0.42, 0.04, 0.4, pick(paints));
-      ledge(x + 0.3, y + 0.48, 0.95, 0.42, 0.46, 0.03, pick(paints));
+      const paint = pick(paints), backPaint = pick(paints);
+      const cx = x - t * (span / 2 - 0.4);
+      ledge(cx, y + 0.46, 0.86, 0.42, 0.04, 0.4, paint);
+      ledge(cx, y + 0.78, 1.052, 0.42, 0.18, 0.035, backPaint);
+      for (const s of [-1, 1]) {
+        ledge(cx + s * 0.178, y + 0.244, 0.688, 0.03, 0.434, 0.03, iron);
+        ledge(cx + s * 0.178, y + 0.38, 1.052, 0.03, 0.706, 0.03, iron);
+      }
     }
   }
 }

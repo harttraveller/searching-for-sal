@@ -10,9 +10,11 @@
 // Take a pebble and lob it up. It ticks the glass and drops back to the
 // sidewalk; a lamp comes on, someone stands up and waves, and goes again.
 import * as T from "three";
+import { loft } from "./assets/profiles.js";
 import {
   add,
   plane,
+  shapes,
   pole,
   line,
   group,
@@ -268,36 +270,42 @@ export function buzzerNote() {
     // The sweet tin of pebbles, taped to the post by a strip round its
     // waist and two tabs.
     const tin = { y: 0.95, z: post.z + 0.036, r: 0.034, h: 0.074 };
-    pole(post.x, tin.y, tin.z, tin.r, tin.h, 0x8e9a94, "white", "metal");
-    pole(
-      post.x,
-      tin.y + tin.h / 2,
-      tin.z,
-      tin.r + 0.002,
-      0.004,
-      0xb4b9b2,
-      "white",
-      "metal",
-    );
-    pole(post.x, tin.y - 0.005, tin.z, tin.r + 0.0012, 0.022, 0xddcd9e);
-    plane(
-      post.x,
-      tin.y - 0.005,
-      tin.z + tin.r + 0.0016,
-      0.045,
-      0.0158,
-      0xffffff,
-      "duetBuzzerTin",
-    );
-    for (const s of [-1, 1])
-      plane(
-        post.x + s * 0.043,
-        tin.y - 0.005,
-        post.z + 0.0008,
-        0.022,
-        0.02,
-        0xddcd9e,
-      );
+    // Rolled edge and a recessed, dark interior under the loose stones.
+    const body = loft("perrySweetTin", [
+      [-0.037, 0], [-0.037, 0.034], [-0.035, 0.035], [-0.033, 0.034],
+      [0.034, 0.034], [0.035, 0.036], [0.038, 0.036], [0.039, 0.033],
+      [0.038, 0.032], [0.022, 0.032], [0.022, 0],
+    ], 32);
+    add(body, post.x, tin.y, tin.z, 1, 1, 1, 0x8e9a94, "white", 0, 0, 0, "metal");
+    pole(post.x, tin.y + 0.022, tin.z, 0.032, 0.001, 0x403b36);
+    // Wrap the handwritten label onto the taped band. A flat card would
+    // float above the tin at both ends.
+    group(post.x, tin.y - 0.005, tin.z, 0, () => {
+      const r = tin.r + 0.001;
+      pole(0, 0, 0, r, 0.022, 0xddcd9e);
+      const name = "perrySweetLabel";
+      if (!shapes[name]) {
+        const g = (shapes[name] = new T.PlaneGeometry(0.045, 0.0158, 12, 1));
+        const a = g.attributes.position;
+        for (let i = 0; i < a.count; i++) {
+          const angle = a.getX(i) / r;
+          a.setXYZ(i, (r + 0.0005) * sin(angle), a.getY(i), (r + 0.0005) * Math.cos(angle));
+        }
+        g.computeVertexNormals();
+      }
+      add(name, 0, 0, 0, 1, 1, 1, 0xffffff, "duetBuzzerTin");
+      for (const s of [-1, 1]) {
+        plane(s * 0.043, 0, -0.0352, 0.022, 0.022, 0xddcd9e);
+        plane(s * 0.0345, 0, -0.0177, 0.0354, 0.022, 0xddcd9e, "white", s * pi / 2);
+      }
+    });
+    // Lower pebbles support the seven at the rim.
+    for (let k = 0; k < 7; k++) {
+      const angle = k * pi / 3;
+      const r = k === 6 ? 0 : 0.019;
+      add("pebble", post.x + r * Math.cos(angle), tin.y + 0.026, tin.z + r * sin(angle),
+        0.022, 0.012, 0.021, k % 2 ? 0x676460 : 0x857d72, "white", 0, angle);
+    }
     const v = variation(7310);
     for (let k = 0; k < 7; k++) {
       const a = v(0, 2 * pi),

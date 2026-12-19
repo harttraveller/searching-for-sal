@@ -213,14 +213,18 @@ function pin(x, y, z, r, h, tint) {
 function wheel() {
   // The same gear ratio as upstairs in the human-sized shop. Each
   // car hangs from its own pin and stays upright through the turn.
-  const hub = 0.049,
-    r = 0.039;
+  // Leave a little daylight between the lowest car and the plinth.
+  const hub = 0.051,
+    r = 0.035;
   wall(0, 0.004, 0, 0.087, 0.008, 0.036, teal);
   solid(0, 0.004, 0, 0.091, 0.008, 0.041);
   solid(0, 0.049, 0, 0.081, 0.086, 0.024);
   for (let s of [-1, 1]) {
     for (let b of [-1, 1]) line(0.026 * b, 0.006, 0.016 * s, 0, hub, 0.016 * s, 0.0019, teal);
     ring(0, hub, 0.011 * s, r, 0.0012, cream);
+    line(0, hub, s * 0.014, 0, hub, s * 0.019, 0.005, teal);
+    ball(0, hub, 0.019 * s, 0.006, 0.006, 0.003, brass, 'white', 'metal');
+    box(0, 0.005, s * 0.018, 0.077, 0.001, 0.0004, cream);
   }
   line(0, hub, -0.019, 0, hub, 0.019, 0.003, brass);
   for (let k = 0; k < 12; k++) {
@@ -245,8 +249,15 @@ function wheel() {
       (m, v) => m.makeTranslation(r * Math.sin(t + v * 0.21) - x, r * Math.cos(t + v * 0.21) - y, 0),
       () => {
         const paint = [red, cream, 0x468e82, 0xe4a432][k % 4];
-        box(x, hub + y - 0.004, 0, 0.012, 0.0059, 0.017, paint);
-        box(x, hub + y - 0.00086, 0, 0.0128, 0.0009, 0.0176, brass);
+        // Each gondola is a little open basket hung on a transverse pin.
+        const floor = hub + y - 0.007;
+        box(x, floor, 0, 0.012, 0.0012, 0.017, paint);
+        for (const s of [-1, 1]) {
+          box(x + 0.0054 * s, floor + 0.002, 0, 0.0012, 0.004, 0.015, paint);
+          box(x, floor + 0.002, 0.008 * s, 0.012, 0.004, 0.001, paint);
+          box(x, floor + 0.004, 0.008 * s, 0.0123, 0.0009, 0.0014, brass);
+          box(x, floor + 0.0054, 0.008 * s, 0.0013, 0.0035, 0.001, brass);
+        }
         line(x, hub + y, -0.012, x, hub + y, 0.012, 0.0008, iron);
       },
       4,
@@ -291,7 +302,21 @@ function innerShop() {
       box(x, y - 0.012, 0.048, 0.022, 0.002, 0.004, cream);
     }
   }
+  // A folded cornice and little end windows wrap around the two blank sides.
   box(0, 0.139, 0, 0.178, 0.011, 0.102, teal);
+  box(0, 0.145, 0, 0.18, 0.002, 0.104, cream);
+  box(0, 0.146, 0, 0.172, 0.001, 0.097, teal);
+  for (const s of [-1, 1]) {
+    for (let j = 1; j <= 3; j++) {
+      const y = 0.017 + j * 0.034;
+      for (const z of [-0.021, 0.021]) {
+        box(0.081 * s, y, z, 0.002, 0.021, 0.016, cream);
+        box(0.082 * s, y, z, 0.001, 0.017, 0.013, 0x503f37);
+        box(0.083 * s, y, z, 0.001, 0.001, 0.014, cream);
+        box(0.083 * s, y, z, 0.001, 0.018, 0.001, cream);
+      }
+    }
+  }
   sign('oneMore', '45 HUDSON', 0, 0.139, 0.0513, 0.077, 0.0087, null, '#e9e1ba');
   wall(0.046, 0.004, -0.016, 0.037, 0.008, 0.017, walnut);
   for (let i = 0; i < 6; i++) {

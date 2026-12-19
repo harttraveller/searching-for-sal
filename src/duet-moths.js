@@ -75,6 +75,20 @@ function wingsAndBody() {
     c.bezierCurveTo(60, 86, 26, 74, 4, 68);
     c.closePath();
     c.clip();
+    // Overlapping scales and branching veins stay inside the forewing.
+    const speck = variation(574);
+    for (let i = 0; i < 950; i++) {
+      c.fillStyle = i % 3 ? "#6c463538" : "#fff0bd60";
+      c.fillRect(speck() * 128, speck() * 90, 1.9, 1);
+    }
+    c.strokeStyle = "#78593982";
+    c.lineWidth = 1.2;
+    for (let i = 0; i < 7; i++) {
+      c.beginPath();
+      c.moveTo(4, 64);
+      c.quadraticCurveTo(60, 37 + i * 5, 128 - i * 5, 10 + i * 14);
+      c.stroke();
+    }
     c.strokeStyle = "rgba(70,52,34,0.75)";
     c.lineWidth = 3;
     for (const x of [44, 86]) {

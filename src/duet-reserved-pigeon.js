@@ -335,36 +335,15 @@ function towel() {
 
 function capAndSign() {
   // An old crown cap, upside down, a little water in it.
-  add(
-    "cap",
-    CAP.x,
-    LEDGE + CAP.h / 2,
-    CAP.z,
-    CAP.r * 2,
-    CAP.h,
-    CAP.r * 2,
-    0x8a3a30,
-    "white",
-    pi,
-    0,
-    0,
-    "alloy",
-  );
-  add(
-    "pole",
-    CAP.x,
-    LEDGE + CAP.h - 0.002,
-    CAP.z,
-    CAP.r * 1.7,
-    0.001,
-    CAP.r * 1.7,
-    0x9ab2b8,
-    "white",
-    0,
-    0,
-    0,
-    "glass",
-  );
+  if (!shapes.frankCrown) {
+    const skirt = shapes.frankCrown = new T.CylinderGeometry(1, 0.89, 1, 42, 1, true);
+    const p = skirt.attributes.position;
+    for (let i = 1; i < 42; i += 2) p.setXYZ(i, p.getX(i) * 0.91, 0.43, p.getZ(i) * 0.91);
+    skirt.computeVertexNormals();
+  }
+  add("frankCrown", CAP.x, LEDGE + CAP.h / 2, CAP.z, CAP.r, CAP.h, CAP.r, 0x963d31, "white", 0, 0, 0, "alloy");
+  add("pole", CAP.x, LEDGE + 0.0006, CAP.z, CAP.r * 1.8, 0.0012, CAP.r * 1.8, 0xb19469);
+  add("pole", CAP.x, LEDGE + CAP.h - 0.002, CAP.z, CAP.r * 1.79, 0.001, CAP.r * 1.79, 0x9ab2b8, "white", 0, 0, 0, "glass");
   // The ice-pop stick, pushed down among the wires into the strip.
   const y0 = LEDGE + STRIP.t;
   box(SIGN.x, y0 + SIGN.stick / 2, SIGN.z, 0.0095, SIGN.stick, 0.0022, stick);

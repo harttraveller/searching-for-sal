@@ -68,6 +68,9 @@ function sash(b, x, j, k) {
     for (const t of [-1, 1]) box(x + 0.16 * t, 1.997, 0.052, 0.019, 0.873, 0.049, col);
     box(x, 1.963, 0.052, 1.006, 0.024, 0.049, col);
   }
+  // The meeting rail projects just proud of the lower sash.
+  box(x, center - 0.023, 0.108, 0.918, 0.021, 0.034, col);
+  box(x, 0.7, 0.281, 1.337, 0.024, 0.137, b.stone);
   // Separate glass in the return avoids projecting either Hudson mirror
   // onto windows facing Charles and Perry.
   plane(x, center, 0.011, 1.011, head - sill, 0xdfe8e3, 'white', 0, 0, 0, 'vitrine');
@@ -88,6 +91,19 @@ function service(id) {
     box(x, 1.223, 0.196, 0.787, 2.361, 0.047, 0x393531);
     for (let j = 0; j < 5; j++) box(x - 0.298 + 0.15 * j, 1.228, 0.226, 0.144, 2.294, 0.036, color);
     for (let y of [0.262, 1.136, 2.197]) box(x, y, 0.256, 0.789, 0.099, 0.044, metal);
+    // Strap hinges wrap the jamb. One loop handle is fixed to each leaf.
+    for (const y of [0.262, 1.136, 2.197]) {
+      pole(u + s * 0.84, y, 0.27, 0.025, 0.171, metal);
+      pole(u + s * 0.84, y + 0.064, 0.27, 0.028, 0.019, 0x736350);
+      for (const offset of [0.076, 0.42, 0.744])
+        line(u + offset * s, y, 0.277, u + offset * s, y, 0.29, 0.014, 0x645746);
+    }
+    const pull = u + s * 0.14;
+    for (const y of [0.903, 1.045]) {
+      line(pull, y, 0.24, pull, y, 0.258, 0.031, metal);
+      line(pull, y, 0.253, pull, y, 0.311, 0.012, 0x987144);
+    }
+    line(pull, 0.892, 0.311, pull, 1.056, 0.311, 0.014, 0x806042);
     box(u + s * 0.919, 1.409, 0.184, 0.097, 2.817, 0.236, row[id].stone);
   }
   plane(

@@ -74,7 +74,17 @@ function swag(x, y, z, w, d, col) {
       u = x + w * (f - 0.5),
       v = y - d * 4 * f * (1 - f);
     if (prev) line(...prev, u, v, z, 0.018, col);
-    ball(u, v, z, 0.069, 0.057, 0.058, col);
+    // Cast beads follow the tangent, with a teardrop at the centre.
+    const angle = Math.atan2(d * (8 * f - 4), w);
+    add('ball', u, v, z, Math.min(0.094, w / 11), 0.056, 0.054, col, 'white', 0, 0, angle);
+    if (n === 0 || n === 12) {
+      add('pole', u, v, z, 0.082, 0.041, 0.082, col, 'white', pi / 2);
+      ball(u, v, z + 0.022, 0.048, 0.048, 0.035, col);
+    }
+    if (n === 6) {
+      add('cap', u, v - 0.037, z, 0.046, 0.042, 0.046, col);
+      ball(u, v - 0.057, z, 0.046, 0.045, 0.046, col);
+    }
     prev = [u, v, z];
   }
 }

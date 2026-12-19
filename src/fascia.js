@@ -85,6 +85,15 @@ export function glassworks() {
             c.fillRect(u, v, 11, 3);
             c.fillStyle = '#570c0b81';
             c.fillRect(u + 10, v + 3, 2, 13);
+            // Retroreflector facets catch opposite edges of the moulding.
+            c.fillStyle = '#ffe6b869';
+            c.beginPath();
+            c.moveTo(u + 1, v + 3);
+            c.lineTo(u + 9, v + 3);
+            c.lineTo(u + 5, v + 10);
+            c.fill();
+            c.fillStyle = '#4e111149';
+            c.fillRect(u + 2, v + 13, 7, 2);
           }
       }
       c.fillStyle = '#3a1c10b7';
@@ -105,6 +114,8 @@ export function roofLight(index) {
       group(0, 0.122, 0.134 * s, s === 1 ? 0 : pi, () => {
         eased(0, 0, 0.012, 0.748, 0.192, 0.066, black, 0, -0.091, 0, 'lit', 'white', 0.217);
         plane(0, 0.004, 0.047, 0.694, 0.16, 0xffffff, map, 0, -0.091, 0, 'glow');
+        // Folded rain channel just above the translucent sign.
+        eased(0, 0.091, 0.054, 0.733, 0.011, 0.03, 0x393631);
         for (const n of [-1, 1]) {
           line(0.346 * n, -0.081, 0.041, 0.346 * n, 0.084, 0.054, 0.004, steel, 'rod');
           for (const t of [-1, 1]) ball(n * 0.334, 0.058 * t, 0.05 + t * 0.005, 0.006, 0.006, 0.005, alloy);
@@ -179,6 +190,13 @@ function guard(s, taxi, c) {
     eased(0, 0, 0.029, 0.588, w, 0.12, c, 0, 0, 0, 'enamel');
     eased(0, 0, -0.026, 0.566, w * 0.71, 0.064, black);
     box(0, 0.023, -0.059, 0.509, 0.008, 0.008, alloy, 'white', 0, 0, 0, 'alloy');
+    // Recessed fastener cups and a pair of slotted steel heads.
+    for (const t of [-1, 1]) {
+      const u = t * 0.223;
+      line(u, 0, -0.057, u, 0, -0.061, 0.011, 0x292826);
+      line(u, 0, -0.061, u, 0, -0.064, 0.007, steel);
+      box(u, 0, -0.064, 0.01, 0.002, 0.001, black, 'white', 0, 0, t * 0.62);
+    }
     if (taxi) {
       eased(-s * 0.162, 0.008, -0.031, 0.096, 0.211, 0.093, 0x2d2b29, 0, 0, 0, 'lit', 'white', 0.207);
       for (let j = 0; j < 3; j++) box(-s * 0.162, 0.019 + 0.017 * j, -0.079, 0.069, 0.008, 0.006, black);

@@ -1,7 +1,6 @@
 import { loft, pipe } from './profiles.js';
 import { shapes } from '../render.js';
-import { add, box, capture, group, line, pi, plane, pole, ball, tintPart } from '../render.js';
-import { worked } from '../works.js';
+import { add, box, capture, group, line, pi, pole, ball } from '../render.js';
 import { brass } from '../props.js';
 
 // Long, softly squared glass with a turned-in edge and white opal liner.
@@ -124,20 +123,5 @@ export function emeraldLamp() {
 
 // The green lamp, in the desk's frame where counter.js stood it.
 export function bankersLamp(x, y, z, yaw) {
-  let bulb, shade, pool;
-  group(x, y, z, yaw, () => {
-    ({ bulb, shade } = emeraldLamp());
-    // Its light on the desk under the shade.
-    pool = capture(() => {
-      plane(0, 0.0035, 0.1, 0.62, 0.48, 0xffbf6a, 'white', 0, -pi / 2, 0, 'warmpool');
-      plane(0, 0.004, 0.08, 0.36, 0.28, 0xffd08a, 'white', 0, -pi / 2, 0, 'warmpool');
-    });
-  });
-  // The lamp is its own switch (works.js wire()): the shade's glow joins
-  // the bulb's lamp, and the pool follows them out.
-  worked.hear((kind, lamp) => {
-    if (kind !== 'lamp' || !lamp?.glows) return;
-    if (!lamp.glows.some((g) => bulb.includes(g) || shade.includes(g))) return;
-    for (const p of pool) tintPart(p, lamp.on ? 1 : 0);
-  });
+  group(x, y, z, yaw, emeraldLamp);
 }

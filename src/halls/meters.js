@@ -142,7 +142,14 @@ export function meterCupboard(id, W = 0.8) {
       [ey - 0.12, 0.05],
       [gy - 0.11, 0.05],
     ]) {
+      // A loop carries the tag down from the lower edge of each casing.
+      const upper = ty > gy;
+      const edge = upper ? ey - 0.08 : gy - 0.08;
+      const depth = upper ? 0.039 : 0.13;
+      for (const side of [-1, 1])
+        line(x + side * 0.008, edge, depth, x + 0.014, ty + 0.013, 0.135, 0.0007, 0xd5c8aa);
       add('plane', x + 0.015, ty, 0.135, hang, hang / 1.5, 1, 0xe9dfc4, 'white', 0, 0, 0.08);
+      ball(x + 0.014, ty + 0.013, 0.1354, 0.003, 0.003, 0.001, 0x856c42);
       tags.tag('mt' + id + f.label, x + 0.015, ty, 0.1356, hang, 0, 0, 0.08);
     }
     if (dead) {
@@ -196,6 +203,21 @@ export function meterCupboard(id, W = 0.8) {
     },
     () => {
       box(0, yc, D + 0.012, W, H, 0.022, col, 'white');
+      for (const s of [-1, 1]) {
+        const y = yc + s * 0.279;
+        const x = -W / 2;
+        line(x, y - 0.049, D + 0.012, x, y + 0.049, D + 0.012, 0.008, 0x987341);
+        box(x + 0.018, y, D + 0.024, 0.036, 0.073, 0.003, 0x987341, 'white', 0, 0, 0, 'metal');
+        for (const t of [-1, 1])
+          ball(x + 0.024, y + t * 0.021, D + 0.026, 0.007, 0.007, 0.002, 0x392d1f);
+      }
+      // Punched louvres at the top of each panel let hot air escape.
+      for (const s of [-1, 1])
+        for (let j = 0; j < 3; j++) {
+          const y = yc + s * 0.19 + 0.065 + j * 0.022;
+          box(0, y, D + 0.023, W * 0.46, 0.01, 0.001, 0x392f26);
+          box(0, y + 0.004, D + 0.028, W * 0.47, 0.005, 0.012, rail, 'white', 0, 0.44);
+        }
       for (const y of [yc - 0.19, yc + 0.19])
         for (const s of [-1, 1]) {
           box(0, y + s * 0.15, D + 0.026, W - 0.16, 0.022, 0.008, rail, 'white');

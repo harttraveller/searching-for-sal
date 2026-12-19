@@ -43,16 +43,19 @@ function guard() {
     foot = 0.1;
   const post = (x, z) => {
     pole(x, top / 2, z, 0.009, top, iron, 'white', 'metal');
+    pole(x, 0.024, z, 0.014, 0.048, iron);
+    pole(x, top - 0.01, z, 0.013, 0.009, 0x5f4f42);
+    pole(x, 0.005, z, 0.023, 0.01, 0x453c31);
     add('ball', x, top + 0.008, z, 0.022, 0.022, 0.022, iron, 'white', 0, 0, 0, 'metal');
   };
   const run = (ax, az, bx, bz, n) => {
     line(ax, top, az, bx, top, bz, 0.007, iron, 'pole', 'white', 'metal');
     line(ax, foot, az, bx, foot, bz, 0.006, iron, 'pole', 'white', 'metal');
-    for (let i = 1; i < n; i++) {
+    for (let i = 1; i <= n; i++) {
       const t = i / n,
         x = ax + (bx - ax) * t,
         z = az + (bz - az) * t;
-      line(x, foot, z, x, top, z, 0.0042, iron, 'pole', 'white', 'metal');
+      if (i < n) line(x, foot, z, x, top, z, 0.0042, iron, 'pole', 'white', 'metal');
       // The hoops on top, one between each pair of pickets.
       const u = (i - 0.5) / n;
       ring(ax + (bx - ax) * u, top, az + (bz - az) * u, 0.066, 0.0035, iron, 0, Math.atan2(bx - ax, bz - az) + PI / 2, 'metal');

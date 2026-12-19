@@ -566,6 +566,15 @@ export function postcard() {
           "metal",
         );
         add("box", 0, 0, -face - 0.0042, 0.2, 0.028, 0.0006, 0x0b0a0c);
+        // Brass bearings stay fixed to the plate as the flap swings.
+        for (const s of [-1, 1]) {
+          add("round", s * 0.106, 0.014, face + 0.0048, 0.009, 0.009, 0.009, brass, "white", 0, 0, pi / 2, "metal");
+          add("box", s * 0.118, 0, face + 0.00635, 0.005, 0.00083, 0.00043, 0x5a3a21, "white", 0, 0, s * 0.73);
+          add("box", 0, s * 0.032, face + 0.004, 0.26, 0.001, 0.00075, 0x8a582e);
+          add("box", s * 0.129, 0, face + 0.004, 0.001, 0.064, 0.00075, 0x8a582e);
+          add("box", 0, s * 0.020, -face - 0.005, 0.22, 0.006, 0.004, brass, "white", 0, 0, 0, "metal");
+          add("round", s * 0.111, 0, -face - 0.004, 0.007, 0.003, 0.007, 0x99693c, "white", pi / 2, 0, 0, "metal");
+        }
         // The spring flap, hinged along the top of the opening.
         rigs.push(
           animateParts(
@@ -589,6 +598,7 @@ export function postcard() {
             },
             () => {
               group(0, 0.014, face + 0.0048, 0, () => {
+                add("round", 0, -0.032, 0.003, 0.0048, 0.206, 0.0048, brass, "white", 0, 0, pi / 2, "metal");
                 add(
                   "box",
                   0,

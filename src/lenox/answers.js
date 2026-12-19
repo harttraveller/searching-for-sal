@@ -139,6 +139,7 @@ function spine(i) {
     c.fillText(title, H / 2, W * 0.46, H * 0.78);
     c.font = '17px Georgia';
     c.fillText(author.toUpperCase(), H / 2, W * 0.78, H * 0.7);
+    for (const u of [0.038, 0.05, 0.95, 0.962]) c.fillRect(u * H, 5, 1.5, W - 10);
   }, 80);
 }
 
@@ -161,6 +162,26 @@ function opener(i, x, base, z, w, h, d) {
     m.multiplyMatrices(tilt, turn).setPosition(0.5 * d * p2, rise * p2, 0.28 * p1 + 0.1 * p2);
     return m;
   };
+  // A lightly worn gilt stamp on the outside, on the moving board.
+  const [title, author] = library[i];
+  const stamp = 'lenoxBoard' + i;
+  if (!textures[stamp]) lettering(stamp, 256, 340, null, '#dfb971', (c, W, H) => {
+    c.textAlign = 'center';
+    c.strokeRect(7, 7, W - 14, H - 14);
+    c.strokeRect(12, 12, W - 24, H - 24);
+    c.font = 'bold 26px Georgia';
+    c.fillText(title, W / 2, 97, W - 42);
+    c.font = 'italic 19px Georgia';
+    c.fillText(author, W / 2, 135, W - 58);
+    c.fillRect(87, 164, 82, 1);
+    c.translate(W / 2, 259);
+    for (let j = 0; j < 8; j++) {
+      c.beginPath();
+      c.ellipse(0, 12, 5, 13, 0, 0, 2 * pi);
+      c.stroke();
+      c.rotate(pi / 4);
+    }
+  });
   const book = mover(
     x,
     mid,
@@ -183,6 +204,9 @@ function opener(i, x, base, z, w, h, d) {
       box(x - 0.01 * w, mid, cz - 0.01, 0.78 * w, h * 0.965, d * 0.93, 0xe3c9a3);
       box(x, mid, z - w * 0.073, w, h, w * 0.156, cloth);
       plane(x, mid, z + w * 0.012, w * 0.98, h, 0xffffff, spine(i), 0, 0, 0, 'sign');
+      for (const edge of [-1, 1]) {
+        box(x, mid + edge * h * 0.484, z - w * 0.156, w * 0.79, 0.002, 0.004, 0x9e5438);
+      }
       // The first page, on the block under the front board.
       plane(x + 0.381 * w, mid, cz - 0.01, d * 0.9, h * 0.93, 0xffffff, textPage(i, opens[i].right), pi / 2, 0, 0, 'sign');
     },
@@ -203,6 +227,8 @@ function opener(i, x, base, z, w, h, d) {
     },
     () => {
       box(x + 0.45 * w, mid, cz, 0.1 * w, h, d, cloth);
+      plane(x + 0.504 * w, mid, cz - d * 0.019, d * 0.9, h * 0.94, 0xffffff, stamp, pi / 2, 0, 0, 'sign');
+      box(x + 0.501 * w, mid, z - d * 0.043, 0.00035, h * 0.992, 0.0028, 0x271f1a);
       plane(x + 0.399 * w, mid, cz, d * 0.94, h * 0.95, 0xffffff, page('lxAnsL' + i, opens[i].left), -pi / 2, 0, 0, 'sign');
     },
     9,

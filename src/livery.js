@@ -258,7 +258,7 @@ export function windshieldStamps(index, type, shell) {
 export const cabDoor = { open: false };
 function taximeter() {
   let pressed = -Infinity,
-    amount = -1,
+    amount = 32.4,
     previous = '',
     tex;
   function readout(c, w, h, n) {
@@ -295,9 +295,20 @@ function taximeter() {
   const map = tex.image;
   eased(0.057, 0.967, 0.865, 0.267, 0.137, 0.147, rubber, 0, -0.103);
   plane(0.047, 0.983, 0.94, 0.206, 0.081, white, 'runningFare', 0, -0.105, 0, 'display');
-  box(-0.035, 0.992, 0.792, 0.091, 0.009, 0.031, slate);
-  for (let j = 0; j < 4; j++)
-    box(0.026 + j * 0.042, 0.926, 0.939, 0.029, 0.009, 0.02, j === 1 ? orange : 0x797473);
+  // A paper guide and a return roller on either side of the feed slot.
+  eased(-0.035, 0.992, 0.792, 0.091, 0.009, 0.031, slate);
+  for (const s of [-1, 1]) {
+    const z = 0.792 + s * 0.007;
+    line(-0.076, 0.996, z, 0.007, 0.996, z, 0.004, s > 0 ? metal : rubber);
+    line(0.047 + s * 0.107, 0.941, 0.937, 0.047 + s * 0.107, 1.025, 0.928, 0.0024, 0x6e6961, 'pole');
+  }
+  for (let j = 0; j < 4; j++) {
+    const x = 0.026 + j * 0.042;
+    eased(x, 0.926, 0.939, 0.029, 0.009, 0.02, j === 1 ? orange : 0x797473);
+    for (const s of [-1, 0, 1]) box(x + s * 0.004, 0.926, 0.949, 0.0013, 0.005, 0.001, rubber);
+  }
+  for (let i = 0; i < 6; i++) box(0.191, 0.965, 0.825 + i * 0.015, 0.001, 0.05, 0.006, 0x09090b);
+  ball(0.17, 0.983, 0.939, 0.008, 0.008, 0.006, 0x8cd981, 'white', 'glow');
   // Receipt dates and the time on Sal's folded log agree.
   paper('cabReceipt', 136, 264, '#ece1c9', (c) => {
     words(c, '8 G 4 7', 11, 27, 21, 116);
@@ -425,6 +436,10 @@ function fir({ x, y, z }) {
   }
   tree.closePath();
   shapes.freshener = new T.ExtrudeGeometry(tree, { depth: 0.002, bevelEnabled: false });
+  paper('cabPine', 136, 30, '#f8df9c', (c) => {
+    c.textAlign = 'center';
+    words(c, 'BALSAM  FIR', 68, 23, 20, 122, '#204533');
+  }, 4080);
   const start = y - 0.047;
   animateParts(
     x,
@@ -432,10 +447,15 @@ function fir({ x, y, z }) {
     z,
     (m, t) => m.makeRotationZ(0.044 * Math.sin(t * 2.32) + 0.013 * Math.cos(4.7 * t)),
     () => {
-      line(x, start + 0.034, z, x, start - 0.066, z, 0.0018, pigskin, 'rod');
-      add('freshener', x, start - 0.125, z, 1.05, 1.05, 1, 0xe3d7b1, 'white', 0, 0.52);
-      add('freshener', x, start - 0.125, z + 0.00017, 1, 1, 1.52, 0x16503b, 'white', 0, 0.52);
-      box(x, start - 0.154, z + 0.003, 0.059, 0.011, 0.003, 0xe6d399, 'white', 0.52);
+      group(x, start - 0.125, z, 0.52, () => {
+        for (const s of [-1, 1]) line(s * 0.005, 0.159, 0, 0, 0.049, s * 0.002, 0.00085, pigskin, 'rod');
+        add('freshener', 0, 0, -0.001, 1.05, 1.05, 1, 0xe3d7b1);
+        add('freshener', 0, 0, -0.0015, 1, 1, 1.5, 0x16503b);
+        for (const s of [-1, 1]) {
+          ring(0, 0.049, s * 0.0016, 0.003, 0.0009, 0xc3a264);
+          plane(0, -0.029, s * 0.0018, 0.06, 0.013, white, 'cabPine', s > 0 ? 0 : pi, 0, 0, 'sign');
+        }
+      });
     },
     7,
   );

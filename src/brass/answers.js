@@ -666,6 +666,17 @@ function barberClock() {
       c.fillStyle = '#2b241c';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
+      // The minute track is reflected along with the barber's numerals.
+      for (let i = 0; i < 60; i++) {
+        c.fillRect(-1, -122, i % 5 ? 1.4 : 2.4, i % 5 ? 4 : 9);
+        c.rotate(pi / 30);
+      }
+      c.strokeStyle = '#ab793f';
+      for (const radius of [111, 69, 66]) {
+        c.beginPath();
+        c.arc(0, 0, radius, 0, 2 * pi);
+        c.stroke();
+      }
       c.font = 'bold 24px Georgia';
       for (let i = 0; i < 12; i++) {
         const a = (i * pi) / 6;

@@ -1,4 +1,4 @@
-import { pipe } from './assets/profiles.js';
+import { loft, pipe } from './assets/profiles.js';
 import { eased } from './edges.js';
 import { paperOnWall as spine } from './printshop.js';
 import { hand } from './handwriting.js';
@@ -84,7 +84,10 @@ function trunk(x, y, z, w, col) {
   add(grip, x, y + 0.135, z + 0.218, 1, 1, 1, ink);
 }
 function face(x, y, z, r, d, c) {
-  add('pole', x, y, z, 2 * r, d, 2 * r, c, 'white', pi / 2);
+  // Turned lip on the face of each brass fitting, pin and dial.
+  add(loft('studioButton', [
+    [-0.5, 0], [-0.5, 1], [0.4, 1], [0.48, 0.97], [0.5, 0.93], [0.5, 0],
+  ], 24), x, y, z, r, d, r, c, 'white', pi / 2);
 }
 // The unfinished portrait in Iris's studio is the subject of her postcard.
 function portrait() {

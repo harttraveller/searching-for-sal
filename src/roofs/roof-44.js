@@ -107,6 +107,17 @@ function crate(x, z, yaw, col) {
       box(k * 0.055, h / 2, s / 2.08, 0.012, h, 0.01, col);
       box(k * 0.055, h / 2, -s / 2.08, 0.012, h, 0.01, col);
       box(0, 0.006, k * 0.055, s, 0.01, 0.014, col);
+      box(k * 0.055, 0.008, 0, 0.014, 0.01, s, col);
+      for (const v of [-1, 1]) {
+        const side = (v * s) / 2.08;
+        const rib = Math.abs(k) === 2 ? h : 0.193;
+        box(side, rib / 2, k * 0.055, 0.01, rib, 0.012, col);
+        // Leave an open handle at each end, with a thick rolled grip.
+        if (!k) {
+          box(side, 0.193, 0, 0.014, 0.015, 0.23, col);
+          box(side, h - 0.014, 0, 0.024, 0.027, 0.223, col);
+        }
+      }
     }
     solid(0, h / 2, 0, s, h, s);
   });

@@ -380,7 +380,11 @@ function flue() {
   const x = -3.92,
     z = -3.84,
     top = 2.118;
-  pole(x + 0.12, top + 0.35, z, 0.09, 0.7, 0x8f918c, 'white', 'metal');
+  add('round', x + 0.12, top + 0.35, z, 0.18, 0.696, 0.18, 0x8f918c, 'white', 0, 0, 0, 'metal');
+  pole(x + 0.12, top + 0.699, z, 0.084, 0.003, 0x272523);
+  for (const rise of [0.019, 0.347, 0.691])
+    ring(x + 0.12, top + rise, z, 0.091, 0.007, 0x575c5d, pi / 2, 0, 'metal');
+  ring(x + 0.12, top + 0.744, z, 0.146, 0.006, 0x575c5d, pi / 2, 0, 'metal');
   add('cap', x + 0.12, top + 0.8, z, 0.3, 0.12, 0.3, 0x6f716c, 'white', 0, 0, 0, 'metal');
   for (const a of [0, 2.1, 4.2]) line(x + 0.12 + 0.07 * cos(a), top + 0.7, z + 0.07 * sin(a), x + 0.12 + 0.11 * cos(a), top + 0.76, z + 0.11 * sin(a), 0.006, 0x6f716c, 'pole', 'white', 'metal');
   steam(x + 0.12, top + 0.82, z, 1.4);

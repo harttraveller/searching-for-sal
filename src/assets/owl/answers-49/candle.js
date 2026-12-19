@@ -1,6 +1,7 @@
-import {loft} from '../../profiles.js';
+import { loft } from '../../profiles.js';
 import { add, ball, pole, capture, tintPart } from '../../../render.js';
 import { turning } from '../../../doorways.js';
+import { appear } from '../../../homes/handy.js';
 import { touch } from '../../../touch.js';
 
 // A table's candle in its red glass: pinched out, and lit again from the
@@ -32,7 +33,10 @@ export function candle(x, y, z, mx, mz, matches, yaw) {
   );
   pole(x, y + 0.03, z, 0.03, 0.035, 0xffdea3);
   pole(x, y + 0.052, z, 0.0013, 0.011, 0x301b14);
-  const glows = capture(() => {
+  const buildFlame = () => {
+    // fixture() reads the instance scale. A unit-height profile lets the
+    // 32 mm flame register as a local accent controlled by the matchbook.
+    const height = 0.032;
     add(
       loft(
         'owlFlame',
@@ -41,16 +45,16 @@ export function candle(x, y, z, mx, mz, matches, yaw) {
           [0.002, 0.005],
           [0.01, 0.0065],
           [0.016, 0.005, 0.005, 0, 0.001],
-          [0.032, 0, 0, 0, 0.005],
-        ],
+          [height, 0, 0, 0, 0.005],
+        ].map((section) => section.map((v) => v / height)),
         12,
       ),
       x,
       y + 0.055,
       z,
-      1,
-      1,
-      1,
+      height,
+      height,
+      height,
       0xffbf72,
       'white',
       0,
@@ -58,11 +62,15 @@ export function candle(x, y, z, mx, mz, matches, yaw) {
       0,
       'glow',
     );
+  };
+  let lit = true, wake;
+  const glows = capture(() => {
+    wake = appear(x, y + 0.055, z, () => lit, buildFlame, 0.05);
   });
-  let lit = true;
-  const light = (on, audio) => {
+  const light = (on) => {
     lit = on;
-    for (const p of glows) tintPart(p, lit ? 1 : 0.06);
+    wake();
+    for (const p of glows) tintPart(p, +lit);
   };
   touch(
     x,
@@ -80,23 +88,29 @@ export function candle(x, y, z, mx, mz, matches, yaw) {
   );
   // The matchbook: a match struck burns a few seconds over it, and lights
   // the candle if the candle is out.
+  let match;
   const flame = turning(
     mx,
     y,
     mz,
     (m, e) => {
       const on = e < 3.2;
-      if (on) m.makeTranslation(0, 0.057 + 0.002 * Math.sin(e * 31), 0);
-      else m.makeScale(0.0001, 0.0001, 0.0001);
+      if (on) m.makeTranslation(0, 0.002 * Math.sin(e * 31), 0);
+      else {
+        m.makeScale(0.0001, 0.0001, 0.0001);
+        tintPart(match, 0);
+      }
       return !on;
     },
     () => {
-      pole(mx, y - 0.035, mz, 0.0015, 0.04, 0xe8dcc0);
-      ball(mx, y - 0.012, mz, 0.008, 0.016, 0.008, 0xffb040, 'white', 'glow');
+      // A moving light spills from its built position, so build it raised.
+      pole(mx, y + 0.022, mz, 0.0015, 0.04, 0xe8dcc0);
+      [match] = capture(() => ball(mx, y + 0.045, mz, 0.008, 0.016, 0.008, 0xffb040, 'white', 'glow'));
     },
-    4,
+    90,
   );
   const strike = (audio) => {
+    tintPart(match, 1);
     flame.start();
     audio.answers?.('spring');
     if (!lit) setTimeout(() => light(true), 600);

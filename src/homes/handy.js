@@ -159,10 +159,16 @@ export const tint = (c, k) =>
 // The five boards of a cupboard, open to the front, with shelves. The box
 // it replaces keeps its solid, so nothing about the room's ways changes.
 export function carcass(x, y, z, w, h, d, c, map = 'wood', shelves = [], t = 0.018, inside = c) {
-  box(x, y, z - d / 2 + t / 2, w, h, t, inside, map);
+  box(x, y, z - d / 2 + t / 2, w - 2 * t, h - 2 * t, t, inside, map);
   for (const a of [-1, 1]) box(x + (a * (w - t)) / 2, y, z, t, h, d, c, map);
   for (const a of [-1, 1]) box(x, y + (a * (h - t)) / 2, z, w - 2 * t, t, d, c, map);
-  for (const at of shelves) box(x, y - h / 2 + at, z - 0.01, w - 2 * t, 0.014, d - 2 * t - 0.02, inside, map);
+  for (const at of shelves) {
+    const cy = y - h / 2 + at;
+    box(x, cy, z - 0.01, w - 2 * t, 0.014, d - 2 * t - 0.02, inside, map);
+    // Rebated front lipping and two support cleats below the shelf.
+    box(x, cy - 0.002, z + d / 2 - t - 0.016, w - 2 * t, 0.018, 0.008, c, map);
+    for (const s of [-1, 1]) box(x + s * (w / 2 - t - 0.005), cy - 0.013, z - 0.01, 0.01, 0.012, d - 2 * t - 0.048, c, map);
+  }
 }
 // A leaf hung on the 'side' edge (+1: the +x edge), shut across x - w/2 ...
 // x + w/2 with its back face at z. 'build' draws it shut.

@@ -80,7 +80,17 @@ function faces() {
 
 function link() {
   const metal = 0xd8d6d1;
-  add('duetOval', 0, 0, 0, 2 * A, F, 2 * B, metal, 'white', 0, 0, 0, 'alloy');
+  // A dark waist between two bright rolled edges. The edge of each lip
+  // stays within the oval used to calculate the swivel's resting angle.
+  add('duetOval', 0, 0, 0, 1.95 * A, F * 0.72, 1.95 * B, 0x777570, 'white', 0, 0, 0, 'alloy');
+  shapes.duetLinkLip ??= new T.CylinderGeometry(0.5, 0.5, 1, 40);
+  for (const s of [-1, 1])
+    add('duetLinkLip', 0, s * F * 0.4, 0, 2 * A, F * 0.2, 2 * B, metal, 'white', 0, 0, 0, 'alloy');
+  add('round', 0, -F / 2 - 0.00032, 0, 0.0046, 0.00068, 0.0046, metal, 'white', 0, 0, 0, 'metal');
+  for (const s of [-1, 1]) {
+    add('box', 0, barY + R * 0.6, s * R * 0.85, 0.0023, 0.00264, 0.0007, metal, 'white', 0, 0, 0, 'metal');
+    add('round', 0, barY, s * R, 0.0014, 0.0007, 0.0014, 0x6c6c6b, 'white', pi / 2, 0, 0, 'alloy');
+  }
   add('duetOvalFace', 0, F / 2 + 0.00003, 0, 2 * A, 2 * B, 1, 0xffffff, 'duetCufflinkFace', -pi / 2, 0, 0, 'metal');
   add('duetOvalFace', 0, -F / 2 - 0.00003, 0, 2 * A, 2 * B, 1, 0xffffff, 'duetCufflinkBack', pi / 2, 0, 0, 'metal');
   add('pole', 0, -F / 2 - P / 2, 0, 0.0021, P, 0.0021, metal, 'white', 0, 0, 0, 'alloy');

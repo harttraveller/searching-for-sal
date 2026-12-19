@@ -160,6 +160,12 @@ function sash(x, y, id, wide) {
     for (let k of [-1, 1]) box(x + s * w * 0.16, y + k * 0.411, -11.042, 0.021, 0.824, 0.041, c);
   }
   box(x, y, -11, w, 0.071, 0.121, c);
+  // Separate upper and lower sashes meet under a brass cam lock.
+  box(x, y + 0.009, -10.936, w - 0.119, 0.006, 0.009, 0x493b32);
+  box(x, y, -10.929, 0.093, 0.036, 0.018, brass, 'white', 0, 0, 0, 'metal');
+  line(x, y, -10.921, x, y, -10.906, 0.013, iron);
+  line(x, y, -10.905, x + 0.041, y + 0.008, -10.905, 0.008, brass);
+  box(x, y - 0.794, -10.912, w - 0.117, 0.023, 0.039, c);
   if (id === 2 || id === 4 || id === 1) {
     for (let k of [-1, 1]) box(x, y + k * 0.434, -11.022, w, 0.028, 0.044, c);
   }

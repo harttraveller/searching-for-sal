@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import { roof44 } from './roofs/roof-44.js';
 import { roof46 } from './roofs/roof-46.js';
 import { roof50 } from './roofs/roof-50.js';
@@ -98,7 +99,13 @@ function leak(x, y, z) {
       const radius = q < fall ? 1 : Math.max(0.001, Math.min(1, (q - fall) * 0.6));
       m.makeScale(radius, radius * (1 + u * 1.65), radius).setPosition(0, q < fall ? -distance : 0, 0);
     },
-    () => ball(x, y, z, 0.009, 0.011, 0.009, 0xafd5ea, 'white', 'dew'),
+    // Surface tension rounds the lower end. The narrow neck stretches
+    // toward the tank as the bead starts to fall.
+    () => add(loft('towerDrop', [
+      [-0.0055, 0], [-0.0052, 0.0017], [-0.0044, 0.0031],
+      [-0.0032, 0.0041], [-0.0015, 0.0045], [0.0003, 0.0043],
+      [0.0017, 0.0037], [0.0038, 0.002], [0.0052, 0.0009], [0.0055, 0],
+    ], 18), x, y, z, 1, 1, 1, 0xafd5ea, 'white', 0, 0, 0, 'dew'),
   );
 }
 function tower(id) {

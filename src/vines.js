@@ -1,3 +1,4 @@
+import { loft } from './assets/profiles.js';
 import * as T from 'three';
 import { add, group, line, shapes, canvas, textures, pi, box, ball, pole, wall, solid } from './render.js';
 import { variation } from './street-trees.js';
@@ -157,15 +158,19 @@ export function fern(x, y, z, h, seed, dry = false) {
 export function potPlant(x, y, z, r, h, n, wallColor = 0xaa5133) {
   const rng = variation(n);
   const base = r * 1.573;
-  add('cap', x, y + 0.5 * base, z, 1.942 * r, base, 1.942 * r, wallColor, 'stone', pi);
-  pole(x, y + base * 0.903, z, 1.029 * r, base * 0.139, wallColor, 'stone');
-  pole(x, y + base, z, r * 0.858, 0.04 * r, 0x342a1e, 'stone');
+  // Thrown foot, sloping belly and a rolled lip returning into the pot.
+  add(loft('terracePot', [
+    [0, 0], [0, 0.614], [0.033, 0.649], [0.07, 0.649], [0.086, 0.636],
+    [0.807, 0.92], [0.818, 0.905], [0.837, 0.905], [0.843, 1.012],
+    [0.982, 1.029], [1.018, 0.99], [1.018, 0.903], [1, 0.868], [0.922, 0.868],
+  ], 20), x, y, z, r, base, r, wallColor, 'stone');
+  add('round', x, y + base * 0.97, z, r * 1.78, 0.06 * r, r * 1.78, 0x342a1e, 'stone');
   solid(x, y + base * 0.5, z, r * 1.733, base, r * 1.733);
   for (let j = 0; j < 7; j++) {
     const t = rng(0.463, 1) * h;
     const X = x + rng(-1.4, 1.4) * r,
       Z = z + rng(-1.42, 1.42) * r;
-    line(x, y + base, z, X, y + base + t, Z, 0.038 * r, 0x434d1a, 'twig');
+    line(x, y + base * 0.982, z, X, y + base + t, Z, 0.038 * r, 0x434d1a, 'twig');
     for (let k = 0; k < 9; k++) {
       const q = 0.332 + (0.668 * k) / 8;
       const len = h * rng(0.178, 0.433);

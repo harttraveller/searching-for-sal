@@ -10,7 +10,7 @@ import { eased } from './edges.js';
 // Everything is built in the shop's own frame (x along the street, z into
 // the shop is negative). World x = 15.35 - z, world z = 12 + x.
 import * as T from 'three';
-import { add, box, pole, line, ball, solid, animateParts, capture, tintPart } from './render.js';
+import { add, box, pole, line, ball, group, solid, animateParts, capture, tintPart } from './render.js';
 import { mover, worked } from './works.js';
 
 const { sin, cos, atan2, hypot, abs, min, max, sqrt, PI: pi } = Math;
@@ -187,13 +187,28 @@ function walkable(x, z) {
 }
 function stations() {
   // The floor halt in the west window: a low plank platform and two lamps.
-  box(-2.7, 0.009, -0.7, 1.8, 0.018, 0.2, 0x8a6a4a, 'wood');
+  const green = 0x2f5a3c;
+  for (let j = 0; j < 30; j++)
+    box(-3.57 + j * 0.06, 0.009, -0.7, 0.0594, 0.018, 0.2, [0x8a6a4a, 0x927451, 0x876442, 0x926f51][j % 4], 'wood');
   box(-2.7, 0.019, -0.605, 1.8, 0.003, 0.012, 0xe8dcc0);
   for (const x of [-3.4, -2.0]) {
+    pole(x, 0.032, -0.76, 0.009, 0.028, green);
+    pole(x, 0.046, -0.76, 0.007, 0.005, brass);
     pole(x, 0.09, -0.76, 0.004, 0.16, iron, 'white', 'metal');
+    pole(x, 0.165, -0.76, 0.01, 0.004, green);
     ball(x, 0.175, -0.76, 0.014, 0.018, 0.014, 0xffe0a0, 'white', 'glow');
+    add('cap', x, 0.187, -0.76, 0.027, 0.009, 0.027, green);
+    ball(x, 0.192, -0.76, 0.006, 0.008, 0.006, brass);
   }
-  box(-2.7, 0.03, -0.79, 0.16, 0.024, 0.03, 0x5a3a24, 'wood');
+  // The slatted seat leaves the boarding strip clear.
+  for (const dx of [-0.063, 0.063]) {
+    box(-2.7 + dx, 0.029, -0.778, 0.006, 0.022, 0.029, green);
+    box(-2.7 + dx, 0.052, -0.794, 0.005, 0.043, 0.005, green);
+  }
+  for (let j = 0; j < 3; j++) {
+    box(-2.7, 0.041, -0.786 + 0.011 * j, 0.16, 0.004, 0.01, plank, 'wood');
+    box(-2.7, 0.052 + 0.009 * j, -0.79, 0.16, 0.008, 0.004, plank, 'wood');
+  }
   // The shelf station on top of unit A.
   const { x0, x1, z0, z1 } = platform;
   box((x0 + x1) / 2, H - 0.01, (z0 + z1) / 2, x1 - x0, 0.02, z1 - z0, 0x9a7a58, 'wood');
@@ -208,12 +223,31 @@ function stations() {
   box(r.x0, wy, (r.z0 + r.door[0]) / 2, 0.008, 0.11, r.door[0] - r.z0, wc, 'wood');
   box(r.x0, wy, (r.door[1] + r.z1) / 2, 0.008, 0.11, r.z1 - r.door[1], wc, 'wood');
   box(r.x0, H + 0.1, (r.door[0] + r.door[1]) / 2, 0.008, 0.02, r.door[1] - r.door[0], wc, 'wood');
-  box((r.x0 + r.x1) / 2, H + 0.116, (r.z0 + r.z1) / 2, r.x1 - r.x0 + 0.04, 0.008, r.z1 - r.z0 + 0.04, 0x7b2f24, 'wood');
-  for (const z of [r.z1 - 0.05, r.z0 + 0.05]) {
-    box(r.x0 - 0.002, H + 0.062, z, 0.003, 0.034, 0.05, 0xffd690, 'white', 0, 0, 0, 'glow');
-    box(r.x0 - 0.004, H + 0.062, z, 0.002, 0.04, 0.004, 0x2f5a3c);
+  const midX = (r.x0 + r.x1) / 2, midZ = (r.z0 + r.z1) / 2;
+  const length = r.z1 - r.z0 + 0.04;
+  for (const s of [-1, 1]) {
+    box(midX + s * 0.066, H + 0.126, midZ, 0.139, 0.008, length, 0x7b2f24, 'wood', 0, 0, -s * 0.29);
+    box(midX + s * 0.13, H + 0.104, midZ, 0.007, 0.012, length, green);
+    for (const z of [r.z0, r.z1]) {
+      box(midX + s * 0.11, H + 0.055, z, 0.012, 0.11, 0.013, green);
+      // Planks cut to fit the gable.
+      for (let i = 0; i < 6; i++) {
+        const h = 0.034 - i * 0.0054;
+        box(midX + s * (i + 0.5) * 0.018, H + 0.109 + h / 2, z, 0.0178, h, 0.008, wc, 'wood');
+      }
+    }
+    box(r.x0 - 0.005, H + 0.045, midZ + s * 0.034, 0.007, 0.09, 0.008, green);
+    box(r.x0 - 0.005, H + 0.005, midZ + s * 0.096, 0.005, 0.01, 0.128, green);
   }
-  box(r.x0 - 0.003, H + 0.005, (r.z0 + r.z1) / 2, 0.004, 0.01, r.z1 - r.z0, 0x2f5a3c);
+  box(midX, H + 0.146, midZ, 0.01, 0.008, length, 0x502119);
+  box(r.x0 - 0.005, H + 0.093, midZ, 0.008, 0.009, 0.082, green);
+  for (const z of [r.z1 - 0.05, r.z0 + 0.05]) {
+    box(r.x0 - 0.005, H + 0.062, z, 0.003, 0.034, 0.05, 0xffd690, 'white', 0, 0, 0, 'glow');
+    for (const n of [-1, 0, 1]) {
+      box(r.x0 - 0.007, H + 0.062, z + n * 0.026, 0.004, 0.04, 0.004, green);
+      box(r.x0 - 0.007, H + 0.062 + n * 0.018, z, 0.004, 0.003, 0.055, green);
+    }
+  }
   box((r.x0 + r.x1) / 2, H + 0.013, r.z0 + 0.03, 0.12, 0.012, 0.025, 0x5a3a24, 'wood');
   ball(r.x1 - 0.03, H + 0.02, r.z1 - 0.04, 0.025, 0.035, 0.025, 0x2a2826, 'white', 'metal');
   ball(r.x1 - 0.03, H + 0.03, r.z1 - 0.04, 0.012, 0.012, 0.012, 0xff9a40, 'white', 'glow');
@@ -309,8 +343,17 @@ function engine() {
 }
 function rods() {
   for (const s of [-1, 1]) {
-    box(0, 0, 0.058 * s, 0.13, 0.006, 0.003, steel, 'white', 0, 0, 0, 'alloy');
-    for (const x of [-0.06, 0, 0.06]) add('pole', x, 0, 0.06 * s, 0.008, 0.004, 0.008, brass, 'white', pi / 2, 0, 0, 'metal');
+    for (const x of [-0.03, 0.03]) {
+      box(x, 0, 0.058 * s, 0.053, 0.006, 0.003, steel, 'white', 0, 0, 0, 'alloy');
+      box(x, 0, 0.0596 * s, 0.042, 0.002, 0.0004, iron);
+    }
+    // Pins reach through the bearings to the wheel faces.
+    for (const x of [-0.06, 0, 0.06]) {
+      add('pole', x, 0, 0.053 * s, 0.006, 0.01, 0.006, iron, 'white', pi / 2);
+      add('pole', x, 0, 0.058 * s, 0.013, 0.005, 0.013, steel, 'white', pi / 2, 0, 0, 'alloy');
+      add('pole', x, 0, 0.061 * s, 0.008, 0.003, 0.008, brass, 'white', pi / 2, 0, 0, 'metal');
+      box(x, 0, 0.0626 * s, 0.006, 0.0009, 0.0004, iron, 'white', 0, 0, -0.37);
+    }
   }
 }
 function car(c) {
@@ -849,7 +892,18 @@ export function railControl(k, x, y, z, lamp) {
       },
       hit: [x, y + 0.012, z + 0.01, 0.07, 0.07, 0.06],
     },
-    () => line(0, 0, 0, 0, 0.025, 0.036, 0.0085, iron),
+    // mover supplies a pivot for animation, not a local modelling frame.
+    () => group(x, y, z, 0, () => {
+      ball(0, 0, 0, 0.027, 0.027, 0.027, steel, 'white', 'alloy');
+      const along = (a, b, radius, color) =>
+        line(0, -0.016 * a, 0.033 * a, 0, -0.016 * b, 0.033 * b, radius, color);
+      along(0.24, 0.66, 0.0048, steel);
+      along(0.51, 0.64, 0.007, brass);
+      const enamel = [0x9d3122, iron, 0x23634e][k];
+      along(0.6, 1, 0.0095, enamel);
+      for (let j = 0; j < 3; j++) along(0.65 + j * 0.1, 0.69 + j * 0.1, 0.0102, enamel);
+      ball(0, -0.016, 0.033, 0.019, 0.019, 0.019, enamel);
+    }),
   );
 }
 

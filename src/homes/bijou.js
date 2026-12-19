@@ -37,7 +37,12 @@ const { sin, cos } = Math,
 function reel(x, y, speed) {
   const z = 0.103;
   line(x, y, 0, x, y, z, 0.029, brass);
-  line(x, y, z - 0.027, x, y, z + 0.024, 0.188, 0x3c2e2c);
+  add('round', x, y, z, 0.376, 0.041, 0.376, 0x3c2e2c, 'white', half);
+  // Winding ridges are concentric, so they can stay in the static batch.
+  for (const face of [-1, 1]) {
+    for (let i = 0; i < 9; i++)
+      ring(x, y, z + face * 0.0205, 0.089 + i * 0.011, 0.00085, i % 3 ? 0x281c19 : 0x68483b);
+  }
   animateParts(
     x,
     y,
@@ -51,6 +56,7 @@ function reel(x, y, speed) {
         ring(x, y, d, 0.078, 0.009, iron);
         for (let j = 0; j < 6; j++) {
           const a = (j * pi) / 3;
+          ball(x + 0.194 * sin(a), y + 0.194 * cos(a), d + front * 0.011, 0.012, 0.012, 0.006, silver);
           box(x + 0.143 * sin(a), y + 0.143 * cos(a), d, 0.046, 0.151, 0.009, iron, 'white', 0, 0, -a);
         }
       }
@@ -192,9 +198,18 @@ function light() {
 }
 function can(x, y, z, i) {
   const r = i % 2 ? 0.211 : 0.186;
-  pole(x, y + 0.028, z, r, 0.056, 0x90989b, 'white', 'metal');
+  // A pressed cylindrical shell meets the round rolled seams all the way round.
+  const tin = loft('bijouCan', [
+    [0, 0], [0, 0.976], [0.005, 1], [0.009, 1], [0.012, 0.99],
+    [0.041, 0.99], [0.044, 1], [0.057, 1],
+  ], 32);
+  add(tin, x, y, z, r, 1, r, 0x90989b, 'white', 0, 0, 0, 'metal');
   for (let j of [0.006, 0.043, 0.057]) ring(x, y + j, z, r, 0.0032, silver, half, 0, 'metal');
-  pole(x, y + 0.06, z, r, 0.009, i % 2 ? silver : iron, 'white', 'metal');
+  const lid = loft('bijouLid', [
+    [0.056, 1], [0.063, 1], [0.064, 0.984], [0.064, 0.926],
+    [0.061, 0.908], [0.061, 0.865], [0.064, 0.844], [0.064, 0],
+  ], 32);
+  add(lid, x, y, z, r, 1, r, i % 2 ? silver : iron, 'white', 0, 0, 0, 'metal');
   ring(x, y + 0.065, z, r * 0.825, 0.0021, silver, half);
   flat(
     'filmGrease' + i,
@@ -206,7 +221,7 @@ function can(x, y, z, i) {
       'FERRY   •   12 MAY|KODAK   7222',
     ][i],
     x,
-    y + 0.0652,
+    y + 0.0644,
     z,
     0.219,
     0.092,

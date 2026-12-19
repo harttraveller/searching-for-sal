@@ -38,6 +38,21 @@ function paint() {
       c.quadraticCurveTo(-len * 0.22, -len * 0.45, -2, -len);
       c.quadraticCurveTo(len * 0.18, -len * 0.5, 0, 0);
       c.fill();
+      // The vanes lay on the paper unevenly. Fine blue separations run
+      // out from the shaft, breaking the white silhouette near the tip.
+      c.save();
+      c.clip();
+      for (const side of [-1, 1])
+        for (let j = 0; j < 24; j++) {
+          const t = 0.1 + j * 0.035;
+          c.lineWidth = j % 7 ? 0.7 : 1.45;
+          c.strokeStyle = j % 7 ? '#3753806a' : '#28436aa8';
+          c.beginPath();
+          c.moveTo(-2 * t + side, -len * t);
+          c.quadraticCurveTo(side * 8, -len * (t + 0.04), side * 14, -len * (t + 0.15));
+          c.stroke();
+        }
+      c.restore();
       c.strokeStyle = 'rgba(255,255,255,1)';
       c.lineWidth = 1.5;
       c.beginPath();
@@ -112,7 +127,13 @@ function tray() {
     add('box', s * 0.218, 0.061, 0, 0.012, 0.005, 0.55, rim, 'white', 0, 0, 0, 'lit');
     add('box', 0, 0.061, s * 0.268, 0.45, 0.005, 0.012, rim, 'white', 0, 0, 0, 'lit');
   }
-  add('box', 0.2, 0.062, 0.25, 0.03, 0.006, 0.024, 0x2b2b2b, 'white', 0, 0.4, 0, 'lit');
+  // Chips follow the rolled rim instead of hanging over the wash.
+  for (const [x, w] of [[0.18, 0.005], [0.19, 0.012], [0.2, 0.004]])
+    add('box', x, 0.0635, 0.268, w, 0.0004, 0.01, 0x784733, 'white', 0, x * 3 - 0.5);
+  for (const side of [-1, 1]) {
+    add('round', side * 0.218, 0.061, 0, 0.009, 0.542, 0.009, rim, 'white', pi / 2);
+    add('round', 0, 0.061, side * 0.268, 0.009, 0.444, 0.009, rim, 'white', 0, 0, pi / 2);
+  }
   // The print, face up under the water.
   plane(0, 0.014, 0, 0.32, 0.4, 0xffffff, 'ccSwanPrint', 0.06, -pi / 2, 0, 'label');
   for (const k of [0, 1])

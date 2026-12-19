@@ -873,7 +873,10 @@ export function pendulum() {
           0.011,
           inkBlack,
         );
-        ball(0, 1.817, 0.338, 0.032, 0.033, 0.017, brass);
+        if (k) {
+          line(0, 1.817, 0.298, 0, 1.817, 0.345, 0.012, brass);
+          ball(0, 1.817, 0.345, 0.032, 0.033, 0.017, brass);
+        }
       },
       9,
     );
@@ -885,8 +888,13 @@ export function pendulum() {
     (m, t) => m.makeRotationZ(0.117 * sin(t * pi)),
     () => {
       box(0, 0.939, 0.265, 0.019, 0.866, 0.018, brass);
-      line(0, 0.544, 0.257, 0, 0.544, 0.304, 0.147, brass, 'pole', 'white', 'metal');
-      ring(0, 0.544, 0.308, 0.13, 0.003, 0x92612f);
+      // Convex brass bob with a regulating nut below its rim.
+      add('round', 0, 0.544, 0.28, 0.294, 0.041, 0.294, brass, 'white', half, 0, 0, 'metal');
+      ball(0, 0.544, 0.3, 0.257, 0.257, 0.038, brass, 'white', 'metal');
+      ring(0, 0.544, 0.301, 0.13, 0.0045, 0x92612f);
+      ring(0, 0.544, 0.318, 0.044, 0.002, 0x92612f);
+      pole(0, 0.393, 0.28, 0.008, 0.041, inkBlack);
+      pole(0, 0.382, 0.28, 0.019, 0.012, brass);
     },
     11,
   );

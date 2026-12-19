@@ -1,3 +1,4 @@
+import { eased } from '../edges.js';
 import { vessel } from '../assets/miniatures.js';
 // The back yard of 47 Hudson, in the yard frame of yards.js (see
 // agents/claude/lore/yards-plan.md). Called once, inside the yard's section.
@@ -40,8 +41,9 @@ const spots = {
 };
 // A domino lying face up, long side along local x, in its own group.
 function bone(a, b, face = true) {
-  box(0, 0.004, 0, 0.05, 0.008, 0.025, ivory, 'white');
+  eased(0, 0.004, 0, 0.05, 0.008, 0.025, ivory, 0, 0, 0, 'porcelain', 'white', 0.21);
   if (!face) return;
+  ball(0, 0.0083, 0, 0.0027, 0.0015, 0.0027, 0xab7b3c, 'white', 'metal');
   box(0, 0.0081, 0, 0.0015, 0.0002, 0.02, 0x3a332c, 'white');
   for (const [half, n] of [
     [-1, a],

@@ -595,9 +595,9 @@ function tray() {
     td = 0.16,
     th = 0.03,
     base = FLOOR - 0.0025;
-  add("box", 0, base, 0, tw, 0.004, td, cigar, "white");
+  add("box", 0, base, 0, tw, 0.004, td, cigar, "wood");
   for (const s of [-1, 1]) {
-    add("box", s * (tw / 2 - 0.002), base + th / 2, 0, 0.004, th, td, cigar);
+    add("box", s * (tw / 2 - 0.002), base + th / 2, 0, 0.004, th, td, cigar, "wood");
     add(
       "box",
       0,
@@ -607,7 +607,17 @@ function tray() {
       th,
       0.004,
       cigar,
+      "wood",
     );
+  }
+  // Brass tacks retain the corner straps on the old cigar box.
+  for (const s of [-1, 1]) {
+    for (const t of [-1, 1]) {
+      add("box", s * (tw / 2 - 0.008), base + th / 2, t * (td / 2 + 0.0002), 0.016, th, 0.0006, 0x936d39, "white", 0, 0, 0, "metal");
+      add("box", s * (tw / 2 + 0.0002), base + th / 2, t * (td / 2 - 0.006), 0.0006, th, 0.012, 0x936d39, "white", 0, 0, 0, "metal");
+      for (const h of [0.006, 0.024])
+        add("round", s * (tw / 2 - 0.011), base + h, t * (td / 2 + 0.0007), 0.003, 0.001, 0.003, 0xd5ac60, "white", pi / 2, 0, 0, "metal");
+    }
   }
   plane(
     0,
@@ -651,6 +661,8 @@ function tray() {
     0,
     "label",
   );
+  for (const h of [0.002, 0.004, 0.006])
+    add("box", -0.09, FLOOR + h, 0.038, 0.07, 0.00036, 0.0002, 0xc5ae8e);
   // Spiral along its top edge.
   for (let k = 0; k < 8; k++)
     ring(
@@ -757,6 +769,10 @@ function tray() {
     0x1d1b19,
   );
 
+  for (const d of [0.012, 0.015, 0.054, 0.057])
+    line(hx + d * cos(0.55), FLOOR + 0.0045, hz + d * sin(0.55),
+      hx + (d + 0.0014) * cos(0.55), FLOOR + 0.0045, hz + (d + 0.0014) * sin(0.55),
+      0.0047, 0xb78d52, "round", "white", "metal");
   // The disguise, on its card.
   plane(
     0.0,

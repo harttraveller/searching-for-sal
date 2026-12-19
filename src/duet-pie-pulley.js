@@ -139,6 +139,14 @@ function paint() {
     c.fillStyle = "rgba(255,255,255,0.12)";
     for (let i = 0; i < w; i += 3) c.fillRect(i, 0, 1, h);
   });
+  // Faint ruling on the reverse keeps ink from reading backwards when
+  // the basket is seen from across the line.
+  canvas("duetPieReverse", 96, 64, (c, w, h) => {
+    c.fillStyle = "#e9dec6";
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = "#9d94814a";
+    for (let y = 11; y < h; y += 10) c.fillRect(0, y, w, 0.8);
+  });
   // Fern's card: a plain index card with a small plantain leaf drawn in
   // the corner, the way she signs everything.
   canvas("duetPieFernNote", 320, 220, (c, w, h) => {
@@ -486,6 +494,11 @@ function wheelRig(c) {
 }
 function nearBracket() {
   const { x, y, z } = NEAR;
+  // Join the fork cheeks to the narrower beam with a crosspiece.
+  add("box", x, y + 0.079, z, 0.033, 0.012, 0.03, iron, "white", 0, 0, 0, "metal");
+  line(x, y + 0.054, -11.09, x, y + 0.079, z + 0.058, 0.004, iron, "box", "white", "metal");
+  for (const s of [-1, 1])
+    add("round", x + s * 0.016, y, z, 0.015, 0.003, 0.015, 0x67625b, "white", 0, 0, pi / 2, "metal");
   // Plate bolted into the brick, an arm out over the wheel, a fork down.
   add(
     "box",
@@ -553,6 +566,14 @@ function nearBracket() {
 }
 function farPost() {
   const { x, y, z } = FAR;
+  for (const s of [-1, 1]) {
+    add("round", x + s * 0.016, y, z, 0.015, 0.003, 0.015, 0x67625b, "white", 0, 0, pi / 2, "metal");
+    const h = 10.655 + s * 0.028;
+    line(x - 0.023, h, -17.446, x + 0.023, h, -17.446, 0.0038, iron);
+    for (const t of [-1, 1])
+      add("pole", x + t * 0.018, h, -17.446, 0.012, 0.006, 0.012, 0x716f6c, "white", 0, 0, pi / 2, "metal");
+  }
+  add("round", x, y - 0.058, -17.425, 0.033, 0.014, 0.033, iron, "white", 0, 0, 0, "metal");
   // A rod clamped to the top rail of the fire escape with a U-bolt.
   add(
     "box",
@@ -770,19 +791,10 @@ function sugar() {
   );
 }
 function fernNote() {
-  plane(
-    0.05,
-    -0.128,
-    -0.035,
-    0.08,
-    0.055,
-    0xffffff,
-    "duetPieFernNote",
-    pi + 0.35,
-    -0.12,
-    0,
-    "label",
-  );
+  group(0.05, -0.128, -0.035, pi + 0.35, () => {
+    plane(0, 0, 0, 0.08, 0.055, 0xffffff, "duetPieFernNote", 0, 0, 0, "label");
+    plane(0, 0, -0.0004, 0.08, 0.055, 0xffffff, "duetPieReverse", pi, 0, 0, "label");
+  }, 1, -0.12);
 }
 function plate() {
   mm(
@@ -840,19 +852,10 @@ function napkin() {
   });
 }
 function almaNote() {
-  plane(
-    0.045,
-    -0.122,
-    0.05,
-    0.07,
-    0.052,
-    0xffffff,
-    "duetPieAlmaNote",
-    pi - 0.3,
-    -0.1,
-    0,
-    "label",
-  );
+  group(0.045, -0.122, 0.05, pi - 0.3, () => {
+    plane(0, 0, 0, 0.07, 0.052, 0xffffff, "duetPieAlmaNote", 0, 0, 0, "label");
+    plane(0, 0, -0.0004, 0.07, 0.052, 0xffffff, "duetPieReverse", pi, 0, 0, "label");
+  }, 1, -0.1);
 }
 function emptyPlate() {
   group(-0.02, -0.152, 0.01, 0.4, () => {

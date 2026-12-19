@@ -244,12 +244,21 @@ export function wire(glints = [], setGlint = null) {
       });
     if (lamp.at) lamp.spots.push(new T.Vector3(...lamp.at));
   }
-  glints.forEach(([p], k) => {
+  glints.forEach(([p, , , streetLamp], k) => {
+    if (streetLamp) return; // The lanterns have their own photocells.
+    // A run of close bulbs can put several fixtures within reach. Match
+    // the closest piece of glass, independent of the lamps' power order.
+    let owner,
+      nearest = 0.3;
     for (const lamp of all)
-      if (lamp.spots.some((v) => v.distanceToSquared(p) < 0.3)) {
-        (lamp.halos ??= []).push(k);
-        break;
+      for (const v of lamp.spots) {
+        const d2 = v.distanceToSquared(p);
+        if (d2 < nearest) {
+          owner = lamp;
+          nearest = d2;
+        }
       }
+    if (owner) (owner.halos ??= []).push(k);
   });
   // Every lamp is its own switch: a table lamp at arm's length, a pendant
   // by the cord, a hall lamp from the landing under it.

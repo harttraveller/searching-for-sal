@@ -85,7 +85,15 @@ export function napkin(x, y, z, yaw) {
       m.makeTranslation(0, 0.05 * u, 0);
       return !(e < 4);
     },
-    () => group(x, y, z, yaw, () => box(0, 0.0, 0.004, 0.1, 0.05, 0.002, 0xfbf6ea, 'white', 0, -0.1)),
+    () => group(x, y, z, yaw, () => {
+      group(0, 0, 0.004, 0, () => {
+        box(0, 0, 0, 0.1, 0.049, 0.0016, 0xfbf6ea);
+        box(-0.003, 0.001, 0.0009, 0.094, 0.047, 0.0004, 0xfffdf2);
+        // Folded lip and lightly pressed borders stay on the moving sheet.
+        box(0, 0.0244, 0, 0.1, 0.0012, 0.002, 0xe5d7bd);
+        for (const h of [0.016, 0.019]) box(-0.003, h, 0.0012, 0.092, 0.00065, 0.00025, 0xe7d7bf);
+      }, 1, -0.1);
+    }),
     5,
   );
   touch(x, y + 0.02, z, 0.06, 1.6, () => (st.busy(3.6) ? 'Tuck the napkin back' : 'Pull out a napkin'), (audio) => {

@@ -213,8 +213,17 @@ export function mirror(x, y, z, a, w, h) {
   group(x, y, z, a, () => {
     box(0, 0, -0.009, w + 0.091, h + 0.091, 0.044, oak, 'wood');
     for (let s of [-1, 1]) {
-      box(s * (w / 2 + 0.007), 0, 0.019, 0.019, h + 0.043, 0.017, gold);
-      box(0, s * (h / 2 + 0.007), 0.019, w + 0.029, 0.019, 0.017, gold);
+      // Beaded inner moulding and corner blocks sit outside the silvered opening.
+      box(s * (w / 2 + 0.01), 0, 0.019, 0.02, h + 0.04, 0.017, gold);
+      box(0, s * (h / 2 + 0.01), 0.019, w, 0.02, 0.017, gold);
+      const rail = s * (w / 2 + 0.029);
+      line(rail, -h / 2, 0.013, rail, h / 2, 0.013, 0.009, 0x583520);
+      line(-w / 2, s * (h / 2 + 0.029), 0.013, w / 2, s * (h / 2 + 0.029), 0.013, 0.009, 0x583520);
+      for (const t of [-1, 1]) {
+        const cy = t * (h / 2 + 0.022);
+        eased(s * (w / 2 + 0.022), cy, 0.021, 0.044, 0.026, 0.044, oak, 0, pi / 2);
+        ball(s * (w / 2 + 0.022), cy, 0.033, 0.028, 0.028, 0.012, gold, 'white', 'metal');
+      }
     }
     plane(0, 0, 0.017, w, h, 0xffffff, 'white', 0, 0, 0, 'silvered');
     const o = point(0, 0, 0.017);
@@ -487,8 +496,13 @@ export function hearth(x, z, yaw, n) {
     const limestone = n ? 0xffeac3 : 0xd9c8ae;
     wall(0, 1.48, -0.096, 1.56, 2.96, 0.204, limestone);
     box(0, 0.55, 0.028, 1.14, 1.09, 0.051, 0x211814);
-    for (let i = 0; i < 14; i++)
-      box(0, 0.038 + i * 0.078, 0.059, 1.127, 0.073, 0.014, i % 3 ? 0x382d2a : 0x352521);
+    // The bricked-in firebox carries the darkest soot beneath the lintel.
+    for (let i = 0; i < 14; i++) {
+      const y = 0.038 + i * 0.078;
+      box(0, y, 0.059, 1.127, 0.073, 0.014, i > 10 ? 0x2c201d : i % 3 ? 0x382d2a : 0x352521);
+      for (let j = -2; j <= 2; j++)
+        box(j * 0.228 + (i % 2 ? 0.114 : 0), y, 0.066, 0.005, 0.073, 0.001, 0x211814);
+    }
     for (let s of [-1, 1]) {
       wall(0.642 * s, 0.564, 0.07, 0.225, 1.128, 0.306, limestone);
       for (let k = -1; k <= 1; k++) pole(0.642 * s + k * 0.05, 0.568, 0.227, 0.018, 0.879, limestone);
@@ -511,7 +525,10 @@ export function hearth(x, z, yaw, n) {
     for (let s of [1, -1]) {
       pole(0.669 * s, 1.412, 0.091, 0.021, 0.224, gold);
       pole(0.669 * s, 1.308, 0.091, 0.061, 0.019, gold);
+      pole(0.669 * s, 1.508, 0.091, 0.054, 0.011, gold);
+      pole(0.669 * s, 1.525, 0.091, 0.032, 0.03, gold);
       pole(0.669 * s, 1.602, 0.091, 0.026, 0.163, ivory);
+      line(0.669 * s, 1.683, 0.091, 0.665 * s, 1.698, 0.091, 0.002, ink);
     }
   });
 }

@@ -96,6 +96,8 @@ function mat() {
   });
 }
 function lamp() {
+  // Aim the articulated reflector into the centre of the worktop.
+  const work = point(0, 0, 0);
   group(0.431, 0, 0.006, 0, () => {
     pole(0, 0.017, 0, 0.121, 0.036, 0x35433e);
     pole(0, 0.044, 0, 0.052, 0.041, brass);
@@ -108,9 +110,9 @@ function lamp() {
     for (let i = 1; i < joints.length; i++) {
       const [a, b, c] = joints[i - 1],
         [x, y, z] = joints[i];
-      for (let dx of [-0.014, 0.014]) line(a + dx, b, c, x + dx, y, z, 0.011, brass);
+      for (let dx of [-0.014, 0.014]) line(a + dx, b, c, x + dx, y, z, 0.011, brass, 'pole', 'white', 'metal');
       ball(x, y, z, 0.078, 0.079, 0.078, black, 'white', 'metal');
-      add('pole', x, y, z, 0.042, 0.088, 0.042, brass, 'white', 0, 0, pi / 2);
+      add('pole', x, y, z, 0.042, 0.088, 0.042, brass, 'white', 0, 0, pi / 2, 'metal');
       if (i === 2)
         for (const side of [-1, 1]) {
           const start = 0.21,
@@ -126,7 +128,7 @@ function lamp() {
             c,
             0,
             () => {
-              add(springArm, 0, start * len, 0, 1, 1, 1, silver);
+              add(springArm, 0, start * len, 0, 1, 1, 1, silver, 'white', 0, 0, 0, 'metal');
               for (const t of [start, end]) {
                 line(0, t * len, 0, -side * 0.042, t * len, 0, 0.004, brass);
                 ball(0, t * len, 0, 0.021, 0.012, 0.021, black);
@@ -141,10 +143,10 @@ function lamp() {
     group(-0.174, 0.668, 0.287, 0, () => {
       line(0.04, 0.173, 0, 0, 0.055, 0, 0.026, black);
       add('cap', 0, 0.061, 0, 0.296, 0.166, 0.297, pine, 'white', 0, 0, 0, 'metal');
-      ring(0, -0.021, 0, 0.148, 0.008, brass, pi / 2);
-      pole(0, -0.022, 0, 0.141, 0.009, 0xffdc93, 'white', 'glow');
+      ring(0, -0.021, 0, 0.148, 0.008, brass, pi / 2, 0, 'metal');
+      add('pole', 0, -0.022, 0, 0.282, 0.009, 0.282, 0xffdc93, 'white', 0, 0, 0, 'task', work);
       ball(0, -0.048, 0, 0.127, 0.096, 0.127, 0xfff3cc, 'white', 'glow');
-      glow(0, -0.055, 0, 0.26);
+      glow(0, -0.135, 0, 0.97, 1.08);
     });
   });
 }

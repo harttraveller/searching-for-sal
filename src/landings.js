@@ -1,3 +1,5 @@
+import { loft } from './assets/profiles.js';
+import { eased } from './edges.js';
 import { hand, typed } from './handwriting.js';
 import { oldSign } from './sideb/first-plaque.js';
 import { hall as smallHall } from './small/45-47.js';
@@ -89,12 +91,24 @@ function sign(key, text, w, h, x, y, z, face = 1) {
 }
 function light(x, z, height, trim, variant) {
   const y = 2.55;
-  line(x, height, z, x, y + 0.09, z, 0.013, iron);
+  // The stem stops inside the fitter, below a spun ceiling rose.
+  add(loft('hallRose', [
+    [-0.068, 0.014], [-0.068, 0.023], [-0.045, 0.023], [-0.04, 0.044],
+    [-0.017, 0.083], [-0.014, 0.089], [0, 0.089], [0, 0],
+  ], 18), x, height, z, 1, 1, 1, iron);
+  line(x, height - 0.047, z, x, y + 0.156, z, 0.013, iron);
   if (variant === 0) add('cap', x, y + 0.097, z, 0.39, 0.138, 0.39, trim);
-  else pole(x, y + 0.14, z, 0.119, 0.07, brass);
+  else {
+    add(loft('hallFitter', [
+      [0.102, 0], [0.102, 0.117], [0.11, 0.121], [0.119, 0.121],
+      [0.123, 0.112], [0.147, 0.098], [0.161, 0.059], [0.167, 0.034],
+      [0.187, 0.034], [0.19, 0.029], [0.19, 0],
+    ], 20), x, y, z, 1, 1, 1, brass, 'white', 0, 0, 0, 'metal');
+  }
   ball(x, y, z, 0.224, variant === 1 ? 0.351 : 0.22, 0.224, 0xffce7b, 'white', 'glow');
   if (variant === 2) {
-    pole(x, y - 0.13, z, 0.116, 0.036, brass);
+    add('round', x, y - 0.127, z, 0.236, 0.036, 0.236, brass, 'white', 0, 0, 0, 'metal');
+    ball(x, y - 0.146, z, 0.044, 0.037, 0.044, brass, 'white', 'metal');
     for (const s of [-1, 1]) box(x + s * 0.117, y, z, 0.011, 0.27, 0.014, brass);
   }
   glow(x, y, z, 0.82);
@@ -1031,8 +1045,15 @@ export function callPanel(id) {
     z = [0.346, 0.194, 0.206, 0.437, 0.313, 0.194, 0.194, 0.429][id];
   const cladding = id % 3 === 1 ? 0x835e32 : id % 3 ? 0x414544 : 0x796d5d;
   group(x, 1.423, z, 0, () => {
-    box(0, 0, -0.073, 0.247, 0.391, 0.167, iron);
-    box(0, 0, 0.014, 0.235, 0.38, 0.017, cladding, 'white', 0, 0, 0, 'alloy');
+    eased(0, 0, -0.073, 0.247, 0.391, 0.167, iron, 0, 0, 0, 'lit', 'white', 0.05);
+    eased(0, 0, 0.014, 0.235, 0.38, 0.017, cladding, 0, 0, 0, 'alloy', 'white', 0.21);
+    // The rain lip clears the upper mounting screws. Each tenant card
+    // tucks behind the same two metal rails, next to its brass button.
+    eased(0, 0.189, 0.027, 0.244, 0.007, 0.046, cladding, 0, 0.09, 0, 'alloy');
+    for (const side of [-1, 1])
+      box(-0.026 + side * 0.075, -0.036, 0.025, 0.005, 0.247, 0.006, 0x92816a, 'white', 0, 0, 0, 'metal');
+    for (let j = 0; j < 4; j++)
+      box(-0.026, -0.157 + j * 0.0806, 0.025, 0.146, 0.004, 0.006, 0x92816a, 'white', 0, 0, 0, 'metal');
     for (let j = 0; j < 4; j++)
       for (let k = -4; k < 5; k++)
         add('pole', k * 0.019, 0.108 + j * 0.015, 0.024, 0.008, 0.002, 0.008, 0x201b17, 'white', pi / 2);
@@ -1067,7 +1088,8 @@ export function callPanel(id) {
     const buttons = [];
     for (let j = 0; j < 3; j++) {
       const y = -0.114 + 0.079 * j;
-      add('pole', 0.077, y, 0.029, 0.046, 0.012, 0.046, 0x393129, 'white', pi / 2);
+      add('round', 0.077, y, 0.029, 0.046, 0.014, 0.046, 0x393129, 'white', pi / 2);
+      ring(0.077, y, 0.035, 0.021, 0.002, 0xd4b477, 0, 0, 'metal');
       ball(0.077, y, 0.038, 0.037, 0.037, 0.018, brass, 'white', 'metal');
       buttons.push(point(0.077, y, 0.046));
     }
@@ -1080,7 +1102,10 @@ export function callPanel(id) {
         add('pole', x, y, 0.023, 0.01, 0.004, 0.01, 0xb5aa8e, 'white', pi / 2);
         box(x, y, 0.0256, 0.009, 0.00137, 0.0011, iron, 'white', 0, 0, id + j * k);
       }
-    if (id === 2)
+    if (id === 2) {
+      // Hang the notice from the lower edge of the case.
+      for (const x of [-0.071, 0.071])
+        box(x, -0.205, 0.011, 0.016, 0.036, 0.001, 0xd6c8a1);
       plane(
         0,
         -0.237,
@@ -1093,5 +1118,6 @@ export function callPanel(id) {
         0,
         -0.023,
       );
+    }
   });
 }

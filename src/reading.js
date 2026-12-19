@@ -185,6 +185,8 @@ export function volume(index, x, base, z, w, h, d) {
       for (const a of [0.068, 0.082, 0.918, 0.932]) c.fillRect(H * a, 3, 3, W - 6);
     });
   const mid = base + h / 2;
+  // Headband folded over the sewn signatures, tucked between the boards.
+  box(x, mid + h * 0.484, z - w * 0.17, w * 0.8, h * 0.009, w * 0.068, index % 2 ? 0x99432f : 0xb98b46);
   box(x, mid, z - d * 0.5, w * 0.82, h * 0.965, d * 0.945, 0xe3c9a3);
   for (const s of [-1, 1]) box(x + w * 0.45 * s, mid, z - d * 0.5, w * 0.1, h, d, cloth);
   box(x, mid, z - w * 0.073, w, h, w * 0.156, cloth);

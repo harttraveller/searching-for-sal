@@ -478,7 +478,7 @@ function lamp(x, y, z, c = 0xac5f24) {
   rod(x, y + 0.18, z, 0.017, 0.36, gilt);
   cylinder(x, y + 0.019, z, 0.105, 0.038, gilt);
   shade(x, y + 0.308, z, 0.1745, 0.228, c);
-  bulb(x, y + 0.372, z, 0.09);
+  add('jewel', x, y + 0.372, z, 0.09, 0.09, 0.09, 0xffc359, 'white', 0, 0, 0, 'task');
   glow(x, y + 0.31, z, 0.54);
 }
 function speaker(x, y, z, s = 1) {

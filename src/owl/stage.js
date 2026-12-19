@@ -5,6 +5,7 @@
 // kit(), strings() and microphone() are called inside the frames of the
 // kit, the bass and the mic stand in owl.js; the rest is in the shop frame.
 import { group, animateParts, ball, box, capture, line, pole, point, ring, pi, tintPart } from '../render.js';
+import { eased } from '../edges.js';
 import { Box3 } from 'three';
 import { touch, touchBox } from '../touch.js';
 import { light } from '../works.js';
@@ -87,12 +88,29 @@ let pilot = null,
 export function microphone() {
   touch(0, 1.57, 0, 0.1, 1.8, () => (micOn ? 'Switch the microphone off' : 'Switch the microphone on'), (audio) => {
     micOn = !micOn;
+    slider.asleep = false;
     play(audio, 'mic', micOn ? 1 : 0);
     if (pilot) tintPart(pilot, micOn ? 1 : 0.12);
   });
   // The switch on the stem: a small slide in a chrome plate.
-  box(0, 1.47, 0.033, 0.018, 0.04, 0.006, silver);
-  box(0, 1.465, 0.037, 0.008, 0.012, 0.004, black);
+  // Mount the slide to the lower band of the microphone grille.
+  eased(0, 1.479, 0.0245, 0.019, 0.022, 0.016, steel);
+  eased(0, 1.47, 0.033, 0.018, 0.04, 0.006, silver, 0, 0, 0, 'alloy');
+  eased(0, 1.47, 0.036, 0.0105, 0.025, 0.001, black);
+  for (const s of [-1, 1]) {
+    const y = 1.47 + s * 0.016;
+    ball(0, y, 0.036, 0.0036, 0.0036, 0.0014, steel);
+    box(0, y, 0.0367, 0.0023, 0.0004, 0.0002, black, 'white', 0, 0, 0.42 * s);
+  }
+  box(0, 1.462, 0.0366, 0.007, 0.005, 0.0003, 0xb52c21);
+  const slider = animateParts(0, 1.465, 0.038, m => {
+    m.makeTranslation(0, micOn ? 0.011 : 0, 0);
+    return true;
+  }, () => {
+    eased(0, 1.465, 0.038, 0.009, 0.012, 0.004, 0x323237);
+    for (let j = -2; j <= 2; j++)
+      box(0, 1.465 + j * 0.0018, 0.0401, 0.0075, 0.0008, 0.0006, steel);
+  });
 }
 
 // ---- The PA's pilot light and the light board (shop frame) ----------------

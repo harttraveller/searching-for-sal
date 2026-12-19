@@ -9,7 +9,9 @@ const cream = 0xffeabc,
   wood = 0x995733;
 const sides = [-1, 1];
 function disc(x, y, z, r, c) {
-  add('pole', x, y, z, 2 * r, 0.012, 2 * r, c, 'white', pi / 2);
+  add(loft('paintedDisc', [
+    [-0.006, 0], [-0.006, 0.97], [-0.004, 1], [0.004, 1], [0.006, 0.97], [0.006, 0],
+  ], 28), x, y, z, r, 1, r, c, 'white', pi / 2);
 }
 
 // The twins' version of Forty-sixth Street, in painted scraps of wood.
@@ -43,7 +45,11 @@ function sunsetPark() {
   // Sun's little blue car, parked across from the house.
   box(-0.768, 1.172, 0.174, 0.288, 0.084, 0.103, 0x289bd5);
   box(-0.781, 1.241, 0.174, 0.168, 0.065, 0.091, 0x98d5ef);
-  for (const x of [-0.853, -0.69]) disc(x, 1.144, 0.23, 0.043, ink);
+  box(-0.781, 1.241, 0.22, 0.012, 0.065, 0.009, 0x289bd5);
+  for (const x of [-0.853, -0.69]) {
+    disc(x, 1.144, 0.23, 0.043, ink);
+    disc(x, 1.144, 0.239, 0.016, cream);
+  }
 }
 
 // Clara's five windows and the tangerines she ate in the O.
@@ -61,22 +67,32 @@ function canalStreet() {
     const x = (i - 2) * 0.435;
     box(x, 1.72, 0.068, 0.389, 0.774, 0.018, ink);
     box(x, 1.961, 0.083, 0.389, 0.024, 0.018, wood);
+    for (const s of sides) {
+      // Pressed tacks keep each dark letter board on the frame.
+      ball(x + 0.174 * s, 2.084, 0.077, 0.018, 0.018, 0.008, gold);
+      ball(x + 0.174 * s, 1.355, 0.077, 0.018, 0.018, 0.008, gold);
+    }
     for (const path of glyph) {
       for (let j = 2; j < path.length; j += 2)
         line(
           x + 0.058 * (path[j - 2] - 2),
           1.444 + path[j - 1] * 0.072,
-          0.102,
+          0.091,
           x + 0.058 * (path[j] - 2),
           1.444 + path[j + 1] * 0.072,
-          0.102,
+          0.091,
           0.016,
           gold,
         );
     }
   });
   box(0, 1.277, 0.075, 2.32, 0.059, 0.159, wood, 'wood');
-  for (let i = 0; i < 3; i++) ball(0.74 + i * 0.081, 1.348, 0.099, 0.084, 0.08, 0.083, 0xff8f22);
+  for (let i = 0; i < 3; i++) {
+    const x = 0.74 + i * 0.087;
+    ball(x, 1.345, 0.11, 0.084, 0.077, 0.083, 0xff8f22);
+    pole(x, 1.384, 0.11, 0.005, 0.01, 0x534c25);
+    add('ball', x + 0.014, 1.387, 0.11, 0.03, 0.006, 0.014, 0x768537, 'white', 0, i * 0.25, 0.23);
+  }
 }
 
 // Bea's aquarium flag on a short spar.
@@ -94,9 +110,12 @@ function fish() {
     ball(x, y, 0.123, 0.47, 0.244, 0.046, 0xff862c);
     box(x + s * 0.231, y, 0.122, 0.166, 0.166, 0.014, gold, 'white', 0, 0, pi / 4);
     disc(x - s * 0.129, y + 0.03, 0.15, 0.047, cream);
-    disc(x - s * 0.139, y + 0.03, 0.165, 0.024, ink);
+    disc(x - s * 0.139, y + 0.03, 0.159, 0.024, ink);
+    add('ball', x + s * 0.036, y - 0.03, 0.147, 0.147, 0.062, 0.018, gold, 'white', 0, 0, -s * 0.35);
+    for (let i = 0; i < 3; i++)
+      ball(x + s * (0.016 + i * 0.042), y + 0.056, 0.142, 0.021, 0.021, 0.012, cream);
     for (let j = 0; j < 3; j++) {
-      ring(x - s * (0.233 + j * 0.043), y + 0.079 + j * 0.085, 0.135, 0.022 + j * 0.009, 0.005, cream);
+      ring(x - s * (0.233 + j * 0.043), y + 0.079 + j * 0.085, 0.116, 0.022 + j * 0.009, 0.005, cream);
     }
   }
   for (let j = -2; j <= 2; j++)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Visual Reference Iteration"
+  short_description: "Match game lighting and assets to edited screenshots"
+  default_prompt: "Use $visual-reference-iteration to improve this scene using an edited screenshot, then compare the live result with the reference."

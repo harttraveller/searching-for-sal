@@ -7,12 +7,24 @@
 // has evidently been here before you: the tape runs back a little and
 // plays on.
 import * as T from 'three';
-import { add, ball, line, plane, group, canvas, animateParts, pi } from './render.js';
+import { eased } from './edges.js';
+import { add, ball, line, ring, plane, group, canvas, animateParts, pi } from './render.js';
 import { write } from './handwriting.js';
 import { touch } from './touch.js';
 import { worked } from './works.js';
 
 function paint() {
+  canvas('ccTheoCounter', 96, 32, (c, w, h) => {
+    c.fillStyle = '#161515';
+    c.fillRect(0, 0, w, h);
+    c.font = 'bold 26px monospace';
+    for (const [i, digit] of [...'058'].entries()) {
+      c.fillStyle = '#343233';
+      c.fillRect(4 + i * 30, 2, 26, 28);
+      c.fillStyle = i === 2 ? '#de7759' : '#efe5d4';
+      c.fillText(digit, 9 + i * 30, 24);
+    }
+  });
   canvas('ccTheoTally', 200, 128, (c, w, h) => {
     c.fillStyle = '#fbfaf3';
     c.fillRect(0, 0, w, h);
@@ -51,15 +63,28 @@ function paint() {
 }
 
 // Local axes: x along the sill, +z toward the room (the keys), y up.
-function recorder(spin, fast) {
+function recorder(spin, rewinding) {
   const shell = 0x2b2a2c,
     trim = 0x8c8a86;
-  add('box', 0, 0.027, 0, 0.21, 0.054, 0.13, shell, 'white', 0, 0, 0, 'lit');
-  add('box', 0, 0.055, 0, 0.212, 0.004, 0.132, trim, 'white', 0, 0, 0, 'metal');
+  // Two moulded shells sandwich a dark reveal and the brushed face plate.
+  eased(0, 0.017, 0, 0.21, 0.034, 0.13, shell);
+  eased(0, 0.034, 0, 0.207, 0.004, 0.127, 0x161518);
+  eased(0, 0.045, 0, 0.21, 0.019, 0.13, 0x38383b);
+  eased(0, 0.055, 0, 0.207, 0.004, 0.129, trim, 0, 0, 0, 'metal');
+  for (const side of [-1, 1]) {
+    for (let k = 0; k < 9; k++)
+      add('box', side * 0.105, 0.019, -0.049 + 0.005 * k, 0.0006, 0.014, 0.0025, 0x131316);
+    // Jack socket and recessed sleeve.
+    add('round', side * 0.105, 0.019, 0.036, 0.013, 0.003, 0.013, trim, 'white', 0, 0, pi / 2, 'metal');
+    add('round', side * 0.1065, 0.019, 0.036, 0.008, 0.001, 0.008, 0x121213, 'white', 0, 0, pi / 2);
+  }
   // The cassette door, smoked, with the cassette and its label under it.
   add('box', -0.045, 0.0575, -0.012, 0.112, 0.003, 0.074, 0x161412, 'white', 0, 0, 0, 'metal');
   plane(-0.045, 0.0593, 0.009, 0.064, 0.02, 0xffffff, 'ccTheoTapeLabel', 0, -pi / 2, 0, 'label');
   for (const x of [-0.072, -0.018]) {
+    // A pair of fixed viewing ports surround the moving hubs.
+    add('round', x, 0.059, -0.022, 0.034, 0.001, 0.034, 0x563b2e);
+    ring(x, 0.0596, -0.022, 0.017, 0.0009, trim, pi / 2, 0, 'metal');
     const at = new T.Vector3(x, 0.0595, -0.022);
     animateParts(
       at.x,
@@ -77,17 +102,60 @@ function recorder(spin, fast) {
   // Speaker grille on the right.
   add('box', 0.06, 0.0575, -0.01, 0.075, 0.002, 0.085, 0x1b1b1c, 'white', 0, 0, 0, 'lit');
   for (let k = 0; k < 7; k++) add('box', 0.06, 0.0588, -0.046 + k * 0.012, 0.07, 0.0008, 0.003, 0x4c4b49, 'white', 0, 0, 0, 'metal');
+  for (const x of [-0.096, 0.006])
+    for (const z of [-0.044, 0.02]) {
+      add('round', x, 0.0593, z, 0.005, 0.001, 0.005, trim);
+      add('box', x, 0.05985, z, 0.003, 0.0002, 0.0007, 0x191819, 'white', 0, x * 30);
+    }
   // Piano keys along the front: REC and PLAY held down.
-  ['REC', 'PLAY', 'REW', 'FF', 'STOP', 'EJECT'].forEach((key, k) => {
-    const down = k < 2 ? 0.006 : 0;
-    add('box', -0.075 + k * 0.03, 0.06 - down, 0.05, 0.026, 0.012, 0.028, k === 0 ? 0xa8281e : 0xb5b2ab, 'white', 0, 0, 0, 'lit');
-  });
-  // The red light that says it is recording.
-  ball(0.085, 0.058, 0.052, 0.006, 0.004, 0.006, 0xff3a22, 'white', 'label');
+  eased(0, 0.057, 0.048, 0.185, 0.002, 0.031, 0x18181a);
+  const ink = 0x29272a;
+  for (let k = 0; k < 6; k++) {
+    const x = -0.075 + k * 0.03;
+    // Release the latched pair as the rewind key drops. Drive each key
+    // and its painted symbol together, from the same clock as the reels.
+    const key = () => {
+      const y = 0.0665;
+      eased(x, y - 0.006, 0.048, 0.026, 0.012, 0.028, k === 0 ? 0xb42f25 : 0xc8c4b9);
+      const bar = (dx, dz, w, d, angle = 0) =>
+        add('box', x + dx, y + 0.0001, 0.045 + dz, w, 0.0003, d, ink, 'white', 0, angle);
+      if (k === 0) add('round', x, y, 0.045, 0.008, 0.0005, 0.008, 0xffe8cd);
+      else if (k === 4) bar(0, 0, 0.008, 0.008);
+      else if (k === 5) {
+        bar(0, 0.0045, 0.011, 0.0016);
+        for (const s of [-1, 1]) bar(s * 0.0023, -0.001, 0.008, 0.0016, -s * 0.85);
+      } else {
+        const dir = k === 2 ? -1 : 1;
+        for (const dx of k === 1 ? [0] : [-0.003, 0.003])
+          for (const s of [-1, 1]) bar(dx, s * 0.002, 0.007, 0.0018, dir * s * 0.72);
+      }
+    };
+    if (k >= 3) key();
+    else animateParts(x, 0.0665, 0.048, (m, t) => {
+      m.makeTranslation(0, (k === 2) === rewinding(t) ? -0.006 : 0, 0);
+    }, key, 12);
+  }
+  // Record light clear of the eject key.
+  add('round', 0.096, 0.057, 0.046, 0.009, 0.002, 0.009, 0x151518);
+  animateParts(0.096, 0.058, 0.046, (m, t) => {
+    m.makeTranslation(0, rewinding(t) ? -0.004 : 0, 0);
+  }, () => ball(0.096, 0.058, 0.046, 0.006, 0.004, 0.006, 0xff3a22, 'white', 'label'), 12);
   // A carrying handle folded down at the back.
   line(-0.09, 0.056, -0.06, 0.09, 0.056, -0.06, 0.004, 0x1d1c1d, 'pole', 'white', 'lit');
+  for (const x of [-0.09, 0.09])
+    add('round', x, 0.057, -0.06, 0.01, 0.007, 0.01, 0x3b3938);
   // Tape counter window.
-  add('box', 0.02, 0.04, 0.0655, 0.03, 0.012, 0.002, 0x111111, 'white', 0, 0, 0, 'metal');
+  eased(0.02, 0.043, 0.0655, 0.033, 0.013, 0.002, 0x181818);
+  plane(0.02, 0.043, 0.067, 0.029, 0.01, 0xffffff, 'ccTheoCounter', 0, 0, 0, 'label');
+  add('round', 0.044, 0.043, 0.066, 0.008, 0.005, 0.008, 0x262428, 'white', pi / 2);
+  // Knurled volume wheel in a side slot.
+  add('box', -0.058, 0.021, 0.065, 0.049, 0.012, 0.001, 0x111113);
+  add('round', -0.058, 0.021, 0.04, 0.063, 0.009, 0.063, 0x38383a);
+  for (let k = -6; k <= 6; k++) {
+    const a = k * 0.106;
+    add('box', -0.058 + 0.032 * Math.sin(a), 0.021, 0.04 + 0.032 * Math.cos(a),
+      0.003, 0.009, 0.0027, k === 1 ? 0xe3daca : 0x75726d, 'white', 0, a);
+  }
 }
 
 export function theoTape() {
@@ -113,11 +181,19 @@ export function theoTape() {
     return angle;
   };
   group(-4.235, 7.711, 15.4, -pi / 2, () => {
-    recorder(spin);
+    recorder(spin, (t) => t < fastUntil);
     // The tally card beside it, held flat under a pencil.
     group(0.2, 0.0006, 0.01, 0.12, () => {
       plane(0, 0, 0, 0.125, 0.08, 0xffffff, 'ccTheoTally', 0, -pi / 2, 0, 'label');
-      line(-0.07, 0.004, 0.03, 0.06, 0.004, 0.012, 0.0035, 0xd9a23a, 'pole', 'white', 'lit');
+      group(-0.07, 0.0036, 0.03, 0.1376, () => {
+        const piece = (kind, x, length, d, color) =>
+          add(kind, x, 0, 0, d, length, d, color, 'white', 0, 0, pi / 2);
+        piece('round', 0.066, 0.119, 0.007, 0xd9a23a);
+        piece('cap', 0.003, 0.009, 0.007, 0xe0bb88);
+        piece('cap', -0.002, 0.002, 0.0041, 0x2b2926);
+        piece('round', 0.127, 0.008, 0.0073, 0xb9afa0);
+        piece('round', 0.133, 0.005, 0.0065, 0xc87060);
+      });
     });
     let played = 0;
     touch(0, 0.04, 0, 0.12, 1.5, 'Theo’s tape recorder', (audio, notify) => {

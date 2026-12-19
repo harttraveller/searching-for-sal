@@ -51,10 +51,11 @@ function playBrick(x, y, z, angle, tint, tipped = false) {
         h = 0.0095,
         t = 0.00126;
       solid(0, h * 0.5, 0, w, h, d);
-      box(0, h - 0.00063, 0, w, t, d, tint);
+      // Keep the moulded top flush without overlapping the side caps.
+      box(0, h - t / 2, 0, w, t, d, tint);
       for (let a of [-1, 1]) {
-        box(0, h * 0.5, (a * (d - t)) / 2, w, h, t, tint);
-        box((a * (w - t)) / 2, h * 0.5, 0, t, h, d, tint);
+        box(0, (h - t) / 2, (a * (d - t)) / 2, w, h - t, t, tint);
+        box((a * (w - t)) / 2, (h - t) / 2, 0, t, h - t, d - 2 * t, tint);
         for (let i = 0; i < 4; i++) {
           let x = (i - 1.5) * 0.008;
           pole(x, h + 0.00085, 0.004 * a, 0.00237, 0.0017, tint);
@@ -63,10 +64,9 @@ function playBrick(x, y, z, angle, tint, tipped = false) {
       }
       for (let j = -1; j <= 1; j++) {
         let x = j * 0.008;
-        for (let k = 0; k < 14; k++) {
-          let a = (k * tau) / 14;
-          box(x + 0.00283 * sin(a), 0.0047, 0.00283 * cos(a), 0.00138, 0.0094, 0.00067, tint, 'white', a);
-        }
+        add(loft('playBrickTube', [
+          [h - t, 0.0025], [0, 0.0025], [0, 0.00316], [h - t, 0.00316],
+        ], 16), x, 0, 0, 1, 1, 1, tint);
       }
       flat('cad537', 'A  •  537', -0.011, 0.0081, 0.0043, 0.0062, 0.0017, '#a9271d', '#f2a38d', 'Arial', pi);
     },
@@ -241,7 +241,13 @@ function cushion(x, y, z) {
     for (let j = 0; j < 7; j++) {
       let a = (j * tau) / 7;
       ball(0.016 * cos(a), 0.016, 0.016 * sin(a), 0.046, 0.031, 0.043, red, 'velvet');
-      ball(0.009 * cos(a), 0.03, 0.009 * sin(a), 0.019, 0.004, 0.018, green);
+      add('ball', 0.012 * cos(a), 0.031, 0.012 * sin(a), 0.03, 0.004, 0.011, green, 'velvet', 0, -a);
+      // Thread drawn tight in the hollows between the seven stuffed lobes.
+      const angle = a + pi / 7;
+      add(pipe('tomatoThread', [
+        [0.008, 0.031, 0], [0.021, 0.03, 0], [0.033, 0.025, 0],
+        [0.0365, 0.016, 0], [0.033, 0.007, 0], [0.018, 0.001, 0],
+      ], 0.00056, 12, 5), 0, 0, 0, 1, 1, 1, 0x8c2a24, 'white', 0, -angle);
     }
     for (let i = 0; i < 16; i++) {
       let a = i * 2.37,

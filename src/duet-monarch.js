@@ -65,6 +65,12 @@ function paintWing(under) {
       c.fillStyle = fill;
       c.fill();
       c.clip();
+      const pigment = c.createRadialGradient(28, 123, 4, 28, 123, 213);
+      pigment.addColorStop(0, "#8a32179e");
+      pigment.addColorStop(0.49, "#ffc85344");
+      pigment.addColorStop(0.93, "#a8392540");
+      c.fillStyle = pigment;
+      c.fillRect(0, 0, 256, 256);
       // The black veins, fanning out from the base.
       c.strokeStyle = black;
       c.lineCap = "round";
@@ -115,6 +121,8 @@ function paintWing(under) {
       for (const [x, y] of dots) {
         c.beginPath();
         c.arc(x, y, 3.4, 0, pi * 2);
+        c.moveTo(x + 0.039 * (4 - x), y + 0.039 * (132 - y));
+        c.arc(x + 0.039 * (4 - x), y + 0.039 * (132 - y), 2.1, 0, pi * 2);
         c.fill();
       }
       if (!i) {

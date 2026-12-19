@@ -398,8 +398,9 @@ export function apartment(i, left) {
         0.26,
         0.391,
         id % 3 === 0 ? green : id === 1 ? 0xedd299 : accent,
+        'white', 0, 0, 0, 'lampshade',
       );
-      ball(-1.91, 1.31, -1.535, 0.128, 0.109, 0.128, cream, 'white', 'glow');
+      ball(-1.91, 1.31, -1.535, 0.128, 0.109, 0.128, cream, 'white', 'task');
       glow(-1.91, 1.297, -1.535, 0.55);
     });
     floorsFlat(id, 1);

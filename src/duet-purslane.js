@@ -7,6 +7,7 @@
 // tire running across the flag and through the middle of the plant. Bend
 // down to it and its little yellow flowers open, the way purslane opens
 // for the sun.
+import { loft } from './assets/profiles.js';
 import { add, ball, line, plane, group, canvas, animateParts, pi } from './render.js';
 import { touch } from './touch.js';
 import { variation } from './street-trees.js';
@@ -76,7 +77,14 @@ function prints() {
 function paddle(x, y, z, a, len, col, squash = 1) {
   const w = len * (0.5 + 0.15 * squash),
     h = 0.0035 * squash + 0.0012;
-  add('ball', x + 0.45 * len * sin(a), y + h * 0.45, z + 0.45 * len * cos(a), w, h, len, col, 'white', -0.12 * squash, a, 0);
+  // Widen gradually from the petiole to a fleshy, spoon-shaped tip.
+  // Depth in the loft becomes the underside after the quarter turn.
+  const shape = loft('purslaneBlade', [
+    [0, 0, 0], [0.06, 0.11, 0.14], [0.28, 0.26, 0.35, -0.08],
+    [0.58, 0.47, 0.49, -0.22], [0.74, 0.5, 0.45, -0.39],
+    [0.91, 0.36, 0.26, -0.47], [0.99, 0.11, 0.08, -0.39], [1, 0, 0, -0.35],
+  ], 10);
+  add(shape, x, y + h * 0.32, z, w, len, h, col, 'white', pi / 2 - 0.095 * squash, a);
 }
 
 // The flat sprawling knot, every stem lying out from one crown in the crack.

@@ -16,6 +16,14 @@ const { sin, cos } = Math;
 const half = pi / 2;
 function pennant(id, word, x, z, w, tint) {
   const h = w * 0.273;
+  group(x, h * 0.5 + 0.018, z, -0.13, () => {
+    for (const s of [-1, 1]) {
+      box(0, s * h * 0.473, 0.016, w, 0.023, 0.018, bronze);
+      box(s * (w / 2 - 0.009), 0, 0.016, 0.018, h, 0.018, bronze);
+      for (const t of [-1, 1])
+        ball(s * w * 0.469, t * h * 0.386, 0.021, 0.024, 0.024, 0.016, gold);
+    }
+  });
   box(x, h * 0.5 + 0.018, z, w, h, 0.027, tint, 'wood', -0.13);
   label(
     'pneumo' + id,
@@ -33,9 +41,16 @@ function pennant(id, word, x, z, w, tint) {
 }
 function bulb(x, y, z, c, r = 0.145) {
   line(x, y + r, z, x, 4.56, z, 0.019, iron);
+  pole(x, 4.532, z, 0.082, 0.06, bronze);
+  pole(x, y + 1.62 * r, z, 0.36 * r, 0.51 * r, iron);
+  for (let j = 0; j < 3; j++)
+    pole(x, y + (1.52 + j * 0.13) * r, z, 0.411 * r, 0.073 * r, gold);
   pole(x, y + r, z, 0.74 * r, 0.88 * r, bronze, 'white', 'metal');
   ball(x, y, z, r * 1.53, r * 2, r * 1.53, c, 'white', 'glow');
+  // Rolled rim and a pale enamel reflector below the shade.
   add('cap', x, y + r, z, r * 3.31, 0.83 * r, r * 3.31, bronze, 'white', 0, 0, 0, 'metal');
+  ring(x, y + r * 0.592, z, 1.63 * r, 0.066 * r, gold, half);
+  pole(x, y + r * 0.561, z, r * 1.57, r * 0.058, cream);
 }
 function shopDisc() {
   // Hairpin adaptors cut from yellow plastic, the pins bite into a 45.

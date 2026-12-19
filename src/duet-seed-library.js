@@ -1359,8 +1359,12 @@ function pencil() {
     0,
   );
   add("pole", x, top - len - 0.002, z, 0.0022, 0.003, 0.0022, 0x333333);
+  for (const dy of [0.0015, 0.0057, 0.0069])
+    ring(x, top - dy, z, 0.00387, 0.00032, 0x776450, pi / 2, 0, "metal");
   // The knot round it.
-  add("ball", x, top - 0.012, z, 0.009, 0.003, 0.009, 0xe6dcc0);
+  for (const dy of [0, 0.0013]) ring(x, top - 0.012 - dy, z, 0.004, 0.0008, 0xe6dcc0, pi / 2);
+  add("ball", x + 0.004, top - 0.012, z, 0.003, 0.003, 0.003, 0xe6dcc0);
+  line(x + 0.004, top - 0.012, z, x + 0.007, top - 0.021, z - 0.002, 0.0007, 0xe6dcc0);
 }
 
 const ease = (u) => {

@@ -43,6 +43,7 @@ import * as T from "three";
 import {
   add,
   plane,
+  ring,
   group,
   canvas,
   animateParts,
@@ -417,6 +418,11 @@ function wheel() {
     0,
     pi / 2,
   );
+  // Moulded ribs on the tyre and a rolled lip on the wheel centre.
+  for (const s of [-1, 1])
+    add("round", x + s * w * 0.24, y, z, 2 * r + 0.00048, w * 0.16, 2 * r + 0.00048,
+      0x383533, "white", 0, 0, pi / 2);
+  ring(x + w / 2 + 0.0005, y, z, 0.00299, 0.00024, zinc, 0, pi / 2, "metal");
   // The spun hub, and three rivets so a turn can be seen.
   add(
     "pole",
@@ -462,16 +468,11 @@ function wheel() {
     );
   }
   // A white scuff on the sidewall from some kerb in 1962.
-  add(
-    "box",
-    x + w / 2 + 0.0001,
-    y + 0.0042,
-    z,
-    0.0003,
-    0.0013,
-    0.0021,
-    0xcfc9bb,
-  );
+  for (let i = -2; i <= 2; i++) {
+    const a = 0.092 * i;
+    add("box", x + w / 2 + 0.00008, y + 0.00435 * cos(a), z + 0.00435 * sin(a),
+      0.0002, i % 2 ? 0.00038 : 0.00023, 0.00045, 0xbdb4a7, "white", a);
+  }
 }
 
 function cab() {
@@ -522,6 +523,16 @@ function cab() {
     pi / 2,
     "porcelain",
   );
+  // Pressed hood ridges stop short of the rounded nose. Only the front
+  // of the toy survives above the bark, so keep the detail on that end.
+  for (const s of [-1, 1]) {
+    add("box", s * 0.009, 0.00682, 0.012, 0.00046, 0.00035, 0.018, yellow, "white", 0, s * 0.08);
+    add("box", s * 0.0094, -0.00235, 0.0241, 0.003, 0.0011, 0.00065, 0xd58a37, "white", 0, 0, 0, "enamel");
+    add("box", s * 0.007, -0.00555, 0.0258, 0.00125, 0.00365, 0.0012, zinc, "white", 0, 0, 0, "metal");
+    ring(s * 0.0096, 0.0011, 0.02484, 0.0019, 0.00025, zinc, 0, 0, "metal");
+  }
+  add("box", 0, 0.00684, 0.0138, 0.00047, 0.00028, 0.014, zinc, "white", 0, 0, 0, "metal");
+  add("ball", 0, 0.0043, 0.0236, 0.0021, 0.0015, 0.0006, zinc, "white", 0, 0, 0, "metal");
   // Grille, between the lamps.
   add(
     "box",

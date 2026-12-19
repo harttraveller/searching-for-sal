@@ -1,3 +1,4 @@
+import { eased } from '../edges.js';
 import { tub, spray, gardenSnail } from '../assets/sapling.js';
 import { loft } from '../assets/profiles.js';
 import { vessel } from '../assets/miniatures.js';
@@ -611,16 +612,25 @@ function chimes() {
     Y = 1.98,
     Z = -14.35;
   line(4.93, 2.05, Z, X, 2.05, Z, 0.012, 0x2b2926, 'pole', 'white', 'metal');
-  line(X, 2.05, Z, X, Y, Z, 0.003, 0xd8cfc0, 'twig');
+  // The hoop swings from this fixed eye. The clapper has its own cord.
+  ring(X, 2.038, Z, 0.012, 0.002, 0xa47b39);
+  line(4.93, 1.93, Z, 4.76, 2.05, Z, 0.007, 0x2b2926);
+  box(4.93, 1.99, Z, 0.012, 0.181, 0.046, 0x2b2926);
+  line(X, 2.05, Z, X, Y - 0.2, Z, 0.0017, 0xd8cfc0);
   let struck = -100;
   const swingOf = (t, k) => (0.32 * Math.exp(-(t - struck) * 0.9) * sin((t - struck) * (5.1 + k * 0.4) + k));
-  const hoop = spin(X, Y, Z, (m) => {
+  const hoop = spin(X, Y + 0.07, Z, (m) => {
     const t = performance.now() / 1000;
     m.makeRotationZ(swingOf(t, 0) * 0.4);
     return t - struck > 6;
   }, () => {
-    ring(0, 0, 0, 0.09, 0.008, 0xc9a56d, pi / 2, 0, 'lit');
-    for (const a of [0, 2.1, 4.2]) line(cos(a) * 0.09, 0, sin(a) * 0.09, 0, 0.07, 0, 0.002, 0xd8cfc0, 'twig');
+    ring(0, -0.07, 0, 0.09, 0.008, 0xc9a56d, pi / 2, 0, 'lit');
+    for (const a of [0, 2.1, 4.2])
+      line(cos(a) * 0.09, -0.07, sin(a) * 0.09, 0, 0, 0, 0.002, 0xd8cfc0, 'twig');
+    for (let k = 0; k < 6; k++) {
+      const a = k * pi / 3;
+      line(cos(a) * 0.09, -0.07, sin(a) * 0.09, cos(a) * 0.075, -0.158, sin(a) * 0.075, 0.0016, 0xd8cfc0);
+    }
   });
   const bars = [];
   const colours = [0xd2332a, 0xe57b2e, 0xe0c03a, 0x3f8a4d, 0x2f5c9e, 0x7c3d8a];
@@ -629,15 +639,23 @@ function chimes() {
       x = X + cos(a) * 0.075,
       z = Z + sin(a) * 0.075,
       len = 0.22 - k * 0.02;
-    line(x, Y, z, x, Y - 0.08, z, 0.0015, 0xd8cfc0, 'twig');
     bars.push(
-      spin(x, Y - 0.08, z, (m) => {
+      spin(x, Y - 0.088, z, (m) => {
         const t = performance.now() / 1000;
+        const a = swingOf(t, 0) * 0.4;
+        // Follow the eye at the bottom of the swinging cord.
+        const dx = x - X;
         m.makeRotationX(swingOf(t, k)).multiply(new T.Matrix4().makeRotationZ(swingOf(t, k + 3) * 0.6));
+        m.setPosition(dx * (cos(a) - 1) + 0.158 * sin(a), dx * sin(a) + 0.158 * (1 - cos(a)), 0);
         return t - struck > 6;
       }, () => {
-        box(0, -len / 2, 0, 0.032, len, 0.008, colours[k], 'white', a, 0, 0, 'metal');
-        ball(0, -0.008, 0, 0.006, 0.006, 0.006, 0x2a2826, 'white');
+        group(0, 0, 0, -a, () => {
+          eased(0, 0.008 - len / 2, 0, 0.032, len, 0.008, colours[k], 0, 0, 0, 'metal', 'white', 0.35);
+          for (const at of [0, 0.016 - len]) {
+            line(0, at, -0.0044, 0, at, 0.0044, 0.0033, 0x35271c);
+            ring(0, at, 0.004, 0.0036, 0.0007, 0xd4ad60);
+          }
+        });
       }),
     );
   }

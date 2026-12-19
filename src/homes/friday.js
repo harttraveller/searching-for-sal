@@ -29,10 +29,22 @@ function birthday() {
       'white',
       j === 2 ? 'metal' : 'lit',
     );
+  // A divided dial and scalloped plinth below the nested sleeves.
+  ring(0, 0.023, 0, 0.062, 0.002, 0x664222, half);
+  ring(0, 0.024, 0, 0.044, 0.0008, 0x75532e, half);
+  for (let tick = 0; tick < 48; tick++) {
+    const a = (tick * pi) / 24;
+    const l = tick % 4 ? 0.004 : 0.011;
+    box((0.059 - l / 2) * sin(a), 0.0242, (0.059 - l / 2) * cos(a), 0.0015, 0.0006, l, dark, 'white', a);
+  }
+  add(loft('orreryFoot', [
+    [0.024, 0.036], [0.027, 0.036], [0.028, 0.028], [0.032, 0.026],
+    [0.035, 0.017], [0.041, 0.013], [0.042, 0.016], [0.045, 0.016], [0.045, 0.008],
+  ]), 0, 0, 0, 1, 1, 1, bronze, 'white', 0, 0, 0, 'metal');
   pole(0, 0.098, 0, 0.008, 0.164, bronze);
   ball(0, 0.18, 0, 0.052, 0.052, 0.052, 0xf6c040, 'white', 'metal');
   for (let i = 0; i < 6; i++) {
-    const r = 0.046 + i * 0.0252,
+    const r = 0.046 + i * 0.0252 + (i === 5 ? 0.012 : 0),
       h = 0.147 - i * 0.0191,
       size = [0.007, 0.012, 0.014, 0.01, 0.027, 0.022][i];
     animateParts(
@@ -56,13 +68,27 @@ function birthday() {
           'porcelain',
         );
         if (i === 2) ball(r, 0.181, 0.0053, 0.007, 0.007, 0.0048, polish, 'white', 'porcelain');
-        if (i === 5) ring(r, 0.177, 0, 0.02, 0.0023, 0xcca263, 1.15);
+        // The rings clear Jupiter even when the two arms line up.
+        if (i === 4) {
+          for (const s of [-1, 1]) ring(r, 0.177 + 0.004 * s, 0, 0.0124, 0.0011, 0x9b542e, half);
+          ball(r, 0.174, 0.0128, 0.006, 0.003, 0.0019, 0xa64021);
+        }
+        if (i === 5) {
+          ring(r, 0.177, 0, 0.0156, 0.0017, 0xcca263, 1.15);
+          ring(r, 0.177, 0, 0.0189, 0.0008, 0xefe5ae, 1.15);
+        }
       },
       5,
     );
   }
-  ball(0.237, 0.023, 0, 0.039, 0.049, 0.038, polish, 'white', 'porcelain');
-  pole(0.237, 0.052, 0, 0.011, 0.032, dark);
+  add(loft('azureEnamel', [
+    [0, 0.016], [0.004, 0.019], [0.035, 0.019], [0.041, 0.016], [0.043, 0.01], [0.048, 0.01],
+  ]), 0.237, 0, 0, 1, 1, 1, polish, 'white', 0, 0, 0, 'porcelain');
+  pole(0.237, 0.056, 0, 0.013, 0.023, dark);
+  for (let k = 0; k < 16; k++) {
+    const a = (k * pi) / 8;
+    pole(0.237 + 0.013 * sin(a), 0.056, 0.013 * cos(a), 0.0009, 0.019, 0x39332e);
+  }
   flat('azure', 'NO. 14|AZURE', 0.249, 0.001, 0.054, 0.049, 0.039, '#e3d6b7', '#132579', 'Arial', -0.192);
 }
 function plate() {

@@ -376,6 +376,7 @@ export function capture(build) {
 export function tintPart(part, gain) {
   const { mesh, i, rgb } = part;
   if (!mesh) return;
+  part.spill?.(gain);
   mesh.instanceColor.setXYZ(i, rgb[0] * gain, rgb[1] * gain, rgb[2] * gain);
   mesh.instanceColor.needsUpdate = true;
 }
@@ -433,12 +434,14 @@ export function solid(x, y, z, w, h, d) {
   solids.push(b);
   return b;
 }
-export function add(kind, x, y, z, w, h, d, col, map = 'white', rx = 0, ry = 0, rz = 0, mode = 'lit') {
+export function add(kind, x, y, z, w, h, d, col, map = 'white', rx = 0, ry = 0, rz = 0, mode = 'lit', target) {
   const m = local.multiplyMatrices(frame, matrix(x, y, z, rx, ry, rz, w, h, d));
   // Cap wall heads and door lintels inside the slab above. A flush head otherwise
   // competes with the parquet for exactly the same depth on the GPU.
   const e = m.elements;
-  const lamp = mode === 'glow' ? fixture(e) : null;
+  const task = mode === 'task';
+  if (task) mode = 'glow';
+  const lamp = mode === 'glow' ? fixture(e, kind, col, task, target) : null;
   if (kind === 'clod' || (kind === 'ball' && mode === 'dew')) looseSoil(e, mode === 'dew');
   if (
     kind === 'box' &&
@@ -553,9 +556,12 @@ const common = {
   baking: { value: false },
   time: solarTime,
   skinFirst,
+  streetProjection: { value: new T.Vector4() },
   lampShade: { value: null },
   lampView: { value: new T.Matrix4() },
   lampAtlas: { value: new T.Vector4(1, 1, 1, 0) },
+  lampSides: { value: new T.Vector4() },
+  lampDetail: { value: new T.Vector4() },
 };
 const air = closeAir(scene, daylight.sampler, common);
 const vert = `
@@ -651,10 +657,10 @@ uniform vec2 resolution;
 // keep their grain fixed to the world when it would be seen large.
 float footprint=1.;
 ${hourLight}
+${lampShadowing}
 ${nightCommon}
 ${litWindowLight}
 ${sunlightThroughGlass}
-${lampShadowing}
 // A texture read through a cubic: four plain readings stand for sixteen
 // texels. Plain filtering draws a straight line from one texel to the
 // next, so a height read that way and seen large is a field of flat
@@ -729,6 +735,19 @@ void main(){
  #ifdef SCAR
    if(baking||pass!=0)discard;
    gl_FragColor=texture2D(diffuseTex,U);
+   return;
+ #endif
+ #ifdef HAZE
+   // A detached subway section in Studio uses this shader. The live
+   // service in transit-light also modulates the halo by train position.
+   #ifdef STUDIO_HEADLIGHT
+     float r=length(2.*U-1.);
+     float halo=.24*exp(-6.*r*r)+1.41*exp(-34.*r*r);
+     gl_FragColor=vec4(C,halo*max(0.,normalize(cameraPosition-P).z));
+   #else
+     float soft=pow(max(0.,1.-abs(2.*U.x-1.)),1.04)*(1.-smoothstep(.53,1.,1.-U.y));
+     gl_FragColor=vec4(C,soft*.045);
+   #endif
    return;
  #endif
  #ifdef WARMPOOL
@@ -1069,6 +1088,10 @@ ${streetNight}
  if(groundY<-.1 && P.y<.24){amb=max(amb,vec3(.51,.466,.449));ao=max(ao,.57);}
  vec3 warm=vec3(1.,.656,.338);
  float lamp=0.,roomFill=0.,quiet=0.;
+ vec3 localReflection=vec3(0.);
+ #ifdef LAMPSHADE
+  float transmission=0.;
+ #endif
  ${interiorLight}
  float micro=0.;
  vec3 m=P-vec3(-11.31,.155,4.46);
@@ -1094,7 +1117,9 @@ ${streetNight}
    ao=max(ao,.582);
  }
 
- amb+=vec3(.11,.075,.042)*nearFloor*max(0.,1.-dist*.4);
+ // No reflecting floor halfway up an open stair wall.
+ float stairWall=inside*smoothstep(7.77,8.2,depth)*(1.-smoothstep(.19,.67,abs(n.y)));
+ amb+=vec3(.11,.075,.042)*nearFloor*max(0.,1.-dist*.4)*(1.-stairWall);
  vec3 irradiance=amb+vec3(1.29,.99,.59)*sunHue*sunGain*shade*(.058+.99*direct);
  bool burrow=P.y<.24 && P.x< -11.04 && P.x> -11.98 && abs(P.z-4.46)<1.52;
  // Close by, a normal tilted by fine relief changes from one pixel to the
@@ -1197,6 +1222,15 @@ ${streetNight}
    irradiance=mix(irradiance,lit,night);
   }
   }
+  // Coloured shade glass is translucent rather than emissive across
+  // the whole surface. Darken its rolled edges and cool the grazing rim.
+  float glassTint=smoothstep(.135,.30,albedo.g-albedo.r);
+  float opal=smoothstep(.45,.78,min(albedo.g,albedo.b));
+  // Ground glass diffuses the filament almost to its silhouette.
+  irradiance+=opal*vec3(.47,.39,.202);
+  float glassFacing=abs(dot(n,dir));
+  irradiance*=mix(1.,.26+.45*glassFacing,glassTint);
+  irradiance+=glassTint*vec3(.45,.31,.45)*pow(1.-min(1.,glassFacing),3.);
   // The shops' awning bulbs and sconces go out when the shop shuts, the
   // cab's roof light when its driver goes home (night.js, hours.js).
   // (The film unit's lamp stands in that strip outside Side B and is nobody's
@@ -1210,8 +1244,8 @@ ${streetNight}
   // that glows in it goes out with the rest: the tubes over the aisles,
   // the ornaments, the dials. What stands within a pace of a lamp that is
   // still on in the lamp table keeps its light.
-  else if(depth>.2&&depth<8.&&P.y<4.05&&shopIsOpen(P)<.5){
-   int s=shopAt(P);
+  else if(depth>.2&&depth<8.&&P.y<13.4&&(upstairs>.5?quiet>.5:shopIsOpen(P)<.5)){
+   int s=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.)+8*int(clamp(upstairs*(1.+floor((P.y-4.065)/3.15)),0.,3.));
    float keep=0.;
    for(int k=0;k<8;k++){
     vec4 l=texelFetch(lamps,ivec2(k,s),0);
@@ -1220,18 +1254,15 @@ ${streetNight}
    }
    irradiance*=mix(.05,1.,keep);
   }
-  // Upstairs, a household that has gone to bed or gone out has put out the
-  // rest with its lamps: bulbs in their shades, the fairy lights (hours.js).
-  else if(inside>.5&&upstairs>.5&&P.y<13.4)irradiance*=1.-.95*quiet;
   roomDirect=vec3(0.);
   ao=1.;
  #endif
  #if defined(LABEL)||defined(SIGN)
-  // Paper and paint take a fixed light, so a page reads the same in every
-  // corner. Indoors that light is the room's own: the day at the windows
-  // and the lamps that are on. With neither, a poster is as dark as its wall.
-  float pageLight=clamp(windowGain/1.1+lampGain*(18.*roomFill+1.5*lamp),.035,1.);
-  irradiance=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade)*mix(1.,.16,night*(1.-inside))*mix(1.,pageLight,inside)+lampsOut;
+  // A little diffuse lift keeps type legible while paper takes the
+  // colour, falloff and cast shadows of the surface it is printed on.
+  vec3 page=mix(vec3(.9,.82,.73),vec3(1.17,1.04,.87),shade)*mix(1.,.16,night);
+  vec3 readLight=irradiance+roomDirect;
+  irradiance=mix(page+lampsOut,vec3(.031)+readLight*1.48/(1.+.77*readLight),inside);
   roomDirect=vec3(0.);
  #endif
  #if defined(NEON)||defined(RELAY)
@@ -1253,6 +1284,9 @@ ${streetNight}
   float weight=0.;
   for(int k=0;k<12;k++) {
    vec3 pos=P-dir*(travel*(float(k)+.5)/12.);
+   #ifdef STUDIO_BIJOU
+    pos=vec3(pos.z-4.,pos.y+4.1,12.-pos.x);
+   #endif
    float f=(-5.584-pos.x)/3.002;
    vec2 aperture=vec2(.046,.033)+f*vec2(1.226,.717);
    vec2 beam=(pos.zy-vec2(15.734,5.386)-vec2(-.676,.308)*f)/max(vec2(.001),aperture);
@@ -1373,7 +1407,13 @@ ${streetNight}
     float windowReflection=(1.-smoothstep(.19,.472,abs(reflected.y-.12)))*smoothstep(.54,.74,-reflected.x*sign(P.x));
     float frame=1.-smoothstep(.071,.102,abs(fract(2.8*reflected.z)-.5));
     glint+=windowReflection*(.214+.793*frame);
-    gl_FragColor=vec4(mix(vec3(.357,.414,.448),vec3(1.,.913,.782),glint+rim*.589),.054+.36*rim+.128*edge+.23*glint);
+    // The edge of a pane catches the light around it. Keep clear
+    // glass transparent in the shadow map, including the counter tops.
+    glint*=mix(1.,min(1.,.19+windowGain),inside);
+    glint+=(edge*.39+rim*.64)*min(1.,dot(irradiance+roomDirect,vec3(.32,.53,.15)));
+    float flash=dot(localReflection,vec3(.3,.59,.11));
+    gl_FragColor=vec4(mix(vec3(.357,.414,.448),vec3(1.,.913,.782),glint+rim*.589)+localReflection,
+                      min(.9,.054+.44*rim+.177*edge+.26*glint+.41*flash));
   #endif
   return;
  #endif
@@ -1408,6 +1448,16 @@ ${streetNight}
     irradiance+=vec3(.26,.63,1.27)*glow*(1.+.111*sin(time*11.)+.18*sin(time*.77))*(1.+night*(.9+.5*step(.6,fract(time*.43))));
  }
  col=albedo*(irradiance*mix(mix(.32,.1,inside),1.,ao)+roomDirect*mix(.62,1.,ao))+spec*vec3(.27,.205,.14);
+ #ifdef LAMPSHADE
+  float cloth=1.-smoothstep(.11,.65,abs(U.y-.36));
+  col+=transmission*(.29+.58*cloth)*(albedo+vec3(.16,.09,.035))*vec3(1.,.77,.41);
+ #endif
+ #if defined(METAL)||defined(GLASS)||defined(PORCELAIN)
+  col+=.92*localReflection*(.47+.53*albedo);
+ #elif defined(TIMBER)||defined(SLAB)
+  float grazing=1.-clamp(abs(dot(n,dir)),0.,1.);
+  col+=localReflection*(.086+.4*grazing*grazing)*(.53+.87*g.r);
+ #endif
  col*=1.+((g.r-.5)*.21+(g.g-.5)*.071+detail*.12+fine*.085)*(stock==0.?.53:1.);
  #ifdef PORCELAIN
    vec3 ray=reflect(dir,n);
@@ -1605,13 +1655,13 @@ ${streetNight}
  #ifdef GLASS
   float windowLight=smoothstep(.34,.66,g.r);
   col=mix(col,vec3(.49,.53,.59),.16+.22*windowLight);
-  col+=pow(max(0.,dot(reflect(dir,n),sun)),4.)*warm*.24;
+  col+=pow(max(0.,dot(reflect(dir,n),sun)),4.)*warm*.24*shade*sunSpec;
   if(captured&&depth<0.)col=mix(col,textureLod(streetscape,reflect(dir,n),1.42).rgb,.29);
  #endif
  #ifdef METAL
-  float fresnel=pow(1.-abs(dot(n,dir)),3.);
-  col+=vec3(.21,.15,.13)*fresnel+smoothstep(.63,.82,g.r)*vec3(.07,.039,.018);
-  col+=pow(max(0.,dot(reflect(dir,n),sun)),29.)*warm*.62;
+  float fresnel=pow(1.-min(1.,abs(dot(n,dir))),3.);
+  col+=(vec3(.21,.15,.13)*fresnel+smoothstep(.63,.82,g.r)*vec3(.07,.039,.018))*(1.-inside*.51);
+  col+=pow(max(0.,dot(reflect(dir,n),sun)),29.)*warm*.62*shade*sunSpec;
   if(inside>.01){
    // Grazing highlights and broad window reflections on turned metal.
    vec3 R=reflect(dir,n);
@@ -1625,9 +1675,14 @@ ${streetNight}
    // hour, the practical lamps by their switch.
    float dayIn=windowGain/1.1,onLamps=smoothstep(0.,.004,roomFill),seenLight=max(dayIn,onLamps);
    panel*=dayIn;
-   vec3 polish=vec3(1.,.551,.199)*flank*onLamps;
+   // A broad sky reflection along edges turned towards the glazing.
+   panel+=dayIn*vec3(.26,.51,.92)*smoothstep(.3,.96,look.x)*(.25+1.27*fresnel);
+   // A grazing edge picks up the sky across the full width of the
+   // opening, including rays reflected back past the near jamb.
+   panel+=dayIn*vec3(.19,.51,.95)*fresnel*smoothstep(.05,.78,-n.x*sign(P.x));
+   vec3 polish=vec3(1.,.59,.24)*flank*onLamps*.21;
    vec3 lustre=normalize(albedo+.002);
-   col=col*(1.-.173*inside)+inside*(.14+.86*lustre)*(panel+polish)*(.41+.83*fresnel+lamp*.256);
+   col=col*(1.-.38*inside)+inside*(.29+.71*lustre)*(panel+polish)*(.46+.94*fresnel+lamp*.256);
    // Close to a lathe-turned or plated piece the mat and the practical
    // light overhead appear as distinct bands at opposite elevations.
    float table=1.-smoothstep(-.15,.037,R.y);
@@ -1717,6 +1772,7 @@ ${streetNight}
    if(open>0.&&top>.72){
     float eased=.72+.26*tanh((top-.72)/.26);
     vec3 soft=mix(col*(eased/top),vec3(eased)*vec3(1.,.94,.84),.3*smoothstep(1.,2.6,top));
+    soft=mix(soft,vec3(eased)*vec3(1.,.965,.808),.46*smoothstep(1.,1.67,top)*opal);
     col=mix(col,soft,open);
    }
   }
@@ -1731,15 +1787,13 @@ ${streetNight}
     y1*=1.-toe*(1.-smoothstep(0.,.45,y));
     vec3 film=v*(y1/max(.0001,y));
     col=mix(film,vec3(y1),smoothstep(.7,1.,y1)*.5);
-    // Indoors a strongly coloured thing in the sun, or a wall hard under
-    // a lamp, ran one channel off the scale while the curve above, which
-    // goes by luminance, saw nothing bright: a flat patch of pure orange.
-    // The strongest channel now has a shoulder of its own, and what it
-    // gives up goes to the others, the way a blown patch on film pales.
-    float top=max(col.r,max(col.g,col.b));
-    if(inside>0.&&top>.82){
-      float eased=.82+.2*tanh((top-.82)/.45);
-      col=mix(col,mix(col*(eased/top),vec3(eased),.75*smoothstep(.82,1.6,top)),inside);
+    // On a bright surface preserve colour separation and grain rather
+    // than clipping the first channel and bleaching the other two.
+    if(inside>0.){
+      vec3 shoulder=max(vec3(0.),v-.50);
+      vec3 roll=v-shoulder+.5*(1.-exp(-2.*shoulder));
+      roll*=1.-toe*(1.-smoothstep(0.,.45,y));
+      col=mix(col,roll,inside);
     }
   }
  #endif
@@ -1979,8 +2033,14 @@ function sunlight() {
 // (16-bit depth and the 8-bit colour the target must carry).
 const lampTile = 160,
   lampColumns = 16,
-  lampLens = new T.PerspectiveCamera(120, 1, 0.38, 12);
+  lampLens = new T.PerspectiveCamera(120, 1, 0.28, 12),
+  taskLens = new T.PerspectiveCamera(120, 1, 0.115, 12),
+  // Four half-resolution views share a tile. The small overlap keeps the
+  // comparison filter inside its face, even along the diagonals.
+  sideLens = new T.PerspectiveCamera(94, 1, lampLens.near, lampLens.far),
+  sideAxes = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 lampLens.up.set(0, 0, -1);
+taskLens.up.copy(lampLens.up);
 let lampTarget = null;
 function lampShadows() {
   const casters = shadowCasters();
@@ -1989,9 +2049,28 @@ function lampShadows() {
   // stands over each floor, seen from below and from above (underMaps,
   // below). A card that cannot hold an atlas that tall gets the view from
   // above only, as before.
-  const lampRows = Math.ceil(casters.length / lampColumns),
-    both = (lampRows + 16) * lampTile <= renderer.capabilities.maxTextureSize,
-    rows = lampRows + (both ? 16 : 8);
+  // Strong pendants occupy the first tiles. Standing lamps, table lamps
+  // and stair globes emit much more sideways, so extend their coverage
+  // first. Keep the floor maps even on a device with a small texture limit.
+  const downRows = Math.ceil(casters.length / lampColumns),
+    maxRows = Math.floor(renderer.capabilities.maxTextureSize / lampTile),
+    both = downRows + 16 <= maxRows,
+    floorRows = both ? 16 : 8,
+    // Two rows for the eight street lanterns, sharing the room sampler.
+    streetRows = downRows + floorRows + 2 <= maxRows ? 2 : 0,
+    first = casters.filter((lamp) => lamp.strong).length,
+    count = Math.max(0, Math.min(casters.length - first, (maxRows - floorRows - streetRows - downRows) * lampColumns)),
+    sideOffset = downRows * lampColumns - first,
+    // Eight 320px work lights per strip. Use the regular projection
+    // when the device has no spare space after the required maps.
+    detailStart = downRows + Math.ceil(count / lampColumns),
+    strips = Math.min(Math.ceil(casters.filter((lamp) => lamp.detail != null).length / 8),
+      Math.max(0, Math.floor((maxRows - floorRows - streetRows - detailStart) / 2))),
+    lampRows = detailStart + 2 * strips + streetRows,
+    rows = lampRows + floorRows;
+  const m = taskLens.projectionMatrix.elements;
+  common.lampDetail.value.set(detailStart, strips * 8, .5 - .5 * m[10], .5 * m[14]);
+  common.lampSides.value.set(first, first + count, sideOffset, sideLens.projectionMatrix.elements[0]);
   if (!lampTarget) {
     lampTarget = new T.WebGLRenderTarget(lampColumns * lampTile, rows * lampTile, { format: T.RedFormat });
     const depth = (lampTarget.depthTexture = new T.DepthTexture(lampColumns * lampTile, rows * lampTile, T.UnsignedShortType));
@@ -2020,13 +2099,51 @@ function lampShadows() {
       centre = 2 - 10 * Math.round((2 - z) / 10);
     const mine = sections.filter((s) => s.x === side && s.z === centre && (lamp.stairs ? s.level === 'stairs' : layerOf(s) === storey));
     for (const s of mine) for (const m of s.meshes) m.visible = true;
-    lampLens.position.set(x, y, z);
-    lampLens.lookAt(x, y - 1, z);
-    lampLens.updateMatrixWorld();
-    lampTarget.viewport.set((lamp.tile % lampColumns) * lampTile, Math.floor(lamp.tile / lampColumns) * lampTile, lampTile, lampTile);
+    const fine = lamp.detail < strips * 8,
+      lens = fine ? taskLens : lampLens,
+      size = fine ? 2 * lampTile : lampTile,
+      tile = fine ? (detailStart + 2 * Math.floor(lamp.detail / 8)) * lampColumns + 2 * (lamp.detail % 8) : lamp.tile;
+    lens.position.set(x, y, z);
+    lens.lookAt(x, y - 1, z);
+    lampTarget.viewport.set((tile % lampColumns) * lampTile, Math.floor(tile / lampColumns) * lampTile, size, size);
     renderer.setRenderTarget(lampTarget);
-    renderer.render(scene, lampLens);
+    renderer.render(scene, lens);
+    if (lamp.tile >= first && lamp.tile < first + count) {
+      const tile = lamp.tile + sideOffset,
+        size = lampTile / 2,
+        left = (tile % lampColumns) * lampTile,
+        bottom = Math.floor(tile / lampColumns) * lampTile;
+      sideLens.position.set(x, y, z);
+      for (const [face, [dx, dz]] of sideAxes.entries()) {
+        sideLens.lookAt(x + dx, y, z + dz);
+        lampTarget.viewport.set(left + (face % 2) * size, bottom + (face >> 1) * size, size, size);
+        renderer.setRenderTarget(lampTarget);
+        renderer.render(scene, sideLens);
+      }
+    }
     for (const s of mine) for (const m of s.meshes) m.visible = false;
+  }
+  if (streetRows) {
+    // Layer one is the exterior shell and street furniture. Keep moving
+    // parts out of this one-time bake. Clip below the decorative collar
+    // to keep it from projecting a hard black disc directly under the post.
+    const lens = new T.PerspectiveCamera(125, 1, 1.08, 8),
+      tile = 2 * lampTile,
+      base = (lampRows - streetRows) * lampTile,
+      m = lens.projectionMatrix.elements;
+    lens.layers.set(1);
+    lens.up.set(0, 0, -1);
+    common.streetProjection.value.set(base, m[0], .5 - .5 * m[10], .5 * m[14]);
+    scene.children.forEach((o, i) => (o.visible = shown[i] && !o.userData.heart));
+    for (const [i, z] of [3.15, -5.81, -14.77, -18.27, 6, -3.31, -12.62, -20.49].entries()) {
+      const x = i < 4 ? 1.11 : 10.26;
+      lens.position.set(x, 4.166, z);
+      lens.lookAt(x, 0, z);
+      lampTarget.viewport.set(i * tile, base, tile, tile);
+      renderer.setRenderTarget(lampTarget);
+      renderer.render(scene, lens);
+    }
+    for (const o of scene.children) o.visible = false;
   }
   underMaps(lampRows * lampTile, layerOf, both);
   lampTarget.viewport.set(0, 0, lampColumns * lampTile, rows * lampTile);

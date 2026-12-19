@@ -76,44 +76,63 @@ function goose() {
       tone.push(k);
     }
   };
-  // Body: a long diamond in section, pale beneath.
-  const body = [
-    [0.38, 0, 0],
-    [-0.42, 0.02, 0],
-  ];
-  const ring = [
-    [0, 0.1, 0],
-    [0, 0, 0.13],
-    [0, -0.09, 0],
-    [0, 0, -0.13],
-  ];
-  for (let i = 0; i < 4; i++) {
-    const a = ring[i],
-      b = ring[(i + 1) % 4];
-    const pale = a[1] < 0 || b[1] < 0 ? 0.55 : 0;
-    tri(body[0], a, b, [0, 0, 0], pale);
-    tri(body[1], b, a, [0, 0, 0], pale);
+  // A continuous contour from rump to bill. The light lower cheeks
+  // turn into a chin strap, visible from the street directly below.
+  const pi4 = PI / 4;
+  let last;
+  for (const [x, y, ry, rz, top, bottom] of [
+    [-0.42, 0.022, 0, 0, 0, 0],
+    [-0.26, 0.022, 0.059, 0.078, 0.18, 0.73],
+    [-0.09, 0.011, 0.092, 0.121, 0.2, 0.62],
+    [0.12, 0.003, 0.101, 0.117, 0.21, 0.62],
+    [0.23, 0.005, 0.079, 0.089, 0.2, 0.66],
+    [0.32, 0.018, 0.043, 0.048, 0.2, 0.7],
+    [0.47, 0.024, 0.03, 0.031, 1, 1],
+    [0.65, 0.043, 0.026, 0.025, 1, 1],
+    [0.711, 0.06, 0.05, 0.046, 1, 1],
+    [0.756, 0.064, 0.053, 0.048, 1, 0.88],
+    [0.798, 0.058, 0.033, 0.036, 1, 1],
+    [0.859, 0.05, 0.015, 0.024, 1, 1],
+    [0.893, 0.047, 0, 0, 1, 1],
+  ]) {
+    const row = Array.from({ length: 8 }, (_, i) => [x, y + ry * sin(i * pi4), rz * cos(i * pi4)]);
+    if (last) for (let i = 0; i < 8; i++) {
+      const j = (i + 1) % 8, shade = i < 4 ? top : bottom;
+      if (last[0][2]) tri(last[i], last[j], row[i], [0, 0, 0], shade);
+      if (rz) tri(row[i], last[j], row[j], [0, 0, 0], shade);
+    }
+    last = row;
   }
-  // Neck and head, black, stretched out ahead.
-  tri([0.3, 0.03, -0.03], [0.3, 0.03, 0.03], [0.82, 0.06, 0], [0, 0, 0], 1);
-  tri([0.3, 0.03, 0], [0.3, -0.03, 0], [0.82, 0.06, 0], [0, 0, 0], 1);
-  tri([0.74, 0.04, -0.035], [0.74, 0.04, 0.035], [0.9, 0.05, 0], [0, 0, 0], 1);
-  // Tail fan.
-  tri([-0.38, 0.02, -0.07], [-0.38, 0.02, 0.07], [-0.55, 0.03, 0], [0, 0, 0], 0.2);
-  // Wings: inner panel and the swept outer hand, both sides.
+
   for (const s of [-1, 1]) {
-    const root = [
-      [0.14, 0.03, s * 0.1],
-      [-0.12, 0.03, s * 0.1],
-    ];
-    const elbow = [
-      [0.12, 0.03, s * 0.45],
-      [-0.16, 0.03, s * 0.45],
-    ];
-    const tip = [0.0, 0.02, s * 0.82];
-    tri(root[0], elbow[0], root[1], [0.1, 0.45, 0.1], 0.1);
-    tri(root[1], elbow[0], elbow[1], [0.1, 0.45, 0.45], 0.1);
-    tri(elbow[0], tip, elbow[1], [0.45, 0.82, 0.45], 0.3);
+    tri([-0.29, 0.033, 0], [-0.49, 0.041, s * 0.102], [-0.51, 0.044, 0], [0, 0, 0], 1);
+    tri([-0.29, 0.033, 0], [-0.29, 0.033, s * 0.064], [-0.49, 0.041, s * 0.102], [0, 0, 0], 1);
+
+    // Cambered leading edge and darker trailing band. Weight vanishes
+    // inside the shoulder so the wing stays attached through the stroke.
+    const panel = (a, b, c, shade) =>
+      tri(a, b, c, [a, b, c].map(p => max(0, Math.abs(p[2]) - 0.08)), shade);
+    let prev;
+    for (const [z, y, front, back] of [
+      [0.06, 0.035, 0.174, -0.192],
+      [0.32, 0.069, 0.094, -0.231],
+      [0.53, 0.054, 0.159, -0.169],
+      [0.64, 0.033, 0.13, -0.102],
+    ]) {
+      const row = [[front, y, s * z], [front * 0.36 + back * 0.64, y + 0.015, s * z], [back, y - 0.016, s * z]];
+      if (prev) for (const i of [0, 1]) {
+        panel(prev[i], row[i], prev[i + 1], i ? 0.41 : 0.17);
+        panel(prev[i + 1], row[i], row[i + 1], i ? 0.41 : 0.17);
+      }
+      prev = row;
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = 0.13 - 0.038 * i;
+      const tip = [x - 0.055 - i * 0.014, 0.005 - 0.005 * i, s * (0.863 - 0.006 * (i - 1) ** 2)];
+      const root = [x, 0.031 - i * 0.003, s * 0.607];
+      panel(root, tip, [tip[0] - 0.021, tip[1], tip[2]], 1);
+      panel(root, [tip[0] - 0.021, tip[1], tip[2]], [x - 0.076, 0.027 - i * 0.003, s * 0.607], 1);
+    }
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
@@ -133,7 +152,9 @@ void main(){
  float a=time*beat.x*6.2832+beat.y;
  float s=sin(a)+.25*sin(2.*a);
  float w=abs(wing);
- p.y+=s*.55*w-.06*w;
+ float hand=max(w-.39,0.);
+ p.y+=s*.55*w-.06*w-.30*cos(a)*hand;
+ p.z-=sign(p.z)*(.12*s*s*w+.05*cos(a)*hand);
  p.x+=-.06*cos(a)*w*w;
  K=tone;L=.55+.45*cos(a);
  vec4 o=modelMatrix*instanceMatrix*vec4(p,1.);W=o.xyz;
@@ -142,7 +163,7 @@ void main(){
 void main(){
  // Brown-grey back, black neck, the pale breast catching the low sun.
  vec3 back=vec3(.27,.23,.2),neck=vec3(.05,.05,.06),breast=vec3(.78,.7,.62);
- vec3 c=K>.9?neck:K>.5?breast:back;
+ vec3 c=K>.9?neck:K>.5?breast:back*(1.22-K);
  c*=.55+.45*L;
  c+=vec3(1.,.75,.5)*.18*max(0.,sun.y+.2)*(K>.5&&K<.9?1.:.3);
  float d=length(W-cameraPosition);

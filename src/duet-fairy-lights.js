@@ -1,3 +1,4 @@
+import { eased } from "./edges.js";
 import {milkCrate} from './assets/yard-details.js';
 import { mm, sectioned, sweep, clothFold } from "./assets/wildlife.js";
 // Dario and Nina's balcony. On the third-floor landing of the fire escape
@@ -169,7 +170,15 @@ function wire() {
   ];
   for (let i = 1; i < path.length; i++)
     line(...path[i - 1], ...path[i], 0.0024, wireGreen);
-  box(1.72, 7.701, 0.26, 0.05, 0.032, 0.07, 0xe0782a);
+  eased(1.72, 7.701, 0.26, 0.05, 0.032, 0.07, 0xe0782a);
+  box(1.72, 7.701, 0.258, 0.051, 0.033, 0.003, 0x6f452b);
+  for (const s of [-1, 1]) {
+    pole(1.72 + s * 0.014, 7.717, 0.27, 0.0023, 0.0016, 0x64462b, "white", "metal");
+    const x = s < 0 ? 1.72 : 1.73;
+    for (let k = 0; k < 3; k++)
+      add("round", x, s < 0 ? 7.696 : 7.692, 0.26 + s * (0.036 + k * 0.004),
+        0.013 - k * 0.002, 0.0036, 0.013 - k * 0.002, s < 0 ? 0x9e491c : wireGreen, "white", pi / 2);
+  }
   line(1.72, 7.696, 0.225, 1.7, 7.694, 0.06, 0.004, 0xe0782a);
   // Spike tape round the top rail beside the plug end, facing the deck.
   plane(

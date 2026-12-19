@@ -116,7 +116,13 @@ export function certificate(id, r, legs, h) {
       'sign',
     );
     for (let s of [-1, 1])
-      for (let t of [-1, 1]) ball(0.218 * s, 0.109 * t, 0.024, 0.018, 0.018, 0.011, brass);
+      for (const t of [-1, 1]) {
+        const x = 0.218 * s, y = 0.109 * t;
+        // Stand-offs reach the curved cedar behind the flat plate.
+        line(x, y, -0.117, x, y, 0.021, 0.006, cast);
+        ball(x, y, 0.022, 0.018, 0.018, 0.011, brass);
+        box(x, y, 0.027, 0.012, 0.002, 0.002, 0x4a3828, 'white', 0, 0, 0.59 * s + 0.39 * t);
+      }
   });
   const rand = variation(id + 846);
   // Blackened wet staves over the groundward side of the seam.

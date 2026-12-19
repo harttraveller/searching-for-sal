@@ -94,6 +94,10 @@ function hangings(key, tint, k, id) {
       height = count * 0.031;
     const col = slats ? (id % 2 ? 0xe4d9bf : 0x957258) : roll ? 0xf2ddac : tint;
     box(0, 2.566, -0.242, 1.406, 0.075, 0.092, col);
+    for (const s of [-1, 1]) {
+      box(s * 0.689, 2.566, -0.242, 0.031, 0.08, 0.098, 0x766554);
+      line(s * 0.689, 2.565, -0.292, s * 0.689, 2.565, -0.296, 0.007, brass);
+    }
     if (roll) {
       box(0, 2.519 - height * 0.5, -0.223, 1.247, height, 0.009, col, 'velvet');
       box(0, 2.509 - height, -0.223, 1.269, 0.025, 0.02, 0x967457);
@@ -103,7 +107,10 @@ function hangings(key, tint, k, id) {
       for (let j = 0; j < count; j++)
         box(0, 2.5 - j * 0.031, -0.225, 1.241, 0.008, 0.049, col, 'white', 0, 0.53);
       box(0, 2.5 - height, -0.225, 1.242, 0.031, 0.046, col);
-      for (let x of [-0.465, 0.465]) box(x, 2.503 - height * 0.5, -0.25, 0.016, height + 0.052, 0.009, col);
+      // Tapes straddle the slats so both faces of the blind are supported.
+      for (const x of [-0.465, 0.465])
+        for (const z of [-0.251, -0.199])
+          box(x, 2.506 - height * 0.5, z, 0.018, height + 0.043, 0.006, 0xb99a70);
     } else {
       for (let j = 0; j < 3 + Math.floor(count / 6); j++) {
         box(0, 2.52 - 0.074 * j, -0.215 + j * 0.011, 1.264, 0.131, 0.024, col, 'velvet', 0, -0.13);

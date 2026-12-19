@@ -130,10 +130,13 @@ function pad(x, y, z, w, h, d, c, rz = 0, rx = 0) {
   add('quilt', x, y, z, w, h, d, c, 'velvet', rx, 0, rz);
 }
 function disc(x, y, z, r, d, c) {
-  rod(x, y, z, r, d, c, half);
+  // A small turned return catches the light on knobs and clock bezels.
+  add(profile('suiteBezel', [
+    [-0.5, 0], [-0.5, 0.95], [-0.44, 1], [0.37, 1], [0.46, 0.97], [0.5, 0.91], [0.5, 0],
+  ], 24), x, y, z, r, d, r, c, 'white', half);
 }
 function bulb(x, y, z, r) {
-  add('bead', x, y, z, r, r, r, 0xffd788, 'white', 0, 0, 0, 'glow');
+  add('fruit', x, y, z, r, r, r, 0xffd788, 'white', 0, 0, 0, 'glow');
 }
 function hanging(x, z, c, height = 2.32) {
   rod(x, (3 + height) / 2, z, 0.011, 3 - height, ink);
@@ -160,7 +163,7 @@ function assets() {
   sail.quadraticCurveTo(0.42, 0.42, 0, 1);
   sail.closePath();
   shapes.foresail = new T.ExtrudeGeometry(sail, { depth: 1, bevelEnabled: false, curveSegments: 6 });
-  shapes.tenon = new T.CylinderGeometry(0.5, 0.5, 1, 9);
+  shapes.tenon = shapes.pole;
   // Leaves taper along a folded midrib. Two quads at each stem section
   // give a stronger silhouette up close than an ellipsoid and cost less.
   const p = [],
@@ -183,7 +186,7 @@ function assets() {
   blade.setAttribute('uv', new T.Float32BufferAttribute(u, 2));
   blade.setIndex(triangles);
   blade.computeVertexNormals();
-  shapes.bead = new T.SphereGeometry(0.5, 8, 5);
+  shapes.bead = shapes.ball;
   shapes.appliance = new RoundedBoxGeometry(1, 1, 1, 2, 0.047);
   shapes.quilt = new RoundedBoxGeometry(1, 1, 1, 1, 0.155);
   shapes.loop = new T.TorusGeometry(1, 0.14, 5, 16);

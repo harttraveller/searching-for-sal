@@ -62,6 +62,14 @@ function blade(x0, x1, z) {
       b = x0 + ((x1 - x0) * (i + 1)) / n,
       m = (a + b) / 2;
     onGlass(m, z, 0, () => {
+      // Polished spring rail between the rubber squeegee and the spine.
+      add('box', 0, 0.008, 0, b - a + 0.001, 0.0016, 0.015, 0x716e68, 'white', 0, 0, 0, 'metal');
+      if (i === 0 || i === n - 1) {
+        const s = i === 0 ? -1 : 1;
+        add('box', s * (b - a - 0.011) / 2, 0.009, 0, 0.014, 0.014, 0.017, 0x19191b);
+      }
+      if (i === 1 || i === n - 2)
+        add('box', 0, 0.012, 0, 0.016, 0.009, 0.018, 0x383a3a);
       add('box', 0, 0.004, 0, b - a + 0.002, 0.008, 0.005, 0x111214, 'white', 0, 0, 0, 'lit');
       add('box', 0, 0.011, 0, b - a + 0.002, 0.006, 0.014, 0x26282b, 'white', 0, 0, 0, 'metal');
     });

@@ -475,7 +475,43 @@ export function delicatessen() {
 const dark = 0x242420,
   red = 0xc73921;
 function potato(x, y, z, k) {
-  add('ball', x, y, z, 0.074, 0.068, 0.094, k % 3 ? 0xe2b664 : 0xb58141, 'stone', r(), r(), r());
+  // Reuse three irregular skins. Each eye depresses the mesh in the
+  // same place as the dark spot in its UV map, even after tumbling.
+  const kind = 'russet' + (k % 3);
+  if (!shapes[kind]) {
+    const v = variation(8031 + k % 3);
+    const eyes = Array.from({ length: 11 }, () => [v(0.04, 0.96), v(0.14, 0.86)]);
+    const g = shapes[kind] = new T.SphereGeometry(0.5, 20, 14);
+    const p = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const a = p.getX(i), b = p.getY(i), c = p.getZ(i);
+      let f = 1 + 0.081 * sin(8 * c + b * 5) + 0.06 * cos(6 * a - 4 * b);
+      for (const [u, w] of eyes) {
+        const du = uv.getX(i) - u, dw = uv.getY(i) - w;
+        f -= 0.08 * Math.exp(-1250 * (du * du * 2 + dw * dw));
+      }
+      p.setXYZ(i, a * f + 0.13 * c * c, b * f, c * f);
+    }
+    g.computeVertexNormals();
+    canvas(kind, 160, 96, (ctx, w, h) => {
+      ctx.fillStyle = '#cf9e66';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < 1600; i++) {
+        ctx.fillStyle = i % 2 ? '#f9e3ae68' : '#63331c44';
+        ctx.fillRect(v() * w, v() * h, v(0.5, 2), v(0.4, 1.6));
+      }
+      for (const [u, t] of eyes) {
+        const x = u * w, y = (1 - t) * h;
+        const spot = ctx.createRadialGradient(x, y, 0, x, y, 4);
+        spot.addColorStop(0, '#5d351a');
+        spot.addColorStop(0.4, '#874924b0');
+        spot.addColorStop(1, '#96582c00');
+        ctx.fillStyle = spot;
+        ctx.fillRect(x - 4, y - 4, 8, 8);
+      }
+    });
+  }
+  add(kind, x, y, z, 0.074, 0.068, 0.094, k % 3 ? 0xffefcd : 0xe8c79d, kind, r(), r(), r());
 }
 export function restock() {
   // Vertical strips of packets, clipped to spring hooks. They crowd

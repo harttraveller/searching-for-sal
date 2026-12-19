@@ -624,6 +624,15 @@ function glowPlane() {
 // A face under the leaf: the brow, the top of the cheeks, and the eyes.
 // Built facing +z, centred on the eyes.
 function face() {
+  // Fill the gap between the brow and the moving eyes, leaving room for
+  // the blink. Only this narrow band is visible under the lifted door.
+  for (const side of [-1, 1]) {
+    add("ball", side * 0.031, H0 - 0.004, -0.016, 0.065, 0.04, 0.033,
+      0x83543b, "white", 0, 0, 0, "glow");
+    add("ball", side * 0.031, H0 - 0.001, -0.006, 0.036, 0.022, 0.0155,
+      0x553022, "white", 0, 0, 0, "glow");
+  }
+  add("ball", 0, H0 - 0.006, -0.003, 0.023, 0.036, 0.025, 0x916044, "white", -0.26, 0, 0, "glow");
   add(
     "ball",
     0,
@@ -642,8 +651,8 @@ function face() {
   add(
     "ball",
     0.026,
-    H0 + 0.014,
-    -0.022,
+    H0 + 0.0115,
+    -0.009,
     0.034,
     0.008,
     0.02,
@@ -657,8 +666,8 @@ function face() {
   add(
     "ball",
     -0.03,
-    H0 + 0.017,
-    -0.018,
+    H0 + 0.011,
+    -0.002,
     0.026,
     0.004,
     0.012,
@@ -672,8 +681,8 @@ function face() {
   add(
     "ball",
     0.03,
-    H0 + 0.017,
-    -0.018,
+    H0 + 0.011,
+    -0.002,
     0.026,
     0.004,
     0.012,
@@ -688,6 +697,9 @@ function face() {
 function eyes() {
   for (const s of [-1, 1]) {
     const x = s * 0.031;
+    // Taper the sclera at each corner with a moving upper lash line.
+    add("ball", x, H0 + 0.0056, 0.0027, 0.025, 0.003, 0.004,
+      0x42231b, "white", 0, 0, -s * 0.065, "glow");
     add(
       "ball",
       x,

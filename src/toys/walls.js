@@ -275,7 +275,8 @@ function kiteShape() {
 function kite(x, y, z, yaw, tilt, size, a, b, seed) {
   kiteShape();
   const r = generator(seed);
-  line(x, y + 0.3 * size, z, x, 3.76, z, 0.0012, 0xd8d0bc);
+  // Tie the suspension thread to the cross spar's centre at every tilt.
+  line(x, y, z, x, 3.76, z, 0.0012, 0xd8d0bc);
   group(
     x,
     y,
@@ -286,6 +287,12 @@ function kite(x, y, z, yaw, tilt, size, a, b, seed) {
       add('toyKiteHalf', 0, 0, 0, 1, 1, 1, b, 'white', 0, pi);
       line(0, 1, 0.01, 0, -1.6, 0.01, 0.012, paint.pine);
       line(-1, 0, 0.01, 1, 0, 0.01, 0.012, paint.pine);
+      for (const s of [-1, 1]) {
+        line(0, 1, 0, s, 0, 0, 0.011, 0xefd7ae);
+        line(0, -1.6, 0, s, 0, 0, 0.011, 0xefd7ae);
+        line(0, 0.38 * s, 0.01, 0, -0.18, 0.28, 0.006, 0xffeed0);
+        line(0.039 * s, 0.039, 0.027, -0.039 * s, -0.039, 0.027, 0.013, paint.red);
+      }
       // The tail, with its bows, hangs from the foot.
       let p = [0, -1.6, 0];
       for (let k = 1; k <= 12; k++) {

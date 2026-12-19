@@ -42,6 +42,33 @@ const plaque = (name, print, x, y, z, w, h) =>
 let struck = -Infinity,
   reply = -Infinity;
 function serviceBell() {
+  // Keep the complete bell together in the shop and in the isolated preview.
+  pole(0, 0.011, 0, 0.079, 0.022, ink);
+  const profile = [
+    [0.061, 0],
+    [0.066, 0],
+    [0.066, 0.004],
+    [0.064, 0.011],
+    [0.062, 0.019],
+    [0.057, 0.029],
+    [0.051, 0.038],
+    [0.041, 0.047],
+    [0.028, 0.053],
+    [0.019, 0.055],
+    [0.012, 0.058],
+    [0.008, 0.058],
+  ];
+  shapes.counterBell = new T.LatheGeometry(
+    profile.map(([u, v]) => new T.Vector2(u, v)),
+    40,
+  );
+  add('counterBell', 0, 0.024, 0, 1, 1, 1, 0xadb7bb, 'white', 0, 0, 0, 'metal');
+  pole(0, 0.081, 0, 0.014, 0.01, bronze, 'white', 'metal');
+  pole(0, 0.099, 0, 0.008, 0.029, brass, 'white', 'metal');
+  ring(0, 0.024, 0, 0.066, 0.004, brass, pi / 2);
+  ring(0, 0.009, 0, 0.078, 0.0017, bronze, pi / 2);
+  ring(0, 0.032, 0, 0.064, 0.0012, nickel, pi / 2);
+
   animateParts(
     0,
     0,
@@ -52,7 +79,12 @@ function serviceBell() {
     },
     () => {
       pole(0, 0.103, 0, 0.006, 0.031, iron);
-      pole(0, 0.117, 0, 0.018, 0.008, nickel);
+      const cap = loft('servicePlunger', [
+        [0.112, 0], [0.112, 0.015], [0.114, 0.018], [0.118, 0.018],
+        [0.12, 0.016], [0.121, 0.009], [0.121, 0],
+      ]);
+      add(cap, 0, 0, 0, 1, 1, 1, nickel, 'white', 0, 0, 0, 'metal');
+      ring(0, 0.115, 0, 0.018, 0.0009, bronze, pi / 2);
     },
     6,
   );
@@ -515,29 +547,6 @@ function counter(clock) {
     group(0.939, 1.213, -0.086, -0.262, metronome, 0.792);
     // A tarnished bell, with a handwritten card.
     group(-0.72, 1.215, 0.158, -0.137, () => {
-      pole(0, 0.011, 0, 0.079, 0.022, ink);
-      const profile = [
-        [0.061, 0],
-        [0.066, 0],
-        [0.066, 0.004],
-        [0.064, 0.011],
-        [0.062, 0.019],
-        [0.057, 0.029],
-        [0.051, 0.038],
-        [0.041, 0.047],
-        [0.028, 0.053],
-        [0.019, 0.055],
-        [0.012, 0.058],
-        [0.008, 0.058],
-      ];
-      shapes.counterBell = new T.LatheGeometry(
-        profile.map(([u, v]) => new T.Vector2(u, v)),
-        40,
-      );
-      add('counterBell', 0, 0.024, 0, 1, 1, 1, 0xadb7bb, 'white', 0, 0, 0, 'metal');
-      pole(0, 0.081, 0, 0.014, 0.01, bronze, 'white', 'metal');
-      pole(0, 0.099, 0, 0.008, 0.029, brass, 'white', 'metal');
-      ring(0, 0.024, 0, 0.066, 0.004, brass, pi / 2);
       serviceBell();
       box(0.198, 0.057, 0, 0.207, 0.11, 0.004, cream, 'white', 0, -0.24);
       plane(

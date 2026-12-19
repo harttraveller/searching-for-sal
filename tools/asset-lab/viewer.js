@@ -1,3 +1,4 @@
+import { lens } from '../../src/lens.js';
 import { previewFaces } from '../../src/riders.js';
 import { portraitMesh } from '../../src/characters.js';
 import './style.css';
@@ -47,6 +48,16 @@ async function showAsset(asset) {
   const anchor = studioClocks[0]?.origin;
   if (!actor && anchor) eye.position.copy(anchor).add(new T.Vector3(0, 2, 6));
   if (asset.id.startsWith('gerbil')) eye.position.set(parking.silver[0], -0.09, parking.silver[1] - 2);
+  // The bank draws its interior only while the observer is at the
+  // knothole. Studio has no tree, so omit the outdoor occlusion disc.
+  const bank = asset.id === 'duet-squirrel-bank:squirrelBank';
+  if (bank && anchor) {
+    lens.height = 0.08; // The deposit and ledger are available at miniature scale.
+    eye.position.copy(anchor).add(new T.Vector3(0.06, 0.01, -0.26));
+    for (const mesh of scene.children)
+      if (mesh.name === 'duet / squirrel bank' && mesh.visible && mesh.geometry.type === 'CircleGeometry')
+        mesh.visible = false;
+  }
   // In the world an express section is translated by the renderer. Keep a
   // single car parked for inspection. Run the full train past the same point.
   const travel = asset.id === 'subway';
@@ -135,6 +146,10 @@ async function showAsset(asset) {
       u.skyGain.value = 1.12;
       u.shadeCool.value = 0.22;
     }
+    // Isolated builders have neither the train service layer nor the
+    // apartment transform used by position-dependent lighting in the game.
+    if (m.defines?.HAZE && asset.id.startsWith('express:')) m.defines.STUDIO_HEADLIGHT = 1;
+    if (m.defines?.PROJECTED && asset.id.startsWith('homes/bijou:')) m.defines.STUDIO_BIJOU = 1;
     materials.set(mesh, m);
     const geo = mesh.geometry;
     triangles += ((geo.index ?? geo.attributes.position).count / 3) * (mesh.isInstancedMesh ? mesh.count : 1);
@@ -150,6 +165,33 @@ async function showAsset(asset) {
   if (bounds.isEmpty()) throw new Error('The asset did not build any visible meshes.');
   if (!Number.isFinite(bounds.min.x + bounds.max.x + bounds.min.y + bounds.max.y + bounds.min.z + bounds.max.z))
     throw Error('The model has non-finite bounds.');
+  // A single pile of ant spoil is 30 mm across. Fitting the whole block
+  // makes even the densest of these samples disappear between pixels.
+  const sampleWidth = {
+    'ants:spoil': 0.036,
+    'ants:antSpoil': 0.036,
+    'ground/kerb:micaFlakes': 0.055,
+    'ground/kerb:mossPatches': 0.12,
+    'duet-stencil:stencil': 0.21,
+  }[asset.id];
+  if (sampleWidth) {
+    const sample = [...materials.keys()].find(m => m.isInstancedMesh && m.count && measurable(m));
+    if (sample) {
+      const matrix = new T.Matrix4();
+      sample.getMatrixAt(0, matrix);
+      const position = new T.Vector3().setFromMatrixPosition(matrix).applyMatrix4(sample.matrixWorld);
+      bounds.setFromCenterAndSize(position, new T.Vector3().setScalar(sampleWidth));
+    }
+  }
+  // Skip particles parked forty metres below the inactive oven and
+  // frame small clues independently of their distant effects.
+  const detail = {
+    'luca/fire:ovenFire': [0, 1.26, 0.19, 2.65],
+    'duet-buzzer-note:buzzerNote': [-3.8, 1.06, -14.52, 0.43],
+    'duet-prism:prism': [-4.165, 12.253, 2.767, 0.13],
+    'owl/stage:board': [-3.18, 1.3, -7.88, 0.67],
+  }[asset.id];
+  if (detail) bounds.setFromCenterAndSize(new T.Vector3().fromArray(detail), new T.Vector3().setScalar(detail[3]));
   const center = bounds.getCenter(new T.Vector3());
   const size = bounds.getSize(new T.Vector3());
   const scale = Math.max(size.x, size.y, size.z);
@@ -218,6 +260,32 @@ async function showAsset(asset) {
     }
   }
   const directions = {
+    'homes/dining:diningWall': [0.16, 0.12, -1],
+    'duet-snow-globe:figure': [0.4, 0.27, -1],
+    'duet-snow-globe:figureRig': [0.4, 0.27, -1],
+    'lease:leaseChamber': [0.1, 0.06, -1],
+    'lease:leaseChute': [1, 0.12, 0.24],
+    'homes/handy:pencilled': [-0.11, -1, 0.2],
+    'homes/bijou:light': [1, 0.15, 0.24],
+    'duet-stencil:stencil': [1, 0.12, 0.15],
+    'duet-pie-pulley:almaNote': [-0.38, 0.16, -1],
+    'duet-pie-pulley:fernNote': [0.42, 0.16, -1],
+    'manuscript:postIt': [0.05, 0.25, -1],
+    'sideb/fish:paperFish': [-1, 0.22, -0.26],
+    'fascia:rear': [0.3, 0.2, -1],
+    'fascia:guard': [0.4, 0.2, -1],
+    'duet-duck-armada:duckArmada': [-0.4, 1, -0.22],
+    'duet-back-soon:backSoon': [-1, 0.23, -0.56],
+    'duet-snow-globe:house': [-1, 0.23, -0.56],
+    'small/kit-45-47:paper': [0.12, 0.12, 1],
+    'duet-squirrel-bank:squirrelBank': [0.24, 0.08, -1],
+    'luca/fire:ovenFire': [0.33, 0.23, 1],
+    'kiosk:newsstand': [-1, 0.36, 0.55],
+    'street-furniture:walkHead': [1, 0.25, 0.56],
+    'cc-theo-tape:theoTape': [-1, 1.3, 0.24],
+    'duet-buzzer-note:buzzerNote': [1, 0.32, 0.22],
+    'small/45-3-row:row45': [-1, 0.23, -0.56],
+    'duet-bell-cufflink:link': [0.12, 1.6, 0.35],
     'brass/answers:floorSafe': [.52,.37,-1],
     'brass/answers:shortwave': [1,.22,.36],
     'brass/answers:musicBox': [.42,.78,1],
