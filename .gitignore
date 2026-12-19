@@ -1,6 +1,10 @@
 .local
 .DS_Store
 node_modules
+.chrome_profile
+tools/claude/snap
+tools/claude/shots
+
 
 # The headless test browser keeps its profile here: caches, local history
 # and machine identifiers. It is rebuilt on demand and must never be committed.
