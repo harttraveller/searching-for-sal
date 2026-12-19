@@ -1,0 +1,251 @@
+The stacks of a page stuck at "Under the street", 03:13 UTC on 19 Dec 2026
+==========================================================================
+
+The release file built from 2ecb0ad (the head builder in its old shape), in
+the tools' browser (Chrome for Testing 158.0.8127.88, V8 15.8.62.31), third
+played run of a series, examined two and a half minutes after it stopped
+with tools/claude/cloud/autopsy.sh. The browser has no symbols: under each
+frame's address stand the printable strings that the code near it points at
+(offset from the frame, then the string). They are as near to names as the
+binary gives. See "The load that sticks" in HANDOFF.md.
+
+What the kernel showed: the page's main thread asleep with 17.45 s of
+processor time behind it, waiting on a futex with no timeout; one
+ThreadPoolForeg thread of the same process running, 104 s of processor time
+and rising, making no system call in three seconds. Five samples of that
+thread a few seconds apart gave the same stack every time, the same stack
+pointer and frame pointer, and a program counter moving inside one function
+(0x...8d9cfb to 0x...8da8cf): a loop that does not end.
+
+The running thread, innermost frame first (strings within 7,000 bytes)
+----------------------------------------------------------------------
+
+== frame 0 0x5589148d9d3e
+     -2119  raw_hash_set.h
+     -2112  Invalid iterator comparison. %s
+     -2105  Comparing default-constructed hashtable iterator with a non-default-constructed hashtable iterator.
+     -2072  operator*()
+     -2049  operator++
+     +6457  base::SmallVector::Grow
+     +6972  * Removing store node 
+     +6989   to allocation 
+== frame 1 0x5589148d7fba
+     +5437  raw_hash_set.h
+     +5444  Invalid iterator comparison. %s
+     +5451  Comparing default-constructed hashtable iterator with a non-default-constructed hashtable iterator.
+     +5484  operator*()
+     +5507  operator++
+== frame 2 0x5589145da9c7
+     +4331            
+     +4376  Main budget exhausted with candidate (
+     +4669  The block containing the call is unreachable.
+     +5448  Target does not match call site; truncating block.
+     +5540  After inlining
+     +5878  Score: 
+     +6022  , Node: n
+     +6155  Generated 
+     +6186   nodes. small_budget += 
+     +6330   nodes. regular_budget += 
+     +6776  Small budget exhausted (
+== frame 3 0x558914cd59af
+     -4183  New empty block 
+     -4125    VOs (IFS): 
+     +5928  TurbolevMaglevGraphBuilding
+     +6011  TurbolevInlining
+     +6128  TurbolevLoopPeeling
+     +6245  TurbolevRangeAnalysis
+     +6330  V8.TFTurbolevPostOptimizer
+     +6349  TurbolevPostOptimizer
+     +6433  V8.TFTurbolevDeadNodeSweeping
+     +6452  TurbolevDeadNodeSweeping
+     +6533  TurbolevPrePhiUntagging
+     +6596  TurbolevPhiUntagging
+== frame 4 0x558915411d3b
+     -6856  TurboshaftLoopPeeling
+     -6756  V8.WasmInitializing
+     -6736  V8.TFTurboshaftLoopPeeling
+     -6602  Finished compiling method 
+     -6546   using Turboshaft
+     -6107  Begin compiling method 
+     -5736  Compiled function 
+     -5662   using TurboFan, took 
+     -5538   max/total bytes; bodysize 
+     -5498   codesize 
+     -5464   name 
+     -5117  Begin revec function 
+     -4911  Finished revec function 
+     -1867  V8.TFTurboshaftWasmGCOptimize
+     -1704  TurboshaftWasmGCOptimize
+     -1483  V8.TFTurboshaftWasmDeadCodeElimination
+     -1320  TurboshaftWasmDeadCodeElimination
+     -1146  graph-zone
+      +123  V8.TFTurboshaftTurbolevGraphBuilding
+      +597  V8.TFTurboshaftMachineLowering
+      +853  V8.TFTurboshaftLoadElimination
+     +1076  V8.TFTurboshaftMemoryOptimization
+     +1708  V8.TFTurboshaftWasmInJSInlining
+     +1979  V8.TurboshaftOptimize
+     +2035  V8.TFGraphCreation
+     +2056  TurboshaftTurbolevGraphBuilding
+     +2117  TurboshaftMachineLowering
+     +2156  TurboshaftLoadElimination
+     +2195  TurboshaftMemoryOptimization
+     +2931  TurboshaftWasmInJSInlining
+     +3155  V8.TFTurboshaftSpecialRPOScheduling
+     +3289  TurboshaftSpecialRPOScheduling
+     +3674  PrintTurboshaftGraph
+     +4517  codegen-zone
+     +5096  temp-zone
+     +5776  V8.TFTurboshaftDecompressionOptimization
+     +5925  TurboshaftDecompressionOptimization
+== frame 5 0x5589148df555
+      +110  V8.MaglevExecuteJob
+      +127  MaglevExecuteJob
+== frame 6 0x5589148cd901
+     -3497  RunScriptStreamingTask
+     -3490  ../../third_party/blink/renderer/bindings/core/v8/script_streamer.cc
+     -2403  v8.parseOnBackgroundParsing
+     -2352  v8.parseOnBackground
+     -1666  unoptimized-compile-ast-raw-string-zone
+     -1612  unoptimized-compile-parse-zone
+      +990  SignalAll wakeup
+     +1464  V8.RecompileConcurrent
+     +1638  V8.TurbofanTask
+     +1705  V8.OptimizeBackground
+     +2576  Signal wakeup
+     +5729  NewArray
+     +5743  Malloced operator new
+     +6448  en_US_POSIX
+[Inferior 1 (process 24743) detached]
+
+
+Read from the bottom: V8's background optimising task (V8.RecompileConcurrent,
+V8.TurbofanTask) runs the Turboshaft pipeline's first phase
+(V8.TFTurboshaftTurbolevGraphBuilding), which builds its graph with Maglev's
+front end (TurbolevMaglevGraphBuilding, TurbolevInlining, ...); frame 2 is in
+the Maglev inliner's code (its trace strings: "Main budget exhausted with
+candidate", "After inlining"); frames 1 and 0 walk a hash set
+(raw_hash_set.h, operator++) in code that sits beside the escape analysis of
+inlined allocations ("* Removing store node ... to allocation").
+
+The main thread, innermost frame first (strings within 2,500 bytes)
+--------------------------------------------------------------------
+
+#fp0 0x558914f5470e 
+       -1547  mutex.cc
+       -1540  Check %s failed: %s
+       -1533  waitp != nullptr
+       -1526  UnlockSlow is confused
+       -1474  thread should hold at least a read lock on Mutex %p %s
+       -1435  wake_list != kPerThreadSynchNull
+       -1428  unexpected empty wake list
+       -1395  pw->next == w
+       -1388  pw not w's predecessor
+       -1355  h->skip == nullptr
+       -1348  illegal skip from head
+       -1315  old_h->skip == nullptr
+       -1268  old_h == nullptr || h->maybe_unlocking
+       -1261  Mutex queue changed beneath us
+#fp1 0x558915b18e0d 
+       -2291  V8.GCPretenuringManualRequest
+       -2179  V8.GCPretenuringFeedback
+        +724  V8.GC_TIME_TO_SAFEPOINT
+#fp2 0x558915b12452 
+       -1678  V8.GC.TimeToCollectionOnBackground
+       -1664  duration
+        -791  MinorGC
+        -784  MajorGC
+        -759  allocation failure
+#fp3 0x558913d9a6a6 
+       -1486  Unassigned
+#fp4 0x558913e89137 
+       -1459  NSt4__Cr8ios_baseE
+        -693  Storing PropertyAccessInfo for 
+        -661   of property 
+        -629   on map 
+         -68  __next_prime overflow
+#fp5 0x558915b1ef92 
+       -2491  ObservablePause
+        -704  GC in old space forced by flags
+        +775  GC in old space requested
+#fp6 0x558915b202a1 
+        -145  CALL_AND_RETRY_LAST
+#fp7 0x558915b2016f 
+        +161  CALL_AND_RETRY_LAST
+#fp8 0x55891412a1d9 
+#fp9 0x558914129ee7 
+#fp10 0x5589184883f6 
+#fp11 0x55891828dc8e 
+#fp12 0x55891847ff0b 
+#fp13 0x55891847ff0b 
+#fp14 0x55891847ff0b 
+#fp15 0x55891847ff0b 
+#fp16 0x55891847ff0b 
+#fp17 0x55891847ff0b 
+#fp18 0x5589789f9a00 
+#fp19 0x5589182b112d 
+#fp20 0x558918280e69 
+#fp21 0x55891847faeb 
+#fp22 0x5589162b4d02 
+       -1793  V8.Execute
+#fp23 0x5589162b4962 
+        -865  V8.Execute
+#fp24 0x5589162b2d78 
+       -2487  UpdateCounters
+        -993  '{}' handler took {}ms
+        +791  ProcessQueue
+        +798  ../../third_party/blink/renderer/bindings/core/v8/rejected_promises.cc
+#fp25 0x5589142a49f6 
+        -939  UpdateCounters
+        +414  FunctionCall
+#fp26 0x5589142a2871 
+       -2143  v8::Context::Exit()
+       -2136  Cannot exit non-entered context
+       -1645  An invocation of the provided callback failed due to cross origin access.
+#fp27 0x55891429ff90 
+       -2430  Context::GetNumberOfEmbedderDataFields
+       -2423  Not a native context
+       -2294  Blocked script execution in '
+       -2199  ' because the document's frame is sandboxed and the 'allow-scripts' permission is not set.
+       -1057  The provided callback is not callable.
+        -903  Script execution is forbidden.
+        -537  Function
+        -530  invoke
+        +545  The provided callback is no longer runnable.
+        +836  EventHandlerNonNull
+#fp28 0x558914de1ba5 
+       -1849  CustomEventInit
+       -1774  detail
+        +373  v8::Context::Exit()
+        +380  Cannot exit non-entered context
+        +891  Overload resolution failed.
+#fp29 0x55891591005b 
+       -2361  FireAnimationFrame
+        -490  setInterval
+        -483  setTimeout
+        -355  ../../third_party/blink/renderer/core/scheduler/dom_timer.cc
+        -322  TimerHandler:setInterval
+        -315  TimerHandler:setTimeout
+        +454  TimerFire
+        +739  clearInterval
+        +746  clearTimeout
+#fp30 0x55891534ae61 
+       -1575  ProxyImpl::SetNeedsCommitOnImplThread
+       -1277  unthrottled
+       -1095  ProxyImpl::SetNeedsOneBeginImplFrameOnImplThread
+        +292  TimerBase::run
+        +462  SingleThreadProxy::NotifyReadyToDraw
+#fp31 0x558914026a95 
+       -2328  ThreadController active
+        +777  ApplicationTask
+        +784  NativeTask
+(the frames below this are the browser's message loop and the thread's start)
+
+Read from the top: a futex wait inside a mutex (mutex.cc), inside the
+garbage collector's wait for every thread to reach a safepoint
+(V8.GC_TIME_TO_SAFEPOINT), inside a minor collection started by an
+allocation that found no room (MinorGC, allocation failure,
+CALL_AND_RETRY_LAST), inside compiled JavaScript (the frames with no
+strings), run from a timer (dom_timer.cc), which is how the loader starts
+each stage. The compiler thread never reaches a safepoint, so the page
+waits for good.
