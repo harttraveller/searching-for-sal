@@ -19,6 +19,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 
 ## issues
 
+- cash register opening in book store clipping through book
 - framerate extremely low, ~20fps and jittery, significant optimization needed
 - pigeons are absolutely terrible. their legs don't move when they walk, and they go in circles without changing angle, often backwards. when they take off the unchanging pigeon asset just launches into the air. comically bad.
 - remove all references to "things that answer" as a way of refering to things that are interactive. "things that answer" is annoying claudish.
