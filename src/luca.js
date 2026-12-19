@@ -1,3 +1,4 @@
+import { hand } from './handwriting.js';
 // Wood fire, eight cuts. The dough rises at the rim and pulls back
 // at each cut. The same radial sections hold cheese, sauce and crust.
 import * as T from 'three';
@@ -35,6 +36,8 @@ import {
   stains,
 } from './printshop.js';
 import { handhold } from './perches.js';
+import { sideboard } from './luca/room.js';
+import { shaker, napkin, liftSlice } from './luca/answers-47.js';
 const { cos, sin, sqrt } = Math;
 const porcelain = 0xffedcf,
   aluminium = 0xa9aca6;
@@ -169,6 +172,8 @@ export function pie(x, y, z, scale = 1, bites = 0, hot = false) {
       ring(0, 0.008, 0, 0.29, 0.0065, 0xb1aaa1, pi / 2);
       let r = variation(955 + bites * 83);
       for (let i = bites; i < 8; i++)
+        // The first slice left can be lifted off the tray (luca/answers-47.js).
+        (i === bites && !hot ? (build) => liftSlice((i * pi) / 4, build) : (build) => build())(() =>
         group(0.003 * sin((i * pi) / 4), 0.003, 0.003 * cos((i * pi) / 4), (i * pi) / 4, () => {
           add('slice' + (i % 4), 0, 0, 0, 1, 1, 1, 0xffffff, 'baked');
           for (let j = 0; j < 2; j++) {
@@ -196,7 +201,7 @@ export function pie(x, y, z, scale = 1, bites = 0, hot = false) {
                 line(0, 0.007, -0.029, 0, 0.009, 0.023, 0.00089, 0x9da34a, 'twig');
               });
           }
-        });
+        }));
       for (let i = 0; i < bites * 4; i++) {
         const a = r(-0.287, bites * 0.785 - 0.54),
           d = r(0.089, 0.227);
@@ -263,14 +268,18 @@ export function condiment(x, z, k) {
     if (k !== 1) cellar(0.144, 0, -0.229);
     for (let i = 0; i < 3; i++) {
       let x = -0.19 + i * 0.082;
-      disk(x, 0.064, -0.28, 0.032, 0.124, 0xd2d6cb, 'white', 'bottleglass');
-      const h = 0.047 + 0.027 * sin(7 * i + k);
-      disk(x, h / 2 + 0.008, -0.28, 0.028, h, [0x7d8622, 0xc62b0c, 0xffeaac][i]);
-      disk(x, 0.115, -0.28, 0.033, 0.023, aluminium);
-      for (let j = 0; j < 6; j++)
-        disk(x + 0.017 * cos(j * 1.047), 0.127, -0.28 + 0.017 * sin(j * 1.047), 0.003, 0.001, iron);
+      // Picked up and shaken over the cloth (luca/answers-47.js).
+      shaker(x, -0.28, i, () => {
+        disk(x, 0.064, -0.28, 0.032, 0.124, 0xd2d6cb, 'white', 'bottleglass');
+        const h = 0.047 + 0.027 * sin(7 * i + k);
+        disk(x, h / 2 + 0.008, -0.28, 0.028, h, [0x7d8622, 0xc62b0c, 0xffeaac][i]);
+        disk(x, 0.115, -0.28, 0.033, 0.023, aluminium);
+        for (let j = 0; j < 6; j++)
+          disk(x + 0.017 * cos(j * 1.047), 0.127, -0.28 + 0.017 * sin(j * 1.047), 0.003, 0.001, iron);
+      });
     }
     if (k === 1) {
+      napkin(0.129, 0.135, -0.242, 0.115);
       eased(0.129, 0.076, -0.242, 0.161, 0.152, 0.137, aluminium, 0.115);
       box(0.129, 0.085, -0.171, 0.126, 0.066, 0.004, iron, 'white', 0.115);
       box(0.131, 0.103, -0.15, 0.119, 0.077, 0.006, porcelain, 'white', 0.115, -0.39);
@@ -427,7 +436,10 @@ export function woodbox() {
 export function makeLine() {
   group(-2.735, 0, -2.753, pi / 2, () => {
     handhold('Luca’s marble', point(0, 0, 0), point(1, 0, 0), 4.466, 1.138, 1.1965, false, -0.299);
-    wall(0, 0.552, 0, 4.314, 1.104, 1.04, 0xfff3dd, 'brick');
+    // Tiled on the customer's side; open shelves on the working side (luca/aisle.js).
+    box(0, 0.552, 0.21, 4.314, 1.104, 0.62, 0xfff3dd, 'brick');
+    for (const s of [-1, 1]) box(s * 2.15, 0.552, -0.2, 0.03, 1.104, 0.62, 0x9a9c98, 'white', 0, 0, 0, 'metal');
+    solid(0, 0.552, 0, 4.314, 1.104, 1.04);
     box(0, 1.152, 0, 4.466, 0.089, 1.138, 0xe5d4bd, 'stone');
     for (let z of [-0.521, 0.521]) for (let y of [0.056, 1.069]) box(0, y, z, 4.327, 0.089, 0.019, 0x792c1b);
     for (let i = 0; i < 18; i++)
@@ -453,7 +465,7 @@ export function makeLine() {
         0.064,
         '#fff1cc',
         '#962519',
-        'Georgia',
+        'hand:luca:felt',
       );
     for (let k = 0; k < 8; k++)
       group(-1.694, 1.1965 + 0.066 * k, 0.058, 0.031 * sin(k * 4.41), () => {
@@ -473,7 +485,7 @@ export function makeLine() {
         if (k === 7)
           flat(
             'hotPie',
-            'L U C A ’ S|★       ★       ★|WEST VILLAGE|HOT • FRESH • 1967',
+            'L U C A ’ S|★       ★       ★|CHELSEA 2-0147|WE DELIVER • SINCE 1967',
             0,
             0.066,
             0,
@@ -485,10 +497,7 @@ export function makeLine() {
           );
       });
     print(0.61, y, 0.062, 0.887, 0.81, 'dusted', 0.26, -pi / 2);
-    group(0.538, y, 0.096, 0.326, () => {
-      disk(0, 0.013, 0, 0.155, 0.024, 0xffdd9f);
-      ring(0, 0.024, 0, 0.141, 0.016, 0xffe9cd, pi / 2);
-    });
+    // The stretched round on the flour is pressed by hand: luca/aisle.js.
     // San Marzano puree, a ladle, a damp towel and a board drawer.
     group(1.062, y, 0.111, 0, () => {
       ball(0, 0.068, 0, 0.277, 0.156, 0.277, aluminium);
@@ -525,7 +534,7 @@ export function makeLine() {
         0.06,
         '#ffebc6',
         '#1e2d31',
-        'Courier',
+        'hand:luca:felt',
         0,
         -0.041,
       );
@@ -537,12 +546,12 @@ export function wallMemories() {
   framed(0, 2.17, 2.154, -7.72, 1.435);
   sign('openLuca', 'LUCA  &  MARA      •      1967', 2.17, 1.523, -7.679, 0.832, 0.089, '#f4ebd8', '#423120');
   const guests = [
-    'Zio Carlo, ’69',
-    'To you, Ma',
-    'Grazie! — Gio',
-    'One year today',
-    'Aldo ’76',
-    'Don’t forget us!',
+    'Zio Carlo, Bari ’69',
+    'For Mara — Tony B.',
+    'Lions Club ’74',
+    'Opening night 3/9/67',
+    'Aldo, Pier 40',
+    '6th Pct. softball ’81',
   ];
   for (let i = 0; i < 6; i++) {
     let x = 2.17 + (i % 2 ? 1 : -1) * (0.896 + 0.062 * cos(i * 7)),
@@ -555,7 +564,7 @@ export function wallMemories() {
       () => {
         box(0, 0, 0, 0.269, 0.319, 0.009, porcelain);
         photograph([15, 6, 7, 8, 13, 10][i], 0, 0.021, 0.006, 0.245);
-        sign('lucaSigned' + i, guests[i], 0, -0.124, 0.006, 0.243, 0.047, '#fff3de', '#362927', 'cursive');
+        sign('lucaSigned' + i, guests[i], 0, -0.124, 0.006, 0.243, 0.047, '#fff3de', '#362927', 'hand:' + guests[i]);
         pole(0, 0.141, 0.01, 0.006, 0.011, brass);
       },
       1,
@@ -593,11 +602,10 @@ export function wallMemories() {
   box(2.17, 3.109, -7.362, 1.172, 0.022, 0.108, 0xffd68a, 'white', 0, 0, 0, 'glow');
   // The house stacks clean plates and water just inside the handoff.
   group(2.269, 0, -7.394, 0, () => {
-    wall(0, 0.463, 0, 1.967, 0.926, 0.566, 0x782e1b, 'wood');
+    // Hollow, with a shelf in each of its three bays: sideboard() in luca/room.js.
+    sideboard();
     box(0, 0.966, 0, 2.033, 0.085, 0.63, 0xc7bb9d, 'stone');
     for (let j = 0; j < 3; j++) {
-      box((j - 1) * 0.626, 0.485, 0.292, 0.582, 0.753, 0.036, 0x8e4c23, 'wood');
-      ball((j - 1) * 0.626 + 0.189, 0.773, 0.324, 0.052, 0.052, 0.052, brass);
       for (let k = 0; k < 6 + j * 3; k++)
         disk((j - 1) * 0.329, 1.0195 + k * 0.018, 0.026, 0.134, 0.015, porcelain);
     }
@@ -666,16 +674,16 @@ export function pizzaBoard() {
       c.strokeRect(36, 34, W - 72, H - 68);
       c.textBaseline = 'alphabetic';
       c.textAlign = 'left';
-      c.font = 'italic bold 96px Georgia';
+      c.font = hand('luca', 96, 'chalk');
       c.fillText('Luca’s', 78, 138);
-      c.font = 'bold 30px Georgia';
+      c.font = hand('luca', 30, 'chalk');
       c.fillText('P I Z Z E R I A', 402, 98);
-      c.font = 'italic 27px Georgia';
+      c.font = hand('luca', 27, 'chalk');
       c.fillText('wood fire since 1967  ·  47 Hudson Street', 402, 138);
       c.textAlign = 'right';
-      c.font = 'bold 34px Georgia';
+      c.font = hand('luca', 34, 'chalk');
       c.fillText('CASH ONLY', W - 80, 100);
-      c.font = 'italic 25px Georgia';
+      c.font = hand('luca', 25, 'chalk');
       c.fillText('pies to go, allow fifteen minutes', W - 80, 138);
       c.fillRect(78, 162, W - 156, 3);
       const wide = 348,
@@ -685,11 +693,11 @@ export function pizzaBoard() {
       const head = (title, note) => {
         y += 18;
         c.textAlign = 'left';
-        c.font = 'bold 31px Georgia';
+        c.font = hand('luca', 31, 'chalk');
         c.fillText(title, x, y);
         if (note) {
           c.textAlign = 'right';
-          c.font = 'italic 22px Georgia';
+          c.font = hand('luca', 22, 'chalk');
           c.fillText(note, x + wide, y);
         }
         c.fillRect(x, y + 10, wide, 2);
@@ -697,7 +705,7 @@ export function pizzaBoard() {
       };
       const row = (item, price, second) => {
         c.textAlign = 'left';
-        c.font = (item.startsWith(' ') ? 'italic 23px' : '26px') + ' Georgia';
+        c.font = hand('luca', item.startsWith(' ') ? 23 : 26, 'chalk');
         c.fillText(item, x, y);
         if (price) {
           const from = x + c.measureText(item).width + 10;
@@ -789,9 +797,9 @@ export function pizzaBoard() {
       c.lineWidth = 2;
       c.strokeRect(x - 10, y - 30, wide + 20, 278);
       c.textAlign = 'center';
-      c.font = 'bold 27px Georgia';
+      c.font = hand('mara', 27, 'chalk');
       c.fillText('THIS WEEK', x + wide / 2, y + 8);
-      c.font = 'italic 24px Georgia';
+      c.font = hand('mara', 24, 'chalk');
       [
         'Softball Thursday at Pier 40.',
         'Anybody in a Hudson jersey',
@@ -819,7 +827,7 @@ export function pizzaBoard() {
         c.stroke();
       }
       c.textAlign = 'left';
-      c.font = 'italic 23px Georgia';
+      c.font = hand('mara', 23, 'chalk');
       c.fillText('Telephone  CHelsea 2-0147', x - 4, y + 322);
       c.fillText('Ask for Mara.', x - 4, y + 354);
     },

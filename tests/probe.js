@@ -23,6 +23,7 @@ import { stops, westJunction, eastJunction, feederY } from './conduit.js';
 import { textures } from './render.js';
 import { stairsPath, entryPaths } from './route.js';
 import { plans, stairPortal, building, headhouses, yardDoor, yardOpen } from './geography.js';
+import { bayOf } from './lifts.js';
 // Appended only by "node build.mjs --test". Tests use the real geometry,
 // collision checks, camera transform and tag ray rather than a mocked room.
 window.probe = {
@@ -396,10 +397,13 @@ window.probe = {
         const { door, name } = storeInfo(i, left);
         const [x, z] = world(i, left, door, -1.22);
         this.at(x, z, left ? Math.PI / 2 : -Math.PI / 2, 0, 2);
-        const [u, v] = world(i, left, 0, 8.18);
+        // The hall is open now: look along the stair lane at the first riser.
+        const plan = plans[building(i, left)],
+          f = plan.flights[0];
+        const [u, v] = world(i, left, plan.dir * (plan.starts[0] - 1), (f.d0 + f.d1) / 2);
         const testRay = new T.Raycaster(
-          new T.Vector3(u, 0.58, v),
-          new T.Vector3(left ? -1 : 1, 0, 0),
+          new T.Vector3(u, 0.08, v),
+          new T.Vector3(0, 0, (left ? -1 : 1) * plan.dir),
           0.55,
           1.7,
         );
@@ -418,21 +422,24 @@ window.probe = {
         const room = { i, left };
         const first = stairsPath(room, 0)[0];
         const plan = plans[building(i, left)];
-        // Test both directions against the actual slope. At a return
-        // landing the down and up signs must both lead to the same end.
-        for (const up of [true, false]) {
-          const { direction, approach, end } = stairPortal(plan, up);
-          const lane = up ? plan.near : plan.far;
-          const start = up ? floors[0] : floors[1];
-          const endPoint = world(i, left, end - direction * 0.17, lane);
-          const landing = world(i, left, approach, lane);
-          if (
-            (approach - end) * direction < 0.3 ||
-            !clear(fits, [...landing, start], [...world(i, left, approach, plan.hall), start], heights[0]) ||
-            (elevation(...endPoint, start) - start) * (up ? 1 : -1) <= 0
-          )
-            failures.push(name + ' wrong ' + (up ? 'up' : 'down') + ' arrow');
-        }
+        // Test both ends of every flight against the actual slope: the foot
+        // opens off the landing and climbs, the head opens off the landing
+        // above and falls. A return stair's head is beside its foot.
+        for (let level = 0; level < 5; level++)
+          for (const up of [true, false]) {
+            if (up ? level === 4 : level === 0) continue;
+            const { direction, approach, end } = stairPortal(plan, up, level);
+            const lane = up ? plan.near : plan.far;
+            const start = floors[level];
+            const endPoint = world(i, left, end - direction * 0.17, lane);
+            const landing = world(i, left, approach, lane);
+            if (
+              (approach - end) * direction < 0.3 ||
+              !clear(fits, [...landing, start], [...world(i, left, approach, plan.hall), start], heights[0]) ||
+              (elevation(...endPoint, start) - start) * (up ? 1 : -1) <= 0
+            )
+              failures.push(name + (up ? ' stair foot ' : ' stair head ') + level);
+          }
         const regular = route(fits, -0.474, 9.43, 0, heights[0], [name, ...first]);
         let start = [-0.474, 9.43, 0];
         for (const p of [...(regular || []), first]) {
@@ -441,14 +448,15 @@ window.probe = {
         }
         for (let j = 0; j < floors.length; j++) {
           if (j) {
-            const stairs = stairsPath(room, j - 1);
-            for (let k = 1; k < stairs.length; k++)
-              for (const h of heights) {
+            for (const h of heights) {
+              const stairs = stairsPath(room, j - 1, h);
+              for (let k = 1; k < stairs.length; k++) {
                 const a = stairs[k - 1],
                   b = stairs[k];
                 if (!clear(fits, a, b, h) || !clear(fits, b, a, h))
                   failures.push(name + ' stairs ' + [j, k, h]);
               }
+            }
           }
           for (const { inside, outside, closed } of entryPaths(room, j)) {
             for (const h of heights) {
@@ -476,8 +484,17 @@ window.probe = {
           for (const side of [-1, 1]) {
             const x = side < 0 ? start : end;
             const u = (x + side * 5) * 0.5;
-            if (5 - side * x > 1.1 && !clear(fits, level(u, 6.58), level(u, 10.34), h))
+            // On one side the freight lift's machine room stands at the rear.
+            // There the way ends at its front wall, and nobody too big to
+            // pass under its padlocked door may stand inside it.
+            const id = building(i, left),
+              bay = bayOf(id),
+              v = u * plans[id].dir;
+            const machines = bay && v > bay[0] - 0.3 && v < bay[1] + 0.3;
+            if (5 - side * x > 1.1 && !clear(fits, level(u, 6.58), level(u, machines ? bay[2] - 0.45 : 10.34), h))
               failures.push('roof to rear ' + [i, left, u, h]);
+            if (machines && h > 0.08 && fits(...level(u, (bay[2] + bay[3]) / 2).slice(0, 2), h, yRoof))
+              failures.push('machine room open ' + [i, left, u, h]);
             if (fits(...level(u, 10.941).slice(0, 2), h, yRoof))
               failures.push('rear railing ' + [i, left, u, h]);
           }
@@ -597,6 +614,14 @@ window.probe = {
           from = y;
         }
         if (Math.abs(from - top) > 0.001) failures.push('top ' + id);
+        if (id === 0 && h === heights[0]) {
+          const camera = eye.clone();
+          camera.position.set(p.x, top + h * 0.923, p.z);
+          camera.lookAt(-8.046, 19.243, 14.506);
+          const hatch = withinReach(camera);
+          if (!ride.atTank || !hatch?.fromLadder || hatch.title !== 'Lift the hatch')
+            failures.push('water tank hatch from the last rung');
+        }
         ride.engage();
         for (let k = 0; k < 360 && ride.active; k++) from = ride.travel(p, 1 / 60, h, false);
         if (Math.abs(from - yRoof) > 0.001 || ride.active || Math.abs(p.x - origin) > 0.001)
@@ -717,6 +742,19 @@ window.probe = {
     if (withinReach(eye)?.title !== 'Check meter') failures.add('Unreachable meter');
     this.at(5.641, -4.364, 1.64, -0.618);
     if (withinReach(eye)?.title === 'Check meter') failures.add('Meter through car');
+    // Aim from free standing points, with the current cars, trees and roof furniture.
+    for (const [x, z, floor, tx, ty, tz, title] of [
+      [4.339, -12.938, -0.12, 4.339, 1.12, -14.25, 'Write in the dust'],
+      [9.968, -0.035, 0, 8.867, 0.894, 0.6, 'Read the note'],
+      [11.551, -17.121, 0, 10.854, 1.27, -17.121, 'Lift the cicada shell off the bark'],
+      [21.992, 15.32, 13.55, 22.575, 13.85, 16.55, 'Lift the brick'],
+      [22.346, -11.395, 0, 21.243, 1.3725, -12.032, 'Strike the tuning fork'],
+    ]) {
+      const camera = eye.clone();
+      camera.position.set(x, footing(x, z, floor, 1.75) + 1.75 * 0.923, z);
+      camera.lookAt(tx, ty, tz);
+      if (!fits(x, z, 1.75, floor) || withinReach(camera)?.title !== title) failures.add('Unreachable ' + title);
+    }
     // Aim just inside the front lip of each key. Test all 88 note
     // names against the controls from the player's real bench height.
     let whiteKey = 0;
@@ -773,26 +811,36 @@ window.probe = {
       const start = index(-0.474, 9.43),
         status = new Uint8Array(layer * floors.length),
         q = new Int32Array(layer * floors.length);
-      const ys = new Float32Array(q.length);
+      // One place can hold two surfaces within a storey: the floor under the
+      // capping of a stair's wall string, and the capping itself. The flood
+      // reaches the lower one first, so let a later arrival well above it
+      // count as a new place. Heights travel with the queue for that.
+      const ys = new Float32Array(q.length),
+        qy = new Float32Array(q.length);
       q[0] = start;
       status[start] = 2;
       let end = 1;
       for (let head = 0; head < end; head++) {
         const i = q[head] % layer;
-        const base = ys[q[head]];
+        const base = qy[head];
         for (const j of [i + 1, i - 1, i - w, i + w]) {
           const x = (j % w) * step - 24,
             z = Math.floor(j / w) * step - 24;
-          const y = elevation(x, z, base),
+          const y = elevation(x, z, base, h),
             k = j + floorIndex(y) * layer;
-          if (status[k] || Math.abs(y - base) > 0.161) continue;
-          status[k] = fits(x, z, h, base) ? 2 : 1;
-          if (status[k] === 2) {
-            if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
-              throw Error('Escaped block at ' + [x, y, z]);
-            ys[k] = y;
-            q[end++] = k;
+          if (!(Math.abs(y - base) <= 0.161)) continue;
+          const seen = status[k];
+          if (seen && !(y > ys[k] + 0.1)) continue;
+          if (!fits(x, z, h, base)) {
+            if (!seen) (status[k] = 1), (ys[k] = y);
+            continue;
           }
+          if (x < -22.09 || x > 33.421 || (y > 0 && (x < -15.5 || x > 26.75)) || z < -23.2 || z > 17.2)
+            throw Error('Escaped block at ' + [x, y, z]);
+          status[k] = 2;
+          ys[k] = y;
+          qy[end] = y;
+          q[end++] = k;
         }
       }
       for (const s of spots) {
@@ -814,13 +862,20 @@ window.probe = {
           updateStreet(clock, characterTime, streetMotion);
           ok = tag() && won;
         }
-        const p = route(fits, -0.474, 9.43, 0, heights[0], s);
-        let a = [-0.474, 9.43, 0],
-          valid = !!p;
-        for (const b of [...(p || []), [x, z, elevation(x, z, level)]]) {
-          valid = valid && clear(fits, a, b, h);
-          a = b;
-        }
+        // Up a flight each size keeps to its own line: the treads for the
+        // tall, the wall string for the small. So where the tall visitor's
+        // route will not carry a small one, the small visitor's own must.
+        const walkable = (p) => {
+          let a = [-0.474, 9.43, 0],
+            valid = !!p;
+          for (const b of [...(p || []), [x, z, elevation(x, z, level, h)]]) {
+            valid = valid && clear(fits, a, b, h);
+            a = b;
+          }
+          return valid;
+        };
+        const tall = route(fits, -0.474, 9.43, 0, heights[0], s);
+        const valid = !!tall && (walkable(tall) || (h < heights[0] && walkable(route(fits, -0.474, 9.43, 0, h, s))));
         report.push({ name: s[0], reachable: ok, free: fits(x, z, h, level), route: valid });
       }
     }

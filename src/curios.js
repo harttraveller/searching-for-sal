@@ -78,7 +78,7 @@ export function onBicycle() {
       0.109,
       0.058,
       0xffffff,
-      label('rosemary', 'ROSEMARY|$4.50', '#dbb47b', '#352217', 'Georgia', 1.89),
+      label('rosemary', 'ROSEMARY|$4.50', '#dbb47b', '#352217', 'hand:curio stall:felt', 1.89),
       pi,
       -0.24,
       0.157,
@@ -119,6 +119,10 @@ export function onBicycle() {
           c.arc(x + (y < -60 ? 0 : 12), y, 4, 0, tau);
           c.fillStyle = '#433739';
           c.fill();
+          if (j === 4) {
+            c.font = 'bold 10px Arial';
+            c.fillText(['14 St', 'Christopher St', 'Houston St', 'Canal St', 'Franklin St', 'Chambers St', 'Cortlandt St', 'Rector St'][i], x + 22, y + 4);
+          }
         }
       }
       c.restore();
@@ -126,7 +130,7 @@ export function onBicycle() {
       c.fillRect(0, 0, w, 41);
       c.fillStyle = '#fff2d5';
       c.font = 'bold 24px Arial';
-      c.fillText('Subway Map', 12, 28);
+      c.fillText('NYC SUBWAY  •  2026', 12, 28, w - 20);
     },
     false,
     55800,
@@ -196,7 +200,7 @@ export function onBicycle() {
       },
       3,
     );
-    touch(0, 0.017, 0, 0.064, 1.455, 'Ring bike bell', (audio) => {
+    touch(0, 0.017, 0, 0.08, 2.2, 'Ring bike bell', (audio) => {
       if (performance.now() - at < 400) return;
       at = performance.now();
       audio.bicycle();

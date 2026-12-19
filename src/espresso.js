@@ -1,5 +1,6 @@
 import {
   add,
+  animateParts,
   ball,
   box,
   canvas,
@@ -16,6 +17,8 @@ import {
 } from './render.js';
 import { iron, cream, brass, steam } from './block.js';
 import { handhold, ledge } from './perches.js';
+import { mover } from './works.js';
+import { touch } from './touch.js';
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { flat, paperOnWall as sign, ink, stains, ellipse, photograph, framed, print } from './printshop.js';
@@ -265,20 +268,20 @@ export function board() {
     let r = variation(4839);
     const items = [
       ['TEACHING|CELLO   &   PIANO|Beginners welcome|48 HUDSON     3F', '#ffe6c7', '#6d2420'],
-      ['BIJOU|NIGHT FARE|SATURDAY|last show 11 pm', '#1e3a3e', '#fad98d'],
-      ['SEEKING A ROOM?|Ask Manny|at the pier.', '#fff086', '#542613'],
-      ['LOST   /   SILVER|oval cufflink|two initials|Reward at no. 51', '#a5d8cb', '#322226'],
+      ['BIJOU|THE THIRD MAN|Fri  &  Sat   7 • 9:30|$9  •  cash only', '#1e3a3e', '#fad98d'],
+      ['CHESS LESSONS|$15 the hour|any level|Manny, Pier 46', '#fff086', '#542613'],
+      ['LOST   /   SILVER|oval cufflink|two initials|Reward at no. 47', '#a5d8cb', '#322226'],
       ['FRESH NO. 1|O A X A C A|cupping     nov. 3', '#91392d', '#efc782'],
       ['VILLAGE OPEN|Saturdays|3 pm   /   Chess|Bring a clock', '#eb9c4d', '#3b271b'],
       ['FOR SALE|Upright piano|you move it|Ask at the Owl', '#ece3cc', '#30292d'],
       ['THURSDAY|Guess the move|black to play|Lenox Books', '#fcf0c7', '#352544'],
       ['JUNE  LEE|T R I O|TONIGHT   •   9|49 Hudson', '#1d263b', '#e9a474'],
-      ['Saturday only|ALTERATIONS|48   •   4th floor', '#f2d6e7', '#57395e'],
-      ['Returning gloves?|Leave with Lou|45 Hudson', '#afd5e5', '#22273b'],
-      ['VILLAGE GAZETTE|press tours|Friday       4 pm', '#ffebd0', '#8c280e'],
-      ['What grows in|your tree pit?|Meet Ruth 10AM', '#254735', '#ffeda2'],
+      ['ALTERATIONS|M. Adler|48   •   2nd floor', '#f2d6e7', '#57395e'],
+      ['FOUND  10/26|child’s glove, red|on the hydrant|ask at the counter', '#afd5e5', '#22273b'],
+      ['VILLAGE GAZETTE|classifieds $1 a word|copy by Monday noon|49 Hudson', '#ffebd0', '#8c280e'],
+      ['TREE PIT CLEAN-UP|Sat 10 AM|bring gloves|Hudson St. Block Assn.', '#254735', '#ffeda2'],
       ['WANTED|used slide projector|Ask at Side B', '#ebcc6c', '#422f17'],
-      ['HAVE YOU SEEN|a red scarf?|I left it outside.', '#eadfd0', '#ab281b'],
+      ['SUBLET  Dec–Feb|studio, Bank St.|$1,900 incl. heat|no pets', '#eadfd0', '#ab281b'],
     ];
     for (let [i, [words, bg, fg]] of items.entries()) {
       let x = (i % 5) * 0.633 - 1.265 + r(-0.068, 0.068),
@@ -292,14 +295,14 @@ export function board() {
         0,
         () => {
           sign('postHere' + i, words, 0, 0, 0, w, h, bg, fg, i % 3 ? 'Georgia' : 'Courier');
-          if (i === 3 || i === 6 || i === 13)
+          if (i === 3 || i === 6 || i === 13 || i === 14)
             for (let k = 0; k < 10; k++) {
               if (i === 3 && (k === 2 || k === 3)) continue;
               let X = (k - 4.5) * w * 0.1;
               box(X, -h * 0.5 - 0.039, 0.002, w * 0.09, 0.084, 0.005, white);
               sign(
-                'callBells',
-                '212 • 0147',
+                'callBells' + i,
+                { 3: '212 • 0163', 6: '212 • 0158', 13: '212 • 0131', 14: '212 • 0176' }[i],
                 X,
                 -h * 0.5 - 0.039,
                 0.005,
@@ -349,6 +352,8 @@ function gauge() {
     ellipse(c, 0, 0, 9, 9, '#271920');
   });
 }
+// The grinder's last dose, by the wall clock.
+const grinding = { since: -99, wheel: null };
 export function machine() {
   gauge();
   group(-2.477, 0, -3.388, pi / 2, () => {
@@ -396,9 +401,22 @@ export function machine() {
   group(-2.409, 1.099, -3.501, pi / 2, () => {
     eased(0, 0.043, 0.031, 0.327, 0.089, 0.411, green);
     eased(0, 0.282, -0.047, 0.281, 0.448, 0.253, green);
-    pole(0, 0.514, -0.047, 0.145, 0.039, silver);
-    for (let i = 0; i < 28; i++)
-      pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
+    // The dose wheel turns while the burrs run (coffee/bar.js works it).
+    grinding.wheel = animateParts(0, 0.513, -0.047, (m) => {
+      const t = performance.now() / 1000 - grinding.since;
+      m.makeRotationY(t < 2.4 ? t * 7 : 0);
+      return t > 2.4;
+    }, () => {
+      pole(0, 0.514, -0.047, 0.145, 0.039, silver);
+      for (let i = 0; i < 28; i++)
+        pole(0.144 * cos(0.2244 * i), 0.513, -0.047 + 0.144 * sin(0.2244 * i), 0.007, 0.031, iron);
+    });
+    touch(0, 0.45, 0.05, 0.16, 1.5, () => (performance.now() / 1000 - grinding.since < 2.4 ? 'Grinding' : 'Grind a dose'), (audio) => {
+      if (performance.now() / 1000 - grinding.since < 2.4) return;
+      grinding.since = performance.now() / 1000;
+      grinding.wheel.asleep = false;
+      audio.coffee?.('grind');
+    });
     add('cap', 0, 0.69, -0.047, 0.285, 0.331, 0.285, 0xe9ebe7, 'white', pi, 0, 0, 'bottleglass');
     add('cap', 0, 0.618, -0.047, 0.225, 0.181, 0.225, 0x472b1f, 'white', pi);
     pole(0, 0.86, -0.047, 0.151, 0.034, ebony);
@@ -434,9 +452,26 @@ export function pastry() {
     pole(0, 0.104, 0, 0.037, 0.184, brass);
     pole(0, 0.199, 0, 0.283, 0.029, white);
     ring(0, 0.213, 0, 0.274, 0.008, copper, pi / 2);
-    add('ovenDome', 0, 0.313, 0, 0.571, 0.469, 0.571, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
-    add('round', 0, 0.269, 0, 0.572, 0.108, 0.572, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
-    ball(0, 0.574, 0, 0.083, 0.078, 0.083, brass);
+    // The dome lifts off by its knob, and goes back.
+    mover(
+      0,
+      0.214,
+      0,
+      (m, s) => m.makeRotationX(-0.35 * s).setPosition(0, 0.3 * s, -0.06 * s),
+      {
+        title: ['Lift the cake dome', 'Put the dome back'],
+        sound: 'none',
+        kind: 'lid',
+        time: 0.6,
+        reach: 1.6,
+        then: (open, audio) => audio.coffee?.('dome', open ? 1 : 0),
+      },
+      () => {
+        add('ovenDome', 0, 0.313, 0, 0.571, 0.469, 0.571, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
+        add('round', 0, 0.269, 0, 0.572, 0.108, 0.572, 0xe0f1f1, 'white', 0, 0, 0, 'vitrine');
+        ball(0, 0.574, 0, 0.083, 0.078, 0.083, brass);
+      },
+    );
     for (let i = -1; i <= 1; i++) {
       let x = i * 0.141;
       ball(x, 0.259, -0.091, 0.126, 0.089, 0.136, 0xb26524);
@@ -473,7 +508,7 @@ export function pastry() {
       0.114,
       '#233332',
       '#ffe2ac',
-      'cursive',
+      'hand:village coffee counter:chalk',
     );
   });
   group(-1.57, 0, -2.897, 0.917, () => {

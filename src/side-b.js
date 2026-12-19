@@ -1,4 +1,4 @@
-import { shipping, till } from './printshop.js';
+import { shipping } from './printshop.js';
 import * as T from 'three';
 import {
   add,
@@ -14,10 +14,23 @@ import {
   shapes,
   canvas,
   animateParts,
+  capture,
   point,
   pi,
 } from './render.js';
+import { warmth, dryingRoom } from './sideb/amp.js';
+import { listeningDesk } from './sideb/deck.js';
+import { cashDesk } from './sideb/counter.js';
+import { paperFish } from './sideb/fish.js';
+import { reelDeck } from './sideb/reel.js';
+import { windows, tearOffs } from './sideb/window.js';
+import { slip } from './sideb/sheet.js';
+import { brolly, sideBDoor } from './sideb/answers.js';
+import { drawOut } from './sideb/first-bins.js';
+import { cellarDoor, musiciansCards } from './sideb/back.js';
 import { handhold } from './perches.js';
+import { swing } from './works.js';
+import { hangOn } from './art/hanging.js';
 import { variation } from './street-trees.js';
 import { cream, brass, iron } from './block.js';
 import { eased } from './edges.js';
@@ -66,7 +79,26 @@ function bin(x, z, num, width, price, deep = 0.663) {
         r(-0.029, 0.031),
       );
     }
-    jacket(num + j, X, 1.044, z + deep / 2 - 0.114, -0.182);
+    // The front sleeve tips forward on its bottom edge to show the next.
+    const zf = z + deep / 2 - 0.114;
+    const flip = swing(
+      X,
+      0.888,
+      zf + 0.029,
+      0.78,
+      {
+        axis: 'x',
+        title: ['Flip through', 'Let it fall back'],
+        sound: 'none',
+        kind: 'sleeve',
+        time: 0.32,
+        reach: 1.4,
+        then: (open, audio) => audio.sideB?.('flip', open),
+      },
+      () => jacket(num + j, X, 1.044, zf, -0.182),
+    );
+    // Seven rows hold records that can be drawn out (sideb/first-bins.js).
+    if (!drawOut(num + j, X, zf - 0.017, flip)) jacket((num + j + 41) % 100, X, 1.044, zf - 0.017, -0.182);
     const h = 1.242 + r(0, 0.029);
     box(X, h - 0.176, z - 0.067, 0.307, 0.35, 0.008, cream);
     box(X - 0.058, h + 0.015, z - 0.067, 0.201, 0.066, 0.008, cream);
@@ -149,7 +181,7 @@ function racks() {
                 pi / 2 - 0.114,
               );
               ball(x, y, 0.084, 0.009, 0.008, 0.012, 0x191716);
-            } else if (i % 8 !== 0) jacket((i * 29 + 37) % 100, x, h + 0.19, 0.026, -0.172, 0.329);
+            } else if (i % 8 !== 0 && i < 100) jacket((i * 29 + 37) % 100, x, h + 0.19, 0.026, -0.172, 0.329);
             else {
               for (let k = 0; k < 32; k++)
                 box(
@@ -217,12 +249,12 @@ function racks() {
         const id = j + (s < 0 ? 0 : 3),
           x = -0.784 + j * 0.739;
         const words = [
-          'A dance floor filler|Ask for the B side',
+          'Blue Note 4003, mono, ear in wax|$140 firm',
           'MINT MONO|no holds',
-          'June Lee Trio|Track 3 — Night Owl',
-          'Sal played this song|at his wedding',
-          'Local pressing|only 200 copies',
-          'Sounds better loud|ask us for headphones',
+          'Signed by June Lee, 2019|$22',
+          'Blue Train, 1957. Side 2 ticks|through Lazy Bird.  $85',
+          'Bocas, Live at the Gaslight|private press, 1971.  $60',
+          'Japanese press, obi intact|play it at the desk first',
         ][id];
         box(x, 1.007, 0.291, 0.291, 0.137, 0.007, 0xefd66a, 'white', 0, 0, 0.034);
         sign('staffLP' + id, words, x, 1.011, 0.295, 0.256, 0.107, null, '#1c2333', 'Georgia', 0, 0.034);
@@ -345,6 +377,8 @@ function dollarCrate() {
     for (let s of [-1, 1]) {
       wall(0.351 * s, 0.158, 0, 0.021, 0.317, 0.56, wood, 'wood');
       for (let i = 0; i < 3; i++) wall(0.24 * s, 0.044 + 0.092 * i, 0.278, 0.211, 0.082, 0.018, wood, 'wood');
+      // The lot on each side tips toward the middle when flipped through.
+      swing(0.171 * s, 0.012, 0, 0.3 * s, { axis: 'z', title: ['Flip through', 'Let it fall back'], sound: 'none', kind: 'thing', reach: 1.5, then: (o, audio) => audio.westAnswers?.('box', o ? 1 : 0) }, () => {
       for (let j = 0; j < 18; j++)
         box(
           (0.171 + j * 0.0093) * s,
@@ -359,6 +393,7 @@ function dollarCrate() {
           s * 0.024,
           -s * 0.042,
         );
+      });
       group(0.145 * s, 0.177, -0.078, (-s * pi) / 2, () => jacket(s === 1 ? 0 : 27, 0, 0, 0, -0.056));
     }
     wall(0, 0.154, -0.279, 0.711, 0.308, 0.018, wood, 'wood');
@@ -448,19 +483,26 @@ function amplifier() {
       'Arial',
     );
     box(0, 0.365, -0.015, 0.696, 0.006, 0.413, 0x777771, 'white', 0, 0, 0, 'metal');
+    const heaters = [],
+      envelopes = [];
     for (let j = 0; j < 4; j++) {
       const X = j * 0.103 - 0.16,
         z = -0.096;
       pole(X, 0.384, z, 0.039, 0.031, 0x292627);
-      add('pole', X, 0.467, z, 0.069, 0.152, 0.069, 0xba7b41, 'white', 0, 0, 0, 'bottleglass');
-      ball(X, 0.547, z, 0.065, 0.035, 0.064, 0xdca75e, 'white', 'bottleglass');
+      envelopes.push(
+        ...capture(() => {
+          add('pole', X, 0.467, z, 0.069, 0.152, 0.069, 0xba7b41, 'white', 0, 0, 0, 'bottleglass');
+          ball(X, 0.547, z, 0.065, 0.035, 0.064, 0xdca75e, 'white', 'bottleglass');
+        }),
+      );
       for (let x of [-0.012, 0.012]) {
         line(X + x, 0.393, z, X + x, 0.516, z, 0.0032, brass);
-        line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow');
+        heaters.push(...capture(() => line(X + x, 0.411, z + 0.012, X, 0.493, z + 0.012, 0.00134, 0xea7414, 'pole', 'white', 'glow')));
       }
       for (let y of [0.437, 0.502]) ring(X, y, z, 0.023, 0.0016, brass, pi / 2);
       solid(X, 0.466, z, 0.057, 0.174, 0.055);
     }
+    dryingRoom(warmth(heaters, envelopes));
     for (let x of [-0.266, 0.256]) {
       box(x, 0.438, -0.109, 0.122, 0.134, 0.118, dark);
       for (let i = 0; i < 23; i++)
@@ -500,9 +542,11 @@ function tickets() {
       y = 2.282 + (Math.floor(j / 7) - 1) * 0.461 + r(-0.038, 0.097);
     plate(record, j * 31, x, y, -7.701 + j * 0.001, 0.397, 0.543, 0, 0, r(-0.12, 0.135));
   }
+  hangOn('sideb:board0', 1.97, 2.36, -7.717 + 0.017 + 0.034, 0, 0.42, 0.6);
+  hangOn('sideb:board1', 3.86, 2.58, -7.717 + 0.017 + 0.034, 0, 0.38, 0.56);
   sign(
     'jazzToLP',
-    'JUNE LEE   /   TRIO|Night Owl    •    SAT  31',
+    'JUNE LEE   /   TRIO|Night Owl  •  THURSDAYS  9 & 11',
     2.74,
     2.268,
     -7.655,
@@ -528,8 +572,8 @@ function tickets() {
     0,
     -0.043,
   );
-  for (let j = -2; j < 3; j++)
-    if (j !== 1) box(3.543 + j * 0.062, 1.652, -7.657, 0.057, 0.112, 0.002, 0xe6d6b3);
+  tearOffs();
+  musiciansCards();
 }
 function rainCheck() {
   // Celeste's striped umbrella. The brass tag and the ginkgo at
@@ -540,7 +584,7 @@ function rainCheck() {
     pole(0, 0.201, 0, 0.118, 0.004, 0x251d1b);
     solid(0, 0.43, 0, 0.19, 0.855, 0.191);
     for (let j = 0; j < 2; j++) ring(0, 0.172 - j * 0.118, 0, 0.127, 0.008, brass, pi / 2);
-    group(
+    brolly(() => group(
       0,
       0.204,
       0,
@@ -579,7 +623,7 @@ function rainCheck() {
       1,
       0,
       -0.117,
-    );
+    ));
   });
 }
 export function sideB() {
@@ -594,7 +638,7 @@ export function sideB() {
     }
     sign(
       'tradeIn',
-      'WE BUY RECORDS   •   ASK FOR JUNE',
+      'WE BUY RECORDS   •   ASK FOR THEO',
       0,
       0.841,
       0.34,
@@ -604,7 +648,7 @@ export function sideB() {
       '#f9f5da',
       'Arial',
     );
-    till(0.4, 0.986, -0.011, 1, 0x343432);
+    cashDesk();
     for (let j = 0; j < 16; j++)
       box(-0.238, 0.99 + j * 0.007, 0.035, 0.311, 0.007, 0.312, archive[j % 9], 'white', j * 0.016);
     plate(record, 0, -0.238, 1.102, 0.035, 0.311, 0.311, 0.24, -pi / 2);
@@ -668,8 +712,15 @@ export function sideB() {
     line(...p(i), ...p(i + 1), 0.0022, dark, 'rod');
   }
   hiFi();
+  listeningDesk();
+  group(1.72, 0.99, -1.98, 0.25, () => slip('sbNowPlaying', 0, 0.06, 0, 0.17, 0xfbf3de), 1, -0.25);
+  paperFish();
+  reelDeck();
+  windows();
+  cellarDoor();
   dollarCrate();
   amplifier();
   tickets();
   rainCheck();
+  sideBDoor();
 }

@@ -1,7 +1,9 @@
 import { curbFinds } from './sweepings.js';
+import { hydrantCap, hydrantWater } from './streetworks/hydrant.js';
 import { publicWorks, waterBoxes } from './street-furniture.js';
 import { benchmark, onBicycle, valveWear } from './curios.js';
 import { newsstand } from './kiosk.js';
+import { dailies } from './dailies.js';
 import { callBox } from './payphone.js';
 import { lampPedestal, bulletin, utilities } from './municipal.js';
 import { sidewalkClock } from './clockpost.js';
@@ -30,20 +32,28 @@ import {
   shapes,
 } from './render.js';
 import { brass, iron, cream, red, glow, steam, label } from './block.js';
+import { carRail } from './eggs/car-rail.js';
+import { springtail } from './eggs/springtail.js';
+import { potsy } from './eggs/potsy.js';
+import { express as ventDraught } from './eggs/express.js';
+import { brassBoat } from './eggs/boat.js';
+import { payphoneRings } from './eggs/soundcheck.js';
+import { pathEggs } from './eggs/path.js';
+import { streetAnswers } from './street-answers/index.js';
 export const streetHides = [
-  ['With the little basil pot in the tree bed near the café', 1.168, -10.518],
-  ['With the daffodil bulbs near the record shop', 1.081, 13.122],
-  ['Among the bundle straps at the tree by the newsstand', 10.49, 2.581],
-  ['By the fallen sparrow’s nest on the clock shop side', 10.711, -16.477],
-  ['Beside the tiny pumpkins across from the coffee shop', 10.484, -6.765],
-  ['By the paper boat across from the record shop', 10.767, 9.547],
-  ['By the snail garden at the tree past the bicycle', 0.491, -0.46],
-  ['Behind the loose slat on the pumpkin crate by the record shop', 0.745, 10.75],
-  ['On the violet vault lights by the toy shop', 12.407, 9.553],
-  ['By the broken string of pearls below the red coupe', ...nextTo('cherry', -0.425, 0.655)],
-  ['By the loose film under the wagon with luggage on top', ...nextTo('unit', -0.22, 0.413)],
-  ['Beside the oil pan on the dark car ahead of the cab', ...nextTo('estate', 0.24, -1.18)],
-  ['Next to the spilled letters by the southern hydrant', 1.18, 6.299],
+  ['By the basil pot in the tree bed north of Village Coffee', 1.168, -10.518],
+  ['Among the daffodil bulbs in the tree bed outside Side B', 1.081, 13.122],
+  ['Among the bundle straps in the tree bed by the newsstand', 10.49, 2.581],
+  ['By the fallen sparrow’s nest outside Brass & Bell', 10.711, -16.477],
+  ['By the pumpkins in the tree bed across from Village Coffee', 10.484, -6.765],
+  ['By the paper boat in the tree bed outside Tiny Town', 10.767, 9.547],
+  ['Among the snails in the tree bed north of the bicycle', 0.491, -0.46],
+  ['Behind the loose slat of the pumpkin crate outside Side B', 0.745, 10.75],
+  ['On the glass vault lights in the sidewalk outside 45', 12.407, 9.553],
+  ['By the broken string of pearls under the red coupe', ...nextTo('cherry', -0.425, 0.655)],
+  ['By the dropped film under the film unit’s wagon', ...nextTo('unit', -0.22, 0.413)],
+  ['Under the oil pan of the dark car parked ahead of his cab', ...nextTo('estate', 0.24, -1.18)],
+  ['In the spilled mail by the hydrant toward Charles Street', 1.18, 6.299],
 ];
 const black = 0x1a1a19,
   nickel = 0xb5b1aa;
@@ -205,6 +215,8 @@ function hydrant(x, z) {
     for (let a of [-1, 0, 1])
       group(0, 0, 0, (a * pi) / 2, () => {
         add('pole', 0, 0.563, 0.181, 0.194, 0.203, 0.194, 0xffffff, 'hydrant', pi / 2, 0, 0, 'metal');
+        // The road-side cap outside 46 comes off (streetworks/hydrant.js).
+        (x < 5 && a === 1 ? hydrantCap : (build) => build())(() => {
         for (const [z, r, c] of [
           [0.212, 0.111, red],
           [0.23, 0.099, iron],
@@ -224,7 +236,9 @@ function hydrant(x, z) {
             0.012,
             0xe84d22,
           );
+        });
       });
+    if (x < 5) hydrantWater(1.66 - x, [2.146 - x, 6.15 - z]);
     for (let i = 0; i <= 23; i++) {
       const t = i / 23,
         theta = Math.atan2(-0.88 * Math.cos(t * pi), 0.287);
@@ -251,12 +265,12 @@ function hydrant(x, z) {
       0.145,
       0.082,
       0xffeedd,
-      label('nyc', 'NYC', '#dfcbac', '#201912', 'Arial', 2),
+      label('nyc', 'DEP|H-4417', '#dfcbac', '#201912', 'Arial', 2),
       0,
       0,
       -0.12,
     );
-    plane(0, 0.263, 0.16, 0.134, 0.04, cream, label('water', 'WATER • 1934', null, '#f8c374', 'Arial', 4.8));
+    plane(0, 0.263, 0.16, 0.134, 0.04, cream, label('water', 'A.P. SMITH • 1934', null, '#f8c374', 'Arial', 4.8));
   });
 }
 
@@ -495,69 +509,8 @@ function bicycle(x, z) {
   });
 }
 function press() {
-  const editions = [
-    ['Village Gazette', 'WHERE DID SAL GO?', 'Meter left running on Hudson • Watch missing at 51', '#18393b'],
-    ['MUSIC WEEK', 'PARK ROW TRIO', 'June Lee talks about the Night Owl', '#912e23'],
-    ['WEST SIDE', 'NIGHT OWL', 'Inside the diner that never sleeps', '#242336'],
-  ];
-  editions.forEach(([name, head, story, ink], i) => {
-    canvas('edition' + i, 384, 576, (c, w, h) => {
-      c.fillStyle = '#efdeba';
-      c.fillRect(0, 0, w, h);
-      c.fillStyle = ink;
-      c.fillRect(13, 14, w - 26, 72);
-      c.textAlign = 'center';
-      c.fillStyle = '#efe6cd';
-      c.font = 'bold ' + (i ? 48 : 58) + 'px ' + (i ? 'Arial' : 'Georgia');
-      c.fillText(name, w / 2, 70, w - 42);
-      c.fillStyle = ink;
-      c.font = 'bold 14px Georgia';
-      c.fillText('NEW YORK      •      OCTOBER 29      •      50¢', w / 2, 105, w - 38);
-      c.fillRect(18, 111, w - 36, 2);
-      c.font = 'bold 64px Georgia';
-      c.fillText(head, w / 2, 175, w - 36);
-      c.font = 'italic 26px Georgia';
-      c.fillText(story, w / 2, 208, w - 36);
-      c.fillRect(16, 218, 352, 184);
-      c.fillStyle = '#eabb73';
-      c.beginPath();
-      c.arc(250, 302, 65, 0, 2 * pi);
-      c.fill();
-      if (i === 1) {
-        for (let k = 0; k < 3; k++) {
-          const x = 117 + 72 * k,
-            y = 268 + Math.abs(k - 1) * 27;
-          c.fillStyle = k === 2 ? '#192731' : '#eabb73';
-          c.fillRect(x - 4, y, 7, 79);
-          c.fillRect(x, y, 34, 12);
-          c.beginPath();
-          c.ellipse(x - 18, y + 77, 23, 16, -0.52, 0, pi * 2);
-          c.fill();
-        }
-      } else {
-        c.fillStyle = '#342833';
-        for (let k = 0; k < 14; k++) {
-          const n = rand(24, 119);
-          c.fillRect(16 + k * 25, 402 - n, 26, n);
-          c.fillRect(22 + k * 25, 395 - n, 15, 13);
-        }
-        c.fillRect(149, 270, 41, 121);
-        c.fillRect(155, 244, 29, 47);
-        c.fillRect(166, 219, 5, 42);
-        c.fillStyle = '#f2bd72';
-        for (let k = 0; k < 132; k++) c.fillRect(rand(20, 357), rand(329, 392), 4, 6);
-      }
-      for (let j = 0; j < 3; j++) {
-        c.fillStyle = ink;
-        c.fillRect(16 + j * 119, 419, 103, 7);
-        for (let k = 0; k < 20; k++) c.fillRect(16 + j * 119, 434 + k * 6.4, rand(70, 109), 2.6);
-      }
-      for (let k = 0; k < 7400; k++) {
-        c.fillStyle = k % 2 ? '#ffecbe44' : '#48352230';
-        c.fillRect(rand(0, w), rand(0, h), rand(0.7, 2.2), rand(0.5, 3.2));
-      }
-    });
-  });
+  // The day's three papers: src/dailies.js.
+  dailies();
 }
 function manhole() {
   for (const [index, agency] of ['C O N  E D', 'N Y C   S E W E R', 'E C S'].entries())
@@ -626,6 +579,12 @@ function manhole() {
   }
 }
 export function street() {
+  carRail();
+  springtail();
+  potsy();
+  ventDraught();
+  brassBoat();
+  payphoneRings();
   chassis();
   patina();
   press();
@@ -650,6 +609,8 @@ export function street() {
   sidewalkClock();
   manhole();
   newsstand();
+  pathEggs();
+  streetAnswers();
 }
 
 // The base of each rebound post is bolted to the painted hatching.

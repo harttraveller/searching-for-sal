@@ -1,7 +1,7 @@
 import { box, add, solid, wall, pole, ring, line, plane, group, pi, animateParts, ball } from './render.js';
 import { roofDoor, headroom, headhouses, backWall } from './geography.js';
 import { row, roofRun } from './addresses.js';
-import { label, brass, cream, iron, glow } from './block.js';
+import { label, brass, iron, glow } from './block.js';
 import { plaster } from './landings.js';
 
 const steel = 0x40494b,
@@ -103,7 +103,7 @@ function exteriorDoor(id) {
         0.517,
         0.353,
         0xffffff,
-        label('pleaseLatch', 'LATCH BULKHEAD|HEAT ESCAPES!|— SUPER', '#f5e4c1', '#843622', 'Arial', 1.471),
+        label('pleaseLatch', 'LATCH BULKHEAD|HEAT ESCAPES!|— SUPER', '#f5e4c1', '#843622', 'hand:brannigan:felt', 1.471),
         0,
         0,
         -0.047,
@@ -112,20 +112,6 @@ function exteriorDoor(id) {
       wall(0.411, 0.041, 0.131, 0.216, 0.082, 0.113, 0x964938, 'fieldRed');
     }
   });
-  box(x, 2.094, d - 0.137, 0.931, 0.151, 0.088, 0x812b1d);
-  plane(
-    x,
-    2.097,
-    d - 0.184,
-    0.909,
-    0.119,
-    cream,
-    label('hatch', 'ROOF   EXIT', null, cream, 'Arial', 7),
-    pi,
-    0,
-    0,
-    'sign',
-  );
   box(x - s * 0.971, 1.984, d + 0.12, 0.258, 0.433, 0.137, steel);
   ball(x - s * 0.974, 1.977, d + 0.207, 0.166, 0.285, 0.141, 0xffdb93, 'white', 'glow');
   glow(x - s * 0.974, 1.977, d + 0.303, 0.442);

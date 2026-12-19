@@ -2,6 +2,7 @@ import { box, wall, solid, add, plane, pole, ring, line, group, point, pi, ball 
 import { brass, iron, cream, label, glow, steam } from './block.js';
 
 import { neighbors } from './neighbors.js';
+import { nearCity } from './city/near.js';
 export const crossingsAt = [-27.6, 21.7];
 export const center = 5.65;
 const safety = 0xd75a19,
@@ -169,10 +170,10 @@ function shoot() {
       cream,
       label(
         'scene37',
-        'NIGHT FARE   /   16 MM|SCENE 37B     TAKE 6|SAL LEAVES THE METER ON',
+        'NIGHT FARE    ROLL A112    16 MM|SCENE 37B      TAKE 6|DIR. K. OSEI   CAM. R. LUND   10 / 29 / 26',
         '#151617',
         cream,
-        'Arial',
+        'hand:script supervisor:chalk',
         1.75,
       ),
       0,
@@ -216,4 +217,5 @@ export function ends() {
   }
   worksite();
   shoot();
+  nearCity();
 }

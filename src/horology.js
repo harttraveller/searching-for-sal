@@ -1,3 +1,5 @@
+import { hand } from './handwriting.js';
+import { swingOf, bobTouch } from './brass/answers-51.js';
 import { timepieces } from './timepieces.js';
 import * as T from 'three';
 import {
@@ -20,6 +22,7 @@ import { label, brass, cream, glow, iron } from './block.js';
 import { eased } from './edges.js';
 import { variation } from './street-trees.js';
 import { sheet } from './paper.js';
+import { strikers } from './brass/strikes.js';
 const { sin, cos } = Math;
 const burl = 0x723721,
   heart = 0x59291d,
@@ -181,9 +184,12 @@ function dates() {
         c.save();
         c.translate(x, y);
         c.rotate(random(-0.135, 0.052));
-        c.font = ['italic 57px Georgia', 'italic 49px Georgia', 'italic 54px Arial'][i];
+        c.font = [hand('j auerbach 1908', 57), hand('m k clock repairer 1971', 49), hand('s b clock mark', 54)][i];
         c.fillStyle = '#1b0f0c';
-        c.fillText(mark, 0, 2.6);
+        // The shadow of the scratch is the same stroke, a little lower.
+        c.translate(0, 2.6);
+        c.fillText(mark, 0, 0);
+        c.translate(0, -2.6);
         c.fillStyle = ['#ddc795ad', '#9b9c978c', '#e9dec5bd'][i];
         c.fillText(mark, 0, 0);
         c.restore();
@@ -203,7 +209,7 @@ function dates() {
       c.fillStyle = '#5a3927';
       c.translate(31, 62);
       c.rotate(-0.085);
-      c.font = 'italic bold 48px Georgia';
+      c.font = hand('brass and bell bench', 50, 'pencil');
       c.fillText('Set back 1 hr', 3, 36);
       c.fillText('Sun.  Nov  1', 5, 112);
       c.fillRect(6, 121, 207, 3);
@@ -303,11 +309,12 @@ function tallCase(clock) {
     });
     serviceDoor();
     weights();
+    bobTouch();
     animateParts(
       0,
       1.551,
       -0.091,
-      (m, t) => m.makeRotationZ(0.144 * sin(pi * t)),
+      (m, t) => m.makeRotationZ(0.144 * sin(pi * t) * swingOf()),
       () => {
         for (let i = -2; i <= 2; i++)
           pole(0.012 * i, 1.006, -0.091, 0.0049, 1.089, i % 2 ? silver : gold, 'white', 'metal');
@@ -378,7 +385,7 @@ function tallCase(clock) {
       }
     }
     plane(0, 2.364, 0.34, 0.481, 0.25, 0xffffff, 'lunette', 0, 0, 0, 'sign');
-    clock(0, 1.952, 0.347, 0.302);
+    clock(0, 1.952, 0.347, 0.302, 0, strikers[0].err);
     ring(0, 1.952, 0.385, 0.299, 0.011, brass);
     plane(0, 1.958, 0.474, 0.682, 0.627, 0xffffff, 'white', 0, 0, 0, 'vitrine');
     swan();

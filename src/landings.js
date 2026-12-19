@@ -1,6 +1,35 @@
+import { hand, typed } from './handwriting.js';
+import { oldSign } from './sideb/first-plaque.js';
+import { hall as smallHall } from './small/45-47.js';
 import { touch } from './touch.js';
-import { saddle } from './saddles.js';
-import { canvas, box, wall, ball, plane, line, group, pi, add, pole } from './render.js';
+import { bellPanel } from './street-answers/bells.js';
+import { notices } from './notices.js';
+import { saddle, leafEdge } from './saddles.js';
+import * as T from 'three';
+import {
+  canvas,
+  box,
+  wall,
+  ball,
+  plane,
+  line,
+  group,
+  pi,
+  add,
+  pole,
+  capture,
+  tintPart,
+  point,
+  eye,
+  shapes,
+  solid,
+  textures,
+  lettering,
+  ring,
+} from './render.js';
+import { swing } from './works.js';
+import { viewer, scope } from './peephole.js';
+import { freightLift, bayOf } from './lifts.js';
 import { iron, brass, cream, label, glow } from './block.js';
 import {
   floors,
@@ -12,8 +41,22 @@ import {
   frontPost,
   backWall,
   studioLobby,
-  stairPortal,
+  nose,
+  stringCap,
+  halfLanding,
+  rearFace,
 } from './geography.js';
+import { doorways } from './feats.js';
+import { hangOn } from './art/hanging.js';
+import { landingThings, doormat } from './halls/landing-things.js';
+import { hallDecor } from './halls/decor.js';
+import { skirting } from './halls/small.js';
+import { hall4951 } from './small/49-51.js';
+import { smallHall4446 } from './small/44-46.js';
+import { letterBoxes } from './halls/mail.js';
+import { hallWorks, hallPlate } from './halls/works.js';
+import { hall4850 } from './small/48-50.js';
+import { wallsInHall } from './walls-in/halls.js';
 
 const paint = [0x614131, 0x41604d, 0x1c5149, 0x47575c, 0x713425, 0x39455d, 0x452d2a, 0x264b43];
 const wood = [0xc78753, 0xdebb84, 0xbc976b, 0x997249];
@@ -57,17 +100,9 @@ function light(x, z, height, trim, variant) {
   glow(x, y, z, 0.82);
 }
 
-function mail(id) {
-  box(0, 1.43, 0, 1.079, 0.959, 0.142, paint[id]);
-  for (let k = 0; k < 3; k++) {
-    const y = 1.134 + k * 0.294;
-    box(0, y, -0.071, 1.026, 0.271, 0.035, wood[id % 4], 'wood');
-    box(0, y + 0.059, -0.099, 0.681, 0.045, 0.022, iron);
-    sign('mail' + id + k, k + 2 + '   ' + directory[id][k], 0.537, 0.087, 0, y - 0.052, -0.112, -1);
-    ball(0.399, y, -0.112, 0.044, 0.042, 0.04, brass);
-    if ((k + id) % 3 === 2)
-      box(-0.11, y + 0.078, -0.115, 0.247, 0.083, 0.004, cream, 'white', 0, -0.42, 0.024);
-  }
+// The letter boxes, and what is in them (halls/mail.js).
+function mail(id, floor = 0) {
+  letterBoxes(id, floor);
 }
 
 // The lobby and shop have independent jambs, glazing and street access.
@@ -91,7 +126,7 @@ export function lobby(id) {
     ball(s * 0.364, 0.973, -0.078, 0.083, 0.081, 0.095, brass);
   });
   box(s * 4.17, 0.002, -4.021, 1.286, 0.004, 7.83, 0xe7ccac, id % 2 ? 'stone' : 'wood');
-  group(s * 4.727, 0, -1.917, (-s * pi) / 2 + pi, () => mail(id));
+  group(s * 4.727, 0, -1.917, (-s * pi) / 2 + pi, () => mail(id, 0.004));
   for (const y of [0.136, 1.13, 2.847]) box(s * 3.567, y, -4, 0.064, 0.078, 7.84, trim);
   for (const z of [-2.19, -5.85]) light(x, z, 3.88, trim, id % 3);
   for (const z of [-3.06, -4.882, -6.704]) {
@@ -142,42 +177,16 @@ export function shopBack(id, accent, h = 3.96) {
   }
   for (const x of [left, right]) box(x, 1.204, -backWall, 0.075, 2.408, 0.248, paint[id]);
   box(entry, 2.393, -backWall, 1.266, 0.091, 0.244, paint[id]);
-  sign(
-    'wayUp' + id,
-    street ? 'STAIRS  ↑' : 44 + id + '    •    APARTMENTS',
-    1.066,
-    0.181,
-    entry,
-    2.591,
-    id === 2 ? -7.746 : -7.852,
-  );
   // Remains of a now-removed "Side B Rentals" sign. Its cleaner
   // paint and pair of anchors read at arm's length.
-  toggle(id === 0 ? -0.697 : entry > 1 ? entry - 0.779 : entry + 0.779, 1.405, -7.867, paint[id]);
+  hallPlate(id === 0 ? -0.697 : entry > 1 ? entry - 0.779 : entry + 0.779, 1.405, -7.88, 0, id);
   if (id === 0) {
     canvas(
       'oldScrews',
       596,
       354,
-      (c, w, h) => {
-        c.fillStyle = '#d5c2a11f';
-        c.fillRect(6, 7, w - 16, h - 11);
-        c.strokeStyle = '#1a181679';
-        c.lineWidth = 2;
-        c.strokeRect(6, 7, w - 16, h - 11);
-        c.translate(36, 55);
-        c.rotate(-0.037);
-        for (let i = 0; i < 18; i++) {
-          c.fillStyle = i % 3 ? '#110e1256' : '#d4c1bb73';
-          c.fillRect(47 + 17 * i, 58 + ((i * 67) % 146), 37 + i * 4, 0.94);
-        }
-        c.fillStyle = '#fff7e0b4';
-        c.fillRect(48, 65, 134, 53);
-        c.fillStyle = '#282326';
-        c.font = 'bold 16px Courier';
-        c.fillText('27 May 94', 56, 88);
-        c.fillText('JACK + R.', 56, 108);
-      },
+      // What the wall kept of the old sign: sideb/first-plaque.js.
+      oldSign,
       false,
       137000,
     );
@@ -187,20 +196,12 @@ export function shopBack(id, accent, h = 3.96) {
       box(s * 0.352, 1.821, -7.865, 0.023, 0.004, 0.041, iron, 'white', 0, 0, s * 0.377);
     }
   }
-  if (!street) group(entry < 0 ? 2.72 : -2.413, 0, -8.061, 0, () => mail(id));
+  // At 47 the second flight's rail stands half a metre off the back wall
+  // at 2.72: the boxes go between the radiator and the meter cupboard.
+  if (!street) group(id === 3 ? -3.42 : entry < 0 ? 2.72 : -2.413, 0, -8.061, 0, () => mail(id));
 }
 
 const half = 0.526;
-function toggle(x, y, z, colour) {
-  box(x, y, z, 0.084, 0.13, 0.016, colour);
-  box(x, y, z + 0.009, 0.069, 0.111, 0.008, 0xfff1cd);
-  box(x, y, z + 0.014, 0.019, 0.04, 0.006, 0x553d2a);
-  box(x, y + 0.004, z + 0.023, 0.013, 0.024, 0.024, cream, 'white', 0, 0.419);
-  for (let s of [-1, 1]) {
-    add('pole', x, y + 0.039 * s, z + 0.014, 0.005, 0.004, 0.005, brass, 'white', pi / 2);
-    box(x, y + 0.039 * s, z + 0.016, 0.004, 0.00098, 0.001, iron, 'white', 0, 0, s * 0.542);
-  }
-}
 function flatDoor(id, j, e, number, names) {
   const trim = paint[id],
     timber = wood[id % 4];
@@ -225,7 +226,7 @@ function flatDoor(id, j, e, number, names) {
       1344,
       (c, w, h) => {
         const names = ['Lou', 'Robin'];
-        c.font = 'italic 21px Georgia';
+        c.font = hand('joe', 22, 'pencil');
         for (let i = 0; i < 8; i++) {
           const y = 1267 - i * 151 + 27 * Math.sin(i * 11);
           const s = i % 2,
@@ -247,33 +248,103 @@ function flatDoor(id, j, e, number, names) {
     box(0.533, 1.127, 0.11, 0.069, 0.706, 0.001, 0xe1c99a);
     plane(0.533, 1.127, 0.1115, 0.077, 0.689, 0xffffff, 'growth', 0, 0, 0, 'sign');
   }
-  group(closed ? 0 : hinge * 0.488, 0, closed ? 0 : 0.49, closed ? 0 : (hinge * pi) / 2, () => {
-    wall(0, (2.34 + gap) / 2, 0, 0.969, 2.34 - gap, 0.065, trim);
-    for (const f of [-1, 1]) {
-      for (const [y, h] of [
-        [0.586, 0.691],
-        [1.654, 1.046],
-      ]) {
-        for (const s of [-1, 1]) {
-          box(s * 0.214, y, f * 0.042, 0.371, h, 0.021, timber, 'wood');
-          box(s * 0.214, y, f * 0.056, 0.317, h - 0.063, 0.015, trim);
+  // The leaf hangs on its pins and swings back flat against the return.
+  // A door found shut is on the latch, or bolted on the inside. A bolted
+  // one opens for whoever has come in under it, and then stays unbolted.
+  const leafY = (2.34 + gap) / 2,
+    leafH = 2.34 - gap;
+  const origin = point(0, 0, 0),
+    inward = point(0, 0, 1).sub(origin);
+  let bolted = closed && (id * 3 + j + number) % 3 === 0;
+  const spill = closed
+    ? capture(() => {
+        const gapTint = (id + j) % 3 ? 0xffb353 : 0xffdb98;
+        plane(0, 0.00092, -0.149, 1.126, 1.186, gapTint, 'white', 0, -pi / 2, 0, 'lightgap');
+        plane(0, 0.043, -0.049, 1.036, 0.094, gapTint, 'white', 0, 0, 0, 'lightgap');
+      })
+    : [];
+  const leaf = swing(
+    hinge * 0.488,
+    0,
+    0,
+    (hinge * pi) / 2,
+    {
+      open: !closed,
+      title: ['Open door', 'Close door', 'Try door'],
+      shut: [0, leafY, 0, 0.969, leafH, 0.065],
+      ajar: [hinge * 0.488, leafY, 0.488, 0.065, leafH, 0.969],
+      time: 0.62,
+      then(open) {
+        e.closed = !open;
+        // The line of light under a shut door goes when it stands open.
+        for (const part of spill) tintPart(part, open ? 0 : 1);
+      },
+    },
+    () => {
+      // Drawn as it hangs shut, about the middle of the opening.
+      {
+        box(0, leafY, 0, 0.969, leafH, 0.065, trim, 'limewash');
+        for (const f of [-1, 1]) {
+          for (const [y, h] of [
+            [0.586, 0.691],
+            [1.654, 1.046],
+          ]) {
+            for (const s of [-1, 1]) {
+              box(s * 0.214, y, f * 0.042, 0.371, h, 0.021, timber, 'wood');
+              box(s * 0.214, y, f * 0.056, 0.317, h - 0.063, 0.015, trim);
+            }
+          }
+          box(-hinge * 0.396, 1.006, f * 0.044, 0.088, 0.221, 0.028, brass);
+          ball(-hinge * 0.396, 1.041, f * 0.099, 0.084, 0.084, 0.095, brass);
+          // The keyhole of the old rim lock, on its own escutcheon a hand
+          // below the knob.
+          box(-hinge * 0.396, 0.845, f * 0.0345, 0.03, 0.066, 0.006, brass);
+          add('pole', -hinge * 0.396, 0.853, f * 0.0379, 0.0085, 0.0016, 0.0085, 0x0b0b0d, 'white', pi / 2);
+          box(-hinge * 0.396, 0.84, f * 0.038, 0.0048, 0.021, 0.0012, 0x0b0b0d);
+        }
+        // The viewer, at the height of an eye.
+        add('pole', 0, 1.6, -0.019, 0.022, 0.044, 0.022, brass, 'white', pi / 2);
+        add('pole', 0, 1.6, -0.0415, 0.012, 0.002, 0.012, 0x1b1d22, 'white', pi / 2);
+        add('pole', 0, 1.6, 0.0335, 0.03, 0.004, 0.03, brass, 'white', pi / 2);
+        add('pole', 0, 1.6, 0.036, 0.013, 0.002, 0.013, 0x1b1d22, 'white', pi / 2);
+        notices(id, j, number, hinge);
+        for (const y of [0.355, 1.82]) pole(hinge * 0.484, y, 0.018, 0.022, 0.117, brass);
+        if (closed) {
+          // Weatherstrip along the door bottom, polished at foot height.
+          for (let s of [-1, 1]) box(0, gap + 0.008, 0.0331 * s, 0.961, 0.014, 0.0024, id % 3 ? 0x836141 : iron);
+          leafEdge(id, j, number, hinge, gap, trim);
         }
       }
-      box(-hinge * 0.396, 1.006, f * 0.044, 0.088, 0.221, 0.028, brass);
-      ball(-hinge * 0.396, 1.041, f * 0.099, 0.084, 0.084, 0.095, brass);
-    }
-    add('pole', 0, 1.538, -0.034, 0.022, 0.084, 0.022, brass, 'white', pi / 2);
-    for (const y of [0.355, 1.82]) pole(hinge * 0.484, y, 0.018, 0.022, 0.117, brass);
+    },
+  );
+  Object.defineProperty(leaf, 'locked', {
+    get() {
+      if (!bolted) return false;
+      if (eye.position.clone().sub(origin).dot(inward) > 0) {
+        bolted = false;
+        return false;
+      }
+      return 'Locked, maybe there’s another way in…';
+    },
   });
-  if (closed) {
-    const gapTint = (id + j) % 3 ? 0xffb353 : 0xffdb98;
-    plane(0, 0.00092, -0.149, 1.126, 1.186, gapTint, 'white', 0, -pi / 2, 0, 'lightgap');
-    plane(0, 0.043, -0.049, 1.036, 0.094, gapTint, 'white', 0, 0, 0, 'lightgap');
-    // Weatherstrip along the door bottom, polished at foot height.
-    for (let s of [-1, 1]) box(0, gap + 0.008, 0.0331 * s, 0.961, 0.014, 0.0024, id % 3 ? 0x836141 : iron);
-  }
+  viewer(1.6, leaf);
+  doorways.push({ origin, inward, across: point(1, 0, 0).sub(origin), leaf, bolted: () => bolted, unbolt: () => (bolted = false) });
+  // From the hall the keyhole gives a narrow piece of the room, at the
+  // height of the lock. It is the only look a bolted door allows.
+  scope(-hinge * 0.396, 0.845, -0.066, {
+    kind: 'keyhole',
+    title: ['Look through the keyhole', 'Step back'],
+    at: [-hinge * 0.396, 0.845, 0.05],
+    toward: [-hinge * 0.396 * 0.4, 0.86, 2.5],
+    box: [0.09, 0.09, 0.066],
+    reach: 1.3,
+    fine: 0.25,
+    hiddenBy: [-hinge * 0.396, 1.041, -0.099, 0.056],
+    id: 'keyhole',
+    ready: () => leaf.state.s === 0 && leaf.state.goal === 0,
+  });
   // Keep doormats flush so even the smallest camera can read the fibres.
-  plane(0, 0.0006, -0.329, 0.937, 0.493, 0xc09c78, 'woven' + ((id + j + number) % 8), 0, -pi / 2);
+  doormat(id, j, number, doorways.at(-1));
 }
 
 function entrancesAt(id, j) {
@@ -291,7 +362,11 @@ function entrancesAt(id, j) {
     panel(-4.912, -studioLobby);
     panel(studioLobby, 4.912);
     wall(0, 1.575, -6.4, 2 * studioLobby, 3.15, 0.12, plaster[id]);
-    sign('newsroom', 'THE NEWSROOM|←  Mel       Hal  →', 0.888, 0.34, 0, 1.625, -6.479, -1);
+    // Two people from the Gazette share this vestibule. What hangs here is
+    // a thing they would have carried home, not a label for a caller: the
+    // door plate of a paper's cuttings library, which the trade calls the
+    // morgue.
+    sign('newsroom', 'MORGUE|Return all cuttings to the desk', 0.62, 0.26, 0, 1.625, -6.479, -1);
     light(0, -7.088, 3, paint[id], 0);
   }
   let edge = -4.912;
@@ -312,219 +387,563 @@ function entrancesAt(id, j) {
   if (!doors[0].side) panel(edge, 4.912);
 }
 
-// The rear bay beside a return stair is usable floor area. Low shelves,
-// parcels and drying racks leave room to turn into the bay at full size.
-function nook(id, j, p) {
-  const edge = p.end + 1.19;
-  const w = 4.82 - edge,
-    x = p.dir * (edge + w / 2);
-  const timber = wood[id % 4],
-    trim = paint[id];
-  const rack = id === 6 || id === 4;
-  wall(x, 0.236, -10.639, w - 0.13, 0.472, 0.539, trim, 'wood');
-  box(x, 0.487, -10.638, w - 0.073, 0.041, 0.579, timber, 'wood');
-  const kind = ['Parcel shelf', 'Coat check', 'Steam heat', 'Book exchange'];
-  const title = kind[id === 1 ? 0 : id === 3 ? 1 : id === 4 ? 2 : 3];
-  if (rack) {
-    const count = Math.floor((w - 0.25) / 0.118);
-    for (let k = 0; k < count; k++) {
-      const X = x + (k - (count - 1) / 2) * 0.118;
-      if (id === 4) {
-        add('cushion', X, 0.946, -10.657, 0.096, 0.868, 0.332, 0x99998c);
-        for (const y of [0.613, 1.268]) box(X, y, -10.665, 0.121, 0.116, 0.127, iron);
-      } else {
-        for (let m = 0; m < 3; m++) {
-          if ((k * 7 + j + m * 3) % 13 === 2) continue;
-          const y = 0.513 + m * 0.416,
-            h = 0.257 + 0.072 * Math.sin(k * m + j * 7 + k);
-          const tone = [0x55262c, 0xae8550, 0x274c4d, 0x27354c, 0x807f4b][(k * 3 + m + j) % 5];
-          box(X, y + h / 2, -10.673, 0.105, h, 0.303, tone);
-          box(X, y + h * 0.72, -10.514, 0.102, 0.014, 0.009, brass);
-        }
-      }
-    }
-    if (id === 6) for (const y of [0.899, 1.315]) wall(x, y, -10.653, w - 0.09, 0.047, 0.483, timber, 'wood');
-  } else if (id === 1) {
-    for (let k = 0; k <= j; k++) {
-      const X = x + (k - j / 2) * 0.582;
-      wall(X, 0.637, -10.659, 0.478, 0.256, 0.381, 0xbb8344);
-      box(X, 0.643, -10.657, 0.037, 0.257, 0.389, 0xdebb8a);
-      box(X + 0.141, 0.65, -10.462, 0.146, 0.063, 0.011, cream);
-    }
-  } else {
-    box(x, 1.535, -10.882, w - 0.188, 0.127, 0.142, timber, 'wood');
-    for (let k = -1; k < 2; k++) {
-      const X = x + k * 0.581;
-      line(X, 1.536, -10.86, X, 1.623, -10.666, 0.023, brass);
-      if ((k + j) % 3 === 0) {
-        line(X, 1.602, -10.681, X, 1.476, -10.68, 0.008, iron);
-        for (const s of [-1, 1]) line(X, 1.47, -10.68, X + s * 0.215, 1.357, -10.68, 0.014, timber);
-        line(X - 0.215, 1.357, -10.68, X + 0.215, 1.357, -10.68, 0.014, timber);
-      }
-    }
-  }
-  sign('bay' + id, title, 0.75, 0.117, x, 1.978, -10.898);
-  light(x, -10, 3.05, trim, j % 3);
+// The bay beyond the stairs is the freight lift's shaft (lifts.js).
+function nook(id, j) {
+  if (j === 0) freightLift(id);
 }
-function landing(id, j, p, h) {
-  const trim = paint[id],
-    timber = wood[id % 4];
-  const stone = [1, 2, 4, 7].includes(id);
-  const slab = (a, b, c, d) => {
-    box(
-      (p.dir * (a + b)) / 2,
-      -0.075,
-      -(c + d) / 2,
-      b - a,
-      0.15,
-      d - c,
-      stone ? plaster[id] : timber,
-      stone ? 'stone' : 'wood',
-    );
+// ---------------------------------------------------------------------------
+// The stairs. Each building's stair is drawn from the survey in geography.js
+// (plans[id].flights), tread by tread, so the steps under the feet are the
+// steps in the picture. Along a flight, x runs from the face of the first
+// riser in the direction of ascent; U(x) turns it into the building's u.
+//
+// Eight stairs of eight dates: what each is made of.
+const stairStyles = [
+  // 44, 1888, Old Law: deck-painted pine worn to the wood, pressed-tin risers,
+  // square iron bars, a plain rail on square newels, a tin ceiling.
+  { tread: [0x4f3427, 'wood'], worn: 0x9a7350, riser: [0x837d6c, 'oldTin'], step: 0x6e5a48, cut: true,
+    bar: ['box', 0.019, iron, 2], rail: [0x4a2c1d, 0.062, 0.052], newel: ['square', 0.12, 0x4a2c1d],
+    ceiling: 'oldTin', dado: 0x5b4a39, glass: 0 },
+  // 45, 1852 brownstone: oak under a green runner held by brass rods,
+  // turned balusters, a mahogany rail, a newel carved as a pineapple.
+  { tread: [0x5d3a24, 'wood'], riser: [0x5d3a24, 'wood'], step: 0x6a4630, cut: true, runner: 0x24473b,
+    bar: ['turned', 0.034, 0x4b2618, 2], rail: [0x4b2014, 0.07, 0.06], newel: ['pineapple', 0.15, 0x4b2014],
+    dado: 0x3f4f45 },
+  // 46, 1836 Greek Revival: wide pine scrubbed pale, white risers, slim
+  // square balusters and a slim round mahogany rail.
+  { tread: [0xc9a678, 'wood'], worn: 0xe2c79b, riser: [0xe9e2cf, 'white'], step: 0xe9e2cf, cut: true,
+    bar: ['box', 0.021, 0xece6d4, 2], rail: [0x5a2618, 0.05, 0.05], newel: ['turned', 0.1, 0x5a2618],
+    dado: 0x7e8b80 },
+  // 47, 1899 dumbbell: marble treads worn into dips on iron strings,
+  // pressed-metal risers, cast-iron balusters.
+  { tread: [0xd9d3c6, 'stone'], worn: 0xa9a092, riser: [0x3e3d38, 'oldTin'], cut: false, string: 0x343430,
+    bar: ['cast', 0.022, 0x2a2a28, 2], rail: [0x3a2418, 0.062, 0.05], newel: ['cast', 0.11, 0x2a2a28],
+    dado: 0x6b4234 },
+  // 48, 1829 Federal: grey-painted treads, white risers, thin square
+  // balusters, a small round newel; a rope rail on the wall at the top.
+  { tread: [0x6d6b66, 'wood'], worn: 0x947c5c, riser: [0xece6d6, 'white'], step: 0xece6d6, cut: true,
+    bar: ['box', 0.018, 0xece6d6, 2], rail: [0x3b2518, 0.052, 0.048], newel: ['turned', 0.09, 0x3b2518],
+    rope: true, dado: 0x6f7d86 },
+  // 49, 1873 Second Empire: walnut rail and a heavy octagonal newel,
+  // turned balusters, an oxblood runner with brass rods.
+  { tread: [0x3f2a1e, 'wood'], riser: [0x3f2a1e, 'wood'], step: 0x4a3122, cut: true, runner: 0x5a1a1c,
+    bar: ['turned', 0.036, 0x3a2216, 2], rail: [0x3a2216, 0.078, 0.064], newel: ['urn', 0.21, 0x3a2216],
+    dado: 0x5e1f1d },
+  // 50, 1926 apartment house: steel strings, terrazzo treads with brass
+  // nosings, flat steel pickets, a wood cap rail.
+  { tread: [0xbab3a3, 'stone'], brassNose: true, riser: [0x56595a, 'white'], cut: false, string: 0x3e4345,
+    bar: ['picket', 0.013, 0x3e4345, 1], rail: [0x6b4a2e, 0.066, 0.04], newel: ['square', 0.065, 0x3e4345],
+    dado: 0x7d6d58 },
+  // 51, 1906 New Law: white marble on cast iron, a brass newel lamp at the
+  // foot that no longer lights, a marble dado.
+  { tread: [0xe6e2d9, 'stone'], worn: 0xc4bdb0, riser: [0x2f312f, 'oldTin'], cut: false, string: 0x2f312f,
+    bar: ['cast', 0.024, 0x262826, 2], rail: [0x2e1c14, 0.066, 0.054], newel: ['lamp', 0.14, 0x262826],
+    dado: 0xd8d4ca },
+];
+const railHeight = 0.9,
+  treadThick = 0.034,
+  stringDepth = 0.24,
+  soffitDepth = 0.17;
+// A triangular prism, the right angle at (+x, -y): with the hypotenuse
+// climbing toward +x it fills the space under a slope.
+function wedgeShape() {
+  const P = [],
+    U = [];
+  const A = [-0.5, -0.5],
+    B = [0.5, -0.5],
+    C = [0.5, 0.5];
+  const tri = (...v) => {
+    for (const [x, y, z] of v) P.push(x, y, z), U.push(x + 0.5, y + 0.5);
   };
-  const { lo, hi, w, center } = j === 4 ? headhouses[id] : { lo: -4.925, hi: 4.925, w: 9.85, center: 0 };
-  slab(lo, hi, j || id === 2 ? 8 : 7.935, p.divide);
-  slab(lo, p.start, p.divide, 10.947);
-  slab(p.end + (p.turn ? 1.19 : 0), hi, p.divide, 10.947);
-  if (j && j < 4) entrancesAt(id, j);
-  for (const x of [-0.33, 0, 0.33]) light(center + x * w, -p.hall, h, trim, id % 3);
-  for (const d of [8.124, p.divide - 0.17])
-    box(center, -0.001, -d, w - 0.13, 0.003, stone ? 0.052 : 0.017, stone ? trim : brass);
-  const stop = p.end + (p.turn ? 1.19 : 0),
-    span = stop - p.start;
-  const z = -p.divide + 0.063;
-  const mid = (p.dir * (stop + p.start)) / 2;
-  wall(mid, 0.569, z, span, 1.136, 0.028, trim, stone ? 'white' : 'wood');
-  if (stone) {
-    for (let k = 1; k < span / 0.33; k++)
-      box(p.dir * (p.start + 0.33 * k), 0.537, z + 0.016, 0.009, 1.059, 0.008, plaster[id]);
-    for (let k = 1; k < 7; k++) box(mid, 0.16 * k, z + 0.016, span, 0.008, 0.009, plaster[id]);
-  } else
-    for (let k = 0.131; k < span; k += 0.31)
-      wall(p.dir * (p.start + k), 0.557, z + 0.023, 0.043, 0.966, 0.022, timber);
-  for (const y of [0.071, 1.072, 1.16]) wall(mid, y, z + 0.024, span, 0.046, 0.057, brass);
-  sign(
-    'hall' + id + j,
-    44 + id + ' HUDSON   /   ' + (j === 4 ? 'ROOF' : j ? 'FLOOR ' + (j + 1) : 'LOBBY'),
-    1.164,
-    0.176,
-    mid,
-    1.647,
-    z + 0.023,
-  );
-  for (const up of [true, false]) {
-    if (up ? j === 4 : j === 0) continue;
-    const { direction, end } = stairPortal(p, up);
-    const x = end - direction * 0.494;
-    const word = up ? (j === 3 ? 'ROOF' : 'UP') : 'DOWN';
-    // Seen from the hall, positive local X is to the right.
-    sign(
-      word + direction,
-      direction > 0 ? word + '  →' : '←  ' + word,
-      0.56,
-      0.139,
-      x,
-      up ? 1.829 : 1.47,
-      z + 0.019,
-    );
+  tri([...A, 0.5], [...B, 0.5], [...C, 0.5]);
+  tri([...A, -0.5], [...C, -0.5], [...B, -0.5]);
+  for (const [p, q] of [
+    [A, B],
+    [B, C],
+    [C, A],
+  ]) {
+    tri([...p, 0.5], [...p, -0.5], [...q, -0.5]);
+    tri([...p, 0.5], [...q, -0.5], [...q, 0.5]);
   }
-  if (p.turn && j !== 4) nook(id, j, p);
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
+  g.computeVertexNormals();
+  return g;
 }
-function flight(id, p, from, to, z, level, rise, j) {
-  const trim = paint[id],
-    timber = wood[id % 4];
-  const run = Math.abs(to - from),
-    length = Math.hypot(rise, run);
-  const dir = Math.sign(to - from),
-    angle = dir * Math.atan(rise / run);
-  const count = Math.round(rise / 0.16),
-    mid = (to + from) / 2;
-  const width = p.lane - 0.032;
-  for (let k = 0; k < count; k++) {
-    const x = from + (dir * ((k + 0.5) * run)) / count,
-      y = level + ((k + 1) * rise) / count;
-    for (const s of [-1, 1]) {
-      const edge = -z + s * (width / 2 - 0.044);
-      wall(x, y - 0.116, edge, run / count + 0.001, 0.215, 0.088, timber, 'wood');
-      wall(x - (dir * (run / count - 0.028)) / 2, y - 0.008, edge, 0.026, 0.014, 0.088, brass);
+shapes.stairWedge ??= wedgeShape();
+
+// Drawing helpers for one flight.
+function along(p, f) {
+  const sign = p.dir * f.sign,
+    m = f.rise / f.going,
+    angle = Math.atan(m),
+    c = Math.cos(angle),
+    s = Math.sin(angle);
+  const U = (x) => p.dir * (f.foot + f.sign * x);
+  const nosing = (x) => f.base + f.rise + (x + nose) * m;
+  const throat = (x) => f.base + x * m;
+  // A board on the slope, its top edge through (xa, top) and on to xb.
+  const board = (xa, xb, top, height, depth, thick, col, map = 'white', kind = 'box') => {
+    const xm = (xa + xb) / 2,
+      y = top + (xm - xa) * m;
+    add(kind, U(xm + (height / 2) * s), y - (height / 2) * c, -depth, (xb - xa) / c, height, thick, col, map, 0, 0, sign * angle);
+  };
+  // Fill under a line from (x0, y0) up to (x1, y1), x1 > x0, down to y0;
+  // or over it, up to y1.
+  const under = (x0, x1, y0, y1, depth, thick, col, map = 'white') =>
+    add('stairWedge', U((x0 + x1) / 2), (y0 + y1) / 2, -depth, x1 - x0, y1 - y0, thick, col, map, 0, sign > 0 ? 0 : pi, 0);
+  const over = (x0, x1, y0, y1, depth, thick, col, map = 'white') =>
+    add('stairWedge', U((x0 + x1) / 2), (y0 + y1) / 2, -depth, x1 - x0, y1 - y0, thick, col, map, 0, sign > 0 ? 0 : pi, pi);
+  return { U, nosing, throat, board, under, over, m, angle, sign };
+}
+function newelPost(st, u, y0, y1, z, solidToo = true) {
+  const [kind, w, col] = st.newel;
+  const h = y1 - y0;
+  if (kind === 'turned' || kind === 'pineapple') {
+    box(u, y0 + 0.11, z, w, 0.22, w, col, 'wood');
+    pole(u, y0 + 0.11 + (h - 0.3) / 2, z, w * 0.36, h - 0.3, col, 'wood');
+    ball(u, y0 + h * 0.42, z, w * 0.82, 0.07, w * 0.82, col, 'wood');
+    box(u, y1 - 0.06, z, w * 0.95, 0.06, w * 0.95, col, 'wood');
+    if (kind === 'pineapple') {
+      add('cap', u, y1 + 0.03, z, w * 0.5, 0.06, w * 0.5, col, 'wood');
+      ball(u, y1 + 0.13, z, w * 0.62, 0.17, w * 0.62, 0x5a2a18, 'wood');
+      for (let k = 0; k < 5; k++) add('twig', u, y1 + 0.25 + k * 0.004, z, 0.035, 0.08, 0.012, 0x3f1d10, 'wood', 0, (k * pi) / 5, 0.35);
+    } else ball(u, y1 + 0.04, z, w * 0.75, 0.08, w * 0.75, col, 'wood');
+  } else if (kind === 'urn') {
+    // Octagonal, panelled, with an urn on a moulded cap.
+    add('cap', u, y0 + 0.08, z, w * 1.1, 0.16, w * 1.1, col, 'wood');
+    pole(u, (y0 + y1) / 2, z, w / 2, h - 0.1, col, 'wood');
+    for (const y of [y0 + 0.3, y1 - 0.18]) pole(u, y, z, w * 0.56, 0.035, 0x2c1810, 'wood');
+    add('cap', u, y1 - 0.02, z, w * 1.15, 0.07, w * 1.15, col, 'wood');
+    add('cap', u, y1 + 0.07, z, w * 0.45, 0.12, w * 0.45, col, 'wood', pi);
+    ball(u, y1 + 0.17, z, w * 0.5, 0.13, w * 0.5, col, 'wood');
+  } else if (kind === 'cast' || kind === 'lamp') {
+    // Cast iron: a fluted shaft on a square base, a ball finial, and at No. 51
+    // a brass lamp standard whose globe has been dark for years.
+    box(u, y0 + 0.07, z, w * 1.25, 0.14, w * 1.25, col);
+    pole(u, (y0 + y1) / 2, z, w * 0.42, h, col, 'white', 'metal');
+    for (const y of [y0 + 0.2, y0 + h * 0.55, y1 - 0.05]) ring(u, y, z, w * 0.42, 0.012, col, pi / 2, 0, 'metal');
+    if (kind === 'lamp') {
+      pole(u, y1 + 0.25, z, 0.018, 0.5, brass, 'white', 'metal');
+      for (let k = 0; k < 3; k++) {
+        const a = (k * 2 * pi) / 3;
+        line(u, y1 + 0.42, z, u + 0.14 * Math.cos(a), y1 + 0.56, z + 0.14 * Math.sin(a), 0.008, brass, 'pole', 'white', 'metal');
+        ball(u + 0.14 * Math.cos(a), y1 + 0.62, z + 0.14 * Math.sin(a), 0.1, 0.12, 0.1, 0xcfc7b4);
+      }
+      ball(u, y1 + 0.52, z, 0.07, 0.07, 0.07, brass, 'white', 'metal');
+    } else ball(u, y1 + 0.05, z, w * 0.7, w * 0.7, w * 0.7, col, 'white', 'metal');
+  } else {
+    // Square: a plain post with a chamfered cap (and a steel one at No. 50).
+    const steel = col === 0x3e4345;
+    box(u, (y0 + y1) / 2, z, w, h, w, col, steel ? 'white' : 'wood');
+    box(u, y1 + 0.02, z, w * 1.3, 0.04, w * 1.3, steel ? 0x6b4a2e : col, 'wood');
+    if (!steel) ball(u, y1 + 0.08, z, w * 0.7, 0.09, w * 0.7, col, 'wood');
+  }
+  if (solidToo) solid(u, (y0 + y1) / 2, z, w, h, w);
+}
+// One baluster from y0 up to the rail at y1.
+function baluster(st, u, y0, y1, z) {
+  const [kind, w, col] = st.bar;
+  const h = y1 - y0;
+  if (kind === 'turned') {
+    box(u, y0 + 0.04, z, w, 0.08, w, col, 'wood');
+    pole(u, y0 + 0.08 + (h - 0.14) / 2, z, w * 0.3, h - 0.14, col, 'wood');
+    ball(u, y0 + 0.19, z, w * 0.85, 0.12, w * 0.85, col, 'wood');
+    box(u, y1 - 0.03, z, w * 0.9, 0.06, w * 0.9, col, 'wood');
+  } else if (kind === 'cast') {
+    pole(u, (y0 + y1) / 2, z, w * 0.3, h, col, 'white', 'metal');
+    ball(u, y0 + h * 0.3, z, w * 1.1, 0.05, w * 1.1, col, 'white', 'metal');
+    ring(u, y0 + h * 0.62, z, w * 0.55, 0.009, col, pi / 2, 0, 'metal');
+  } else if (kind === 'picket') box(u, (y0 + y1) / 2, z, w, h, 0.032, col, 'white', 0, 0, 0, 'metal');
+  else box(u, (y0 + y1) / 2, z, w, h, w, col, kind === 'box' && col === iron ? 'white' : 'wood', 0, 0, 0, col === iron ? 'metal' : 'lit');
+}
+function rail(st, a, b, z, round = false) {
+  const [col, w, h] = st.rail;
+  const v = new T.Vector3(b[0] - a[0], b[1] - a[1], 0);
+  const len = v.length(),
+    tilt = Math.atan2(v.y, v.x);
+  if (round || st.rope) line(a[0], a[1], z, b[0], b[1], z, w / 2, col, 'pole', 'wood');
+  else {
+    box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z, len, h, w, col, 'wood', 0, 0, tilt);
+    box((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - h / 2 - 0.012, z, len, 0.024, w * 0.55, col, 'wood', 0, 0, tilt);
+  }
+}
+// A row of balusters on a level edge from u0 to u1 at height y, with a rail.
+function levelGuard(st, u0, u1, y, z) {
+  const n = Math.max(1, Math.round(Math.abs(u1 - u0) / (st.bar[3] === 1 ? 0.11 : 0.125)));
+  for (let k = 1; k < n; k++) baluster(st, u0 + ((u1 - u0) * k) / n, y, y + railHeight - st.rail[2] / 2, z);
+  rail(st, [u0, y + railHeight], [u1, y + railHeight], z);
+  box((u0 + u1) / 2, y + 0.025, z, Math.abs(u1 - u0), 0.05, 0.07, st.cut ? st.step : st.string, 'wood');
+}
+
+function flightOf(id, p, f, st) {
+  const { U, nosing, throat, board, under, over, m } = along(p, f);
+  const { n, rise, going, run, base, d0, d1 } = f;
+  const width = d1 - d0,
+    mid = (d0 + d1) / 2;
+  const [treadCol, treadMap] = st.tread,
+    [riserCol, riserMap] = st.riser;
+  const walk = d0 + width * (f.far ? 0.42 : 0.58);
+  for (let k = 0; k < n; k++) {
+    // Riser k at x = k * going.
+    const x = k * going,
+      y = base + k * rise;
+    box(U(x + 0.011), y + (rise - treadThick) / 2, -mid, 0.022, rise - treadThick, width, riserCol, riserMap);
+    if (st.runner) {
+      box(U(x - 0.004), y + rise / 2, -walk, 0.006, rise, width * 0.62, st.runner, 'velvet');
+      add('pole', U(x - 0.012), y + 0.012, -walk, 0.012, width * 0.7, 0.012, brass, 'white', pi / 2, 0, 0, 'metal');
+    }
+    if (k === n - 1) continue;
+    // The tread above it, nosing over the riser.
+    const top = y + rise,
+      x0 = x - nose,
+      x1 = (k + 1) * going;
+    box(U((x0 + x1) / 2), top - treadThick / 2, -mid, x1 - x0, treadThick, width, treadCol, treadMap);
+    add('pole', U(x0 + 0.017), top - 0.017, -mid, 0.034, width, 0.034, st.brassNose ? brass : treadCol, st.brassNose ? 'white' : treadMap, pi / 2, 0, 0, st.brassNose ? 'metal' : 'lit');
+    if (st.runner) box(U((x0 + x1) / 2), top + 0.003, -walk, x1 - x0, 0.006, width * 0.62, st.runner, 'velvet');
+    else if (st.worn) {
+      // Wear: a century of feet on the walking line, nearer the rail.
+      const t = (k * 7 + id * 3) % 5;
+      ball(U((x0 + x1) / 2 + 0.01), top - 0.0012, -walk, going * 0.62, 0.004, width * (0.34 + 0.02 * t), st.worn, treadMap);
+    }
+    // The body of the step, under the tread and behind the riser.
+    if (st.cut) over(x + 0.012, x1, y, top - treadThick - 0.002, mid, width - 0.004, st.step);
+  }
+  // The soffit under the flight, seen from the landing below.
+  board(0, run, base, soffitDepth, mid - 0.015, width + 0.03, plaster[id], st.ceiling === 'oldTin' ? 'oldTin' : 'white');
+  // The wall string, with its capping: the small sizes' way up.
+  const wallZ = f.wall[0] < (d0 + d1) / 2 ? f.wall[0] : f.wall[1];
+  const capZ = (f.wall[0] + f.wall[1]) / 2;
+  const wallFace = wallZ === f.wall[1] ? f.wall[1] : f.wall[0];
+  const inward = wallFace === f.wall[1] ? -1 : 1;
+  const capTop = (x) => nosing(x) + stringCap;
+  const xFoot = -nose - ((rise + stringCap) * going) / rise;
+  const xa = xFoot + 0.25;
+  const stringCol = st.string ?? (st.cut ? st.step : riserCol);
+  board(xa, run - nose, capTop(xa), stringDepth, wallFace + inward * 0.014, 0.028, stringCol, st.string ? 'white' : 'wood');
+  board(xFoot + 0.02, run - nose, capTop(xFoot + 0.02), 0.03, capZ, f.wall[1] - f.wall[0], st.rail[0], 'wood');
+  under(xFoot, xa + 0.08, base, capTop(xa + 0.08), wallFace + inward * 0.014, 0.028, stringCol, st.string ? 'white' : 'wood');
+  box(U(run + 0.15 - nose), f.base + n * rise + stringCap / 2, -capZ, 0.35, stringCap, f.wall[1] - f.wall[0], st.rail[0], 'wood');
+  // The open side: a string, the balusters, the rail.
+  const openZ = f.open,
+    out = openZ <= d0 + 0.001 ? -1 : 1;
+  const edge = openZ + out * 0.016;
+  if (st.cut) board(0.06, run, throat(0.06) + 0.05, stringDepth, edge, 0.032, st.step, 'wood');
+  else board(0.06, run, nosing(0.06) + 0.04, 0.36, edge, 0.04, st.string, 'white', 'box');
+  const railAt = (x) => nosing(x) + railHeight;
+  const barZ = openZ - out * 0.035;
+  for (let k = 1; k < n; k++) {
+    const x0 = (k - 1) * going - nose;
+    const y0 = st.cut ? base + k * rise : nosing(x0 + going / 2) + 0.04;
+    for (let b = 0; b < st.bar[3]; b++) {
+      const x = x0 + (going * (b + 0.5)) / st.bar[3] + 0.01;
+      baluster(st, U(x), st.cut ? y0 : nosing(x) + 0.04, railAt(x) - st.rail[2] / 2, -(st.cut ? barZ : openZ));
     }
   }
-  // Place the runner surface exactly on the walkable plane. This matters
-  // when looking up a stair from a few millimetres above the pile.
-  const runner = width - 0.176;
-  const stripe = (depth, w, c, y, thick) =>
-    box(mid, level + rise / 2 + y / Math.cos(angle), -depth, length, thick, w, c, 'white', 0, 0, angle);
-  stripe(z, width, timber, -0.138, 0.212);
-  stripe(z, runner, trim, -0.017, 0.034);
+  const footX = 0.03,
+    headX = run + 0.05;
+  const zRail = -(st.cut ? barZ : openZ);
+  rail(st, [U(footX), railAt(footX)], [U(headX), railAt(headX)], zRail);
+  // Newels where the rail starts and ends, unless a far flight starts at the
+  // turn, where one post serves both flights (drawn by the stair).
+  if (!f.far) newelPost(st, U(footX), base, railAt(footX) + 0.1, zRail, false);
+  if (!p.turn) newelPost(st, U(headX), base + n * rise - 0.15, base + n * rise + railHeight + 0.1, zRail, false);
+  if (f.far) newelPost(st, U(headX), base + n * rise - 0.15, base + n * rise + railHeight + 0.1, zRail, false);
+  // Collision along the open side, in short runs that follow the slope.
+  for (let k = 0; k < n; k += 4) {
+    const xa2 = Math.max(-0.05, k * going - 0.05),
+      xb2 = Math.min(run + 0.08, (k + 4) * going);
+    const ya = f.base + Math.max(0, k) * rise - 0.1,
+      yb = nosing(xb2) + railHeight + 0.1;
+    solid((U(xa2) + U(xb2)) / 2, (ya + yb) / 2, -openZ, Math.abs(U(xb2) - U(xa2)), yb - ya, 0.04);
+  }
+  // A wall rail on brackets on a wide straight stair, and at No. 48 a rope
+  // on brass eyes up the last flight to the attic.
+  if (!p.turn || (st.rope && f.far && f.j === 3)) {
+    const z = -(wallFace + inward * 0.075);
+    const r = (x) => nosing(x) + railHeight - 0.02;
+    if (st.rope && f.j === 3) line(U(0), r(0), z, U(run), r(run), z, 0.016, 0xc9b48a, 'pole', 'white', 'lit');
+    else if (!p.turn) rail(st, [U(0.1), r(0.1)], [U(run - 0.1), r(run - 0.1)], z, true);
+    for (let k = 0; k <= 3; k++) {
+      const x = 0.2 + ((run - 0.4) * k) / 3;
+      line(U(x), r(x) - 0.02, z, U(x), r(x) - 0.06, -(wallFace + inward * 0.004), 0.007, brass, 'pole', 'white', 'metal');
+    }
+  }
+  // A bracket lamp on the wall halfway up a straight flight.
+  if (!p.turn) {
+    const x = run * 0.5,
+      y = nosing(x) + 1.95;
+    box(U(x), y, -(wallFace + inward * 0.012), 0.12, 0.2, 0.024, brass, 'white', 0, 0, 0, 'metal');
+    line(U(x), y, -(wallFace + inward * 0.02), U(x), y - 0.04, -(wallFace + inward * 0.2), 0.009, brass, 'pole', 'white', 'metal');
+    ball(U(x), y - 0.12, -(wallFace + inward * 0.2), 0.15, 0.17, 0.15, 0xfff0d0, 'white', 'glow');
+    glow(U(x), y - 0.12, -(wallFace + inward * 0.2), 0.5);
+  }
+  return { U, nosing, throat, railAt, board, under, m };
+}
+
+// The spine of a return stair: a knee wall under the near flight's inner
+// rail, rising with it, so the far flight looks down over it.
+function spineOf(id, p, f, st) {
+  const { nosing, throat, board } = along(p, f);
+  const [a, b] = p.spine,
+    z = (a + b) / 2;
+  const x0 = 0.1,
+    x1 = f.run + 0.02;
+  const top = (x) => nosing(x) + railHeight;
+  const bottom = (x) => throat(x) - soffitDepth / Math.cos(Math.atan(f.rise / f.going));
+  const height = (top(x0) - bottom(x0)) * Math.cos(Math.atan(f.rise / f.going));
+  board(x0, x1, top(x0), height, z, b - a, plaster[id], 'white');
+  board(x0 - 0.02, x1 + 0.02, top(x0) + 0.04, 0.045, z, b - a + 0.05, st.rail[0], 'wood');
+  for (let k = 0; k < f.n; k += 4) {
+    const xa = Math.max(0, k * f.going - 0.05),
+      xb = Math.min(f.run + 0.1, (k + 4) * f.going);
+    const ya = bottom(xa) - 0.05,
+      yb = top(xb) + 0.1;
+    const ua = p.dir * (f.foot + xa),
+      ub = p.dir * (f.foot + xb);
+    solid((ua + ub) / 2, (ya + yb) / 2, -z, Math.abs(ub - ua), yb - ya, b - a);
+  }
+}
+
+// A painted floor number, the way a super paints one after the third
+// delivery to the wrong floor.
+function floorNumber(n) {
+  const key = 'hallNumber' + n;
+  if (!textures[key])
+    lettering(key, 160, 220, null, '#ffffff', (c, w, h) => {
+      c.font = hand('W. Brannigan, super, painting with a brush', 210, 'bold');
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(String(n), w / 2, h * 0.56);
+    }, 24000);
+  return key;
+}
+// The fire safety notice the city requires in the hall of every multiple
+// dwelling, framed by the mailboxes or at the foot of the stair.
+function fireNotice(fireproof) {
+  const key = 'hallFireNotice' + (fireproof ? 'A' : 'B');
+  if (!textures[key])
+    lettering(key, 400, 560, null, '#ffffff', (c, w, h) => {
+      c.textAlign = 'center';
+      c.font = 'bold 30px Arial';
+      c.fillText('FIRE SAFETY NOTICE', w / 2, 46);
+      c.font = 'bold 15px Arial';
+      c.fillText('THIS BUILDING IS OF', w / 2, 82);
+      c.font = 'bold 19px Arial';
+      c.fillText(fireproof ? 'NON-COMBUSTIBLE (FIREPROOF)' : 'COMBUSTIBLE (NON-FIREPROOF)', w / 2, 106);
+      c.font = 'bold 15px Arial';
+      c.fillText('CONSTRUCTION', w / 2, 126);
+      c.fillRect(24, 140, w - 48, 3);
+      c.textAlign = 'left';
+      const lines = [
+        ['b', 'IF THE FIRE IS IN YOUR APARTMENT'],
+        ['', '• Close the door of the room where the fire is.'],
+        ['', '• Leave the apartment and close its door behind you.'],
+        ['', '• Warn the people on your floor. Leave by the stairs.'],
+        ['', '• Call 911 when you are safe.'],
+        ['b', 'IF THE FIRE IS NOT IN YOUR APARTMENT'],
+        ['', '• Stay inside. It is usually safer.'],
+        ['', '• Feel the door. If it is hot or smoke is in the hall,'],
+        ['', '   keep it closed and seal the cracks with wet towels.'],
+        ['', '• Open a window a few inches. Call 911 and give your'],
+        ['', '   apartment number and the address.'],
+        ['', '• If the hall is clear, leave by the stairs.'],
+        ['b', fireproof ? 'THERE IS NO ELEVATOR IN THIS BUILDING.' : 'THE STAIRS ARE THE ONLY WAY OUT EXCEPT'],
+        ['b', fireproof ? '' : 'THE FIRE ESCAPE. KEEP IT CLEAR.'],
+      ];
+      let y = 172;
+      for (const [s, t] of lines) {
+        c.font = (s ? 'bold 15px' : '14px') + ' Arial';
+        if (s && y > 180) y += 8;
+        c.fillText(t, 26, y);
+        y += 21;
+      }
+      c.font = '11px Arial';
+      c.textAlign = 'center';
+      c.fillText('Posted as required by the New York City Fire Code', w / 2, h - 30);
+      c.fillText('FDNY  ·  HPD', w / 2, h - 14);
+    }, 150000);
+  return key;
+}
+
+// The hall walls are plaster, painted in two colours with a dado rail.
+function paintWalls(id, p, st, j, y0, y1) {
+  const h = y1 - y0,
+    dadoTop = 1.1;
+  if (j === 4) return;
   for (const s of [-1, 1]) {
-    stripe(z + s * (runner / 2 - 0.048), 0.019, brass, -0.0005, 0.002);
-    const d = z + s * (width / 2 - 0.088);
-    line(from, level + 1, -d, to, level + rise + 1, -d, 0.033, id % 2 ? timber : brass);
-    for (let k = 0; k <= 4; k++) {
-      const x = from + (dir * run * k) / 4,
-        y = level + 1 + (rise * k) / 4;
-      line(x, y, -d, x, y - 0.107, -d - s * 0.101, 0.018, iron);
-    }
-  }
-  if (p.turn && z === p.near) return;
-  const qty = p.turn ? 1 : 3;
-  for (let k = 0; k < qty; k++) {
-    const t = (k + 0.5) / qty;
-    const x = from + t * (to - from),
-      y = level + 1.59 + t * rise;
-    box(x, y, -10.894, 0.432, 0.306, 0.059, trim);
-    sign(
-      'landing' + j + dir,
-      dir > 0 ? j + 1 + '  →  ' + (j === 3 ? 'R' : j + 2) : (j === 3 ? 'R' : j + 2) + '  ←  ' + (j + 1),
-      0.376,
-      0.137,
-      x,
-      y,
-      -10.848,
-    );
-    ball(x, y + 0.259, -10.801, 0.153, 0.136, 0.153, cream, 'white', 'glow');
-    glow(x, y + 0.259, -10.801, 0.561);
+    const u = s * 4.855;
+    box(u, y0 + dadoTop / 2, -9.43, 0.006, dadoTop, 2.98, st.dado, 'white');
+    box(u, y0 + dadoTop + (h - dadoTop) / 2, -9.43, 0.006, h - dadoTop, 2.98, plaster[id], 'white');
+    box(u - s * 0.012, y0 + dadoTop, -9.43, 0.024, 0.04, 2.98, paint[id], 'wood');
   }
 }
+
+function landingOf(id, j, p, st) {
+  const { divide, end, starts, turn, spine, steps } = p;
+  const y = floors[j];
+  // Drawn in a group lifted to the floor: heights here are from the floor.
+  const stone = [0, 1, 3, 6, 7].includes(id);
+  const finish = [0xe9e4d8, 0x46474c, 0xc49a68, 0xd7d0c2, 0x8a6a4a, 0x3f2a1e, 0xb7ae9c, 0xe8e4dc][id];
+  const W = 4.93;
+  const slab = (v0, v1, d0, d1, yy = 0) => {
+    if (v1 - v0 < 0.01 || d1 - d0 < 0.01) return;
+    const u = (p.dir * (v0 + v1)) / 2;
+    box(u, yy - 0.0125, -(d0 + d1) / 2, v1 - v0, 0.025, d1 - d0, finish, stone ? 'stone' : 'wood');
+    box(u, yy - 0.0875, -(d0 + d1) / 2, v1 - v0 - 0.004, 0.125, d1 - d0 - 0.004, plaster[id], st.ceiling ?? 'white');
+  };
+  const R = rearFace;
+  // Above the ground floor each flat's own floor runs out to 8 m under its
+  // door. Start the landing there, so that two floors never share a plane
+  // at a door head.
+  const front = j || id === 2 ? 8 : 7.935;
+  if (j === 4) {
+    const { lo, hi } = headhouses[id];
+    slab(lo, hi, front, divide);
+    slab(lo, starts[3], divide, R);
+    if (!turn) slab(end, hi, divide, R);
+  } else {
+    slab(-W, W, front, divide);
+    if (turn) {
+      slab(-W, starts[j], divide, spine[1]);
+      slab(-W, j ? starts[j - 1] : starts[0], spine[1], R);
+      // Beyond the half landing is the freight lift's shaft (lifts.js).
+    } else {
+      slab(-W, starts[j], divide, R);
+      slab(end, bayOf(id)[0], divide, R);
+    }
+  }
+  if (j === 0) {
+    // 44's hall floor is hexagonal tile with a grey path worn to the stair;
+    // 50 is terrazzo laid in brass-stripped panels; 51 has a Greek key border.
+    if (id === 6)
+      for (let v = -4.5; v < 4.6; v += 1.2) box(p.dir * v, 0.0008, -(backWall + divide) / 2, 0.006, 0.002, divide - backWall, brass, 'white', 0, 0, 0, 'metal');
+    if (id === 7)
+      for (const d of [8.08, divide - 0.12]) box(0, 0.0008, -d, 9.6, 0.002, 0.07, 0x26302c, 'stone');
+    if (id === 0) box(p.dir * (starts[0] - 1.6), 0.0008, -(backWall + divide) / 2 - 0.05, 3.0, 0.002, 0.62, 0xb5b0a4, 'stone');
+  }
+  // The flats' doors, and beside a return stair the bay behind the turn.
+  if (j && j < 4) entrancesAt(id, j);
+  nook(id, j);
+  // Pendants down the corridor.
+  if (j < 4) for (const v of [-1.7, 1.7]) light(p.dir * v, -p.hall, (floors[j + 1] ?? roof) - y, paint[id], id % 3);
+  // Where the floor stops over the well, a guard rail along its edge.
+  const guardFrom = starts[Math.min(j, 3)] + 1.6;
+  if (j > 0) {
+    const to = turn ? end + halfLanding - 0.05 : end;
+    if (to > guardFrom) levelGuard(st, p.dir * guardFrom, p.dir * to, 0, -divide);
+  }
+  if (j === 4) {
+    // At the top, across the head of the open well.
+    const a = divide,
+      b = turn ? spine[0] : R;
+    const n = Math.round((b - a) / 0.125);
+    for (let k = 1; k < n; k++) baluster(st, p.dir * (starts[3] + 0.03), 0, railHeight - 0.03, -(a + ((b - a) * k) / n));
+    box(p.dir * (starts[3] + 0.03), railHeight, -(a + b) / 2, st.rail[1], st.rail[2], b - a, st.rail[0], 'wood');
+  }
+  // The painted number, on the rear wall where the stair arrives.
+  if (j > 0 && j < 4) {
+    const v = turn ? starts[j - 1] - 0.55 : end + 0.42;
+    plane(p.dir * v, 1.72, -(R - 0.004), 0.26, 0.36, j === 2 ? 0x7d1d16 : 0x1f1d1b, floorNumber(j + 1), 0, 0, 0, 'lit');
+  }
+  // A poster or a print on the landing's side wall, above the dado, at the
+  // end away from the flights.
+  if (j < 4) hangOn('hall' + (44 + id) + ':' + j, -p.dir * 4.835, 1.78, -(divide + R) / 2, (p.dir * pi) / 2, 0.62, 0.85);
+  hallDecor(id, j);
+  landingThings(id, j);
+  skirting(id, j);
+  hall4951(id, j);
+  smallHall4446(id, j);
+  hallWorks(id, j);
+  hall4850(id, j);
+  wallsInHall(id, j);
+  smallHall(id, j);
+  if (j === 0) {
+    // The notice, framed, on the back wall of the hall near the stair foot.
+    const v = id === 3 ? 1.6 : starts[0] + 0.6;
+    const u = p.dir * v,
+      z = -(backWall + 0.067);
+    box(u, 1.5, z, 0.34, 0.46, 0.02, 0x2b2a27, 'wood');
+    plane(u, 1.5, z - 0.0105, 0.3, 0.42, 0xf3eedf, 'white', pi);
+    plane(u, 1.5, z - 0.0115, 0.3, 0.42, 0x1d1c1a, fireNotice(id === 6), pi, 0, 0, 'lit');
+  }
+}
+
 export function stairs(i, left, id) {
   const p = plans[id],
-    { dir, divide, start, end, turn, lane } = p;
-  const front = dir * start,
-    rear = dir * end,
-    run = end - start;
+    st = stairStyles[id];
+  const { dir, divide, end, turn, starts, spine, steps } = p;
   const color = plaster[id];
   for (const side of [-1, 1]) wall(side * 4.93, roof / 2, -9.47, 0.14, roof, 3.03, 0x825c43, 'brick');
-  // The rear elevation and its operable openings are shared with the yard.
   const high = roof + headroom[id];
-  const span = run + (turn ? 1.19 : 0);
-  wall(front + (dir * span) / 2, high / 2, -divide, span, high, 0.109, color);
   if (turn) {
-    wall(rear + dir * 1.19, high / 2, -divide - lane, 0.095, high, 2 * lane, color);
-    wall((front + rear) / 2, high / 2, -divide - lane, run, high, 0.084, color);
+    // The full-height wall between the half landing and the bay beyond it.
+    wall(dir * (end + halfLanding), high / 2, -(divide + rearFace) / 2, 0.095, high, rearFace - divide, color);
   }
-  // Block off the underside at ground level and the headroom above the last flight.
-  const under = floors[1] - 0.31;
-  wall(turn ? front : rear, under / 2, -p.far, 0.097, under, lane, color);
-  wall(front, roof + headroom[id] / 2, -p.near, 0.097, headroom[id], lane, color);
-  for (const [j, level] of floors.entries()) {
-    const h = (floors[j + 1] ?? high) - level;
-    group(0, level, 0, 0, () => landing(id, j, p, h));
+  for (let j = 0; j < 5; j++) {
+    const y = floors[j],
+      h = (floors[j + 1] ?? high) - y;
+    group(0, y, 0, 0, () => landingOf(id, j, p, st));
+    paintWalls(id, p, st, j, y, y + h);
     if (j === 4) break;
-    const rise = turn ? h / 2 : h;
-    flight(id, p, front, rear, p.near, level, rise, j);
+    const own = p.flights.filter((f) => f.j === j);
+    for (const f of own) flightOf(id, p, f, st);
     if (turn) {
-      box(
-        rear + 0.595 * dir,
-        level + rise - 0.073,
-        -divide - lane,
-        1.19,
-        0.146,
-        2 * lane,
-        wood[id % 4],
-        'wood',
-      );
-      flight(id, p, rear, front, p.far, level + rise, rise, j);
+      const [near, far] = own;
+      spineOf(id, p, near, st);
+      const top = near.base + near.n * near.rise;
+      // The half landing, its edge on the corridor side, the turn newel.
+      const u = dir * (end + halfLanding / 2);
+      box(u, top - 0.0125, -(divide + rearFace) / 2, halfLanding, 0.025, rearFace - divide, st.tread[0], st.tread[1]);
+      box(u, top - 0.0875, -(divide + rearFace) / 2, halfLanding - 0.004, 0.125, rearFace - divide - 0.004, color, st.ceiling ?? 'white');
+      group(0, top, 0, 0, () => levelGuard(st, dir * (end + 0.07), dir * (end + halfLanding - 0.05), 0, -divide));
+      solid(dir * (end + halfLanding / 2), top + 0.45, -divide, halfLanding, 1.1, 0.04);
+      newelPost(st, dir * end, top - 0.15, top + railHeight + 0.1, -(spine[0] + st.newel[1] / 2), false);
+      newelPost(st, dir * (end + 0.07), top - 0.15, top + railHeight + 0.1, -divide, false);
+      // A bracket lamp over the half landing.
+      const ly = top + 1.95;
+      box(u, ly, -(rearFace - 0.012), 0.12, 0.2, 0.024, brass, 'white', 0, 0, 0, 'metal');
+      line(u, ly, -(rearFace - 0.02), u, ly - 0.04, -(rearFace - 0.2), 0.009, brass, 'pole', 'white', 'metal');
+      ball(u, ly - 0.12, -(rearFace - 0.2), 0.15, 0.17, 0.15, 0xfff0d0, 'white', 'glow');
+      glow(u, ly - 0.12, -(rearFace - 0.2), 0.5);
     }
+  }
+  // Under the ground-floor flight: panelled spandrels closing the space.
+  const ground = p.flights[0];
+  const g = along(p, ground);
+  const soffitAt = (x) => g.throat(x) - soffitDepth / Math.cos(g.angle);
+  const x0 = 0.9,
+    x1 = ground.run;
+  const z = -(divide + 0.012);
+  box(g.U((x0 + x1) / 2), soffitAt(x0) / 2, z, x1 - x0, soffitAt(x0), 0.024, st.dado, 'wood');
+  g.under(x0, x1, soffitAt(x0), soffitAt(x1), divide + 0.012, 0.024, st.dado, 'wood');
+  if (turn) {
+    // Under the half landing, and across the far lane under the far flight.
+    const hy = ground.base + ground.n * ground.rise - 0.15;
+    box(dir * (end + halfLanding / 2), hy / 2, z, halfLanding, hy, 0.024, st.dado, 'wood');
+    const far = p.flights[1],
+      fa = along(p, far);
+    const fy = fa.throat(far.run) - soffitDepth / Math.cos(fa.angle) - 0.02;
+    // The wall across the far lane, under the far flight, is finished as the
+    // hall's own walls are: dado colour to the rail, plaster above, a
+    // skirting and stiles in the trim paint. (It was one dark-stained board
+    // from floor to soffit, turned from both globes: a black slab beside
+    // the foot of the stair.)
+    const lane = rearFace - spine[1],
+      mid = -(spine[1] + rearFace) / 2,
+      uf = dir * starts[0],
+      dadoTop = 1.1;
+    box(uf, dadoTop / 2, mid, 0.024, dadoTop, lane, st.dado, 'white');
+    box(uf, (dadoTop + fy) / 2, mid, 0.024, fy - dadoTop, lane, plaster[id], 'white');
+    box(uf - dir * 0.015, dadoTop, mid, 0.024, 0.04, lane, paint[id], 'wood');
+    box(uf - dir * 0.015, 0.07, mid, 0.018, 0.14, lane, paint[id], 'wood');
+    const stiles = Math.max(2, Math.round(lane / 0.42));
+    for (let k = 0; k <= stiles; k++)
+      box(uf - dir * 0.016, 0.14 + (dadoTop - 0.16) / 2, mid - lane / 2 + 0.03 + ((lane - 0.06) * k) / stiles, 0.008, dadoTop - 0.16, 0.055, paint[id], 'wood');
+  } else {
+    const hy = floors[1] - ground.rise - 0.06;
+    box(dir * (end - 0.012), hy / 2, -(divide + rearFace) / 2, 0.024, hy, rearFace - divide, st.dado, 'wood');
   }
 }
 
@@ -603,7 +1022,7 @@ export function callPanel(id) {
           c.fillStyle = ['#f7e7be', '#d2bb93', '#cfc6bb', '#e7cea7'][(id + j) % 4];
           c.fillRect(2, -14, 246, 96);
           c.fillStyle = (id + j) % 3 === 1 ? '#17335f' : '#212221';
-          c.font = (id + j) % 3 === 1 ? 'italic 43px Georgia' : 'bold 37px Courier';
+          c.font = (id + j) % 3 === 1 ? hand(directory[id][j], 43) : typed(37);
           c.fillText(j + 2 + '  ' + directory[id][j], 10, 51, 225);
           c.restore();
         }
@@ -612,19 +1031,15 @@ export function callPanel(id) {
       76900,
     );
     plane(-0.026, -0.036, 0.0232, 0.151, 0.241, 0xffffff, 'panel' + id, 0, 0, 0, 'label');
-    let hit = -Infinity;
+    const buttons = [];
     for (let j = 0; j < 3; j++) {
       const y = -0.114 + 0.079 * j;
       add('pole', 0.077, y, 0.029, 0.046, 0.012, 0.046, 0x393129, 'white', pi / 2);
       ball(0.077, y, 0.038, 0.037, 0.037, 0.018, brass, 'white', 'metal');
-      touch(0.077, y, 0.046, 0.033, 1.46, 'Buzz ' + (2 + j) + 'F', (a, notify) => {
-        const now = performance.now();
-        if (now - hit < 859) return;
-        hit = now;
-        a.buzzer(j);
-        notify(intercom[id][j], 4140);
-      });
+      buttons.push(point(0.077, y, 0.046));
     }
+    // Who answers, and how often: src/street-answers/bells.js.
+    bellPanel(id, [0.02, -0.02, 0.04], buttons, intercom[id]);
     for (let j of [-1, 1])
       for (let k of [-1, 1]) {
         const x = 0.102 * j,

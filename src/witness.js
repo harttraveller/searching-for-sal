@@ -1,132 +1,332 @@
 // Sightings come from the people who live, work or wait here. Keep them
 // separate from the precise location shown by the second hint. The four
-// groups follow the order of the collections in indexBlock.
+// groups follow the order of the collections in indexBlock, and each line
+// must still lead to its own hiding place.
+//
+// Each is what that neighbour would tell another adult on the sidewalk:
+// where, perhaps when, and what he was doing, in their own way of talking.
+// He left the cab at 4:25 and the search starts at 5:05, so any time falls
+// between the two. Not everyone looks at a clock. No riddles, no
+// comparisons, no jokes at the end.
+const t = (who, line) => [who, line];
 export const curbWitnesses = [
   [
-    ['Iris Mora', 'He knows how I take my roll. Last I saw he was slicing the onions himself.'],
-    ['Fern Dalton', 'Sent him in for salt. He called me from the far end to ask what kind.'],
-    ['Ari', 'He was outside with half a cup left, saying he had to go. That was twenty minutes ago.'],
-    ['Ed Vega', 'See the yellow car on the coffee side? He walked a little way past it.'],
-    ['Jules', 'He crossed from the place that sells fruit. I could still see the bag from here.'],
-    ['Mel', 'He went for the late edition. I told him we’ve only put one out today.'],
-    ['Artie North', 'From my window I saw him heading toward Perry, on this side of Hudson.'],
-    ['Lou Byrne', 'He was admiring that little red two-door. Think he’d take a trade?'],
+    t(
+      'Iris Mora',
+      'Behind the deli counter at the market, on Benny’s side of the glass. I was in for a roll and he was back there with the slicer.',
+    ),
+    t(
+      'Fern Dalton',
+      'I sent him into the market for kosher salt. He called me from the back shelves to ask which box.',
+    ),
+    t(
+      'Ari',
+      'Out front of the coffee place, at the tables. Half a cortado. He said he had to go, and that was twenty minutes ago.',
+    ),
+    t(
+      'Ed Vega',
+      'Cab’s at the west curb by the coffee shop, 8G47. He got out at 4:25. Last I had him, he was in the roadway a car length north.',
+    ),
+    t(
+      'Jules',
+      'I’d just got up. He was on the far sidewalk, right across from the market, holding a grocery bag. Don’t ask me what time.',
+    ),
+    t(
+      'Mel',
+      'At the newsstand, asking for the late edition. I told him we’ve only put out the one today. Ten to five.',
+    ),
+    t('Artie North', 'West side, just short of Perry, under my window. He got that far and stopped. Ten of five.'),
+    t(
+      'Lou Byrne',
+      'The red coupe on our side. He’s out in the street next to her, looking at the paint. That fender’s been done over.',
+    ),
   ],
   [
-    ['Iris Mora', 'Follow the smell of coffee. He took his outside, down toward the grocer.'],
-    ['Imani', 'He came in to see if anything was ripe enough to eat on the walk back.'],
-    ['Jules', 'He’s in the grocery yet. Didn’t make it out of the aisle by the deli.'],
-    ['Fern Dalton', 'I saw his cap over the price of today’s special. Then it disappeared.'],
-    ['Ken', 'Somebody was checking the spokes outside the grocer. Yellow cuffs, right?'],
-    ['Ruth Ellison', 'He went around the back of his cab. Something about a slow leak.'],
-    ['Kay', 'I saw him on the magazine side when I went to see if my cover was out.'],
-    ['Vera', 'Dog stopped at the iron plug on our side, near the club. Sal was there first.'],
+    t(
+      'Iris Mora',
+      'Down among the café chairs, the end toward the market. I passed him at twenty to five. He didn’t look up.',
+    ),
+    t(
+      'Imani',
+      'In the market by the pears. He was squeezing them one at a time. None of them are ready, I could have told him.',
+    ),
+    t(
+      'Jules',
+      'Still in the market, I think. Back aisle, where it comes out by the deli. I went in for milk. I was half asleep, but it was him.',
+    ),
+    t('Fern Dalton', 'The chalkboard outside the market. His cap was over the top of the Macouns, and then it wasn’t.'),
+    t(
+      'Ken',
+      'Down by the bike chained outside the market, at the front wheel. Checked shirt, cap. I didn’t stop, I was late.',
+    ),
+    t(
+      'Ruth Ellison',
+      'Round the back of his cab, curb side, by the rear tire. He says it loses air. A little after half past four.',
+    ),
+    t('Kay', 'The newsstand, magazine side, down by the bottom row. I went to see if the bulletin was in. It wasn’t.'),
+    t('Vera', 'The hydrant in front of the Owl. My dog wouldn’t go near it, and that’s because he was standing there.'),
   ],
   [
-    ['Iris Mora', 'The slicer’s off. Why can I hear him whistling inside the wall?'],
-    ['Ari', 'You know those little umbrellas that come up in the dirt after it rains? By the coffee.'],
-    ['Mel', 'Try the street side of the papers. I heard him scolding a pigeon down there.'],
-    ['Manny', 'He was after a rattle up front. Start low, on the cab by the coffee shop.'],
-    ['Dee Ruiz', 'Follow the last of the outdoor seats toward Perry. One of them rocks.'],
-    ['Ed Vega', 'Wrong medallion. He went under the other yellow car, over by my end.'],
+    t(
+      'Iris Mora',
+      'There’s a hole chewed in the baseboard behind the deli case at the market. He went in there at half past four. I waited. He didn’t come out.',
+    ),
+    t('Ari', 'The planter outside the coffee place. Mushrooms came up after the rain and he’s down among them.'),
+    t('Mel', 'Under the rack at the newsstand, street side. I saw him when I brought the late extra over.'),
+    t('Manny', 'Under his own cab, front end. Says it rattles when it idles. I watched him go under. Nobody else did.'),
+    t(
+      'Dee Ruiz',
+      'The last café chair before Perry, down by the leg. I had a long lens on the street at ten to five and he walked into the frame.',
+    ),
+    t('Ed Vega', 'Wrong cab. He’s under 2S41 at the east curb, my end of the block. Went under at 4:50.'),
   ],
 ];
 export const shopWitnesses = [
   [
-    ['Ruth Ellison', 'He asked for a record he hasn’t heard since his wedding. They gave him headphones.'],
-    ['Mina Adler', 'He went round to the working side. Asked if he could try the milk wand.'],
-    ['Gia', 'He took a first edition out of the window and went looking for a chair.'],
-    ['Joe Park', 'We sent him downstairs to see which toys they’d got in from the pier.'],
-    ['Sol Bell', 'I could see him from the door, standing where the pizza gets those black spots.'],
-    ['June Lee', 'He’s at the club trying to pick out a tune. All black keys so far.'],
-    ['Ed Vega', 'He had a pink claim check in his teeth. My watch is in there too.'],
+    t('Ruth Ellison', 'Side B, at the listening station with the headphones on. I waved from the door. Nothing.'),
+    t(
+      'Mina Adler',
+      'Behind the bar at the coffee place, where only the staff go. Nobody said a word to him. I was waiting on a tea.',
+    ),
+    t(
+      'Gia',
+      'Lenox Books, in the reading corner. He sat down with a book at half past four. In twenty minutes I did not see him turn a page.',
+    ),
+    t(
+      'Joe Park',
+      'Into Tiny Town at four-thirty, back toward the shelves, and he hasn’t come out the front. The kids have been watching the door.',
+    ),
+    t(
+      'Sol Bell',
+      'At Luca’s, standing by the oven with his jacket on. I looked in from the door at 4:40. Mara had given him a slice.',
+    ),
+    t(
+      'June Lee',
+      'Down at the Owl, at the upright. One finger, black keys only. I came down to warm up and had to wait.',
+    ),
+    t(
+      'Ed Vega',
+      'Brass & Bell, back in the workshop. 4:35. He had a pink claim check in his teeth. My watch is in there too.',
+    ),
   ],
   [
-    ['Theo', 'He could spend all day flipping from A to Z in those old LPs.'],
-    ['Ari', 'Look in through the coffee shop glass. That’s his little cap by the window.'],
-    ['Artie North', 'Somebody slid the steps over to get a book from the top shelf.'],
-    ['Robin Park', 'The little cars go round and round. He was waiting to ride the very top one.'],
-    ['Otis', 'He was helping fold the cardboard for the next six large pies.'],
-    ['Kay', 'He’s at the club. The fellow in the middle seat nearly put a heel on him.'],
-    ['Sol Bell', 'Listen for a pair of brass weights in a narrow case. Look along the wall beside it.'],
+    t(
+      'Theo',
+      'On the floor at Side B, by the record bins. He was there when I went out and he was there when I came back.',
+    ),
+    t('Ari', 'The window seat at the coffee place. You can see his cap from the sidewalk.'),
+    t('Artie North', 'Lenox, at the foot of the rolling ladder. I went down to ask after an order. It hadn’t come.'),
+    t(
+      'Robin Park',
+      'He’s in the toy store by the Ferris wheel. I looked two times and he was still there. It was after my snack.',
+    ),
+    t(
+      'Otis',
+      'Luca’s, by the stack of pizza boxes, down at the bottom. I was picking up two large plain at a quarter to five.',
+    ),
+    t(
+      'Kay',
+      'The Owl, down by the bar stools. Nobody on them yet, the staff eat at a quarter past four. I looked in about half past.',
+    ),
+    t('Sol Bell', 'Brass & Bell, under the regulator on the wall. 4:42 by the regulator itself.'),
   ],
   [
-    ['Ken', 'Asked me where the bargains were. Have you seen a man get lost in an LP sleeve?'],
-    ['Luis', 'He followed a coin into the seam at the very back of the coffee shop.'],
-    ['Gia', 'I told him where we put the things readers leave between pages.'],
-    ['Lou Byrne', 'They made a little copy of 45. He walked right into the ground floor.'],
-    ['Bea', 'He walked into the pizzeria in black shoes. I bet they’re white by now.'],
-    ['June Lee', 'One of those low notes at the club sounded exactly like a sneeze.'],
-    ['Sol Bell', 'He said the biggest one was losing a minute a day. I left the latch open.'],
+    t('Ken', 'The dollar bin at Side B. He went in between two sleeves around ten to five. I didn’t see which two.'),
+    t('Luis', 'At the coffee place, behind the last seat on the bench. The panel’s torn there. He went in through it.'),
+    t(
+      'Gia',
+      'Lenox keeps a shoebox of what people leave in books. Tickets, photographs, an old transfer. He is in the box.',
+    ),
+    t('Lou Byrne', 'Tiny Town has a model of our building at the back, awning and all. He went in under the awning.'),
+    t(
+      'Bea',
+      'He’s at Luca’s in the back where the firewood is. There’s flour all over the floor between the piles. He went in there in black shoes.',
+    ),
+    t(
+      'June Lee',
+      'Inside the upright at the Owl, the bass end. The low strings buzzed at ten to five. They didn’t at noon.',
+    ),
+    t(
+      'Sol Bell',
+      'The tall-case clock at Brass & Bell. He said it loses a minute a day, so I left the trunk door on the latch for him. That was half past four.',
+    ),
   ],
 ];
 export const streetWitnesses = [
-  ['Mina Adler', 'By the café tree, down where it still smells like the end of summer.'],
-  ['Ruth Ellison', 'The tree outside the record shop. We were planting for spring.'],
-  ['Mel', 'Follow the straps they cut off the bundles of papers, all the way to the tree.'],
-  ['Ed Vega', 'Something came down from the branches outside the clock shop. He went to look.'],
-  ['June Lee', 'Try the little orange patch at the roots, across from the café.'],
-  ['Sun Park', 'The boat only sails when it rains. It’s over by the toys, out in the open.'],
-  ['Iris Mora', 'At the tree north of the bike, he knelt down to examine a silver trail.'],
-  ['Manny', 'Walk from Charles toward the pumpkins. He was there on the record shop side.'],
-  [
+  t(
+    'Mina Adler',
+    'The tree bed by the coffee place, where somebody’s put a pot of basil. He was down by the pot when I came back from the cleaner’s.',
+  ),
+  t(
+    'Ruth Ellison',
+    'The tree outside Side B. I put daffodil bulbs in there yesterday and he was down among them. I hope he didn’t dig.',
+  ),
+  t('Mel', 'The tree by the newsstand, where the driver throws the straps off the bundles. He’s down in the straps.'),
+  t('Ed Vega', 'A sparrow’s nest came down out of the tree outside Brass & Bell. East curb. He was at it at 4:52.'),
+  t(
+    'June Lee',
+    'East side, the tree bed across from the coffee place, the one with the little pumpkins. He was beside them when I crossed.',
+  ),
+  t(
+    'Sun Park',
+    'One of mine sailed a paper boat in the puddle outside the toy store. He was right beside it. I took a picture.',
+  ),
+  t(
+    'Iris Mora',
+    'The tree bed just north of the bicycle, our side. It’s been full of snails since the rain. He was down with them.',
+  ),
+  t(
+    'Manny',
+    'The pumpkin crate outside the record shop. Bottom slat’s loose. He went in behind it, maybe twenty minutes back.',
+  ),
+  t(
     'Lou Byrne',
-    'The old bakery is right under the toys. He found the part of the pavement that lets the light in.',
-  ],
-  ['Bea', 'Those little white beads rolled right under the red car. He went after them.'],
-  ['Ruth Ellison', 'A strip of film got caught under a car with bags up on the roof.'],
-  ['Mina Adler', 'He went to see what was dripping from the dark car by his taxi.'],
-  ['Jules', 'Somebody dropped half the mail at the plug down toward Charles.'],
+    'Outside our door at 45 there’s glass set in the sidewalk over the old bakery. It’s gone purple. He was standing on it.',
+  ),
+  t(
+    'Bea',
+    'Somebody’s necklace broke by the red car and the pearls rolled under. He went under after them. I saw from the bus.',
+  ),
+  t(
+    'Ruth Ellison',
+    'Under the wagon with the cases on the roof. Somebody’s dropped a few feet of print under there and he was looking at it. If it’s ours I want it back.',
+  ),
+  t('Mina Adler', 'The dark car parked ahead of his cab is dripping oil. He went under to look. In that jacket.'),
+  t(
+    'Jules',
+    'Somebody dropped a pile of mail by the hydrant toward Charles. He was in among the envelopes. Half of it looked like ours.',
+  ),
 ];
 export const upstairsWitnesses = [
   [],
   [
-    ['Clara at 44', 'Up two flights over the LPs. He’s looking through Theo’s things from the shore.'],
-    ['Mrs Park', 'One floor down from me at 45. You’ll know it by the bunks.'],
-    ['Vera', 'He and Bea are sorting flags again, two flights up from the pizza place.'],
-    ['June Lee', 'I heard Rosie upstairs asking him for a hand with her picket signs.'],
-    ['Sol Bell', 'Third floor over the clocks. His shoes squeak louder than either of the dancers’.'],
+    t(
+      'Clara',
+      'Our place, third floor at 44. He’s in Theo’s room by the tide pool. I let him in and went back to my drawing.',
+    ),
+    t(
+      'Mrs Park',
+      'My son’s apartment, third floor at 45. He is in the children’s room by the bunk bed. I can hear all of them from upstairs.',
+    ),
+    t(
+      'Vera',
+      'Third floor at 47, Bea’s room, where she keeps the signal flags. I passed the door on my way up and he was in there.',
+    ),
+    t(
+      'June Lee',
+      'Over me, third floor at 49. Rosie’s room, down by the picket signs. I heard her tell him to mind the paint.',
+    ),
+    t(
+      'Sol Bell',
+      'Third floor at 51. The dancers have a mirror with bulbs round it. I carried a clock up past their door and he was in front of it.',
+    ),
   ],
   [
-    ['Theo', 'One flight up from the LP shop. Ruth says she’s got him on film.'],
-    ['Zoe', 'At 44 he stopped a flight below us to compare notes with the architect.'],
-    ['Ruth Ellison', 'Top floor over me. Is he helping Ken put the letters back in order?'],
-    ['Mrs Park', 'First landing over the toy store. Ask Lou if the knots are holding.'],
-    ['Joe Park', 'Third floor over the toys. He and the twins keep disappearing in there.'],
-    ['Sun Park', 'Last flight at 45. Grandma asked him to find a certain bit of red cloth.'],
-    ['Jules', 'Down one floor from me, over the market. He’s getting paint on his cuffs.'],
-    ['Iris Mora', 'Someone’s making a birthday wish on three at 46. Listen for a terrible tenor.'],
-    ['Imani', 'Top apartment over the fruit crates. He’s asking what to plant next year.'],
-    ['Vera', 'Try the watchmaker’s place, one flight up from Luca. He brings his work home.'],
-    ['Bea', 'On three over the pizza place. My brother let him near the rigging.'],
-    ['Otis', 'He went up to Vera’s, above Luca. There’s a view from the fourth floor.'],
-    ['Ari', 'One floor up from the coffee grinder, Mina’s got him doing a hem.'],
-    ['Mina Adler', 'He’s upstairs with both musicians. Third floor, same building as the café.'],
-    ['Luis', 'He went up to Celeste’s. Last apartment over the coffee shop. All that sparkle.'],
-    ['Rosie', 'June let him sit in. One flight up from the club.'],
-    ['June Lee', 'Two flights over the club. He went to see Kay about a poster.'],
-    ['Kay', 'Try the newsroom on the top floor above us. Mel saved him a copy.'],
-    ['Gita', 'First landing at the bookstore. Artie’s trying to get a ribbon in.'],
-    ['Artie North', 'Go up two flights from the books. Someone in there is very short of time.'],
-    ['Gia', 'Dee was showing him a print on the fourth floor over Lenox. Mind the light.'],
-    ['Nina', 'Ed invited him up to see his old tickets. First landing over the clock shop.'],
-    ['Ed Vega', 'One floor above me at 51. Nina had a part for him in the matinee.'],
-    ['Sol Bell', 'He was heading for Asha’s at the top of 51. Best view of the evening sky.'],
+    t('Theo', 'Ruth’s, second floor at 44. Her door was open with the projector going. He was in past the film cans.'),
+    t('Zoe', 'Right under me at 44. Clara keeps her survey rolls stood on end on the floor. He went in among them.'),
+    t(
+      'Ruth Ellison',
+      'Top floor at 44, Ken’s side. He keeps his type specimens on the bottom shelf. That’s where. I took his mail up.',
+    ),
+    t(
+      'Mrs Park',
+      'Mr. Byrne’s, second floor at 45. I was on the stairs and saw him go in under the door. Look by the coil of rope.',
+    ),
+    t(
+      'Joe Park',
+      'Our place, third floor at 45. Kids’ room, foot of the bunk. He’s been in there since four-thirty and I’m making dinner.',
+    ),
+    t(
+      'Sun Park',
+      'Top floor at 45, my mother-in-law’s. She keeps her red remnants in a heap by the machine. He was in them when I took her tea up.',
+    ),
+    t(
+      'Jules',
+      'Iris’s, second floor at 46. She stands her canvases against the wall and he’s behind them. I heard her door. I was awake anyway.',
+    ),
+    t(
+      'Iris Mora',
+      'Imani’s, the floor above me. She had the kick plate off her oven, chasing that rattle. He went in there.',
+    ),
+    t('Imani', 'Fern’s, top floor at 46. He’s down among the pots by the window. I carried a bag of soil up for her.'),
+    t(
+      'Vera',
+      'Sol’s, second floor at 47. He has clock weights standing on the floor and he’s beside them. The door was ajar.',
+    ),
+    t(
+      'Bea',
+      'He’s in my uncle’s room, third floor at 47. There’s a roll of sailcloth on the floor and he’s at the end of it. Don’t tell Otis I let him in.',
+    ),
+    t(
+      'Otis',
+      'Vera’s, top floor at 47. He’s at the sea chest by the windows. I was up there about a sash that sticks.',
+    ),
+    t('Ari', 'Mina’s, right under us at 48. Her silk remnants are by the machine and he’s in among them.'),
+    t('Mina Adler', 'Third floor at 48, the musicians. The cello case stands in the back corner. He is beside it.'),
+    t(
+      'Luis',
+      'Celeste’s, top floor at 48. She has the dress forms out in a row. He’s at the foot of one. I took a parcel up at ten to five.',
+    ),
+    t(
+      'Rosie',
+      'June’s, second floor at 49. He’s under the piano by the pedals. She’d stopped playing, and she never stops at this hour.',
+    ),
+    t(
+      'June Lee',
+      'Third floor at 49, Kay’s side. She leans her poster boards against the wall and he’s in behind them.',
+    ),
+    t('Kay', 'Fourth floor at 49, Mel’s. She stacks the back issues on the floor. He’s at the foot of the stack.'),
+    t(
+      'Gita',
+      'Artie’s, second floor at 50, by the wastebasket under the desk. Artie has been typing since four. He would not have noticed.',
+    ),
+    t(
+      'Artie North',
+      'The chess players, right over my head at 50. He’s at the foot of their bookcase. Quiet up there since twenty to five.',
+    ),
+    t(
+      'Gia',
+      'Dee’s, top floor at 50. The darkroom, behind the short wall with the red light. Knock first. She is printing.',
+    ),
+    t('Nina', 'Ed’s, second floor at 51. His work bag is on the floor by the desk and he’s next to it.'),
+    t('Ed Vega', 'Third floor at 51, directly over me. Foot of the big mirror. In at 4:44. Nobody out since.'),
+    t(
+      'Sol Bell',
+      'Asha’s, top of 51. He’s at the foot of the telescope. I was up at 4:50 with the clock drive I’d cleaned for her.',
+    ),
   ],
 ];
 export const beyondWitnesses = [
   [
-    ['Dee Ruiz', 'Last I saw, the pigeons were circling him. Go past the last flat over Lenox.'],
-    ['Luis', 'He went out the back way from the café. Look up through the vines.'],
+    t(
+      'Dee Ruiz',
+      'The roof at 50. Out the bulkhead and up at the front, looking down at the street. I got a frame of him.',
+    ),
+    t('Luis', 'The yard behind the coffee place, under the grape arbor. I can see him from our kitchen window.'),
   ],
   [
-    ['Fern Dalton', 'My orange flowers are on the roof. Go all the way up from the market.'],
-    ['Joe Park', 'He heard a bike bell outside. Try the back door behind the toy shop.'],
+    t(
+      'Fern Dalton',
+      'The roof at 46. I keep marigolds up there in boxes and he’s beside them. I was up watering at a quarter to five.',
+    ),
+    t(
+      'Joe Park',
+      'The yard behind Tiny Town. He’s down by the kids’ bike. I heard the bell go and looked out the back.',
+    ),
   ],
   [
-    ['Mrs Park', 'He offered to help bring in the wash. All the stairs at 45.'],
-    ['Asha', 'I saw his cap between the boards up above the clock shop. The birds did too.'],
-    ['Bea', 'Look behind the pizzeria where the bricks get so close you can touch both sides.'],
+    t(
+      'Mrs Park',
+      'The roof at 45. Mr. Byrne’s wash is still on the line and he is at the basket under it. I went up for my dish towels.',
+    ),
+    t(
+      'Asha',
+      'The roof at 51, under the bench where the sparrows nested. I saw his cap between the slats at ten to five, when I went up to look at the sky.',
+    ),
+    t(
+      'Bea',
+      'He’s in the air shaft behind Luca’s. Out the back, the gap where you can touch both walls. I saw him from my window.',
+    ),
   ],
 ];
 export function pairWithWitnesses(sites, lines) {

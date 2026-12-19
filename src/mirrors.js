@@ -135,7 +135,25 @@ export function reflectedViews(renderer, eye, scene) {
     done.add(buffer);
     return true;
   }
-  function refresh(frustum) {
+  // The small mirror that would show from here: the nearest one in view
+  // that the eye is in front of, on its own floor.
+  function glass(frustum) {
+    const { y } = eye.position;
+    let nearest = null,
+      best = Infinity;
+    for (let item of silver) {
+      const { box, axis, center, normal, range } = item;
+      if ((eye.position[axis] - center[axis]) * normal[axis] <= 0 || Math.abs(center.y - y) > 2.274) continue;
+      let d = box.distanceToPoint(eye.position);
+      if (d >= best || d > range || !frustum.intersectsBox(box)) continue;
+      nearest = item;
+      best = d;
+    }
+    return nearest;
+  }
+  // `lost`: the eye is indoors with its own front out of view (render.js,
+  // streetLost), so no shop window and no wet road can be in sight.
+  function refresh(frustum, lost = false) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
     if (moving) {
       previous.copy(eye.matrixWorld);
@@ -147,7 +165,7 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.silverCenter.value.set(0, -200, 0);
     uniforms.wetImage.value = uniforms.westImage.value = uniforms.eastImage.value = null;
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
-    if (y > -0.015 && x >= -11.5 && x <= 22.85) {
+    if (!lost && y > -0.015 && x >= -11.5 && x <= 22.85) {
       for (const [i, w] of windows.entries()) {
         const inside = i === 0 ? x < w.x : x > w.x;
         const visible = w.panes.filter((p) => frustum.intersectsBox(p));
@@ -168,16 +186,7 @@ export function reflectedViews(renderer, eye, scene) {
       view('y', roof, pools, false, roofs, 2)
     )
       available.z = 2;
-    let nearest,
-      best = Infinity;
-    for (let item of silver) {
-      const { box, axis, center, normal, range } = item;
-      if ((eye.position[axis] - center[axis]) * normal[axis] <= 0 || Math.abs(center.y - y) > 2.274) continue;
-      let d = box.distanceToPoint(eye.position);
-      if (d >= best || d > range || !frustum.intersectsBox(box)) continue;
-      nearest = item;
-      best = d;
-    }
+    const nearest = glass(frustum);
     if (nearest && view(nearest.axis, nearest.center[nearest.axis], silvered, true)) {
       uniforms.silverCenter.value.copy(nearest.center);
       uniforms.silverImage.value = silvered.texture;
@@ -187,5 +196,5 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.wetImage.value = pools.texture;
     for (const w of windows) w.uniform.value = w.texture.texture;
   }
-  return { uniforms, refresh };
+  return { uniforms, refresh, glass };
 }

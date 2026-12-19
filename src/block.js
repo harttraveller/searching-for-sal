@@ -1,4 +1,6 @@
+import { hand, typed } from './handwriting.js';
 import { bluestone } from './sweepings.js';
+import { flag, kerbTone } from './ground/pavement.js';
 import { vaultLights, baseCourse } from './bakeshop.js';
 import { curbFlag } from './street-furniture.js';
 import { shopfront } from './shopfronts.js';
@@ -32,6 +34,7 @@ import {
   textures,
   point,
 } from './render.js';
+import { lay as layWallMarks } from './walls-in/sheet.js';
 export const iron = 0x302e2a,
   brass = 0xe3b068,
   green = 0x17514a,
@@ -50,10 +53,14 @@ export function label(id, text, bg, fg = cream, font = 'Georgia', ratio = 5) {
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     const size = (h * 0.72) / lines.length;
-    c.font = 'bold ' + size + 'px ' + font;
+    // 'hand:june', 'hand:luca:chalk' or 'typed': a person's hand or a
+    // typewriter (src/handwriting.js) in place of a printing type.
+    const [kind, who, tool = ''] = font.split(':'),
+      face = (px) => (kind === 'hand' ? hand(who, px, tool) : kind === 'typed' ? typed(px) : 'bold ' + px + 'px ' + font);
+    c.font = face(size);
     // A long line is set smaller in place of being squeezed thin.
     const widest = Math.max(...lines.map((s) => c.measureText(s).width));
-    if (widest > w * 0.92) c.font = 'bold ' + size * Math.max(0.55, (w * 0.92) / widest) + 'px ' + font;
+    if (widest > w * 0.92) c.font = face(size * Math.max(0.55, (w * 0.92) / widest));
     lines.forEach((s, i) => c.fillText(s, w / 2, ((i + 0.525) * h) / lines.length, w * 0.92));
   });
   return id;
@@ -96,13 +103,13 @@ export function prepare() {
       '—  ✦  —',
       'FALL PRODUCE',
       'Macouns   $2 / lb',
-      'Sugar pumpkins',
+      'Sugar pumpkins  3 for $10',
       'Cider • hot or cold',
       'Mums   2 for $9',
       '~ From Red Hook ~',
     ].forEach((s, i) => {
       c.fillStyle = i === 3 || i === 8 ? '#efb667' : '#f9edda';
-      c.font = (i < 2 ? 'bold 72px' : 'italic 51px') + ' Georgia';
+      c.font = hand('benny at the deli counter', i < 2 ? 70 : 51, 'chalk');
       c.fillText(s, 256, 100 + i * 74, 458);
     });
   });
@@ -405,19 +412,29 @@ function paving() {
         if (!side && j === 1 && k === -3) bluestone();
         else if (side && k === 5 && j === 1) vaultLights(hue);
         else if (end && j === (side ? 0 : 2)) curbFlag(side, k, hue);
-        else box(base + 0.95 + 1.91 * j, -0.053, k * 1.91, 1.9, 0.106, 1.9, hue, 'stone', 0, 0, 0, 'ground');
+        else {
+          // The flag behind the west kerb stops a centimetre short of the
+          // kerb's road face, as the east one does. In one plane the two
+          // fought over every pixel of the kerb.
+          const trim = !side && j === 2 ? 0.01 : 0;
+          flag(side, k, j, base + 0.95 + 1.91 * j - trim / 2, k * 1.91, 1.9 - trim, hue);
+        }
       }
-      if (!end) box(side ? 9.72 : 1.58, -0.055, k * 1.91, 0.16, 0.114, 1.9, 0xdad2c1, 'stone');
+      if (!end) box(side ? 9.72 : 1.58, -0.055, k * 1.91, 0.16, 0.114, 1.9, kerbTone(side, k), 'granite');
     }
   }
 }
-export function block() {
+// 'between' is called after each of the nine parts with the share done, and
+// may be awaited. The loading bar uses it to draw itself.
+export async function block(between) {
   prepare();
   masonry();
   apartmentArt();
   paving();
   skyline();
   ends();
+  let done = 1;
+  await between?.(done / 9);
   for (let i = -1; i <= 2; i++)
     for (const left of [true, false]) {
       group(left ? -4 : 15.35, 0, 2 - i * 10, left ? pi / 2 : -pi / 2, () => {
@@ -425,5 +442,7 @@ export function block() {
         retail(i, left);
         section(i, left, 'home', () => apartment(i, left));
       });
+      await between?.(++done / 9);
     }
+  layWallMarks();
 }

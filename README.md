@@ -18,12 +18,15 @@ Find the cabbie in a yellow checked shirt and a flat cap. Click Sal’s portrait
 | Click, then move the mouse | Look around. Esc opens the menu and releases the mouse. Drag or use the arrow keys for an alternative. |
 | Q / E, wheel or − / + | Shrink / grow. Step clear of low furniture and door frames before growing. |
 | F at a handhold | Climb a ladder, pull up to a worktop or follow a cable. Press again during the climb to reverse. |
-| F or click | Tag Sal. Aim the center dot at him when the mouse is captured. |
+| F or click | Use what the center dot is on: a door, a drawer, a tap, a light switch, a lamp, a fridge, a telephone, a lift's rope. The line at the bottom of the screen says what F will do. The dot opens into a ring on a thing that will answer from nearer. On anything else F raps it with a knuckle, and wood, glass, iron, china and cloth each sound like themselves. The same key tags Sal. |
+| Z, double-click or a two-finger click | Look closer, ×3. The wheel goes on to ×5 and ×9 and back. Z again lets go. |
 | H | Ask a neighbor, then reveal the place, then show directions. Press again to hide the route. |
 | V | Hide or restore the interface |
 | R | Return to the start without moving Sal |
 | M | Toggle the city soundscape |
 | Menu | Pause, toggle street motion, read the controls or start a new search |
+
+The menu also lists the achievements earned on this visit. They are kept for the visit only. Nothing is written to the browser.
 
 On a touchscreen, use landscape orientation. Move with the left pad, swipe to look, use − and + for scale, and tap Sal to tag him.
 
@@ -42,6 +45,12 @@ Without the catcher, add `?debug` to the address of `index.html`. B works the sa
 ## Exploring the block
 
 Try Q three times. You can walk at 1.75 m, 34 cm, 7 cm and 8 mm. The world slows down as you get smaller. The timer keeps real time. Audio starts on the first movement or look gesture. Press M to mute it. The [recording credits and edit list](docs/field-recordings.md) cover the CC0 New York soundwalk, subway, café and other location sounds.
+
+Most things a hand would work answer it. Doors open and shut. A few are locked, and the gap under a locked door is wide enough at 7 cm. Each apartment door has a viewer at eye height. From the room it shows the hall, and from the hall it works backwards, as a real one does. Switch plates work the ceiling lights and every lamp is its own switch. Drawers, cupboards, fridges, taps, ovens, tills, telephones, radios and record players do what they do.
+
+Each house has a freight lift at the back of its stair hall, put in between 1897 and 1926. Call the car from a landing with the bell cord or the button, raise the gate, step in and work the rope, the car switch or the buttons. A small visitor uses the toe plate by the gate.
+
+The search starts at 5:05 pm on a clock that runs. The sun is down within seven minutes of play and it is dark by ten. The street lanterns come on one by one, the households light their lamps, and the shops keep their hours: the Night Owl is open until three, the market until eleven, the toy shop shuts at seven. The evening lasts: it is half past ten after twenty-five minutes. The small hours pass in seven minutes, sunrise takes nine, and a whole day about fifty-three. A shut shop keeps one lamp on at the back.
 
 At the top of the stairs, step out onto the roof. You can cross to the other buildings on your side of the street. Look for the view from the tanks at 44, 47 and 51. Each building also has a yard beyond the back stairs. Some service doors are shut and leave a small gap.
 

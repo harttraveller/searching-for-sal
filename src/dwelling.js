@@ -1,3 +1,7 @@
+import { hand } from './handwriting.js';
+import { second as smallSecond } from './small/45-47.js';
+import { sheet } from './homes/post.js';
+import { stave } from './homes/staves.js';
 import { pendulum, pedals } from './homes/afterwork.js';
 import { seamKit } from './homes/family.js';
 import { schooner } from './homes/river.js';
@@ -5,11 +9,14 @@ import { handhold } from './perches.js';
 import { point } from './render.js';
 import { artiesDesk, wastebasket } from './homes/royal.js';
 import { second, artFor } from './homes/editions.js';
+import { hangOn } from './art/hanging.js';
 import { studios } from './flats.js';
-// The tenants know one another. Each has received a different handwritten
-// postcard from Sal and left work in progress along the old party wall.
+// The tenants know one another, and each has left work in progress along
+// the old party wall.
 import { box, wall, pole, plane, group, add, line, canvas, solid, pi } from './render.js';
 import { brass, cream, iron, red, green } from './block.js';
+import { small4951 } from './small/49-51.js';
+import { small4850 } from './small/48-50.js';
 
 const oak = 0xb57c46,
   mahogany = 0x683726,
@@ -17,46 +24,6 @@ const oak = 0xb57c46,
   ink = 0x1d191a,
   blue = 0x35547d;
 const paint = [red, green, cream, brass, blue, 0xdd7528, 0x773c62, 0x77a999];
-const notes = [
-  ['Ruth', 'Keep me two seats in the back.', 'I finally got Saturday off.'],
-  ['Lou', 'There’s a little sailboat in my trunk.', 'Can you fix her mast again?'],
-  ['Iris', 'I sat for you all summer.', 'How come you only painted the cab?'],
-  ['Sol', 'Your old watch keeps perfect time.', 'My fares keep asking to buy it.'],
-  ['Mina', 'Found the spare button.', 'It was in the meter all along.'],
-  ['June', 'The tune you played last night', 'was our wedding song. Thank you.'],
-  ['Artie', 'You left chapter seven on the seat.', 'Please let the cabbie live.'],
-  ['Ed', 'Took the train for once.', 'You were right about the view.'],
-];
-function letter(id) {
-  const [name, a, b] = notes[id];
-  const key = 'letter' + id;
-  canvas(key, 512, 320, (c, w, h) => {
-    c.fillStyle = '#f6e3bc';
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = '#94613324';
-    for (let j = 0; j < 5100; j++) c.fillRect((j * 899) % 509, (j * j * 93) % 317, 1, 2);
-    c.fillStyle = '#93412e';
-    c.fillRect(424, 18, 67, 75);
-    c.fillStyle = '#f1dcb3';
-    c.fillRect(431, 24, 53, 53);
-    c.fillStyle = '#93412e';
-    for (let j = 0; j < 6; j++) c.fillRect(433 + j * 8, 65 - j * 6, 7, j * 6 + 12);
-    c.font = 'bold 14px Georgia';
-    c.fillText('NEW YORK    •    CITY CAB     /     8G47', 24, 32);
-    c.strokeStyle = '#553c2c';
-    c.beginPath();
-    c.arc(421, 60, 34, 0, 7);
-    c.stroke();
-    c.fillStyle = '#283148';
-    c.font = 'italic 28px Georgia';
-    c.rotate(-0.04);
-    c.fillText('Dear ' + name + ',', 26, 101);
-    c.fillText(a, 24, 156, 440);
-    c.fillText(b, 25, 198, 440);
-    c.font = 'italic bold 38px Georgia';
-    c.fillText('Sal', 337, 279);
-  });
-}
 function pot(x, y, z, s, id) {
   group(
     x,
@@ -177,7 +144,7 @@ function portrait() {
       c.fillStyle = j % 2 ? '#faf5de12' : '#2a193418';
       c.fillRect((j * 257) % 447, (j * j * 439) % 551, 9, 4);
     }
-    c.font = 'italic 25px Georgia';
+    c.font = hand('iris', 25, 'felt');
     c.fillStyle = '#feeba4';
     c.fillText('Iris', 359, 506);
   });
@@ -186,35 +153,37 @@ function entry(id, accent) {
   const side = id % 2 ? -1 : 1;
   // In the recess opposite the bed are the things to take tomorrow.
   group(-4.73 * side, 0, -6.284, (side * pi) / 2, () => {
+    // Each tenant's week, chalked up by the door and rubbed out Sunday.
     const titles = [
-      'BIJOU CINEMA',
-      'WHARF 46',
-      'WINTER SALON',
-      'REPAIR LOG',
-      'ALTERATIONS',
-      'BLUE HOUR',
-      'SUBMISSIONS',
-      'TRACKS 12–18',
+      'BOOTH  wk of 26th',
+      'PIER 46  this wk',
+      'BY SAT. 31st',
+      'BENCH',
+      'TO DO  Thu',
+      'NIGHT OWL  Thu',
+      'OUT / BACK',
+      'DESK  Hudson Line',
     ];
     const jobs = [
-      ['Matinée    2 PM', 'Evening    7 PM', 'Last show 10 PM'],
-      ['Fenders', 'Dock lines', 'Check the tide'],
-      ['Hang on Friday', 'Sketch new cover', 'Pick up ochre'],
-      ['Slipping chain', 'Wind by hand', 'Call Mrs Hall'],
-      ['Hem, two inches', 'Stitch pockets', 'Sal’s buttons'],
-      ['Sound check', 'One last dance', 'Home before dawn'],
-      ['City Pages', 'The Hudson Post', 'Try again'],
-      ['Albany', 'New Haven', 'Poughkeepsie'],
+      ['Reel 4 splice — mark it', 'M16 print back Fri.', 'Local 306 dues'],
+      ['6 a.m. Tue–Sat', 'Fender line, 30 ft', 'FRANCES B. — bilge'],
+      ['Varick St. — 4 jackets', 'Ochre x2 — Blick', 'Hang the set Fri.'],
+      ['3290 — chime weight', '3318 — Okada, deliver', 'Mutual: 26-0331'],
+      ['Novak pearls — Thu.', 'Navy coat 1½ in.', 'Lehrman $73.60'],
+      ['Sound check 8:30', 'Sets 9:30 & 11', 'Ferraro Mon. — tune'],
+      ['Harrow & Lyle — no', 'Gazette — water main', 'Try Varick St.?'],
+      ['Thu 3–11', 'Fri off — Mets plan', 'Sat 7–3'],
     ];
     const key = 'schedule' + id;
     canvas(key, 384, 288, (c, w, h) => {
       c.fillStyle = '#243432';
       c.fillRect(0, 0, w, h);
       c.fillStyle = '#ffe697';
-      c.font = 'bold 34px Georgia';
+      const who = ['ruth', 'lou', 'iris', 'sol', 'mina', 'june', 'artie', 'ed'][id];
+      c.font = hand(who, 34, 'chalk');
       c.fillText(titles[id], 26, 58, 332);
       c.fillRect(22, 76, 337, 2);
-      c.font = 'italic 29px Georgia';
+      c.font = hand(who, 29, 'chalk');
       jobs[id].forEach((s, k) => {
         c.fillStyle = k === 2 ? '#e8aa84' : '#f4e9c8';
         c.fillText(s, 54, 129 + k * 54, 298);
@@ -225,6 +194,7 @@ function entry(id, accent) {
     plane(-0.38, 1.771, -0.026, 1.161, 0.862, cream, key);
     for (let s of [0, 1]) {
       let x = 0.613 + s * 0.421;
+      if (hangOn(second[id] + ':desk' + s, x, 1.708, -0.0745, 0, 0.389, 0.471)) continue;
       box(x, 1.708, -0.061, 0.389, 0.471, 0.061, cream);
       plane(x, 1.709, -0.028, 0.342, 0.402, paper, id ? artFor(second[id], s) : 'print' + (3 + s));
       face(x, 1.953, -0.02, 0.027, 0.067, red);
@@ -385,19 +355,29 @@ function studio(id, accent, plaster) {
         if (![2, 6].includes(j % 7)) box(x + 0.018, 0.86, 0.284, 0.018, 0.042, 0.147, ink);
       }
       pedals();
-      box(0, 1.054, 0.229, 0.624, 0.409, 0.015, cream);
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 5; k++) box(0, 0.934 + j * 0.08 + k * 0.008, 0.239, 0.587, 0.002, 0.003, iron);
-      for (let j = 0; j < 84; j++)
-        box(
-          -0.265 + (j % 21) * 0.026,
-          0.941 + Math.floor(j / 21) * 0.08 + 0.018 * Math.sin(j),
-          0.241,
-          0.013,
-          0.009,
-          0.003,
-          ink,
-        );
+      {
+        // The waltz she wrote at fifteen for her father's sign-off, in pencil.
+        const [print, pen, ratio] = sheet('juneWaltz', 'plain', 'Good Night, Bayard Street — waltz, for Pa.   J. L., 15', {
+          who: 'june',
+          pen: 'pencil',
+          paper: '#f6efdc',
+          px: 26,
+          draw: (c, w, h, writing) => {
+            if (!writing) return;
+            [
+              ['[F] C4q F4q A4q', 'C5h A4q', '[Dm] D5q C5q A4q', 'F4h.'],
+              ['[Gm] G4q A4q B4q', 'D5h B4q', '[C7] C5q B4q G4q', 'E4h.'],
+              ['[Gm] B4q A4q G4q', '[C7] E4q G4q C5q', '[F] F4h.', 'F4h.'],
+            ].forEach((bars, i) =>
+              stave(c, 24, 150 + i * 80, 552, 8, { key: -1, time: i ? null : [3, 4], last: i === 2, font: '16px Georgia' }, bars),
+            );
+          },
+        });
+        const d = 0.624 * ratio;
+        box(0, 1.054, 0.229, 0.624, d, 0.006, cream);
+        plane(0, 1.054, 0.2324, 0.624, d, 0xffffff, print, 0, 0, 0, 'sign');
+        plane(0, 1.054, 0.2328, 0.624, d, 0xffffff, pen, 0, 0, 0, 'sign');
+      }
       stack(-0.451, 1.335, 0, id, 3);
       break;
     case 6:
@@ -415,11 +395,13 @@ function studio(id, accent, plaster) {
   }
 }
 export function dress(id, accent, plaster) {
-  letter(id);
   if (id === 6) wastebasket();
+  small4951(id, 1);
+  small4850(id, 1);
   entry(id, accent);
   const [, , , x, z, yaw] = studios[id];
   if (id) group(x, 0, z, yaw, () => studio(id, accent, plaster));
   const plantX = [0.28, 0.27, 0.31, 1.76, -0.49, 0.48, 0.62, 1.8][id];
   pot(plantX, 0.001, -0.66, 0.87 + id * 0.068, id);
+  smallSecond(id);
 }

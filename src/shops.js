@@ -1,9 +1,15 @@
 import { variation as plantSeed } from './street-trees.js';
+import { nightThings } from './night-things.js';
 import { groceries, delicatessen, restock, readingRoom } from './groceries.js';
-import { outsideCoffee, tote } from './pavement-cafe.js';
+import { outsideCoffee } from './pavement-cafe.js';
 import { shopBack } from './landings.js';
+import { deliWorks } from './market/deli.js';
+import { marketWorks } from './market/index.js';
+import { marketCounter } from './market/first-counter.js';
+import { marketAnswers, pantryDrawer } from './market/answers.js';
 import { volume } from './reading.js';
 import { bouquet } from './flowers.js';
+import { liftBunch } from './street-answers/fittings.js';
 import { section } from './render.js';
 import {
   contact,
@@ -94,7 +100,7 @@ function crate(x, y, z, k) {
       0.32,
       0.142,
       0xffefd3,
-      label('cost' + k, ['MACOUN $2', 'PEARS  $1', 'PUMPKINS'][k], '#dec398', '#281d10', 'Georgia', 2.4),
+      label('cost' + k, ['MACOUN $2', 'PEARS  $1', 'SUGAR PIE $3'][k], '#dec398', '#281d10', 'hand:benny at the deli counter:felt', 2.4),
       pi / 2,
       0,
       -0.04,
@@ -116,7 +122,8 @@ function produce() {
     group(-3.22, y, z, 0.12, () => {
       add('cap', 0, 0.21, 0, 0.39, 0.42, 0.39, silver, 'white', pi);
       for (const a of [0.025, 0.363, 0.419]) ring(0, a, 0, 0.127 + 0.16 * a, 0.012, 0xc1bba8, pi / 2);
-      bouquet(i);
+      // Two bunches lift out of their pails: src/street-answers/fittings.js.
+      (i === 1 || i === 6 ? liftBunch : (b) => b())(() => bouquet(i));
       solid(0, 0.401, 0, 0.44, 0.8, 0.44);
     });
   }
@@ -193,7 +200,8 @@ function market() {
   for (const z of [-2.94, 6.94]) wall(-8, 2, z, 8, 4, 0.19, 0xb77553, 'brick');
   for (let i = 0; i < 3; i++) {
     if (i === 0) group(0, 0.24, 0, 0, () => shelf(-11.294, 4.46, pi / 2));
-    if (i === 2) shelf(-11.615, -1.21, pi / 2);
+    // The preserves bay is the refrigeration bank now (market/cold.js).
+    if (i === 2) aisle++;
     if (i === 0 || i === 1) pendant(-9.68, 2.839, 5.06 - i * 2.991);
     group(0, 0, 5.978 - i * 3.813, 0, () => {
       for (let x of [-5.48, -10.417]) line(x, 3.881, 0, x, 3.332, 0, 0.009, iron);
@@ -281,7 +289,13 @@ function market() {
   // The food case is sealed. Its cooling vents are below the drawers.
   group(-8.42, 0, 3.4, pi / 2, () => {
     delicatessen();
-    wall(0, 0.371, -0.416, 3.24, 0.742, 0.87, 0xbb8a61, 'wood');
+    deliWorks();
+    // The plinth stands over a void 10 cm high; one bay of it, behind a
+    // broken length of the kick plate, is open (market/small.js).
+    wall(0, 0.421, -0.416, 3.24, 0.642, 0.87, 0xbb8a61, 'wood');
+    wall(-0.51, 0.05, -0.416, 2.22, 0.1, 0.87, 0xbb8a61, 'wood');
+    wall(1.415, 0.05, -0.416, 0.41, 0.1, 0.87, 0xbb8a61, 'wood');
+    wall(0.905, 0.05, -0.59, 0.61, 0.1, 0.522, 0xbb8a61, 'wood');
     for (const s of [-1, 1]) {
       box(s * 0.825, 0.414, 0.024, 1.487, 0.534, 0.04, green);
       for (let k = 0; k < 12; k++) box(s * 0.825, 0.218 + k * 0.033, 0.046, 1.36, 0.018, 0.02, iron);
@@ -293,7 +307,8 @@ function market() {
         box(x, 0.613, -0.888, 0.195, 0.027, 0.036, brass);
       }
     }
-    box(0, 0.045, 0.023, 3.25, 0.067, 0.06, iron);
+    box(-0.44, 0.045, 0.023, 2.37, 0.067, 0.06, iron);
+    box(1.24, 0.045, 0.023, 0.77, 0.067, 0.06, iron);
     box(0, 0.775, -0.41, 3.32, 0.083, 0.94, 0xdaa365);
     solid(0, 1.11, -0.47, 3.18, 0.662, 0.757);
     box(0, 1.11, -0.812, 3.18, 0.662, 0.073, 0x423327);
@@ -377,6 +392,21 @@ function market() {
           'GENOA',
           'HAM',
         ][j + 3 + layer * 6];
+        // Same prices as the grease-pencil wrappers in the flats' fridges.
+        const cards = {
+          EDAM: 'EDAM|$10.99 / lb',
+          CHEDDAR: 'VERMONT CHEDDAR|$11.99 / lb',
+          BRIE: 'BRIE|$16.99 / lb',
+          GOUDA: 'AGED GOUDA|$12.99 / lb',
+          ASIAGO: 'ASIAGO|$14.99 / lb',
+          FONTINA: 'FONTINA|$15.99 / lb',
+          SALAMI: 'FELINO|$21.99 / lb',
+          TURKEY: 'TURKEY ROLL|$13.99 / lb',
+          CAPICOLA: 'HOT CAPICOLA|$17.99 / lb',
+          ROAST: 'ROAST BEEF|$16.99 / lb',
+          GENOA: 'GENOA|$13.99 / lb',
+          HAM: 'BOILED HAM|$11.49 / lb',
+        };
         box(x, y + 0.066, -0.149, 0.24, 0.118, 0.018, brass);
         plane(
           x,
@@ -385,7 +415,7 @@ function market() {
           0.223,
           0.097,
           cream,
-          label(text, text + '|$' + (7 + ((j + 4) % 5)) + '.99 / lb', '#fff0ca', '#3f2615', 'Georgia', 2.26),
+          label(text, cards[text], '#fff0ca', '#3f2615', 'Georgia', 2.26),
           0,
           0,
           0,
@@ -396,7 +426,7 @@ function market() {
     plane(0, 1.108, -0.052, 3.128, 0.641, cream, 'white', 0, 0, 0, 'vitrine');
     box(0, 1.46, -0.46, 3.29, 0.04, 0.86, brass);
     box(0, 1.955, -0.831, 1.584, 0.334, 0.039, brass);
-    plane(0, 1.955, -0.81, 1.56, 0.31, 0xffffff, label('deli', 'DELICATESSEN', '#381812'), 0, 0, 0, 'sign');
+    plane(0, 1.955, -0.81, 1.56, 0.31, 0xffffff, label('deli', 'TAKE A NUMBER   •   CARDS $10 MIN.', '#381812'), 0, 0, 0, 'sign');
     plane(
       0,
       1.955,
@@ -428,7 +458,7 @@ function market() {
       'A. North   /   50|Pastrami on rye|No pickle this time',
       'Unit truck   /   south end|12 egg sandwiches|3 extra coffees',
       'Ellison   /   44|2 turkey on rolls|Mustard on the side',
-      'Sal   /   cab stand|Half a pound of Swiss|Save the crumbs',
+      'Benedetto   /   cab|Ham & Swiss on a roll|Pick up 4:30',
     ];
     for (const [j, name] of tickets.entries()) {
       const x = 0.938 - j * 0.53,
@@ -469,18 +499,15 @@ function market() {
           a,
         );
       }
-      line(0, 0.246, 0.152, 0.057, 0.351, 0.153, 0.005, red);
       ball(0, 0.246, 0.154, 0.018, 0.018, 0.016, brass);
       pole(0, 0.409, 0, 0.035, 0.093, brass);
       add('cap', 0, 0.48, 0, 0.441, 0.069, 0.441, silver, 'white', pi);
       ring(0, 0.515, 0, 0.22, 0.008, brass, pi / 2);
     });
-    for (let i = 0; i < 9; i++) {
-      const x = i * 0.121 - 0.51;
-      pole(x, 1.566, -0.38, 0.041, 0.19, pick([0xc18d33, 0x5e7c43, red]));
-      pole(x, 1.57, -0.38, 0.042, 0.086, cream);
-      pole(x, 1.67, -0.38, 0.043, 0.026, brass);
-    }
+    // The customer's end of the counter (market/first-counter.js). The
+    // picks stay so that nothing built after this moves.
+    for (let i = 0; i < 9; i++) pick([0xc18d33, 0x5e7c43, red]);
+    marketCounter();
   });
   // A gnawed notch in the baseboard under the pantry at the rear party wall.
   group(-11.01, 0, 4.46, pi / 2, () => {
@@ -501,6 +528,7 @@ function market() {
 
     for (const x of [-1.44, 1.44])
       for (let k = 0; k < 6; k++) {
+        if (pantryDrawer(x, k)) continue;
         box(x, 0.48 + k * 0.385, 0.018, 0.24, 0.342, 0.055, 0xb58250, 'wood');
         ball(x, 0.48 + k * 0.385, 0.062, 0.045, 0.046, 0.058, brass);
       }
@@ -510,6 +538,8 @@ function market() {
   for (let k = 0; k < 11; k++)
     add('pebble', -11.01 + rand(0, 0.142), 0.002, 4.46 + rand(-0.159, 0.115), 0.008, 0.004, 0.006, 0xb79861);
   for (let i = 0; i < 3; i++) crate(-5.11, 0, 2.34 - i * 0.974, i);
+  marketWorks();
+  marketAnswers();
 }
 function button(x, z, r, col) {
   contact(x, z, r * 1.7, r * 1.7);
@@ -532,7 +562,7 @@ function burrow() {
       h = 0.14 + 0.057 * (0.5 + 0.5 * Math.cos(i * 1.2));
     volume(i, x, 0, -0.618, 0.0315, h, 0.14 + 0.01 * Math.cos(i * 3));
   }
-  // A bookshop hold slip on the wall beside the two teacups.
+  // The Association's notice to quit, nailed up beside the two teacups.
   group(-1.503, 0.105, -0.44, pi / 2, () => {
     box(0, 0, 0, 0.355, 0.177, 0.015, 0x734623, 'wood');
     plane(
@@ -544,7 +574,7 @@ function burrow() {
       cream,
       label(
         'hold',
-        'LENOX BOOKS   •   ON HOLD|Mrs. Frisby and the Rats of NIMH|For Min   /   collect after closing',
+        'SHORT LEASE TENANTS’ ASSOCIATION|This bay to be cleared by 1 November.|Minutes of 14 October, item 3.   O. Pell, Sec.',
         '#ffe8b7',
         '#312017',
         'Georgia',
@@ -608,7 +638,7 @@ function table(x, z) {
     pole(0, 0.017, 0, 0.286, 0.034, iron);
     solid(0, 0.37, 0, 0.11, 0.74, 0.11);
     outsideCoffee(z);
-    if (z === -8.97) return tote(); // Laptop and occupied chair are part of the seated character’s setup.
+    if (z === -8.97) return; // Laptop, bag and occupied chair are part of the seated character’s setup (sidewalk.js).
     for (const s of [-1, 1]) {
       const askew = z === -11.47 && s < 0;
       group(
@@ -689,6 +719,7 @@ export function shops() {
   produce();
   section(0, true, 'shop', market);
   cafe();
+  nightThings();
 }
 
 // A hand-sized reading nook, furnished with scavenged everyday objects.

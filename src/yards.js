@@ -22,6 +22,18 @@ import { row } from './addresses.js';
 import { label, brass, cream, iron, glow } from './block.js';
 import { variation } from './street-trees.js';
 import { courtyard } from './court-life.js';
+import { swing, worked } from './works.js';
+import { yard44 } from './yards/yard-44.js';
+import { yard45 } from './yards/yard-45.js';
+import { yard46 } from './yards/yard-46.js';
+import { yard47 } from './yards/yard-47.js';
+import { yard48 } from './yards/yard-48.js';
+import { yard49 } from './yards/yard-49.js';
+import { yard50 } from './yards/yard-50.js';
+import { yard51 } from './yards/yard-51.js';
+import { spoons } from './eggs/spoons.js';
+import { gazingBall } from './eggs/gazing-ball.js';
+const yardModules = [yard44, yard45, yard46, yard47, yard48, yard49, yard50, yard51];
 
 const wood = 0x83624b,
   slate = 0x686361,
@@ -29,7 +41,7 @@ const wood = 0x83624b,
   metal = 0x393635;
 const trim = [0x48423f, 0xd9d0b8, 0x23483f, 0x833d2c, 0x697462, 0x2f363c, 0x7e614b, 0x324745];
 const border = 17.962;
-const latch = [0.096, 0, 0.146, 0.134, 0, 0.085, 0.102, 0.204];
+const latch = [0.096, 0.088, 0.146, 0.134, 0.091, 0.085, 0.102, 0.204];
 
 function rearExit(id) {
   const x = yardDoor[id],
@@ -45,49 +57,51 @@ function rearExit(id) {
     box(0, 2.371, 0, 1.291, 0.112, 0.317, c);
     box(0, 2.482, -0.12, 1.553, 0.141, 0.51, row[id].stone);
     for (let k = -1; k <= 1; k++) box(k * 0.407, 2.584, -0.321, 0.037, 0.126, 0.097, metal);
-    const gap = latch[id];
-    group(open ? -0.567 * s : 0, 0, open ? -0.51 : 0, open ? -s * pi * 0.5 : 0, () => {
-      const low = (0.871 + gap) / 2;
-      wall(0, low, 0, 1.012, 0.871 - gap, 0.081, c, 'wood');
-      solid(0, 1.556, 0, 1.013, 1.514, 0.084);
-      for (let sign of [-1, 1]) {
-        const off = sign * 0.056;
-        box(0, low, off, 0.829, 0.72 - gap, 0.054, id % 3 === 1 ? row[id].stone : metal);
-        box(0, low, sign * 0.091, 0.755, 0.66 - gap, 0.036, c, 'wood');
-        box(sign * 0.463, 1.597, 0, 0.091, 1.447, 0.093, c);
-        box(sign * 0.393, 1.055, sign * 0.061, 0.087, 0.177, 0.038, metal);
-        ball(0.394 * s, 0.969, sign * 0.091, 0.077, 0.081, 0.096, brass);
-      }
-      box(0, 2.233, 0, 0.927, 0.173, 0.097, c);
-      for (let i = 0; i <= 3; i++) box(0, 0.882 + 0.417 * i, 0, 0.877, 0.051, 0.078, c);
-      for (let k of [-1, 1]) box(k * 0.131, 1.51, 0, 0.026, 1.28, 0.035, c);
-      plane(0, 1.51, 0, 0.881, 1.299, 0xd0e3df, 'white', 0, 0, 0, 'vitrine');
-      if (!open) {
-        box(0, 1.521, 0.057, 0.63, 0.198, 0.023, metal);
-        plane(
-          0,
-          1.521,
-          0.071,
-          0.603,
-          0.171,
-          0xffffff,
-          label(
-            'yard-' + id,
-            ['KEEP LATCHED', '', 'SORT GLASS', 'BACK YARD', '', 'STILL HOT', 'NO SMOKING', 'MIND THE CAT'][
-              id
-            ],
-            '#363a35',
-            '#e7d8b8',
-            'Arial',
-            3.6,
-          ),
-          0,
-          0,
-          0,
-          'sign',
-        );
-      }
-    });
+    // Every yard door is on its latch. The two that stand open in the
+    // afternoon are hooked back against the jamb; the rest are shut, with
+    // a gap under the leaf that a 7 cm visitor walks through.
+    const gap = latch[id],
+      low = (0.871 + gap) / 2,
+      foot = (gap + 2.313) / 2,
+      tall = 2.313 - gap,
+      words = ['KEEP LATCHED', '', 'SORT GLASS', 'BINS OUT MON & THU', '', 'NO BIKES IN THE HALL', 'NO SMOKING', 'DON’T LET THE CAT OUT'][id];
+    swing(
+      -0.5385 * s,
+      0,
+      0.0285,
+      s * pi * 0.5,
+      {
+        open,
+        title: ['Open door', 'Close door'],
+        sound: 'door',
+        time: 0.7,
+        reach: 1.8,
+        shut: [0, foot, 0, 1.013, tall, 0.084],
+        ajar: [-0.567 * s, foot, -0.51, 0.084, tall, 1.013],
+        then(opened) {
+          if (opened) worked.listen?.('yard-door', { id });
+        },
+      },
+      () => {
+        box(0, low, 0, 1.012, 0.871 - gap, 0.081, c, 'wood');
+        for (let sign of [-1, 1]) {
+          const off = sign * 0.056;
+          box(0, low, off, 0.829, 0.72 - gap, 0.054, id % 3 === 1 ? row[id].stone : metal);
+          box(0, low, sign * 0.091, 0.755, 0.66 - gap, 0.036, c, 'wood');
+          box(sign * 0.463, 1.597, 0, 0.091, 1.447, 0.093, c);
+          box(sign * 0.393, 1.055, sign * 0.061, 0.087, 0.177, 0.038, metal);
+          ball(0.394 * s, 0.969, sign * 0.091, 0.077, 0.081, 0.096, brass);
+        }
+        box(0, 2.233, 0, 0.927, 0.173, 0.097, c);
+        for (let i = 0; i <= 3; i++) box(0, 0.882 + 0.417 * i, 0, 0.877, 0.051, 0.078, c);
+        for (let k of [-1, 1]) box(k * 0.131, 1.51, 0, 0.026, 1.28, 0.035, c);
+        plane(0, 1.51, 0, 0.881, 1.299, 0xd0e3df, 'white', 0, 0, 0, 'vitrine');
+        if (words) {
+          box(0, 1.521, 0.057, 0.63, 0.198, 0.023, metal);
+          plane(0, 1.521, 0.071, 0.603, 0.171, 0xffffff, label('yard-' + id, words, '#363a35', '#e7d8b8', 'Arial', 3.6), 0, 0, 0, 'sign');
+        }
+      },
+    );
     box(0, -0.058, 0, 1.184, 0.116, 0.407, slate, 'stone');
     const u = s * 0.814;
     box(u, 1.862, -0.15, 0.136, 0.202, 0.111, metal);
@@ -267,62 +281,9 @@ function pavers(id) {
   for (let j = 0; j < 20; j++) box(-4.75 + j * 0.5, 2.126, -border, 0.009, 0.092, 0.289, 0x68564a);
 }
 
-// A second row appears across the patch of gardens when looking down from
-// the roof. The backs of the houses on the cross streets form its two ends.
-function facing(id) {
-  if (id <= 1 || id >= 6) return;
-  const x = (id < 4 ? 1 : -1) * (id % 2 ? -1 : 1) * 2.002;
-  group(x, 0, -18.761, 0, () => {
-    const h = id === 2 || id === 5 ? 12.174 : 15.337;
-    box(0, h * 0.5, -4.845, 5.974, h, 9.695, id % 2 ? 0x935341 : 0xc6896a, 'fieldRed');
-    box(0, h + 0.071, -4.852, 6.209, 0.27, 10.128, slate);
-    for (let k = 0; k < (h > 13 ? 5 : 4); k++) {
-      const y = 1.569 + k * 3.014;
-      for (let j of [-1, 0, 1]) {
-        const X = 1.897 * j;
-        box(X, y, 0.057, 1.214, 1.927, 0.174, 0x382e2b);
-        const lights = (j + 2 * k + id) % 5 === 0;
-        box(
-          X,
-          y,
-          0.141,
-          1.066,
-          1.794,
-          0.057,
-          lights ? 0xf9c26b : glass,
-          'white',
-          0,
-          0,
-          0,
-          lights ? 'glow' : 'ledge',
-        );
-        box(X, y, 0.177, 0.041, 1.841, 0.052, metal);
-        box(X, y + 0.154, 0.177, 1.089, 0.074, 0.052, metal);
-        for (let sign of [-1, 1]) box(X, y + sign * 0.991, 0.145, 1.344, 0.166, 0.322, row[id].stone);
-        if (lights) {
-          box(X, y + 0.517, 0.188, 1.098, 0.658, 0.037, 0x937357);
-          box(X, y - 0.653, 0.259, 0.241, 0.518, 0.139, 0x66503b);
-        }
-      }
-      if (k === 0) continue;
-      const u = id % 2 ? -0.884 : 0.92;
-      box(u, y - 0.932, 0.673, 3.693, 0.137, 1.282, metal);
-      for (let dy of [-0.648, 0.044]) box(u, y + dy, 1.295, 3.7, 0.056, 0.044, metal);
-      for (let j = -10; j <= 10; j++) box(u + j * 0.181, y - 0.412, 1.31, 0.029, 0.994, 0.031, metal);
-      for (let s of [-1, 1]) {
-        box(u + s * 1.815, y + 0.024, 0.71, 0.04, 0.046, 1.215, metal);
-        line(u + s * 1.708, y - 1.606, 0.121, u + s * 1.708, y - 0.906, 1.141, 0.058, metal);
-        box(u + 1.392 + s * 0.223, y + 0.606, 1.445, 0.059, 3.044, 0.047, metal);
-      }
-      for (let j = -3; j < 8; j++) box(u + 1.392, y + j * 0.255, 1.45, 0.493, 0.045, 0.034, metal);
-      if (k === 1 || k === 4)
-        for (let j = 0; j < 3; j++) {
-          add('cap', u - 1.397 + j * 0.379, y - 0.689, 1.023, 0.29, 0.344, 0.288, 0xbf7249, 'white', pi);
-          ball(u - 1.396 + j * 0.379, y - 0.443, 1.006, 0.351, 0.344, 0.298, 0x748036);
-        }
-    }
-  });
-}
+// The rows seen across the gardens (the backs of the houses on Perry,
+// Charles and the next street over) are built whole in src/city/near.js.
+function facing() {}
 export function backyard(id) {
   const i = Math.floor(id / 2) - 1,
     left = id % 2 === 0;
@@ -334,5 +295,8 @@ export function backyard(id) {
     fence(id, 1);
     if (id < 2) fence(id, -1);
     courtyard(id);
+    yardModules[id]();
+    spoons(id);
+    gazingBall(id);
   });
 }

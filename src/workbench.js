@@ -1,4 +1,5 @@
 import { openWatch, repairTicket } from './movement.js';
+import { swivel } from './brass/answers-51.js';
 import { ledge, workshop, turnout } from './perches.js';
 import { profiledSurface } from './contact.js';
 import { variation } from './street-trees.js';
@@ -236,7 +237,7 @@ function velvet() {
     289,
     -0.344,
     0.409,
-    'Sal   •   Cab  8G47',
+    'Benedetto   •   Cab  8G47',
     'Waltham 1938',
     'Regulated|Ready for pickup',
     0.226,
@@ -414,17 +415,20 @@ function shopStool() {
     }
     solid(0, 0.192, 0, 0.421, 0.037, 0.413);
     ring(0, 0.192, 0, 0.243, 0.012, brass, pi / 2, 0, 'metal');
-    pole(0, 0.531, 0, 0.187, 0.056, 0x572d1b, 'wood');
-    pole(0, 0.592, 0, 0.209, 0.084, 0x603626);
-    ring(0, 0.616, 0, 0.207, 0.0063, 0x37241a, pi / 2);
-    ball(0, 0.621, 0, 0.414, 0.053, 0.414, 0x84402c);
     solid(0, 0.574, 0, 0.381, 0.12, 0.378);
-    for (let j = 0; j < 23; j++)
-      ball(0.209 * sin((j * 2 * pi) / 23), 0.577, 0.209 * cos((j * 2 * pi) / 23), 0.013, 0.014, 0.013, brass);
-    for (let s of [-1, 1])
-      line(0.148 * s, 0.53, -0.058, 0.197 * s, 0.886, -0.236, 0.018, old, 'pole', 'wood');
-    eased(0, 0.877, -0.219, 0.478, 0.136, 0.042, old, 0, -0.264, 0, 'lit', 'wood');
-    eased(0, 0.877, -0.192, 0.427, 0.124, 0.039, 0x783a2b, 0, -0.264);
+    // Seat and back turn together on the swivel (brass/answers-51.js).
+    swivel(() => {
+      pole(0, 0.531, 0, 0.187, 0.056, 0x572d1b, 'wood');
+      pole(0, 0.592, 0, 0.209, 0.084, 0x603626);
+      ring(0, 0.616, 0, 0.207, 0.0063, 0x37241a, pi / 2);
+      ball(0, 0.621, 0, 0.414, 0.053, 0.414, 0x84402c);
+      for (let j = 0; j < 23; j++)
+        ball(0.209 * sin((j * 2 * pi) / 23), 0.577, 0.209 * cos((j * 2 * pi) / 23), 0.013, 0.014, 0.013, brass);
+      for (let s of [-1, 1])
+        line(0.148 * s, 0.53, -0.058, 0.197 * s, 0.886, -0.236, 0.018, old, 'pole', 'wood');
+      eased(0, 0.877, -0.219, 0.478, 0.136, 0.042, old, 0, -0.264, 0, 'lit', 'wood');
+      eased(0, 0.877, -0.192, 0.427, 0.124, 0.039, 0x783a2b, 0, -0.264);
+    });
   });
 }
 export function jeweller() {

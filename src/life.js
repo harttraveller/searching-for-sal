@@ -5,6 +5,10 @@ import * as T from 'three';
 import { scene, pi, rand, canvas, textures, plane, pick, add, shapes } from './render.js';
 import { steam, lights } from './block.js';
 import { person, updatePeople, spawnNeighbors, neighbors } from './characters.js';
+import { antSpoil, onTrail } from './ants.js';
+import { leafShapes, fallenLeaves } from './leaf-litter.js';
+import { keepLeaf } from './ground/leaves.js';
+import { flagHeight } from './ripples.js';
 export { person };
 
 function leafArt() {
@@ -26,8 +30,9 @@ function leafArt() {
     }
     g.computeVertexNormals();
   }
-  canvas('fan', 256, 256, (c) => {
-    c.scale(2, 2);
+  leafShapes();
+  canvas('fan', 384, 384, (c) => {
+    c.scale(3, 3);
     const fan = new Path2D(
       'M64 89Q46 58 9 53 Q7 39 20 34L21 27L25 29Q32 15 48 18L54 12L62 14L64 38L68 17L74 19L76 14Q102 11 115 38L113 43L121 49Q75 68 64 89',
     );
@@ -38,22 +43,22 @@ function leafArt() {
     g.addColorStop(1, '#886632');
     c.fillStyle = g;
     c.fill(fan);
-    c.strokeStyle = '#9d6c40';
+    c.strokeStyle = '#6e4420';
     c.lineWidth = 1.62;
     c.stroke(new Path2D('M64 86Q67 104 60 126'));
     c.clip(fan);
     c.lineWidth = 0.49;
     for (let j = -25; j <= 25; j++) {
       const a = j / 21;
-      c.strokeStyle = j % 4 ? '#97662765' : '#fff9d393';
+      c.strokeStyle = j % 4 ? '#8a5a2470' : '#6a441c88';
       c.beginPath();
       c.moveTo(64, 91);
       c.quadraticCurveTo(64 + a * 23, 42 + 27 * a * a, 64 + 74 * a, 3 + 29 * a * a);
       c.stroke();
     }
   });
-  canvas('maple', 384, 384, (c, w, h) => {
-    c.scale(3, 3);
+  canvas('maple', 512, 512, (c, w, h) => {
+    c.scale(4, 4);
     c.translate(64, 64);
     c.scale(6, 6);
     let path = new Path2D(
@@ -64,15 +69,19 @@ function leafArt() {
     g.addColorStop(1, '#b47349');
     c.fillStyle = g;
     c.fill(path);
-    c.strokeStyle = '#ffe4aa';
-    c.lineWidth = 0.25;
-    c.stroke(new Path2D('M.5 9 Q-.5 5 0 -9 M0 3L-6 -3M0 3L6 -3M0 0L-2 -5M0 1L2 -5M0 3L-4 4M0 3L4 4'));
+    // The main veins, dark against the light coming through the blade.
+    c.strokeStyle = '#6b2c14';
+    c.lineCap = 'round';
+    c.lineWidth = 0.3;
+    c.stroke(new Path2D('M.5 9 Q-.5 5 0 -9 M0 3L-6 -3M0 3L6 -3M0 3L-4 4M0 3L4 4'));
+    c.lineWidth = 0.17;
+    c.stroke(new Path2D('M0 0L-2 -5M0 1L2 -5M-3 0L-6.5 -1.6M3 0L6.5 -1.6M-4.5 -1.5L-5.6 -4M4.5 -1.5L5.6 -4M0 -4L-1.6 -6M0 -4L1.6 -6'));
     c.clip(path);
     for (let j = 0; j < 56; j++) {
       const s = j % 2 ? 1 : -1;
       const v = 0.315 * (j / 2) - 7;
       c.lineWidth = 0.04;
-      c.strokeStyle = '#f4c88693';
+      c.strokeStyle = '#8f4a2a70';
       c.beginPath();
       c.moveTo(0, v + 2.62);
       c.quadraticCurveTo(s * 3, v + 1.11, s * 6.78, v - 3);
@@ -105,27 +114,38 @@ function leafArt() {
 }
 export function litter() {
   leafArt();
+  // The nests first, so nothing is dropped on an ant trail.
+  antSpoil();
   const colors = [0xe96617, 0xffbb25, 0xb14412, 0x8d210d, 0xec9122];
   for (let i = 0; i < 1850; i++) {
     let x = rand(-3.8, 15),
       z = rand(-19, 14);
     if (i % 2) x = pick([1.54, 9.65, -3.53]) + rand(-0.56, 0.56);
     if (Math.abs(x - 1.66) < 0.125 || Math.abs(x - 9.64) < 0.125) continue;
-    const y = x > 1.66 && x < 9.64 ? -0.12 : 0;
     const w = rand(0.047, 0.196);
     const curl = rand(0.0028, 0.0145),
       tint = pick(colors),
       a = rand(0, pi * 2);
     const ginkgo = i % 5 === 0 || (z < -16 && i % 3 === 1);
     const k = ginkgo ? w * 0.717 : w;
+    // On the grooved bluestone flag a leaf rests on the crests under it,
+    // not sunk to the level of the flags around.
+    const crest = Math.max(0, ...[[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].map(([p, q]) => flagHeight(x + 0.3 * k * p, z + 0.3 * k * q) ?? 0));
+    const y = x > 1.66 && x < 9.64 ? -0.12 : crest;
     const damp = y < 0 && Math.min(Math.abs(x - 1.72), Math.abs(x - 9.58)) < 0.52;
+    // Dry, a leaf stands on its stalk and lobe tips; wet, it lies down.
+    const name = ginkgo ? 'fan' : 'maple',
+      kind = i % 3 ? 'Dome' : 'Tent',
+      lift = k * (0.1 + 9 * curl) * (damp ? 0.12 : 1);
+    if (!keepLeaf(x, z, i)) continue;
+    fallenLeaves.push([x, y + 0.00029, z, k, lift, a, name, kind, damp]);
     add(
-      i % 3 ? 'cupped' : 'rolled',
+      name + kind,
       x,
       y + 0.00029,
       z,
       k,
-      (curl * (damp ? 0.159 : 1) * k) / 0.129,
+      lift,
       k,
       ginkgo ? (i % 3 ? 0xffcd33 : 0xe9ab19) : tint,
       ginkgo ? 'fan' : 'maple',
@@ -138,8 +158,9 @@ export function litter() {
   for (let i = 0; i < 2900; i++) {
     const x = rand(-3.9, 1.55),
       z = rand(-14, 11),
-      r = rand(0.001, 0.016);
-    add('pebble', x, 0.001, z, r, 0.4 * r, r, pick([0x584225, 0x654a31, 0x906d3b, 0xbc9863]));
+      r = rand(0.001, 0.016),
+      tone = pick([0x584225, 0x654a31, 0x906d3b, 0xbc9863]);
+    if (!onTrail(x, z)) add('pebble', x, 0.001, z, r, 0.4 * r, r, tone);
   }
   for (let i = 0; i < 18; i++) {
     const x = rand(-3.5, 1.3),
@@ -159,6 +180,14 @@ export function litter() {
     );
   }
 }
+// A lamp that is switched off loses its halo: the sprite is given no size.
+let glintSizes = null;
+export function setGlint(k, on) {
+  if (!glintSizes) return;
+  const [, w, h] = lights[k];
+  glintSizes.setXY(k, on ? w : 0, on ? h || w : 0);
+  glintSizes.needsUpdate = true;
+}
 // The glow around every lamp and all steam are two batched draws. Motion
 // is evaluated in the vertex shader from the fixed emission points.
 function particleLayer(haze) {
@@ -174,7 +203,9 @@ function particleLayer(haze) {
     }
   g.instanceCount = data.length / 4;
   g.setAttribute('source', new T.InstancedBufferAttribute(new Float32Array(data), 4));
-  g.setAttribute('extent', new T.InstancedBufferAttribute(new Float32Array(sizes), 2));
+  const extent = new T.InstancedBufferAttribute(new Float32Array(sizes), 2);
+  g.setAttribute('extent', extent);
+  if (!haze) glintSizes = extent;
   const mat = new T.ShaderMaterial({
     transparent: true,
     depthWrite: false,
@@ -246,7 +277,11 @@ export function animateStreet() {
   dust.setAttribute(
     'position',
     new T.Float32BufferAttribute(
-      Array.from({ length: 1050 }, () => [rand(-11, 15), rand(0.1, 5), rand(-18, 13)]).flat(),
+      // The cloud sways half a metre, so a point drawn for a place behind
+      // either building line is put out of sight: this is street dust.
+      Array.from({ length: 1050 }, () => [rand(-11, 15), rand(0.1, 5), rand(-18, 13)])
+        .map(([x, y, z]) => [x, x < -3.4 || x > 14.8 ? -60 : y, z])
+        .flat(),
       3,
     ),
   );

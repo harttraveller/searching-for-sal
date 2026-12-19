@@ -66,6 +66,12 @@ const stock = [
   [0xdeb993, 0xefd1a9, 0xc79f89],
   [0x8d594a, 0xa9806b, 0x654e47],
 ];
+export function rowSpec(key) {
+  const [wall, paint, cornice] = stock[key % stock.length],
+    stories = key % 3 === 1 ? 4 : 3;
+  const y = key % 3 ? 1.655 : 1.253;
+  return { wall, paint, cornice, stories, y, h: y + stories * 3.152 + 0.136 };
+}
 function rowhouse(key, corner) {
   const [wall, paint, cornice] = stock[key % stock.length],
     stories = key % 3 === 1 ? 4 : 3;
@@ -88,8 +94,10 @@ function rowhouse(key, corner) {
         entrance(x, y, paint, y > 1.5);
         continue;
       }
-      const lit = (i + 3 * k + key * 2) % 8 === 0,
-        glass = lit ? 0xe4ac64 : i + k === 0 ? 0x475063 : 0x454249;
+      // Every other pane is switched: dark glass by day, lit once the
+      // shared lampPower passes its own point (the convention of city/near.js).
+      const lit = (i + 3 * k + key) % 2 === 0,
+        glass = lit ? 0xff0000 | (12 + ((37 + 71 * (i + 2) + 29 * k + 13 * key) % 236)) : i + k === 0 ? 0x475063 : 0x454249;
       trim(x, v, 0.043, 1.237, 1.948, 0.072, iron);
       trim(x, v, 0.089, 1.066, 1.789, 0.032, glass);
       trim(x, v - 0.136, 0.119, 1.139, 0.07, 0.061, iron);
@@ -151,7 +159,108 @@ function boughArt() {
     for (let i = -1; i <= 1; i++) fork(128, 254, -pi / 2 + i * 0.357, 65, 4);
   });
 }
-function tree(X, Z, n, setback) {
+// A tree with a crown of real volume: a trunk, limbs, branches, and the
+// leaves as lumps of foliage on the ends of the branches, lit by the sun
+// on one side. Late October: some still green, some gold, some bare.
+// `lump` is 'ball' where it is seen from close (yards, from a roof) and
+// 'pebble' (twenty faces) where it is always drawn.
+const seasons = [
+  [0x56703a, 0x4a6332, 0x6b7f3c, 0x7d8a3e],
+  [0xc8922c, 0xd8a83a, 0xb9762a, 0xe0b850],
+  [0xb0532a, 0xc46a2e, 0x9a4426, 0xcf8a3a],
+];
+// The two rows of houses of the block itself, in the world's own
+// coordinates, and how far a point of the cross streets stands from the
+// nearest of them (0 inside one).
+function clearOfHouses(x, z) {
+  const along = Math.max(-23 - z, 0, z - 17),
+    west = Math.hypot(Math.max(-14.92 - x, 0, x + 4), along),
+    east = Math.hypot(Math.max(15.35 - x, 0, x - 26.27), along);
+  return west < east ? west : east;
+}
+// `wall` is for a tree planted where X and Z are the world's own: by an end
+// wall of the block. Such a tree stands a pace and a half from the bricks,
+// and its crown was once built straight through them into the rooms. A limb
+// or a twig that would run inside is left off, and a spray of leaves that
+// would touch the wall is made as small as fits or left off, as a tree
+// grown against a house has little on that side.
+export function crownTree(X, Z, n, lump = 'ball', size = 1, wall = false) {
+  let state = 977 + n * 7919;
+  const r = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const outside = (x0, z0, x1, z1) => {
+    if (!wall) return true;
+    for (let i = 0; i <= 6; i++)
+      if (clearOfHouses(x0 + ((x1 - x0) * i) / 6, z0 + ((z1 - z0) * i) / 6) < 0.15) return false;
+    return true;
+  };
+  // The width a lump of leaves may have at a place (nothing under a hand's
+  // breadth of a third of a metre: a leafless branch end by the bricks).
+  const fits = (x, z, w) => {
+    if (!wall) return w;
+    const most = Math.min(w, 2 * (clearOfHouses(x, z) - 0.1));
+    return most < 0.45 * size ? 0 : most;
+  };
+  const bark = 0x3e3127,
+    season = n % 4 === 3 ? null : seasons[n % 3],
+    H = (5.2 + 1.6 * r()) * size;
+  add('twig', X, 1.3 * size, Z, 0.32 * size, 2.6 * size, 0.32 * size, bark, 'white', 0, 0, 0, 'ledge');
+  const limbs = 5;
+  for (let j = 0; j < limbs; j++) {
+    const a = j * 2.399 + n + r() * 0.5,
+      reach = (1.5 + 0.9 * r()) * size,
+      y0 = (2.3 + 0.3 * j) * size,
+      x1 = X + reach * Math.sin(a),
+      z1 = Z + reach * Math.cos(a),
+      y1 = y0 + (1.4 + 1.2 * r()) * size;
+    const limb = outside(X, Z, x1, z1);
+    if (limb) line(X, y0, Z, x1, y1, z1, (0.1 - j * 0.008) * size, bark, 'twig', 'white', 'ledge');
+    for (let i = 0; i < 3; i++) {
+      const b = a + (i - 1) * 0.7 + r() * 0.3,
+        l = (0.9 + 0.8 * r()) * size,
+        x2 = x1 + l * Math.sin(b),
+        z2 = z1 + l * Math.cos(b),
+        y2 = y1 + (0.6 + 0.9 * r()) * size,
+        branch = limb && outside(x1, z1, x2, z2);
+      if (branch) line(x1, y1, z1, x2, y2, z2, 0.045 * size, bark, 'twig', 'white', 'ledge');
+      if (!season) {
+        // Bare: the fine twigs show against the sky instead.
+        for (let k = 0; k < 2; k++) {
+          const c = b + (k - 0.5) * 0.9,
+            x3 = x2 + 0.7 * size * Math.sin(c),
+            z3 = z2 + 0.7 * size * Math.cos(c);
+          if (branch && outside(x2, z2, x3, z3))
+            line(x2, y2, z2, x3, y2 + 0.6 * size, z3, 0.02 * size, 0x4a3b30, 'twig', 'white', 'ledge');
+        }
+        continue;
+      }
+      // Foliage in small clumps round the branch end, so the crown reads
+      // as many sprays and not as one smooth cushion.
+      for (let k = 0, m = lump === 'ball' ? 3 : 1; k < m; k++) {
+        const w = (m > 1 ? 0.75 + 0.55 * r() : 1.3 + 0.8 * r()) * size,
+          c = b + k * 2.1,
+          x3 = x2 + 0.45 * k * size * Math.sin(c),
+          z3 = z2 + 0.45 * k * size * Math.cos(c),
+          tall = 0.7 + 0.25 * r(),
+          leaf = season[Math.floor(r() * 4)],
+          turn = r() * 3,
+          v = branch ? fits(x3, z3, w) : 0;
+        if (v) add(lump, x3, y2 + (0.15 + 0.35 * (k % 2) - 0.2 * (k > 1)) * size, z3, v, v * tall, v, leaf, 'white', 0, turn, 0, 'ledge');
+      }
+    }
+  }
+  if (season) {
+    // The top of the crown and its shaded heart.
+    const leaf = season[Math.floor(r() * 4)],
+      turn = r() * 3,
+      top = fits(X, Z, 2.6 * size),
+      heart = fits(X + 0.3 * size, Z - 0.2 * size, 3.4 * size);
+    if (top) add(lump, X, H + 0.6 * size, Z, top, (1.9 / 2.6) * top, top, leaf, 'white', 0, turn, 0, 'ledge');
+    if (heart)
+      add(lump, X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, heart, (2 / 3.4) * heart, heart, season[1] - 0x0a0a04, 'white', 0, 0, 0, 'ledge');
+  }
+}
+
+export function tree(X, Z, n, setback) {
   const bark = 0x443428,
     k = n % 5;
   stile(X, 1.31, Z, 0.235, 2.657, bark);
@@ -235,7 +344,7 @@ export function neighbors(center, lane) {
       // Trim the canopies back from the corner buildings. Shoots reach
       // as far as 3.6 m from the trunk, including the spread of each spray.
       for (const d of [17.284 + j * 1.713, 30.37 - j, 42.184 + j])
-        tree(center + d * side, lane + j * 4.218, key + Math.ceil(d), -j * (d < 24 ? 3.28 : 1.84));
+        crownTree(center + d * side, lane + j * 4.218 - j * (d < 24 ? 1.2 : 0.6), key + Math.ceil(d), 'pebble', 0.9, true);
       if (j !== Math.sign(lane)) continue;
       trim(center + side * 25.773, 0.841, lane + j * 7.542, 4.664, 1.811, 0.221, 0x604030);
       for (let i = 0; i < 12; i++)

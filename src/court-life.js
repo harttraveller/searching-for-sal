@@ -94,8 +94,6 @@ function firstLap() {
       yellow,
       0.032,
     );
-  trace(0.598, -16.013, [0, 0, 0.036, -0.053, 0.121, -0.067, 0.176, 0.021], chalkPink);
-  for (const x of [0.459, 0.572]) chalk(x, -15.974, x + 0.002, -15.936, 0x888eef, 0.032);
   // A worn stick, ground down obliquely on one side.
   group(-0.82, 0.012, -16.743, -0.557, () => {
     const g = (shapes.shortChalk = new T.CylinderGeometry(0.0117, 0.012, 0.066, 25));
@@ -557,7 +555,7 @@ function shelter() {
         cream,
         label(
           'fed',
-          'THURS   /   4:30|Otis ate. Water changed.|Back at 8.   — A.',
+          'Thurs. 4.30|Dutch fed, water changed.|Back at 8.   Asha',
           '#e4d3ad',
           '#313633',
           'Georgia',
@@ -643,8 +641,9 @@ function marketBeds() {
     pole(0, 0.611, 0, 0.323, 1.216, 0x497278, 'white', 'metal');
     for (let i = 0; i < 4; i++) pole(0, 0.064 + i * 0.368, 0, 0.341, 0.037, 0x224343);
     ring(0, 1.211, 0, 0.334, 0.019, iron, pi / 2);
-    pole(0, 1.218, 0, 0.301, 0.005, 0x283e40, 'white', 'metal');
-    solid(0, 0.617, 0, 0.631, 1.233, 0.635);
+    // Open to the sky: rainwater a hand below the rim.
+    pole(0, 1.12, 0, 0.301, 0.004, 0x2a3a3a, 'white', 'dew');
+    solid(0, 0.617, 0, 0.5, 1.233, 0.5);
     bent(
       [
         [0, 0.329, 0.247],
@@ -659,7 +658,8 @@ function marketBeds() {
   });
 }
 function cookout() {
-  group(-2.019, 0, -16.178, -0.186, () => {
+  // 49's yard (yards/yard-49.js) keeps the grill by the bins, its chairs gone.
+  group(-1.35, 0, -12.0, -0.186, () => {
     for (let s of [-1, 1]) {
       for (let t of [-1, 1]) line(0.274 * s, 0, 0.29 * t, 0.194 * s, 0.694, 0.187 * t, 0.023, steel);
       ring(s * 0.25, 0.083, -0.285, 0.068, 0.017, iron, 0, pi / 2);
@@ -695,8 +695,6 @@ function cookout() {
     add('grillCover', 0, 0, 0, 1, 1, 1, 0x415864, 'stone');
     ring(0, 0.527, 0, 0.341, 0.008, 0x878276, pi / 2);
   });
-  foldingChair(-0.611, -15.836, 0.079, green);
-  foldingChair(1.72, -15.331, -0.566, 0xa03020);
 }
 // A very small air shaft. Cold light from above and a warm window
 // point to the finds at its foot. Its mouth is just wide enough to enter.
@@ -786,7 +784,6 @@ export function courtyard(id) {
       [-0.832, 0.996, 0.741, 'shirt', 0xd6d3b7],
       [0.974, 1.976, 1.241, 'check'],
     ]);
-    foldingChair(-0.041, -14.925, 1.994, iron);
     ironBed(2.986, -17.377, 2.809, id);
   } else if (id === 1) {
     littleBike();
@@ -798,7 +795,6 @@ export function courtyard(id) {
     ironBed(2.323, -17.429, 3.748, id);
   } else if (id === 2) {
     marketBeds();
-    potPlant(-2.396, 0, -16.652, 0.33, 0.931, 68);
   } else if (id === 3) {
     wrappedFig();
     shaft();
@@ -811,9 +807,7 @@ export function courtyard(id) {
   } else if (id === 5) {
     cookout();
   } else if (id === 6) {
-    foldingChair(1.421, -14.183, 2.929, cream);
-    ironBed(-0.096, -17.358, 3.455, id);
-    potPlant(2.89, 0, -16.82, 0.358, 0.795, 61);
+    // 50's yard is built in yards/yard-50.js (path, screen, bamboo).
   } else {
     shelter();
     ironBed(-2.508, -17.404, 3.111, id);

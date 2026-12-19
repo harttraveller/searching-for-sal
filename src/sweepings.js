@@ -1,3 +1,4 @@
+import { hand } from './handwriting.js';
 import * as T from 'three';
 import {
   add,
@@ -16,6 +17,7 @@ import {
 } from './render.js';
 import { flagX, flagZ, ridge } from './ripples.js';
 import { variation } from './street-trees.js';
+import { groundWorks } from './ground/index.js';
 import { label, cream, brass, iron } from './block.js';
 const { sin, cos } = Math,
   tau = 2 * pi;
@@ -119,7 +121,7 @@ function chalk() {
       c.strokeStyle = ['#e2b6b4', '#e3ddbd', '#9ecad2', '#f9ecac'][k % 4];
       c.lineWidth = 4.6;
       c.strokeRect(-52, -52, 105, 99);
-      c.font = 'italic 59px Chalkboard, Georgia';
+      c.font = hand('littlelou', 59, 'chalk');
       c.lineWidth = 2.2;
       c.strokeText(k + 1, 1, 19);
       c.restore();
@@ -129,9 +131,9 @@ function chalk() {
     c.beginPath();
     c.arc(148, 107, 103, pi, tau);
     c.stroke();
-    c.font = 'italic 27px Georgia';
+    c.font = hand('robin', 27, 'chalk');
     c.fillStyle = '#e7d398';
-    c.fillText('L + R', 148, 79);
+    c.fillText('SKY', 148, 79);
     for (let j = 0; j < 12968; j++) c.clearRect(rnd(0, w), rnd(0, h), rnd(0.3, 3.3), rnd(1, 6));
   });
   plane(13.167, 0.00021, 12.902, 0.972, 2.464, 0xffffff, 'twins', -0.091, -pi * 0.5, 0, 'chalk');
@@ -177,6 +179,7 @@ export function link() {
   add('pole', 0.012, 0.0094, 0.005, 0.003, 0.011, 0.003, silver, 'white', 0.36, 0.63, 1.28, 'alloy');
 }
 export function curbFinds() {
+  groundWorks();
   chalk();
   group(9.586, -0.11743, 1.728, 0.441, link);
   for (let k = 0; k < 93; k++) {

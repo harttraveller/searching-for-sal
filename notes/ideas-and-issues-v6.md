@@ -1,0 +1,13 @@
+Note that a number of tickets will be filed in the reports directory. This document covers everything that doesn't make it into the reports directory. This might include meta issues like framerate, or animation issues that can't be captured in a single frame because they take place over time
+
+## ideas
+
+- [ ] add a secret room that controls the weather somewhere
+    - [ ] if lightning storm, then flashes should cast appropriate shadows
+- [ ] snowglobe that contains the street itself, maybe find a way to create an environmental "pointer" to the entire scene, rerendering it in the snowglobe at a lower fidelity in such a way that the contents of the snowglobe don't even need to be stored
+
+## issues
+
+- framerate extremely low, ~20fps and jittery, significant optimization needed
+- pigeons are absolutely terrible. their legs don't move when they walk, and they go in circles without changing angle, often backwards. when they take off the unchanging pigeon asset just launches into the air. comically bad.
+- remove all references to "things that answer" as a way of refering to things that are interactive. "things that answer" is annoying claudish.

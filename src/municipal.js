@@ -1,3 +1,5 @@
+import { tab, tabRow } from './streetworks/tabs.js';
+import { hand } from './handwriting.js';
 import * as T from 'three';
 import {
   pi,
@@ -16,19 +18,20 @@ import {
 } from './render.js';
 import { iron, cream, label, brass, glow } from './block.js';
 import { eased } from './edges.js';
+import { handbill } from './street-answers/fittings.js';
 const { cos, sin } = Math;
 const tau = 2 * pi,
   graphite = 0x262725,
   oxide = 0x803c1f,
   bronze = 0xa77e47;
 const dates = [
-  ['Marmalade', 'ANSWERS TO A CAN OPENER', 'TORTOISESHELL • 212 555 0169'],
-  ['CURB NOTICE', 'KEEP THE MAIN CLEAR', 'PERRY STREET CREW'],
-  ['Reward $50', 'GREEN WALLET • ID INSIDE', 'Leave at Hudson Market'],
+  ['LOST CAT', 'TORTOISESHELL • 9 YRS', 'Yards 46–50 • 212 555 0169'],
+  ['WATER OFF', 'FRI 10 PM – SAT 4 AM', '44–51 HUDSON  •  DEP'],
+  ['LOST WALLET', 'Brown, Hudson & Charles', 'Keep the cash. Mail the ID.'],
   ['PRESS CHECK', 'SAT. 11 AM • 49 HUDSON', 'Bring your own type'],
-  ['BOATS WANTED', 'Early morning crossing', 'Pier 46    •    Ask for Lou'],
+  ['CREW WANTED', 'SAT. 7 AM • PIER 40', 'Ask for Lou, 45 Hudson'],
   ['Night Fare', 'BACKGROUND CALL 5 PM', 'Enter from Charles'],
-  ['HALLOWEEN', 'Stitch a swan with Celeste', 'FRIDAY   /   48 HUDSON'],
+  ['MARSHALS', 'PARADE SAT. • 5 PM', 'Sign in at Sixth & Canal'],
 ];
 function frescoes() {
   lettering('cityIron', 351, 211, '#423729', '#e6c989', (c) => {
@@ -66,7 +69,7 @@ function frescoes() {
     c.font = 'bold 32px Georgia';
     c.fillText('48 HUDSON  •  3F', 15, 355, 283);
     c.font = 'italic 26px Georgia';
-    c.fillText('Beginners welcome', 22, 396);
+    c.fillText('$60 the hour  •  from age 6', 22, 396, 280);
   });
   canvas('trioFoil', 341, 147, (c, w, h) => {
     const g = c.createLinearGradient(0, 0, w, h);
@@ -79,9 +82,9 @@ function frescoes() {
     c.fillRect(13, 11, w - 26, h - 22);
     c.fillStyle = g;
     c.font = 'bold 51px Georgia';
-    c.fillText('PARK ROW TRIO', 19, 73, 301);
+    c.fillText('JUNE LEE TRIO', 19, 73, 301);
     c.font = 'bold 29px Arial';
-    c.fillText('WED   8 PM  •  NIGHT OWL', 21, 113, 296);
+    c.fillText('THURSDAYS  9 PM  •  NIGHT OWL', 21, 113, 296);
   });
   dates.forEach(([title, what, contact], j) =>
     canvas(
@@ -93,7 +96,9 @@ function frescoes() {
         c.fillRect(0, 0, 294, 385);
         c.textAlign = 'center';
         c.fillStyle = j === 2 ? '#8f1c19' : '#27202a';
-        c.font = 'bold 55px Georgia';
+        // The lost cat and the lost wallet are home-made, in felt marker.
+        const made = j === 0 || j === 2 ? (px) => hand(j ? 'lost wallet' : 'lost cat', px, 'felt') : null;
+        c.font = made ? made(58) : 'bold 55px Georgia';
         c.fillText(title, 146, 78, 273);
         c.lineWidth = 2;
         c.strokeStyle = '#47382b';
@@ -128,15 +133,15 @@ function frescoes() {
             c.fill();
           }
           c.restore();
-          c.font = 'bold 23px Arial';
+          c.font = made(25);
           c.fillText('HAVE YOU SEEN HER?', 147, 288);
         } else {
-          c.font = 'bold 142px Georgia';
-          c.fillText(['', '!', '$', '¶', '⚓', '37 B', '31'][j], 146, 237, 227);
+          c.font = made ? made(142) : 'bold 142px Georgia';
+          c.fillText(['', 'DEP', '$', '¶', '⚓', '37 B', '31'][j], 146, 237, 227);
         }
-        c.font = 'bold 27px Arial';
+        c.font = made ? made(27) : 'bold 27px Arial';
         c.fillText(what, 147, 322, 251);
-        c.font = 'bold 21px Arial';
+        c.font = made ? made(22) : 'bold 21px Arial';
         c.fillText(contact, 147, 355, 254);
       },
       false,
@@ -348,7 +353,8 @@ export function bulletin(x, z, open) {
   group(0, 0.556 + 0.05 * sin(idx * 2.44), 0, idx === 3 || idx === 4 ? pi : 0, () => {
     const curled = open || idx === 6;
     const name = idx === 2 ? 'duo' : open ? 'flyer' : 'handbill' + idx;
-    if (!curled) plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx));
+    // The bill lifts on its top tape: src/street-answers/fittings.js.
+    if (!curled) (idx === 2 ? (b) => b() : handbill)(() => plane(0, 0, 0.172, 0.174, 0.226, 0xffffff, name, 0, 0, 0.08 * cos(idx)));
     else {
       if (!shapes.curlHandbill) {
         const page = (shapes.curlHandbill = new T.PlaneGeometry(0.174, 0.226, 11, 14));
@@ -363,10 +369,11 @@ export function bulletin(x, z, open) {
       }
       add('curlHandbill', 0, 0, 0.172, 1, 1, 1, 0xffffff, name);
     }
+    if (open) tabRow(0, -0.138, 0.18);
     if (open)
       for (let k = 0; k < 6; k++) {
         const h = k === 1 || k === 3 ? 0.009 : 0.052;
-        plane(
+        (h < 0.01 ? (b) => b() : (b) => tab((k - 2.5) * 0.028, -0.112 - h * 0.5, 0.176, b))(() => plane(
           (k - 2.5) * 0.028,
           -0.112 - h * 0.5,
           0.176,
@@ -377,7 +384,7 @@ export function bulletin(x, z, open) {
           0,
           -0.14,
           0.027 * sin(k * 14),
-        );
+        ));
       }
     if (idx === 2) plane(-0.017, 0.017, 0.177, 0.166, 0.071, 0xffffff, 'trioFoil', 0.046, 0, -0.232, 'alloy');
     for (const s of [-1, 1])

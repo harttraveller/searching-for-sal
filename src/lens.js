@@ -3,7 +3,13 @@ import * as T from 'three';
 // Keep the focal plane in two one-pixel buffers. Encoding a logarithm in
 // two channels covers the few millimetres between the camera and a letter
 // as well as the far skyline without a blocking readPixels or a float FBO.
-export const lens = { height: 1.75, enabled: true, quality: 1, cut: true };
+// 'zoom' is the magnification of a narrowed view (1 is the plain view) and
+// 'reading' the point that view is looking at, or null.
+// 'soft' is how strongly the view defocuses at 7 cm and at 8 mm (at 34 cm
+// it is 1.93). They were 7.4 and 12.5: off the one thing looked at, the
+// whole frame melted, and what stands on a floor or a pavement for a small
+// visitor to find could not be made out.
+export const lens = { height: 1.75, enabled: true, quality: 1, cut: true, zoom: 1, reading: null, soft: [3.4, 4.8] };
 const reading = `
  uniform sampler2D previous;
  uniform float ease;
@@ -80,15 +86,40 @@ const gather =
    gl_FragColor=vec4(sqrt(sum/total),min(1.,r*.13));
  }
 `;
+// The disk above is turned by a different angle at every pixel, which
+// leaves a fine stipple in the blur: stand still and it reads as grit on
+// the lens, move a hair and it crawls. Any 3 by 3 block of pixels holds
+// nine evenly spread angles, so the mean of a block is the disk resolved.
+// The block shrinks with the blur and sharp neighbours carry no weight,
+// so nothing in focus leaks into what is not.
+const settle = `
+ uniform sampler2D defocused;
+ void main(){
+   vec4 c=texture2D(defocused,v);
+   vec2 reach=pixel*2.*clamp(c.a*2.,0.,1.);
+   vec4 sum=vec4(0.);
+   float total=0.;
+   for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+     vec4 s=texture2D(defocused,v+vec2(float(x),float(y))*reach);
+     float w=.002+s.a;
+     sum+=s*w;
+     total+=w;
+   }
+   gl_FragColor=sum/total;
+ }
+`;
 export const focused =
   optics +
   `
  uniform sampler2D defocused;
+ // How far out of focus this pixel is drawn, 0 to 1.
+ float lensBlur=0.;
  vec3 developLens(vec3 color){
    if(aperture.x==0.)return color;
    float r=abs(coc(zAt(v)));
    vec4 blur=texture2D(defocused,v);
    float strength=smoothstep(.38,1.9,r/max(.64,aperture.z));
+   lensBlur=strength;
    return mix(color,blur.rgb,strength);
  }
 `;
@@ -101,7 +132,8 @@ export function opticsPass(renderer, pass, common, camera, sampling) {
         magFilter: T.NearestFilter,
       }),
   );
-  const blur = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
+  const blur = new T.WebGLRenderTarget(1, 1, { depthBuffer: false }),
+    settled = new T.WebGLRenderTarget(1, 1, { depthBuffer: false });
   Object.assign(common, {
     ease: { value: 1 },
     subject: { value: new T.Vector4() },
@@ -111,7 +143,8 @@ export function opticsPass(renderer, pass, common, camera, sampling) {
     defocused: { value: null },
   });
   const sample = pass(sampling + reading),
-    bokeh = pass(sampling + gather);
+    bokeh = pass(sampling + gather),
+    resolve = pass(sampling + settle);
   let index = 0,
     last = 0;
   const centre = new T.Vector3();
@@ -140,12 +173,13 @@ export function opticsPass(renderer, pass, common, camera, sampling) {
           subject.set(centre.x * 0.5 + 0.5, centre.y * 0.5 + 0.5, z, height);
       }
     }
+    const [at7, at8] = lens.soft;
     const strength =
       height > 0.34
         ? (1.93 * (0.69 - height)) / 0.35
         : height > 0.07
-          ? 1.93 + (5.47 * (0.34 - height)) / 0.27
-          : 7.4 + (5.14 * (0.07 - height)) / 0.062;
+          ? 1.93 + ((at7 - 1.93) * (0.34 - height)) / 0.27
+          : at7 + ((at8 - at7) * (0.07 - height)) / 0.062;
     const scale = Math.min(h / 760, 1.6);
     common.aperture.value.set(strength * scale, height, scale);
     common.ease.value = last && !lens.cut ? 1 - Math.exp(-Math.min(2, now - last) / 0.203) : 1;
@@ -155,9 +189,13 @@ export function opticsPass(renderer, pass, common, camera, sampling) {
     renderer.render(sample, camera);
     common.measured.value = history[index].texture;
     blur.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
+    settled.setSize(Math.ceil(w / 2), Math.ceil(h / 2));
     renderer.setRenderTarget(blur);
     renderer.render(bokeh, camera);
     common.defocused.value = blur.texture;
+    renderer.setRenderTarget(settled);
+    renderer.render(resolve, camera);
+    common.defocused.value = settled.texture;
     last = now;
     lens.cut = false;
   };

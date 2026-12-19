@@ -3,7 +3,7 @@
 // scripts can connect, shoot and disconnect without rebuilding the world.
 import puppeteer from 'puppeteer-core';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, readFileSync, rmdirSync, rmSync, statSync, readdirSync, renameSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 
@@ -25,9 +25,19 @@ const CHROME =
     '/usr/bin/google-chrome-stable',
     '/usr/bin/chromium',
     '/usr/bin/chromium-browser',
+    // A Claude cloud session keeps its Chromium here.
+    '/opt/pw-browsers/chromium',
   ].find((file) => existsSync(file));
 const mac = process.platform === 'darwin';
-const PORT = Number(process.env.CLAUDE_CDP_PORT || 9333);
+// A cloud session has no GPU. Of the software renderers its Chromium offers,
+// Mesa's lavapipe builds the world fastest (about 50 s once its shaders are
+// cached, against 80 s) and draws a 960 by 540 frame in about 3 s, the same
+// as the others. Set CLAUDE_WEBGL_RENDERER to choose another.
+if (!mac && existsSync('/opt/lavapipe/use-lavapipe.sh'))
+  process.env.CHROMIUM_WEBGL_RENDERER = process.env.CLAUDE_WEBGL_RENDERER || 'lavapipe-patched';
+// How long to wait for the world to be built. Seconds on a Mac, minutes here.
+export const patience = mac ? 180000 : 900000;
+let PORT = Number(process.env.CLAUDE_CDP_PORT || 9333);
 // The browser's own profile: caches and local history, never project
 // content. It is ignored by git (see .gitignore) and rebuilt on demand.
 const PROFILE = process.env.CLAUDE_CHROME_PROFILE || path.join(here, '.chrome-profile');
@@ -42,8 +52,172 @@ async function alive() {
   }
 }
 
+// Browser slots. Off a Mac, several checkouts of this repository (git
+// worktrees, one for each agent at work) can share one machine. A browser
+// with the world loaded takes about 3 GB, so they share a fixed number of
+// slots, each with its own debugging port. A checkout keeps its slot while
+// one of its tools is running or ran in the last minute and a half. After that
+// the slot, and the browser in it, is given to whoever is waiting. Set
+// CLAUDE_CDP_PORT to go without slots.
+const slotsDir = process.env.CLAUDE_BROWSER_SLOTS || '/tmp/claude-browsers';
+const slotCount = Number(process.env.CLAUDE_BROWSERS || 4);
+const idleFor = 100000;
+const slotted = !mac && !process.env.CLAUDE_CDP_PORT;
+const slotFile = (k) => path.join(slotsDir, k + '.json');
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+// A record that does not parse was caught half written by a tool that
+// still rewrites it in place: look again rather than take the slot for
+// free. (Read as "nobody holds this", it cost the holder its browser: the
+// next tool in line took the slot and stopped the browser on its port.)
+const nap = new Int32Array(new SharedArrayBuffer(4));
+function readSlot(k) {
+  for (let n = 0; n < 5; n++) {
+    let text;
+    try {
+      text = readFileSync(slotFile(k), 'utf8');
+    } catch {
+      return null;
+    }
+    try {
+      return JSON.parse(text);
+    } catch {}
+    Atomics.wait(nap, 0, 0, 12);
+  }
+  return null;
+}
+// A record is replaced whole, never rewritten in place, so that another
+// checkout reading at the same moment sees the old one or the new one.
+function writeSlot(k, record) {
+  const tmp = slotFile(k) + '.' + process.pid + '.tmp';
+  writeFileSync(tmp, JSON.stringify(record));
+  renameSync(tmp, slotFile(k));
+}
+function running(pid) {
+  if (!(pid > 1)) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+// The browser listening on this checkout's port, whoever started it. A slot
+// changes hands with its browser, and the new holder's record then has no
+// process id for it: found by its port, it can still be stopped. (Without
+// this a reload could not stop the old browser, opened a second world in a
+// new tab beside the first, and four such browsers ran the machine out of
+// memory.)
+function portPid() {
+  if (mac) return 0;
+  try {
+    for (const p of readdirSync('/proc')) {
+      if (!/^\d+$/.test(p)) continue;
+      let cmd = '';
+      try {
+        cmd = readFileSync(`/proc/${p}/cmdline`, 'utf8');
+      } catch {
+        continue;
+      }
+      if (cmd.includes(`--remote-debugging-port=${PORT}\0`) && !cmd.includes('--type=')) return Number(p);
+    }
+  } catch {}
+  return 0;
+}
+// One checkout at a time reads and writes the slots. A lock left by a tool
+// that died is taken after twenty seconds.
+async function locked(work) {
+  mkdirSync(slotsDir, { recursive: true });
+  const lock = path.join(slotsDir, 'lock');
+  for (;;) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch {
+      try {
+        if (Date.now() - statSync(lock).mtimeMs > 20000) rmdirSync(lock);
+      } catch {}
+      await pause(60 + Math.random() * 80);
+    }
+  }
+  try {
+    return work();
+  } finally {
+    try {
+      rmdirSync(lock);
+    } catch {}
+  }
+}
+let slot = -1;
+let beat = null;
+const mine = () => {
+  for (let k = 0; k < slotCount; k++) if (readSlot(k)?.owner === root) return k;
+  return -1;
+};
+// A record marked keep is a slot reserved for its owner: it is never idle
+// and outlives its browser. (The lead of a group of agents holds one so
+// that merging and checking never wait.)
+function touchSlot(more) {
+  const s = slot >= 0 && readSlot(slot);
+  if (s && s.owner === root)
+    writeSlot(slot, { ...s, ...more, used: s.keep ? s.used : Date.now() });
+}
+async function claimSlot() {
+  if (!slotted) return;
+  for (let round = 0; ; round++) {
+    const got = await locked(() => {
+      let free = -1,
+        idle = -1,
+        oldest = Infinity;
+      for (let k = 0; k < slotCount; k++) {
+        const s = readSlot(k);
+        if (s?.owner === root) return { k };
+        // A slot is free when nobody holds it, or its browser has gone
+        // and its holder has not been back for a minute.
+        if (!s || (!running(s.pid) && Date.now() - s.used > 60000)) free = free < 0 ? k : free;
+        else if (Date.now() - s.used > idleFor && s.used < oldest) (idle = k), (oldest = s.used);
+      }
+      const k = free >= 0 ? free : idle;
+      if (k < 0) return null;
+      const evicted = readSlot(k)?.pid;
+      writeSlot(k, { owner: root, pid: 0, used: Date.now() });
+      return { k, evicted, taken: true };
+    });
+    if (got) {
+      slot = got.k;
+      PORT = 9333 + slot;
+      // A slot newly taken comes with the last holder's browser: stop it,
+      // by its recorded process or, failing that, by its port.
+      const old = got.taken ? (running(got.evicted) ? got.evicted : portPid()) : 0;
+      if (running(old)) {
+        try {
+          process.kill(old);
+        } catch {}
+        for (let k = 0; k < 80 && (await alive()); k++) {
+          if (k === 40)
+            try {
+              process.kill(old, 'SIGKILL');
+            } catch {}
+          await pause(150);
+        }
+      }
+      touchSlot();
+      // While this tool runs, its slot is in use.
+      if (!beat) (beat = setInterval(touchSlot, 30000)), beat.unref();
+      return;
+    }
+    if (round % 6 === 0) console.error('[claude] all', slotCount, 'browser slots are in use; waiting for one');
+    if (round > 48) throw Error('All browser slots have been busy for eight minutes. Do other work and run this again.');
+    await pause(10000);
+  }
+}
+
 export async function startChrome({ width = 1600, height = 900 } = {}) {
-  if (await alive()) return;
+  await claimSlot();
+  if (await alive()) {
+    // A browser found already on the port: note whose process it is.
+    if (slotted && slot >= 0 && !running(readSlot(slot)?.pid)) touchSlot({ pid: portPid() });
+    return;
+  }
   const args = [
     '--headless=new',
     `--remote-debugging-port=${PORT}`,
@@ -71,6 +245,7 @@ export async function startChrome({ width = 1600, height = 900 } = {}) {
   const child = spawn(CHROME, args, { detached: true, stdio: 'ignore' });
   child.unref();
   writeFileSync(path.join(outDir, 'chrome.pid'), String(child.pid));
+  touchSlot({ pid: child.pid });
   for (let k = 0; k < 100; k++) {
     if (await alive()) return;
     await new Promise((r) => setTimeout(r, 150));
@@ -83,14 +258,111 @@ export async function connect() {
   const browser = await puppeteer.connect({
     browserURL: `http://127.0.0.1:${PORT}`,
     defaultViewport: null,
+    // One call into the page can take minutes on a software renderer.
+    protocolTimeout: mac ? 180000 : 1800000,
   });
   return browser;
+}
+// Wait until a test run in the page is true, asking from this side every
+// half second. Puppeteer's own waitForFunction polls from inside the page,
+// and under a software renderer, where the page is busy drawing, it was
+// seen to answer seven minutes late.
+// A browser can be stopped under a tool (to free memory, or to give its
+// slot to another checkout). Say so at once instead of waiting on it.
+const gone = (page) => page.__crashed || page.isClosed() || !(page.browser().connected ?? page.browser().isConnected?.() ?? true);
+const left = 'The browser went away under this tool (it may have been stopped to free memory). Run it again.';
+export async function until(page, test, timeout = patience) {
+  for (const end = Date.now() + timeout; ; ) {
+    if (gone(page)) throw Error(left);
+    if (await page.evaluate(test).catch(() => false)) return;
+    if (Date.now() > end) throw Error('Waited ' + Math.round(timeout / 1000) + ' s for the page');
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+// Wait for the world. A page that says it could not build, or that threw
+// and then stopped moving, is given up at once: a broken build must not
+// hold a browser for a quarter of an hour.
+async function loaded(page) {
+  let last = '',
+    moved = Date.now(),
+    heard = Date.now();
+  for (const end = Date.now() + patience; ; ) {
+    if (gone(page)) throw Error(left);
+    // A page whose renderer or GPU process was killed never answers.
+    const s = await Promise.race([
+      page
+        .evaluate(() => {
+          const l = document.querySelector('#loading');
+          return { ready: !!(window.claude && window.claude.ready() && !l), text: l ? l.textContent : '' };
+        })
+        .catch(() => null),
+      new Promise((r) => setTimeout(r, 30000)),
+    ]);
+    if (s) heard = Date.now();
+    else if (Date.now() - heard > 240000)
+      throw Error('The page has not answered for four minutes while loading (was part of its browser killed for memory?). Run this again.');
+    if (s?.ready) return;
+    if (s && /Could not build/.test(s.text)) throw Error('The page could not build the world. ' + s.text.slice(0, 500));
+    if (s && s.text !== last) (last = s.text), (moved = Date.now());
+    if (page.__fault && Date.now() - Math.max(moved, page.__fault.at) > 90000)
+      throw Error('The page threw and stopped loading: ' + page.__fault.text);
+    if (Date.now() > end) throw Error('Waited ' + Math.round(patience / 1000) + ' s for the page');
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+// Stop the browser this checkout started and wait for its port to close.
+// Its slot is given up too, unless keep is set (a reload starts a new
+// browser in the same slot).
+export async function stopChrome({ keep = false } = {}) {
+  if (slotted) {
+    slot = await locked(mine);
+    if (slot < 0) return false;
+    PORT = 9333 + slot;
+  }
+  const held = slotted ? readSlot(slot).pid : 0;
+  const pidFile = path.join(outDir, 'chrome.pid');
+  const pid = (running(held) && held) || portPid() || (existsSync(pidFile) ? Number(readFileSync(pidFile, 'utf8')) : 0);
+  const release = () => {
+    if (!slotted || keep) return;
+    if (readSlot(slot)?.keep) touchSlot({ pid: 0 });
+    else rmSync(slotFile(slot), { force: true });
+    slot = -1;
+  };
+  if (!running(pid)) return release(), false;
+  try {
+    process.kill(pid);
+  } catch {
+    return release(), false;
+  }
+  for (let k = 0; k < 80 && (await alive()); k++) {
+    if (k === 40)
+      try {
+        process.kill(pid, 'SIGKILL');
+      } catch {}
+    await pause(150);
+  }
+  release();
+  return true;
 }
 
 // Find (or open) the game tab. reload=true navigates fresh (after a rebuild).
 export async function gamePage(browser, { reload = false, width = 1600, height = 900, file } = {}) {
   const url = reviewURL(file);
   let page = (await browser.pages()).find((p) => p.url().startsWith('file://') && p.url().includes('review'));
+  // Off a Mac a reload starts a new browser on the same profile, which
+  // keeps the compiled shaders. The old world is then never torn down
+  // beside the new one on a renderer with one thread to do both. The
+  // caller keeps its handle, which is pointed at the new browser.
+  if (page && reload && !mac) {
+    await browser.disconnect().catch(() => {});
+    await stopChrome({ keep: true });
+    const next = await connect();
+    for (const method of ['disconnect', 'pages', 'newPage', 'close']) browser[method] = (...a) => next[method](...a);
+    page = null;
+  } else if (page && reload) {
+    page.close({ runBeforeUnload: false }).catch(() => {});
+    page = null;
+  }
   const fresh = !page;
   if (!page) page = await browser.newPage();
   await page.setViewport({ width, height, deviceScaleFactor: 1 });
@@ -99,15 +371,17 @@ export async function gamePage(browser, { reload = false, width = 1600, height =
     page.on('console', (m) => {
       if (['error', 'warn'].includes(m.type())) console.error('[page ' + m.type() + ']', m.text().slice(0, 400));
     });
-    page.on('pageerror', (e) => console.error('[pageerror]', String(e).slice(0, 600)));
+    page.on('error', () => (page.__crashed = true));
+    page.on('pageerror', (e) => {
+      page.__fault ??= { at: Date.now(), text: String(e).slice(0, 600) };
+      console.error('[pageerror]', String(e).slice(0, 600));
+    });
   }
   if (fresh || reload) {
     const t0 = Date.now();
-    await page.goto(url, { waitUntil: 'load', timeout: 120000 });
-    await page.waitForFunction(() => window.claude && window.claude.ready() && !document.querySelector('#loading'), {
-      timeout: 180000,
-      polling: 250,
-    });
+    page.__fault = null;
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: patience });
+    await loaded(page);
     console.error('[claude] world built in', ((Date.now() - t0) / 1000).toFixed(1), 's');
     await page.evaluate(() => {
       window.claude.hold(true);

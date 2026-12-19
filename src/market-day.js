@@ -16,7 +16,9 @@ import {
 } from './render.js';
 import { label, iron, cream, brass } from './block.js';
 import { sheet } from './paper.js';
+import { spilled } from './streetworks/post.js';
 import { variation } from './street-trees.js';
+import { cardClip, liftPumpkin } from './street-answers/start.js';
 const { sin, cos } = Math,
   tau = 2 * pi,
   rand = variation(411757);
@@ -105,7 +107,8 @@ export function delivery() {
     0,
     'sign',
   );
-  group(0.134, 0.423, 0.322, -0.114, () => {
+  // The card and one pumpkin answer a hand: src/street-answers/start.js.
+  cardClip(0.134, 0.348, 0.322, () => group(0.134, 0.423, 0.322, -0.114, () => {
     box(0, 0, 0, 0.256, 0.149, 0.004, cream);
     plane(
       0,
@@ -114,14 +117,14 @@ export function delivery() {
       0.249,
       0.144,
       0xffffff,
-      label('pumpkinLot', 'PIE PUMPKINS|3 for $10', '#efdfa7', '#713119', 'Georgia', 1.76),
+      label('pumpkinLot', 'SUGAR PIE  •  KINDERHOOK|3 for $10', '#efdfa7', '#713119', 'hand:farm stand:felt', 1.76),
       0,
       0,
       0.013,
       'sign',
     );
     ball(-0.066, 0.057, 0.003, 0.008, 0.008, 0.005, 0x504633);
-  });
+  }));
   const fruit = (x, y, z, s, c) => {
     add('sugarPumpkin', x, y, z, s, s, s, c, 'rind', 0.114, x * 37, 0.103);
     line(x, y + s * 0.264, z, x - 0.016, y + s * 0.547, z + 0.007, s * 0.055, 0x636334, 'twig');
@@ -143,7 +146,7 @@ export function delivery() {
   for (let j = -1; j <= 1; j++)
     for (let k of [-1, 1]) fruit(j * 0.2, 0.207, k * 0.124, rand(0.178, 0.225), 0xfb8216);
   for (let j = -1; j <= 1; j++) fruit(j * 0.198, 0.33 + 0.011 * cos(j), 0.003, 0.193, 0xf78e22);
-  for (let k of [-1, 1]) fruit(0.119, 0.353, k * 0.159, 0.17, k < 0 ? 0xeb650d : 0xffd78d);
+  for (let k of [-1, 1]) (k < 0 ? liftPumpkin : (u, v, w, b) => b())(0.119, 0.353, k * 0.159, () => fruit(0.119, 0.353, k * 0.159, 0.17, k < 0 ? 0xeb650d : 0xffd78d));
   for (let j = 0; j < 123; j++) {
     const x = rand(-0.24, 0.239),
       z = rand(-0.322, 0.401);
@@ -246,9 +249,9 @@ function almanac() {
     c.textAlign = 'center';
     c.fillStyle = '#3d4a31';
     c.font = '900 37px Georgia';
-    c.fillText('FIELD SEEDS', 141, 48, 250);
+    c.fillText('KINGSTON SEED CO.', 141, 48, 250);
     c.font = 'italic 22px Georgia';
-    c.fillText('Autumn planting', 141, 76);
+    c.fillText('Garlic & bulbs: last call', 141, 76, 250);
     for (let n = 0; n < 8; n++) {
       c.save();
       c.translate(rand(64, 223), rand(114, 236));
@@ -287,7 +290,7 @@ export function letters() {
       0.096,
       label(
         'jpost',
-        'JURY DIVISION    •   60 CENTRE ST|JULES    /    46 HUDSON  3F|CHANGE OF DATE ENCLOSED',
+        'JURY DIVISION    •   60 CENTRE ST|JULES A. MOSS   •   46 HUDSON  3F|NEW DATE OF SERVICE ENCLOSED',
         '#eee6cb',
         '#183353',
         'Courier',
@@ -317,7 +320,7 @@ export function letters() {
       0.095,
       label(
         'invite',
-        'PARK ROW TRIO|THE NIGHT OWL   8 PM|Wednesday • November 4',
+        'JUNE LEE TRIO  •  NEW RECORD|THE NIGHT OWL   8 PM|Wednesday • November 4',
         '#1e354e',
         '#efd7ae',
         'Georgia',
@@ -340,10 +343,12 @@ export function letters() {
       ),
     ],
   ];
-  for (const [j, [x, z, a, w, h, map]] of mail.entries()) {
-    sheet(x, 0, z, w, h, map, a, j === 2 ? 0.013 : j === 1 ? 0.006 : 0.002);
-    if (j < 1 || j === 3) continue;
-    group(x, 0.00039, z, a, () => {
+  // Each letter can be picked up (streetworks/post.js).
+  for (const [j, [x, z, a, w, h, map]] of mail.entries())
+    spilled(j, x, z, () => {
+      sheet(x, 0, z, w, h, map, a, j === 2 ? 0.013 : j === 1 ? 0.006 : 0.002);
+      if (j < 1 || j === 3) return;
+      group(x, 0.00039, z, a, () => {
       plane(
         w * 0.444,
         0,
@@ -357,8 +362,8 @@ export function letters() {
       );
       for (let k = 0; k < 3; k++)
         box(w * 0.411, 0.000047, -h * 0.437 + k * 0.0031, 0.022, 0.000067, 0.00094, iron, 'white', -0.06);
+      });
     });
-  }
   let last = [1.133, 0.00081, 6.179];
   for (let j = 0; j < 47; j++) {
     const a = 0.127 * j;

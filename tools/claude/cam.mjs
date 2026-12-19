@@ -7,11 +7,13 @@
 //   node tools/claude/cam.mjs walk  x z yaw pitch [n] [level] [name]
 //   node tools/claude/cam.mjs fly   x y z yaw pitch [n] [name]
 //   node tools/claude/cam.mjs eval  "claude.info()"
+//   node tools/claude/cam.mjs snap  [name]         picture of the view as it stands
+//                                   (--raw 1: with no redraw by the probes first)
 //   node tools/claude/cam.mjs stop                  close the headless Chrome
 //
 // Yaw 0 looks toward -Z (north, toward Perry St), +yaw turns left (pi/2 looks west).
 // n is the size index: 0 = 1.75 m, 1 = 34 cm, 2 = 7 cm, 3 = 8 mm.
-import { connect, gamePage, shoot, readViews, arg, here, shotsDir, outDir } from './lib.mjs';
+import { connect, gamePage, shoot, readViews, arg, here, shotsDir, outDir, stopChrome } from './lib.mjs';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
@@ -22,8 +24,11 @@ const [cmd, ...rest] = process.argv.slice(2).filter((a, i, all) => {
   const prev = all[i - 1];
   return !(prev && prev.startsWith('--') && !['--reload'].includes(prev));
 });
-const W = Number(arg('w', 1600)),
-  H = Number(arg('h', 900));
+// A machine with no graphics card draws 1600 by 900 too slowly to load in
+// (a page there can go four minutes without answering), so it starts small.
+const slow = process.platform !== 'darwin';
+const W = Number(arg('w', slow ? 800 : 1600)),
+  H = Number(arg('h', slow ? 450 : 900));
 const jpg = arg('jpg') ? Number(arg('jpg')) : undefined;
 
 function build() {
@@ -33,15 +38,7 @@ function build() {
 async function main() {
   if (cmd === 'build') return build();
   if (cmd === 'stop') {
-    const pidFile = path.join(outDir, 'chrome.pid');
-    if (existsSync(pidFile)) {
-      try {
-        process.kill(Number(readFileSync(pidFile, 'utf8')));
-        console.log('stopped chrome');
-      } catch (e) {
-        console.log('chrome was not running');
-      }
-    }
+    console.log((await stopChrome()) ? 'stopped chrome' : 'chrome was not running');
     return;
   }
   const reload = cmd === 'reload' || !!arg('reload');
@@ -74,6 +71,19 @@ async function main() {
       const dir = arg('dir') ? path.join(shotsDir, arg('dir')) : shotsDir;
       const { file, state } = await shoot(page, v, dir, { quality: jpg });
       console.log(path.relative(process.cwd(), file), JSON.stringify(state));
+      return;
+    }
+    if (cmd === 'snap') {
+      // The view as it stands, after a settle. For states set with eval.
+      const name = rest[0] || 'snap-' + Date.now();
+      const dir = arg('dir') ? path.join(shotsDir, arg('dir')) : shotsDir;
+      // --raw: the page exactly as the game's own frames left it, with no
+      // redraw by the probes (for checking what a player would see).
+      if (!arg('raw')) await page.evaluate((ms) => claude.settle(ms), Number(arg('settle', 700)));
+      const file = path.join(dir, name + (jpg ? '.jpg' : '.png'));
+      (await import('node:fs')).mkdirSync(dir, { recursive: true });
+      await page.screenshot({ path: file, type: jpg ? 'jpeg' : 'png', ...(jpg ? { quality: jpg } : {}) });
+      console.log(path.relative(process.cwd(), file));
       return;
     }
     if (cmd === 'views') {

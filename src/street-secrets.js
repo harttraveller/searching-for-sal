@@ -1,3 +1,4 @@
+import { hand } from './handwriting.js';
 import { filmPath, filmArch } from './perches.js';
 import { point } from './render.js';
 import { delivery, letters } from './market-day.js';
@@ -17,14 +18,14 @@ function writing(id, rows, background, ink, face = 'Georgia') {
     c.strokeStyle = ink;
     c.lineWidth = 3;
     c.strokeRect(6, 6, w - 12, h - 12);
-    c.font = 'bold 54px ' + face;
+    c.font = face === 'hand' ? hand('camera assistant', 54, 'felt') : 'bold 54px ' + face;
     c.textAlign = 'center';
     c.fillStyle = ink;
     rows.forEach((str, i) => c.fillText(str, w / 2, 96 * i + 66, w - 30));
   });
 }
 // A torn string where the passenger stepped out. Only one end of the
-// clasp is here. The initials match the order slip in Mina's work room.
+// clasp is here. The monogram matches the order slip in Mina's work room.
 function pearls() {
   const thread = (t) => [Math.sin(4.3 * t) * 0.039, 0.004, 0.11 * t - 0.048];
   let p = thread(0);
@@ -52,7 +53,7 @@ function pearls() {
       'metal',
     );
   }
-  writing('monogram', ['D   +   N'], '#cc9844', '#412919');
+  writing('monogram', ['D  ·  N'], '#cc9844', '#412919');
   plane(0, 0.00352, -0.059, 0.004, 0.002, cream, 'monogram', pi / 2, -pi / 2);
 }
 
@@ -68,7 +69,7 @@ function offcut() {
   for (let i = 0; i < 18; i++)
     ring(0, 0.0208, 0, 0.05 - i * 0.0015, 0.00032, i % 4 ? 0x301e18 : 0x7e522d, pi / 2);
   pole(0, 0.021, 0, 0.018, 0.001, cream);
-  const tape = () => writing('negative', ['NIGHT FARE', 'B 37 / 6'], '#d8ad56', '#413022');
+  const tape = () => writing('negative', ['NIGHT FARE', 'B 37 / 6'], '#d8ad56', '#413022', 'hand');
   tape();
   plane(0, 0.0216, 0, 0.027, 0.014, white, 'negative', 0.27, -pi / 2);
   const count = 21;

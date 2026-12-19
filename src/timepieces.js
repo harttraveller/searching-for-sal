@@ -1,4 +1,7 @@
 import { touch } from './touch.js';
+import { swing } from './works.js';
+import { chestDrawer } from './brass/answers-51.js';
+import { write } from './handwriting.js';
 import * as T from 'three';
 import {
   add,
@@ -20,6 +23,7 @@ import { label, brass, cream, glow, iron } from './block.js';
 import { eased } from './edges.js';
 import { hands } from './time.js';
 import { variation } from './street-trees.js';
+import { strikers, bench } from './brass/strikes.js';
 
 const { sin, cos } = Math;
 const sides = [-1, 1],
@@ -88,7 +92,16 @@ export function cuckoo(x, y, z, r) {
     );
     for (let s of sides) box(0.076 * s, -0.021, 0.039, 0.047, 0.091, 0.013, rose, 'wood', s * 0.616);
   });
+  // The weights' chains: pulled, the bird comes out without the bell.
+  if (pulls++ === 0)
+    touch(x, y - r * 1.75, z + 0.02, 0.11, 1.5, 'Pull the cuckoo’s chain', (audio, notify) => {
+      const now = performance.now();
+      if (now - reply < 3760) return;
+      reply = now;
+      audio.cuckoo();
+    });
 }
+let pulls = 0;
 function chronometer() {
   // A gimballed marine chronometer. The inner box can pivot on a second
   // pair of pins at right angles to the pivots on the outside.
@@ -164,6 +177,7 @@ function carriage(clock) {
   box(0, 0.088, 0.041, 0.004, 0.014, 0.003, ink);
 }
 
+const beat = { arc: 1, last: 0 };
 function metronome() {
   const g = (shapes.pyramidTempo = new T.CylinderGeometry(0.043, 0.165, 0.359, 4, 1, false, pi / 4));
   add('pyramidTempo', 0, 0.202, 0, 1, 1, 1, rose, 'wood');
@@ -175,7 +189,15 @@ function metronome() {
     0,
     0.119,
     0.128,
-    (m, t) => m.makeRotationZ(0.426 * cos(pi * 2 * t)),
+    (m, t) => {
+      // Stopped by hand it runs down over a beat or two and stands upright;
+      // started, it swings up to its full arc again.
+      const now = performance.now() / 1000,
+        dt = Math.min(0.1, Math.max(0, now - (beat.last || now)));
+      beat.last = now;
+      beat.arc += ((bench.metronome ? 1 : 0) - beat.arc) * Math.min(1, dt * (bench.metronome ? 2.4 : 1.6));
+      m.makeRotationZ(0.426 * beat.arc * cos(pi * 2 * t));
+    },
     () => {
       box(0, 0.255, 0.13, 0.013, 0.301, 0.009, brass, 'white', 0, 0, 0, 'metal');
       eased(0, 0.233, 0.142, 0.05, 0.029, 0.022, nickel, 0, 0, 0, 'metal');
@@ -185,6 +207,10 @@ function metronome() {
   );
   add('pole', 0, 0.119, 0.128, 0.027, 0.032, 0.027, bronze, 'white', pi / 2);
   box(0, 0.405, 0, 0.071, 0.023, 0.073, gold);
+  touch(0, 0.24, 0.1, 0.12, 1.5, () => (bench.metronome ? 'Stop the metronome' : 'Start the metronome'), (audio) => {
+    bench.metronome = !bench.metronome;
+    audio.hand('key', bench.metronome);
+  });
 }
 
 function domes() {
@@ -258,7 +284,23 @@ function rail(clock) {
   });
 }
 
+function beatCard() {
+  canvas(
+    'bbBeat',
+    220,
+    144,
+    (c, w, h) => {
+      c.fillStyle = '#e9dcb8';
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = '#2b2420';
+      write(c, 'Regulator — 3 Oct|+1½ min / wk|nut ½ turn up = −20 s/day|do not move the case', 10, 26, { who: 'brass and bell bench', px: 20, width: w - 16, tool: 'pencil' });
+    },
+    false,
+    16000,
+  );
+}
 function regulator(clock) {
+  beatCard();
   // Single Vienna movement in an ebonised rectangular case.
   box(0, 1.824, 0.035, 0.682, 1.898, 0.087, old, 'wood');
   for (let s of sides) {
@@ -273,7 +315,7 @@ function regulator(clock) {
     box(0, y, 0.149, 0.75, 0.11, 0.397, rose, 'wood');
     eased(0, y + 0.055, 0.154, 0.802, 0.034, 0.437, old, 0, 0, 0, 'lit', 'wood');
   }
-  clock(0, 2.371, 0.183, 0.278);
+  clock(0, 2.371, 0.183, 0.278, 0, strikers[1].err);
   animateParts(
     0,
     2.131,
@@ -285,7 +327,33 @@ function regulator(clock) {
       ring(0, 1.344, 0.156, 0.104, 0.008, brass);
     },
   );
-  plane(0, 1.852, 0.319, 0.578, 1.757, 0xbddbec, 'white', 0, 0, 0, 'vitrine');
+  // The glazed door swings on its left stile. Inside on a hook: the crank
+  // key, and the beat card the regulator is set by.
+  bench.regulator = swing(
+    -0.3,
+    1.852,
+    0.322,
+    -1.9,
+    {
+      title: ['Open the regulator', 'Close the regulator'],
+      sound: 'cupboard',
+      time: 0.7,
+      reach: 1.6,
+      range: 8,
+      hit: [0, 1.852, 0.37, 0.62, 1.78, 0.03],
+    },
+    () => group(-0.3, 1.852, 0.322, 0, () => {
+      plane(0.3, 0, 0, 0.578, 1.757, 0xbddbec, 'white', 0, 0, 0, 'vitrine');
+      for (const s of sides) box(0.3 + 0.296 * s, 0, 0.004, 0.022, 1.79, 0.02, rose, 'wood');
+      for (const s of sides) box(0.3, 0.885 * s, 0.004, 0.6, 0.022, 0.02, rose, 'wood');
+      ball(0.57, 0.05, 0.02, 0.022, 0.03, 0.022, brass, 'white', 'metal');
+    }),
+  );
+  pole(0.2, 1.3, 0.05, 0.004, 0.03, brass);
+  line(0.2, 1.29, 0.08, 0.2, 1.2, 0.08, 0.005, brass);
+  add('pole', 0.2, 1.16, 0.08, 0.02, 0.06, 0.02, ink, 'white', pi / 2);
+  line(0.2, 1.16, 0.08, 0.26, 1.16, 0.08, 0.004, brass);
+  plane(-0.17, 1.12, 0.081, 0.13, 0.085, 0xffffff, 'bbBeat', 0, 0, 0.06);
   for (let j = -1; j <= 1; j++) {
     pole(j * 0.286, 2.862, 0.202, 0.031, 0.16, ink);
     ball(j * 0.286, 2.952, 0.202, 0.091, 0.117, 0.089, old, 'wood');
@@ -370,7 +438,7 @@ function skeleton() {
         13,
       );
     add('pole', 0, 2.094, 0.195, 0.044, 0.23, 0.044, 0x92361e, 'white', pi / 2);
-    plaque('onShow', 'WEIGHT  &  ESCAPE     •     DEMONSTRATION', 0, 1.168, 0.15, 0.893, 0.071);
+    plaque('onShow', 'DEADBEAT ESCAPEMENT  •  ONE BEAT A SECOND  •  PLEASE DO NOT TOUCH', 0, 1.168, 0.15, 0.893, 0.071);
     box(0, 1.168, 0.133, 0.914, 0.104, 0.031, bronze);
   });
 }
@@ -454,7 +522,7 @@ function counter(clock) {
 function mantel(clock) {
   // A matched pair of bookends flank a stepped marble and nickel case.
   eased(0, 0.027, 0, 0.731, 0.052, 0.215, ink, 0, 0, 0, 'metal');
-  group(0, 0.215, 0, 0, () => clock(0, 0, 0, 0.279, 5), 0.663);
+  group(0, 0.215, 0, 0, () => clock(0, 0, 0, 0.279, 5, strikers[2].err), 0.663);
   for (let s of sides) {
     for (let k = 0; k < 3; k++)
       box(
@@ -516,7 +584,7 @@ function walnutWall(clock) {
           0.128,
           0.057,
           0xffffff,
-          label('watchPrice' + x, '$' + Math.round(r(69, 426)), '#f1dcc1', '#412918', 'Courier', 2.21),
+          label('watchPrice' + x, '$' + Math.round(r(69, 426)), '#f1dcc1', '#412918', 'hand:brass and bell bench', 2.21),
           0,
           0,
           0.142,
@@ -526,10 +594,13 @@ function walnutWall(clock) {
     // Customer's repaired kitchen timer, running behind the bench.
     for (let j = 0; j < 3; j++) {
       box(0.564, 0.377 + j * 0.341, 0.404, 0.704, 0.337, 0.523, j % 2 ? rose : old, 'wood');
-      box(0.564, 0.377 + j * 0.341, 0.672, 0.669, 0.277, 0.022, chestnut, 'wood');
-      ball(0.564, 0.36 + j * 0.341, 0.696, 0.05, 0.047, 0.056, brass, 'white', 'metal');
+      // Each drawer pulls out (brass/answers-51.js).
+      chestDrawer(j, 0.564, 0.377 + j * 0.341, 0.672, () => {
+        box(0.564, 0.377 + j * 0.341, 0.672, 0.669, 0.277, 0.022, chestnut, 'wood');
+        ball(0.564, 0.36 + j * 0.341, 0.696, 0.05, 0.047, 0.056, brass, 'white', 'metal');
+      });
     }
-    solid(0.564, 0.622, 0.416, 0.709, 1.247, 0.56);
+    solid(0.564, 0.622, 0.39, 0.709, 1.247, 0.5);
     box(0.564, 0.116, 0.392, 0.711, 0.232, 0.577, old, 'wood');
     box(0.564, 1.226, 0.382, 0.773, 0.043, 0.623, rose, 'wood');
   });

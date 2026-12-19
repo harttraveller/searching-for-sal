@@ -2,10 +2,13 @@ import { glassworks, roofLight, lampSet } from './fascia.js';
 import { tooling, mechanics } from './drivetrain.js';
 import { foundry, wheel } from './wheels.js';
 import { cabin, instruments } from './cabin.js';
-import { greenhouse, presses } from './coachwork.js';
+import { greenhouse, presses, seams, cabSkins } from './coachwork.js';
+import { salCab, cabFrame } from './cars/sal-cab.js';
+import { underside } from './cars/undersides.js';
+import { carWorks } from './cars/others.js';
 import { eased } from './edges.js';
 import * as T from 'three';
-import { add, box, ball, plane, solid, line, group, pi, canvas, shapes } from './render.js';
+import { add, box, ball, plane, solid, line, group, pi, canvas, shapes, capture } from './render.js';
 import { label, iron, cream } from './block.js';
 
 const tau = 2 * pi,
@@ -52,6 +55,71 @@ function surface(name, rows, paired = false) {
   mesh.setIndex(indices);
   mesh.computeVertexNormals();
 }
+// One geometry from several, so a door's skin and the top of the door
+// over it are drawn together.
+function merged(name, parts) {
+  const pos = [],
+    uv = [],
+    normal = [],
+    index = [];
+  for (const g of parts) {
+    const base = pos.length / 3;
+    pos.push(...g.attributes.position.array);
+    uv.push(...g.attributes.uv.array);
+    normal.push(...g.attributes.normal.array);
+    for (const i of g.index.array) index.push(i + base);
+  }
+  const geo = (shapes[name] = new T.BufferGeometry());
+  geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+  geo.setAttribute('normal', new T.Float32BufferAttribute(normal, 3));
+  geo.setIndex(index);
+}
+// Sal's cab opens on the kerb side: the flank there is cut along the two
+// door seams and the B pillar's seam, above the sill, and the cut panels
+// become the doors, each with the top of the door from the shell.
+function cabPanels(rows) {
+  const n = rows[0].length,
+    at = (i) => rows[i][0][2],
+    door = (i) =>
+      at(i - 1) >= seams[0] - 1e-6 && at(i) <= seams[2] + 1e-6 ? (at(i) <= seams[1] + 1e-6 ? 1 : 0) : -1;
+  const pos = [],
+    uv = [],
+    body = [],
+    mirror = [];
+  rows.forEach((row, i) =>
+    row.forEach(([x, y, z], j) => {
+      pos.push(x, y, z);
+      uv.push(j / (n - 1), i / (rows.length - 1));
+    }),
+  );
+  const leaves = [[], []];
+  for (let i = 1; i < rows.length; i++)
+    for (let j = 1; j < n; j++) {
+      const k = i * n + j,
+        quad = [k - 1, k - n - 1, k - n, k - 1, k - n, k];
+      mirror.push(...quad);
+      const d = door(i);
+      if (d >= 0 && j >= 2) leaves[d].push(...quad);
+      else body.push(...quad);
+    }
+  const offset = pos.length / 3;
+  const all = pos.concat(pos.map((p, i) => (i % 3 ? p : -p)));
+  const geo = (shapes.flankCab = new T.BufferGeometry());
+  geo.setAttribute('position', new T.Float32BufferAttribute(all, 3));
+  geo.setAttribute('uv', new T.Float32BufferAttribute(uv.concat(uv), 2));
+  geo.setIndex(body.concat(mirror.reverse().map((i) => i + offset)));
+  geo.computeVertexNormals();
+  leaves.forEach((list, k) => {
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    g.setIndex(list);
+    g.computeVertexNormals();
+    merged('cabDoor' + k, [g, shapes['cabTop' + k]]);
+    merged('wagDoor' + k, [g, shapes['wagTop' + k]]);
+  });
+}
 // Longitudinal stations define the curved belt line and wheel wells.
 // The central floor pan stays separate from the painted outer shell.
 function makeBody() {
@@ -86,25 +154,42 @@ function makeBody() {
     return [a + (c - a) * k, b + (d - b) * k];
   }
   presses(profile);
-  // Let paint hug the flanks, even when viewed from below the sill.
+  // Let paint hug the flanks, even when viewed from below the sill. The
+  // pieces of the cab's kerb-side decals that ride on its doors are cut
+  // out along the door seams: 'from' and 'to' are along the plane, -½…½.
+  const decal = (name, s, zc, yc, d, h, from = -0.5, to = 0.5) => {
+    const geo = (shapes[name] = new T.PlaneGeometry(1, 1, Math.max(2, Math.round(22 * (to - from))), 3));
+    const p = geo.attributes.position,
+      uv = geo.attributes.uv;
+    for (let k = 0; k < p.count; k++) {
+      const X = from + (to - from) * (p.getX(k) + 0.5);
+      uv.setX(k, X + 0.5);
+      const z = zc - s * d * X,
+        y = yc + h * p.getY(k);
+      const [w, H] = profile(z);
+      const x = w - 0.009 + (0.009 * (y - 0.284)) / (0.786 * H + 0.207 * 0.24 - 0.284);
+      p.setXYZ(k, (x + 0.00143) * s, y, z);
+    }
+    geo.computeVertexNormals();
+  };
   for (const s of [-1, 1])
     for (const [key, zc, yc, d, h] of [
       ['band', 0.014, 0.694, 2.072, 0.129],
       ['badge', 0.468, 0.479, 0.24, 0.24],
       ['name', -0.557, 0.476, 0.567, 0.172],
     ]) {
-      const geo = (shapes['cab-' + key + s] = new T.PlaneGeometry(1, 1, 22, 3));
-      const p = geo.attributes.position;
-      for (let k = 0; k < p.count; k++) {
-        const z = zc - s * d * p.getX(k),
-          y = yc + h * p.getY(k);
-        const [w, H] = profile(z);
-        const x = w - 0.009 + (0.009 * (y - 0.284)) / (0.786 * H + 0.207 * 0.24 - 0.284);
-        p.setXYZ(k, (x + 0.00143) * s, y, z);
+      decal('cab-' + key + s, s, zc, yc, d, h);
+      if (s < 0) continue;
+      // Along the plane X = (zc - z) / d on this side.
+      const X = (z) => Math.min(0.5, Math.max(-0.5, (zc - z) / d));
+      for (const k of [0, 1]) {
+        const a = X(seams[2 - k]),
+          b = X(seams[1 - k]);
+        if (b - a > 0.01) decal('cabDecal-' + key + k, s, zc, yc, d, h, a, b);
       }
-      geo.computeVertexNormals();
     }
   const slices = stations.map(([z]) => z);
+  slices.push(...seams);
   for (const s of [-1, 1])
     for (let i = 0; i <= 18; i++) slices.push(s * (1.454 + 0.4 * Math.cos((i * pi) / 18)));
   slices.sort((a, b) => a - b);
@@ -138,6 +223,7 @@ function makeBody() {
   }
   surface('bonnet', top);
   surface('flank', flank, true);
+  cabPanels(flank);
   surface('lip', lip, true);
   // A continuous pressed pan follows both wheel openings. At every station
   // its outermost edge shares the exact vertices of the coloured panel.
@@ -555,16 +641,29 @@ export function car(x, z, c, turn, taxi, index, plate) {
     () => {
       const type = taxi ? 0 : index % 3,
         wagon = type === 1,
-        coupe = type === 2;
-      for (const kind of ['nose', 'tail', 'flank'])
+        coupe = type === 2,
+        sal = index === 0,
+        // The two cabs share the cut shell: their kerb-side doors open
+        // (for the second cab, parked on the east side, the road side).
+        cut = taxi || index === 1 || index === 4;
+      for (const kind of ['nose', 'tail', cut ? 'flankCab' : 'flank'])
         add(kind, 0, 0, 0, 1, 1, 1, c, 'white', 0, 0, 0, 'enamel');
-      greenhouse(type, c, taxi ? 0x443d39 : 0x67635b);
+      greenhouse(type, c, taxi ? 0x443d39 : 0x67635b, cut);
       add('lip', 0, 0, 0, 1, 1, 1, 0x4f4134, 'white', 0, 0, 0, 'metal');
       for (const z of [-1.454, 1.454]) add('wheelTub', 0, 0, z, 1, 1, 1, 0x2b2926);
-      solid(0, 0.652, 0, 1.89, 0.89, 4.962);
-      solid(0, 1.19, -0.179, 1.687, 0.648, 2.71);
+      if (cut) {
+        // The cab is open to a small visitor on the kerb side, so only a
+        // slab under its floor stands at full size. A wall of the cabin on
+        // the road side keeps the meter out of reach from across the road.
+        solid(0, 0.3, 0, 1.89, 0.186, 4.962);
+        if (sal) solid(-0.8, 1.19, -0.179, 0.26, 0.648, 2.71);
+      } else {
+        solid(0, 0.652, 0, 1.89, 0.89, 4.962);
+        solid(0, 1.19, -0.179, 1.687, 0.648, 2.71);
+      }
       underbody(taxi);
       mechanics(index);
+      underside(index, type, taxi);
       cabin(index, type, taxi);
       if (wagon) {
         for (let s of [-1, 1]) {
@@ -639,24 +738,16 @@ export function car(x, z, c, turn, taxi, index, plate) {
           );
         }
         for (const Z of coupe ? [-0.388] : [0.035, -0.888]) {
+          if (cut && s === 1) continue;
           eased(0.943 * s, 0.798, Z, 0.019, 0.046, 0.209, 0x3b3029, 0, 0, 0, 'lit', 'white', 0.234);
           eased(0.972 * s, 0.802, Z, 0.021, 0.022, 0.179, chrome, 0, 0, 0, 'alloy');
           for (const t of [-1, 1])
             ball(0.958 * s, 0.802, Z + 0.082 * t, 0.046, 0.022, 0.027, 0xa4a19b, 'white', 'metal');
         }
-        if (wagon) {
+        if (wagon && !(cut && s === 1)) {
           bits(0.939 * s, 0.487, 0.012, 0.027, 0.061, 2.129, black);
         }
-        pipe(
-          [
-            [0.84 * s, 0.93, 0.801],
-            [0.937 * s, 0.995, 0.782],
-          ],
-          0.054,
-          black,
-        );
-        ball(1.005 * s, 1.006, 0.785, 0.254, 0.126, 0.169, c, 'white', 'metal');
-        ball(1.012 * s, 1.008, 0.722, 0.212, 0.11, 0.065, 0x838886, 'white', 'mirror');
+        if (!(cut && s === 1)) wingMirror(s, c);
         eased(0.926 * s, 0.289, 0, 0.034, 0.053, 2.045, c, 0, 0, 0, 'enamel');
         if (taxi) {
           for (const [key, texture] of [
@@ -667,22 +758,8 @@ export function car(x, z, c, turn, taxi, index, plate) {
             // Only the cab doing the period insert wears the removable
             // checker stripe. The other driver is still on his shift.
             if (key === 'band' && index) continue;
+            if (cut && s === 1) continue;
             add('cab-' + key + s, 0, 0, 0, 1, 1, 1, 0xffffff, texture, 0, 0, 0, 'sign');
-          }
-          if (!index && s === 1) {
-            plane(
-              0.9417,
-              0.624,
-              -0.964,
-              0.105,
-              0.019,
-              0xffffff,
-              label('filmTab', 'NIGHT FARE    37B', '#ded0b9', '#382722', 'Arial', 6),
-              pi / 2,
-              0,
-              -0.039,
-              'sign',
-            );
           }
         }
         lampSet(s, type, taxi, c, index);
@@ -722,7 +799,7 @@ export function car(x, z, c, turn, taxi, index, plate) {
             );
         plane(0, Y, Z + s * 0.014, 0.339, 0.167, 0xffffff, 'plate' + index, s === 1 ? 0 : pi, 0, 0, 'label');
       }
-      if (taxi) roofLight(index);
+      if (taxi) salCab(c, capture(() => roofLight(index)), { wingMirror, pipe }, index);
       else {
         const y = wagon ? 1.593 : 1.412;
         pipe(
@@ -734,7 +811,21 @@ export function car(x, z, c, turn, taxi, index, plate) {
           iron,
         );
       }
+      if (!taxi) carWorks(index, type, c, { wingMirror, cut });
     },
     1,
   );
+}
+// The mirror on the front door's corner, with its stalk.
+function wingMirror(s, c) {
+  pipe(
+    [
+      [0.84 * s, 0.93, 0.801],
+      [0.937 * s, 0.995, 0.782],
+    ],
+    0.054,
+    black,
+  );
+  ball(1.005 * s, 1.006, 0.785, 0.254, 0.126, 0.169, c, 'white', 'metal');
+  ball(1.012 * s, 1.008, 0.722, 0.212, 0.11, 0.065, 0x838886, 'white', 'mirror');
 }

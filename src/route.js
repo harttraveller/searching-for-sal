@@ -8,9 +8,8 @@ import {
   entrances,
   backWall,
   roofDoor,
-  onFlight,
+  flightAt,
   onSlate,
-  flightIndex,
   stairPortal,
   elevation,
 } from './geography.js';
@@ -27,7 +26,7 @@ export function clear(fits, [x, z, y = 0], [X, Z, Y], h) {
     const a = x + (dx * i) / count,
       b = z + (dz * i) / count;
     if (!fits(a, b, h, y)) return false;
-    y = elevation(a, b, y);
+    y = elevation(a, b, y, h);
   }
   return Y === undefined || Math.abs(y - Y) < 0.025;
 }
@@ -54,7 +53,7 @@ function search(fits, start, goal, height, step, minimum) {
   const pos = (id) => [(id % width) * step - 24, Math.floor(id / width) * step - 24];
   const point = (id) => {
     const [a, b] = pos(id);
-    return [a, b, elevation(a, b, y)];
+    return [a, b, elevation(a, b, y, height)];
   };
   const grid = (a, b) => Math.round((a + 24) / step) + Math.round((b + 24) / step) * width;
   function push(id, score) {
@@ -175,25 +174,49 @@ export function entryPaths({ i, left }, level) {
   });
 }
 
-export function stairsPath({ i, left }, level) {
+// The game's own way up one flight from `level`, as waypoints. The large
+// sizes take the middle of the treads; a visitor of 7 cm or less goes up
+// the top of the wall string, where no riser is in the way.
+export function stairsPath({ i, left }, level, h = 1.75) {
   const p = plans[building(i, left)];
-  const { dir, entry, end, hall, near, far, turn } = p;
+  const { dir, entry, end, hall, near, far, turn, flights } = p;
   const bottom = floors[level],
     top = floors[level + 1],
     mid = (top + bottom) / 2;
-  const foot = stairPortal(p, true).approach,
-    head = dir * (end + 0.59);
-  const last = stairPortal(p, false).approach;
+  const foot = stairPortal(p, true, level).approach,
+    last = stairPortal(p, false, level + 1).approach;
   const at = (u, d, feet) => [...world(i, left, u, d), feet];
+  // Small visitors keep to the inner edge of the string's capping, clear
+  // of the door jambs in the rear wall.
+  const lane = (f) => f.wall[0] + 0.03;
+  const own = flights.filter((f) => f.j === level);
+  const small = h <= 0.2;
+  const a = small ? lane(own[0]) : near,
+    b = small ? lane(own.at(-1)) : far;
+  const head = dir * (end + (small ? 0.3 : 0.59));
   return [
     at(level ? 0 : entry, hall, bottom),
     at(foot, hall, bottom),
-    at(foot, near, bottom),
-    ...(turn ? [at(head, near, mid), at(head, far, mid)] : []),
-    at(last, far, top),
+    at(foot, a, bottom),
+    ...(turn ? [at(head, a, mid), at(dir * (end + 0.6), b, mid)] : small ? [at(head, a, top)] : []),
+    at(last, b, top),
     at(last, hall, top),
     at(0, hall, top),
   ];
+}
+// The leg of a path nearest a point, as the index of its first waypoint.
+function nearestLeg(path, [x, z, y]) {
+  let best = 0,
+    gap = Infinity;
+  for (let k = 0; k + 1 < path.length; k++) {
+    const [a, b, c] = path[k],
+      [d, e, f] = path[k + 1];
+    const len = (d - a) ** 2 + (e - b) ** 2 + (f - c) ** 2;
+    const t = len ? Math.max(0, Math.min(1, ((x - a) * (d - a) + (z - b) * (e - b) + (y - c) * (f - c)) / len)) : 0;
+    const g = (a + t * (d - a) - x) ** 2 + (b + t * (e - b) - z) ** 2 + (c + t * (f - c) - y) ** 2;
+    if (g < gap) (gap = g), (best = k);
+  }
+  return best;
 }
 export function route(fits, x, z, feet, h, spot) {
   const goal = [spot[1], spot[2], elevation(spot[1], spot[2], spot.floor ?? 0)];
@@ -207,25 +230,32 @@ export function route(fits, x, z, feet, h, spot) {
   let level = onTop ? 4 : floorIndex(feet);
   const target = floorIndex(goal[2]),
     to = same ? target : 0;
-  if (onFlight(a)) {
-    const flight = flightIndex(a, feet),
+  const onStair = flightAt(a, feet);
+  if (onStair) {
+    const flight = onStair.j,
       goingUp = to > flight;
-    const path = stairsPath(a, flight);
-    const p = plans[building(a.i, a.left)];
-    const bending = p.turn && a.u * p.dir >= p.end;
-    const leg = bending ? 3 : p.turn && a.depth >= p.divide + p.lane ? 4 : 2;
+    const path = stairsPath(a, flight, h);
+    const leg = nearestLeg(path, start);
     ends.push(...(goingUp ? path.slice(leg + 1) : path.slice(0, leg + 1).reverse()));
     level = flight + Number(goingUp);
   }
-  while (level > to) ends.push(...stairsPath(a, --level).reverse());
-  while (level < target) ends.push(...stairsPath(b, level++));
+  while (level > to) ends.push(...stairsPath(a, --level, h).reverse());
+  while (level < target) ends.push(...stairsPath(b, level++, h));
   ends.push(goal);
   let p = start;
   const way = [];
   for (const q of ends) {
     // A full-height target should have a full-height approach, unless we
     // are already on the wrong side of a low door or exploring a mouse run.
-    const min = Math.min(h, spot.clearance ?? small);
+    // Up or down a flight each size keeps to its own line: the treads
+    // for the tall, the wall string for the small.
+    const lane = (w) => {
+      if (w[0] >= -4 && w[0] <= 15.35) return false;
+      const r = address(w[0], w[1]),
+        plan = plans[building(r.i, r.left)];
+      return !!plan && r.depth > plan.divide + 0.05 && r.depth < 11 && Math.abs(r.u) < 4.93;
+    };
+    const min = lane(p) && lane(q) ? h : Math.min(h, spot.clearance ?? small);
     const find = (height) => search(fits, p, q, h, 0.142, height) || search(fits, p, q, h, 0.065, height);
     const part = find(min) || (min > small && find(small));
     if (!part) return null;

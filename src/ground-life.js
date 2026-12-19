@@ -4,6 +4,7 @@
 import * as T from 'three';
 import { elevation, floorIndex, floors } from './geography.js';
 import { markHeight } from './asphalt.js';
+import { station, slot, end, lip } from './conduit.js';
 
 const { sin, cos, abs, min, max, floor, hypot, imul, PI } = Math,
   tau = PI * 2;
@@ -16,7 +17,35 @@ const oak = 1,
   tile = 5,
   rug = 6,
   roof = 7;
+// Everything lying on the street's ground, by its footprint and top, so
+// that whatever walks there can go round it: [x, z, radius, top].
+const lumps = new Map(),
+  lumpKey = (x, z) => floor(x * 10) * 4096 + floor(z * 10);
+const notLumps = /^(cupped|rolled|mulch|trunk|devonian|plane|(maple|fan)(Dome|Tent))$/;
+function lump(kind, map, mode, e) {
+  const X = e[12],
+    Y = e[13],
+    Z = e[14];
+  if (X < -4.3 || X > 15.65 || Y < -0.14 || Y > 0.16 || notLumps.test(kind)) return;
+  if (mode === 'ground' || mode === 'slab' || mode === 'tar' || mode === 'glow' || map === 'bark') return;
+  const hx = 0.5 * (abs(e[0]) + abs(e[4]) + abs(e[8])),
+    hz = 0.5 * (abs(e[2]) + abs(e[6]) + abs(e[10])),
+    top = Y + 0.5 * (abs(e[1]) + abs(e[5]) + abs(e[9]));
+  const r = max(hx, hz);
+  if (r < 0.0011 || r > 0.26 || top < -0.12) return;
+  const k = lumpKey(X, Z);
+  if (!lumps.has(k)) lumps.set(k, []);
+  lumps.get(k).push([X, Z, r, top]);
+}
+export function lumpsNear(x, z, reach) {
+  const out = [];
+  for (let i = floor((x - reach - 0.26) * 10); i <= floor((x + reach + 0.26) * 10); i++)
+    for (let j = floor((z - reach - 0.26) * 10); j <= floor((z + reach + 0.26) * 10); j++)
+      for (const l of lumps.get(i * 4096 + j) ?? []) if (hypot(l[0] - x, l[1] - z) < reach + l[2]) out.push(l);
+  return out;
+}
 export function rememberSurface(kind, map, mode, e) {
+  lump(kind, map, mode, e);
   if (kind !== 'plane' && kind !== 'box') return;
   const flat = kind === 'plane';
   if (flat ? abs(e[9]) < 0.8 || abs(e[5]) > 0.00001 : abs(e[1]) + abs(e[9]) > 0.00001) return;
@@ -71,6 +100,13 @@ function layer(x, z, y) {
     }
   return best;
 }
+// The floor shader cuts lip(d) + 0.002 either side of a stop. The reach
+// is the jitter of a piece about its cell point plus its longest hair.
+export const overSlot = (x, z, reach = 0.011) => {
+  if (x >= -4 && x <= 15.35) return false;
+  const { d, offset } = station(x, z);
+  return d > slot - reach && d < end + reach && offset < lip(d) + 0.002 + reach;
+};
 function ground(x, z, feet) {
   if (x > 1.66 && x < 9.64) return -0.12 + markHeight(x, z);
   if (x >= -4 && x <= 15.35) return elevation(x, z, 0);
@@ -79,6 +115,8 @@ function ground(x, z, feet) {
     if (!ledge) return NaN;
     return ledge.y;
   }
+  // Nothing lies on the air over a letter box in a shop floor.
+  if (feet < 1 && overSlot(x, z)) return NaN;
   return elevation(x, z, feet);
 }
 // No dependence on the order in which cells were visited. Keep the long
@@ -108,7 +146,7 @@ function loop(id) {
   }
   return new T.TubeGeometry(new T.CatmullRomCurve3(pts), 5, 0.087, 4);
 }
-export function groundLife(scene, shapes, material, textures) {
+export function groundLife(scene, shapes, material, textures, onTrail = () => false) {
   let last = null,
     field = [],
     seed = 0,
@@ -141,7 +179,7 @@ export function groundLife(scene, shapes, material, textures) {
     put.mesh = mesh;
     return put;
   }
-  let flint, curl, disc, chip, pearl, tuft, ant, leg;
+  let flint, curl, disc, chip, pearl, tuft;
   function init() {
     flint = make(new T.IcosahedronGeometry(0.5, 0), 6600);
     chip = make(shapes.box, 4100);
@@ -149,17 +187,15 @@ export function groundLife(scene, shapes, material, textures) {
     pearl = make(new T.SphereGeometry(0.5, 8, 5), 643);
     curl = make(new T.TorusGeometry(1, 0.137, 5, 22), 80);
     tuft = make(loop(0.913), 7120, 'pile');
-    ant = make(new T.SphereGeometry(0.5, 8, 5), 176, 'forager');
-    leg = make(shapes.box, 505, 'forager');
   }
-  function bent(x, y, z, len, yaw, turn, n, thick, dye, arch = 0, walker = false) {
+  function bent(x, y, z, len, yaw, turn, n, thick, dye, arch = 0) {
     let prev = y;
     for (let k = 0; k < n; k++) {
       let b = yaw + turn * (k / n - 0.5) + 0.07 * sin(k * 0.883),
         dx = (len * cos(b)) / n,
         dz = (-len * sin(b)) / n,
         next = y + arch * sin((PI * (k + 1)) / n);
-      (walker ? leg : chip)(
+      chip(
         x + dx * 0.5,
         (prev + next) * 0.5,
         z + dz * 0.5,
@@ -174,74 +210,6 @@ export function groundLife(scene, shapes, material, textures) {
       prev = next;
       x += dx;
       z += dz;
-    }
-  }
-  function trailingAnt(x, y, z, yaw, carry) {
-    // 3.4 mm from mandibles to the rear of the gaster. The legs bend at
-    // the knee, a small constriction between first and second segments.
-    const X = cos(yaw),
-      Z = -sin(yaw);
-    function site(t, w = 0) {
-      return [x + X * t - Z * w, z + Z * t + X * w];
-    }
-    function body(t, w, d, c) {
-      let [a, b] = site(t);
-      ant(a, y + 0.0007, b, d, w, w * 0.978, c, yaw);
-    }
-    body(-0.000975, 0.00118, 0.00148, 0x33241e);
-    body(-0.000209, 0.00039, 0.00059, 0x713520);
-    body(0.00036, 0.00083, 0.000874, 0x421d14);
-    body(0.00109, 0.00091, 0.00092, 0x412015);
-    if (carry) body(0.00198, 0.00133, 0.00142, 0xe0ae5f);
-    for (let s of [-1, 1]) {
-      for (let j = 0; j < 3; j++) {
-        let turn = s * (j * 0.724 - 2.386),
-          [a, b] = site(0.000027 + j * 0.00024, 0.000149 * s);
-        bent(a, y + 0.000649, b, 0.00082, yaw + turn, 0.05, 1, 0.000118, 0x5c321e, 0, true);
-        leg(
-          a + 0.001065 * cos(yaw + turn),
-          y + 0.000374,
-          b - 0.001065 * sin(yaw + turn),
-          0.000933,
-          0.0001,
-          0.000111,
-          0x58392c,
-          yaw + turn,
-          0,
-          -0.758,
-        );
-      }
-      let [a, b] = site(0.00129, s * 0.00019);
-      bent(a, y + 0.000953, b, 0.00104, yaw - s * 0.605, -2 * s, 3, 0.000071, 0x533427, 0.000287, true);
-    }
-  }
-  function ants(x, y, z, yaw) {
-    // Sand ring pushed out onto the pavement.
-    for (let i = 0; i < 78; i++) {
-      let a = r() * tau,
-        d = 0.0032 + r() ** 2 * 0.0061;
-      flint(
-        x + d * sin(a),
-        y + 0.00019 + r() * 0.00057,
-        z + d * cos(a),
-        0.00098,
-        0.00091,
-        0.00161,
-        i % 2 ? 0xc19966 : 0x896441,
-        a,
-      );
-    }
-    disc(x, y + 0.00013, z, 0.006, 0.0002, 0.006, 0x241c14);
-    for (let i = 0; i < 6; i++) {
-      let along = (i - 2) * 0.0121 + r() * 0.003,
-        side = 0.0059 * sin(i * 0.881);
-      trailingAnt(
-        x + along * cos(yaw) + side * sin(yaw),
-        y,
-        z - along * sin(yaw) + side * cos(yaw),
-        yaw - 0.379 * cos(i * 0.881),
-        i === 1 || i === 5,
-      );
     }
   }
   function bauble(x, y, z) {
@@ -313,8 +281,14 @@ export function groundLife(scene, shapes, material, textures) {
         }
       }
     } else if (m === slate) {
-      if (t < 0.205) ants(x, y, z, a);
-      else if (t < 0.553) {
+      if (t < 0.205) {
+        // A flake shed by the plane trees: olive grey outside, cream
+        // underneath where it came away, curling as it dries.
+        const w = 0.007 + r() * 0.013,
+          d = w * (0.45 + 0.4 * r());
+        chip(x, y + 0.00045, z, w, 0.0004, d, [0x8b8a69, 0x9c9a7a, 0x7b7a5c][floor(r() * 3)], a, 0.04, 0.12 * (r() - 0.5));
+        chip(x, y + 0.0007, z, w * 0.84, 0.00018, d * 0.78, 0xdccfa2, a, 0.04, 0);
+      } else if (t < 0.553) {
         for (let j = 0; j < 49; j++) {
           let b = j * 2.3998,
             d = 0.0068 * Math.sqrt(j / 49);
@@ -331,6 +305,20 @@ export function groundLife(scene, shapes, material, textures) {
             0.046,
           );
         }
+      } else if (t < 0.64) {
+        // Bottle glass ground to grit: green, brown, clear.
+        for (let j = 0; j < 9; j++) {
+          const d = 0.0008 + 0.0026 * r();
+          pearl(x + 0.008 * (r() - 0.5), y + d * 0.25, z + 0.008 * (r() - 0.5), d, d * 0.45, d * 0.8, [0x3f7a3a, 0x7a4a1c, 0xc9d4ce][j % 3], r() * tau);
+        }
+      } else if (t < 0.72) {
+        // Fibres pulled from a cigarette filter, white and kinked.
+        for (let j = 0; j < 16; j++)
+          bent(x + 0.003 * (r() - 0.5), y + 0.0002, z + 0.003 * (r() - 0.5), 0.004 + 0.008 * r(), r() * tau, (r() - 0.5) * 5, 8, 0.00009, j % 5 ? 0xece6d8 : 0xd8b88a, r() * 0.0012);
+      } else if (t < 0.8) {
+        // A disc of chewing gum trodden flat and grey, grit pressed in.
+        disc(x, y + 0.0003, z, 0.012 + 0.01 * r(), 0.0006, 0.011 + 0.009 * r(), [0x8f8a82, 0x55504a, 0xb5ada0][floor(r() * 3)], a);
+        for (let j = 0; j < 6; j++) flint(x + 0.008 * (r() - 0.5), y + 0.0007, z + 0.008 * (r() - 0.5), 0.0012, 0.0005, 0.001, 0x3e3833, r() * tau);
       } else {
         // A black seed with two fibres of its tawny husk.
         pearl(x, y + 0.00091, z, 0.0051, 0.00197, 0.00226, 0x452811, a);
@@ -421,7 +409,12 @@ export function groundLife(scene, shapes, material, textures) {
           let y = ground(u, v, worldY);
           const o = layer(u, v, y);
           const m = o?.what ?? (u < -4 || u > 15.35 ? oak : slate);
-          if (Number.isFinite(y) && Math.abs(y - feet) < 0.028 && hypot(u - X, v - Z) < 0.332)
+          if (
+            Number.isFinite(y) &&
+            Math.abs(y - feet) < 0.028 &&
+            hypot(u - X, v - Z) < 0.332 &&
+            !(level === 0 && kind < 0.075 && overSlot(u, v, 0.13))
+          )
             found(u, max(y, o?.y ?? y) + 0.00003, v, m, kind / 0.51);
         }
       }
@@ -433,7 +426,7 @@ export function groundLife(scene, shapes, material, textures) {
         let dist = hypot(x - X, z - Z);
         if (dist > 0.218) continue;
         const g = ground(x, z, worldY);
-        if (!Number.isFinite(g) || abs(g - feet) > 0.039) continue;
+        if (!Number.isFinite(g) || abs(g - feet) > 0.039 || onTrail(x, z)) continue;
         const o = layer(x, z, g);
         const y = max(g, o?.y ?? g);
         const m = o?.what ?? (x < -4 || x > 15.35 ? oak : g < -0.118 ? tar : slate);
@@ -494,9 +487,7 @@ export const atAnkle = `
    #else
     float radius=1.-smoothstep(.136,.196,distXZ);
     #ifdef FORAGER
-     P.x+=.0035*sin(time*5.28+P.z*15.);
-     P.z+=.004*sin(.73+time*4.26+P.x*16.);
-     P.y+=.000069*sin(time*64.+P.x*219.);
+     radius=1.;
     #endif
    #endif
    P=m[3].xyz+(P-m[3].xyz)*radius;

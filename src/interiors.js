@@ -1,24 +1,41 @@
 import { jackets, topLights, shelfRow, newYork } from './lenox.js';
+import { ladder, lenoxHands, lenoxShelf } from './lenox/hands.js';
+import { lenoxAnswers, shelved } from './lenox/answers.js';
+import { hiddenCase } from './lenox/press.js';
 import { club, traps } from './owl.js';
+import { owlNight } from './owl/index.js';
 import { upright } from './ivories.js';
 import { machine, pastry, bentwood, drinks, seam, board } from './espresso.js';
+import { coffeeBar } from './coffee/bar.js';
+import { coffeeRoom, middle } from './coffee/room.js';
+import { pressman } from './coffee/lease.js';
 import { pie, woodbox, makeLine, wallMemories, pizzaBoard, condiment } from './luca.js';
+import { ovenFire } from './luca/fire.js';
+import { lucaRoom, boothSeat } from './luca/index.js';
 import { tinyTown } from './toyroom.js';
+import { ferrisAngle, ferrisRim } from './toys/answers-45.js';
+import { stoolSeat } from './owl/answers-49.js';
+import { railTown } from './railway.js';
 import { sideB } from './side-b.js';
 import { cuckoo } from './timepieces.js';
 import { clockRoom } from './horology.js';
 import { jeweller } from './workbench.js';
+import { brassAndBell } from './brass/answers.js';
 import { shopPlaster } from './plaster.js';
 import { shopBack } from './landings.js';
 import { hands } from './time.js';
 import { shopLife } from './shop-life.js';
 import { volume } from './reading.js';
+import { gazetteFront } from './gazette.js';
+import { hangOn, planned } from './art/hanging.js';
+import { sheet as spare } from './art/kit.js';
 // Each ground floor is built in metres, facing the street (+Z). Keep an aisle
 // from the storefront to the door at the back, even at full player scale.
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {
   animateParts,
+  capture,
   ring,
   group,
   wall,
@@ -103,7 +120,7 @@ include(2, [
   ],
   ['By the front window seat at Village Coffee', 2.916, -1.103],
   [
-    'Through the torn panel behind the last café seat',
+    'Through the torn panel behind the last bench seat at Village Coffee',
     4.289,
     -6.154,
     [
@@ -116,7 +133,7 @@ include(3, [
   ['In the reading corner at Lenox Books', 2.76, -4.56],
   ['Beside the library ladder', -2.035, -5.47],
   [
-    'In the box of things readers left in books at Lenox',
+    'In the shoebox of things found in books at Lenox',
     1.878,
     -3.836,
     [
@@ -129,7 +146,7 @@ include(4, [
   ['Among the toys at Tiny Town', -2.793, -5.017],
   ['By the Ferris wheel at Tiny Town', 2.09, -4.67],
   [
-    'Through the awning at the little copy of 45 in Tiny Town',
+    'Under the awning of the model of 45 at Tiny Town',
     -1.658,
     -5.867,
     [
@@ -345,7 +362,7 @@ function makePrints() {
   leafGeometry();
   cloth();
   // Offset-printed gig posters, LP artwork and vintage book jackets.
-  ['BLUE HOUR', 'SEPTEMBER', 'THE SIXTH', 'MIDNIGHT', 'TANGERINE', 'FAR WEST', 'ECHOES', 'AUTUMN'].forEach(
+  ['BLUE HOUR', 'GANSEVOORT', 'SIXTH AVE LOCAL', 'LATE SET', 'TANGERINE', 'WEST STREET', 'NORTH RIVER DUB', 'BANK STREET'].forEach(
     (title, i) => {
       canvas('press' + i, 320, 416, (c, w, h) => {
         const col = ['#204258', '#852625', '#253630', '#22202a', '#bc562c', '#d59a52', '#306567', '#502633'][
@@ -375,7 +392,7 @@ function makePrints() {
         c.font = 'bold 40px Arial';
         c.fillText(title, 160, 56, 279);
         c.font = 'bold 15px Georgia';
-        c.fillText('THE VILLAGE SESSIONS    •    VOL. 0' + (i + 1), 160, 388, 281);
+        c.fillText('PERRY ST. RECORDS    •    PSR 11' + (i + 1) + '    •    33⅓', 160, 388, 281);
         for (let k = 0; k < 3000; k++) {
           c.fillStyle = k % 2 ? '#ffe8b627' : '#2a0f0927';
           c.fillRect(rand(0, w), rand(0, h), 1.5, 1.5);
@@ -486,31 +503,13 @@ function speaker(x, y, z, s = 1) {
 function records() {
   sideB();
   table(2.66, -2.38, 2.39, 1.11, 0.99);
-  for (let j = 0; j < 2; j++) {
-    const x = 2.35 + j * 0.812;
-    box(x, 1.036, -2.33, 0.762, 0.09, 0.65, pewter);
-    cylinder(x, 1.09, -2.33, 0.274, 0.02, ink);
-    cylinder(x, 1.101, -2.33, 0.09, 0.009, j ? tomato : milk);
-    animateParts(
-      x,
-      1.107,
-      -2.33,
-      (m, t) => m.makeRotationY(-t * 3.49),
-      () => {
-        box(x + 0.164, 1.102, -2.33, 0.053, 0.003, 0.002, pewter);
-        box(x - 0.038, 1.107, -2.33, 0.033, 0.002, 0.014, ink);
-      },
-    );
-    cylinder(x + 0.31, 1.136, -2.581, 0.041, 0.09, ebony);
-    metal(x + 0.223, 1.154, -2.369, 0.012, 0.012, 0.482, pewter, -0.39);
-    box(x + 0.137, 1.131, -2.15, 0.054, 0.051, 0.062, tomato);
-  }
+  // The two decks answer the hand: sideb/deck.js.
   lamp(1.79, 0.992, -2.284, pine);
   for (const x of [1.913, 3.713]) {
     speaker(x, 0, -6.72);
     solid(x, 0.65, -6.72, 0.64, 1.3, 0.53);
   }
-  print(0, 3.009, -7.82, 3.3, 0.435, type('S I D E   B   •   S T E R E O', '#1d3541', '#ffdaa1', 7));
+  print(0, 3.009, -7.82, 3.3, 0.435, type('C L E A N I N G   $ 2   A   S I D E   •   N E E D L E S   •   R E P A I R S', '#1d3541', '#ffdaa1', 7));
 }
 
 // Ceramic café counter, lever machine, hand chalked prices and chessboard.
@@ -532,11 +531,13 @@ function dining(x, z, linen = false) {
     solid(0, 0.665, 0.2, 0.463, 0.427, 0.052);
   });
 }
-function banquette(color) {
+function banquette(color, lift) {
   if (color === 0x30574e) seam();
-  else wall(4.219, 0.173, -3.909, 0.915, 0.346, 6.883, walnut, 'wood');
+  else if (!lift) wall(4.219, 0.173, -3.909, 0.915, 0.346, 6.883, walnut, 'wood');
   solid(4.219, 0.41, -3.909, 0.915, 0.14, 6.883);
-  for (let j = 0; j < 6; j++) cushion(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, color);
+  for (let j = 0; j < 6; j++)
+    if (lift && j === lift.seat) lift.build(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, (x, y, z, w, h, d) => cushion(x, y, z, w, h, d, color));
+    else cushion(4.135, 0.401, -1.041 - 1.147 * j, 0.885, 0.178, 1.146, color);
   wall(4.583, 0.76, -3.909, 0.208, 1.15, 6.868, color);
   for (let i = 0; i < 23; i++) {
     const z = -0.65 - i * 0.297;
@@ -545,6 +546,9 @@ function banquette(color) {
   }
   if (color === 0x30574e)
     for (let i = 0; i < 3; i++)
+      if (hangOn('cafe:wall' + i, 4.716 + 0.0165, 2.291, -1.69 - i * 2.121, -pi / 2, 1.02, 1.315))
+        hangOn('cafe:label' + i, 4.716 + 0.0165, 1.55, -1.69 - i * 2.121 + 0.72, -pi / 2, 0.15, 0.1);
+      else
       wallArt(
         4.716,
         2.291,
@@ -581,6 +585,11 @@ function coffee() {
   machine();
   pastry();
   board();
+  // The bar, the room and the small worlds: src/coffee.
+  for (const z of middle) dining(1.55, z);
+  coffeeBar();
+  coffeeRoom();
+  pressman();
   for (let i = 0; i < 3; i++) {
     const z = -4.22 - i * 0.357;
     cylinder(-2.41, 1.296, z, 0.105, 0.392, 0x563426);
@@ -627,18 +636,30 @@ function books() {
     group(x, 0, z, r, () => {
       const w = n * 1.091;
       topLights(n, w);
-      wall(0, 1.505, -0.155, w, 3.01, 0.173, ebony);
-      solid(0, 1.4, 0, w, 2.8, 0.455);
-      for (let i = 0; i <= n; i++) box(i * 1.091 - w / 2, 1.545, 0, 0.066, 3.09, 0.52, oak, 'wood');
+      // The left bay of the small-press case swings open (lenox/press.js):
+      // the case's own back, solid, uprights and rails stop at its hinge.
+      const half = n === 2,
+        a0 = half ? 0 : -w / 2,
+        span = half ? w / 2 : w,
+        mid = a0 + span / 2;
+      wall(mid, 1.505, -0.155, span, 3.01, 0.173, ebony);
+      if (n === 6) {
+        // The first bay is open below the second shelf: the lending shelf
+        // behind its books is reached from the floor at 7 cm.
+        solid(0.5455, 1.4, 0, w - 1.091, 2.8, 0.455);
+        solid(0.5455 - w / 2, 1.71, 0, 1.091, 2.18, 0.455);
+        solid(0.5455 - w / 2, 0.1, 0, 1.091, 0.2, 0.455);
+      } else solid(mid, 1.4, 0, span, 2.8, 0.455);
+      for (let i = half ? 1 : 0; i <= n; i++) box(i * 1.091 - w / 2, 1.545, 0, 0.066, 3.09, 0.52, oak, 'wood');
       for (let k = 0; k <= 7; k++) {
         const h = 0.212 + k * 0.392;
-        rail(0, h, 0, w, 0.508);
+        rail(mid, h, 0, span, 0.508);
         if (k === 7) break;
-        for (let j = 0; j < n; j++) {
+        for (let j = half ? 1 : 0; j < n; j++) {
           const end = (j + 1) * 1.091 - w / 2 - 0.043;
           if ((k === 2 || k === 3) && j === 0 && n === 6) {
             for (let t = 0; t < 11; t++)
-              volume(
+              shelved(
                 14 + (k - 2) * 11 + t,
                 end - 0.956 + t * 0.09,
                 h + 0.032,
@@ -649,7 +670,7 @@ function books() {
               );
             continue;
           }
-          if (shelfRow(n, j, k, end, h)) continue;
+          if (lenoxShelf(n, j, k, end, h) || shelfRow(n, j, k, end, h)) continue;
           let a = end - 1.005;
           while (a < end - 0.066) {
             const b = rand(0.041, 0.13),
@@ -672,15 +693,12 @@ function books() {
           }
         }
       }
-      rail(0, 3.11, 0, w + 0.139, 0.604);
+      rail(mid + (half ? 0.035 : 0), 3.11, 0, span + (half ? 0.07 : 0.139), 0.604);
+      if (half) hiddenCase(w);
     });
   table(2.54, -2.119, 2.262, 1.153, 0.85);
   newYork();
-  for (const s of [-1, 1])
-    box(-2.482, 1.42, -3.792 + s * 0.335, 0.079, 2.99, 0.065, oak, 'wood', 0, 0, 0.269);
-  for (let k = 0; k < 9; k++)
-    box(-2.117 - k * 0.089, 0.131 + k * 0.321, -3.792, 0.139, 0.048, 0.66, oak, 'wood');
-  solid(-2.451, 1.39, -3.792, 0.776, 2.81, 0.743);
+  ladder();
   for (let i = 0; i < 3; i++) stacks(-2.387, 0.001, -1.1 - i * 0.328, i + 3);
   solid(2.872, 0.281, -6.027, 1.4, 0.562, 1.11);
   solid(2.872, 0.817, -6.495, 1.4, 0.928, 0.231);
@@ -699,6 +717,8 @@ function books() {
   box(2.689, 0.618, -5.844, 0.432, 0.04, 0.301, navy, 'white', 0.31);
   table(1.501, -6.01, 0.537, 0.54, 0.678);
   lamp(1.496, 0.681, -6.062);
+  lenoxHands();
+  lenoxAnswers();
 }
 
 function roof(x, y, z, w, c) {
@@ -732,30 +752,19 @@ function toys() {
   const bright = [tomato, 0x338379, gilt, 0x3379aa, 0xed7a39];
   group(cx, 0.866, cz, 0, () => {
     box(0, 0.007, 0, 3.053, 0.014, 2.351, 0x376445);
-    for (let i = 0; i < 64; i++) {
-      const t = (i * pi) / 32;
-      const r = Math.atan2(0.892 * Math.cos(t), 1.247 * Math.sin(t));
-      box(1.247 * Math.cos(t), 0.019, 0.892 * Math.sin(t), 0.031, 0.016, 0.197, walnut, 'white', r - pi / 2);
-      for (const k of [-1, 1])
-        metal(
-          (1.247 + k * 0.069) * Math.cos(t),
-          0.034,
-          (0.892 + k * 0.069) * Math.sin(t),
-          0.142,
-          0.014,
-          0.017,
-          pewter,
-          r,
-        );
-    }
+    // The oval that ran here is gone: the line now runs round the whole shop (railway.js).
     for (let j = 0; j < 14; j++) {
       const x = rand(-0.79, 0.79),
         z = rand(-0.6, -0.39);
       rod(x, 0.103, z, 0.02, 0.184, walnut);
       add('twig', x, rand(0.26, 0.35), z, 0.238, 0.378, 0.238, pick([pine, 0x557e3a, 0x31663f]));
     }
-    for (let j = 0; j < 4; j++)
-      house(-0.672 + j * 0.395, 0.089, 0.273, 0.017, pick([milk, 0xf7b47f]), pick(bright));
+    railTown(
+      capture(() => {
+        for (let j = 0; j < 4; j++)
+          house(-0.672 + j * 0.395, 0.089, 0.273, 0.017, pick([milk, 0xf7b47f]), pick(bright));
+      }),
+    );
   });
   // Wooden Ferris wheel with two outer rims, spokes, little gondolas.
   group(1.91, 0.006, -5.89, -0.34, () => {
@@ -788,7 +797,7 @@ function toys() {
         0,
         1.467,
         0,
-        (m, v) => m.makeRotationZ(-v * 0.21),
+        (m, v) => m.makeRotationZ(-v * 0.21 - ferrisAngle()),
         () => {
           box(x / 2, 1.467 + (y - 1.467) / 2, 0.226, 0.032, 1.218, 0.039, gilt, 'white', 0, 0, -t);
           bulb(x, y, 0.292, 0.081);
@@ -800,8 +809,8 @@ function toys() {
         0,
         (m, v) =>
           m.makeTranslation(
-            1.213 * Math.sin(t + v * 0.21) - x,
-            1.467 + 1.213 * Math.cos(t + v * 0.21) - y,
+            1.213 * Math.sin(t + v * 0.21 + ferrisAngle()) - x,
+            1.467 + 1.213 * Math.cos(t + v * 0.21 + ferrisAngle()) - y,
             0,
           ),
         () => {
@@ -814,6 +823,7 @@ function toys() {
     disc(0, 1.467, 0.397, 0.159, 0.023, gilt);
     ring(0, 1.467, 0.419, 0.194, 0.007, 0xffce76, 0, 0, 'glow');
     print(0, 1.46, 0.412, 0.231, 0.185, type('NY', null, '#381d16', 1.2));
+    ferrisRim();
   });
   tinyTown();
 }
@@ -834,64 +844,42 @@ function pizza() {
       c.fillRect(0, j, w, 1);
     }
   });
-  banquette(0x8e2d2a);
+  banquette(0x8e2d2a, boothSeat(walnut));
   for (const [i, z] of [-1.644, -3.726, -5.731].entries()) {
     dining(3.153, z, true);
     condiment(3.153, z, i);
     if (i !== 2) pie(3.097, 0.782, z + 0.089, 0.813, i === 0 ? 3 : 7);
   }
+  // A second row down the middle of the room, as the shop sets out on a
+  // Thursday for the softball crowd.
+  for (const [i, z] of [-2.75, -5.15].entries()) {
+    dining(1.2, z, true);
+    condiment(1.2, z, i + 1);
+  }
+  pie(1.15, 0.782, -5.15 + 0.06, 0.813, 5);
   group(-4.27, 0, -5.909, pi / 2, () => {
     woodbox();
     box(0, 1.182, 0.266, 2.612, 0.118, 1.55, 0xd3a07c, 'stone');
     box(0, 1.253, 0.051, 2.436, 0.036, 1.238, 0xba6e4b, 'brick');
-    add('ovenDome', 0, 1.262, 0.087, 2.516, 2.079, 1.412, 0xc47d53, 'brick');
-    box(0, 1.59, 0.837, 1.692, 0.667, 0.048, 0x1c1311);
-    for (let j = 0; j <= 14; j++) {
-      const a = (j * pi) / 14;
-      box(
-        0.913 * Math.cos(a),
-        1.265 + 0.808 * Math.sin(a),
-        0.824,
-        0.201,
-        0.187,
-        0.196,
-        j % 2 ? copper : 0x963d28,
-        'white',
-        0,
-        0,
-        a,
-      );
-    }
-    for (let j = 0; j < 6; j++) {
-      box(
-        -0.57 + 0.235 * j,
-        1.288,
-        0.937,
-        0.279,
-        0.071,
-        0.101,
-        j % 2 ? 0x392117 : 0x64331c,
-        'wood',
-        j * 0.21,
-        0,
-        0.1 * Math.cos(j),
-      );
-    }
-    plane(0, 1.584, 0.883, 1.626, 0.644, 0xffffff, 'white', 0, 0, 0, 'fire');
-    plane(0, 1.486, 0.97, 1.332, 0.412, 0xffffff, 'white', 0, 0, 0, 'fire');
-    glow(0, 1.381, 0.937, 2.089, 0.763);
+    // The dome, its mouth and the fire: luca/fire.js.
+    ovenFire();
     cylinder(0, 2.901, 0.055, 0.341, 1.821, ebony);
     for (let j = 0; j < 4; j++) cylinder(0, 2.333 + j * 0.339, 0.055, 0.363, 0.045, copper);
   });
   makeLine();
   group(-4.656, 0, -2.424, pi / 2, () => {
     wallArt(0, 2.233, 0, 3.33, 1.99, pizzaBoard());
-    rail(0, 1.023, 0.045, 3.55, 0.31);
-    for (let i = 0; i < 17; i++)
-      bottle(i * 0.196 - 1.572, 1.055, 0, rand(0.73, 1.05), pick([pine, 0x71181d, 0xbc8f35]));
+    // The front of the shelf is the radio's; the fountain stands under it.
+    rail(0.3875, 1.023, 0.045, 2.775, 0.31);
+    for (let i = 0; i < 17; i++) {
+      const s = rand(0.73, 1.05),
+        c = pick([pine, 0x71181d, 0xbc8f35]);
+      if (i > 4) bottle(i * 0.196 - 1.572, 1.055, 0, s, c);
+    }
   });
-  wallArt(-2.2, 2.254, -7.707, 1.37, 1.774, 'travel5');
+  if (!hangOn('luca:back', -2.2, 2.254, -7.707 - 0.0165, 0, 1.37, 1.774)) wallArt(-2.2, 2.254, -7.707, 1.37, 1.774, 'travel5');
   wallMemories();
+  lucaRoom();
 }
 
 // Bandstand with piano keys and pedals, brass hoops and drum tension rods.
@@ -904,7 +892,7 @@ function jazz() {
   club();
   for (let i = 0; i < 31; i++) {
     const z = -7.541 + i * 0.225;
-    rod(-4.568, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
+    rod(-4.45, 1.906, z, 0.136, 3.794, i % 2 ? oxblood : 0x5d2023);
   }
   group(-3.972, 0, -5.623, pi / 2, piano);
   group(-3.393, 0, -2.21, pi / 2, traps);
@@ -914,7 +902,7 @@ function jazz() {
     -3.57,
     3.793,
     1.112,
-    type('THE NIGHT OWL|Live jazz   •   every night', '#160f1f', '#ffd994', 3.41),
+    type('Two-drink minimum at the tables|No talking during the ballads, please', '#160f1f', '#ffd994', 3.41),
     pi / 2,
   );
   wall(2.217, 0.536, -4.243, 0.696, 1.072, 4.335, 0xca8c54, 'wood');
@@ -924,7 +912,7 @@ function jazz() {
 
     cylinder(1.34, 0.386, z, 0.051, 0.772, ink);
     cylinder(1.34, 0.023, z, 0.225, 0.046, gilt);
-    cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood);
+    stoolSeat(1.34, 0.767, z, () => cylinder(1.34, 0.767, z, 0.252, 0.122, oxblood), j);
     solid(1.34, 0.767, z, 0.366, 0.122, 0.366);
   }
   lamp(2.285, 1.15, -6.159, oxblood);
@@ -932,10 +920,19 @@ function jazz() {
   solid(-1.982, 1.008, -2.437, 0.527, 1.13, 0.435);
   for (const x of [-2.235, -1.73]) wall(x, 0.218, -2.437, 0.049, 0.436, 0.474, walnut, 'wood');
   box(-1.982, 0.196, -2.639, 0.524, 0.456, 0.03, ebony);
+  owlNight();
 }
 
 // Eli sets every working movement to the same broadcast time.
-function clock(x, y, z, r, kind = 0) {
+// Each clock keeps its own time: 'err' is how many seconds it is fast (or,
+// below nought, slow). Left out, it comes from where the clock hangs, so no
+// two in the shop agree, and the one in three that was set this week is
+// within a few seconds.
+function clock(x, y, z, r, kind = 0, err) {
+  if (err === undefined) {
+    const k = Math.abs(Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + r * 4.581) * 43758.5453) % 1;
+    err = k < 0.33 ? (k - 0.165) * 30 : (k - 0.66) * 520;
+  }
   const face = ['romanDial', 'tram', 'starburst', 'kitchen', 'diver', 'deco', 'blackforest'][kind];
   if (kind === 1) {
     box(x, y, z - 0.02, r * 2.14, r * 2.14, 0.112, greenDial);
@@ -1002,7 +999,7 @@ function clock(x, y, z, r, kind = 0) {
       x,
       y,
       z,
-      (m, t) => hands(m, t, d > 0.6 ? 3600 : 43200),
+      (m, t) => hands(m, t + err, d > 0.6 ? 3600 : 43200),
       () =>
         box(
           x,
@@ -1019,7 +1016,7 @@ function clock(x, y, z, r, kind = 0) {
     x,
     y,
     z,
-    (m, t) => hands(m, t, 60),
+    (m, t) => hands(m, t + err, 60),
     () => {
       box(x, y + r * 0.318, z + 0.089, 0.016 * r, 0.852 * r, 0.004, tomato);
     },
@@ -1092,24 +1089,21 @@ function clocks() {
     -7.716,
     2.944,
     0.963,
-    type('BRASS & BELL|Fine watches    ·    Repairs', '#282422', '#efc56e', 3.04),
+    type('We do not fit batteries or repair quartz|Estimates $25, credited to the work', '#282422', '#efc56e', 3.04),
   );
-  for (let row = 0; row < 3; row++) {
-    const x = -3.721 + row * 0.727;
-    wall(x, 1.19, -7.202, 0.706, 2.38, 0.888, walnut, 'wood');
-    for (let j = 0; j < 12; j++) {
-      box(x, 0.134 + 0.19 * j, -6.753, 0.662, 0.167, 0.063, oak, 'wood');
-      metal(x, 0.131 + 0.19 * j, -6.708, 0.192, 0.07, 0.039);
-    }
-  }
+  brassAndBell();
 }
 
 // Screen prints in the restaurants are drawn with a reduced ink palette.
 // The bridge, the Hudson and the coast change with the printing plate.
 function travelPosters() {
-  ['BROOKLYN', 'CATSKILLS', 'HUDSON', '', '', 'NAPOLI'].forEach((title, i) => {
+  ['BROOKLYN 1883–1983', 'HUDSON RIVER DAY LINE', 'NEW YORK CENTRAL', '', '', 'NAPOLI  •  E.N.I.T.'].forEach((title, i) => {
     if (!title) return;
-    canvas('travel' + i, 352, 448, (c, w, h) => {
+    // A wall the hanging plan took over: the drawing is still made (it
+    // draws this file's own random numbers) on a spare sheet that costs
+    // nothing, so every shop built after it comes out the same.
+    const make = planned(i === 5 ? 'luca:back' : 'cafe:wall' + i) ? (id, w, h, paint) => paint(spare(w, h, 3), w, h) : canvas;
+    make('travel' + i, 352, 448, (c, w, h) => {
       const warm = i > 2;
       const sky = warm ? '#d47636' : ['#549198', '#457078', '#b74726'][i],
         sun = warm ? '#ffdd7c' : '#ef9852',
@@ -1364,31 +1358,11 @@ function palm(x, z, s, c, species = 0) {
   );
 }
 function newspaper(x, y, z, a, w = 0.427) {
-  if (!textures.gazette)
-    canvas('gazette', 352, 452, (c, w, h) => {
-      c.fillStyle = '#eee2c7';
-      c.fillRect(0, 0, w, h);
-      c.fillStyle = '#281f18';
-      c.textAlign = 'center';
-      c.font = 'bold 38px Georgia';
-      c.fillText('Village Gazette', w / 2, 51, 315);
-      c.fillRect(20, 67, w - 40, 4);
-      c.font = 'bold 17px Georgia';
-      c.fillText('MISSING CABBY SPOTTED AGAIN', w / 2, 97, 319);
-      c.fillStyle = '#4a4641';
-      c.fillRect(20, 118, 152, 106);
-      c.fillStyle = '#aaa194';
-      for (let j = 0; j < 12; j++) {
-        const t = rand(15, 85);
-        c.fillRect(26 + j * 12, 222 - t, 9, t);
-      }
-      for (let j = 0; j < 4; j++)
-        for (let k = 0; k < 48; k++) {
-          if (k < 18 && j < 2) continue;
-          c.fillStyle = '#473e33';
-          c.fillRect(20 + j * 80, 119 + k * 6.53, rand(59, 73), 2);
-        }
-    });
+  // This week's front page: src/gazette.js. The rand() calls are the
+  // ruled bars it once had, kept so what is built after stays put.
+  if (!textures.gazette) gazetteFront(() => {
+    for (let k = 0; k < 168; k++) rand();
+  });
   print(x, y, z, w, w * 1.284, 'gazette', a, -pi / 2);
 }
 function finishingTouches(n) {
@@ -1435,7 +1409,8 @@ function finishingTouches(n) {
       });
       break;
     case 5:
-      palm(-3.881, -0.754, 0.646, 0xae6040);
+      // Moved into the back corner, clear of the working aisle and the fountain.
+      palm(3.78, -7.6, 0.646, 0xae6040);
       newspaper(3.798, 0.492, -2.599, 1.367, 0.402);
 
       break;

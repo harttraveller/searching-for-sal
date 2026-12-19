@@ -23,6 +23,8 @@ import { eased } from './edges.js';
 import { label, iron, cream, glow } from './block.js';
 import { touch } from './touch.js';
 import { handhold } from './perches.js';
+import { mover, worked } from './works.js';
+import { handsetLifted } from './eggs/soundcheck.js';
 const pewter = 0x9ba2a6,
   bright = 0xd2d1c5,
   black = 0x1c1e22,
@@ -89,7 +91,7 @@ function coinage() {
     box(0, 0.011, 0, 0.027, 0.022, 0.00055, 0xe7d5ae, 'white', 0, -0.264);
     tag(
       'coinMessage',
-      'If you can read this,|try the third grate|at :54 past the minute.',
+      'Grate 03, ladder side.|Express under at :54.|Off the rungs :51 – :01.',
       0,
       0.011,
       0.00052,
@@ -141,25 +143,58 @@ function armored() {
     line(p.x, p.y, p.z, p.x + 0.0039 * v.x, p.y + 0.0039 * v.y, p.z + 0.0039 * v.z, 0.005, 0xbab7ab, 'rod');
   }
   sleeve(-0.085, 1.473, 0.094, 0.04, 0.046, black);
-  sleeve(-0.085, 1.477, 0.126, 0.032, 0.051, orange);
-  sleeve(-0.085, 1.293, 0.125, 0.035, 0.054, orange);
-  for (let s of [1, -1]) {
-    const y = 1.385 + s * 0.093;
-    add('cap', -0.085, y, 0.124, 0.074, 0.041, 0.074, orange, 'white', pi / 2);
-    ball(-0.085, y, 0.148, 0.071, 0.069, 0.057, orange);
-    for (let k = 0; k < 2; k++) ring(-0.085, y, 0.1 + 0.004 * k, 0.035, 0.0013, 0x754622);
-  }
-  eased(-0.085, 1.388, 0.147, 0.043, 0.192, 0.043, orange, 0, 0, 0, 'lit', 'white', 0.38);
-  pole(-0.085, 1.254, 0.165, 0.009, 0.032, black);
+  // The handset lifts off its cradle and the line opens: a dial tone
+  // until it goes back. The armoured cord stays where it hangs.
+  mover(
+    -0.085,
+    1.29,
+    0.125,
+    (m, s) => m.makeRotationX(-0.42 * s).setPosition(0.012 * s, 0.03 * s, 0.11 * s),
+    {
+      title: ['Lift the handset', 'Hang up'],
+      sound: 'metal',
+      kind: 'fixture',
+      time: 0.35,
+      reach: 2.2,
+      then(up, audio, notify) {
+        hook.up = up;
+        if (up && !handsetLifted(up, audio, notify)) audio.street?.('dial');
+      },
+    },
+    () => {
+      sleeve(-0.085, 1.477, 0.126, 0.032, 0.051, orange);
+      sleeve(-0.085, 1.293, 0.125, 0.035, 0.054, orange);
+      for (let s of [1, -1]) {
+        const y = 1.385 + s * 0.093;
+        add('cap', -0.085, y, 0.124, 0.074, 0.041, 0.074, orange, 'white', pi / 2);
+        ball(-0.085, y, 0.148, 0.071, 0.069, 0.057, orange);
+        for (let k = 0; k < 2; k++) ring(-0.085, y, 0.1 + 0.004 * k, 0.035, 0.0013, 0x754622);
+      }
+      eased(-0.085, 1.388, 0.147, 0.043, 0.192, 0.043, orange, 0, 0, 0, 'lit', 'white', 0.38);
+      pole(-0.085, 1.254, 0.165, 0.009, 0.032, black);
+    },
+  );
 }
+const hook = { up: false };
 function keys() {
   let digits = '',
     timer = -Infinity;
   const directory = {
-    '0107': 'A recording clicks on. “Sal here. Try me at the pier after six.”',
+    '0107': '“West Side Garage, dispatch. If it’s 8G47, he hasn’t brought it in. His shift ended at five.”',
+    '0124': 'A machine: “June Lee. If it’s the bass chair, leave a number and who you’ve played with.”',
+    '0131': '“Side B. A slide projector? Carousel or the old tray kind? Bring it by, Theo’s here till seven.”',
     '0141': '“It’s the single room, up three flights. I’ll hold it for Mr Ortiz till seven.”',
-    '0169': 'A can lid rattles. Someone whispers, “She’s home.”',
+    '0147': '“Luca’s. Pickup? Fifteen minutes. Name?”',
+    '0158': '“The Owl. The upright? Vic says it’s free if you take it down the stairs yourself.”',
+    '0163': 'A man, tired: “The cufflink? Oval, silver, my father’s initials on it. I’m at 47, second floor. The name’s Bell.”',
+    '0169': 'A woman answers before the first ring is over. “Is it about the cat? Which yard?”',
+    '0172': '“Pratt. Is it a piano? What floor, and is there an elevator?”',
+    '0176': 'A machine: “Bank Street sublet. It’s still available. Leave a number and when you need it from.”',
+    '0186': '“Pimentel Express, ¿diga?” A forklift backs up behind her.',
+    '0193': 'A recording: “You have reached P.S. 3. The office is closed. Parade volunteers, call after eight tomorrow.”',
     1953: '“Hudson line. Test complete.” A train passes in the background.',
+    // The city's line, posted on the pay station across the street.
+    311: 'A recording: “New York City, 311. If you are calling about a parking meter, have the six-digit number on the meter ready.” Then a hold tune, and “Your wait time is more than twenty minutes.”',
   };
   canvas('dialPad', 272, 347, (c, w, h) => {
     c.fillStyle = '#3f4446';
@@ -205,13 +240,19 @@ function keys() {
       if (now - timer > 14500 || key === '*') digits = '';
       stamped = timer = now;
       if (!'*#'.includes(key)) digits = (digits + key).slice(-10);
-      const answer = directory[digits.slice(-4)];
+      const answer = directory[digits.slice(-4)] ?? (digits === '311' ? directory[311] : undefined);
       const hang = key === '#' || digits.length === 10;
       audio.keypad(row, col, !!answer || hang);
       tell(
-        answer ?? (hang ? 'A hollow ring. The line clicks off.' : digits || 'Dial tone.'),
+        answer ?? (hang ? 'A hollow ring. The line clicks off.' : digits || (hook.up ? 'Dial tone.' : 'Dial tone, faint, from the handset on its hook.')),
         answer ? 5470 : 3550,
       );
+      if (answer === directory[311])
+        worked.listen?.('egg', {
+          id: 'city-311',
+          name: 'Your call is important',
+          line: 'Rang 311 from the film company’s payphone and was put on hold by the city.',
+        });
       if (answer || hang) digits = '';
     });
   }
@@ -277,7 +318,7 @@ export function callBox() {
     );
     tag(
       'dialHow',
-      'Use last four digits for local calls|* clears   •   # ends',
+      'This exchange: dial the last four digits|*  clears    •    #  hangs up',
       0.046,
       1.199,
       0.072,

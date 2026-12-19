@@ -557,8 +557,42 @@ dialog strong {
   background: #221f1a;
   display: grid;
   place-content: center;
+  text-align: center;
   color: #ffcf63;
   font: 24px Georgia;
+}
+#loading p {
+  margin: 0 0 18px;
+}
+#loading i {
+  display: block;
+  width: min(320px, 70vw);
+  height: 5px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: #ffcf6326;
+  overflow: hidden;
+}
+#loading b {
+  display: block;
+  height: 100%;
+  background: #ffcf63;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.35s ease-out;
+}
+#loading small {
+  display: block;
+  margin-top: 14px;
+  min-height: 1.3em;
+  color: #cbb58a;
+  font: 14px Georgia;
+  letter-spacing: 0.02em;
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading b {
+    transition: none;
+  }
 }
 #aim {
   position: absolute;
@@ -572,6 +606,33 @@ dialog strong {
   box-shadow: 0 0 5px #0009;
   border-radius: 50%;
   pointer-events: none;
+  transition:
+    width 0.12s,
+    height 0.12s,
+    background 0.12s;
+}
+/* On a thing that would answer from nearer, the dot opens a little. */
+#aim.far:not(.zoomed) {
+  width: 12px;
+  height: 12px;
+  background: none;
+  border: 1.5px solid #fff9e4e6;
+}
+/* The narrowed view: the dot opens into a ring, with its power beside it. */
+#aim.zoomed {
+  width: 26px;
+  height: 26px;
+  background: none;
+  border: 1.5px solid #fff9e4cc;
+}
+#aim.zoomed::after {
+  content: attr(data-power);
+  position: absolute;
+  left: 34px;
+  top: 4px;
+  color: #fff9e4dd;
+  font: 13px Georgia;
+  text-shadow: 0 0 4px #000;
 }
 #zoom #ratio {
   font-size: 15px;
@@ -665,6 +726,15 @@ kbd {
     display: none;
   }
 }
+/* A thing a pace out of reach: named, dimmed, no key beside it. */
+#climb.far {
+  color: #fff9e4b0;
+  background: #201e1b8c;
+  font-weight: 500;
+}
+#climb.far kbd {
+  display: none;
+}
 body.unframed :is(header, footer, #aim, #guide, #note, #climb) {
   display: none;
 }
@@ -703,5 +773,197 @@ body.unframed :is(header, footer, #aim, #guide, #note, #climb) {
   #note.sighting {
     max-width: 50vw;
     bottom: 76px;
+  }
+}
+
+/* Achievements: a quiet line at the right edge, and their page in the menu. */
+#feat {
+  position: absolute;
+  right: var(--pad);
+  top: calc(max(var(--pad), env(safe-area-inset-top)) + var(--round) + 16px);
+  max-width: min(290px, 64vw);
+  padding: 10px 16px 12px;
+  border-left: 2px solid var(--gold);
+  border-radius: 4px 12px 12px 4px;
+  background: rgba(22, 20, 16, 0.82);
+  box-shadow: 0 3px 12px #0004;
+  pointer-events: none;
+  transition:
+    opacity 0.8s,
+    transform 0.8s;
+}
+/* The opening card: who is being looked for and the keys nobody guesses.
+   It never takes the pointer or the keys and goes at the first step. */
+#opening {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--pad) + 148px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: max-content;
+  max-width: min(92vw, 570px);
+  padding: 15px 24px 16px 16px;
+  border: 1px solid #fff3;
+  border-radius: 20px;
+  background: rgba(22, 19, 15, 0.9);
+  box-shadow: 0 3px 14px #0005;
+  pointer-events: none;
+  transition: opacity 0.9s;
+}
+#opening[hidden],
+body.unframed #opening {
+  display: none;
+}
+#opening.gone {
+  opacity: 0;
+}
+#opening .avatar {
+  flex: none;
+}
+#opening b {
+  font:
+    bold 23px/1.15 Georgia,
+    serif;
+  letter-spacing: -0.7px;
+}
+#opening p {
+  margin: 5px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+#opening .keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: #fffd;
+}
+#opening .keys span {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  white-space: nowrap;
+}
+@media (max-height: 560px) {
+  #opening {
+    bottom: 76px;
+    gap: 12px;
+    padding: 10px 18px 11px 11px;
+  }
+  #opening .avatar {
+    width: 46px;
+    height: 46px;
+  }
+  #opening b {
+    font-size: 19px;
+  }
+  #opening p {
+    font-size: 13px;
+    margin-top: 3px;
+  }
+  #opening .keys {
+    margin-top: 7px;
+    font-size: 12px;
+  }
+}
+#feat.gone {
+  opacity: 0;
+  transform: translateX(10px);
+}
+#feat b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+#feat span {
+  font:
+    15px/1.32 Georgia,
+    serif;
+  color: #f1ece1;
+  text-wrap: pretty;
+}
+body.unframed #feat {
+  display: none;
+}
+.feats-count {
+  margin: -10px 0 10px;
+  font-size: 13px;
+  color: #b9b3a7;
+}
+/* The achievements page takes the whole height the dialog has. */
+dialog[open]:has(.feats) {
+  display: flex;
+  flex-direction: column;
+}
+dialog[open]:has(.feats) #content {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 auto;
+}
+@media (max-height: 560px) {
+  dialog[open]:has(.feats) {
+    padding: 18px 24px;
+    max-height: 96dvh;
+  }
+  dialog[open]:has(.feats) h2 {
+    margin-bottom: 14px;
+  }
+}
+.feats {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0 -10px;
+  padding: 0 10px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.feats h3 {
+  margin: 16px 0 4px;
+  font-size: 11px;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  color: #9c968a;
+}
+.feat {
+  padding: 8px 0 9px;
+  border-top: 1px solid #ffffff12;
+}
+.feat b {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #aaa499;
+}
+.feat small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: #8f897e;
+}
+.feat.won b {
+  color: var(--gold);
+}
+.feat.won small {
+  color: #e6e1d8;
+}
+@media (max-height: 520px) {
+  #feat {
+    top: calc(max(var(--pad), env(safe-area-inset-top)) + var(--round) + 8px);
+    padding: 7px 12px 8px;
+  }
+  #feat span {
+    font-size: 13px;
   }
 }

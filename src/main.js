@@ -4,6 +4,7 @@ import { bulletin } from './homes/channel.js';
 import { excavation } from './dig.js';
 import { inCellar, stem, basementRoute, basementFloor } from './subgrade.js';
 import { firstEvening, photocells } from './moment.js';
+import { hourTick, setHour, day } from './hours.js';
 import { markHeight } from './asphalt.js';
 import { lastSteps } from './last-steps.js';
 import {
@@ -14,11 +15,13 @@ import {
   beyondWitnesses,
   pairWithWitnesses,
 } from './witness.js';
-import { withinReach, activate } from './touch.js';
+import { withinReach, beyondReach, nearly, activate } from './touch.js';
+import { knuckle } from './knock.js';
 import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
 import { stepMotion } from './footstep.js';
 import { fineFits, fineFooting } from './contact.js';
+import { railFloor, trainStep, railPrompt, railUse } from './railway.js';
 import { safeRoof, fitsAttic } from './eaves.js';
 import { additionalHides } from './beyond.js';
 import { ladderControl } from './climb.js';
@@ -39,22 +42,30 @@ import { underways } from './underways.js';
 import { greetManny } from './sidewalk.js';
 import { furnishSidewalk } from './characters.js';
 import { pigeons } from './pigeons.js';
+import { claudecode } from './claudecode.js';
 import { streetScale } from './grains.js';
 import * as T from 'three';
-import { scene, eye, renderer, preload, finish, draw, solids, reflections } from './render.js';
-import { block } from './block.js';
+import { scene, eye, renderer, preload, finish, warm, draw, solids, reflections } from './render.js';
+import { block, lights } from './block.js';
 import { shops } from './shops.js';
 import { street, streetHides } from './street.js';
 import { route, clear } from './route.js';
 import { address, elevation, world, floors, floorIndex, inHall, onSlate } from './geography.js';
-import { apartmentName, upstairsHides } from './upstairs.js';
+import { apartmentName, storeys, upstairsHides } from './upstairs.js';
 import { storeInfo, shopHides } from './interiors.js';
 import { atmosphere } from './skyline.js';
-import { animateStreet, person, litter } from './life.js';
+import { animateStreet, person, litter, setGlint } from './life.js';
+import { wire, worked } from './works.js';
+import { liftFloor, carry, liftPlace } from './lifts.js';
+import { peep } from './peephole.js';
 import { soundscape } from './sound.js';
+import { inkwell } from './handwriting.js';
 import { cityRate } from './time.js';
 import { icon } from './icons.js';
 import { fieldNotes } from './report.js';
+import { washLine, lineFloor, lineTick, lineSetup, lineReset, falling, fall } from './washline.js';
+import { featsTick, featsUI, hidingPlaces, featsPage, tally, listed, touched, listenTo, mark } from './feats.js';
+import { duet } from './duet.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s) => document.querySelector(s),
@@ -67,9 +78,9 @@ const modes = ['Easy', 'Medium', 'Hard'],
   heights = [1.75, 0.34, 0.07, 0.008],
   sizes = [1.73, 0.316, 0.064];
 const rules = [
-  'Sal is life-size. Check the street, shops, yards and roofs.',
-  'Sal is 32 cm tall. Look around furniture, street corners and open apartments.',
-  'Sal is only 6 cm tall. Shrink to slip inside small spaces.',
+  'Sal is full size. He is on the street, in a shop, in a yard or on a roof.',
+  'Sal is 32 cm tall. Look low on the street and in the shops, and in the open flats on the third floors.',
+  'Sal is 6 cm tall. He can be under a door, inside a clock or in a tree bed. Shrink to 7 cm to follow.',
 ];
 // Each route ends at Sal. Intermediate waypoints lead around doors and obstacles.
 const door = [-3.2, 4.45],
@@ -78,28 +89,28 @@ const door = [-3.2, 4.45],
   enter = [-11.14, 4.46];
 const hides = [
   [
-    ['Behind the deli counter', -9.77, 3.39, door, inside, [-7.52, 1.12], [-9.8, 1.1]],
-    ['At the rear market shelves', -9.69, -0.85, door, inside, [-6.66, 0.62]],
-    ['Near the coffee tables', -2.82, -8.14],
-    ['Past the yellow cab', ...nextTo('sal', 1.49, -2.79)],
-    ['Across from the market', 12.06, 4.83],
-    ['By the newsstand', 13.54, -2.52],
-    ['Near the corner of Perry Street', -0.03, -14.25],
-    ['Beside the red coupe', ...nextTo('cherry', -1.45, 0.89)],
+    ['Behind the deli counter at Hudson Market', -9.77, 3.39, door, inside, [-7.52, 1.12], [-9.8, 1.1]],
+    ['At the back shelves in Hudson Market', -9.69, -0.85, door, inside, [-6.66, 0.62]],
+    ['By the café tables outside Village Coffee', -2.82, -8.14],
+    ['In the roadway just north of his cab', ...nextTo('sal', 1.49, -2.79)],
+    ['On the sidewalk across from Hudson Market', 12.06, 4.83],
+    ['At the newsstand', 13.54, -2.52],
+    ['On the west sidewalk, short of the corner of Perry Street', -0.03, -14.25],
+    ['On the street side of the red coupe', ...nextTo('cherry', -1.45, 0.89)],
   ],
   [
-    ['By the café chairs on the market side', -2.338, -4.573, [-1.02, -4.66]],
-    ['Inside the market, by the pears', -5.75, 1.39, door, inside],
-    ['Between the back shelves and the counter', -9.86, 4.04, door, inside, [-7.18, 5.73], [-9.86, 5.73]],
-    ['Behind the chalkboard', -2.82, 2.86, [-2.36, 3.57]],
-    ['Beside a bicycle wheel', 0.275, 3.79],
-    ['By the rear wheel of the yellow cab', ...nextTo('sal', -1.061, 1.56)],
-    ['Near the newsstand', 12.4, -0.28],
-    ['Beside the fire hydrant across the road', plugs[1][0] + 0.402, plugs[1][1] + 0.214],
+    ['Among the café chairs, at the end nearest the market', -2.338, -4.573, [-1.02, -4.66]],
+    ['By the pears in Hudson Market', -5.75, 1.39, door, inside],
+    ['In Hudson Market, between the back shelves and the deli counter', -9.86, 4.04, door, inside, [-7.18, 5.73], [-9.86, 5.73]],
+    ['Behind the chalkboard outside Hudson Market', -2.82, 2.86, [-2.36, 3.57]],
+    ['At the wheel of the bicycle outside Hudson Market', 0.275, 3.79],
+    ['At the rear wheel of his cab, on the curb side', ...nextTo('sal', -1.061, 1.56)],
+    ['At the newsstand, on the magazine side', 12.4, -0.28],
+    ['Beside the fire hydrant outside the Night Owl', plugs[1][0] + 0.402, plugs[1][1] + 0.214],
   ],
   [
     [
-      'In the skirting behind the market’s deli case',
+      'Through the gnawed hole in the baseboard behind the deli case at Hudson Market',
       -11.6,
       4.43,
       door,
@@ -109,11 +120,11 @@ const hides = [
       hole,
       enter,
     ],
-    ['In the café planter, among mushrooms', -3.045, -6.57, [-2.25, -6.5]],
-    ['Under the newspaper rack across the street', 13.26, -0.91, [12.33, -1]],
-    ['Under the first taxi, near the engine', ...nextTo('sal', 0.1, -0.56)],
-    ['By the last café chair before the corner', -1.646, -11.731, [-1.12, -11.58]],
-    ['Under the taxi across the street', ...nextTo('uptown', 0.141, -0.02)],
+    ['In the planter outside Village Coffee, among the mushrooms', -3.045, -6.57, [-2.25, -6.5]],
+    ['Under the newspaper rack at the newsstand', 13.26, -0.91, [12.33, -1]],
+    ['Under his own cab, below the engine', ...nextTo('sal', 0.1, -0.56)],
+    ['At the leg of the last café chair before Perry Street', -1.646, -11.731, [-1.12, -11.58]],
+    ['Under the other cab, 2S41, at the east curb', ...nextTo('uptown', 0.141, -0.02)],
   ],
 ];
 let sal,
@@ -162,8 +173,7 @@ function indexBlock() {
       }
   for (const spot of upstairsHides) {
     const { i, left } = address(spot[1], spot[2]);
-    const { name } = storeInfo(i, left);
-    spot[0] = spot[0] + ' above ' + name;
+    spot[0] += ', ' + (46 + 2 * i + Number(!left)) + ' Hudson, ' + storeys[floorIndex(spot.floor)];
   }
   hides.forEach((a, d) => {
     pairWithWitnesses(a, curbWitnesses[d]);
@@ -181,6 +191,35 @@ function indexBlock() {
   additionalHides(hides);
   hides.forEach((a, d) => pairWithWitnesses(a.slice(offset[d]), beyondWitnesses[d]));
   for (const [d, choices] of hides.entries()) for (const spot of choices) spot.clearance = heights[d];
+  hidingPlaces(hides[2]);
+}
+// The opening card says who is being looked for and names the keys nobody
+// guesses. It takes no key and no click, and goes a moment after the first
+// step, at the first Q, E, F, H or Z, or by itself.
+let opening = 0;
+function openCard(touch) {
+  const card = $('#opening');
+  card.querySelector('img').src = art.sal;
+  $('#brief').textContent =
+    'He drives the yellow cab at the curb: yellow checked shirt, flat cap. He is hiding somewhere on this block. ' +
+    rules[difficulty] +
+    ' Every house is open: ring a bell, take the stairs, try the doors. Press Q to shrink and go under them.';
+  card.querySelector('.keys').innerHTML = touch
+    ? '<span>Left pad to walk</span><span>Swipe to look</span><span>Tap to use or to tag</span><span>− and + change your size</span>'
+    : '<span><kbd>WASD</kbd> walk</span><span><kbd>Q</kbd><kbd>E</kbd> smaller, larger</span><span><kbd>F</kbd> use what the dot is on</span><span><kbd>Z</kbd> zoom</span><span><kbd>H</kbd> ask a neighbor</span><span><kbd>Esc</kbd> menu</span>';
+  card.hidden = false;
+  opening = performance.now();
+  setTimeout(closeCard, touch ? 14000 : 30000);
+  if (touch) addEventListener('pointerdown', () => closeCard(2600), { once: true });
+}
+function closeCard(after = 0) {
+  if (!opening) return;
+  const wait = Math.max(after, 3600 - (performance.now() - opening));
+  if (wait > 0 && after >= 0) return void setTimeout(() => closeCard(-1), wait);
+  opening = 0;
+  const card = $('#opening');
+  card.classList.add('gone');
+  setTimeout(() => (card.hidden = true), 950);
 }
 let notePlace;
 function notify(text, ms = 4000) {
@@ -197,7 +236,10 @@ function notify(text, ms = 4000) {
   notification = setTimeout(() => ($('#note').hidden = true), ms);
 }
 function reset() {
+  lineReset();
   lens.cut = true;
+  zoomStep = -1;
+  $('#aim').classList.remove('zoomed');
   strideMotion.cancel();
   climb.cancel();
   feet = 0;
@@ -285,10 +327,13 @@ function newRound(d, forced) {
 // footprint and a height interval. Resolve the two axes separately to slide.
 function floorAt(x, z, from, h) {
   const base =
+    liftFloor(x, z, from, h) ??
+    lineFloor(x, z, from, h) ??
+    railFloor(x, z, from, h) ??
     excavation(x, z, from, h) ??
     basementFloor(x, z, from, h) ??
     underfoot(x, z, from, h) ??
-    surfaceAt(x, z, from, h, elevation(x, z, from));
+    surfaceAt(x, z, from, h, elevation(x, z, from, h));
   return h < 0.11 && base === -0.12 ? base + markHeight(x, z) : base;
 }
 function footing(x, z, from, h) {
@@ -323,9 +368,35 @@ function fits(x, z, h, from = 0) {
   }
   return true;
 }
+// Where a body of height h can stand nearest to the visitor: here if it
+// fits, else the closest free place within `reach` on the same floor.
+// A body that grows must be able to walk there as it is, so that no one
+// grows through a wall.
+function roomFor(h, reach) {
+  const x = eye.position.x,
+    z = eye.position.z;
+  if (fits(x, z, h, feet)) return [x, z];
+  const stride = 0.14 * stature;
+  const walkable = (px, pz, r) => {
+    if (h < stature) return true;
+    for (let d = stride; d < r; d += stride)
+      if (!fits(x + ((px - x) * d) / r, z + ((pz - z) * d) / r, stature, feet)) return false;
+    return true;
+  };
+  for (let ring = 1; ring <= 6; ring++) {
+    const r = (reach * ring) / 6;
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * 6.283185 + ring * 0.4,
+        px = x + r * Math.sin(a),
+        pz = z + r * Math.cos(a);
+      if (fits(px, pz, h, feet) && walkable(px, pz, r)) return [px, pz];
+    }
+  }
+  return null;
+}
 function resizeBody(step) {
   if (!ready || won || paused) return;
-  if (climb.active) {
+  if (climb.active || falling()) {
     notify('Finish climbing to change size.', 1450);
     return;
   }
@@ -335,7 +406,11 @@ function resizeBody(step) {
     strideMotion.cancel();
     feet = footing(eye.position.x, eye.position.z, feet, stature);
   }
-  if (!fits(eye.position.x, eye.position.z, heights[n], feet)) {
+  // A leaf or a table leg underfoot is no reason to refuse. A smaller body
+  // may stand anywhere the larger one covered; a larger one may take a short
+  // step to the side.
+  const spot = roomFor(heights[n], step > 0 ? 0.157 * stature + 0.03 : 0.45);
+  if (!spot) {
     notify(
       step < 0
         ? 'There’s no room to grow here. Step into the open first.'
@@ -344,6 +419,8 @@ function resizeBody(step) {
     );
     return;
   }
+  eye.position.x = spot[0];
+  eye.position.z = spot[1];
   size = n;
   directions = null;
   syncSize();
@@ -352,7 +429,48 @@ function resizeBody(step) {
   // The reminder has done its work once the visitor grows.
   if (step < 0 && $('#note').textContent.endsWith('Press E to grow.')) $('#note').hidden = true;
 }
+// A narrowed view for reading what is across the room. Two quick clicks on
+// nothing in particular, or one click with two fingers, open and close it.
+// The wheel changes its power while it is open.
+const wide = 66,
+  powers = [3, 5.2, 9],
+  centre = new T.Vector2();
+let zoomStep = -1;
+const fovFor = (power) => (Math.atan(Math.tan((wide * Math.PI) / 360) / power) * 360) / Math.PI;
+function zoom(step) {
+  if (!ready || won || paused) return;
+  zoomStep = clamp(step, -1, powers.length - 1);
+  playing = true;
+  $('#aim').classList.toggle('zoomed', zoomStep >= 0);
+  $('#aim').dataset.power = zoomStep >= 0 ? '×' + Math.round(powers[zoomStep]) : '';
+}
+const sight = new T.Vector3();
+function easeZoom(dt) {
+  const target = zoomStep < 0 ? wide : fovFor(powers[zoomStep]);
+  if (eye.fov !== target) {
+    eye.fov = reduced || Math.abs(eye.fov - target) < 0.02 ? target : eye.fov + (target - eye.fov) * (1 - Math.exp(-dt * 11));
+    lens.zoom = Math.tan((wide * Math.PI) / 360) / Math.tan((eye.fov * Math.PI) / 360);
+  }
+  // Prints are kept coarse until someone is near enough to read them. A
+  // zoomed eye reads from across the room, so say where it is looking.
+  if (zoomStep < 0) {
+    lens.reading = null;
+    return;
+  }
+  eye.updateMatrixWorld();
+  ray.setFromCamera(centre, eye);
+  const { origin, direction } = ray.ray;
+  let far = direction.y < -0.001 ? (origin.y - feet) / -direction.y : 9;
+  for (const b of solids) if (ray.ray.intersectBox(b, hit)) far = Math.min(far, hit.distanceTo(origin));
+  lens.reading = ray.ray.at(Math.min(far, 9), sight);
+}
 function look(dx, dy) {
+  // An eye at a door viewer sees what the viewer shows; a glass on a
+  // mount can be steered a little.
+  if (peep.on) return peep.turn(dx, dy);
+  // The same sweep of the hand covers less of a magnified picture.
+  dx /= lens.zoom;
+  dy /= lens.zoom;
   yaw -= dx;
   pitch = clamp(pitch - dy, -1.515, 1.515);
   eye.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -369,12 +487,21 @@ function move(dt) {
   }
   stature += (h - stature) * (1 - Math.exp(-dt * 10));
   if (Math.abs(h - stature) < 0.001) stature = h;
+  if (falling()) {
+    strideMotion.cancel();
+    feet = fall(p, dt);
+    p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
+    return;
+  }
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
   if (climb.active) {
     feet = climb.travel(p, dt, stature, !reduced);
     p.y = feet + stature * 0.923;
+    carry(p, feet, true, dt, audio); // the lifts keep running
+    if (climb.atTank) climb.tankPrompt(withinReach(eye));
     directions = null;
     if (shrunk && !climb.active) {
       shrunk = false;
@@ -383,6 +510,15 @@ function move(dt) {
     return;
   }
   shrunk = false;
+  // A visitor standing in a freight lift goes where the car goes.
+  feet = carry(p, feet, strideMotion.busy, dt, audio);
+  // The railway at 45 carries a rider and moves anyone small off the line.
+  const carried = trainStep(p, feet, cm, dt, fits, footing, audio);
+  if (carried) {
+    if (strideMotion.busy) strideMotion.cancel();
+    feet = carried.feet;
+    if (carried.turn) look(-carried.turn, 0);
+  }
   const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
   const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   const moving = !strideMotion.busy && !!(strafe || forward);
@@ -441,33 +577,57 @@ function move(dt) {
     stride += (dist * 6.6) / stature;
     playing = true;
   }
+  feet = lineTick(p, feet, cm, dt, clock) ?? feet;
   const bob = moving && !reduced ? 0.009 * Math.sin(stride) : 0;
   p.y = strideMotion.tick(p, dt, feet, stature) + stature * (0.923 + bob);
   eye.near = Math.min(0.078, stature * 0.113);
+  easeZoom(dt);
   eye.updateProjectionMatrix();
-  climb.approach(p, feet, yaw, cm, fits, withinReach(eye)?.title);
+  const near = withinReach(eye);
+  // The dot opens on a thing that would answer from nearer. Looked for on
+  // every third frame: nobody sees the difference, and it is two frames
+  // in three cheaper. One that is nearly in the hand is named, dimmed.
+  if (near) farther = null;
+  else if (++glance % 3 === 0) farther = beyondReach(eye) || null;
+  if (!!farther !== opened) $('#aim').classList.toggle('far', (opened = !!farther));
+  climb.approach(
+    p, feet, yaw, cm, fits,
+    near?.title ?? railPrompt(p, feet, cm),
+    farther && nearly(eye, farther) ? farther.title + ' · step closer' : '',
+  );
   const { depth, i, left, u } = address(p.x, p.z);
-  const name = inLocal(feet)
+  // The heading is for finding your way and nothing else. It gives what
+  // the view cannot: which house, which floor, whose door, the way you would
+  // say it on the phone ("outside 48", "behind 47", "44, 2nd floor,
+  // Ellison"). It never names the thing you are standing in. Below ground
+  // it uses the names of the people who work there.
+  const number = 46 + 2 * i + Number(!left),
+    house = number + ' Hudson, ';
+  const name = liftPlace(p.x, p.z, feet) ?? (inLocal(feet)
     ? platformName(p.x, p.z, feet)
     : inCellar(feet)
-      ? '45 Hudson · The old bakery'
+      ? 'Under 45 Hudson'
       : below(p.x, feet)
         ? feet < -0.157
-          ? 'Pneumatic post · Cross line'
-          : 'Pneumatic post'
+          ? 'The Pneumatic, Cross Post'
+          : 'The Pneumatic, under ' + number
         : depth > 11.02 && feet < 0.25
-          ? 44 + 2 * (i + 1) + Number(!left) + ' Hudson · Back yard'
+          ? 'Behind ' + number + ' Hudson'
           : inHall({ depth, i, left, u }, feet)
-            ? 'Stair hall'
+            ? house + storeys[floorIndex(feet)]
             : depth > 0
               ? feet >= floors[4] || onSlate({ i, left, depth }, feet)
-                ? 46 + 2 * i + Number(!left) + ' Hudson · Roof'
+                ? house + 'roof'
                 : feet > 3
                   ? apartmentName(i, left, u, depth, feet)
                   : storeInfo(i, left).name
-              : p.x > 12 && Math.abs(p.z + 1) < 2
-                ? 'Newsstand'
-                : 'Hudson Street';
+              : p.z > 17.2
+                ? 'Hudson at Charles Street'
+                : p.z < -23.2
+                  ? 'Hudson at Perry Street'
+                  : depth > -5.3
+                    ? 'Outside ' + number + ' Hudson'
+                    : 'Hudson Street');
   if ($('h1').textContent !== name) $('h1').textContent = name;
   if (notePlace && notePlace !== name + floorIndex(feet)) {
     $('#note').hidden = true;
@@ -476,7 +636,7 @@ function move(dt) {
 }
 function hintButton(stage) {
   const button = $('#hint');
-  const title = ['Ask a neighbor', 'Reveal the hiding place', 'Show the route', 'Hide the route'][stage];
+  const title = ['Ask a neighbor', 'Name the place', 'Show the way', 'Hide the way'][stage];
   button.title = title + ' (H)';
   button.setAttribute('aria-label', title);
   button.querySelector('span').textContent = ['Hint', 'Place', 'Route', 'Hide'][stage];
@@ -510,7 +670,7 @@ function hint() {
   } else {
     guide = true;
     $('#guide').hidden = false;
-    notify('Follow the arrow to Sal. Press F or tap him to tag.', 3800);
+    notify('The arrow leads to Sal. Aim at him and press F, or tap him.', 3800);
   }
 }
 function updateGuide() {
@@ -577,6 +737,12 @@ let shrunk = false;
 function use(u = 0, v = 0) {
   if (won || paused || !ready) return false;
   playing = true;
+  // On the last rung, aiming at the hatch or bell operates it. Looking
+  // away leaves F free to descend as usual.
+  if (climb.atTank) {
+    const item = withinReach(eye, u, v);
+    if (item?.fromLadder) return activate(eye, u, v, audio, touched(item, notify));
+  }
   if (climb.engage()) {
     if (climb.fit < heights[size]) {
       while (climb.fit < heights[size]) size++;
@@ -587,7 +753,34 @@ function use(u = 0, v = 0) {
     }
     return true;
   }
-  return tag(u, v) || activate(eye, u, v, audio, notify);
+  const ridden = railUse(eye.position, feet, heights[size], fits, footing, notify);
+  if (ridden !== undefined) {
+    strideMotion.cancel();
+    feet = ridden;
+    return true;
+  }
+  return tag(u, v) || activate(eye, u, v, audio, touched(withinReach(eye, u, v), notify));
+}
+let glance = 0,
+  farther = null,
+  opened = false;
+// F on a thing with no working of its own: a knuckle on it. A visitor of
+// any size reaches about three fifths of their height, a little more
+// downward, and, looking down by 45 degrees or more, the floor they stand
+// on (the eye is 0.923 of the height above it).
+let airy = 0;
+function rap() {
+  if (won || paused || !ready) return false;
+  const h = heights[size],
+    down = Math.max(0, Math.sin(-pitch));
+  // An arm and a lean: 1.1 of the visitor's height on the level (at 0.9 a
+  // crate two paces from the start was out of reach by two centimetres),
+  // rising to 1.36 looking down, where the floor comes into reach.
+  const hit = knuckle(eye, h * (down > 0.7 ? Math.min(1.36, 0.96 / down) : 1.1 + 0.37 * down));
+  if (!hit) return false;
+  audio.tap(hit.matter, size);
+  worked.listen('knock', hit);
+  return true;
 }
 $('#climb').onclick = () => {
   use();
@@ -646,14 +839,15 @@ function tag(u = 0, v = 0) {
   for (const b of solids)
     if (ray.ray.intersectBox(b, hit) && hit.distanceTo(eye.position) < impact.distance - 0.005) return false;
   if (impact.distance > sizes[difficulty] * 8.6 + 0.37) {
-    notify('Get a little closer to tag Sal.', 1800);
+    notify('Too far to tag him. Go closer.', 1800);
     return true;
   }
   if (size < difficulty) {
-    notify('Shrink to Sal’s scale to tag him. Press Q.', 2400);
+    notify('You are too big to tag him. Press Q to shrink.', 2400);
     return true;
   }
   won = true;
+  mark('found', { difficulty, seconds, hints, size });
   $('#note').hidden = $('#guide').hidden = true;
   climb.cancel();
   firstEvening();
@@ -693,6 +887,9 @@ function frame(now) {
       if (!won) {
         attempt('movement', () => move(dt));
         attempt('the guide', updateGuide);
+        attempt('achievements', () =>
+          featsTick({ x: eye.position.x, z: eye.position.z, eye: eye.position.y, feet, size, h: heights[size], place: $('h1').textContent, yaw, pitch, clock, hour: day.hour }),
+        );
       } else if (now > celebrateUntil) show('win');
       // Simulated street time and perceived time separate as you shrink.
       // Keep movement, the search timer and Sal's response in real seconds.
@@ -714,7 +911,10 @@ function frame(now) {
       attempt('street life', () => updateStreet(clock, characterTime, streetMotion));
       lens.height = stature;
       lens.quality = quality;
+      attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
+      const stepBack = peep.on && peep.aim();
       draw(clock);
+      if (stepBack) stepBack();
       // Resolution reduction only after sustained slow frames, not during shader startup.
       if (playing && quality > 0.64) {
         slow = Math.max(0, slow + (now - last > 39 ? 1 : -2));
@@ -742,6 +942,7 @@ function resume() {
   audio.pause(false);
   last = performance.now();
 }
+let asked = 0;
 function show(which) {
   if (!ready || (won && which !== 'win')) return;
   paused = true;
@@ -754,18 +955,24 @@ function show(which) {
   const primary = (act, label) => '<button class="wide gold" data-do="' + act + '">' + label + '</button>';
   $('#close').hidden = won;
   if (which === 'menu') {
+    // One thing not yet found, in the list's own words, a different one
+    // each time the menu opens: a stranger learns here that there are
+    // ways in, small places and a station under the street.
+    const open = listed().filter((f) => !f.at && !f.secret && f.family !== 'find');
+    const riddle = open.length ? '<small>' + open[asked++ % open.length].hint + '</small>' : '';
     content.innerHTML =
       '<h2>Paused</h2>' +
       row('play', 'Resume', 'play') +
-      row('new', 'New hiding spot', 'shuffle') +
+      row('help', 'How to play', 'question') +
+      row('feats', '<span>Achievements · ' + tally().join(' of ') + riddle + '</span>', 'scroll') +
+      row('new', 'New hiding place', 'shuffle') +
       row('level', 'Difficulty · ' + modes[difficulty], 'levels') +
-      row('home', 'Return to the start', 'back') +
+      row('home', 'Back to where you started', 'back') +
       row('motion', 'Street motion · ' + (streetMotion ? 'On' : 'Off'), 'clock') +
-      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus') +
-      row('help', 'How to play', 'question');
+      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus');
   } else if (which === 'level') {
     content.innerHTML =
-      '<h2>Difficulty</h2><p>Pick a level to start a new search.</p>' +
+      '<h2>Difficulty</h2><p>Each one starts a new search.</p>' +
       modes
         .map(
           (name, i) =>
@@ -780,27 +987,34 @@ function show(which) {
             '</small></span></button>',
         )
         .join('');
+  } else if (which === 'feats') {
+    content.innerHTML = featsPage() + primary('menu', 'Back');
   } else if (which === 'help') {
     content.innerHTML =
-      '<h2>Searching for Sal</h2><p>Find the cabbie in the yellow checks and flat cap. ' +
+      '<h2>Searching for Sal</h2><p>Sal drives the yellow cab at the curb outside the coffee shop. He is somewhere on this block, in a yellow checked shirt and a flat cap. ' +
       rules[difficulty] +
-      '</p><p><strong>WASD</strong> to walk, Shift to run. Click to capture the mouse, Esc to release it or pause. You can also drag or use the arrow keys to look.</p><p><strong>Q</strong> shrinks you. <strong>E</strong> makes you grow. Time slows as you shrink. At 8 mm, look for gaps around ovens and baseboards.</p><p>Match Sal’s size or go smaller. Click Sal or aim the dot at him and press <strong>F</strong>. Press <strong>H</strong> for a neighbor’s tip, twice for the hiding place and a third time for an arrow. Press again to hide it. Press V to hide or show the interface, R to return to the street and M for sound.</p><p>On touchscreens, steer with the left pad, swipe to look and tap Sal to tag him.</p>' +
+      '</p><p><strong>Walk</strong> with WASD, run with Shift. Click to take the mouse for looking, Esc to let it go or to pause. You can also drag, or turn with the arrow keys.</p>' +
+      '<p><strong>Q</strong> makes you smaller and <strong>E</strong> larger: 1.75 m, 34 cm, 7 cm, 8 mm. The street’s clock runs slower the smaller you are. At 7 cm you pass under a door. At 8 mm you fit the gap behind a baseboard.</p>' +
+      '<p><strong>Z</strong>, a double click or a right click narrows the view for reading something across a room. The wheel changes its power. Do the same again to open it out.</p>' +
+      '<p><strong>F</strong> or a click uses whatever the dot is on: a door, a drawer, a tap, a light switch, a lamp, a ladder, a bell, the payphone. The dot opens into a ring on a thing that will answer once you are nearer. On anything else F raps it with a knuckle. Tag Sal the same way. You have to be his size or smaller.</p>' +
+      '<p><strong>H</strong> asks a neighbor. A second press names the place, a third draws the way and a fourth hides it. V hides this frame, R takes you back to where you started and M is the sound.</p>' +
+      '<p>On a touchscreen, walk with the left pad, swipe to look and tap to use or to tag.</p>' +
       primary('play', 'Resume');
   } else {
     content.innerHTML =
       '<div class="win"><img src="' +
       art.sal +
-      '" alt="Sal"><h2>You found Sal!</h2><p><strong>' +
+      '" alt="Sal"><h2>You found Sal.</h2><p><strong>' +
       spot[0] +
       '</strong></p><p>' +
-      modes[difficulty] +
-      ' · ' +
       time() +
-      ' · ' +
-      hints +
+      ' on ' +
+      modes[difficulty] +
+      ', with ' +
+      (hints ? hints : 'no') +
       ' hint' +
       (hints === 1 ? '' : 's') +
-      '</p>' +
+      '.</p>' +
       primary('new', 'Play again') +
       (difficulty < 2 ? row(String(difficulty + 1), 'Try ' + modes[difficulty + 1], 'levels') : '') +
       '</div>';
@@ -828,7 +1042,7 @@ menu.onclick = (e) => {
   } else if (a === 'home') {
     reset();
     resume();
-  } else if (a === 'help' || a === 'level') show(a);
+  } else if (a === 'help' || a === 'level' || a === 'feats' || a === 'menu') show(a);
   else if (a !== undefined) newRound(+a);
 };
 $('#close').onclick = resume;
@@ -869,10 +1083,17 @@ addEventListener('keydown', (e) => {
   if (/^(Key[WASDQEFH]|Arrow)/.test(e.code)) unlock();
   keys.add(e.code);
   if (e.repeat) return;
+  if (opening) closeCard(/^(Key[WASD]|Arrow)/.test(e.code) ? 2400 : 0);
+  // Walking off, changing size or reaching for the zoom leaves a door viewer.
+  if (peep.on && /^(Key[WASDQEZR]|Arrow)/.test(e.code)) peep.on = null;
   if (e.code === 'KeyV') document.body.classList.toggle('unframed');
+  if (e.code === 'KeyZ') zoom(zoomStep < 0 ? 0 : -1);
   if (e.code === 'KeyQ') resizeBody(1);
   if (e.code === 'KeyE') resizeBody(-1);
-  if (e.code === 'KeyF' && !use()) notify('Aim the center dot at Sal to tag him.', 1600);
+  if (e.code === 'KeyF' && !use() && !rap()) {
+    // Out of arm's length of everything. Say what F is for, twice at most.
+    if (airy++ < 2) notify('The dot opens on things that answer. Walk up to one and press F.', 2600);
+  }
   if (e.code === 'KeyH') hint();
   if (e.code === 'KeyR') {
     reset();
@@ -891,11 +1112,35 @@ let wheelTime = 0;
 view.onwheel = (e) => {
   e.preventDefault();
   if (performance.now() - wheelTime < 320) return;
-  resizeBody(e.deltaY > 0 ? -1 : 1);
+  if (zoomStep >= 0) zoom(Math.max(0, zoomStep + (e.deltaY > 0 ? -1 : 1)));
+  else resizeBody(e.deltaY > 0 ? -1 : 1);
   wheelTime = performance.now();
 };
-let drag = null;
+let drag = null,
+  emptyClick = -1e9,
+  secondButton = -1e9;
+// A click that found nothing to use. Two of them in quick succession zoom.
+// The time is the event's own, taken when the button moved: a frame that
+// ran long between the two clicks must not pull them apart.
+function clickedNothing(e) {
+  const now = e?.timeStamp ?? performance.now();
+  if (now - emptyClick < 350) {
+    emptyClick = -1e9;
+    zoom(zoomStep < 0 ? 0 : -1);
+  } else emptyClick = now;
+}
+// A click with two fingers on a trackpad is the second mouse button. Some
+// browsers report it as a button press, some as a menu request, some both.
+function secondClick(e) {
+  e.preventDefault();
+  const now = e.timeStamp ?? performance.now();
+  if (now - secondButton < 250) return;
+  secondButton = now;
+  zoom(zoomStep < 0 ? 0 : -1);
+}
+view.oncontextmenu = secondClick;
 view.onpointerdown = (e) => {
+  if (e.button === 2) return secondClick(e);
   if (!ready || paused || won || e.button !== 0 || document.pointerLockElement) return;
   unlock();
   playing = true;
@@ -918,15 +1163,16 @@ view.onpointermove = (e) => {
 };
 view.onpointercancel = () => (drag = null);
 view.onpointerup = (e) => {
-  if (paused || won) return;
+  if (paused || won || e.button !== 0) return;
   if (document.pointerLockElement === view) {
-    use();
+    if (!use()) clickedNothing(e);
     return;
   }
   if (!drag || e.pointerId !== drag.id) return;
   const click = drag.n < 6;
   drag = null;
   if (!click || use((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2)) return;
+  clickedNothing(e);
   if (e.pointerType === 'mouse') view.requestPointerLock?.()?.catch(() => notify('Drag to look around.'));
 };
 document.onpointerlockchange = () => {
@@ -955,39 +1201,103 @@ stick.onlostpointercapture = () => {
   joyX = joyZ = 0;
   $('#stick div').style.transform = '';
 };
+// Building the block takes long enough to need a bar. The work stops
+// between stages so the page can draw it. Each stage has its share of the
+// whole wait. On a machine with a graphics card most of a first visit goes
+// on compiling shaders, so 'Light and shadow' has the largest share, and
+// reports its own progress one program at a time.
+const bar = $('#loading b'),
+  stageName = $('#loading small');
+const filled = (f) => (bar.style.transform = 'scaleX(' + clamp(f, 0, 1).toFixed(3) + ')');
+// Wait until the page has drawn, or a moment in a tab nobody is looking at.
+const breathe = () =>
+  new Promise((done) => {
+    const late = setTimeout(done, 150);
+    requestAnimationFrame(() => {
+      clearTimeout(late);
+      setTimeout(done);
+    });
+  });
+const buildTimes = [];
 async function init() {
   $('.avatar img').src = art.sal;
-  await preload();
-  block();
-  shops();
-  street();
-  litter();
-  pigeons();
-  furnishSidewalk();
-  underways();
-  stationWorks();
-  indexBlock();
-  finish();
-  atmosphere();
-  reflections();
-  updateStreet = animateStreet();
-  markRoute = lastSteps();
-  updateDetails = streetScale();
-  updateDetails(0);
-  sal = person('sal', 1.73, 0, 0, 0);
-  lens.subject = sal;
-  ready = true;
-  resize();
-  newRound(0);
-  draw(0);
+  listenTo(audio);
+  lineSetup({ fits, footing, audio, notify });
+  featsUI(document, audio);
+  buildTimes.push(['Unpacking', Math.round(performance.now())]);
+  const stages = [
+    // Every handwriting face is loaded before the first canvas is painted:
+    // a sheet drawn before its face arrives keeps the fallback for good.
+    ['Paint and paper', 1, async () => (await inkwell(), preload())],
+    ['Brick, glass and eight front doors', 12, (part) => block(part)],
+    ['The shops', 1, shops],
+    [
+      'The street',
+      3,
+      () => {
+        street();
+        litter();
+        pigeons();
+        furnishSidewalk();
+        washLine();
+        duet();
+      },
+    ],
+    [
+      'Under the street',
+      1,
+      () => {
+        underways();
+        stationWorks();
+        claudecode();
+        indexBlock();
+      },
+    ],
+    ['Putting it all in place', 9, finish],
+    ['Light and shadow', 60, (part) => warm(part, breathe)],
+    [
+      'The neighbors',
+      13,
+      () => {
+        atmosphere();
+        reflections();
+        updateStreet = animateStreet();
+        wire(lights, setGlint);
+        markRoute = lastSteps();
+        updateDetails = streetScale();
+        updateDetails(0);
+        sal = person('sal', 1.73, 0, 0, 0);
+        lens.subject = sal;
+        ready = true;
+        resize();
+        newRound(0);
+        draw(0);
+      },
+    ],
+  ];
+  const whole = stages.reduce((sum, stage) => sum + stage[1], 0);
+  let done = 0;
+  for (const [name, share, work] of stages) {
+    stageName.textContent = name;
+    await breathe();
+    const began = performance.now();
+    await work(async (part) => {
+      filled((done + share * part) / whole);
+      await breathe();
+    });
+    done += share;
+    filled(done / whole);
+    buildTimes.push([name, Math.round(performance.now() - began)]);
+  }
+  await breathe();
+  buildTimes.push(['In all', Math.round(performance.now())]);
   $('#loading').remove();
-  if (matchMedia('(pointer:coarse)').matches) notify('Left pad to walk · Swipe to look · Tap Sal to tag him');
-  else if (innerWidth < 980) notify('WASD to walk · Q/E to change size · F to tag Sal');
+  openCard(matchMedia('(pointer:coarse)').matches);
   last = performance.now();
   requestAnimationFrame(frame);
 }
 const gameReady = init();
 gameReady.catch((e) => {
-  $('#loading').textContent = e.message;
+  $('#loading').textContent = 'Could not build the street. ' + e.message;
   console.error(e);
 });

@@ -1,3 +1,5 @@
+import { hand } from './handwriting.js';
+import { hung } from './market/answers.js';
 import * as T from 'three';
 import {
   add,
@@ -56,7 +58,7 @@ const labels = [
     'Pear',
     'Peach',
   ],
-  ['Dark Roast', 'Assam', 'Espresso', 'Ginger', 'Café', 'Jasmine', 'Chai', 'Tea', 'Cocoa', 'Chicory'],
+  ['Dark Roast', 'Assam', 'Espresso', 'Ginger', 'Decaf', 'Jasmine', 'Chai', 'Irish Breakfast', 'Cocoa', 'Chicory'],
   [
     'Oat Bran',
     'Rice Crisps',
@@ -91,9 +93,9 @@ const labels = [
     'Anchovies',
     'Chickpeas',
     'Black Beans',
-    'Hearts',
+    'Artichokes',
   ],
-  ['Ginger Ale', 'Birch', 'Cola', 'Fizz', 'Arancia', 'Soda', 'Coffee', 'Lime', 'Sour', 'Lemon'],
+  ['Ginger Ale', 'Birch Beer', 'Cola', 'Cream Soda', 'Arancia', 'Seltzer', 'Coffee Soda', 'Lime', 'Celery Tonic', 'Lemon'],
 ];
 const cities = ['MOLINO', 'SHADY LANE', 'RAVEN', 'DAYLIGHT', 'FIORINO', 'Bella Casa', 'PIER 5'];
 const hues = [
@@ -176,7 +178,7 @@ function artwork(c, i, r) {
     c,
     '#fffce4',
     'bold 16px Arial',
-    ['IMPORTED', '12 OZ', 'FAMILY RECIPE', 'NEW YORK'][a % 4],
+    ['NET WT 16 OZ (454 g)', 'PRODUCT OF ITALY', 'STORE IN A COOL PLACE', 'PACKED IN BROOKLYN'][a % 4],
     120,
     221,
     160,
@@ -404,7 +406,7 @@ export function delicatessen() {
   }
   line(-1.697, 2.994, -0.144, 1.712, 2.994, -0.144, 0.022, brass);
   line(-1.324, 3.212, -0.721, 1.284, 3.212, -0.721, 0.012, brass);
-  for (let j = 0; j < 9; j++) sausage(-0.682 + j * 0.167, 3.211, -0.721);
+  for (let j = 0; j < 9; j++) hung(-0.682 + j * 0.167, 3.211, -0.721, j, () => sausage(-0.682 + j * 0.167, 3.211, -0.721));
   for (let s of [-1, 1]) {
     dairy(s * 1.013, 2.994, -0.144);
     dairy(s * 1.32, 2.994, -0.144);
@@ -419,10 +421,12 @@ export function delicatessen() {
   // Ticket 43 is next up. Benny tears the number tabs along the V.
   group(-1.303, 1.483, -0.147, -0.221, () => {
     pole(0, 0.12, 0, 0.019, 0.242, iron);
-    add('pole', 0, 0.271, 0, 0.231, 0.117, 0.231, 0xd3442b, 'white', 0, 0, pi / 2);
+    // A Turn-O-Matic wheel, the roll of tickets showing through its sides.
+    add('pole', 0, 0.271, 0, 0.17, 0.08, 0.17, 0xd3442b, 'white', 0, 0, pi / 2);
+    for (const s of [-1, 1]) add('pole', s * 0.0405, 0.271, 0, 0.11, 0.003, 0.11, 0xf1e6c8, 'white', 0, 0, pi / 2);
     box(0, 0.242, 0.089, 0.118, 0.088, 0.087, 0xc63a1f, 'white', 0, 0.182);
     box(0, 0.236, 0.134, 0.094, 0.013, 0.027, 0x221c14);
-    add('pole', -0.061, 0.271, 0, 0.061, 0.012, 0.061, brass, 'white', 0, 0, pi / 2);
+    add('pole', -0.046, 0.271, 0, 0.04, 0.012, 0.04, brass, 'white', 0, 0, pi / 2);
     print(
       0,
       0.212,
@@ -434,13 +438,7 @@ export function delicatessen() {
       -0.735,
     );
   });
-  group(-0.889, 1.481, -0.535, 0, () => {
-    for (let s of [-1, 1]) box(s * 0.303, 0.122, 0, 0.024, 0.239, 0.043, iron);
-    add('pole', 0, 0.179, 0, 0.188, 0.577, 0.188, cream, 'white', 0, 0, pi / 2);
-    box(0, 0.031, -0.104, 0.617, 0.009, 0.173, 0xffebbf);
-    line(-0.305, 0.053, -0.129, 0.305, 0.053, -0.129, 0.008, brass);
-    add('pole', 0, 0.178, 0, 0.033, 0.64, 0.033, 0x714422, 'white', 0, 0, pi / 2);
-  });
+  // The paper roll is built with the counter's front: market/first-counter.js.
   // Condiments and stacks of prepared paper. A length of red and
   // white butcher's twine is still looped over the brass handle.
   for (let j = 0; j < 42; j++) {
@@ -462,7 +460,6 @@ export function delicatessen() {
     const at = (q) => [0.804 + 0.282 * q, 1.569 - 0.073 * sin(q * pi), -0.376 + 0.073 * q];
     line(...at(t), ...at(v), 0.0021, j % 2 ? red : cream);
   }
-  box(-0.317, 1.483, -0.736, 0.673, 0.006, 0.211, 0xe9d9b6);
 }
 const dark = 0x242420,
   red = 0xc73921;
@@ -518,9 +515,10 @@ export function restock() {
       box(0, y, 0.415, 0.378, 0.191, 0.062, oak);
       plate('grocer', i + 2, 0, y, 0.448, 0.369, 0.184);
     }
-    till(0, 0.916, 0, 0.759, 0x474340);
+    till(0, 0.916, 0, 0.759, 0x474340, '6.87');
   });
-  group(-10.331, 0, -1.994, 0.139, () => {
+  // Moved up by the door when the freezer came in.
+  group(-5.95, 0, 5.92, -0.08, () => {
     solid(0, 0.305, 0, 0.857, 0.619, 0.486);
     for (let k = -3; k <= 3; k++) box(0.142 * k, 0.053, 0, 0.132, 0.096, 0.493, 0xb68b65, 'wood');
     for (let x of [-0.221, 0.177]) {
@@ -557,8 +555,8 @@ export function restock() {
     (c, w, h) => {
       c.fillStyle = '#1b2923';
       c.fillRect(0, 0, w, h);
-      ink(c, '#f2cb64', 'italic bold 64px Georgia', 'Soup today', 25, 87, 420);
-      ink(c, '#fff3da', 'bold 43px Georgia', 'LENTIL & THYME', 27, 154, 453);
+      ink(c, '#f2cb64', hand('benny at the deli counter', 64, 'chalk'), 'Soup today', 25, 87, 420);
+      ink(c, '#fff3da', hand('benny at the deli counter', 46, 'chalk'), 'LENTIL & THYME', 27, 154, 453);
       c.strokeStyle = '#e1e7ca';
       c.lineWidth = 6;
       c.beginPath();
@@ -566,7 +564,7 @@ export function restock() {
       c.lineTo(462, 183);
       c.stroke();
       for (let [j, t] of ['CUP  4    /   BOWL  6', 'HEROES ON SEEDS', 'ASK FOR A PICKLE'].entries())
-        ink(c, j === 1 ? '#edb1a0' : '#e9eedf', 'italic bold 36px Georgia', t, 28, 263 + j * 69);
+        ink(c, j === 1 ? '#edb1a0' : '#e9eedf', hand('benny at the deli counter', 38, 'chalk'), t, 28, 263 + j * 69);
       stains(c, r, 1603, w, h);
     },
     false,
@@ -802,7 +800,7 @@ export function readingRoom() {
     0.042,
     '#ae8352',
     '#503624',
-    'Georgia',
+    'hand:wm doyle plasterer 1871:pencil',
     0,
     -0.011,
   );

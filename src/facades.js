@@ -9,6 +9,14 @@ import { label } from './block.js';
 import { floors, roof } from './geography.js';
 import { row, baysFor, gaps, rake, roofRun } from './addresses.js';
 import { hands } from './time.js';
+import { coalHole } from './eggs/coal-hole.js';
+import { triangle } from './eggs/triangle.js';
+import { scraper } from './eggs/scraper.js';
+import { riser } from './eggs/riser.js';
+import { chimneyPebble } from './eggs/chimney.js';
+import { weathervane } from './eggs/weathervane.js';
+import { telescope } from './eggs/telescope.js';
+import { shopBell } from './eggs/shopbell.js';
 const iron = 0x292827,
   cast = 0x313432,
   bronze = 0xb78249,
@@ -472,8 +480,16 @@ export function facade(id) {
   group(0, roof, 0, 0, () => {
     headhouse(id);
     rooftopWorks(id);
+    chimneyPebble(id);
+    weathervane(id);
+    telescope(id);
   });
   backyard(id);
+  coalHole(id);
+  triangle(id);
+  scraper(id);
+  riser(id);
+  shopBell(id);
   cornice(b);
   returns(b);
 }

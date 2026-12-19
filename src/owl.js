@@ -30,7 +30,10 @@ import {
 import { variation } from './street-trees.js';
 import { eased } from './edges.js';
 import { lookingGlass } from './mirrors.js';
+import { stemware, liftDrink, brushes } from './owl/answers-49.js';
 import { handhold } from './perches.js';
+import { hangOn } from './art/hanging.js';
+import { kit, strings, microphone } from './owl/stage.js';
 const { sin, cos } = Math;
 const rose = 0x983b35,
   amber = 0xd2882c,
@@ -95,8 +98,7 @@ function bass() {
     -3.928,
     0.801,
     () => {
-      solid(0, 0.812, 0, 0.575, 1.17, 0.251);
-      solid(0, 0.217, -0.052, 0.221, 0.077, 0.151);
+      const body = [solid(0, 0.812, 0, 0.575, 1.17, 0.251), solid(0, 0.217, -0.052, 0.221, 0.077, 0.151)];
       pole(0, 0.151, -0.083, 0.011, 0.29, silver);
       ball(0, 0.02, -0.083, 0.047, 0.038, 0.047, black);
       add('bassBody', 0, 0, -0.166, 1, 1, 1, 0xa55a23, 'wood');
@@ -136,6 +138,7 @@ function bass() {
         line(j * 0.019, 0.396, 0.082, j * 0.026, 0.641, 0.107, 0.002, brass, 'twig');
         line(j * 0.026, 0.641, 0.107, j * 0.013, 1.672, 0.049, 0.0017, silver, 'twig');
       }
+      strings(body);
     },
     1,
     -0.087,
@@ -175,6 +178,7 @@ function mic() {
       );
     }
     line(-0.086, 0.009, 0.093, -0.014, 1.421, -0.033, 0.005, black);
+    microphone();
   });
 }
 function cocktail(x, y, z, note = false) {
@@ -218,7 +222,7 @@ function cocktail(x, y, z, note = false) {
       box(0, 0, 0, 0.117, 0.003, 0.109, 0xc19d6f);
       flat(
         'owlnine',
-        'Watched you walk|out at 9:15.|Tell him I|already knew.|— A',
+        '2nd set|Theo sits in on 3|June takes 2nd chorus|on NEXT TRAIN|ask Vic re: Sat. money',
         0,
         0.0016,
         0,
@@ -226,7 +230,7 @@ function cocktail(x, y, z, note = false) {
         0.105,
         '#efd2a6',
         '#402027',
-        'cursive',
+        'hand:napkin at the night owl bar',
       );
     });
   });
@@ -243,22 +247,22 @@ function rack() {
       c.lineWidth = 4;
       c.strokeRect(10, 10, 220, 220);
       ellipse(c, 120, 62, r(20, 43), 31, fg);
-      ink(c, bg, 'bold italic 33px Georgia', String(1864 + i), 120, 71, 65, 'center');
+      ink(c, bg, 'bold italic 33px Georgia', String(2014 + ((i * 7 + Math.floor(i / 10) * 3) % 10)), 120, 71, 65, 'center');
       ink(
         c,
         fg,
         i % 2 ? 'bold 43px Georgia' : 'italic 39px Georgia',
         [
-          'FERRY',
-          'Moore',
-          'EL CAPITÁN',
-          'PARK ROW',
-          'ARGOS',
-          'R O S E',
-          'N. SEAS',
-          'Baron',
-          'FONTANA',
-          'KING',
+          'BARBERA',
+          'Rioja',
+          'CÔTES DU RHÔNE',
+          'CHIANTI',
+          'MALBEC',
+          'R O S A T O',
+          'RIESLING',
+          'Sancerre',
+          'NERO D’AVOLA',
+          'CABERNET',
         ][i % 10],
         120,
         145,
@@ -269,7 +273,7 @@ function rack() {
         c,
         fg,
         '24px Arial',
-        ['HUDSON', 'TRENTON', 'LONDON', 'PARIS', 'LEÓN', 'ROMA'][Math.floor(i / 10) % 6],
+        ['PIEMONTE', 'CRIANZA', 'RHÔNE', 'TOSCANA', 'MENDOZA', 'ABRUZZO', 'FINGER LAKES', 'LOIRE', 'SICILIA', 'NORTH FORK'][i % 10],
         120,
         193,
         206,
@@ -329,11 +333,14 @@ function rack() {
     for (let x of [-0.337, -0.171, 0, 0.171, 0.337]) {
       line(x, 2.649, 0.021, x, 2.649, 0.337, 0.009, brass);
       line(x + 0.058, 2.649, 0.021, x + 0.058, 2.649, 0.337, 0.009, brass);
-      pole(x + 0.028, 2.665, 0.251, 0.042, 0.007, silver);
-      pole(x + 0.028, 2.609, 0.251, 0.004, 0.111, silver);
-      ball(x + 0.028, 2.509, 0.251, 0.099, 0.129, 0.099, 0xe3d2b8, 'white', 'bottleglass');
-      ring(x + 0.028, 2.466, 0.251, 0.043, 0.00158, silver, pi / 2);
     }
+    // They ring and swing under a finger (owl/answers-49.js).
+    stemware([-0.309, -0.143, 0.028, 0.199, 0.365], (x) => {
+      pole(x, 2.665, 0.251, 0.042, 0.007, silver);
+      pole(x, 2.609, 0.251, 0.004, 0.111, silver);
+      ball(x, 2.509, 0.251, 0.099, 0.129, 0.099, 0xe3d2b8, 'white', 'bottleglass');
+      ring(x, 2.466, 0.251, 0.043, 0.00158, silver, pi / 2);
+    });
   });
 }
 
@@ -378,21 +385,23 @@ export function club() {
     for (let j of [-1, 0, 1]) cocktail(0.872 * j + 0.17, 1.15, 0.181);
   });
   for (let [j, x] of [0.692, 1.779, 2.848].entries())
-    framed([1, 3, 2][j], x, 2.027 + 0.178 * cos(j * 3), -7.712, 0.994, 0, brass);
+    if (!hangOn('owl:back' + j, x, 1.98, -7.714, 0, 0.8, 1.12)) framed([1, 3, 2][j], x, 2.027 + 0.178 * cos(j * 3), -7.712, 0.994, 0, brass);
   // Gold line around each picture, with milk-glass sconces above.
   for (let x of [0.901, 2.73]) {
     line(x, 2.866, -7.86, x, 2.866, -7.48, 0.016, brass);
     pole(x, 2.971, -7.473, 0.09, 0.214, 0xffbc71, 'white', 'glow');
     ring(x, 3.078, -7.473, 0.094, 0.009, bronze, pi / 2);
   }
-  cocktail(-4.03, 1.363, -6.208);
+  liftDrink(() => cocktail(-4.03, 1.363, -6.208));
   // Snare brushes.
-  for (let dx of [-0.049, 0.058]) {
-    let z = -2.21 + 0.587 + dx;
-    line(-3.727, 0.616, z, -3.599, 0.616, z - 0.011, 0.009, black);
-    for (let t = -4; t <= 4; t++)
-      line(-3.599, 0.616, z - 0.011, -3.483, 0.614, z + t * 0.01, 0.001, silver, 'twig');
-  }
+  brushes(-3.727, 0.616, -2.21 + 0.587, () => {
+    for (let dx of [-0.049, 0.058]) {
+      let z = -2.21 + 0.587 + dx;
+      line(-3.727, 0.616, z, -3.599, 0.616, z - 0.011, 0.009, black);
+      for (let t = -4; t <= 4; t++)
+        line(-3.599, 0.616, z - 0.011, -3.483, 0.614, z + t * 0.01, 0.001, silver, 'twig');
+    }
+  });
   // A little standing-room table to the piano player's right.
   group(-1.714, 0, -6.464, 0.09, () => {
     pole(0, 0.48, 0, 0.027, 0.942, black);
@@ -400,7 +409,7 @@ export function club() {
     pole(0, 0.962, 0, 0.391, 0.056, 0x774324, 'wood');
     solid(0, 0.481, 0, 0.057, 0.962, 0.057);
     solid(0, 0.962, 0, 0.717, 0.056, 0.721);
-    cocktail(0.055, 0.99, 0.093, true);
+    liftDrink(() => cocktail(0.055, 0.99, 0.093, true));
     pole(0.128, 1.056, -0.18, 0.048, 0.132, 0xad2926);
     ball(0.126, 1.14, -0.18, 0.024, 0.046, 0.019, 0xffba70, 'white', 'glow');
   });
@@ -626,7 +635,7 @@ export function traps() {
   box(0.491, 0.006, -0.577, 0.011, 0.011, 0.012, 0x9899a1);
   flat(
     'owlSet',
-    'PARK ROW   /   TWO SETS|1     SUNDAY COAT    Bb|2    THE NEXT TRAIN   F|3     BLUE HOUR    Ab|4     THREE DOWN   C|       June on piano',
+    'JUNE LEE TRIO   /   TWO SETS|1     SUNDAY COAT    Bb|2    THE NEXT TRAIN   F|3     BLUE HOUR    Ab|4     THREE DOWN   C|       June on piano',
     -0.313,
     0.0012,
     -0.514,
@@ -634,9 +643,10 @@ export function traps() {
     0.239,
     '#e8cc90',
     '#251b17',
-    'Courier',
+    'hand:night owl drummer:felt',
     2.842,
   );
   for (let k of [-1, 1])
     box(-0.313 + 0.028 * k, 0.0014, -0.514 - 0.107 * k, 0.049, 0.00074, 0.022, 0x766a59, 'white', 0.157 * k);
+  kit();
 }

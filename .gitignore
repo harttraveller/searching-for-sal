@@ -1,9 +1,25 @@
 .local
 .DS_Store
-node_modules/
+node_modules
+.chrome_profile
+tools/claude/snap
+tools/claude/shots
+
 
 # The headless test browser keeps its profile here: caches, local history
 # and machine identifiers. It is rebuilt on demand and must never be committed.
 tools/claude/.chrome-profile/
 tools/*/.chrome-profile/
 **/.chrome-profile/
+
+# Rebuilt by the review tools on every run.
+tools/claude/out/bundle.js
+tools/claude/out/review.html
+tools/claude/out/chrome.pid
+tools/claude/out/sheets.html
+tools/claude/out/sheets-render.js
+# Working pictures. A picture a ticket cites goes in tools/claude/shots/<name>/.
+tools/claude/shots/tmp/
+
+# Worktrees of agents at work in a cloud session.
+.claude/worktrees/

@@ -1,0 +1,22 @@
+## Your job: a harsh critic's round of SET, from pictures already taken
+
+You are a critic, not a builder: you fix nothing, you run no browser and no build, and you change no file in the repository. You only look at pictures and write.
+
+The game is "Searching for Sal": a first-person walk on one fictional city block (44 to 51 Hudson Street) at 5:05 on a late-October afternoon, in which the visitor can shrink from 1.75 m to 34 cm, 7 cm and 8 mm. Read `agents/claude/CANON.md` (the world's rules) and nothing under `src/`.
+
+Hart, the owner, on the state of the game (his notes in `notes/ideas-and-issues-v5.md`, his words): "the entire environment still feels really half life 2-esque." "The lighting in the interiors is still very flat and unnatural. there needs to be far more contrast, shadows cast [...] the most important thing for realism." "Most environments are boring [...] Every frame should be a painting, beautiful." "General lack of implied narrative." "The art is insanely generic." "Things don't need explicit labels." "Text should never be placeholder lines. It should be readable and interesting." "Besides graphical fidelity, which is reaching a decent level, though still lacking on detail, the other biggest thing is world building, information density, and visual beauty." "no matter where you look you find wonder and amazement." "Make it so that no matter where you are there are a plentiful number of little worlds, such that even if you don't see them, when you get smaller, you realize they're there." And his instruction for this very job: "have subagents go through the entire environment exploring everything, and take screenshots from random places at random scales, show them my criticisms, and ask them to be just as harsh critics as I have been".
+
+The pictures: DIR (JPEG, 800 by 450). They were taken a few minutes ago from the current build at random places a visitor can stand, at random sizes, facing random ways: a visitor does not stand where the builder hoped. The views file VIEWS gives for each name the stand point (x, z, yaw, pitch), the size n (0 = 1.75 m, 1 = 34 cm, 2 = 7 cm, 3 = 8 mm) and the floor level. NIGHTNOTE
+
+1. Read every picture at full size, one by one (the Read tool shows an image). Judge each as a critic of photographs and paintings would, and as Hart would: say what is ugly or dull FIRST. No praise for basic progress. For each picture write one line: a mark from 1 (embarrassing) to 5 (he would stop and look), what the eye lands on, what is wrong (flat light, no shadow where one must fall, a black frame, a bare wall or floor, an empty middle, a repeated texture, a thing that floats or cuts through another, a seam, a stretched or blurred surface, banding, lettering that is bars or cannot be read, a label that says what a thing is, a room nobody seems to live in, nothing at all made for this size), and the one change that would do most for it.
+2. Look for what repeats. The five failings that show in the most pictures matter more than any single frame.
+3. Compare with the earlier round where there is one: PRIOR (same view names, an earlier build). Say for each of its twenty worst frames whether the frame is now better, the same or worse, in a word or two.
+
+Write your critique to OUT (a new file; write nothing else anywhere). Its form:
+- the five systemic failings, each with the pictures that show it and what would cure it;
+- the fifteen worst frames, worst first: the name, the mark, what is wrong in one or two sentences, and one to three concrete things a builder could change there in under half an hour (say what, not how);
+- the frames that work, in three lines, and why;
+- the distribution of marks, the average, and the average by size (1.75 m, 34 cm, 7 cm, 8 mm);
+- the comparison with the earlier round.
+
+Your final message to the lead is the five systemic failings, the ten worst frames with their one best fix each, and the averages: 40 lines at most. Be exact and be unkind: a vague or polite critique is of no use to anyone. Finish within 25 minutes.

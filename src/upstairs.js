@@ -6,11 +6,13 @@ import { bijou } from './homes/bijou.js';
 import { mina } from './homes/fortyeight.js';
 import { rooms, interior } from './homes/interiors.js';
 import { places } from './homes/places.js';
+import { floorsFlat } from './floors/flats.js';
 import { insideReturn } from './returns.js';
 import { skylightCut } from './towers.js';
 import { baysFor, gaps, roofRun, rake } from './addresses.js';
 import { apartmentWindows } from './sashes.js';
 import { second, artFor } from './homes/editions.js';
+import { hangOn } from './art/hanging.js';
 import { ruth } from './homes/ruth.js';
 import { printArt, keepsakes } from './keepsakes.js';
 import { workroom, studios, flat } from './flats.js';
@@ -24,23 +26,31 @@ import { world, top, floors, building as index, floorIndex } from './geography.j
 import { stairsPath, entryPaths } from './route.js';
 import { stairs } from './landings.js';
 import { section } from './render.js';
+import { roomEggs } from './eggs/rooms.js';
 import { suites, suiteName } from './suites.js';
 const oak = 0xe2af79,
   dark = 0x372c27;
+// The first entry is the name on the second-floor bell at 44 to 51.
 const homes = [
-  ['The Projectionist', 0x78292e, 0xbcaa87, 'LAST SHOW', 'BIJOU'],
-  ['The Navigator', 0x23485a, 0xcdc6b2, 'NORTH RIVER', 'PIER 46'],
-  ['The Painter', 0x30675d, 0xb9aa8b, 'SOHO', 'ART CLUB'],
-  ['The Watchmaker', 0x304048, 0xc1a785, 'STARS', '23:15'],
-  ['The Tailor', 0x8f4351, 0xeac9aa, 'GARMENT', 'DISTRICT'],
-  ['The Pianist', 0x503e58, 0xba926c, 'BLUE HOUR', 'LIVE'],
-  ['The Writer', 0x9c613b, 0xd9cbaf, 'LETTERS', 'NEW YORK'],
-  ['The Conductor', 0x395040, 0xc9b694, 'GRAND', 'CENTRAL'],
+  ['Ellison', 0x78292e, 0xbcaa87, 'THE BIJOU', 'MIDNIGHTS FRI · SAT'],
+  ['Byrne', 0x23485a, 0xcdc6b2, 'PIER 46', 'REGATTA SEPT. 12'],
+  ['Mora', 0x30675d, 0xb9aa8b, 'PRINT FAIR', 'SPRING ST. · OCT 3–4'],
+  ['Bell', 0x304048, 0xc1a785, 'CLOCK FAIR', 'HOTEL PENN · APRIL 1994'],
+  ['Adler', 0x8f4351, 0xeac9aa, 'ILGWU', 'LOCAL 89 · MAY DAY'],
+  ['Lee', 0x503e58, 0xba926c, 'NIGHT OWL', 'JUNE LEE TRIO'],
+  ['North', 0x9c613b, 0xd9cbaf, 'BOOK FESTIVAL', 'BOROUGH HALL · SEPT. 20'],
+  ['Vega', 0x395040, 0xc9b694, 'HUDSON LINE', 'METRO-NORTH'],
 ];
+// What the heading and the hints call each level, counted the way the
+// door plates count: the shop is the first floor.
+export const storeys = ['1st floor', '2nd floor', '3rd floor', '4th floor', 'roof'];
+// '44 Hudson, 2nd floor, Ellison': the house, the floor, the name on the
+// bell. In a shared flat the name is given only inside a tenant's own room.
 export function apartmentName(i, left, u, depth, y) {
   const id = index(i, left),
-    level = floorIndex(y) - 1;
-  return level > 0 ? suiteName(id, level, u, depth) : homes[id][0];
+    level = Math.min(2, floorIndex(y) - 1);
+  const who = level > 0 ? suiteName(id, level, u, depth) : homes[id][0];
+  return 44 + id + ' Hudson, ' + storeys[level + 1] + (who ? ', ' + who : '');
 }
 export const upstairsHides = [];
 // At medium scale the third-floor rooms are accessible without shrinking
@@ -238,7 +248,7 @@ export function apartment(i, left) {
     const way = [ground.outside, ground.inside];
     for (let l = 0; l < j; l++) way.push(...stairsPath({ i, left }, l));
     const spot = [
-      'Floor ' + (j + 1) + ' • ' + description,
+      description[0].toUpperCase() + description.slice(1),
       ...world(i, left, u, d),
       ...way,
       door.outside,
@@ -248,7 +258,7 @@ export function apartment(i, left) {
     upstairsHides.push(spot);
     if (j === 2 && visits.has(id)) {
       const [note, x, z] = visits.get(id);
-      const visit = [note + ' on floor 3', ...world(i, left, x, z), ...spot.slice(3)];
+      const visit = [note, ...world(i, left, x, z), ...spot.slice(3)];
       visit.floor = spot.floor;
       visit.difficulty = 1;
       upstairsHides.push(visit);
@@ -266,6 +276,8 @@ export function apartment(i, left) {
           if (j === 3 && id === 2) fern();
           if (j === 3 && id === 6) darkroom();
           if (id === 1) (j === 2 ? twins : sewing)();
+          roomEggs(id, j);
+          floorsFlat(id, j);
         }),
       );
     }
@@ -275,6 +287,7 @@ export function apartment(i, left) {
     const [, , , , , , sx, sz, sy, scale] = studios[id];
     flat(id, accent, plaster);
     keepsakes(id, accent);
+    roomEggs(id, 1);
     if (id === 4) {
       mina();
       pedalThread();
@@ -319,6 +332,7 @@ export function apartment(i, left) {
     if ([1, 4, 5].includes(id))
       for (let j = 0; j < 2; j++) {
         let v = -3.01 + j;
+        if (hangOn(second[id] + ':side' + j, 4.844 - 0.017 + 0.002, 1.78, v, -pi / 2, 0.754, 0.974)) continue;
         plane(4.844, 1.78, v, 0.754, 0.974, cream, artFor(second[id], j ? 2 : 0), -pi / 2);
         for (let a of [-1, 1]) box(4.816, 1.78 + a * 0.5, v, 0.05, 0.037, 0.823, brass);
       }
@@ -388,5 +402,6 @@ export function apartment(i, left) {
       ball(-1.91, 1.31, -1.535, 0.128, 0.109, 0.128, cream, 'white', 'glow');
       glow(-1.91, 1.297, -1.535, 0.55);
     });
+    floorsFlat(id, 1);
   });
 }

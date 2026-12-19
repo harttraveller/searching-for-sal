@@ -1,5 +1,7 @@
 import { striping } from './striping.js';
-import { groundLife } from './ground-life.js';
+import { groundLife, overSlot } from './ground-life.js';
+import { antTraffic, onTrail, smallPool } from './ants.js';
+import { underLeaves } from './underleaf.js';
 // Build only a few metres of sub-centimetre scenery. Each square metre gets
 // its own random stream, so objects never change when a cell is revisited.
 import * as T from 'three';
@@ -35,6 +37,7 @@ export function streetScale() {
     chip = batch(shapes.box, 1000),
     reed = batch(shapes.spear, 1300, 'white', 'petal');
   const shades = [0x664e3c, 0x947254, 0x7d6e5c, 0xa69780, 0x484139, 0xc6b398];
+  const skip = () => {};
   let last, seed;
   const rng = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const pick = (colors) => colors[Math.floor(rng() * colors.length)];
@@ -52,8 +55,11 @@ export function streetScale() {
       if (indoors && address(x, z).depth > 7.75) continue;
       if (level && x > -4 && x < 15.35) continue;
       const yaw = rng() * 2 * pi;
+      // Over a letter box in a shop floor the piece is drawn for and thrown
+      // away, so the rest of the square metre keeps its places.
+      const over = (indoors && !level && overSlot(x, z, 0.01)) || (!indoors && !level && onTrail(x, z));
       if (k % 13 === 3) {
-        chip(
+        (over ? skip : chip)(
           x,
           y + r * 0.18,
           z,
@@ -63,7 +69,8 @@ export function streetScale() {
           pick(indoors ? [0xdb975a, 0xe3c398, 0x95622b] : [0xca6923, 0x322416, 0x996235, 0xdfbe92]),
           yaw,
         );
-      } else pebble(x, y + r * 0.19, z, 1.35 * r, r * 0.71, r * 0.976, pick(shades), yaw, 0, rng() - 0.5);
+      } else
+        (over ? skip : pebble)(x, y + r * 0.19, z, 1.35 * r, r * 0.71, r * 0.976, pick(shades), yaw, 0, rng() - 0.5);
     }
     if (indoors || level) return;
     // Clover and grass take root in the expansion joints between slabs.
@@ -75,7 +82,9 @@ export function streetScale() {
         const angle = 2.4 * b,
           xx = x + 0.067 * Math.cos(angle),
           size = 0.009 + 0.04 * rng();
-        reed(
+        // Only where the joint stays damp: in patches, not a ruled line.
+        const damp = Math.sin(xx * 1.7 + z * 0.9) * Math.sin(xx * 0.63 - z * 2.1 + 1.3) > 0.28;
+        (damp ? reed : skip)(
           xx,
           -0.003,
           z,
@@ -89,10 +98,16 @@ export function streetScale() {
       }
     }
   }
-  const grit = groundLife(scene, shapes, material, textures);
+  const grit = groundLife(scene, shapes, material, textures, onTrail),
+    ants = antTraffic();
   return (feet) => {
     paint(eye.position, feet);
     grit(eye.position, feet);
+    const life = smallPool();
+    life.begin();
+    ants(eye.position, feet);
+    underLeaves(eye.position, feet);
+    life.end();
     const p = eye.position,
       active = p.y - feet < 0.56 && feet > -0.15;
     for (const mesh of layers) mesh.visible = active;
