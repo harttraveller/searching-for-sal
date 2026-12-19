@@ -15,9 +15,9 @@ import { catalog } from './catalog.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const asset = catalog.find((a) => a.id === params.get('asset')) ?? catalog[0];
+const asset = finder(catalog);
 document.title = asset.name + ' · Asset studio';
-finder(catalog, asset);
+
 $('shop').textContent = asset.group;
 $('source').textContent = asset.source + (asset.fn ? ' · ' + asset.fn + '()' : '');
 

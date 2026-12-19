@@ -133,6 +133,73 @@ try {
   await page.click('#clear');
   await page.keyboard.press('Escape');
   console.log('Pass, fail, undo, queue completion and saved filters passed.');
+  // The previous test left two marks. A fresh browser has neither, so the
+  // handoff must carry the original split independently of local decisions.
+  const queueIds = (tab) => tab.$$eval('#asset option', (options) => options.map((o) => o.value));
+  const other = await browser.createBrowserContext();
+  try {
+    await page.click('#reviewers');
+    await page.evaluate(() =>
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: (link) => {
+            window.queueLink = link;
+          },
+        },
+      }),
+    );
+    await page.click('[aria-label="Copy link for Adam"]');
+    const link = await page.evaluate(() => window.queueLink);
+    await navigate(() => page.click('#members div:first-child button:first-child'));
+    const hart = await queueIds(page);
+    const adamPage = await other.newPage();
+    await adamPage.goto(link);
+    await adamPage.waitForFunction(() => document.getElementById('loading').hidden);
+    const adam = await queueIds(adamPage);
+    assert.equal(await adamPage.$eval('#reviewers', (e) => e.textContent), 'Adam');
+    assert(Math.abs(hart.length - adam.length) <= 1);
+    assert.equal(hart.length + adam.length, ids.length - 2);
+    assert.deepEqual(new Set([...hart, ...adam]), new Set(ids.filter((id) => id !== first && id !== third)));
+    const voted = await page.$eval('#asset', (e) => e.value);
+    assert(hart.includes(await press('f')));
+    assert.deepEqual(await queueIds(page), hart);
+    // Merge one teammate mark. Duplicate, conflicting and unknown rows
+    // must leave existing local decisions intact.
+    const file = path.join(dir, 'teammate.json');
+    writeFileSync(
+      file,
+      JSON.stringify([
+        { id: adam[0], status: 'Passed' },
+        { id: voted, status: 'Passed' },
+        { id: 'unknown', status: 'Passed' },
+      ]),
+    );
+    await page.click('#browse');
+    await (await page.$('#reviewsFile')).uploadFile(file);
+    await page.waitForFunction(() => document.querySelector('#importMessage').textContent.includes('2 skipped'));
+    assert.equal(
+      await page.evaluate((id) => JSON.parse(localStorage.getItem('asset-studio.review.v1'))[id], voted),
+      'Failed',
+    );
+    await page.click('#close');
+    await page.click('#reviewers');
+    await page.type('#reviewerName', 'hart');
+    await page.click('#addReviewer button');
+    assert.equal(await page.$$eval('#members div', (rows) => rows.length), 2);
+    await page.$eval('#reviewerName', (e) => (e.value = 'Robin'));
+    await page.click('#addReviewer button');
+    assert.equal(await page.$$eval('#members div', (rows) => rows.length), 3);
+    await navigate(() => page.click('#members div:last-child button:first-child'));
+    const robin = await queueIds(page);
+    assert.equal(robin.length, Math.floor((ids.length - 4) / 3));
+    assert(!robin.some((id) => [voted, adam[0], first, third].includes(id)));
+    await page.click('#reviewers');
+    await navigate(() => page.click('#everyone'));
+    assert.deepEqual(await queueIds(page), ids);
+    console.log('Independent reviewer queues, result merge and redistribution passed.');
+  } finally {
+    await other.close();
+  }
   const sample = [
     'register',
     'side-b',

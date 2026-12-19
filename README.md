@@ -115,6 +115,14 @@ Run `npm run assets` and open [Asset Studio](http://127.0.0.1:4748/). Only the s
 
 Use the same local port and source revision when sharing a link. The studio uses the game's geometry and materials with separate lighting. Walkers stay in place. A link cannot replay a sequence of interactions, and a time slider cannot rewind every stateful animation. Check placement, collisions, shadows and interactions that need other parts of the world in the full game.
 
+### Splitting a review
+
+1. Open **Reviewers** in the browser with your existing marks. The first time you choose a name or copy a queue link, the studio divides the unmarked assets evenly between **Hart** and **Adam**. If the count is odd, Hart gets the extra item.
+2. Click **Copy link** next to Adam and send him the full link. Adam runs `npm run assets` on the same project revision and port, then opens his link. Select **Hart** on your machine. The link carries the split so each browser can work independently.
+3. **Browse**, the asset picker, the arrow keys and P/F stay inside the selected queue. Select your name again to resume at your first unreviewed asset. Use **Browse all assets** to leave the queue.
+4. Marks are local to each browser. Use **Browse → Export reviews** and **Browse → Import reviews** to combine results. Import fills in missing marks and skips unknown IDs and existing decisions. The export contains no reviewer names.
+5. To add someone, pause reviewing and import everyone's latest results first. Enter a unique name under **Reviewers** and click **Add reviewer**. This redistributes unfinished assignments evenly. Send everyone fresh links before resuming.
+
 ### Updating the library
 
 The catalog includes whole models, assemblies and small parts. The game and studio use the same builders. Put a new independent model in `src/assets/` and leave placement in its caller. When splitting an existing builder, `src/assets/<original module>/<model>.js` with the original function name keeps the review ID. Keep stateful helpers with their owner when they need its private state.

@@ -1,4 +1,5 @@
-// The review queue belongs to this browser, not the world or a shared URL.
+// Decisions are shared by asset ID in this browser. Queue links only assign work.
+import { reviewers } from './reviewers.js';
 const $ = (id) => document.getElementById(id);
 const statusKey = 'asset-studio.review.v1';
 const undoKey = 'asset-studio.undo.v1';
@@ -24,8 +25,13 @@ const normal = (s) =>
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 
-export function finder(catalog, asset) {
+export function finder(catalog) {
   let state = read(localStorage, statusKey);
+  const team = reviewers(catalog, state, () => {
+    sessionStorage.removeItem(filterKey);
+    sessionStorage.removeItem(undoKey);
+  });
+  const { asset, queue } = team;
   const filters = read(sessionStorage, filterKey);
   const dialog = $('library'),
     input = $('query'),
@@ -41,16 +47,16 @@ export function finder(catalog, asset) {
     leaving = true;
     location.assign('?asset=' + encodeURIComponent(id));
   }
-  for (const group of [...new Set(catalog.map((a) => a.group))].sort()) {
+  for (const group of [...new Set(queue.map((a) => a.group))].sort()) {
     const opt = document.createElement('optgroup');
     opt.label = group;
-    for (const a of catalog.filter((a) => a.group === group)) opt.append(new Option(a.name, a.id));
+    for (const a of queue.filter((a) => a.group === group)) opt.append(new Option(a.name, a.id));
     $('asset').append(opt);
     groups.add(new Option(group, group));
   }
   $('asset').value = asset.id;
   $('asset').onchange = (e) => select(e.target.value);
-  $('browse').textContent = 'Browse ' + catalog.length.toLocaleString();
+  $('browse').textContent = 'Browse ' + queue.length.toLocaleString();
   // Preserve earlier review marks without inferring a verdict for them.
   if (['new', 'Reviewed', 'Revisit'].includes(filters.filter)) {
     filters.status = filters.filter;
@@ -77,7 +83,7 @@ export function finder(catalog, asset) {
       search();
     };
   }
-  const index = catalog.map((a) => [a, normal([a.name, a.group, a.source, a.fn, a.keywords, a.id].join(' '))]);
+  const index = queue.map((a) => [a, normal([a.name, a.group, a.source, a.fn, a.keywords, a.id].join(' '))]);
   let matches = [],
     active = 0,
     rendered = 0;
@@ -143,7 +149,7 @@ export function finder(catalog, asset) {
     matches = scope.filter((a) => !status.value || (state[a.id] || 'new') === status.value);
     review.value = review.dataset.mark = state[asset.id] ?? '';
     const undo = read(sessionStorage, undoKey);
-    $('undo').disabled = !undo.id || state[undo.id] !== undo.mark;
+    $('undo').disabled = !undo.id || state[undo.id] !== undo.mark || !queue.some((a) => a.id === undo.id);
     if (!$('undo').disabled)
       $('undo').title = 'Undo ' + (undo.mark || 'clear') + ' · ' + undo.name + ' (Backspace)';
     $('export').disabled = !catalog.some((a) => state[a.id]);
@@ -174,6 +180,7 @@ export function finder(catalog, asset) {
       return false;
     }
     state = next;
+    team.update(state);
     return true;
   }
   function markCurrent(mark, advanceAfter) {
@@ -218,8 +225,42 @@ export function finder(catalog, asset) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
+  // Merge the other browser's exported decisions without overwriting local work.
+  $('importReviews').onclick = () => $('reviewsFile').click();
+  $('reviewsFile').onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = '';
+    const result = $('importMessage');
+    try {
+      const rows = JSON.parse(await file.text());
+      if (!Array.isArray(rows)) throw Error('Select an Asset Studio reviews export.');
+      const ids = new Set(catalog.map((a) => a.id));
+      const next = read(localStorage, statusKey);
+      let imported = 0,
+        skipped = 0;
+      for (const row of rows) {
+        if (
+          !ids.has(row?.id) ||
+          !['Passed', 'Failed', 'Reviewed', 'Revisit'].includes(row.status) ||
+          next[row.id]
+        ) {
+          skipped++;
+          continue;
+        }
+        next[row.id] = row.status;
+        imported++;
+      }
+      if (!write(localStorage, statusKey, next)) throw Error('Cannot save reviews. Check browser storage.');
+      refresh();
+      result.textContent = imported + ' marks imported · ' + skipped + ' skipped';
+    } catch {
+      result.textContent = 'Import failed. Check the JSON file and browser storage.';
+    }
+  };
   function refresh() {
     state = read(localStorage, statusKey);
+    team.update(state);
     legacyOptions();
     search();
   }
@@ -264,6 +305,7 @@ export function finder(catalog, asset) {
   $('next').onclick = () => advance(1);
   window.addEventListener('keydown', (e) => {
     if (
+      $('team').open ||
       dialog.open ||
       e.defaultPrevented ||
       e.isComposing ||
@@ -288,4 +330,5 @@ export function finder(catalog, asset) {
     if (e.key === 'ArrowRight') advance(1);
   });
   search();
+  return asset;
 }

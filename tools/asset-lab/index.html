@@ -14,6 +14,7 @@
       <path d="M16 2 29 9.5V23L16 30 3 23V9.5Z M3 9.5 16 17 29 9.5 M16 17V30 M9.5 6 22.5 13"/>
     </svg>Asset studio</h1>
     <button id="browse" title="Search assets (/)">Browse</button>
+    <button id="reviewers" title="Choose a reviewer or share queues" aria-haspopup="dialog">Reviewers</button>
     <div class="switch">
       <button id="prev" aria-label="Previous asset">‹</button>
       <select id="asset" aria-label="Asset"></select>
@@ -21,6 +22,18 @@
     </div>
     <div class="actions"><span id="live" role="status">Connecting</span><button id="copy">Copy view</button></div>
   </header>
+  <dialog id="team" aria-labelledby="teamTitle">
+    <div class="team-heading"><h2 id="teamTitle">Reviewers</h2><button id="closeTeam" aria-label="Close reviewers">×</button></div>
+    <p>Choose a name to start or resume. Send each person their link to open in their local studio. Counts reflect marks saved in this browser.</p>
+    <div id="members"></div>
+    <button id="everyone">Browse all assets</button>
+    <form id="addReviewer">
+      <input id="reviewerName" placeholder="Reviewer name" aria-label="New reviewer name" required maxlength="40">
+      <button>Add reviewer</button>
+    </form>
+    <p>Adding a reviewer splits the remaining work again. Import teammates’ reviews first, then share fresh links.</p>
+    <div id="teamMessage" role="status"></div>
+  </dialog>
   <dialog id="library" aria-label="Asset library">
     <div class="search"><input id="query" type="search" placeholder="Search assets, places or source files…" aria-label="Find an asset" autocomplete="off"><button id="close" aria-label="Close library">×</button></div>
     <div class="filters">
@@ -34,7 +47,10 @@
       <span id="match"></span>
     </div>
     <div id="results"></div>
-    <div class="hint">↑ ↓ Select · Enter Open · Esc Close<button id="export" title="Download all marked assets as JSON">Export reviews</button></div>
+    <div class="hint"><span id="importMessage" role="status">↑ ↓ Select · Enter Open · Esc Close</span>
+      <input type="file" id="reviewsFile" accept=".json,application/json" hidden>
+      <button id="importReviews" title="Add missing marks from an Asset Studio JSON export">Import reviews</button>
+      <button id="export" title="Download all marked assets as JSON">Export reviews</button></div>
   </dialog>
   <main>
     <canvas id="view" aria-label="3D asset. Drag to orbit, shift-drag to pan, scroll to zoom."></canvas>

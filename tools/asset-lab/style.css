@@ -117,3 +117,31 @@ code { font-size: 11px; overflow-wrap: anywhere }
   #progress { width:100%; text-align:center }
   .hint { padding:6px; font-size:11px }
 }
+#browse { margin-right:0 }
+#reviewers { margin-right:auto; border-color:var(--edge); max-width:155px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#reviewers::after { content:' ▾'; color:var(--quiet) }
+#team { width:min(460px,94vw); border:1px solid var(--edge); border-radius:16px; padding:20px; background:#1c2026; color:inherit; box-shadow:0 20px 80px #0008 }
+#team::backdrop { background:#07090dbf; backdrop-filter:blur(3px) }
+.team-heading, #members div, #addReviewer { display:flex; align-items:center; gap:10px }
+#team h2 { font-size:19px; margin:0 auto 0 0 }
+#closeTeam { font-size:21px }
+#team p { font-size:13px; color:var(--quiet); margin:10px 0 14px }
+#members div { border-top:1px solid var(--edge); padding:9px 0 }
+#members button:first-child { flex:1; text-align:left; overflow-wrap:anywhere; height:auto; padding:9px; border-color:var(--edge) }
+#members small { font-size:12px; color:var(--quiet); margin:0 }
+#members button:last-child, #everyone, #importReviews, #teamMessage { color:var(--gold) }
+#addReviewer { border-top:1px solid var(--edge); margin-top:12px; padding-top:16px }
+#reviewerName { min-width:0; flex:1; cursor:text; color:inherit; font:inherit; background:#121519; border:1px solid var(--edge); border-radius:7px; padding:8px }
+#addReviewer button { background:var(--gold); color:#291f0d }
+#teamMessage { font-size:13px }
+.hint { flex-wrap:wrap }
+#importReviews { margin-left:auto; font-size:12px; height:28px }
+@media(max-width:1080px) { header h1 { font-size:0; gap:0 } }
+@media(max-width:870px) { header { flex-wrap:wrap } .switch { order:3; width:100% } #asset { flex:1; min-width:0 } }
+@media(max-width:510px) {
+  header h1, header #live.ready { display:none }
+  #reviewers { max-width:115px }
+  #browse, #reviewers, #copy, #members button { padding-inline:7px; font-size:12px }
+  #importMessage { width:100%; text-align:center }
+  #importReviews, #export { margin:auto }
+}
