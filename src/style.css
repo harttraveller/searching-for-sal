@@ -738,12 +738,32 @@ kbd {
 #climb.far kbd {
   display: none;
 }
+body.at-ball #view {
+  cursor: grab;
+}
+body.at-ball #view:active {
+  cursor: grabbing;
+}
 body.at-ball #aim,
+body.at-ball #stick,
 body.at-ball #how {
   display: none;
 }
 body.at-ball #climb {
   left: max(94px, 50% - 53vh);
+}
+@media (orientation: portrait) {
+  body.at-ball #climb {
+    bottom: 88px;
+    left: 50%;
+  }
+  /* On phones the timer sits on a second line below the menu. */
+  body.at-ball #feat {
+    top: calc(max(var(--pad), env(safe-area-inset-top)) + 90px);
+  }
+  body.at-ball #game:has(#fieldhud) #feat {
+    margin-top: 43px;
+  }
 }
 body.unframed :is(header, footer, #aim, #guide, #note, #climb) {
   display: none;

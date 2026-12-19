@@ -20,10 +20,9 @@ export const peep = {
   get on() { return active; },
   set on(view) {
     active = view;
-    document.body.classList.toggle('at-ball', !!view?.rimSpot);
+    document.body.classList.toggle('at-ball', !!view?.orbit);
   },
 };
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const from = new T.Vector3();
 const kinds = { lens: 0, fisheye: 0, kaleidoscope: 1, keyhole: 2, slide: 3, mirror: 4 };
 
@@ -79,7 +78,7 @@ export function viewer(y, leaf) {
 //     slides: ['name', …],   // for 'slide': textures by name; F goes on
 //                            // to the next, walking off steps back
 //     mirrors: 6,            // for 'kaleidoscope'; the hand turns the tube
-//     rimSpot: {x,y,span},   // 'mirror': magnified region in ball radii
+//     orbit: controller,    // 'mirror': orbit the glass and frame its rim
 //     box: [w, h, d],        // the place to aim at, about x, y, z
 //     reach: 1.4, near: 0.02, fill: 0.9, rim: [r, g, b], sound: 'key',
 //     id: 'telescope',       // told to worked.listen('scope', { id, kind })
@@ -108,7 +107,7 @@ export function scope(x, y, z, o = {}) {
     rim: o.rim ?? (kind === 'keyhole' ? [0, 0, 0] : brass),
     swing: o.swing ?? (kind === 'lens' ? 0.08 : 0),
     mirrors: o.mirrors ?? 6,
-    rimSpot: o.rimSpot,
+    orbit: o.orbit,
     slides,
     slide: 0,
     dx: 0,
@@ -130,7 +129,7 @@ export function scope(x, y, z, o = {}) {
         return;
       }
       peep.on = peep.on === view ? null : view;
-      if (view.rimSpot) view.dx = view.dy = 0;
+      if (peep.on) view.orbit?.reset();
       peep.since = performance.now();
       from.copy(eye.position);
       audio.hand(o.sound ?? 'key', !!peep.on);
@@ -154,14 +153,7 @@ const aim = new T.Vector3(),
 peep.turn = (dx, dy) => {
   const view = peep.on;
   if (!view) return;
-  if (view.rimSpot) {
-    const { x, y } = view.rimSpot;
-    const px = x + view.dx + dx * 0.5, py = y + view.dy - dy * 0.5;
-    const scale = Math.max(1, Math.hypot(px, py) / 0.89);
-    view.dx = px / scale - x;
-    view.dy = py / scale - y;
-    return;
-  }
+  if (view.orbit) return view.orbit.turn(dx, dy);
   if (view.kind === 1) view.turn += dx * 2.4;
   if (!view.swing) return;
   const slow = Math.min(1, view.span / 0.6);
@@ -288,24 +280,14 @@ peep.aim = () => {
   kept.fov = eye.fov;
   kept.near = eye.near;
   const tanV = Math.tan(view.span) / Math.min(1, eye.aspect);
-  eye.position.copy(view.at);
-  const spot = view.rimSpot;
-  eye.rotation.set(view.pitch + (spot ? 0 : view.dy ?? 0), view.yaw + (spot ? 0 : view.dx ?? 0), 0, 'YXZ');
   eye.fov = (Math.atan(tanV) * 360) / Math.PI;
   eye.near = view.near;
-  if (spot) {
-    // Zoom into the rim without rotating the eye or changing the angle
-    // of reflection. Opening the glass shows the whole ball first.
-    const t = Math.min(1, Math.max(0, (performance.now() - peep.since - 320) / 820));
-    const ease = reduceMotion.matches ? 1 : t * t * (3 - 2 * t);
-    // Pull back as the player pans toward the centre of the sphere.
-    const x = spot.x + view.dx, y = spot.y + view.dy;
-    const span = Math.max(spot.span, 1 - Math.hypot(x, y));
-    const zoom = view.fill / (1 + (span - 1) * ease);
-    // The depth pass rebuilds the projection. Keep the crop on the camera.
-    const w = eye.aspect, unit = Math.min(w, 1) * ease;
-    eye.setViewOffset(w, 1, (w - w / zoom + x * unit) / 2, (1 - 1 / zoom - y * unit) / 2, w / zoom, 1 / zoom);
-  } else eye.updateProjectionMatrix();
+  if (view.orbit) view.orbit.aim(eye, view);
+  else {
+    eye.position.copy(view.at);
+    eye.rotation.set(view.pitch + (view.dy ?? 0), view.yaw + (view.dx ?? 0), 0, 'YXZ');
+    eye.updateProjectionMatrix();
+  }
   u.tanV.value = tanV;
   u.span.value = view.span;
   u.back.value = view.back ? 1 : 0;
@@ -330,7 +312,7 @@ peep.aim = () => {
     eye.quaternion.copy(kept.quaternion);
     eye.fov = kept.fov;
     eye.near = kept.near;
-    if (spot) eye.clearViewOffset();
+    if (view.orbit) eye.clearViewOffset();
     else eye.updateProjectionMatrix();
     renderer.getDrawingBufferSize(size);
     if (!copy || copy.image.width !== size.x || copy.image.height !== size.y) {

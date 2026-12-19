@@ -251,8 +251,7 @@ try {
   await sleep(450);
   await page.keyboard.press('KeyF');
   await sleep(1600);
-  await page.keyboard.press('KeyB');
-  const colors = await page.$eval('#fieldnote img', async (img) => {
+  const muralColors = () => page.$eval('#fieldnote img', async (img) => {
     await img.decode();
     const canvas = document.createElement('canvas');
     canvas.width = 320;
@@ -268,8 +267,33 @@ try {
     }
     return { fish, wave };
   });
-  check('the gazing ball note shows the fish and wave', colors.fish > 150 && colors.wave > 150, JSON.stringify(colors));
+  await page.keyboard.press('KeyB');
+  const opening = await muralColors();
+  check('entering the gazing ball leaves the painting hidden', opening.fish < 150 || opening.wave < 150, JSON.stringify(opening));
   await page.keyboard.press('Escape');
+  // Sweep past the painting, complete a full revolution, then stop on
+  // it on the next pass. A clamped pan cannot reach the same view.
+  const sweep = async (pixels) => {
+    await page.mouse.move(200, 360);
+    await page.mouse.down();
+    await page.mouse.move(200 + pixels, 360, { steps: 16 });
+    await page.mouse.up();
+  };
+  await sweep(785);
+  await sweep(786);
+  await sleep(1200);
+  await page.keyboard.press('KeyB');
+  const loop = await muralColors();
+  check('one turn returns to the opening view', Math.abs(loop.fish - opening.fish) < 100 && Math.abs(loop.wave - opening.wave) < 100, JSON.stringify(loop));
+  await page.keyboard.press('Escape');
+  await sweep(385);
+  await sleep(1600);
+  await page.keyboard.press('KeyB');
+  const colors = await muralColors();
+  check('lingering on the mural brings the fish and wave into the note', colors.fish > 650 && colors.wave > 400, JSON.stringify(colors));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('ArrowRight');
+  check('arrow keys keep the player at the glass', await page.evaluate(() => document.body.classList.contains('at-ball')));
   await page.keyboard.press('KeyF');
   check('F steps back from the glass', await page.evaluate(() => !document.body.classList.contains('at-ball')));
   check('nothing on the console', errors.length === 0, errors.join(' | '));

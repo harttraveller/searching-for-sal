@@ -521,6 +521,7 @@ function move(dt) {
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
+  peep.on?.orbit?.tick(dt, reduced);
   const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
   const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   if (climb.active) {
@@ -1195,7 +1196,8 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (opening) closeCard(/^(Key[WASD]|Arrow)/.test(e.code) ? 2400 : 0);
   // Walking off, changing size or reaching for the zoom leaves a door viewer.
-  if (peep.on && /^(Key[WASDQEZR]|Arrow)/.test(e.code)) peep.on = null;
+  if (peep.on && (/^Key[WASDQEZR]/.test(e.code) || (!peep.on.orbit && e.code.startsWith('Arrow'))))
+    peep.on = null;
   if (e.code === 'KeyV') document.body.classList.toggle('unframed');
   if (e.code === 'KeyP') {
     setPixelArt(!pixelArt.enabled);

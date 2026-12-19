@@ -14,7 +14,7 @@ export function silveredBall(scene, center, radius, wall, size, muralY) {
   const wallView = new T.OrthographicCamera(-w, w, h, -h, 0.01, 0.2);
   wallView.position.copy(midpoint).addScaledVector(normal, 0.12);
   wallView.lookAt(midpoint);
-  const room = new T.WebGLCubeRenderTarget(384, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
+  const room = new T.WebGLCubeRenderTarget(512, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter });
   const garden = new T.CubeCamera(radius, 395, room);
   garden.position.copy(center);
   const paint = new T.WebGLRenderTarget(2560, 704, {

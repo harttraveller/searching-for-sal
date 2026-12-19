@@ -2,7 +2,6 @@
 import * as T from 'three';
 import { add, pi, pole, ring, canvas, shapes, point, scene } from '../render.js';
 import { scope } from '../peephole.js';
-import { on } from '../feats.js';
 import { egg, generator } from './kit.js';
 import { flyingFish } from './flying-fish.js';
 import { silveredBall } from './silvered-glass.js';
@@ -85,6 +84,60 @@ function mural() {
   add('koi', x + width / 2, muralY, wall, 1, 1, 1, 0xffffff, 'flyingFish', 0, 0, 0, 'powder');
 }
 
+// Follow a patch of silver around the equator. Horizontal movement carries
+// the eye round the pedestal, vertical movement scans up and down the arc.
+// Only lingering over the picture brings it close enough to fill the lens.
+function orbit(center) {
+  let bearing, tilt, still, focus, travel;
+  const rimAngle = Math.atan2(rim.y, rim.x);
+  const rimRadius = Math.hypot(rim.x, rim.y);
+  return {
+    reset() {
+      // Start amongst the courtyard lights, away from the mural.
+      bearing = -1.32;
+      tilt = still = focus = travel = 0;
+    },
+    turn(dx, dy) {
+      bearing = T.MathUtils.euclideanModulo(bearing + dx + pi, 2 * pi) - pi;
+      tilt = T.MathUtils.clamp(tilt - dy * 0.45, -1.4, 1.4);
+      // Ignore a few pixels of hand tremor when looking closely.
+      travel += Math.hypot(dx, dy);
+      if (travel > 0.024) still = travel = 0;
+    },
+    tick(dt, reduced) {
+      // The fish crosses the middle of the wider view a little beyond
+      // the angle where its proportions are true at the rim.
+      const aligned = Math.hypot((bearing - 0.16) / 0.27, tilt / 0.115) < 1;
+      still = aligned ? still + dt : 0;
+      const close = still > 0.5;
+      focus = reduced ? Number(close) : T.MathUtils.clamp(focus + dt * (close ? 2 : -4), 0, 1);
+      if (!close) return;
+      // Move the eye itself so a new drag picks up where it is now.
+      const remaining = focus === 1 ? 0 : Math.exp(-dt * 12 * focus);
+      bearing *= remaining;
+      tilt *= remaining;
+      if (still >= 1 && still - dt < 1)
+        egg('gazing-ball', 'The yard in a ball', 'Found the hidden painting in the glass behind 48 Hudson.');
+    },
+    aim(eye, view) {
+      const f = focus * focus * (3 - 2 * focus);
+      const azimuth = view.yaw + bearing;
+      eye.position.set(Math.sin(azimuth), 0, Math.cos(azimuth)).multiplyScalar(distance * radius).add(center);
+      eye.rotation.set(0, azimuth, 0, 'YXZ');
+
+      // A crop of the actual reflection. Keep the crop on the camera
+      // because the depth pass rebuilds the projection matrix.
+      const angle = rimAngle + tilt;
+      const r = T.MathUtils.lerp(0.78, rimRadius, f);
+      const span = T.MathUtils.lerp(0.22, rim.span, f) / view.fill;
+      const w = eye.aspect, unit = Math.min(w, 1) * r;
+      const left = (w * (1 - span) + Math.cos(angle) * unit) / 2;
+      const top = (1 - span - Math.sin(angle) * unit) / 2;
+      eye.setViewOffset(w, 1, left, top, w * span, span);
+    },
+  };
+}
+
 export function gazingBall(id) {
   if (id !== 4) return;
   const top = 0.82;
@@ -100,14 +153,10 @@ export function gazingBall(id) {
     at: [x + offset * Math.sin(yaw), y, z + offset * Math.cos(yaw)],
     toward: [x, y, z],
     fov: (2 * Math.asin(1 / distance) * 180) / pi,
-    rimSpot: rim,
+    orbit: orbit(point(x, y, z)),
     fill: 0.95,
     box: [0.3, 0.3, 0.3],
     reach: 1.5,
     id: 'egg-gazing-ball',
-  });
-  on('scope', (d) => {
-    if (d?.id === 'egg-gazing-ball')
-      egg('gazing-ball', 'The yard in a ball', 'Found the hidden painting in the glass behind 48 Hudson.');
   });
 }
