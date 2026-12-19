@@ -14,351 +14,356 @@ import { parking } from '../../src/curb.js';
 import { catalog } from './catalog.js';
 
 const $ = (id) => document.getElementById(id);
-const params = new URLSearchParams(location.search);
 const asset = finder(catalog);
-document.title = asset.name + ' · Asset studio';
+if (asset) await showAsset(asset);
 
-$('shop').textContent = asset.group;
-$('source').textContent = asset.source + (asset.fn ? ' · ' + asset.fn + '()' : '');
+async function showAsset(asset) {
+  const params = new URLSearchParams(location.search);
+  document.title = asset.name + ' · Asset studio';
 
-// Use the production geometry, print atlases, shaders and skeletal animation.
-// No street, floor bakes, crowds, mirrors, depth of field or sound loop.
-scene.clear();
-window.art = Object.fromEntries((asset.images ?? []).map((name) => [name, '/' + name + '.webp']));
-await Promise.all([inkwell(), preload()]);
-eye.position.set(0, 1.5, 10); // A fixed observer for the actors' gaze.
-const { pose: actor, drawer } = asset.build() ?? {};
-const lamps = lampTable(0);
-assemble();
-wireActions();
-const sky = asset.id === 'geese' || asset.id === 'airliner';
-const train = asset.id === 'subway' || asset.id === 'subway-car';
-const start = asset.id === 'geese' ? 101 : asset.id === 'airliner' ? 45 : 0;
-const schedule = sky && scene.children.find((m) => m.name.endsWith('schedule'));
-for (const clock of studioClocks) clock.radius = Infinity;
-const anchor = studioClocks[0]?.origin;
-if (!actor && anchor) eye.position.copy(anchor).add(new T.Vector3(0, 2, 6));
-if (asset.id.startsWith('gerbil')) eye.position.set(parking.silver[0], -0.09, parking.silver[1] - 2);
-// In the world an express section is translated by the renderer. Keep a
-// single car parked for inspection. Run the full train past the same point.
-const travel = asset.id === 'subway';
-const cycle = sky ? 24 : travel ? 8 : 60;
-const movers = everyMover();
-// Remember which doors and sliders changed from their starting position.
-// Restoring a view must never fire a game action or play a sound.
-const initial = movers.map((item) => item.state.goal);
-const changed = new Set((params.get('moved') || '').split(',').filter(Boolean).map(Number));
-movers.forEach((item, i) => {
-  if (item !== drawer && !item.locked && changed.has(i)) {
-    item.state.s = item.state.goal = 1 - initial[i];
-    item.motion.asleep = false;
-  }
-});
-const proximity = ['pigeon', 'sparrows', 'squirrel', 'canary', 'hawk', 'raccoon', 'pigeons:pigeons'].includes(
-  asset.id,
-);
-let near = false;
-const observer = eye.position.clone();
-function visitor(on) {
-  near = on;
-  if (on) {
-    eye.position.copy(anchor).add(new T.Vector3(0, 1.55, 0.43));
-    if (asset.id === 'canary') eye.position.y = 1.55;
-  } else eye.position.copy(observer);
-  $('approach').textContent = on ? 'Step away' : 'Approach';
-}
-if (proximity && anchor) visitor(params.get('near') === '1');
-const hasClock = studioClocks.length > movers.length;
-function step(t) {
-  solarTime.value = start + t;
-  if (schedule) schedule.onBeforeRender();
-  if (travel)
-    for (const mesh of scene.children) if (mesh.isMesh) mesh.position.z = express(t < 4 ? t : t - 8) - express(0);
-  actor?.(t);
-  windClocks(t);
-}
-const pose = actor || hasClock || sky || travel ? step : null;
-// Frame the full range of travel, even if the drawer starts closed.
-if (drawer) drawer.state.s = drawer.state.goal = 1;
-step(0);
-sun.set(-0.45, 0.77, 0.47).normalize();
-function measurable(mesh) {
-  const m = mesh.material;
-  return (
-    mesh.visible &&
-    m.visible &&
-    m.colorWrite &&
-    mesh.count !== 0 &&
-    !(textures.pool && m.map === textures.pool) &&
-    !m.defines?.WARMPOOL &&
-    !mesh.geometry.isInstancedBufferGeometry &&
-    !mesh.name.includes('contrail')
+  $('shop').textContent = asset.group;
+  $('source').textContent = asset.source + (asset.fn ? ' · ' + asset.fn + '()' : '');
+
+  // Use the production geometry, print atlases, shaders and skeletal animation.
+  // No street, floor bakes, crowds, mirrors, depth of field or sound loop.
+  scene.clear();
+  window.art = Object.fromEntries((asset.images ?? []).map((name) => [name, '/' + name + '.webp']));
+  await Promise.all([inkwell(), preload()]);
+  eye.position.set(0, 1.5, 10); // A fixed observer for the actors' gaze.
+  const { pose: actor, drawer } = asset.build() ?? {};
+  const lamps = lampTable(0);
+  assemble();
+  wireActions();
+  const sky = asset.id === 'geese' || asset.id === 'airliner';
+  const train = asset.id === 'subway' || asset.id === 'subway-car';
+  const start = asset.id === 'geese' ? 101 : asset.id === 'airliner' ? 45 : 0;
+  const schedule = sky && scene.children.find((m) => m.name.endsWith('schedule'));
+  for (const clock of studioClocks) clock.radius = Infinity;
+  const anchor = studioClocks[0]?.origin;
+  if (!actor && anchor) eye.position.copy(anchor).add(new T.Vector3(0, 2, 6));
+  if (asset.id.startsWith('gerbil')) eye.position.set(parking.silver[0], -0.09, parking.silver[1] - 2);
+  // In the world an express section is translated by the renderer. Keep a
+  // single car parked for inspection. Run the full train past the same point.
+  const travel = asset.id === 'subway';
+  const cycle = sky ? 24 : travel ? 8 : 60;
+  const movers = everyMover();
+  // Remember which doors and sliders changed from their starting position.
+  // Restoring a view must never fire a game action or play a sound.
+  const initial = movers.map((item) => item.state.goal);
+  const changed = new Set((params.get('moved') || '').split(',').filter(Boolean).map(Number));
+  movers.forEach((item, i) => {
+    if (item !== drawer && !item.locked && changed.has(i)) {
+      item.state.s = item.state.goal = 1 - initial[i];
+      item.motion.asleep = false;
+    }
+  });
+  const proximity = ['pigeon', 'sparrows', 'squirrel', 'canary', 'hawk', 'raccoon', 'pigeons:pigeons'].includes(
+    asset.id,
   );
-}
-const materials = new Map();
-const bounds = new T.Box3(),
-  lightBounds = new T.Box3();
-let triangles = 0;
-scene.updateMatrixWorld(true);
-scene.traverse((mesh) => {
-  if (!mesh.isMesh || !mesh.material.visible) return;
-  const m = mesh.material;
-  const u = m.uniforms;
-  if (u?.shadowMapTex) {
-    u.lamps.value = lamps;
-    u.grain.value = textures.grain;
-    // With no buildings or terrain every surface sees the sky.
-    for (const key of ['shadowMapTex', 'aoTex', 'detailAO', 'upperAO', 'thirdAO', 'fourthAO', 'rooftopAO'])
-      u[key].value = textures.white;
-    // Outside the street shadow atlas the shader uses unobstructed light.
-    u.sunMatrix.value.makeTranslation(4, 0, 0);
-    u.hazeNear.value = u.hazeSun.value = 0;
-    u.sunGain.value = 0.88;
-    u.skyGain.value = 1.12;
-    u.shadeCool.value = 0.22;
+  let near = false;
+  const observer = eye.position.clone();
+  function visitor(on) {
+    near = on;
+    if (on) {
+      eye.position.copy(anchor).add(new T.Vector3(0, 1.55, 0.43));
+      if (asset.id === 'canary') eye.position.y = 1.55;
+    } else eye.position.copy(observer);
+    $('approach').textContent = on ? 'Step away' : 'Approach';
   }
-  materials.set(mesh, m);
-  const geo = mesh.geometry;
-  triangles += ((geo.index ?? geo.attributes.position).count / 3) * (mesh.isInstancedMesh ? mesh.count : 1);
-  // Ignore light spill when framing a fixture, but keep a light effect
-  // inspectable when it is the only thing a builder produces.
-  const box = measurable(mesh) ? bounds : lightBounds;
-  if (!mesh.visible || !m.colorWrite || mesh.count === 0 || geo.isInstancedBufferGeometry) return;
-  const geometry = mesh.isInstancedMesh ? mesh : geo;
-  geometry.computeBoundingBox();
-  box.union(geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
-});
-if (bounds.isEmpty()) bounds.copy(lightBounds);
-if (bounds.isEmpty()) throw new Error('The asset did not build any visible meshes.');
-if (!Number.isFinite(bounds.min.x + bounds.max.x + bounds.min.y + bounds.max.y + bounds.min.z + bounds.max.z))
-  throw Error('The model has non-finite bounds.');
-const center = bounds.getCenter(new T.Vector3());
-const size = bounds.getSize(new T.Vector3());
-const scale = Math.max(size.x, size.y, size.z);
-const camera = new T.PerspectiveCamera(32, 1, scale / 300, Math.max(scale * 100, sky ? 900 : 0));
-const controls = new OrbitControls(camera, $('view'));
-controls.minDistance = scale * 0.02;
-controls.maxDistance = scale * 18;
-const wire = new T.MeshBasicMaterial({ color: 0xf5ac38, wireframe: true });
-const grid = new T.GridHelper(scale * 4, 40, 0x9297a3, 0x697482);
-grid.position.copy(center);
-grid.position.y = bounds.min.y - scale * 0.001;
-grid.material.transparent = true;
-grid.material.opacity = 0.4;
-scene.add(grid);
-const colors = [0x353941, 0xe2e1dc, 0x121519];
-let background = 0,
-  time = 0,
-  playing = false,
-  dirty = true;
-function resize() {
-  const { clientWidth: w, clientHeight: h } = $('view');
-  renderer.setPixelRatio(Math.max(1, Math.min(2, Math.sqrt(4e6 / (w * h)))));
-  renderer.setSize(w, h, false);
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
-  dirty = true;
-}
-resize();
-window.addEventListener('resize', resize);
-controls.addEventListener('change', () => {
-  dirty = true;
-});
-const mobile = !!(
-  pose &&
-  (proximity ||
-    sky ||
-    travel ||
-    asset.id === 'duet-monarch:monarch' ||
-    asset.id === 'duet-paper-airplane:paperAirplane')
-);
-let following = mobile && (params.has('follow') ? params.get('follow') === '1' : !train);
-const focus = center.clone(),
-  offset = new T.Vector3(),
-  movingBox = new T.Box3();
-function track() {
-  if (!mobile) return;
+  if (proximity && anchor) visitor(params.get('near') === '1');
+  const hasClock = studioClocks.length > movers.length;
+  function step(t) {
+    solarTime.value = start + t;
+    if (schedule) schedule.onBeforeRender();
+    if (travel)
+      for (const mesh of scene.children)
+        if (mesh.isMesh) mesh.position.z = express(t < 4 ? t : t - 8) - express(0);
+    actor?.(t);
+    windClocks(t);
+  }
+  const pose = actor || hasClock || sky || travel ? step : null;
+  // Frame the full range of travel, even if the drawer starts closed.
+  if (drawer) drawer.state.s = drawer.state.goal = 1;
+  step(0);
+  sun.set(-0.45, 0.77, 0.47).normalize();
+  function measurable(mesh) {
+    const m = mesh.material;
+    return (
+      mesh.visible &&
+      m.visible &&
+      m.colorWrite &&
+      mesh.count !== 0 &&
+      !(textures.pool && m.map === textures.pool) &&
+      !m.defines?.WARMPOOL &&
+      !mesh.geometry.isInstancedBufferGeometry &&
+      !mesh.name.includes('contrail')
+    );
+  }
+  const materials = new Map();
+  const bounds = new T.Box3(),
+    lightBounds = new T.Box3();
+  let triangles = 0;
   scene.updateMatrixWorld(true);
-  movingBox.makeEmpty();
-  for (const [mesh] of materials) {
-    if (!measurable(mesh) || (!sky && !train && !mesh.isInstancedMesh)) continue;
-    if (proximity && mesh.isInstancedMesh && !mesh.userData.heart) continue;
-    const g = mesh.isInstancedMesh ? mesh : mesh.geometry;
-    g.computeBoundingBox();
-    movingBox.union(g.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+  scene.traverse((mesh) => {
+    if (!mesh.isMesh || !mesh.material.visible) return;
+    const m = mesh.material;
+    const u = m.uniforms;
+    if (u?.shadowMapTex) {
+      u.lamps.value = lamps;
+      u.grain.value = textures.grain;
+      // With no buildings or terrain every surface sees the sky.
+      for (const key of ['shadowMapTex', 'aoTex', 'detailAO', 'upperAO', 'thirdAO', 'fourthAO', 'rooftopAO'])
+        u[key].value = textures.white;
+      // Outside the street shadow atlas the shader uses unobstructed light.
+      u.sunMatrix.value.makeTranslation(4, 0, 0);
+      u.hazeNear.value = u.hazeSun.value = 0;
+      u.sunGain.value = 0.88;
+      u.skyGain.value = 1.12;
+      u.shadeCool.value = 0.22;
+    }
+    materials.set(mesh, m);
+    const geo = mesh.geometry;
+    triangles += ((geo.index ?? geo.attributes.position).count / 3) * (mesh.isInstancedMesh ? mesh.count : 1);
+    // Ignore light spill when framing a fixture, but keep a light effect
+    // inspectable when it is the only thing a builder produces.
+    const box = measurable(mesh) ? bounds : lightBounds;
+    if (!mesh.visible || !m.colorWrite || mesh.count === 0 || geo.isInstancedBufferGeometry) return;
+    const geometry = mesh.isInstancedMesh ? mesh : geo;
+    geometry.computeBoundingBox();
+    box.union(geometry.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+  });
+  if (bounds.isEmpty()) bounds.copy(lightBounds);
+  if (bounds.isEmpty()) throw new Error('The asset did not build any visible meshes.');
+  if (!Number.isFinite(bounds.min.x + bounds.max.x + bounds.min.y + bounds.max.y + bounds.min.z + bounds.max.z))
+    throw Error('The model has non-finite bounds.');
+  const center = bounds.getCenter(new T.Vector3());
+  const size = bounds.getSize(new T.Vector3());
+  const scale = Math.max(size.x, size.y, size.z);
+  const camera = new T.PerspectiveCamera(32, 1, scale / 300, Math.max(scale * 100, sky ? 900 : 0));
+  const controls = new OrbitControls(camera, $('view'));
+  controls.minDistance = scale * 0.02;
+  controls.maxDistance = scale * 18;
+  const wire = new T.MeshBasicMaterial({ color: 0xf5ac38, wireframe: true });
+  const grid = new T.GridHelper(scale * 4, 40, 0x9297a3, 0x697482);
+  grid.position.copy(center);
+  grid.position.y = bounds.min.y - scale * 0.001;
+  grid.material.transparent = true;
+  grid.material.opacity = 0.4;
+  scene.add(grid);
+  const colors = [0x353941, 0xe2e1dc, 0x121519];
+  let background = 0,
+    time = 0,
+    playing = false,
+    dirty = true;
+  function resize() {
+    const { clientWidth: w, clientHeight: h } = $('view');
+    renderer.setPixelRatio(Math.max(1, Math.min(2, Math.sqrt(4e6 / (w * h)))));
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    dirty = true;
   }
-  if (movingBox.isEmpty()) return;
-  offset.copy(focus);
-  movingBox.getCenter(focus);
-  if (following) {
-    offset.sub(focus);
-    camera.position.sub(offset);
-    controls.target.sub(offset);
+  resize();
+  window.addEventListener('resize', resize);
+  controls.addEventListener('change', () => {
+    dirty = true;
+  });
+  const mobile = !!(
+    pose &&
+    (proximity ||
+      sky ||
+      travel ||
+      asset.id === 'duet-monarch:monarch' ||
+      asset.id === 'duet-paper-airplane:paperAirplane')
+  );
+  let following = mobile && (params.has('follow') ? params.get('follow') === '1' : !train);
+  const focus = center.clone(),
+    offset = new T.Vector3(),
+    movingBox = new T.Box3();
+  function track() {
+    if (!mobile) return;
+    scene.updateMatrixWorld(true);
+    movingBox.makeEmpty();
+    for (const [mesh] of materials) {
+      if (!measurable(mesh) || (!sky && !train && !mesh.isInstancedMesh)) continue;
+      if (proximity && mesh.isInstancedMesh && !mesh.userData.heart) continue;
+      const g = mesh.isInstancedMesh ? mesh : mesh.geometry;
+      g.computeBoundingBox();
+      movingBox.union(g.boundingBox.clone().applyMatrix4(mesh.matrixWorld));
+    }
+    if (movingBox.isEmpty()) return;
+    offset.copy(focus);
+    movingBox.getCenter(focus);
+    if (following) {
+      offset.sub(focus);
+      camera.position.sub(offset);
+      controls.target.sub(offset);
+      controls.update();
+    }
+  }
+  const directions = {
+    squirrel: [1, 0.35, -0.28],
+    pigeon: [-0.2, 0.48, 1],
+    'gerbil-panel': [0, -1, 0.12],
+  };
+  function fit(
+    direction = directions[asset.id] ??
+      (train
+        ? [1, 0.33, 0.22]
+        : asset.id.startsWith('gerbil')
+          ? [0.37, 0.1, -1]
+          : actor
+            ? [0.32, 0.07, 1]
+            : asset.id.startsWith('car-')
+              ? [0.78, 0.52, -1]
+              : [0.66, 0.66, 1]),
+  ) {
+    controls.target.copy(focus);
+    const wide = Math.max(size.x, size.z) > size.y * 2.1;
+    const ratio = actor ? 2.5 : drawer ? 2.7 : train ? 2.17 : wide ? 2.5 : 3.05;
+    const distance = (scale * ratio) / Math.min(camera.aspect, wide ? 1.28 : 1);
+    camera.position.copy(focus).addScaledVector(new T.Vector3(...direction).normalize(), distance);
     controls.update();
   }
-}
-const directions = {
-  squirrel: [1, 0.35, -0.28],
-  pigeon: [-0.2, 0.48, 1],
-  'gerbil-panel': [0, -1, 0.12],
-};
-function fit(
-  direction = directions[asset.id] ??
-    (train
-      ? [1, 0.33, 0.22]
-      : asset.id.startsWith('gerbil')
-        ? [0.37, 0.1, -1]
-        : actor
-          ? [0.32, 0.07, 1]
-          : asset.id.startsWith('car-')
-            ? [0.78, 0.52, -1]
-            : [0.66, 0.66, 1]),
-) {
-  controls.target.copy(focus);
-  const wide = Math.max(size.x, size.z) > size.y * 2.1;
-  const ratio = actor ? 2.5 : drawer ? 2.7 : train ? 2.17 : wide ? 2.5 : 3.05;
-  const distance = (scale * ratio) / Math.min(camera.aspect, wide ? 1.28 : 1);
-  camera.position.copy(focus).addScaledVector(new T.Vector3(...direction).normalize(), distance);
-  controls.update();
-}
-$('fit').onclick = () => fit();
-$('front').onclick = () => fit([0, 0, 1]);
-$('side').onclick = () => fit([1, 0, 0]);
-$('top').onclick = () => fit([0, 1, 0.00001]);
-function toggle(id, apply) {
-  const button = $(id);
-  function set(value) {
-    button.setAttribute('aria-pressed', String(value));
-    apply(value);
+  $('fit').onclick = () => fit();
+  $('front').onclick = () => fit([0, 0, 1]);
+  $('side').onclick = () => fit([1, 0, 0]);
+  $('top').onclick = () => fit([0, 1, 0.00001]);
+  function toggle(id, apply) {
+    const button = $(id);
+    function set(value) {
+      button.setAttribute('aria-pressed', String(value));
+      apply(value);
+      dirty = true;
+    }
+    button.onclick = () => set(button.getAttribute('aria-pressed') !== 'true');
+    set(params.get(id) === '1');
+  }
+  toggle('grid', (value) => (grid.visible = value));
+  toggle('wire', (value) => {
+    for (const [mesh, normal] of materials) mesh.material = value ? wire : normal;
+  });
+  function backdrop(i) {
+    background = colors[i] ? i : 0;
+    scene.background = new T.Color(colors[background]);
     dirty = true;
   }
-  button.onclick = () => set(button.getAttribute('aria-pressed') !== 'true');
-  set(params.get(id) === '1');
-}
-toggle('grid', (value) => (grid.visible = value));
-toggle('wire', (value) => {
-  for (const [mesh, normal] of materials) mesh.material = value ? wire : normal;
-});
-function backdrop(i) {
-  background = colors[i] ? i : 0;
-  scene.background = new T.Color(colors[background]);
-  dirty = true;
-}
-backdrop(Number(params.get('bg')));
-$('backdrop').onclick = () => backdrop((background + 1) % colors.length);
-if (drawer) {
-  $('drawer').hidden = false;
-  function open(value) {
-    drawer.state.goal = Number(value);
-    drawer.motion.asleep = false;
-    $('drawer').textContent = value ? 'Close drawer' : 'Open drawer';
+  backdrop(Number(params.get('bg')));
+  $('backdrop').onclick = () => backdrop((background + 1) % colors.length);
+  if (drawer) {
+    $('drawer').hidden = false;
+    function open(value) {
+      drawer.state.goal = Number(value);
+      drawer.motion.asleep = false;
+      $('drawer').textContent = value ? 'Close drawer' : 'Open drawer';
+      dirty = true;
+    }
+    open(params.get('open') === '1');
+    drawer.state.s = drawer.state.goal;
+    $('drawer').onclick = () => open(!drawer.state.goal);
+  }
+  function play(value) {
+    playing = value;
+    $('play').textContent = playing ? 'Pause' : 'Play';
+  }
+  function seek(seconds) {
+    time = seconds;
+    $('time').value = time;
+    document.querySelector('output').textContent = time.toFixed(2) + ' s';
+    pose(time);
+    track();
     dirty = true;
   }
-  open(params.get('open') === '1');
-  drawer.state.s = drawer.state.goal;
-  $('drawer').onclick = () => open(!drawer.state.goal);
-}
-function play(value) {
-  playing = value;
-  $('play').textContent = playing ? 'Pause' : 'Play';
-}
-function seek(seconds) {
-  time = seconds;
-  $('time').value = time;
-  document.querySelector('output').textContent = time.toFixed(2) + ' s';
-  pose(time);
-  track();
-  dirty = true;
-}
-if (pose) {
-  $('time').max = cycle;
-  $('pose').hidden = false;
-  $('time').oninput = (e) => {
-    play(false);
-    seek(e.target.valueAsNumber);
+  if (pose) {
+    $('time').max = cycle;
+    $('pose').hidden = false;
+    $('time').oninput = (e) => {
+      play(false);
+      seek(e.target.valueAsNumber);
+    };
+    $('play').onclick = () => play(!playing);
+    seek(T.MathUtils.clamp(Number(params.get('t')) || 0, 0, cycle));
+    play(params.get('play') === '1');
+  }
+
+  // Encode world coordinates, not percentages of the current bounds. Changing
+  // the size of a part must not shift the camera while comparing two builds.
+  const view = params.get('view')?.split(',').map(Number);
+  if (view?.length === 6 && view.every((x) => Number.isFinite(x) && Math.abs(x) < 100000)) {
+    camera.position.fromArray(view);
+    controls.target.fromArray(view, 3);
+    controls.update();
+  } else fit();
+
+  function viewURL() {
+    const query = new URLSearchParams({ asset: asset.id });
+    query.set('view', [...camera.position, ...controls.target].map((x) => +x.toFixed(6)).join(','));
+    const moved = movers.flatMap((item, i) => (item !== drawer && initial[i] !== item.state.goal ? [i] : []));
+    if (moved.length) query.set('moved', moved.join(','));
+    if (drawer?.state.goal) query.set('open', 1);
+    if (pose) query.set('t', time.toFixed(3));
+    if (playing) query.set('play', 1);
+    if (near) query.set('near', 1);
+    if (mobile) query.set('follow', Number(following));
+    if ($('action').selectedIndex > 0) query.set('control', $('action').value);
+    if (background) query.set('bg', background);
+    if (grid.visible) query.set('grid', 1);
+    if ($('wire').getAttribute('aria-pressed') === 'true') query.set('wire', 1);
+    return location.origin + '/?' + query;
+  }
+  window.saveView = () => history.replaceState(null, '', viewURL());
+  $('copy').onclick = async () => {
+    if (pose) play(false);
+    window.saveView();
+    try {
+      await navigator.clipboard.writeText(location.href);
+      $('copy').textContent = 'Copied';
+    } catch {
+      prompt('Copy this view', location.href);
+    }
+    setTimeout(() => ($('copy').textContent = 'Copy view'), 1400);
   };
-  $('play').onclick = () => play(!playing);
-  seek(T.MathUtils.clamp(Number(params.get('t')) || 0, 0, cycle));
-  play(params.get('play') === '1');
-}
-
-// Encode world coordinates, not percentages of the current bounds. Changing
-// the size of a part must not shift the camera while comparing two builds.
-const view = params.get('view')?.split(',').map(Number);
-if (view?.length === 6 && view.every((x) => Number.isFinite(x) && Math.abs(x) < 100000)) {
-  camera.position.fromArray(view);
-  controls.target.fromArray(view, 3);
-  controls.update();
-} else fit();
-
-function viewURL() {
-  const query = new URLSearchParams({ asset: asset.id });
-  query.set('view', [...camera.position, ...controls.target].map((x) => +x.toFixed(6)).join(','));
-  const moved = movers.flatMap((item, i) => (item !== drawer && initial[i] !== item.state.goal ? [i] : []));
-  if (moved.length) query.set('moved', moved.join(','));
-  if (drawer?.state.goal) query.set('open', 1);
-  if (pose) query.set('t', time.toFixed(3));
-  if (playing) query.set('play', 1);
-  if (near) query.set('near', 1);
-  if (mobile) query.set('follow', Number(following));
-  if ($('action').selectedIndex > 0) query.set('control', $('action').value);
-  if (background) query.set('bg', background);
-  if (grid.visible) query.set('grid', 1);
-  if ($('wire').getAttribute('aria-pressed') === 'true') query.set('wire', 1);
-  return location.origin + '/?' + query;
-}
-window.saveView = () => history.replaceState(null, '', viewURL());
-$('copy').onclick = async () => {
-  if (pose) play(false);
-  window.saveView();
-  try {
-    await navigator.clipboard.writeText(location.href);
-    $('copy').textContent = 'Copied';
-  } catch {
-    prompt('Copy this view', location.href);
+  let last = performance.now(),
+    activeUntil = 0;
+  function follow() {
+    following = !following;
+    $('follow').setAttribute('aria-pressed', String(following));
+    if (following) fit();
   }
-  setTimeout(() => ($('copy').textContent = 'Copy view'), 1400);
-};
-let last = performance.now(),
-  activeUntil = 0;
-function follow() {
-  following = !following;
   $('follow').setAttribute('aria-pressed', String(following));
-  if (following) fit();
-}
-$('follow').setAttribute('aria-pressed', String(following));
-interactions({
-  drawer,
-  params,
-  pose,
-  follow: mobile ? follow : null,
-  approach: proximity && anchor ? () => visitor(!near) : null,
-  run() {
-    if (pose) play(true);
-    activeUntil = performance.now() + 2500;
-    dirty = true;
-  },
-  reset() {
-    const url = new URL(viewURL());
-    for (const key of ['near', 'play', 't', 'open', 'moved']) url.searchParams.delete(key);
-    if (mobile) url.searchParams.delete('view');
-    location.replace(url);
-  },
-});
-function frame(now) {
-  if (playing) seek((time + Math.min((now - last) / 1000, 0.1)) % cycle);
-  last = now;
-  if (!playing && (now < activeUntil || movers.some((m) => !m.motion.asleep))) {
-    step(time);
-    dirty = true;
+  interactions({
+    drawer,
+    params,
+    pose,
+    follow: mobile ? follow : null,
+    approach: proximity && anchor ? () => visitor(!near) : null,
+    run() {
+      if (pose) play(true);
+      activeUntil = performance.now() + 2500;
+      dirty = true;
+    },
+    reset() {
+      const url = new URL(viewURL());
+      for (const key of ['near', 'play', 't', 'open', 'moved']) url.searchParams.delete(key);
+      if (mobile) url.searchParams.delete('view');
+      location.replace(url);
+    },
+  });
+  function frame(now) {
+    if (playing) seek((time + Math.min((now - last) / 1000, 0.1)) % cycle);
+    last = now;
+    if (!playing && (now < activeUntil || movers.some((m) => !m.motion.asleep))) {
+      step(time);
+      dirty = true;
+    }
+    if (dirty) {
+      renderer.render(scene, camera);
+      dirty = false;
+    }
+    requestAnimationFrame(frame);
   }
-  if (dirty) {
-    renderer.render(scene, camera);
-    dirty = false;
-  }
-  requestAnimationFrame(frame);
+  frame(last);
+  $('loading').hidden = true;
+  $('stats').textContent =
+    Math.round(triangles).toLocaleString() + ' triangles · ' + Math.round(performance.now()) + ' ms';
 }
-frame(last);
-$('loading').hidden = true;
-$('stats').textContent =
-  Math.round(triangles).toLocaleString() + ' triangles · ' + Math.round(performance.now()) + ' ms';

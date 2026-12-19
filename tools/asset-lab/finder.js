@@ -32,6 +32,7 @@ export function finder(catalog) {
     sessionStorage.removeItem(undoKey);
   });
   const { asset, queue } = team;
+  if (!asset) return null;
   const filters = read(sessionStorage, filterKey);
   const dialog = $('library'),
     input = $('query'),

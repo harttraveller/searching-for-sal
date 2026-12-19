@@ -23,15 +23,16 @@
     <div class="actions"><span id="live" role="status">Connecting</span><button id="copy">Copy view</button></div>
   </header>
   <dialog id="team" aria-labelledby="teamTitle">
-    <div class="team-heading"><h2 id="teamTitle">Reviewers</h2><button id="closeTeam" aria-label="Close reviewers">×</button></div>
-    <p>Choose a name to start or resume. Send each person their link to open in their local studio. Counts reflect marks saved in this browser.</p>
+    <div class="team-heading"><h2 id="teamTitle">Reviewers</h2><strong id="splitCode"></strong><button id="closeTeam" aria-label="Close reviewers">×</button></div>
+    <p>Choose your name. Check that everyone sees the same split code. Counts reflect marks saved in this browser.</p>
     <div id="members"></div>
     <button id="everyone">Browse all assets</button>
+    <button id="rebalance">Balance remaining</button>
     <form id="addReviewer">
       <input id="reviewerName" placeholder="Reviewer name" aria-label="New reviewer name" required maxlength="40">
       <button>Add reviewer</button>
     </form>
-    <p>Adding a reviewer splits the remaining work again. Import teammates’ reviews first, then share fresh links.</p>
+    <p>Only one person should import everyone’s reviews, add any new names and balance the remaining work. Then share fresh links.</p>
     <div id="teamMessage" role="status"></div>
   </dialog>
   <dialog id="library" aria-label="Asset library">

@@ -133,12 +133,50 @@ try {
   await page.click('#clear');
   await page.keyboard.press('Escape');
   console.log('Pass, fail, undo, queue completion and saved filters passed.');
-  // The previous test left two marks. A fresh browser has neither, so the
-  // handoff must carry the original split independently of local decisions.
+  // Reproduce independently selected queues with different local decisions,
+  // including a v1 snapshot that had removed the very first ranked item.
   const queueIds = (tab) => tab.$$eval('#asset option', (options) => options.map((o) => o.value));
   const other = await browser.createBrowserContext();
   try {
+    const adamPage = await other.newPage();
+    const adamReady = () => adamPage.waitForFunction(() => document.getElementById('loading').hidden);
+    const ranked = [...ids].sort();
+    await adamPage.goto(url);
+    await adamReady();
+    await adamPage.evaluate((ids) => {
+      localStorage.setItem(
+        'asset-studio.split.v1',
+        JSON.stringify({ names: ['Hart', 'Adam'], ids: ids.slice(1) }),
+      );
+      localStorage.setItem('asset-studio.review.v1', JSON.stringify({ [ids[0]]: 'Passed' }));
+    }, ranked);
+    await adamPage.reload();
+    await adamReady();
+    await adamPage.click('#reviewers');
+    const code = await adamPage.$eval('#splitCode', (e) => e.textContent);
+    await Promise.all([
+      adamPage.waitForNavigation(),
+      adamPage.click('#members div:nth-child(2) button:first-child'),
+    ]);
+    await adamReady();
+    const independent = await queueIds(adamPage);
     await page.click('#reviewers');
+    assert.equal(await page.$eval('#splitCode', (e) => e.textContent), code);
+    await navigate(() => page.click('#members div:first-child button:first-child'));
+    const local = await queueIds(page);
+    assert.equal(independent.length, Math.floor(ids.length / 2));
+    assert.deepEqual(new Set(independent), new Set(ranked.filter((_, i) => i % 2)));
+    assert(!local.some((id) => independent.includes(id)));
+    await page.goto(url + '?asset=' + encodeURIComponent(independent[0]) + '&view=0,0,0,0,0,0');
+    await ready();
+    assert.deepEqual(await queueIds(page), local);
+    assert(local.includes(await page.$eval('#asset', (e) => e.value)));
+    assert.equal(await page.$eval('#reviewers', (e) => e.textContent), 'Hart');
+    assert(!new URL(page.url()).searchParams.has('view'));
+    // Exact rebalancing requires the same snapshot on both browsers.
+    await page.click('#reviewers');
+    await page.click('#rebalance');
+    const balancedCode = await page.$eval('#splitCode', (e) => e.textContent);
     await page.evaluate(() =>
       Object.defineProperty(navigator, 'clipboard', {
         value: {
@@ -152,11 +190,12 @@ try {
     const link = await page.evaluate(() => window.queueLink);
     await navigate(() => page.click('#members div:first-child button:first-child'));
     const hart = await queueIds(page);
-    const adamPage = await other.newPage();
     await adamPage.goto(link);
-    await adamPage.waitForFunction(() => document.getElementById('loading').hidden);
+    await adamReady();
     const adam = await queueIds(adamPage);
     assert.equal(await adamPage.$eval('#reviewers', (e) => e.textContent), 'Adam');
+    await adamPage.click('#reviewers');
+    assert.equal(await adamPage.$eval('#splitCode', (e) => e.textContent), balancedCode);
     assert(Math.abs(hart.length - adam.length) <= 1);
     assert.equal(hart.length + adam.length, ids.length - 2);
     assert.deepEqual(new Set([...hart, ...adam]), new Set(ids.filter((id) => id !== first && id !== third)));
@@ -191,7 +230,10 @@ try {
     assert.equal(await page.$$eval('#members div', (rows) => rows.length), 3);
     await navigate(() => page.click('#members div:last-child button:first-child'));
     const robin = await queueIds(page);
-    assert.equal(robin.length, Math.floor((ids.length - 4) / 3));
+    assert.deepEqual(
+      new Set(robin),
+      new Set(ranked.filter((id, i) => i % 3 === 2 && ![voted, adam[0], first, third].includes(id))),
+    );
     assert(!robin.some((id) => [voted, adam[0], first, third].includes(id)));
     await page.click('#reviewers');
     await navigate(() => page.click('#everyone'));

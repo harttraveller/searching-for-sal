@@ -117,11 +117,11 @@ Use the same local port and source revision when sharing a link. The studio uses
 
 ### Splitting a review
 
-1. Open **Reviewers** in the browser with your existing marks. The first time you choose a name or copy a queue link, the studio divides the unmarked assets evenly between **Hart** and **Adam**. If the count is odd, Hart gets the extra item.
-2. Click **Copy link** next to Adam and send him the full link. Adam runs `npm run assets` on the same project revision and port, then opens his link. Select **Hart** on your machine. The link carries the split so each browser can work independently.
-3. **Browse**, the asset picker, the arrow keys and P/F stay inside the selected queue. Select your name again to resume at your first unreviewed asset. Use **Browse all assets** to leave the queue.
-4. Marks are local to each browser. Use **Browse → Export reviews** and **Browse → Import reviews** to combine results. Import fills in missing marks and skips unknown IDs and existing decisions. The export contains no reviewer names.
-5. To add someone, pause reviewing and import everyone's latest results first. Enter a unique name under **Reviewers** and click **Add reviewer**. This redistributes unfinished assignments evenly. Send everyone fresh links before resuming.
+1. Run the same project revision and port. Open **Reviewers** and choose **Hart** or **Adam**. Both browsers divide the same full catalog before skipping local marks. This keeps the queues separate even when one browser has more saved reviews.
+2. Compare the **Split** codes under **Reviewers**. If they differ, use **Copy link** beside your teammate’s name and have them open the full link. It carries the assignments and skips work already marked in the sending browser.
+3. **Browse**, the picker, the arrow keys and P/F stay in your queue. Select your name again to resume at your first unreviewed asset. Opening an old URL for someone else’s asset keeps you in your queue. Choose **Browse all assets** to leave it.
+4. Marks stay local. To combine work, have teammates send their **Browse → Export reviews** files to one person. **Browse → Import reviews** fills in missing marks and skips unknown IDs and existing decisions. Exports contain no reviewer names.
+5. For an even split of the remaining work, pause and merge results first. **Only one person** should click **Reviewers → Balance remaining**. To expand the team, add the new names first. Send each person a fresh link, then compare split codes and resume. Adding a name or balancing changes assignments.
 
 ### Updating the library
 

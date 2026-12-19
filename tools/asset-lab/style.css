@@ -145,3 +145,7 @@ code { font-size: 11px; overflow-wrap: anywhere }
   #importMessage { width:100%; text-align:center }
   #importReviews, #export { margin:auto }
 }
+
+#splitCode { color:var(--gold); font:600 12px ui-monospace,monospace }
+#rebalance { border-color:var(--edge) }
+#members button:disabled { opacity:.45; cursor:default }
