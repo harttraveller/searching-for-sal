@@ -11,6 +11,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - asset manager is nice. It would be cool to turn this project into a template project with the asset manager and various tools for environment development, along with markdown skills for agents so other games could be developed quickly too using the accumulated tools/skills/etc that have been discovered/created on this project.
     - eg: asset manager, or tricks like "when creating a building, pull real floorplans", or optimization tricks found, or directives for world building, or the review process that spawns subagents in a harness so they can explore the world and find issues
     - any time something is added (asset, space, etc) it needs to go through an adversarial review phase
+- there should be a room, which has time controls. the daylight should not change by itself, it should only be changeable from the room. that way the user can set any time of day or night they prefer. When the time changes, shadows and lighting should change SMOOTHLY, not a instant jump in 5 seconds between the start and the end as the sun moves
 
 ## issues
 
