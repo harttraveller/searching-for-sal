@@ -13,6 +13,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
     - any time something is added (asset, space, etc) it needs to go through an adversarial review phase
 - there should be a room, which has time controls. the daylight should not change by itself, it should only be changeable from the room. that way the user can set any time of day or night they prefer. When the time changes, shadows and lighting should change SMOOTHLY, not a instant jump in 5 seconds between the start and the end as the sun moves
 - other big things to add like mail tunnel or subway
+- it would be really awesome if you could talk to an agent while in the world and ask it to modify stuff and see the change take place in the world around you without resetting the state of the environment, as though the changes were actually happening in the game
 
 ## issues
 
