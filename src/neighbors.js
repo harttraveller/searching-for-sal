@@ -172,12 +172,12 @@ const seasons = [
 // The two rows of houses of the block itself, in the world's own
 // coordinates, and how far a point of the cross streets stands from the
 // nearest of them (0 inside one).
-const rows = [
-  [-14.92, -4],
-  [15.35, 26.27],
-];
-const clearOfHouses = (x, z) =>
-  Math.min(...rows.map(([a, b]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(-23 - z, 0, z - 17))));
+function clearOfHouses(x, z) {
+  const along = Math.max(-23 - z, 0, z - 17),
+    west = Math.hypot(Math.max(-14.92 - x, 0, x + 4), along),
+    east = Math.hypot(Math.max(15.35 - x, 0, x - 26.27), along);
+  return west < east ? west : east;
+}
 // `wall` is for a tree planted where X and Z are the world's own: by an end
 // wall of the block. Such a tree stands a pace and a half from the bricks,
 // and its crown was once built straight through them into the rooms. A limb
