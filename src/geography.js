@@ -166,7 +166,9 @@ export const headhouses = plans.map(({ turn, dir, starts, end }) => {
   return { a, b, w: b - a, center: (a + b) * 0.5, lo, hi };
 });
 export const backWall = 7.94;
+export const doorHalfWidth = 0.526;
 export const studioLobby = 0.825;
+export const studioEnd = 6.4;
 const door = (u, closed, depth = backWall, side = 0) => ({ u, closed, depth, side });
 // Flats are ordered left to right as seen from the street. Some doors are
 // recessed, and two turn ninety degrees into a common vestibule at no. 49.
@@ -196,7 +198,7 @@ export function hallOpenings(id) {
   for (let j = 1; j < 4; j++)
     for (const e of entrances[id][j - 1]) {
       const mid = e.side ? 0 : e.u,
-        w = e.side ? studioLobby : 0.526 + (e.depth < backWall ? 0.06 : 0);
+        w = e.side ? studioLobby : doorHalfWidth + (e.depth < backWall ? 0.06 : 0);
       out.push([mid - w, mid + w, floors[j], floors[j] + 3.15]);
     }
   return (hallGaps[id] = out);
@@ -211,7 +213,7 @@ export function inHall({ i, left, u, depth }, feet) {
   const id = building(i, left);
   if (feet < top) return u * plans[id].street > frontPost;
   return entrances[id][floorIndex(feet) - 1].some((e) =>
-    e.side ? Math.abs(u) < studioLobby && depth > 6.4 : Math.abs(u - e.u) < 0.56 && depth > e.depth,
+    e.side ? Math.abs(u) < studioLobby && depth > studioEnd : Math.abs(u - e.u) < 0.56 && depth > e.depth,
   );
 }
 

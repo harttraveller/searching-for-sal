@@ -140,7 +140,7 @@ async function showAsset(asset) {
       for (const key of ['shadowMapTex', 'aoTex', 'detailAO', 'upperAO', 'thirdAO', 'fourthAO', 'rooftopAO'])
         u[key].value = textures.white;
       // Outside the street shadow atlas the shader uses unobstructed light.
-      u.sunMatrix.value.makeTranslation(4, 0, 0);
+      for (const matrix of u.sunMatrix.value) matrix.makeTranslation(4, 0, 0);
       u.hazeNear.value = u.hazeSun.value = 0;
       u.sunGain.value = 0.88;
       u.skyGain.value = 1.12;

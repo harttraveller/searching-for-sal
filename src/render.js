@@ -1,3 +1,5 @@
+import { sunWidth, sunHeight, sunSampling } from './sunlight.js';
+import { actorWidth, footfallUniforms, footfallShader, paintFootfalls } from './footfalls.js';
 import { pen } from './handwriting.js';
 import {shelve,trimDistant,readNearby} from './prints.js';
 import { roadOpenings, passageFragment } from './transit-light.js';
@@ -509,9 +511,13 @@ export function ring(x, y, z, r, t, c, rx = 0, ry = 0, mode) {
   shapes[id] ??= new T.TorusGeometry(1, t / r, 6, 32);
   add(id, x, y, z, r, r, r, c, 'white', rx, ry, 0, mode);
 }
-const shadowSize = 2560,
-  shadow = new T.WebGLRenderTarget(shadowSize, shadowSize, { format: T.RedFormat });
-shadow.depthTexture = new T.DepthTexture(shadowSize, shadowSize, T.UnsignedShortType);
+const shadow = new T.WebGLRenderTarget(sunWidth + actorWidth, 2 * sunHeight, { format: T.RedFormat });
+shadow.depthTexture = new T.DepthTexture(shadow.width, shadow.height, T.UnsignedShortType);
+function selectSunTile(tile) {
+  shadow.viewport.set(0, tile * sunHeight, sunWidth, sunHeight);
+  shadow.scissor.copy(shadow.viewport);
+  shadow.scissorTest = true;
+}
 export const sun = V(...sunBearing).normalize();
 const sunEye = new T.OrthographicCamera(-32, 32, 18, -18, 1, 112);
 sunEye.position
@@ -541,8 +547,10 @@ const common = {
   resolution: { value: new T.Vector2() },
   sun: { value: sun },
   sunMatrix: {
-    value: new T.Matrix4().multiplyMatrices(sunEye.projectionMatrix, sunEye.matrixWorldInverse),
+    value: [new T.Matrix4().multiplyMatrices(sunEye.projectionMatrix, sunEye.matrixWorldInverse), new T.Matrix4()],
   },
+  sunBlend: { value: 0 },
+  ...footfallUniforms,
   shadowMapTex: { value: null },
   grain: { value: null },
   reliefMap: { value: surfaces(renderer) },
@@ -636,7 +644,6 @@ varying vec2 U;
  varying vec4 timber;
 #endif
 uniform vec3 sun;
-uniform mat4 sunMatrix;
 uniform sampler2D diffuseTex,shadowMapTex,grain,aoTex,upperAO,thirdAO,fourthAO,rooftopAO,detailAO;
 uniform vec4 ink[2];
 uniform vec3 headhouse[8];
@@ -657,6 +664,8 @@ uniform vec2 resolution;
 // keep their grain fixed to the world when it would be seen large.
 float footprint=1.;
 ${hourLight}
+${sunSampling}
+${footfallShader}
 ${lampShadowing}
 ${nightCommon}
 ${litWindowLight}
@@ -695,13 +704,8 @@ vec4 steady(sampler2D map,vec2 uv,float r){
 float resolved(float r){return 1.-steadied*smoothstep(2.,4.,r);}
 // One plain look into the sun's map, for light that only needs to know
 // whether the sun reaches a place at all.
-float sunTap(vec3 p){
- vec3 uvw=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
- if(max(abs(uvw.x-.5),abs(uvw.y-.5))>.5)return 1.;
- return step(uvw.z-.0008,texture2D(shadowMapTex,uvw.xy).r);
-}
-float shadowAt(vec3 p){
- vec3 uvw=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
+float sunTap(vec3 p){return sunVisibility(p,.0008);}
+float filteredSun(vec3 uvw,int tile){
  float edge=max(abs(uvw.x-.5),abs(uvw.y-.5));
  if(edge>.5)return 1.;
  float value=0.;
@@ -710,8 +714,8 @@ float shadowAt(vec3 p){
   // Close by: four bilinear comparisons in a fixed pattern, so the edge is
   // smooth and does not crawl when the eye moves.
   for(int i=0;i<4;i++){
-   vec2 t=uvw.xy*${shadowSize}.+vec2(i==0||i==3?-.75:.75,i<2?-.75:.75)-.5;
-   ivec2 c=ivec2(floor(t));
+   vec2 t=uvw.xy*sunSize+vec2(i==0||i==3?-.75:.75,i<2?-.75:.75)-.5;
+   ivec2 c=ivec2(clamp(floor(t),vec2(0.),sunSize-2.))+ivec2(0,tile*${sunHeight});
    vec2 f=fract(t);
    float s00=step(ref,texelFetch(shadowMapTex,c,0).r),s10=step(ref,texelFetch(shadowMapTex,c+ivec2(1,0),0).r);
    float s01=step(ref,texelFetch(shadowMapTex,c+ivec2(0,1),0).r),s11=step(ref,texelFetch(shadowMapTex,c+ivec2(1,1),0).r);
@@ -724,9 +728,17 @@ float shadowAt(vec3 p){
  for(int i=0;i<12;i++){
   vec2 d=disk*sqrt(float(i)+.16)*.000259;
   disk=mat2(-.737,.675,-.675,-.737)*disk;
-  value+=step(ref,texture2D(shadowMapTex,uvw.xy+d).r);
+  value+=step(ref,texture2D(shadowMapTex,sunUV(uvw.xy+d,tile)).r);
  }
  return mix(value/12.,1.,smoothstep(.47,.5,edge));
+}
+float shadowAt(vec3 p){
+ float shade=0.;
+ for(int i=0;i<2;i++){
+  float w=shareOfSun(i);
+  if(w>0.)shade+=w*filteredSun(sunPoint(p,i),i);
+ }
+ return shade;
 }
 ${outsideCar}
 ${paintFunctions}
@@ -767,7 +779,12 @@ void main(){
    float low=1.-smoothstep(.2,1.3,distance(P,cameraPosition));
    float facing=abs(normalize(P-cameraPosition).y);
    float weight=abs(N.y)>.58?.318-.283*low:.049*low;
-   gl_FragColor=vec4(C*(.887+.116*facing),light*weight);
+   // Light escaping under a shut door belongs to the room behind it.
+   int storey=int(clamp(1.+floor((P.y-4.065)/3.15),0.,3.));
+   int row=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.)+8*storey;
+   float power=texelFetch(lamps,ivec2(8,row),0).y;
+   float spill=max(smoothstep(0.,.012,power),.42*dayFill);
+   gl_FragColor=vec4(C*(.887+.116*facing),light*weight*spill);
    return;
  #endif
  #if defined(GROUND)||defined(TAR)
@@ -1033,6 +1050,7 @@ void main(){
  // The edge of the street shadow map is open sky. Deep inside a
  // building outside that map only the windows admit direct sunlight.
  shade*=1.-inside;
+ if(shade>0.)shade*=movingSun(P);
  // Furniture near a window throws a soft shadow into the room. The floor
  // maps hold every footprint, so read them again one step and two steps
  // nearer the glass and let that darkness trail away from the light.
@@ -1447,6 +1465,7 @@ ${streetNight}
     float glow=clamp(-toTV.z*.83,0.,1.)*max(0.,dot(n,toTV))/pow(1.+dot(toTV,toTV),1.67);
     irradiance+=vec3(.26,.63,1.27)*glow*(1.+.111*sin(time*11.)+.18*sin(time*.77))*(1.+night*(.9+.5*step(.6,fract(time*.43))));
  }
+ ao*=soleLight(P,n);
  col=albedo*(irradiance*mix(mix(.32,.1,inside),1.,ao)+roomDirect*mix(.62,1.,ao))+spec*vec3(.27,.205,.14);
  #ifdef LAMPSHADE
   float cloth=1.-smoothstep(.11,.65,abs(U.y-.36));
@@ -2013,12 +2032,13 @@ export async function warm(report, breathe) {
   }
   sunlight();
 }
-let bakedWith = null;
+
 function sunlight() {
-  bakedWith ??= new Set(scene.children);
+  collectSunCasters();
   common.baking.value = true;
   common.lampShade.value = null;
   daylight.bake();
+  selectSunTile(0);
   renderer.setRenderTarget(shadow);
   renderer.render(scene, sunEye);
   lampShadows();
@@ -2206,43 +2226,85 @@ function underMaps(base, layerOf, both) {
     for (const s of mine) for (const m of s.meshes) m.visible = false;
   }
 }
-// The key light moves with the hour (hours.js). Its map is drawn again
-// from the new direction, with everything that was there at the first bake
-// and in its present pose; what came after (the people, the sky) is left
-// out, as it was then. The window daylight and the lamps' atlas are not
-// drawn again: the window beam keeps its painter's direction and only its
-// strength follows the hour.
-export const bakes = { count: 0, ms: [], streetscape: 0 };
-function placeSunEye() {
-  sunEye.position.copy(sun).multiplyScalar(58).add(V(5.6, 10, -3));
-  sunEye.lookAt(5.6, 10, -3);
-  sunEye.updateMatrixWorld();
-  common.sunMatrix.value.multiplyMatrices(sunEye.projectionMatrix, sunEye.matrixWorldInverse);
+// Keep the same casters as the first bake, including roofs, yards and
+// buildings behind the eye. Split that work across frames. These draw
+// lists reference the original batches, without reparenting any meshes,
+// duplicating instance buffers or inheriting camera visibility.
+const sunLists = Array.from({ length: 12 }, () => new T.Scene());
+function collectSunCasters() {
+  const underground = new Set();
+  for (const s of sections)
+    if (s.level === 'local' || s.level === 'train') for (const m of s.meshes) underground.add(m);
+  let next = 0;
+  for (const o of scene.children) {
+    const d = o.material?.defines;
+    if (underground.has(o) || o.material?.depthWrite === false || d?.GLOW || d?.CITY || d?.LEDGE) continue;
+    sunLists[next++ % sunLists.length].children.push(o);
+  }
 }
-export function bakeSun(direction) {
-  const start = performance.now();
-  sun.copy(direction).normalize();
-  placeSunEye();
+export const bakes = { count: 0, submitMs: [], streetscape: 0 };
+export const bakedKey = sun.clone();
+const nextKey = sun.clone();
+let sunTile = 0, fadeStart = -Infinity, cursor = 0, submitted = 0;
+const fadeMs = 540;
+export function sunReady(now) {
+  return cursor === 0 && now - fadeStart >= fadeMs;
+}
+function drawSunList(finish) {
+  const start = performance.now(), clear = renderer.autoClear;
   const hidden = [];
-  for (const o of scene.children)
-    if (o.visible && bakedWith && !bakedWith.has(o)) {
-      o.visible = false;
-      hidden.push(o);
-    }
-  // draw() culls them again on the next frame.
-  for (const s of sections) for (const m of s.meshes) m.visible = true;
   common.shadowMapTex.value = null;
   common.baking.value = true;
+  renderer.autoClear = false;
   renderer.setRenderTarget(shadow);
-  renderer.render(scene, sunEye);
+  if (!cursor) renderer.clear();
+  do {
+    const list = sunLists[cursor++];
+    for (const m of list.children) if (!m.visible) {
+      hidden.push(m);
+      m.visible = true;
+    }
+    renderer.render(list, sunEye);
+  } while (finish && cursor < sunLists.length);
+  for (const m of hidden) m.visible = false;
   renderer.setRenderTarget(null);
+  renderer.autoClear = clear;
   common.baking.value = false;
   common.shadowMapTex.value = shadow.depthTexture;
-  for (const o of hidden) o.visible = true;
-  renderer.getContext().finish();
+  // The next draw is ordered after this one. Never wait for a GPU fence.
+  submitted += performance.now() - start;
+  if (cursor < sunLists.length) return;
+  cursor = 0;
+  bakedKey.copy(nextKey);
+  sunTile = 1 - sunTile;
+  fadeStart = finish ? -Infinity : performance.now();
+  common.sunBlend.value = finish ? sunTile : 1 - sunTile;
   bakes.count++;
-  bakes.ms.push(Math.round(performance.now() - start));
-  if (bakes.ms.length > 40) bakes.ms.shift();
+  bakes.submitMs.push(Math.round(submitted));
+  if (bakes.submitMs.length > 40) bakes.submitMs.shift();
+}
+export function followSun(direction, now, busy) {
+  sun.copy(direction);
+  const t = Math.min(1, (now - fadeStart) / fadeMs);
+  const share = t * t * (3 - 2 * t);
+  common.sunBlend.value = sunTile ? share : 1 - share;
+  if (cursor && !busy) drawSunList(false);
+}
+export function bakeSun(direction, immediate) {
+  // On seeks discard any unfinished work. Only the inactive tile is
+  // written, so no consumer can read a partially built shadow.
+  cursor = submitted = 0;
+  fadeStart = -Infinity;
+  common.sunBlend.value = sunTile;
+  sun.copy(direction);
+  if (bakedKey.distanceToSquared(direction) < 1e-12) return;
+  nextKey.copy(direction);
+  selectSunTile(1 - sunTile);
+  sunEye.position.copy(direction).multiplyScalar(58).add(V(5.6, 10, -3));
+  sunEye.lookAt(5.6, 10, -3);
+  sunEye.updateMatrixWorld();
+  common.sunMatrix.value[1 - sunTile].multiplyMatrices(sunEye.projectionMatrix, sunEye.matrixWorldInverse);
+  drawSunList(immediate);
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 // It is drawn again when the hour passes from day to dusk to night.
@@ -2303,7 +2365,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => {
 });
 // A reduced-resolution planar pass is shared by all wet patches. The projection
 // stays registered while the observer walks, turns and changes height.
-const photograph = cameraPass(renderer, eye, sun, shadow, common.sunMatrix.value);
+const photograph = cameraPass(renderer, eye, sun, shadow, common.sunMatrix.value, common.sunBlend);
 
 const frustum = new T.Frustum(),
   viewProj = new T.Matrix4();
@@ -2482,6 +2544,7 @@ export function draw(t) {
     for (const m of s.meshes) m.visible = visible;
   }
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
+  paintFootfalls(renderer, shadow, sun, hourUniforms.sunGain.value);
   reflectedDetail(eye, common.resolution.value.y, rules.empty);
   mirrors.refresh(frustum, !!lost);
   eyeDetail(rules.empty);

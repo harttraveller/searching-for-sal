@@ -134,6 +134,8 @@ The catalog includes whole models, assemblies and small parts. The game and stud
 
 ## Building and checking the game
 
+Run `node tools/profile/run.mjs --build-only` for packaging costs or `node tools/profile/run.mjs` for a [full performance profile](tools/profile/README.md). The full run uses Chrome and the review dependencies (`npm ci --prefix tools/claude`). It reports startup costs, frame spikes, CPU callers, rendering work and memory, and saves screenshots for before-and-after checks.
+
 The playable HTML is already built. To edit it, run `npm ci`, change the source, and run `npm run build`. The build bundles Three.js, gzips the JavaScript and embeds the compressed textures and sound files. Only `index.html` is needed for distribution.
 
 Run `node build.mjs --test` and open `.local/test.html` with `?check` appended to the file URL. This separate build checks all 92 targets with the real collision geometry, a flood fill at each difficulty, route validation and camera ray casts. It also checks the shop aisles, stair flights, door clearances, the garden bridge, both street closures, pedestrian routes and paths back to the street. There are additional checks for the door lintels, each ramp down into the mail lines and all six connecting runs. The check also walks the toy stairs, enters the smaller shop, goes up the bakery peel, and exercises the station grates, shrine, post interchange and rail ledge in both directions. The release page excludes these test hooks.

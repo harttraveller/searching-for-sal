@@ -398,8 +398,6 @@ export const streetNight = `
 // the day it was lit by goes out and the street's light comes in.
 export const figureNight = `
 uniform float night,streetGlow;
-uniform highp sampler2DShadow lampShade;
-uniform vec4 lampAtlas;
 ${switchLight}
 ${nightCommon}
 `;

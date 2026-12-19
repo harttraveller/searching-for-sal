@@ -5,11 +5,9 @@
 // windows and the exposure. The values at 5:05 pm are exactly those the
 // game was lit with before the hour could change.
 //
-// Shadows: the sun's map is baked again only when the light has moved more
-// than a few degrees from where it was baked, never sooner than ten
-// seconds after the last bake, and never while the eye is at a peephole or
-// on a climb. Between bakes the key keeps the baked direction (so light and
-// shadow agree) while its colour and strength change every frame.
+// The key moves continuously. Each new map retains offscreen casters,
+// with a short transition from the last view of the block.
+import { shadowDue } from './sunlight.js';
 import * as T from 'three';
 import { hourUniforms as U, hourSky, hourExposure, hourFilm } from './weather.js';
 import { hourAt, setHour as setClockHour, startHour, startsAsBefore } from './time.js';
@@ -17,7 +15,7 @@ import { lampHour, morning } from './moment.js';
 import { roomLamps, quietHome } from './illumination.js';
 import { neighbors } from './characters.js';
 import { light, worked } from './works.js';
-import { bakeSun, bakeStreetscape, sun as keyDirection, bakes, eye } from './render.js';
+import { bakeSun, bakeStreetscape, followSun, sunReady, bakedKey, bakes, eye } from './render.js';
 import { attend, here } from './sidewalk.js';
 import { nightTick } from './night-things.js';
 
@@ -254,11 +252,11 @@ function streetPeople(h) {
 export const day = { hour: startHour, clock: 0, bakes };
 let previous = NaN,
   homesReady = false,
-  lastBake = -1e9,
+  lastBake = startsAsBefore ? 0 : -Infinity,
+  wasSun = true,
   lastCube = NaN;
 const sunDir = new T.Vector3(),
-  moonDir = new T.Vector3(),
-  target = new T.Vector3();
+  moonDir = new T.Vector3();
 // Light-class of the hour for the street's reflection cube: day, dusk,
 // night. The cube is drawn again when the class changes.
 const cubeClass = (h) => (h > 8.2 && h < 17.4 ? 0 : (h >= 18.75 || h < 6.4) ? 2 : 1);
@@ -266,7 +264,7 @@ export function setHour(h, t = day.clock) {
   setClockHour(h, t);
   previous = NaN;
   homesReady = false;
-  lastBake = -1e9;
+  lastBake = -Infinity;
 }
 export function hourTick(clock, busy) {
   day.clock = clock;
@@ -289,7 +287,7 @@ export function hourTick(clock, busy) {
   }
   if (!sunUp) {
     U.sunGain.value = moonLight;
-    U.sunSpec.value = Math.max(L.sunSpec, 2.2 * moonLight);
+    U.sunSpec.value = 2.2 * moonLight;
   }
   // The street lamps: on one after another over a minute from 6:02, off
   // at 7:12 in the morning. Their light on the street follows them.
@@ -311,19 +309,20 @@ export function hourTick(clock, busy) {
   hourSky.moon.value.copy(moonDir);
   hourSky.night.value = L.night;
 
-  // Bake the key again when it has moved far enough.
   const key = sunUp ? sunDir : moonDir;
-  const keyUp = sunUp || m.el > 0;
-  if (keyUp) {
-    target.copy(key);
-    const moved = target.angleTo(keyDirection),
-      low = (sunUp ? s.el : m.el) < 8 * deg;
-    const enough = low ? 2.5 * deg : 4 * deg;
+  if (sunUp || m.el > 0) {
     const now = performance.now();
-    if (moved > enough && (now - lastBake > 10000 || lastBake < 0) && !busy) {
+    const reset = lastBake === -Infinity || wasSun !== sunUp;
+    if (!busy && (reset || (sunReady(now) && shadowDue(bakedKey, key, sunUp, now - lastBake)))) {
+      // A seek, key swap or long interruption mustn't show two suns.
+      bakeSun(key, reset || bakedKey.angleTo(key) > (sunUp ? .03 : .09));
       lastBake = now;
-      bakeSun(target);
-    }
+      wasSun = sunUp;
+    } else followSun(key, now, busy);
+  } else {
+    // No key between sunset and moonrise. Settle any old transition.
+    followSun(bakedKey, Infinity, true);
+    lastBake = -Infinity;
   }
   const c = cubeClass(h);
   if (Number.isNaN(lastCube)) lastCube = startsAsBefore ? 0 : -1;

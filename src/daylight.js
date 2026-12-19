@@ -1,3 +1,4 @@
+import { sunSampling } from './sunlight.js';
 import { roomSun } from './weather.js';
 import * as T from 'three';
 
@@ -214,6 +215,7 @@ export function closeAir(scene, sampler, common) {
         daylight: sampler,
         shadowMapTex: common.shadowMapTex,
         sunMatrix: common.sunMatrix,
+        sunBlend: common.sunBlend,
         time: common.time,
       },
       vertexShader:
@@ -221,7 +223,7 @@ export function closeAir(scene, sampler, common) {
         `
       uniform float h,time;
       uniform highp sampler2D shadowMapTex;
-      uniform mat4 sunMatrix;
+      ${sunSampling}
       varying float power;
       void main(){
         vec3 s=fract(position);
@@ -231,8 +233,7 @@ export function closeAir(scene, sampler, common) {
         vec3 delta=(fract(s+drift-cameraPosition/D)-.5)*D;
         vec3 p=cameraPosition+delta;
         float depth=max(-4.-p.x,p.x-15.35);
-        vec3 q=(sunMatrix*vec4(p,1.)).xyz*.5+.5;
-        float visible=step(q.z-.00021,texture2D(shadowMapTex,q.xy).r);
+        float visible=sunVisibility(p,.00021);
         if(depth>.01&&p.y<13.51){
           vec3 ray=projectWindow(p);
           visible=step(ray.z,texture2D(daylight,ray.xy).r)*step(depth,7.91)*step(0.,p.y);

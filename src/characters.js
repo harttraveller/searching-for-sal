@@ -1,7 +1,8 @@
 // A character is assembled in millimetres. Each independently animated joint
 // gets a single mesh, including its trims, laces, strands and buttons.
 import * as T from 'three';
-import { scene, eye, material, textures, solids } from './render.js';
+import { scene, eye, solids } from './render.js';
+import { trackFootfalls } from './footfalls.js';
 
 import { portrait } from './faces.js';
 import { cloth, smile, glance } from './tailoring.js';
@@ -255,21 +256,6 @@ function joint(parent, x, y, z) {
   g.position.set(x, y, z);
   return g;
 }
-function shadow(parent, x, z, w, d) {
-  const shade = new T.Mesh(
-    new T.PlaneGeometry(w, d),
-    new T.MeshBasicMaterial({
-      map: textures.pool,
-      transparent: true,
-      depthWrite: false,
-      color: 0x140c06,
-      opacity: 0.82,
-    }),
-  );
-  shade.rotation.x = -PI / 2;
-  shade.position.set(x, 1.9, z);
-  parent.add(shade);
-}
 export function person(map, h, x, y, z) {
   const sal = map === 'sal';
   const id = sal ? 6 : parseInt(map.replace('person', ''), 10) % 6;
@@ -333,8 +319,6 @@ export function person(map, h, x, y, z) {
       if (hits.length === before) ray.intersectObjects(parts, false, hits);
     };
   }
-  shadow(body, 0, 3, 1230, 571);
-  for (let s of [-1, 1]) shadow(body, s * 126, s > 0 ? 126 : -69, 311, 407);
   const rig = { target, body, spine, torso, head, crown, arms, leg, id, sal, win: null, last: 0 };
   target.place = (x, y, z, h, facing = 0) => {
     target.position.set(x, y + h / 2, z);
@@ -351,6 +335,7 @@ export function person(map, h, x, y, z) {
   };
   target.place(x, y, z, h);
   actors.push(rig);
+  trackFootfalls(rig);
   if (sal) stock.clear();
   return target;
 }
@@ -843,8 +828,6 @@ function walk(r, t) {
       z,
       (0.47 + 0.33 * run) * sin(2 * PI * u) * drive,
     );
-    side.shade.position.z = z + 39;
-    side.shade.material.opacity = 0.86 - 0.64 * sin(PI * u) * drive;
   }
   for (const { sign, shoulder, elbow } of r.arms) {
     if (r.id === 3) {
@@ -941,11 +924,6 @@ function neighbor(id, x, z, height, yaw, start) {
     if (id < 3 || id === 7) wrists(arm, body, mat, id, sign, skin);
     arms.push(arm);
   }
-  shadow(body, 0, id === 0 ? 286 : 0, 1083, 620);
-  for (const side of leg) {
-    shadow(body, side.s * 107, 0, 301, 478);
-    side.shade = body.children.at(-1);
-  }
   const r = { id, target, body, leg, spine, torso, head, arms, start, offset: 0, last: 0 };
   if (!id) {
     const cup = new Brush(),
@@ -962,8 +940,8 @@ function neighbor(id, x, z, height, yaw, start) {
   }
   if (id === 1) r.smoke = cigaretteSmoke(body);
   animateNeighbor(r, 0);
-  if (id < 3 || id === 7) for (const side of leg) side.shade.position.z = side.foot.position.z + 41;
   neighbors.push(r);
+  trackFootfalls(r);
   return r;
 }
 // Keep the pose, stature and starting phase in one place for single builds too.

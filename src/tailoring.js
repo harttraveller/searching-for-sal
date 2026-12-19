@@ -1,3 +1,5 @@
+import { lampShadowing } from './illumination.js';
+import { sunSampling } from './sunlight.js';
 // One shader for a whole articulated figure. The two packed bytes select
 // the finish and carry a portrait weight, an iris id or a lock of hair.
 import { material, textures } from './render.js';
@@ -44,7 +46,10 @@ export function cloth(isSal) {
   uniform sampler2D grain,portrait,personal,shadowMapTex;
   uniform highp sampler2D lamps;
   uniform vec3 sun;
-  uniform mat4 sunMatrix;
+  ${sunSampling}
+  uniform float lampGain,dayFill,windowGain,sunGain,skyGain;
+  uniform vec3 sunHue,skyHue,eyeWhite;
+  ${lampShadowing}
   ${figureNight}
 
   float disc(float radius,float r,float w){
@@ -127,17 +132,20 @@ export function cloth(isSal) {
   vec3 roomLight(vec3 n,float depth){
     int floorId=int(clamp(1.+floor((world.y-4.065)/3.15),0.,3.));
     int row=2*int(clamp(floor((17.-world.z)/10.),0.,3.))+int(world.x>10.)+8*floorId;
-    float key=0.;
-    for(int j=0;j<8;j++){
-      vec4 l=texelFetch(lamps,ivec2(j,row),0);
-      if(l.w<.01)break;
-      vec3 w=l.xyz-world;
-      float d=dot(w,w);
-      vec3 dir=w*inversesqrt(d+.001);
-      key+=l.w*(.21+.79*max(dot(n,dir),0.))*(.23+.77*smoothstep(.13,.861,dir.y))/(.513+d);
-    }
-    float day=exp(-.41*max(depth,0.))*(.553+.39*max(0.,-n.x*sign(world.x))+.17*n.y);
-    return vec3(.61,.68,.78)*day+vec3(1.,.742,.513)*min(1.14,key);
+    float upstairs=step(1.,float(floorId));
+    float floorY=upstairs*(4.1+3.15*float(floorId-1));
+    vec4 room=texelFetch(lamps,ivec2(8,row),0),recess;
+    float hall=hallShare(world,n,depth,row,recess);
+    LampField field=sampleLamps(world,n,vec3(0.),floorY,row,hall);
+    float globe=hall>0.?hallLight(world,n,depth,row,recess):0.;
+    float indirect=lampReturn(mix(room.y,.1*room.x,hall),upstairs,.5+.5*n.y,field.bounce,hall);
+    vec3 lampsHere=lampTint(row%8,upstairs)*(mix(field.direct,globe,hall)*mix(lampGain,1.3,hall)+indirect*lampGain);
+    float practical=lampGain/(1.+.81*max(0.,exposure*lampGain-1.55));
+    lampsHere+=(vec3(1.36,.971,.466)*field.warm+vec3(1.24,.682,.32)*field.warmReturn)*practical*(1.-hall);
+    float glass=exp(-.41*max(depth,0.))*(.553+.39*max(0.,-n.x*sign(world.x))+.17*n.y);
+    vec3 sky=vec3(.61,.68,.78)*(glass*windowGain+.42*dayFill)*(1.-hall);
+    // Keep the silhouette of a hidden figure legible in an unlit flat.
+    return eyeWhite*(vec3(.141,.133,.126)+.047*n.y+sky+lampsHere/(1.+.39*lampsHere));
   }
   void main(){
     vec3 n=normalize(norm);
@@ -224,30 +232,34 @@ export function cloth(isSal) {
     }
     col*=1.+(thread.r+thread.g-1.)*nap+tooth.g*.071;
 
-    vec3 p=(sunMatrix*vec4(world,1.)).xyz*.5+.5;
     float sky=0.;
-    for(int i=0;i<8;i++){
-      float a=float(i)*2.39996;
-      vec2 d=vec2(cos(a),sin(a))*sqrt(float(i)+.1)*.00043;
-      sky+=step(p.z-.00079,texture2D(shadowMapTex,p.xy+d).r)*.125;
+    for(int j=0;j<2;j++){
+      float w=shareOfSun(j);
+      if(w==0.)continue;
+      vec3 p=sunPoint(world,j);
+      for(int i=0;i<8;i++){
+        float a=float(i)*2.39996;
+        vec2 d=vec2(cos(a),sin(a))*sqrt(float(i)+.1)*.00043;
+        sky+=step(p.z-.00079,texture2D(shadowMapTex,sunUV(p.xy+d,j)).r)*.125*w;
+      }
     }
     float depth=max(-world.x-4.,world.x-15.35);
     float inside=smoothstep(-.48,.958,depth)*(1.-smoothstep(13.39,13.61,world.y))*(1.-smoothstep(10.93,11.338,depth));
     sky*=1.-inside;
     float lit=dot(n,sun);
     vec3 amb=mix(vec3(.482,.398,.342),vec3(.912,.945,1.011),n.y*.5+.5);
-    float key=max(dot(n,normalize(vec3(.32,.34,.74))),0.);
+    // Cool sky fill and the same backlight as the pavement. No fixed
+    // front light on a face when the sun is behind the walker.
+    amb*=mix(skyHue*(.68+.27*skyGain),vec3(1.),night);
+    sky*=min(1.,sunGain/1.65);
     float sheen=pow(1.-clamp(dot(n,v),0.,1.),3.);
     vec3 warm=vec3(1.,.739,.491);
-    amb+=warm*(key*.169+sky*max(lit,0.)*.857);
+    amb+=warm*sunHue*sky*max(lit,0.)*1.09;
     // After dark the street's own light (night.js), not the day's.
     float dark=night*(1.-inside);
     amb=amb*(1.-.9*dark)+streetNightLight(world,n,streetGlow,night)+vec3(.066,.056,.05)*dark;
     sky*=1.-.9*dark;
-    if(inside>.01){
-      vec3 room=vec3(.389,.342,.312)+vec3(.051,.075,.107)*n.y+roomLight(n,depth);
-      amb=mix(amb,room,inside);
-    }
+    if(inside>.01)amb=mix(amb,roomLight(n,depth),inside);
     if(world.y< -3.45){
        sky=.0;
        amb=vec3(.646,.618,.569)+vec3(.557,.563,.492)*max(0.,dot(n,normalize(vec3(-.756,.892,.225))));
@@ -285,7 +297,7 @@ export function cloth(isSal) {
     }
     if(kind==17)col=mix(col,pigment*texture2D(personal,(vec2(2.,1.)+clamp(coord,.006,.994))/vec2(3.,2.)).rgb,.72);
     col*=mix(.797,1.,smoothstep(0.,.181,world.y));
-    col*=mix(1.,min(exposure,1.326)*.916,inside);
+    col*=mix(1.,min(exposure,1.86)*.916,inside);
     float peak=max(col.r,max(col.g,col.b));
     if(peak>.925)col*=mix(peak,.925+.075*(1.-exp(-10.*(peak-.925))),.82)/peak;
     col=mix(col,vec3(.912,.746,.561),1.-exp(-.006*max(0.,length(cameraPosition-world)-5.)));

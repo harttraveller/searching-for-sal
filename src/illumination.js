@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { address, building, floors } from './geography.js';
+import { address, building, floors, world, entrances, backWall, doorHalfWidth, studioEnd, studioLobby } from './geography.js';
 import { beamRow } from './daylight.js';
 import { panes } from './addresses.js';
 
@@ -11,6 +11,21 @@ import { panes } from './addresses.js';
 const rows = Array.from({ length: 32 }, () => []),
   halls = Array.from({ length: 8 }, (_, b) => ({ hall: b, on: true, glows: [], fixtures: [[], [], [], []], moving: [] })),
   strays = [];
+// Each upper landing has at most one inset in the partition. Even the
+// two sideways doors at 49 open into a single vestibule. Store the
+// clear opening in world Z, so both sides of the street use the same ray.
+const recesses = rows.map((_, row) => {
+  if (row < 8) return;
+  const id = row % 8;
+  const door = entrances[id][(row >> 3) - 1].find((e) => e.depth < backWall);
+  if (!door) return;
+  const [, z] = world((id >> 1) - 1, !(id % 2), door.side ? 0 : door.u, 0);
+  return [z, door.side ? studioEnd : door.depth, door.side ? studioLobby : doorHalfWidth, backWall + 0.06];
+});
+function inRecess(row, z, depth) {
+  const r = recesses[row];
+  return r && depth > r[1] && Math.abs(z - r[0]) < r[2];
+}
 function nearest(row, x, y, z) {
   let owner, distance = 0.42;
   for (const lamp of row) {
@@ -38,7 +53,8 @@ export function fixture(e, kind, color, task = false, target) {
   const axis = (k) => Math.hypot(e[k], e[k + 1], e[k + 2]);
   const size = Math.max(axis(0), axis(4), axis(8));
   const tube = kind === 'pole' && axis(4) > 0.6 && Math.abs(e[5]) < 0.05;
-  if (room.depth > 8 && room.depth < 11.02 && (h > 1.2 || (kind === 'ball' && size >= 0.12))) {
+  const inLanding = room.depth > 8 || inRecess(b + 8 * level, z, room.depth);
+  if (inLanding && room.depth < 11.02 && (h > 1.2 || (kind === 'ball' && size >= 0.12))) {
     // Each globe in the stair hall is a source of its own, so the hall
     // has a pool under every fixture and gloom between them.
     const list = halls[b].fixtures[level];
@@ -109,8 +125,9 @@ export function fixture(e, kind, color, task = false, target) {
 //   columns 28-39 position and reach of small practical lights, followed
 //   by their colours in 40-51. Negative gain denotes a switched source.
 //   columns 52-59 task light optical axis and output. Reuse the sampler.
+//   column 60     landing recess: world Z, inner depth, half width, mouth depth
 const accents = Array.from({ length: 32 }, () => []);
-const wide = 60,
+const wide = 61,
   hallGlobe = 1.1,
   // The share of a room's lamp power that comes back off its walls,
   // ceiling and floor as a soft fill. Dark paper and dark wood return
@@ -147,6 +164,7 @@ function writeRow(i) {
     roof = floors[(i >> 3) + 1] + 0.3;
   for (const [k, l] of hall.moving.entries()) if (l && l.at[1] + l.reach > base && l.at[1] - l.reach < roof) data.set([...l.at, l.power], 4 * (wide * i + 21 + k));
   if (i >= 8) panes(i % 8, i >> 3).slice(0, 5).forEach((pane, k) => data.set(pane, 4 * (wide * i + 23 + k)));
+  if (recesses[i]) data.set(recesses[i], 4 * (wide * i + 60));
   // Sources beyond the direct-light budget still light nearby surfaces.
   let slot = 0;
   function accent(at, reach, rgb, gain) {
@@ -337,9 +355,10 @@ export function adaptColour(p, windowGain, out) {
       b = building(room.i, room.left),
       day = Math.min(1, Math.max(0, windowGain / 1.1));
     let share;
-    if (d > 7.94) share = halls[b].on ? 1 - 0.3 * day : 0;
+    const storey = Math.min(3, Math.max(0, floors.findLastIndex((base) => base <= p.y + 0.02)));
+    if (d > backWall || inRecess(b + 8 * storey, p.z, d)) share = halls[b].on ? 1 - 0.3 * day : 0;
     else {
-      const row = rows[b + 8 * Math.min(3, Math.max(0, floors.findLastIndex((base) => base <= p.y + 0.02)))];
+      const row = rows[b + 8 * storey];
       let lit = 0,
         all = 0;
       for (const lamp of row) (all += lamp.power), lamp.on && (lit += lamp.power);
@@ -355,6 +374,77 @@ export function adaptColour(p, windowGain, out) {
   if (jump) jump--;
   return out.set(Math.exp(settled * full[0]), Math.exp(settled * full[1]), Math.exp(settled * full[2]));
 }
+// The same classification and globe response for scenery and people.
+const hallLighting = `
+float hallShare(vec3 p,vec3 n,float depth,int row,out vec4 recess){
+ // A wall belongs to the space it faces. In a recessed doorway include
+ // the leaf, its sign and both returns, stopping at the room-side finish.
+ float facingDepth=depth+sign(p.x)*n.x*.12;
+ float hall=smoothstep(7.76,8.19,facingDepth);
+ recess=vec4(0.);
+ if(row>=8&&depth>${studioEnd}-.16&&p.y<${floors[4]}){
+  recess=texelFetch(lamps,ivec2(60,row),0);
+  if(recess.z>0.){
+   // Keep the offset plus blend inside half the 65 mm leaf, even for
+   // a small object facing the door from the other side.
+   float distanceIn=min(depth+sign(p.x)*n.x*.016-recess.y,recess.z-abs(p.z+.016*n.z-recess.x));
+   hall=max(hall,smoothstep(-.015,.015,distanceIn));
+  }
+ }
+ return hall;
+}
+// Intersect the ray with the mouth of the recess, in either direction.
+// A globe already inside the vestibule can light its own walls directly.
+float hallVisibility(vec3 p,vec3 v,float depth,vec4 recess){
+ if(recess.z<=0.)return 1.;
+ float across=sign(p.x)*v.x;
+ float toWall=recess.w-depth;
+ // The surrounding wall is coplanar with the opening. Keep samples on
+ // its face out of the recess even if interpolation nudges them behind it.
+ if(toWall>=0.&&abs(p.z-recess.x)>recess.z+.01)return across>=toWall?1.:0.;
+ if(toWall*(toWall-across)>=0.)return 1.;
+ float t=toWall/across;
+ float edge=abs(p.z+v.z*t-recess.x)-recess.z;
+ float penumbra=.008+.11*t;
+ return 1.-smoothstep(-penumbra,penumbra,edge);
+}
+float hallLight(vec3 p,vec3 n,float depth,int row,vec4 recess){
+ float hallLamp=0.;
+ // Globes of the storeys above and below reach through the open well.
+ // A doorway, unlike the stair, has solid floors above and below.
+ for(int k=-1;k<2;k++){
+  int r=row+8*k;
+  if(r<0||r>31)continue;
+  float well=k!=0&&recess.z>0.?smoothstep(recess.w-.24,recess.w,depth):1.;
+  if(well<=0.)continue;
+  float hallTile=texelFetch(lamps,ivec2(8,r),0).z;
+  for(int j=17;j<21;j++){
+   vec4 light=texelFetch(lamps,ivec2(j,r),0);
+   if(light.w<.01)break;
+   vec3 v=light.xyz-p;
+   if(k!=0&&depth+sign(p.x)*v.x<8.)continue;
+   float l2=dot(v,v);
+   vec3 L=v*inversesqrt(l2+.0001);
+   float e=light.w*(.03+.97*max(0.,dot(L,n)))*(.55+.45*smoothstep(-.2,.6,L.y))/(.12+l2);
+   float pass=(1.-smoothstep(1.35,3.12,abs(v.y)))*(.58+.42*smoothstep(.0,.75,l2));
+   e*=hallVisibility(p,v,depth,recess);
+   if(j==17&&hallTile>-.5&&e>.004)e*=.18+.82*lampShadow(p,n,light.xyz,hallTile,-1.);
+   hallLamp+=e*pass*well;
+  }
+ }
+ // The freight lift's bare bulbs are strong close to the car.
+ for(int j=21;j<23;j++){
+  vec4 light=texelFetch(lamps,ivec2(j,row),0);
+  if(light.w<.01)continue;
+  vec3 v=light.xyz-p;
+  float l2=dot(v,v);
+  vec3 L=v*inversesqrt(l2+.0001);
+  hallLamp+=hallVisibility(p,v,depth,recess)*light.w*(.015+.985*max(0.,dot(L,n)))*(1.-smoothstep(2.2,4.6,sqrt(l2)))/(.05+l2);
+ }
+ // Ease off the peak on plaster close to a globe.
+ return hallLamp/(1.+.96*hallLamp);
+}
+`;
 // The lamp atlas holds downward views and a compact band of side views
 // for lights that throw across a room. Close work uses a shorter near plane.
 export const lampShadowing = `
@@ -504,6 +594,110 @@ float lampShadow(vec3 p,vec3 n,vec3 L,float tile,float detail){
  }
  return result;
 }
+${hallLighting}
+// The same position, beam, occluders and diffuse return for a moving
+// character and a stationary surface. Material response stays separate.
+struct LampField {
+ float direct, warm, bounce, warmReturn, highlight, transmission;
+};
+vec3 lampTint(int shop,float upstairs){
+  return upstairs>.5?vec3(1.,.708,.452):shop==2?vec3(.95,.884,.739):
+    shop==7||shop==1?vec3(.971,.869,.685):shop==5?vec3(.976,.485,.259):
+    shop==3?vec3(1.,.573,.321):vec3(1.,.705,.425);
+}
+float lampReturn(float fill,float upstairs,float up,float bounce,float hall){
+ float even=mix(upstairs>.5?.66:.63,1.,hall);
+ return fill*even*(.78+.22*(1.-up))+mix(.14,.225,upstairs)*bounce*(1.-hall);
+}
+LampField sampleLamps(vec3 P,vec3 n,vec3 dir,float floorY,int row,float hall){
+ float roomLamp=0.,bounce=0.,lampHighlight=0.,warmLamp=0.,reflectedWarm=0.,transmission=0.;
+ if(hall<1.){
+  for(int j=0;j<8;j++){
+   vec4 light=texelFetch(lamps,ivec2(j,row),0);
+   if(light.w<.01)break;
+   vec4 source=texelFetch(lamps,ivec2(9+j,row),0);
+   vec3 v=light.xyz-P;
+   bool task=source.w==2.;
+   bool fabric=source.w==3.||source.w==4.;
+   float span2=source.w==1.?dot(source.yz,source.yz):0.;
+   if(span2>.01)v.xz-=source.yz*clamp(dot(v.xz,source.yz)/span2,-1.,1.);
+   float l2=dot(v,v);
+   vec3 L=v*inversesqrt(l2+.0001);
+   float lambert=max(0.,dot(L,n));
+   // A ceiling lamp throws its pool down and a little light up onto the
+   // ceiling round it. A table lamp's shade sends most of it down and out.
+   float cone=smoothstep(.4,.97,L.y);
+   float beam=light.w>1.?.037+.963*cone*cone+.14*(1.-min(1.,source.w))*smoothstep(.3,.98,-L.y):
+                        .31+.69*smoothstep(-.4,.6,L.y)+.082*smoothstep(.42,.94,-L.y);
+   if(source.w==5.)beam=.021+.44*smoothstep(.77,.985,L.y);
+   float outputPower=light.w;
+   if(task){
+    vec4 head=texelFetch(lamps,ivec2(52+j,row),0);
+    outputPower=head.w;
+    float alignment=dot(L,head.xyz);
+    beam=.012+.988*smoothstep(.42,.952,alignment)*smoothstep(-.01,.39,L.y);
+    // Warm diffuse return near a work surface, strongest on nearby
+    // uprights and undersides. This also lights the shaded side of tools.
+    vec3 below=v-head.xyz*(.29+.16*head.w);
+    float r2=dot(below,below);
+    float wrap=max(0.,dot(n,below))*inversesqrt(.05+r2);
+    reflectedWarm+=head.w*(.014+.102*wrap+.035*abs(n.y))/(.34+r2);
+   }
+   if(fabric)beam=.19+.81*smoothstep(.14,.86,L.y)+.38*smoothstep(.45,.98,-L.y);
+   if(span2>.01)beam=.052+1.18*max(0.,L.y);
+   #ifdef LAMPSHADE
+    // Thin fabric passes some light even where the surface normal
+    // faces away from the bulb. Keep the ordinary unlit material by day.
+    transmission+=light.w*(1.-smoothstep(.21,.38,sqrt(l2)));
+   #endif
+   float tile=source.x;
+   // A small shaded bulb concentrates its output below the opening.
+   // Distance to the diffuser regularises the near field. Keep penumbra
+   // and specular response tied to the same visibility as diffuse light.
+   float flux=fabric?light.w*(1.29+.66*smoothstep(.84,.98,L.y)):outputPower;
+   float e=flux*lambert*beam/((task?.075:fabric?.145:light.w>1.?.2:.29)+l2+.28*span2);
+   if(tile>-.5&&e>.006){
+    float visible=lampShadow(P,n,light.xyz,tile,task?source.y:-1.);
+    // A broad diffuser wraps around the lamp's own thin stem. A small
+    // part of its light also reaches into the penumbra of other objects.
+    if(fabric)visible=mix(visible,1.,.07+.51*smoothstep(.964,.999,L.y));
+    else if(task)visible=.024+.976*visible;
+    e*=visible;
+   }
+   if(task)warmLamp+=e/(1.+.24*e);
+   else if(fabric)warmLamp+=e/(1.+.46*e);
+   else roomLamp+=e/(1.+.43*e);
+   #if defined(SLAB)||defined(TIMBER)||defined(METAL)||defined(PORCELAIN)||defined(GLASS)||defined(VITRINE)
+    float highlight=max(0.,dot(reflect(dir,n),L));
+    #if defined(METAL)||defined(PORCELAIN)||defined(GLASS)||defined(VITRINE)
+     float lobe=pow(highlight,66.);
+    #else
+     float lobe=pow(highlight,16.);
+    #endif
+    #ifdef TIMBER
+     // Broad warm reflection from the finish below a work lamp.
+     if(task)lobe+=.36*lambert*lambert*beam;
+    #endif
+    #ifdef METAL
+     // A reflector rim is millimetres from the emitting disc, where
+     // the finite opening is still visible at grazing incidence.
+     if(task)lampHighlight+=.57*(1.-smoothstep(.01,.05,l2))*smoothstep(-.2,.16,L.y);
+     // Pair the sharp reflection with the broad sheen from brushed
+     // metal, using the same incident ray and shadow as the diffuse term.
+     lobe+=.37*pow(highlight,10.);
+    #endif
+    lampHighlight+=lobe*e/(1.+.69*e);
+   #endif
+   // Diffuse return from the patch below a fixture. Keep some lateral
+   // scatter from the lit floor, even on the shaded side of furniture.
+   vec3 pool=vec3(light.x,floorY+.02,light.z)-P;
+   float p2=dot(pool,pool);
+   float floorCos=max(0.,dot(pool,n))*inversesqrt(p2+.02);
+   bounce+=light.w*(.19+.81*floorCos)/(1.45+p2);
+  }
+ }
+ return LampField(roomLamp,warmLamp,bounce,reflectedWarm,lampHighlight,transmission);
+}
 `;
 // Light inside the houses. Four separate terms, each with its own
 // strength in hourLight (weather.js) so the hour can change them:
@@ -524,100 +718,18 @@ export const interiorLight = `
   int row=2*int(clamp(floor((17.-P.z)/10.),0.,3.))+int(P.x>10.)+8*storey;
   int shop=row%8;
   vec4 room=texelFetch(lamps,ivec2(8,row),0);
-  quiet=room.w;
-  // A wall belongs to the space it faces: the hall side of the partition
-  // takes the hall's globes, the room side the room's lamps.
-  vec3 faced=P+n*.12;
-  float hall=smoothstep(7.76,8.19,max(-faced.x-4.,faced.x-15.35));
-  float roomLamp=0.,hallLamp=0.,bounce=0.,lampHighlight=0.,warmLamp=0.,reflectedWarm=0.;
+  vec4 recess;
+  float hall=hallShare(P,n,depth,row,recess);
+  quiet=room.w*(1.-hall);
+  LampField field=sampleLamps(P,n,dir,deck*upstairs,row,hall);
+  #ifdef LAMPSHADE
+    transmission=field.transmission;
+  #endif
   // Things stand in their own shade (underThings, above).
   float roofed=hall<.99&&P.y<13.4?underThings(P,n,deck*upstairs,row)*(1.-hall)*inside:0.;
   // The boards themselves, and a rug on them, ask what is low over them.
   vec2 lowMid=hall<.99&&n.y>.5&&abs(P.y-deck*upstairs-.005)<.027?underFloor(P,row)*(1.-hall)*inside:vec2(0.);
   if(hall<1.){
-   for(int j=0;j<8;j++){
-    vec4 light=texelFetch(lamps,ivec2(j,row),0);
-    if(light.w<.01)break;
-    vec4 source=texelFetch(lamps,ivec2(9+j,row),0);
-    vec3 v=light.xyz-P;
-    bool task=source.w==2.;
-    bool fabric=source.w==3.||source.w==4.;
-    float span2=source.w==1.?dot(source.yz,source.yz):0.;
-    if(span2>.01)v.xz-=source.yz*clamp(dot(v.xz,source.yz)/span2,-1.,1.);
-    float l2=dot(v,v);
-    vec3 L=v*inversesqrt(l2+.0001);
-    float lambert=max(0.,dot(L,n));
-    // A ceiling lamp throws its pool down and a little light up onto the
-    // ceiling round it. A table lamp's shade sends most of it down and out.
-    float cone=smoothstep(.4,.97,L.y);
-    float beam=light.w>1.?.037+.963*cone*cone+.14*(1.-min(1.,source.w))*smoothstep(.3,.98,-L.y):
-                         .31+.69*smoothstep(-.4,.6,L.y)+.082*smoothstep(.42,.94,-L.y);
-    if(source.w==5.)beam=.021+.44*smoothstep(.77,.985,L.y);
-    float outputPower=light.w;
-    if(task){
-     vec4 head=texelFetch(lamps,ivec2(52+j,row),0);
-     outputPower=head.w;
-     float alignment=dot(L,head.xyz);
-     beam=.012+.988*smoothstep(.42,.952,alignment)*smoothstep(-.01,.39,L.y);
-     // Warm diffuse return near a work surface, strongest on nearby
-     // uprights and undersides. This also lights the shaded side of tools.
-     vec3 below=v-head.xyz*(.29+.16*head.w);
-     float r2=dot(below,below);
-     float wrap=max(0.,dot(n,below))*inversesqrt(.05+r2);
-     reflectedWarm+=head.w*(.014+.102*wrap+.035*abs(n.y))/(.34+r2);
-    }
-    if(fabric)beam=.19+.81*smoothstep(.14,.86,L.y)+.38*smoothstep(.45,.98,-L.y);
-    if(span2>.01)beam=.052+1.18*max(0.,L.y);
-    #ifdef LAMPSHADE
-     // Thin fabric passes some light even where the surface normal
-     // faces away from the bulb. Keep the ordinary unlit material by day.
-     transmission+=light.w*(1.-smoothstep(.21,.38,sqrt(l2)));
-    #endif
-    float tile=source.x;
-    // A small shaded bulb concentrates its output below the opening.
-    // Distance to the diffuser regularises the near field. Keep penumbra
-    // and specular response tied to the same visibility as diffuse light.
-    float flux=fabric?light.w*(1.29+.66*smoothstep(.84,.98,L.y)):outputPower;
-    float e=flux*lambert*beam/((task?.075:fabric?.145:light.w>1.?.2:.29)+l2+.28*span2);
-    if(tile>-.5&&e>.006){
-     float visible=lampShadow(P,n,light.xyz,tile,task?source.y:-1.);
-     // A broad diffuser wraps around the lamp's own thin stem. A small
-     // part of its light also reaches into the penumbra of other objects.
-     if(fabric)visible=mix(visible,1.,.07+.51*smoothstep(.964,.999,L.y));
-     else if(task)visible=.024+.976*visible;
-     e*=visible;
-    }
-    if(task)warmLamp+=e/(1.+.24*e);
-    else if(fabric)warmLamp+=e/(1.+.46*e);
-    else roomLamp+=e/(1.+.43*e);
-    #if defined(SLAB)||defined(TIMBER)||defined(METAL)||defined(PORCELAIN)||defined(GLASS)||defined(VITRINE)
-     float highlight=max(0.,dot(reflect(dir,n),L));
-     #if defined(METAL)||defined(PORCELAIN)||defined(GLASS)||defined(VITRINE)
-      float lobe=pow(highlight,66.);
-     #else
-      float lobe=pow(highlight,16.);
-     #endif
-     #ifdef TIMBER
-      // Broad warm reflection from the finish below a work lamp.
-      if(task)lobe+=.36*lambert*lambert*beam;
-     #endif
-     #ifdef METAL
-      // A reflector rim is millimetres from the emitting disc, where
-      // the finite opening is still visible at grazing incidence.
-      if(task)lampHighlight+=.57*(1.-smoothstep(.01,.05,l2))*smoothstep(-.2,.16,L.y);
-      // Pair the sharp reflection with the broad sheen from brushed
-      // metal, using the same incident ray and shadow as the diffuse term.
-      lobe+=.37*pow(highlight,10.);
-     #endif
-     lampHighlight+=lobe*e/(1.+.69*e);
-    #endif
-    // Diffuse return from the patch below a fixture. Keep some lateral
-    // scatter from the lit floor, even on the shaded side of furniture.
-    vec3 pool=vec3(light.x,deck*upstairs+.02,light.z)-P;
-    float p2=dot(pool,pool);
-    float floorCos=max(0.,dot(pool,n))*inversesqrt(p2+.02);
-    bounce+=light.w*(.19+.81*floorCos)/(1.45+p2);
-   }
    {
     float live=upstairs>.5?1.-quiet:shopIsOpen(P);
     for(int j=28;j<40;j++){
@@ -632,45 +744,8 @@ export const interiorLight = `
     }
    }
   }
-  if(hall>0.){
-   // Every globe in the stair hall is its own source, so there is a pool
-   // under each one and gloom between. Globes of the storeys above and
-   // below reach down and up the well.
-   for(int k=-1;k<2;k++){
-    int r=row+8*k;
-    if(r<0||r>31)continue;
-    // The stair well has no floor at a storey boundary. Fade with the
-    // actual distance to a globe, including half-landing sconces.
-    float hallTile=texelFetch(lamps,ivec2(8,r),0).z;
-    for(int j=17;j<21;j++){
-     vec4 light=texelFetch(lamps,ivec2(j,r),0);
-     if(light.w<.01)break;
-     vec3 v=light.xyz-P;
-     float l2=dot(v,v);
-     vec3 L=v*inversesqrt(l2+.0001);
-     float e=light.w*(.03+.97*max(0.,dot(L,n)))*(.55+.45*smoothstep(-.2,.6,L.y))/(.12+l2);
-     float pass=(1.-smoothstep(1.35,3.12,abs(v.y)))*(.58+.42*smoothstep(.0,.75,l2));
-     if(j==17&&hallTile>-.5&&e>.004)e*=.18+.82*lampShadow(P,n,light.xyz,hallTile,-1.);
-     hallLamp+=e*pass;
-    }
-   }
-   // The freight lift's bare bulbs: strong close to, gone within a few
-   // metres, so the car is the brightest place in the hall.
-   for(int j=21;j<23;j++){
-    vec4 light=texelFetch(lamps,ivec2(j,row),0);
-    if(light.w<.01)continue;
-    vec3 v=light.xyz-P;
-    float l2=dot(v,v);
-    vec3 L=v*inversesqrt(l2+.0001);
-    hallLamp+=light.w*(.015+.985*max(0.,dot(L,n)))*(1.-smoothstep(2.2,4.6,sqrt(l2)))/(.05+l2);
-   }
-  }
-  // A wall a hand's width from a globe takes forty times the light of the
-  // wall across the hall and burnt to a cream blank two metres wide, more
-  // so after dark when the lamps are turned up for the eye. The eye and a
-  // negative both ease the top off.
-  hallLamp/=1.+.96*hallLamp;
-  lamp=mix(roomLamp,hallLamp,hall)*inside;
+  float hallLamp=hall>0.?hallLight(P,n,depth,row,recess):0.;
+  lamp=mix(field.direct,hallLamp,hall)*inside;
   // The cooler is on its own circuit. Its vertical tubes wash the boards
   // immediately in front of the cabinet even when the market shuts.
   if(row==2&&P.x> -11.22&&P.x< -8.6&&P.y<2.5){
@@ -680,9 +755,7 @@ export const interiorLight = `
    roomDirect+=vec3(.27,.39,.55)*grazing*max(0.,dot(n,cool))*inversesqrt(.003+range2)
               *(1.-smoothstep(.45,4.8,range2))/(.55+range2);
   }
-  vec3 tungsten=upstairs>.5?vec3(1.,.708,.452):shop==2?vec3(.95,.884,.739):
-    shop==7||shop==1?vec3(.971,.869,.685):shop==5?vec3(.976,.485,.259):
-    shop==3?vec3(1.,.573,.321):vec3(1.,.705,.425);
+  vec3 tungsten=lampTint(shop,upstairs);
   // From outside after dark a lit flat is the brightest thing in view but
   // the street's own lamps: the eye out there is opened for the dark. And
   // what it sees through the glass from below is the ceiling and the tops
@@ -699,17 +772,17 @@ export const interiorLight = `
   // At night the eye opens for the unlit parts of the room. Keep the
   // light at the bulb and reflections from scaling up a second time.
   float practicalGain=lampGain/(1.+.81*max(0.,exposure*lampGain-1.55));
-  localReflection=lampHighlight*inside*(1.-hall)*practicalGain*mix(tungsten,vec3(1.),.19);
+  localReflection=field.highlight*inside*(1.-hall)*practicalGain*mix(tungsten,vec3(1.),.19);
   const vec3 amber=vec3(1.36,.971,.466);
   // The working space uses display-encoded albedos. Compress bright
   // materials separately so a sheet of paper retains its ink and grain.
-  vec3 taskLight=amber*warmLamp*practicalGain*inside*(1.-hall);
+  vec3 taskLight=amber*field.warm*practicalGain*inside*(1.-hall);
   #if defined(TIMBER)||defined(SLAB)
    roomDirect+=taskLight/(1.+.43*taskLight*albedo*albedo);
   #else
    roomDirect+=taskLight/(1.+.24*taskLight*albedo+.48*taskLight*albedo*albedo);
   #endif
-  amb+=vec3(1.24,.682,.32)*reflectedWarm*inside*(1.-hall)*practicalGain;
+  amb+=vec3(1.24,.682,.32)*field.warmReturn*inside*(1.-hall)*practicalGain;
   roomDirect+=lamp*tungsten*mix(lampGain,1.3,hall)*(1.+1.5*fromStreet);
   amb+=fromStreet*step(.0005,room.y)*clamp(room.y*19.,.3,1.15)*tungsten*(.14+.34*max(0.,-n.y));
   // After dark the street's lanterns find the upper rooms through their
@@ -726,12 +799,8 @@ export const interiorLight = `
   // little more of it than the floor.
   // (In a stair hall the share was a third of this: a face turned from both
   // globes, the stair's own flank, stood as a black slab beside lit brick.)
-  float fill=mix(room.y,.1*room.x,hall);
-  roomFill=fill;
-  // Upstairs the even share is cut and the pools' own return put in its
-  // place, so the same light now has a near and a far.
-  float even=mix(upstairs>.5?.66:.63,1.,hall);
-  amb+=(fill*even*(.78+.22*(1.-up))+mix(.14,.225,upstairs)*bounce*(1.-hall))*tungsten*lampGain*inside;
+  roomFill=mix(room.y,.1*room.x,hall);
+  amb+=lampReturn(roomFill,upstairs,up,field.bounce,hall)*tungsten*lampGain*inside;
   float pane=abs(mod(localZ,2.5)-1.25);
   float lit=exp(-max(0.,depth)*.43)*mix(1.,.49+.51*exp(-2.*pane*pane),upstairs);
   // Integrate skylight across the actual row of windows. As the point

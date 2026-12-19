@@ -1,3 +1,4 @@
+import { tileSampling } from './sunlight.js';
 import { focused, opticsPass } from './lens.js';
 import * as T from 'three';
 import { hourFilm } from './weather.js';
@@ -61,8 +62,9 @@ const sampling = `
 const lighting =
   sampling +
   `
- uniform mat4 toLight;
- uniform sampler2D shade;
+ uniform mat4 toLight[2];
+ uniform sampler2D shadowMapTex;
+ ${tileSampling}
  uniform vec3 source;
  void main(){
   vec3 p=pos(v);
@@ -93,13 +95,17 @@ const lighting =
   float toward=max(0.,dot(source,ray));
   if(toward>.39){
     float distanceTo=min(length(p),23.);
-    vec3 start=(toLight*vec4(0.,0.,0.,1.)).xyz*.5+.5;
-    vec3 stepDir=(toLight*vec4(ray*distanceTo/16.,0.)).xyz*.5;
-    vec3 point=start+stepDir*noise;
-    for(int j=0;j<16;j++){
-      vec3 s=abs(point-.5);
-      if(max(s.x,s.y)<.496)inscatter+=step(point.z,texture2D(shade,point.xy).r);
-      point+=stepDir;
+    for(int i=0;i<2;i++){
+      float weight=shareOfSun(i);
+      if(weight==0.)continue;
+      vec3 start=toLight[i][3].xyz*.5+.5;
+      vec3 stepDir=(toLight[i]*vec4(ray*distanceTo/16.,0.)).xyz*.5;
+      vec3 point=start+stepDir*noise;
+      for(int j=0;j<16;j++){
+        vec2 s=abs(point.xy-.5);
+        if(max(s.x,s.y)<.496)inscatter+=weight*step(point.z,texture2D(shadowMapTex,sunUV(point.xy,i)).r);
+        point+=stepDir;
+      }
     }
     inscatter*=distanceTo*.00068*(.22*pow(toward,4.)+.78*pow(toward,16.));
   }
@@ -191,7 +197,7 @@ export const farZ = { value: 1 };
 // 1 while the camera's own picture is drawn with reversed depth. Only then
 // is there precision to let the thinner of two faces in one plane win.
 export const skinFirst = { value: 0 };
-export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
+export function cameraPass(renderer, eye, sun, shadow, sunMatrix, sunBlend) {
   // A visitor 8 mm tall has a near plane under a millimetre and a street
   // 300 m long in view: more than a 24-bit depth buffer can hold apart, and
   // far surfaces flickered through one another. The camera's own picture
@@ -212,9 +218,10 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     extent: { value: new T.Vector2() },
     pixel: { value: new T.Vector2() },
     cellSize: { value: 1 },
-    toLight: { value: new T.Matrix4() },
+    toLight: { value: [new T.Matrix4(), new T.Matrix4()] },
+    sunBlend,
     source: { value: new T.Vector3() },
-    shade: { value: shadow.depthTexture },
+    shadowMapTex: { value: shadow.depthTexture },
     frame: { value: image.texture },
     depth: { value: image.depthTexture },
     light: { value: light.texture },
@@ -254,7 +261,7 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     common.pixel.value.set(1 / w, 1 / h);
     common.cellSize.value = pixelArt.enabled ? Math.max(2, Math.round(h / 300)) : 1;
     common.extent.value.set(range * eye.aspect, range);
-    common.toLight.value.multiplyMatrices(sunMatrix, eye.matrixWorld);
+    for (let i = 0; i < 2; i++) common.toLight.value[i].multiplyMatrices(sunMatrix[i], eye.matrixWorld);
     common.source.value.copy(sun).transformDirection(eye.matrixWorldInverse);
     const turn = (on) => {
       depthState.setReversed(on);

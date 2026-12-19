@@ -42,7 +42,9 @@ import {
   entrances,
   frontPost,
   backWall,
+  doorHalfWidth as half,
   studioLobby,
+  studioEnd,
   nose,
   stringCap,
   halfLanding,
@@ -215,7 +217,6 @@ export function shopBack(id, accent, h = 3.96) {
   if (!street) group(id === 3 ? -3.42 : entry < 0 ? 2.72 : -2.413, 0, -8.061, 0, () => mail(id));
 }
 
-const half = 0.526;
 function flatDoor(id, j, e, number, names) {
   const trim = paint[id],
     timber = wood[id % 4];
@@ -375,7 +376,7 @@ function entrancesAt(id, j) {
   if (doors[0].side) {
     panel(-4.912, -studioLobby);
     panel(studioLobby, 4.912);
-    wall(0, 1.575, -6.4, 2 * studioLobby, 3.15, 0.12, plaster[id]);
+    wall(0, 1.575, -studioEnd, 2 * studioLobby, 3.15, 0.12, plaster[id]);
     // Two people from the Gazette share this vestibule. What hangs here is
     // a thing they would have carried home, not a label for a caller: the
     // door plate of a paper's cuttings library, which the trade calls the
