@@ -501,6 +501,7 @@ function move(dt) {
     feet = climb.travel(p, dt, stature, !reduced);
     p.y = feet + stature * 0.923;
     carry(p, feet, true, dt, audio); // the lifts keep running
+    if (climb.atTank) climb.tankPrompt(withinReach(eye));
     directions = null;
     if (shrunk && !climb.active) {
       shrunk = false;
@@ -591,7 +592,6 @@ function move(dt) {
     p, feet, yaw, cm, fits,
     near?.title ?? railPrompt(p, feet, cm),
     farther && nearly(eye, farther) ? farther.title + ' · step closer' : '',
-    climb.atTank && near?.fromLadder,
   );
   const { depth, i, left, u } = address(p.x, p.z);
   // The heading is for finding your way and nothing else. It gives what

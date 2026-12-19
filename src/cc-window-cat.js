@@ -41,7 +41,13 @@ function body() {
     ball(s * 0.026, 0.01, 0.082, 0.03, 0.02, 0.035, pale, 'white', 'velvet');
   }
   // Stripes across the back, a tabby's.
-  for (let j = 0; j < 4; j++) add('box', 0, 0.1 + j * 0.035, -0.07 + j * 0.02, 0.11 + j * 0.005, 0.012, 0.05, dark, 'white', 0.5, 0, 0, 'velvet');
+  // Follow the haunch and shoulder ellipsoids so the stripes lie on the fur.
+  for (const [y, z, w, d] of [
+    [0.08, -0.034, 0.155, 0.169],
+    [0.112, -0.034, 0.135, 0.147],
+    [0.155, 0.021, 0.117, 0.11],
+    [0.185, 0.021, 0.108, 0.102],
+  ]) ball(0, y, z, w, 0.012, d, dark, 'white', 'velvet');
   // The tail curls round the front paws.
   for (let j = 0; j < 6; j++) {
     const a = -0.3 + j * 0.42;
