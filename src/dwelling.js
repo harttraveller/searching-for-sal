@@ -17,6 +17,7 @@ import { box, wall, pole, plane, group, add, line, canvas, solid, pi } from './r
 import { brass, cream, iron, red, green } from './block.js';
 import { small4951 } from './small/49-51.js';
 import { small4850 } from './small/48-50.js';
+import { pot } from './assets/dwelling/pot.js';
 
 const oak = 0xb57c46,
   mahogany = 0x683726,
@@ -24,45 +25,6 @@ const oak = 0xb57c46,
   ink = 0x1d191a,
   blue = 0x35547d;
 const paint = [red, green, cream, brass, blue, 0xdd7528, 0x773c62, 0x77a999];
-function pot(x, y, z, s, id) {
-  group(
-    x,
-    y,
-    z,
-    id,
-    () => {
-      add('cap', 0, 0.165, 0, 0.408, 0.33, 0.408, id % 2 ? 0x9e4124 : green, 'white', pi);
-      pole(0, 0.312, 0, 0.222, 0.051, 0xc6784c);
-      pole(0, 0.34, 0, 0.188, 0.016, 0x382819);
-      for (let j = 0; j < 8; j++) {
-        const h = 0.33 + 0.21 * Math.cos(j * 7 + id) + j * 0.057;
-        group(0, 0.34, 0, j * 2.4, () => {
-          line(0, 0, 0, 0.13, h, 0, 0.009, 0x517332, 'twig');
-          for (let k = 0; k < 5; k++) {
-            let a = k * 0.176 + 0.26,
-              r = a * 0.13,
-              sg = k % 2 ? -1 : 1;
-            add(
-              'pebble',
-              r + 0.07,
-              h * a,
-              sg * 0.058,
-              0.254,
-              0.045,
-              0.152,
-              [0x235331, 0x436d38, 0x869546][(k + j) % 3],
-              'white',
-              0,
-              sg * -0.58,
-              -0.27 + k * 0.14,
-            );
-          }
-        });
-      }
-    },
-    s,
-  );
-}
 function stack(x, y, z, id, n) {
   for (let j = 0; j < n; j++)
     group(x, y + 0.041 * j, z, j * 0.54 + id, () => {

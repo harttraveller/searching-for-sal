@@ -34,7 +34,7 @@ export const catalog = [
     name: 'Cash register',
     group: 'Village Coffee',
     source: 'src/assets/cash-register.js + src/coffee/register.js',
-    flags:'a',
+    flags: 'a',
     build: () => ({ drawer: coffeeRegister() }),
   },
   {
@@ -49,7 +49,7 @@ export const catalog = [
     name: 'Banker’s lamp',
     group: 'Side B',
     source: 'src/assets/bankers-lamp.js',
-    flags:'a',
+    flags: 'a',
     build: () => {
       bankersLamp(-6, 0.983, 0, 0);
     },
@@ -68,7 +68,7 @@ export const catalog = [
     name,
     group: 'People',
     source: 'src/characters.js',
-    flags:'m',
+    flags: 'm',
     images: [id === 'sal' ? 'salFace' : 'faces'],
     build: () => character(index),
   })),

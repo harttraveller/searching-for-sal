@@ -130,7 +130,7 @@ function records() {
 }
 
 // A coffee roaster's loading spill, with a much smaller cleanup crew.
-function cafe() {
+function sackMaterials() {
   // Follow the weave over the gathered sides, rolled edge and inner lip.
   canvas('burlap', 1024, 512, (c, w, h) => {
     c.fillStyle = '#edba77';
@@ -192,6 +192,9 @@ function cafe() {
   sack.setAttribute('uv', new Float32BufferAttribute(uv, 2));
   sack.setIndex(faces);
   sack.computeVertexNormals();
+}
+function cafe() {
+  sackMaterials();
   group(-1.65, 0, -2.24, 0.65, () => {
     solid(0, 0.454, 0, 0.334, 0.163, 0.319);
     add('sack', 0, 0, 0, 1, 1, 1, 0xffffff, 'burlap');
@@ -295,7 +298,7 @@ function toys() {
   });
 }
 
-function ovenTools() {
+function endgrain() {
   // The saw marks follow the growth rings, interrupted by a drying check.
   canvas('endgrain', 192, 192, (c, w, h) => {
     c.fillStyle = '#d5a16f';
@@ -319,6 +322,10 @@ function ovenTools() {
     c.lineTo(125, 43);
     c.fill();
   });
+}
+
+function ovenTools() {
+  endgrain();
   group(-2.971, 0, -7.432, 0, () => {
     solid(0, 0.334, 0, 1.217, 0.668, 0.553);
     for (const s of sides) {

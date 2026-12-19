@@ -24,7 +24,7 @@ button:hover, select:hover { background: #ffffff13 }
 button:focus-visible, select:focus-visible { outline: 2px solid var(--gold) }
 button[aria-pressed=true] { background: #57472c; color: var(--gold) }
 .switch, .toolbar, .motion button, #pose { border: 1px solid #ffffff22; background: #1c2026f5; border-radius: 10px }
-.switch { padding: 2px }
+.switch { padding: 2px; margin-right: auto }
 .switch button { font: 24px/1 system-ui; width: 36px; padding: 0 0 3px }
 select { border-radius: 0; border-inline-color: var(--edge); width: 234px; text-align: center; font-size: 14px }
 .actions { gap: 20px }
@@ -55,7 +55,7 @@ footer strong { color: #ebe9e4; font-weight: 600 }
 small { margin-left: 12px; font: inherit }
 code { font-size: 11px; overflow-wrap: anywhere }
 #error { position: absolute; inset: 12px; z-index: 1; background: #201c20f5; color: #ffac97; padding: 20px; white-space: pre-wrap; overflow: auto }
-@media (max-width: 1050px) { footer span { display: none } }
+@media (max-width: 1440px) { footer .help { display: none } }
 @media (max-width: 740px) {
   header { flex-wrap: wrap; gap: 10px; padding: 10px 14px }
   .switch { order: 3; width: 100% }
@@ -85,7 +85,7 @@ code { font-size: 11px; overflow-wrap: anywhere }
 .result small { grid-column:1/-1; margin:0; font:12px system-ui; color:var(--quiet); overflow-wrap:anywhere }
 .result.focused { background:#373e4a }
 .result[aria-current=true] strong { color:var(--gold) }
-.hint { border-top:1px solid var(--edge); padding:10px 20px; font-size:12px; color:var(--quiet) }
+.hint { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--edge); padding:10px 20px; font-size:12px; color:var(--quiet) }
 .motion { display:flex; flex-direction:column; gap:6px; align-items:center; max-width:98%; bottom:10px }
 #actions:not([hidden]) { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px }
 #actions button { padding:0 11px; height:34px; font-size:12px }
@@ -93,3 +93,27 @@ code { font-size: 11px; overflow-wrap: anywhere }
 #notice { position:absolute; top:70px; background:#15171dea; color:#ffdc94; padding:8px 14px; border-radius:9px; max-width:80%; left:50%; transform:translateX(-50%); pointer-events:none }
 @media(max-width:1000px){h1{font-size:0;gap:0}header{gap:9px;padding:10px}.actions{gap:8px}#browse::after{display:none}}
 @media(max-width:740px){#actions select{max-width:40vw}#actions button{padding:0 6px}#source{order:3;width:100%}footer{padding:5px 10px}#live{font-size:10px}.motion{width:100%}#action{max-width:150px}}
+
+.review-bar { display:flex; gap:6px; align-items:center; flex-wrap:wrap }
+.review-bar button { border-color:var(--edge); padding:0 9px; height:30px; font-size:12px }
+.review-bar kbd { font:600 11px ui-monospace, monospace; border:1px solid currentColor; border-radius:4px; padding:1px 4px; margin-right:3px }
+#pass, #review[data-mark="Passed"], .result[data-mark="Passed"] span { color:#88e4b4 }
+#fail, #review[data-mark="Failed"], .result[data-mark="Failed"] span { color:#ffa49d }
+#pass { background:#20392f }
+#fail { background:#402728 }
+.review-bar button:hover:not(:disabled) { filter:brightness(1.25); border-color:currentColor }
+#progress { margin-right:6px; font-variant-numeric:tabular-nums }
+#undo:disabled, #export:disabled { opacity:.45; cursor:default }
+#export { color:var(--gold); height:28px; padding:0 5px; font-size:12px }
+#review { padding:0 6px; width:110px }
+@media (max-width: 940px) {
+  footer .review-bar { order:-1; width:100%; justify-content:center }
+  footer #source { width:auto }
+  #progress { margin-right:auto }
+}
+@media (max-width: 510px) {
+  .review-bar { gap:4px }
+  .review-bar button { padding-inline:6px }
+  #progress { width:100%; text-align:center }
+  .hint { padding:6px; font-size:11px }
+}

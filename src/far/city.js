@@ -193,9 +193,13 @@ function block(b) {
   for (const side of ['n', 's', 'w', 'e']) frontage([x0, x1, z0, z1], side, d, fine, lot, distance);
 }
 
-export function farCity() {
+function cityShapes() {
   seed = 61331;
   shapes.farDrum ??= new T.CylinderGeometry(0.5, 0.5, 1, 7, 1);
   shapes.farCone ??= new T.ConeGeometry(0.5, 1, 7, 1);
+}
+
+export function farCity() {
+  cityShapes();
   for (const b of blocks(1900)) block(b);
 }

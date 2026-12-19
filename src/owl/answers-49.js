@@ -2,10 +2,11 @@
 // bar stools turn on their columns; each table's candle is pinched out and
 // lit again from its matchbook; the mat inside the street door lifts. In
 // the shop frame (x across the room, +z toward the street).
-import { ball, box, group, pole, tintPart, pi } from '../render.js';
+import { box, group, pole, pi } from '../render.js';
 import { doormat, turning } from '../doorways.js';
 import { touch } from '../touch.js';
 import { slide } from '../works.js';
+import { candle } from '../assets/owl/answers-49/candle.js';
 
 const { min, exp } = Math;
 
@@ -39,44 +40,7 @@ export function stoolSeat(x, y, z, build, k) {
 }
 const spun = [0, 0, 0, 0, 0, 0];
 
-// A table's candle in its red glass: pinched out, and lit again from the
-// matchbook beside it. 'glows' are the flame and the lit glass, as built.
-export function candle(x, y, z, glows, mx, mz) {
-  let lit = true;
-  const light = (on, audio) => {
-    lit = on;
-    for (const p of glows) tintPart(p, lit ? 1 : 0.06);
-  };
-  touch(x, y + 0.06, z, 0.07, 1.6, () => (lit ? 'Pinch out the candle' : 'Light the candle'), (audio) => {
-    if (lit) {
-      light(false);
-      audio.hand('cloth');
-    } else strike(audio);
-  });
-  // The matchbook: a match struck burns a few seconds over it, and lights
-  // the candle if the candle is out.
-  const flame = turning(
-    mx,
-    y,
-    mz,
-    (m, e) => {
-      const on = e < 3.2 ? 1 : 0;
-      m.makeTranslation(0, 0.05 * on + 0.002 * Math.sin(e * 31) * on, 0);
-      return !(e < 3.2);
-    },
-    () => {
-      pole(mx, y - 0.035, mz, 0.0015, 0.04, 0xe8dcc0);
-      ball(mx, y - 0.012, mz, 0.008, 0.016, 0.008, 0xffb040, 'white', 'glow');
-    },
-    4,
-  );
-  const strike = (audio) => {
-    flame.start();
-    audio.answers?.('spring');
-    if (!lit) setTimeout(() => light(true), 600);
-  };
-  touch(mx, y + 0.01, mz, 0.06, 1.8, () => (flame.busy(3.2) ? 'Strike another match' : 'Strike a match'), strike);
-}
+export { candle };
 
 // Inside the street door (at x 0.08, 1.75 m wide). Under the mat: a
 // cloakroom ticket and a guitar pick.

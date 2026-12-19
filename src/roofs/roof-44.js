@@ -15,11 +15,12 @@
 // back from the street wall, y up from the membrane.
 import { add, ball, box, group, line, plane, pole, ring, solid, animateParts, pi } from '../render.js';
 import { swing } from '../works.js';
-import { scope } from '../peephole.js';
 import { touch } from '../touch.js';
 import { write } from '../handwriting.js';
-import { egg, play } from '../eggs/kit.js';
+import { play } from '../eggs/kit.js';
 import { cell, slip, tag, deck, bulbs, bulbSwitch, grit, lost } from './kit.js';
+import { signalLamp } from '../assets/roofs/roof-44/signal-lamp.js';
+import { planeTable } from '../assets/roofs/roof-44/plane-table.js';
 
 const iron = 0x2f2d2a,
   pine = 0x9c7a52,
@@ -87,40 +88,6 @@ cell('w44survey', 1.35, (c, w, h) => {
   write(c, '45  47  49 — cornices|Sta. 3, roof 44|29 Oct  4:15', 10, 26, { who: 'clara', px: 16, leading: 19, width: w * 0.5 });
   ['A', 'B', 'C', 'D', 'E', 'F', 'G'].forEach((t, k) => write(c, t, tops[k][0] - 4, tops[k][1] - 8, { who: 'clara', px: 14 }));
 });
-
-function planeTable() {
-  // Clara's plane table in the middle of the roof, the sheet pinned to the
-  // board and the sight rule laid on it toward 45.
-  const x = 0.4,
-    z = -3.8,
-    top = 0.98;
-  for (let k = 0; k < 3; k++) {
-    const a = 1.1 + (k * 2 * pi) / 3;
-    line(x + 0.38 * Math.cos(a), 0, z + 0.38 * Math.sin(a), x, top - 0.08, z, 0.014, 0x8a6a44, 'pole', 'wood');
-  }
-  pole(x, top - 0.06, z, 0.05, 0.06, 0x3a3631, 'white', 'metal');
-  box(x, top, z, 0.62, 0.025, 0.48, 0x9a7d58, 'wood');
-  solid(x, top / 2, z, 0.5, top, 0.5);
-  slip('w44survey', x, top + 0.0135, z, 0.5, 0xf1ead8, pi / 2, -pi / 2);
-  // The sight rule: a brass edge, a vane at each end.
-  const ux = x - 0.02,
-    uz = z;
-  box(ux, top + 0.02, uz, 0.035, 0.012, 0.46, 0xb8904a, 'white', 0.03, 0, 0, 'alloy');
-  for (const s of [-1, 1]) box(ux, top + 0.075, uz + s * 0.21, 0.03, 0.1, 0.004, 0xb8904a, 'white', 0.03, 0, 0, 'alloy');
-  // Two pencils and the eraser.
-  for (const s of [0, 1]) line(x + 0.18 + s * 0.03, top + 0.017, z - 0.15, x + 0.2 + s * 0.03, top + 0.017, z + 0.02, 0.0045, 0xd9b23a);
-  box(x - 0.2, top + 0.02, z - 0.17, 0.05, 0.012, 0.02, 0xd57b86);
-  scope(ux, top + 0.08, uz - 0.21, {
-    title: ['Sight along the rule', 'Step back'],
-    kind: 'lens',
-    world: [15.6, 13.3, 12],
-    fov: 6,
-    swing: 0.06,
-    box: [0.08, 0.12, 0.06],
-    reach: 1.4,
-    id: 'roof-44-alidade',
-  });
-}
 
 function crate(x, z, yaw, col) {
   // A milk crate, open on top, in blue plastic.
@@ -335,55 +302,6 @@ function sparrows() {
   bird(-3.6, 1.2, true);
   bird(-2.85, -0.6, false);
   bird(-4.2, 2.4, true);
-}
-
-function signalLamp() {
-  // The short lease's lamp 2, on the front coping, shown to 45.
-  const x = -1.5,
-    y = 0.792,
-    z = -0.13;
-  group(x, y, z, 0, () => {
-    // A sardine tin on its side, its key still curled on the strip.
-    box(0, 0.0125, 0, 0.075, 0.025, 0.045, 0xc9c6bb, 'white', 0, 0, 0, 'metal');
-    box(0, 0.025, 0.002, 0.07, 0.002, 0.04, 0x9b958a, 'white', 0, 0, 0, 'metal');
-    ball(0, 0.012, 0.024, 0.009, 0.012, 0.009, 0xffe0a0, 'white', 'glow');
-    ball(0, 0.012, 0.022, 0.016, 0.02, 0.014, 0xe8eef0, 'white', 'glass');
-    // The cell it runs on, in its strap.
-    box(0.058, 0.024, -0.004, 0.026, 0.048, 0.017, 0x23211f);
-    box(0.058, 0.05, -0.004, 0.02, 0.005, 0.012, 0xb0aca0, 'white', 0, 0, 0, 'metal');
-    line(0.05, 0.05, -0.004, 0.02, 0.02, 0.0, 0.0008, 0xb7442a);
-    // Its lamp book, under a pebble.
-    slip('w44lamp', -0.07, 0.001, -0.02, 0.05, 0xe7dcc2, 0.2, -pi / 2);
-    ball(-0.07, 0.006, -0.035, 0.014, 0.01, 0.012, 0x77706a, 'stone');
-  });
-  // The shutter, a flap of tin hinged above the bulb; the cord runs from it
-  // over the inner edge of the coping and down to a key ring on the tar.
-  let first = true;
-  swing(
-    x,
-    y + 0.028,
-    z + 0.03,
-    -1.2,
-    {
-      axis: 'x',
-      title: ['Pull the cord', 'Let the cord go'],
-      sound: 'metal',
-      kind: 'thing',
-      time: 0.18,
-      reach: 1.7,
-      hit: [x, 0.03, -0.272, 0.05, 0.06, 0.03],
-      then: (open) => {
-        if (open && first) {
-          first = false;
-          egg('roof-44-lamp', 'Lamp two', 'Pulled the cord of the short lease’s signal lamp on the front coping of 44.');
-        }
-      },
-    },
-    () => box(x, y + 0.012, z + 0.033, 0.05, 0.03, 0.002, 0xa8a398, 'white', 0, 0, 0, 'metal'),
-  );
-  line(x, y + 0.03, z + 0.02, x, y + 0.004, -0.262, 0.0007, 0xcfc4a8);
-  line(x, y + 0.004, -0.262, x, 0.04, -0.252, 0.0007, 0xcfc4a8);
-  ring(x, 0.026, -0.258, 0.014, 0.0016, 0xb9b6ad, 0, 0, 'metal');
 }
 
 function lights() {

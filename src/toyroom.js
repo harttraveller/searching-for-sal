@@ -312,9 +312,12 @@ function puppet(x, y, z, c, i) {
     puppetHandle(i);
   });
 }
+function gameCovers() {
+  editions('games', play, 112);
+}
 function stock() {
   const r = variation(482);
-  editions('games', play, 112);
+  gameCovers();
   let id = 0;
   for (const [x, z, a, n] of [
     [-4.611, -5.949, pi / 2, 0],

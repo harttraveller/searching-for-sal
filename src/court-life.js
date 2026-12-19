@@ -309,6 +309,28 @@ function rind(fig) {
     178000,
   );
 }
+function sisal() {
+  if (!textures.sisal)
+    canvas('sisal', 512, 256, (c, w, h) => {
+      const r = variation(622);
+      c.fillStyle = '#b48e60';
+      c.fillRect(0, 0, w, h);
+      for (let i = 0; i < w; i += 3) {
+        c.fillStyle = i % 2 ? '#61371987' : '#f8d49180';
+        c.fillRect(i, 0, 1, h);
+        c.fillRect(0, i, w, 1);
+      }
+      for (let i = 0; i < 1521; i++) {
+        c.fillStyle = '#34190255';
+        c.fillRect(r(0, w), r(0, h), r(2, 9), 1);
+      }
+      for (let i of [16, 22, 25, 213, 219, 225]) {
+        c.fillStyle = '#704523';
+        c.fillRect(0, i, w, 2);
+      }
+    });
+}
+
 export function wrappedFig() {
   rind(true);
   const r = variation(6745);
@@ -342,25 +364,7 @@ export function wrappedFig() {
       }
     }
     // A blue rug folds back just before the last (unbound) fork.
-    if (!textures.sisal)
-      canvas('sisal', 512, 256, (c, w, h) => {
-        const r = variation(622);
-        c.fillStyle = '#b48e60';
-        c.fillRect(0, 0, w, h);
-        for (let i = 0; i < w; i += 3) {
-          c.fillStyle = i % 2 ? '#61371987' : '#f8d49180';
-          c.fillRect(i, 0, 1, h);
-          c.fillRect(0, i, w, 1);
-        }
-        for (let i = 0; i < 1521; i++) {
-          c.fillStyle = '#34190255';
-          c.fillRect(r(0, w), r(0, h), r(2, 9), 1);
-        }
-        for (let i of [16, 22, 25, 213, 219, 225]) {
-          c.fillStyle = '#704523';
-          c.fillRect(0, i, w, 2);
-        }
-      });
+    sisal();
     for (let j = 0; j < 5; j++) {
       const y = 0.604 + j * 0.396,
         diam = 0.633 + 0.051 * j;

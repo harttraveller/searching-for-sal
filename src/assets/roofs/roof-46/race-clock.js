@@ -1,0 +1,43 @@
+import { ball, box, group, line, plane, solid, pi } from '../../../render.js';
+import { mover } from '../../../works.js';
+import { slip, tag } from '../../../roofs/kit.js';
+
+export function raceClock() {
+  // An upturned crate, the clock on it, the sheet under its corner.
+  const x = -2.45,
+    z = -4.15;
+  group(x, 0, z, 0.2, () => {
+    for (let k = 0; k < 4; k++)
+      for (const s of [-1, 1]) {
+        box(0, 0.05 + k * 0.1, s * 0.2, 0.62, 0.08, 0.02, 0xa07b52, 'wood');
+        box(s * 0.3, 0.05 + k * 0.1, 0, 0.02, 0.08, 0.4, 0x9a7650, 'wood');
+      }
+    box(0, 0.405, 0, 0.62, 0.02, 0.42, 0x8f6c48, 'wood');
+    solid(0, 0.21, 0, 0.62, 0.42, 0.42);
+    // The clock: a wooden case, brass corners, the dial behind glass.
+    group(0.05, 0.415, -0.02, -0.25, () => {
+      box(0, 0.075, 0, 0.21, 0.15, 0.17, 0x4a2e1c, 'wood');
+      for (const u of [-1, 1]) for (const v of [-1, 1]) box(u * 0.1, 0.075, v * 0.08, 0.02, 0.152, 0.02, 0xc9a050, 'white', 0, 0, 0, 'metal');
+      tag('w46dial', 0, 0.151, 0, 0.11, 0, -pi / 2);
+      plane(0, 0.1515, 0, 0.12, 0.12, 0xfff7e0, 'white', 0, -pi / 2, 0, 'label');
+      plane(0, 0.155, 0, 0.13, 0.13, 0xd8e4e4, 'white', 0, -pi / 2, 0, 'glass');
+      // The striking lever: a pigeon's rubber goes in the slot and the
+      // lever comes down on it.
+      box(0, 0.12, 0.09, 0.06, 0.02, 0.012, 0x1d1b18, 'white', 0, 0, 0, 'metal');
+      mover(
+        0.08,
+        0.12,
+        0.088,
+        (m, s) => m.makeRotationX(-0.7 * Math.sin(pi * s)),
+        { title: ['Strike the clock', 'Strike the clock again'], sound: 'key', kind: 'thing', time: 0.35, reach: 1.6 },
+        () => {
+          box(0.08, 0.12, 0.11, 0.022, 0.022, 0.05, 0xc9a050, 'white', 0, 0, 0, 'metal');
+          ball(0.08, 0.12, 0.14, 0.03, 0.03, 0.03, 0x1d1b18, 'white', 'metal');
+        },
+      );
+      // The key on its string.
+      line(-0.1, 0.13, 0.08, -0.16, 0.0, 0.1, 0.0015, 0xd9d2c0);
+    });
+    slip('w46race', -0.16, 0.417, 0.05, 0.17, 0xeee7d2, 0.15, -pi / 2);
+  });
+}

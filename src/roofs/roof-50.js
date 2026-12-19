@@ -8,10 +8,11 @@
 //
 // Roof frame of 50: x across the lot (+x toward Perry Street), z = minus
 // the distance back from the street wall, y up from the membrane.
-import { animateParts, ball, box, group, line, plane, pole, ring, solid, pi } from '../render.js';
+import { animateParts, box, group, line, plane, pole, ring, solid, pi } from '../render.js';
 import { mover, slide, swing } from '../works.js';
 import { write } from '../handwriting.js';
 import { cell, slip, tag, deck, bulbs, bulbSwitch, grit } from './kit.js';
+import { cardTable } from '../assets/roofs/roof-50/card-table.js';
 
 const pine = 0x9c7a52,
   iron = 0x2f2d2a;
@@ -145,44 +146,6 @@ function prints() {
         print,
       );
   }
-}
-
-function cardTable() {
-  // A folding card table behind the chimney, the board set up mid-game.
-  const x = -2.2,
-    z = -4.4;
-  group(x, 0, z, 0.15, () => {
-    for (const u of [-1, 1]) for (const v of [-1, 1]) line(u * 0.36, 0, v * 0.36, u * 0.34, 0.7, v * 0.34, 0.012, 0x2b2a28, 'pole', 'white', 'metal');
-    box(0, 0.715, 0, 0.8, 0.025, 0.8, 0x3c5a48, 'wood');
-    solid(0, 0.36, 0, 0.8, 0.72, 0.8);
-    // The board and the men, set from the cards.
-    plane(0, 0.729, 0, 0.36, 0.36, 0xffffff, 'checker', 0, -pi / 2, 0, 'label');
-    const men = [
-      [-3, 3, 0], [2, 3, 0], [-1, 2, 1], [1, 1, 1], [3, -2, 1], [0, -1, 0], [-2, -3, 1], [2, -3, 0], [-3, 0, 1], [1, 2, 0],
-    ];
-    for (const [u, v, black] of men) {
-      const cx = (u + 0.5) * 0.045 - 0.0,
-        cz = (v - 0.5) * 0.045;
-      pole(cx, 0.745, cz, 0.012, 0.03, black ? 0x1f1c1a : 0xe6dcc4, 'wood');
-      ball(cx, 0.766, cz, 0.016, 0.016, 0.016, black ? 0x1f1c1a : 0xe6dcc4, 'wood');
-    }
-    // A ginger ale cap for the white knight.
-    pole(-0.25 * 0.18, 0.734, 0.3 * 0.18, 0.013, 0.006, 0x2e7d3c, 'white', 'metal');
-    // Manny's card under a stone.
-    slip('w50card', 0.26, 0.729, 0.2, 0.15, 0xf0e6cc, -0.4, -pi / 2);
-    ball(0.28, 0.745, 0.22, 0.05, 0.035, 0.04, 0x8a837a, 'stone');
-    // Two folding chairs pushed in.
-    for (const s of [-1, 1])
-      group(0, 0, s * 0.62, s > 0 ? pi : 0, () => {
-        for (const u of [-1, 1]) {
-          line(u * 0.18, 0, -0.18, u * 0.18, 0.86, 0.2, 0.01, 0x2b2a28, 'pole', 'white', 'metal');
-          line(u * 0.18, 0, 0.2, u * 0.18, 0.44, -0.05, 0.01, 0x2b2a28, 'pole', 'white', 'metal');
-        }
-        box(0, 0.45, 0.0, 0.38, 0.02, 0.36, 0x7a3b2c, 'wood');
-        box(0, 0.78, 0.17, 0.38, 0.14, 0.02, 0x7a3b2c, 'wood', 0, -0.2);
-        solid(0, 0.4, 0, 0.4, 0.8, 0.4);
-      });
-  });
 }
 
 function rainGauge() {

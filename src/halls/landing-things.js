@@ -14,6 +14,10 @@ import { touch } from '../touch.js';
 import { plans } from '../geography.js';
 import { note, cell, slip } from './sheet.js';
 import { write } from '../handwriting.js';
+import { canvases } from '../assets/halls/landing-things/canvases.js';
+import { plant } from '../assets/halls/landing-things/plant.js';
+import { chessStools } from '../assets/halls/landing-things/chess-stools.js';
+import { basket } from '../assets/halls/landing-things/basket.js';
 // One thickness for every ring, so they share one shape and one batch.
 const ring = (x, y, z, r, t, c, rx = 0, ry = 0) => torus(x, y, z, r, r * 0.15, c, rx, ry);
 
@@ -106,33 +110,6 @@ function wheel(x, y, z, r, col = 0x1c1b1a, along = 'z') {
   for (let k = 0; k < 4; k++) box(x, y, z, 0.004, r * 1.9, 0.004, 0x9a9a96, 'white', z_ ? pi / 2 : 0, z_ ? k * 0.785 : 0, z_ ? 0 : k * 0.785);
   ball(x, y, z, r * 0.22, r * 0.22, r * 0.22, 0x8a8a86);
 }
-function plant(scale = 1, pot = 0xb5653f, leaf = 0x3e6b34, kind = 'rubber') {
-  pole(0, 0.17 * scale, 0, 0.17 * scale, 0.34 * scale, pot, 'white');
-  pole(0, 0.335 * scale, 0, 0.18 * scale, 0.03 * scale, pot);
-  pole(0, 0.33 * scale, 0, 0.155 * scale, 0.012, 0x3a2a1e);
-  const H = 1.75 * scale, base = 0.33 * scale;
-  const stems = [];
-  for (let k = 0; k < 3; k++) {
-    const a = k * 2.1 + 0.4,
-      tip = [Math.cos(a) * 0.12 * scale, H * (0.75 + 0.12 * k), Math.sin(a) * 0.12 * scale];
-    stems.push(tip);
-    line(0, base, 0, ...tip, 0.012 * scale, 0x5b4630);
-  }
-  for (let k = 0; k < 27; k++) {
-    const t = Math.min(1, k / 24),
-      a = k * 2.39,
-      [tx, ty, tz] = stems[k % 3],
-      joint = 0.52 * scale + t * (ty - 0.52 * scale),
-      y = joint + 0.084 * scale,
-      r = (0.14 + 0.22 * Math.sin(t * 3.0)) * scale;
-    const x = Math.cos(a) * r,
-      z = Math.sin(a) * r,
-      u = (joint - base) / (ty - base);
-    line(tx * u, joint, tz * u, x, y, z, 0.004 * scale, 0x546339);
-    const rubber = kind === 'rubber';
-    add('ball', x, y, z, (rubber ? 0.11 : 0.09) * scale, 0.023 * scale, (rubber ? 0.2 : 0.17) * scale, leaf, 'white', -0.21, pi / 2 - a, 0, 'leaf');
-  }
-}
 
 // ---- The landings --------------------------------------------------------
 // The households' papers, drawn once on the hall sheet.
@@ -219,19 +196,6 @@ function oranges() {
     for (let k = 0; k < 6; k++) line(Math.cos(k) * 0.09, 0.0, 0.12 + Math.sin(k) * 0.07, 0, 0.2, 0.12, 0.002, 0xd2c8b0);
   });
 }
-function basket() {
-  const w = 0.56,
-    d = 0.4;
-  box(0, 0.12, d / 2, w, 0.24, d, 0xb8925c, 'white');
-  box(0, 0.245, d / 2, w + 0.02, 0.025, d + 0.02, 0x9a7444);
-  swing(0, 0.26, 0.04, -1.1, { axis: 'x', title: ['Lift the sheet', 'Fold it back'], sound: 'cloth', kind: 'thing', reach: 1.6 }, () => {
-    box(0, 0.27, d / 2, w - 0.06, 0.04, d - 0.06, 0xeeeae0);
-  });
-  box(0, 0.255, d / 2, w - 0.08, 0.02, d - 0.08, 0xd9cfbf);
-  // The peg bag on the rim.
-  box(w / 2 - 0.08, 0.31, d / 2, 0.12, 0.14, 0.05, 0x7a8a62);
-  for (let k = 0; k < 4; k++) box(w / 2 - 0.12 + k * 0.025, 0.39, d / 2, 0.008, 0.05, 0.012, 0xc8b08a);
-}
 function scooter(col, spin = false) {
   box(0, 0.07, 0.4, 0.1, 0.02, 0.5, col);
   line(0, 0.07, 0.15, 0, 0.78, 0.06, 0.012, 0x9a9da3, 'pole');
@@ -308,33 +272,6 @@ function mums() {
       r = 0.04 + (k % 5) * 0.025;
     ball(Math.cos(a) * r, 0.26 + (k % 3) * 0.03, Math.sin(a) * r, 0.05, 0.035, 0.05, k % 4 ? 0xd9a02a : 0x3e5a2a);
   }
-}
-function canvases() {
-  // Stretched canvases leaning face to the wall; the front one turns.
-  for (let k = 0; k < 3; k++) {
-    const w = 0.7 - k * 0.12,
-      h = 0.9 - k * 0.14;
-    group(0, 0, 0.05 + k * 0.03, 0, () => {
-      box(0, h / 2, 0, w, h, 0.02, 0xe8dfcd);
-      for (const s of [-1, 1]) box(s * (w / 2 - 0.02), h / 2, 0.018, 0.04, h, 0.02, 0xc9a774, 'wood');
-      for (const y of [0.02, h - 0.02]) box(0, y, 0.018, w, 0.04, 0.02, 0xc9a774, 'wood');
-    }, 1, -0.12);
-  }
-  const w = 0.5,
-    h = 0.62;
-  mover(-0.32, 0, 0.25, (m, s) => m.makeRotationY(pi * s), { title: ['Turn the canvas round', 'Turn it back'], sound: 'cloth', time: 0.8, kind: 'thing', reach: 1.6 }, () =>
-    group(-0.32, 0, 0.25, 0, () => {
-      box(0, h / 2, 0, w, h, 0.02, 0xc9a774, 'wood');
-      // The other side: a brownstone at night, one window lit.
-      box(0, h / 2, -0.012, w - 0.03, h - 0.03, 0.004, 0x2a221e);
-      for (let r = 0; r < 3; r++)
-        for (let c = 0; c < 3; c++) {
-          const lit = r === 1 && c === 2;
-          box(-0.15 + c * 0.15, 0.16 + r * 0.17, -0.0145, 0.07, 0.1, 0.002, lit ? 0xf1c25a : 0x18161a, 'white', 0, 0, 0, 'lit');
-        }
-      box(-0.05, 0.33, -0.0148, 0.022, 0.05, 0.001, 0x3a2a20);
-    }, 1, -0.15),
-  );
 }
 function brushJar() {
   newspaper(0.36, 0.3, 0xd6cdb6, 0.2);
@@ -517,19 +454,6 @@ function typewriterCase() {
   // Inside, spools and a tin of ribbon.
   for (const s of [-1, 1]) pole(s * 0.1, 0.125, 0.2, 0.03, 0.012, 0x1e1e1e);
   pole(0, 0.125, 0.12, 0.035, 0.015, 0xa8322a);
-}
-function chessStools() {
-  for (const s of [-1, 1]) {
-    group(s * 0.25, 0, 0.25, s * 0.3, () => {
-      for (const t of [-1, 1]) line(t * 0.15, 0.01, 0, -t * 0.15, 0.42, 0, 0.01, 0x8a8a86);
-      box(0, 0.43, 0, 0.32, 0.01, 0.18, 0x3b5a3a, 'white');
-    });
-  }
-  box(0, 0.47, 0.25, 0.28, 0.05, 0.16, 0x6a3a22, 'wood');
-  swing(0, 0.495, 0.17, -1.6, { axis: 'x', title: ['Open the box', 'Close the box'], sound: 'lid', kind: 'lid', reach: 1.5 }, () =>
-    box(0, 0.5, 0.25, 0.28, 0.01, 0.16, 0x7a4a2a, 'wood'),
-  );
-  for (let k = 0; k < 15; k++) ball(-0.11 + (k % 8) * 0.03, 0.48, 0.21 + Math.floor(k / 8) * 0.06, 0.018, 0.03, 0.018, k < 8 ? 0xe6dcc4 : 0x1e1a16);
 }
 function jugs() {
   crate(0x3a3a3a, (w, h, d) => {

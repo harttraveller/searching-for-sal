@@ -1,2109 +1,665 @@
 {
- "ants#antSpoil": [
-  "street-gardens#gardenAssets"
- ],
- "archaeology#fill": [
-  "archaeology#clodShape"
- ],
- "archaeology#flasks": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets",
-  "archaeology#clodShape"
- ],
- "archaeology#kitchen": [
-  "archaeology#clodShape"
- ],
- "archaeology#press": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "archaeology#stratigraphy": [
-  "street-gardens#gardenAssets",
-  "archaeology#clodShape"
- ],
- "archaeology#trench": [
-  "street-gardens#gardenAssets"
- ],
- "archaeology#wash": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets",
-  "archaeology#clodShape"
- ],
- "assets/bicycle#bicycle": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street#patina",
-  "life#leafArt",
-  "street#press"
- ],
- "assets/drum-kit#traps": [
-  "upstairs#apartmentArt"
- ],
- "assets/fire-hydrant#hydrant": [
-  "street-cars#chassis",
-  "street#patina"
- ],
- "assets/street-lamp#lamp": [
-  "street-cars#chassis",
-  "municipal#utilities",
-  "block#prepare"
- ],
- "bakeshop#bakehouse": [
-  "street-cars#chassis"
- ],
- "bakeshop#vaultLights": [
-  "street-gardens#gardenAssets",
-  "street-cars#chassis"
- ],
- "ballooning#ballooning": [
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "ballooning#crawl": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "ballooning#silk": [
-  "street-cars#chassis"
- ],
- "block#paving": [
-  "street-gardens#gardenAssets",
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "block#retail": [
-  "drying#weave",
-  "street-cars#chassis"
- ],
- "cabin#cabin": [
-  "street-cars#chassis"
- ],
- "cabin#dash": [
-  "street-cars#chassis"
- ],
- "cabin#seats": [
-  "street-cars#chassis"
- ],
- "cars/sal-cab#backSeat": [
-  "street-cars#chassis",
-  "street-secrets#writing",
-  "cars/sal-cab#papers"
- ],
- "cars/sal-cab#boot": [
-  "street-cars#chassis"
- ],
- "cars/sal-cab#glovebox": [
-  "cars/sal-cab#papers",
-  "street-cars#chassis"
- ],
- "cars/sal-cab#licence": [
-  "livery#documents",
-  "cars/sal-cab#papers"
- ],
- "cars/sal-cab#paper": [
-  "cars/sal-cab#papers"
- ],
- "cars/sal-cab#tripSheet": [
-  "cars/sal-cab#papers"
- ],
- "cars/sal-cab#twoWay": [
-  "street-cars#chassis"
- ],
- "cars/sal-cab#visor": [
-  "cars/sal-cab#papers"
- ],
- "cars/undersides#hubcap": [
-  "street-cars#chassis"
- ],
- "cc-alarm-clock#alarm": [
-  "cc-alarm-clock#paint"
- ],
- "cc-kay-sort#sort": [
-  "cc-kay-sort#paint"
- ],
- "cc-print-wash#tray": [
-  "cc-print-wash#paint"
- ],
- "cc-rain-gauge#gauge": [
-  "cc-rain-gauge#paint"
- ],
- "cc-tape-marks#strip": [
-  "cc-tape-marks#sheets"
- ],
- "cc-tape-marks#tee": [
-  "cc-tape-marks#sheets"
- ],
- "cinders#ashPit": [
-  "street-cars#chassis"
- ],
- "city/near#back": [
-  "masonry#masonry"
- ],
- "city/near#crossBacks": [
-  "masonry#masonry"
- ],
- "city/near#landmarks": [
-  "masonry#masonry",
-  "skyline#tankShape"
- ],
- "city/near#nearCity": [
-  "masonry#masonry",
-  "skyline#tankShape"
- ],
- "city/near#roofTop": [
-  "masonry#masonry",
-  "skyline#tankShape"
- ],
- "city/near#row": [
-  "masonry#masonry",
-  "skyline#tankShape"
- ],
- "clockpost#sidewalkClock": [
-  "street-cars#chassis"
- ],
- "coachwork#greenhouse": [
-  "street-cars#chassis"
- ],
- "coffee/bar#coffeeBar": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "coffee/bar#sink": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "coffee/room#coffeeRoom": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "coffee/room#tables": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "court-life#bottles": [
-  "masonry#masonry",
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets",
-  "archaeology#clodShape"
- ],
- "court-life#courtyard": [
-  "masonry#masonry",
-  "life#leafArt"
- ],
- "court-life#ironBed": [
-  "masonry#masonry"
- ],
- "court-life#shaft": [
-  "masonry#masonry"
- ],
- "curios#benchmark": [
-  "street-cars#chassis"
- ],
- "curios#onBicycle": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "life#leafArt"
- ],
- "curios#valveWear": [
-  "street-cars#chassis"
- ],
- "drains#ballast": [
-  "life#leafArt"
- ],
- "drivetrain#bolt": [
-  "street-cars#chassis"
- ],
- "drivetrain#mechanics": [
-  "street-cars#chassis"
- ],
- "duet-ballgame-radio#body": [
-  "duet-ballgame-radio#canvases"
- ],
- "duet-ballgame-radio#taped": [
-  "duet-ballgame-radio#canvases",
-  "duet-ballgame-radio#geometry"
- ],
- "duet-bat#eyeball": [
-  "duet-bat#membranes"
- ],
- "duet-bat#mouth": [
-  "duet-bat#membranes"
- ],
- "duet-bat#torso": [
-  "duet-bat#membranes"
- ],
- "duet-bat#wing": [
-  "duet-bat#membranes"
- ],
- "duet-bat#wraps": [
-  "duet-bat#membranes"
- ],
- "duet-beehives#beeBody": [
-  "duet-beehives#paint"
- ],
- "duet-beehives#beeWing": [
-  "duet-beehives#paint"
- ],
- "duet-beehives#hive": [
-  "duet-beehives#paint"
- ],
- "duet-beehives#jar": [
-  "duet-beehives#paint"
- ],
- "duet-bell-cufflink#link": [
-  "duet-bell-cufflink#faces"
- ],
- "duet-bird-feeder#body": [
-  "duet-bird-feeder#shapesFor"
- ],
- "duet-bird-feeder#cone": [
-  "duet-bird-feeder#tag"
- ],
- "duet-bird-feeder#head": [
-  "duet-bird-feeder#shapesFor"
- ],
- "duet-bird-feeder#perchedParts": [
-  "duet-bird-feeder#shapesFor"
- ],
- "duet-bird-feeder#quill": [
-  "duet-bird-feeder#shapesFor"
- ],
- "duet-bird-feeder#wings": [
-  "duet-bird-feeder#shapesFor"
- ],
- "duet-bottle-lighthouse#bottle": [
-  "duet-bottle-lighthouse#shapesOnce",
-  "duet-bottle-lighthouse#paints"
- ],
- "duet-bottle-lighthouse#cradle": [
-  "duet-bottle-lighthouse#paints"
- ],
- "duet-bottle-lighthouse#sails": [
-  "duet-bottle-lighthouse#shapesOnce"
- ],
- "duet-cafe-change#cafeChange": [
-  "street-cars#chassis"
- ],
- "duet-cafe-change#coin": [
-  "duet-cafe-change#faces"
- ],
- "duet-cafe-change#dust": [
-  "street-cars#chassis"
- ],
- "duet-cafe-change#spinner": [
-  "duet-cafe-change#faces"
- ],
- "duet-canary#body": [
-  "duet-canary#shapesFor"
- ],
- "duet-canary#head": [
-  "duet-canary#shapesFor"
- ],
- "duet-canary#perchedParts": [
-  "duet-canary#shapesFor"
- ],
- "duet-canary#quill": [
-  "duet-canary#shapesFor"
- ],
- "duet-canary#wings": [
-  "duet-canary#shapesFor"
- ],
- "duet-cat-staircase#boardedSash": [
-  "duet-cat-staircase#paint"
- ],
- "duet-cat-staircase#bodyParts": [
-  "upstairs#apartmentArt"
- ],
- "duet-cat-staircase#catStaircase": [
-  "upstairs#apartmentArt"
- ],
- "duet-cat-staircase#curledParts": [
-  "upstairs#apartmentArt"
- ],
- "duet-cat-staircase#fur": [
-  "upstairs#apartmentArt"
- ],
- "duet-cat-staircase#headParts": [
-  "upstairs#apartmentArt"
- ],
- "duet-cat-staircase#landing": [
-  "duet-cat-staircase#paint"
- ],
- "duet-cat-staircase#shelf": [
-  "duet-cat-staircase#paint"
- ],
- "duet-cat-staircase#tailParts": [
-  "upstairs#apartmentArt"
- ],
- "duet-ceiling-stars#daylight": [
-  "duet-ceiling-stars#shapesAndPaper"
- ],
- "duet-ceiling-stars#glowing": [
-  "duet-ceiling-stars#shapesAndPaper"
- ],
- "duet-ceiling-stars#sticker": [
-  "duet-ceiling-stars#shapesAndPaper"
- ],
- "duet-cellar-knock#bag": [
-  "duet-cellar-knock#pictures"
- ],
- "duet-cellar-knock#glowPlane": [
-  "duet-cellar-knock#pictures"
- ],
- "duet-cellar-knock#leaf": [
-  "duet-cellar-knock#pictures"
- ],
- "duet-crossing-guard#paddle": [
-  "duet-crossing-guard#octagonShapes",
-  "duet-crossing-guard#paint"
- ],
- "duet-crossing-guard#vest": [
-  "duet-crossing-guard#vestShape"
- ],
- "duet-dog-bowl#leaf": [
-  "duet-dog-bowl#canvases"
- ],
- "duet-doll-laundry#dress": [
-  "duet-doll-laundry#paints"
- ],
- "duet-doll-laundry#towel": [
-  "duet-doll-laundry#paints"
- ],
- "duet-doll-laundry#windowBox": [
-  "duet-doll-laundry#paints"
- ],
- "duet-doormat-nest#key": [
-  "duet-doormat-nest#paints"
- ],
- "duet-doormat-nest#mat": [
-  "duet-doormat-nest#paints"
- ],
- "duet-fairy-lights#afghan": [
-  "duet-fairy-lights#textures"
- ],
- "duet-fairy-lights#chair": [
-  "duet-fairy-lights#textures"
- ],
- "duet-fairy-lights#table": [
-  "duet-fairy-lights#textures"
- ],
- "duet-fairy-lights#wire": [
-  "duet-fairy-lights#textures"
- ],
- "duet-firefly-spare#door": [
-  "duet-firefly-spare#paints",
-  "street-cars#chassis"
- ],
- "duet-firefly-spare#fireflySpare": [
-  "street-cars#chassis"
- ],
- "duet-honesty-flowers#bunch": [
-  "duet-honesty-flowers#canvases"
- ],
- "duet-honesty-flowers#card": [
-  "duet-honesty-flowers#canvases"
- ],
- "duet-honesty-flowers#coffeeCan": [
-  "duet-honesty-flowers#canvases"
- ],
- "duet-honesty-flowers#petals": [
-  "duet-honesty-flowers#canvases"
- ],
- "duet-kiddie-ride#base": [
-  "duet-kiddie-ride#paints"
- ],
- "duet-kiddie-ride#scooter": [
-  "duet-kiddie-ride#paints"
- ],
- "duet-knothole-garden#crateAndTray": [
-  "duet-knothole-garden#paintBed"
- ],
- "duet-knothole-garden#knotholeGarden": [
-  "life#leafArt"
- ],
- "duet-lone-sock#drapedSock": [
-  "duet-lone-sock#paint"
- ],
- "duet-lone-sock#hangingSock": [
-  "duet-lone-sock#paint"
- ],
- "duet-love-lock#newLock": [
-  "duet-love-lock#faces"
- ],
- "duet-love-lock#oldLock": [
-  "duet-love-lock#faces"
- ],
- "duet-mailbox-garden#chickweed": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets"
- ],
- "duet-mailbox-garden#grain": [
-  "street-secrets#seedShape"
- ],
- "duet-mailbox-garden#litter": [
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets"
- ],
- "duet-mailbox-garden#mailboxGarden": [
-  "street-gardens#gardenAssets",
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "duet-mailbox-garden#pillBug": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "duet-mailbox-garden#pillBugs": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "duet-mailbox-garden#rod": [
-  "street-cars#chassis"
- ],
- "duet-mailbox-garden#rosette": [
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "duet-mailbox-garden#seeds": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "duet-mailbox-garden#soilAndMoss": [
-  "street-gardens#gardenAssets"
- ],
- "duet-monarch#wing": [
-  "duet-monarch#art"
- ],
- "duet-moths#body": [
-  "duet-moths#wingsAndBody"
- ],
- "duet-moths#wing": [
-  "duet-moths#wingsAndBody"
- ],
- "duet-paper-ghost#bat": [
-  "duet-paper-ghost#geometry"
- ],
- "duet-pie-pulley#almaNote": [
-  "duet-pie-pulley#paint"
- ],
- "duet-pie-pulley#basket": [
-  "duet-pie-pulley#paint"
- ],
- "duet-pie-pulley#emptyPlate": [
-  "duet-pie-pulley#paint"
- ],
- "duet-pie-pulley#fernNote": [
-  "duet-pie-pulley#paint"
- ],
- "duet-pie-pulley#napkin": [
-  "duet-pie-pulley#paint"
- ],
- "duet-pie-pulley#pie": [
-  "duet-pie-pulley#wedgeShape"
- ],
- "duet-pie-pulley#slice": [
-  "duet-pie-pulley#wedgeShape"
- ],
- "duet-pie-pulley#wholePie": [
-  "duet-pie-pulley#wedgeShape",
-  "duet-pie-pulley#paint"
- ],
- "duet-pothole-garden#sign": [
-  "duet-pothole-garden#canvases"
- ],
- "duet-red-glove#glove": [
-  "duet-red-glove#knit"
- ],
- "duet-reserved-pigeon#capAndSign": [
-  "duet-reserved-pigeon#paints"
- ],
- "duet-reserved-pigeon#frank": [
-  "pigeons#plumage"
- ],
- "duet-reserved-pigeon#spikes": [
-  "pigeons#plumage"
- ],
- "duet-reserved-pigeon#towel": [
-  "duet-reserved-pigeon#paints"
- ],
- "duet-roof-glasses#cup": [
-  "duet-roof-glasses#geometries",
-  "duet-roof-glasses#paints"
- ],
- "duet-roof-glasses#glasses": [
-  "duet-roof-glasses#geometries",
-  "duet-roof-glasses#paints"
- ],
- "duet-seed-library#cabinet": [
-  "duet-seed-library#paints"
- ],
- "duet-seed-library#door": [
-  "duet-seed-library#paints"
- ],
- "duet-seed-library#jar": [
-  "duet-seed-library#paints"
- ],
- "duet-seed-library#packet": [
-  "duet-seed-library#paints"
- ],
- "duet-sign-nest#chain": [
-  "duet-sign-nest#materials"
- ],
- "duet-sign-nest#seg": [
-  "duet-sign-nest#materials"
- ],
- "duet-skeleton-bike#notice": [
-  "duet-skeleton-bike#art"
- ],
- "duet-snail-race#snailBody": [
-  "duet-snail-race#shellArt"
- ],
- "duet-sneakers#shoe": [
-  "duet-sneakers#sides"
- ],
- "duet-snow-globe#bellPush": [
-  "duet-snow-globe#paints"
- ],
- "duet-snow-globe#cradle": [
-  "duet-snow-globe#paints"
- ],
- "duet-snow-globe#globe": [
-  "duet-snow-globe#paints"
- ],
- "duet-snow-globe#globeRig": [
-  "duet-snow-globe#paints"
- ],
- "duet-snow-globe#house": [
-  "duet-snow-globe#paints"
- ],
- "duet-snow-globe#model": [
-  "duet-snow-globe#paints"
- ],
- "duet-spy-kit#drawer": [
-  "duet-spy-kit#paints",
-  "upstairs#apartmentArt"
- ],
- "duet-spy-kit#herbs": [
-  "duet-spy-kit#paints"
- ],
- "duet-spy-kit#planter": [
-  "duet-spy-kit#paints"
- ],
- "duet-spy-kit#spyKit": [
-  "upstairs#apartmentArt"
- ],
- "duet-spy-kit#tray": [
-  "duet-spy-kit#paints",
-  "upstairs#apartmentArt"
- ],
- "duet-squirrel#body": [
-  "duet-squirrel#shaped"
- ],
- "duet-squirrel#tail": [
-  "duet-squirrel#shaped"
- ],
- "duet-stoop-carvings#leaf": [
-  "duet-stoop-carvings#paintings"
- ],
- "duet-swallowed-toy#cab": [
-  "duet-swallowed-toy#paints"
- ],
- "duet-swallowed-toy#lips": [
-  "street#patina"
- ],
- "duet-swallowed-toy#swallowedToy": [
-  "street#patina"
- ],
- "duet-tea-party#bear": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#cup": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#dolly": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#nameCard": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#plate": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#pot": [
-  "duet-tea-party#paint"
- ],
- "duet-tea-party#vera": [
-  "duet-tea-party#paint"
- ],
- "duet-tin-can-phone#can": [
-  "duet-tin-can-phone#paint"
- ],
- "duet-tree-kite#kite": [
-  "duet-tree-kite#sails",
-  "duet-tree-kite#paint"
- ],
- "duet-tree-kite#treeKite": [
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "duet-tree-sign#biscuit": [
-  "duet-tree-sign#paint"
- ],
- "duet-tree-sign#leafFall": [
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "duet-tree-sign#placard": [
-  "duet-tree-sign#paint"
- ],
- "duet-tree-sign#treeSign": [
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "duet-umbrella#canopy": [
-  "duet-umbrella#furl",
-  "duet-umbrella#paint"
- ],
- "duet-umbrella#handle": [
-  "duet-umbrella#paint"
- ],
- "duet-walk-dance#button": [
-  "duet-walk-dance#paints"
- ],
- "duet-walk-dance#frames": [
-  "duet-walk-dance#paints"
- ],
- "duet-weather-station#book": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#crate": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#gauge": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#mast": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#thermometer": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#vane": [
-  "duet-weather-station#paints"
- ],
- "duet-weather-station#windsock": [
-  "duet-weather-station#paints"
- ],
- "duet-yarn-bomb#cozy": [
-  "duet-yarn-bomb#canvases"
- ],
- "duet-yarn-bomb#pumpkin": [
-  "duet-yarn-bomb#canvases"
- ],
- "duet-yarn-bomb#tag": [
-  "duet-yarn-bomb#canvases"
- ],
- "dwelling#dress": [
-  "interiors#makePrints"
- ],
- "eggs/bowl#bowl": [
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "eggs/path#pathEggs": [
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "ends#crosstown": [
-  "masonry#masonry"
- ],
- "ends#ends": [
-  "masonry#masonry",
-  "skyline#tankShape"
- ],
- "espresso#drinks": [
-  "pavement-cafe#art",
-  "street-cars#chassis",
-  "sidewalk#stories"
- ],
- "espresso#machine": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "espresso#pastry": [
-  "interiors#makePrints"
- ],
- "express#endwall": [
-  "express#routeBadge"
- ],
- "express#shell": [
-  "express#routeBadge"
- ],
- "express#subwayCar": [
-  "express#routeBadge"
- ],
- "facades#pitched": [
-  "masonry#masonry"
- ],
- "facades#wallFront": [
-  "masonry#masonry"
- ],
- "fascia#head": [
-  "street-cars#chassis"
- ],
- "fascia#lampSet": [
-  "street-cars#chassis"
- ],
- "fascia#rear": [
-  "street-cars#chassis"
- ],
- "fascia#roofLight": [
-  "street-cars#chassis"
- ],
- "flats#flat": [
-  "upstairs#apartmentArt",
-  "groceries#groceryLabels",
-  "suites#assets"
- ],
- "flats#galley": [
-  "upstairs#apartmentArt",
-  "groceries#groceryLabels",
-  "suites#assets"
- ],
- "flats#newel": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "floors/flats#floorsFlat": [
-  "upstairs#apartmentArt",
-  "interiors#makePrints"
- ],
- "groceries#biscuit": [
-  "street-cars#chassis"
- ],
- "groceries#readingRoom": [
-  "payphone#tokenArt",
-  "street-secrets#seedShape"
- ],
- "groceries#restock": [
-  "groceries#groceryLabels",
-  "street-cars#chassis"
- ],
- "ground/finds#cap": [
-  "ground/finds#findPrints"
- ],
- "ground/finds#finds": [
-  "ground/finds#findPrints"
- ],
- "ground/finds#lotto": [
-  "ground/finds#findPrints"
- ],
- "ground/finds#matches": [
-  "ground/finds#findPrints"
- ],
- "ground/finds#metro": [
-  "ground/finds#findPrints"
- ],
- "ground/finds#token": [
-  "payphone#tokenArt"
- ],
- "ground/index#groundWorks": [
-  "life#leafArt",
-  "street-gardens#gardenAssets",
-  "payphone#tokenArt"
- ],
- "ground/kerb#kerbAndGutter": [
-  "life#leafArt"
- ],
- "ground/leaves#leafDrifts": [
-  "life#leafArt"
- ],
- "ground/places#openPlaces": [
-  "leaf-litter#leanLeaves",
-  "life#leafArt",
-  "street-gardens#gardenAssets"
- ],
- "ground/places#places": [
-  "life#leafArt"
- ],
- "halls/meters#meterCupboard": [
-  "plaster#tin"
- ],
- "halls/works#hallWorks": [
-  "plaster#tin"
- ],
- "headhouse#chimney": [
-  "masonry#masonry"
- ],
- "headhouse#exteriorDoor": [
-  "masonry#masonry"
- ],
- "headhouse#headhouse": [
-  "masonry#masonry"
- ],
- "headhouse#streetEdge": [
-  "masonry#masonry"
- ],
- "high-life#basket": [
-  "drying#weave"
- ],
- "high-life#washday": [
-  "drying#weave"
- ],
- "homes/afterwork#artie": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#ed": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#evenings": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#gambit": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#june": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#linkAt": [
-  "street-cars#chassis"
- ],
- "homes/afterwork#pedals": [
-  "upstairs#apartmentArt"
- ],
- "homes/afterwork#repair": [
-  "upstairs#apartmentArt",
-  "street-cars#chassis"
- ],
- "homes/afterwork#weights": [
-  "upstairs#apartmentArt"
- ],
- "homes/bijou#bijou": [
-  "upstairs#apartmentArt"
- ],
- "homes/bijou#cat": [
-  "upstairs#apartmentArt"
- ],
- "homes/family#cushion": [
-  "upstairs#apartmentArt"
- ],
- "homes/family#frozenGeese": [
-  "suites#assets"
- ],
- "homes/family#seamKit": [
-  "upstairs#apartmentArt"
- ],
- "homes/family#sewing": [
-  "upstairs#apartmentArt",
-  "suites#assets"
- ],
- "homes/family#swatch": [
-  "homes/family#swatches"
- ],
- "homes/fortyeight#celeste": [
-  "upstairs#apartmentArt"
- ],
- "homes/fortyeight#duet": [
-  "upstairs#apartmentArt"
- ],
- "homes/fortyeight#form": [
-  "upstairs#apartmentArt"
- ],
- "homes/fortyeight#hearth": [
-  "upstairs#apartmentArt"
- ],
- "homes/fortyeight#mina": [
-  "upstairs#apartmentArt",
-  "suites#assets"
- ],
- "homes/fortyeight#rack": [
-  "upstairs#apartmentArt"
- ],
- "homes/friday#friday": [
-  "upstairs#apartmentArt",
-  "suites#assets"
- ],
- "homes/hall#halls": [
-  "upstairs#apartmentArt"
- ],
- "homes/hall#proofWall": [
-  "suites#assets"
- ],
- "homes/hall#specimen": [
-  "upstairs#apartmentArt"
- ],
- "homes/interiors#armchair": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#bottle": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#bucket": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#carton": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#cones": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#cupboardStock": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#folded": [
-  "suites#assets"
- ],
- "homes/larder#frozen": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#icebag": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#jar": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#linen": [
-  "suites#assets"
- ],
- "homes/larder#parcel": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#shoes": [
-  "upstairs#apartmentArt"
- ],
- "homes/larder#stand": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#tin": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#towels": [
-  "suites#assets"
- ],
- "homes/larder#wrap": [
-  "groceries#groceryLabels"
- ],
- "homes/larder#wrapped": [
-  "upstairs#apartmentArt"
- ],
- "homes/linen#bunkFort": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/linen#disk": [
-  "suites#assets"
- ],
- "homes/linen#linen": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/linen#onSpread": [
-  "suites#assets"
- ],
- "homes/linen#oval": [
-  "suites#assets"
- ],
- "homes/linen#pencil": [
-  "suites#assets"
- ],
- "homes/linen#shoes": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/linen#soft": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/linen#tuckedAway": [
-  "suites#assets"
- ],
- "homes/prints#back": [
-  "suites#assets"
- ],
- "homes/prints#edition": [
-  "upstairs#apartmentArt"
- ],
- "homes/prints#fern": [
-  "suites#assets"
- ],
- "homes/prints#iris": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/prints#seedling": [
-  "suites#assets"
- ],
- "homes/river#lou": [
-  "upstairs#apartmentArt"
- ],
- "homes/river#sailmaker": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/river#signal": [
-  "suites#assets"
- ],
- "homes/river#survey": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/river#vera": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/river#waterfront": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "homes/ruth#lunch": [
-  "upstairs#apartmentArt"
- ],
- "homes/ruth#ruth": [
-  "upstairs#apartmentArt"
- ],
- "horizon#distantTank": [
-  "skyline#tankShape"
- ],
- "horizon#landmarks": [
-  "skyline#tankShape"
- ],
- "interiors#banquette": [
-  "interiors#makePrints"
- ],
- "interiors#books": [
-  "interiors#makePrints"
- ],
- "interiors#bottle": [
-  "interiors#makePrints"
- ],
- "interiors#bulb": [
-  "interiors#makePrints"
- ],
- "interiors#clocks": [
-  "interiors#makePrints"
- ],
- "interiors#coffee": [
-  "interiors#makePrints",
-  "pavement-cafe#art",
-  "street-cars#chassis",
-  "sidewalk#stories"
- ],
- "interiors#cup": [
-  "interiors#makePrints"
- ],
- "interiors#cushion": [
-  "interiors#makePrints"
- ],
- "interiors#dining": [
-  "interiors#makePrints"
- ],
- "interiors#dot": [
-  "interiors#makePrints"
- ],
- "interiors#finishRoom": [
-  "street-gardens#gardenAssets",
-  "interiors#makePrints"
- ],
- "interiors#finishingTouches": [
-  "street-gardens#gardenAssets",
-  "interiors#makePrints"
- ],
- "interiors#interior": [
-  "drying#weave",
-  "street-cars#chassis"
- ],
- "interiors#jazz": [
-  "interiors#makePrints",
-  "upstairs#apartmentArt"
- ],
- "interiors#lamp": [
-  "interiors#makePrints"
- ],
- "interiors#palm": [
-  "street-gardens#gardenAssets",
-  "interiors#makePrints"
- ],
- "interiors#pizza": [
-  "interiors#makePrints",
-  "street#patina"
- ],
- "interiors#records": [
-  "street-cars#chassis",
-  "interiors#makePrints"
- ],
- "interiors#rod": [
-  "interiors#makePrints"
- ],
- "interiors#shell": [
-  "masonry#masonry"
- ],
- "interiors#toys": [
-  "interiors#makePrints",
-  "drying#weave",
-  "street-cars#chassis"
- ],
- "keepsakes#keepsakes": [
-  "upstairs#apartmentArt"
- ],
- "kiosk#concession": [
-  "street-cars#chassis"
- ],
- "kiosk#magazine": [
-  "street#press"
- ],
- "kiosk#newsstand": [
-  "street-cars#chassis",
-  "street#press",
-  "streetworks/papers#papers"
- ],
- "kiosk#papers": [
-  "street#press"
- ],
- "landings#entrancesAt": [
-  "street-cars#chassis",
-  "life#leafArt",
-  "upstairs#apartmentArt"
- ],
- "landings#flatDoor": [
-  "street-cars#chassis",
-  "life#leafArt",
-  "upstairs#apartmentArt"
- ],
- "landings#nook": [
-  "masonry#masonry"
- ],
- "landings#stairs": [
-  "masonry#masonry",
-  "lifts#noticeSheet",
-  "lifts#chalk",
-  "lifts#gatePlate",
-  "lifts#stopNotice",
-  "lifts#logCard",
-  "lifts#wireMesh",
-  "lifts#makerPlate",
-  "lifts#certificate",
-  "lifts#ropePlate",
-  "lifts#stencil",
-  "plaster#tin",
-  "upstairs#apartmentArt",
-  "street-cars#chassis",
-  "life#leafArt"
- ],
- "lease#leaseChute": [
-  "lease#papers"
- ],
- "lenox#checkout": [
-  "lenox#jackets"
- ],
- "lenox#newYork": [
-  "lenox#jackets"
- ],
- "lenox#parcel": [
-  "lenox#jackets"
- ],
- "lenox#pile": [
-  "lenox#jackets"
- ],
- "lenox/answers#lenoxAnswers": [
-  "lenox#jackets"
- ],
- "lenox/hands#desk": [
-  "interiors#makePrints"
- ],
- "lenox/hands#lenoxHands": [
-  "interiors#makePrints"
- ],
- "lenox/hands#lenoxShelf": [
-  "interiors#makePrints"
- ],
- "lenox/small#lendingBay": [
-  "interiors#makePrints"
- ],
- "lenox/stock#deskWork": [
-  "interiors#makePrints"
- ],
- "life#litter": [
-  "street-gardens#gardenAssets",
-  "municipal#utilities",
-  "pavement-cafe#art"
- ],
- "lifts#crate": [
-  "lifts#stencil"
- ],
- "lifts#freightLift": [
-  "masonry#masonry",
-  "lifts#noticeSheet",
-  "lifts#chalk",
-  "lifts#gatePlate",
-  "lifts#stopNotice",
-  "lifts#logCard",
-  "lifts#wireMesh",
-  "lifts#makerPlate",
-  "lifts#certificate",
-  "lifts#ropePlate",
-  "lifts#stencil"
- ],
- "livery#cap": [
-  "street-cars#chassis"
- ],
- "livery#childCarrier": [
-  "street-cars#chassis"
- ],
- "livery#fir": [
-  "street-cars#chassis"
- ],
- "livery#passengers": [
-  "street-cars#chassis"
- ],
- "luca#makeLine": [
-  "luca#flour"
- ],
- "luca#wallMemories": [
-  "street#patina"
- ],
- "luca#woodbox": [
-  "street#patina"
- ],
- "luca/fire#ovenFire": [
-  "street#patina"
- ],
- "luca/index#lucaRoom": [
-  "street#patina",
-  "yards/yard-ground#sheets"
- ],
- "luca/room#highShelf": [
-  "street#patina"
- ],
- "luca/room#room": [
-  "street#patina",
-  "yards/yard-ground#sheets"
- ],
- "luca/room#sideboard": [
-  "street#patina"
- ],
- "luca/room#staffMeal": [
-  "yards/yard-ground#sheets"
- ],
- "market-day#delivery": [
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "market-day#letters": [
-  "street-cars#chassis"
- ],
- "market-day#wasp": [
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "municipal#bulletin": [
-  "municipal#utilities",
-  "street-cars#chassis",
-  "block#prepare"
- ],
- "municipal#lampPedestal": [
-  "street-cars#chassis"
- ],
- "neighbors#court": [
-  "neighbors#boughArt"
- ],
- "neighbors#neighbors": [
-  "masonry#masonry"
- ],
- "neighbors#rowhouse": [
-  "masonry#masonry"
- ],
- "number45#upstairs": [
-  "drying#weave"
- ],
- "october#bulbs": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets"
- ],
- "october#nest": [
-  "street-cars#chassis",
-  "october#farecard"
- ],
- "october#pot": [
-  "street-gardens#gardenAssets",
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "october#puddle": [
-  "street-gardens#gardenAssets"
- ],
- "october#seed": [
-  "street-secrets#seedShape"
- ],
- "october#skiff": [
-  "street-gardens#gardenAssets",
-  "street-secrets#seedShape"
- ],
- "october#stitch": [
-  "street-cars#chassis"
- ],
- "october#straps": [
-  "street-cars#chassis"
- ],
- "paper#sheet": [
-  "props#label"
- ],
- "pavement-cafe#cup": [
-  "pavement-cafe#art",
-  "street-cars#chassis"
- ],
- "pavement-cafe#outsideCoffee": [
-  "street-cars#chassis"
- ],
- "pavement-cafe#scarf": [
-  "street-cars#chassis"
- ],
- "pavement-cafe#stains": [
-  "pavement-cafe#art"
- ],
- "pavement-cafe#tote": [
-  "street-cars#chassis"
- ],
- "payphone#armored": [
-  "street-cars#chassis"
- ],
- "payphone#callBox": [
-  "street-cars#chassis"
- ],
- "payphone#coinReturn": [
-  "street-cars#chassis"
- ],
- "payphone#coinage": [
-  "street-cars#chassis"
- ],
- "perry#booth": [
-  "payphone#tokenArt"
- ],
- "perry#damp": [
-  "vines#foliage"
- ],
- "perry#edge": [
-  "street-cars#chassis"
- ],
- "perry#platformWorks": [
-  "street-cars#chassis",
-  "payphone#tokenArt",
-  "vines#foliage"
- ],
- "perry#signalShelf": [
-  "street-cars#chassis"
- ],
- "perry#way": [
-  "street-cars#chassis"
- ],
- "pigeons#bird": [
-  "pigeons#plumage"
- ],
- "plaster#shopPlaster": [
-  "masonry#masonry"
- ],
- "printshop#framed": [
-  "homes/editions#artFor"
- ],
- "printshop#plate": [
-  "sleeves#pressings"
- ],
- "printshop#print": [
-  "printshop#paper"
- ],
- "railway#railway": [
-  "street-cars#chassis"
- ],
- "railway#scenery": [
-  "street-cars#chassis"
- ],
- "returns#returns": [
-  "masonry#masonry"
- ],
- "riders#person": [
-  "riders#tailoring"
- ],
- "riders#reading": [
-  "riders#printRun"
- ],
- "roofs/roof-46#coldFrame": [
-  "masonry#masonry"
- ],
- "roofs/roof-46#roof46": [
-  "masonry#masonry"
- ],
- "roofs/roof-47#bulbs": [
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-47#flue": [
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-47#roof47": [
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-49#placard": [
-  "roofs/roof-49#faces"
- ],
- "roofs/roof-49#roof49": [
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-49#signs": [
-  "roofs/roof-49#faces"
- ],
- "roofs/roof-49#stand": [
-  "roofs/roof-49#faces",
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-50#cardTable": [
-  "street-cars#chassis"
- ],
- "roofs/roof-50#roof50": [
-  "street-cars#chassis"
- ],
- "roofs/roof-51#lantern": [
-  "yards/yard-ground#sheets"
- ],
- "roofs/roof-51#roof51": [
-  "yards/yard-ground#sheets"
- ],
- "saddles#leafEdge": [
-  "saddles#undercoat"
- ],
- "saddles#saddle": [
-  "street-cars#chassis",
-  "life#leafArt"
- ],
- "sashes#apartmentWindows": [
-  "upstairs#apartmentArt"
- ],
- "shellbank#shellBank": [
-  "archaeology#clodShape"
- ],
- "shop-life#records": [
-  "interiors#makePrints"
- ],
- "shops#burrow": [
-  "payphone#tokenArt",
-  "street-secrets#seedShape"
- ],
- "shops#cafe": [
-  "street-cars#chassis",
-  "life#leafArt"
- ],
- "shops#cozy": [
-  "street-secrets#seedShape"
- ],
- "shops#market": [
-  "street-cars#chassis",
-  "payphone#tokenArt",
-  "street-secrets#seedShape"
- ],
- "shops#produce": [
-  "block#prepare"
- ],
- "shops#table": [
-  "street-cars#chassis"
- ],
- "side-b#bin": [
-  "sleeves#pressings"
- ],
- "side-b#dollarCrate": [
-  "sleeves#pressings"
- ],
- "side-b#jacket": [
-  "sleeves#pressings"
- ],
- "side-b#racks": [
-  "street-cars#chassis"
- ],
- "side-b#sideB": [
-  "street-cars#chassis"
- ],
- "side-b#tickets": [
-  "sleeves#pressings"
- ],
- "sideb/first-bins#sleeve": [
-  "sleeves#pressings",
-  "sideb/first-words#sheet"
- ],
- "sideb/window#easel": [
-  "sleeves#pressings"
- ],
- "sideb/window#windows": [
-  "sleeves#pressings"
- ],
- "sidewalk#furnishSidewalk": [
-  "street-cars#chassis"
- ],
- "skyline#parked": [
-  "street-cars#chassis"
- ],
- "small/48-2-trunks#trunks": [
-  "interiors#makePrints"
- ],
- "small/48-3-hoist#hoist": [
-  "interiors#makePrints"
- ],
- "small/48-3-rosin#rosin": [
-  "interiors#makePrints"
- ],
- "small/48-4-wicks#wicks": [
-  "interiors#makePrints"
- ],
- "small/48-50#small4850": [
-  "interiors#makePrints"
- ],
- "small/48-hall-cork#corkBoard": [
-  "interiors#makePrints"
- ],
- "small/49-2-knot#knotHole": [
-  "interiors#makePrints"
- ],
- "small/49-3-notices#notices": [
-  "interiors#makePrints"
- ],
- "small/49-4-clippings#clippings": [
-  "interiors#makePrints"
- ],
- "small/49-51#hall4951": [
-  "interiors#makePrints"
- ],
- "small/49-51#small4951": [
-  "interiors#makePrints"
- ],
- "small/49-hall-oil#oilStore": [
-  "interiors#makePrints"
- ],
- "small/49-hall-oil#store": [
-  "interiors#makePrints"
- ],
- "small/50-2-radiator#behindRadiator": [
-  "interiors#makePrints"
- ],
- "small/50-3-bookcase#treasurer": [
-  "interiors#makePrints"
- ],
- "small/50-4-bath#waterStore": [
-  "interiors#makePrints"
- ],
- "small/50-hall-lamp#stairLamp": [
-  "interiors#makePrints"
- ],
- "small/51-2-watch#railroadWatch": [
-  "interiors#makePrints"
- ],
- "small/51-3-signal#signal": [
-  "interiors#makePrints"
- ],
- "small/51-4-moon#moonSight": [
-  "interiors#makePrints"
- ],
- "small/51-hall-riser#riser": [
-  "interiors#makePrints"
- ],
- "small/kit-48-50#thimble": [
-  "interiors#makePrints"
- ],
- "small/kit-49-51#lamp": [
-  "interiors#makePrints"
- ],
- "soil#bed": [
-  "street-gardens#gardenAssets",
-  "street-secrets#seedShape"
- ],
- "soil#clover": [
-  "street-cars#chassis",
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets"
- ],
- "soil#cushion": [
-  "street-secrets#seedShape",
-  "street-gardens#gardenAssets"
- ],
- "soil#slate": [
-  "street-gardens#gardenAssets"
- ],
- "station#catchBasin": [
-  "street-cars#chassis"
- ],
- "station#channel": [
-  "masonry#masonry",
-  "street-cars#chassis"
- ],
- "station#partition": [
-  "masonry#masonry"
- ],
- "station#stationWorks": [
-  "street-cars#chassis",
-  "masonry#masonry",
-  "payphone#tokenArt"
- ],
- "street#delineators": [
-  "street-cars#chassis"
- ],
- "street#manhole": [
-  "street-cars#chassis"
- ],
- "street-cars#axle": [
-  "street-cars#chassis"
- ],
- "street-cars#car": [
-  "street-cars#chassis",
-  "street-secrets#monogram",
-  "street-secrets#seedShape",
-  "life#leafArt"
- ],
- "street-cars#pipe": [
-  "street-cars#chassis"
- ],
- "street-cars#underbody": [
-  "street-cars#chassis"
- ],
- "street-cars#wingMirror": [
-  "street-cars#chassis"
- ],
- "street-furniture#binBay": [
-  "street-cars#chassis"
- ],
- "street-furniture#mailbox": [
-  "street-cars#chassis",
-  "streetworks/papers#papers"
- ],
- "street-furniture#munimeter": [
-  "streetworks/papers#papers"
- ],
- "street-furniture#publicWorks": [
-  "street-cars#chassis",
-  "streetworks/papers#papers",
-  "street#patina",
-  "street#press"
- ],
- "street-furniture#regulations": [
-  "street-cars#chassis"
- ],
- "street-furniture#standpipe": [
-  "street#patina"
- ],
- "street-furniture#waterBoxes": [
-  "street-cars#chassis"
- ],
- "street-gardens#beetle": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "street-gardens#creek": [
-  "street-gardens#gardenAssets",
-  "street-secrets#seedShape"
- ],
- "street-gardens#fern": [
-  "street-cars#chassis",
-  "street-gardens#gardenAssets"
- ],
- "street-gardens#flowers": [
-  "street-cars#chassis",
-  "street-trees#treeShapes",
-  "street-secrets#seedShape"
- ],
- "street-gardens#footbridge": [
-  "street-cars#chassis"
- ],
- "street-gardens#gardens": [
-  "street-secrets#seedShape",
-  "street-cars#chassis",
-  "street-trees#treeShapes",
-  "street-trees#veins"
- ],
- "street-gardens#grass": [
-  "street-trees#treeShapes",
-  "street-trees#veins",
-  "street-gardens#gardenAssets"
- ],
- "street-gardens#mushroom": [
-  "street-gardens#gardenAssets"
- ],
- "street-gardens#nectar": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "street-gardens#pumpkins": [
-  "street-secrets#seedShape",
-  "street-trees#treeShapes"
- ],
- "street-gardens#seed": [
-  "street-secrets#seedShape"
- ],
- "street-gardens#snail": [
-  "street-gardens#gardenAssets",
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "street-gardens#stem": [
-  "street-cars#chassis"
- ],
- "street-gardens#web": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "street-secrets#offcut": [
-  "street-cars#chassis"
- ],
- "street-secrets#pearls": [
-  "street-cars#chassis"
- ],
- "street-secrets#secrets": [
-  "street-cars#chassis"
- ],
- "street-secrets#wire": [
-  "street-cars#chassis"
- ],
- "street-trees#trees": [
-  "street#patina",
-  "street-secrets#seedShape"
- ],
- "streetworks/bench#benchAndBasket": [
-  "street#press"
- ],
- "streetworks/clockdoor#clockDoor": [
-  "streetworks/papers#papers",
-  "street-cars#chassis"
- ],
- "streetworks/meter#meterWorks": [
-  "streetworks/papers#papers"
- ],
- "streetworks/papers#paper": [
-  "streetworks/papers#papers"
- ],
- "streetworks/post#lodged": [
-  "streetworks/papers#papers"
- ],
- "streetworks/stand#daily": [
-  "street#press"
- ],
- "streetworks/stand#standWorks": [
-  "street#press",
-  "streetworks/papers#papers"
- ],
- "suites#archive": [
-  "suites#assets"
- ],
- "suites#bulb": [
-  "suites#assets"
- ],
- "suites#club": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#coatRack": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#disc": [
-  "suites#assets"
- ],
- "suites#feature": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#hanging": [
-  "suites#assets"
- ],
- "suites#hungDoor": [
-  "suites#assets"
- ],
- "suites#kitchenSink": [
-  "suites#assets"
- ],
- "suites#lamp": [
-  "suites#assets"
- ],
- "suites#meal": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#pad": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#partition": [
-  "suites#assets"
- ],
- "suites#pedestal": [
-  "suites#assets"
- ],
- "suites#picture": [
-  "suites#sketch"
- ],
- "suites#project": [
-  "suites#assets"
- ],
- "suites#refractor": [
-  "suites#assets"
- ],
- "suites#rod": [
-  "suites#assets"
- ],
- "suites#roller": [
-  "suites#assets"
- ],
- "suites#round": [
-  "suites#assets"
- ],
- "suites#runner": [
-  "upstairs#apartmentArt"
- ],
- "suites#sideboard": [
-  "suites#assets"
- ],
- "suites#sofa": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#stool": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#suites": [
-  "upstairs#apartmentArt",
-  "groceries#groceryLabels"
- ],
- "suites#twoBedrooms": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#upright": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "suites#workshop": [
-  "suites#assets",
-  "upstairs#apartmentArt"
- ],
- "sweepings#bluestone": [
-  "street-secrets#seedShape",
-  "street-cars#chassis"
- ],
- "sweepings#curbFinds": [
-  "life#leafArt",
-  "street-gardens#gardenAssets",
-  "payphone#tokenArt",
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "sweepings#link": [
-  "street-cars#chassis"
- ],
- "towers#rooftopWorks": [
-  "life#leafArt",
-  "masonry#masonry"
- ],
- "towers#tower": [
-  "street-cars#chassis",
-  "street-secrets#seedShape"
- ],
- "toyroom#tinyTown": [
-  "drying#weave",
-  "street-cars#chassis"
- ],
- "underways#chamber": [
-  "underways#lineDiagram"
- ],
- "underways#chute": [
-  "lease#papers"
- ],
- "underways#underways": [
-  "lease#papers"
- ],
- "upstairs#shell": [
-  "upstairs#apartmentArt"
- ],
- "vigil#token": [
-  "payphone#tokenArt"
- ],
- "vigil#vigil": [
-  "payphone#tokenArt"
- ],
- "walls-in/flats#wallsInFlat": [
-  "upstairs#apartmentArt"
- ],
- "walls-in/sheet#lay": [
-  "walls-in/sheet#end"
- ],
- "wheels#disc": [
-  "street-cars#chassis"
- ],
- "wheels#wheel": [
-  "street-cars#chassis"
- ],
- "yards#back": [
-  "masonry#masonry"
- ],
- "yards#pavers": [
-  "street-gardens#gardenAssets",
-  "masonry#masonry"
- ],
- "yards/yard-44#bulbs": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-44#cupboard": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-44#deckAndTable": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-44#maple": [
-  "life#leafArt"
- ],
- "yards/yard-44#tableTop": [
-  "yards/yard-44#papers"
- ],
- "yards/yard-44#yard44": [
-  "upstairs#apartmentArt",
-  "yards/yard-ground#sheets",
-  "life#leafArt"
- ],
- "yards/yard-45#bench": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-45#corner": [
-  "life#leafArt"
- ],
- "yards/yard-45#gnome": [
-  "yards/yard-45#papers"
- ],
- "yards/yard-45#grandstand": [
-  "yards/yard-45#papers"
- ],
- "yards/yard-45#maple": [
-  "life#leafArt"
- ],
- "yards/yard-45#tapAndWheel": [
-  "yards/yard-45#papers"
- ],
- "yards/yard-45#yard45": [
-  "upstairs#apartmentArt",
-  "life#leafArt",
-  "yards/yard-ground#sheets",
-  "street-gardens#gardenAssets"
- ],
- "yards/yard-46#hatch": [
-  "masonry#masonry"
- ],
- "yards/yard-46#stand": [
-  "masonry#masonry"
- ],
- "yards/yard-46#yard46": [
-  "masonry#masonry"
- ],
- "yards/yard-47#staffTable": [
-  "yards/yard-47#papers"
- ],
- "yards/yard-47#yard47": [
-  "yards/yard-ground#sheets",
-  "life#leafArt"
- ],
- "yards/yard-48#crates": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-48#ground": [
-  "life#leafArt"
- ],
- "yards/yard-48#grounds": [
-  "yards/yard-48#papers"
- ],
- "yards/yard-48#lift": [
-  "yards/yard-48#papers"
- ],
- "yards/yard-49#bandstand": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-49#candles": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-49#chair": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-49#lights": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-49#trapCase": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-49#upright": [
-  "yards/yard-49#papers"
- ],
- "yards/yard-49#yard49": [
-  "upstairs#apartmentArt",
-  "yards/yard-ground#sheets",
-  "street-gardens#gardenAssets",
-  "life#leafArt"
- ],
- "yards/yard-50#dryingRack": [
-  "yards/yard-50#sheet"
- ],
- "yards/yard-50#ground": [
-  "life#leafArt"
- ],
- "yards/yard-50#looseBrick": [
-  "yards/yard-50#sheet"
- ],
- "yards/yard-50#readingBench": [
-  "upstairs#apartmentArt",
-  "yards/yard-50#sheet"
- ],
- "yards/yard-50#smallWorlds": [
-  "life#leafArt"
- ],
- "yards/yard-50#stoneBench": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-51#lanterns": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-51#noonMark": [
-  "yards/yard-51#papers"
- ],
- "yards/yard-51#rainGauge": [
-  "yards/yard-51#papers"
- ],
- "yards/yard-51#seat": [
-  "upstairs#apartmentArt"
- ],
- "yards/yard-51#small": [
-  "life#leafArt"
- ],
- "yards/yard-51#sundial": [
-  "yards/yard-51#papers"
- ],
- "yards/yard-51#timeBall": [
-  "yards/yard-51#papers",
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-51#workshopWindow": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-51#yard51": [
-  "yards/yard-ground#sheets",
-  "upstairs#apartmentArt",
-  "life#leafArt",
-  "street-gardens#gardenAssets"
- ],
- "yards/yard-ground#bed": [
-  "street-gardens#gardenAssets"
- ],
- "yards/yard-ground#drift": [
-  "life#leafArt"
- ],
- "yards/yard-ground#gravel": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-ground#pool": [
-  "yards/yard-ground#sheets"
- ],
- "yards/yard-ground#steam": [
-  "yards/yard-ground#sheets"
- ]
+  "ants#antSpoil": ["street-gardens#gardenAssets"],
+  "archaeology#fill": ["archaeology#clodShape"],
+  "archaeology#flasks": ["street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets", "archaeology#clodShape"],
+  "archaeology#kitchen": ["archaeology#clodShape"],
+  "archaeology#press": ["street-secrets#seedShape", "street-cars#chassis"],
+  "archaeology#stratigraphy": ["street-gardens#gardenAssets", "archaeology#clodShape"],
+  "archaeology#trench": ["street-gardens#gardenAssets"],
+  "archaeology#wash": ["street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets", "archaeology#clodShape"],
+  "assets/bicycle#bicycle": ["street-cars#chassis", "street-secrets#seedShape", "street#patina", "life#leafArt", "street#press"],
+  "assets/drum-kit#traps": ["upstairs#apartmentArt"],
+  "assets/fire-hydrant#hydrant": ["street-cars#chassis", "street#patina"],
+  "assets/roofs/roof-46/cold-frame#coldFrame": ["masonry#masonry"],
+  "assets/roofs/roof-50/card-table#cardTable": ["street-cars#chassis"],
+  "assets/shops/table#table": ["street-cars#chassis"],
+  "assets/small/50-hall-lamp/stair-lamp#stairLamp": ["interiors#makePrints"],
+  "assets/street-lamp#lamp": ["street-cars#chassis", "municipal#utilities", "block#prepare"],
+  "assets/street/delineators#delineators": ["street-cars#chassis"],
+  "assets/street/manhole#manhole": ["street-cars#chassis"],
+  "assets/yards/yard-45/bench#bench": ["upstairs#apartmentArt"],
+  "assets/yards/yard-51/time-ball#timeBall": ["yards/yard-51#papers", "yards/yard-ground#sheets"],
+  "bakeshop#bakehouse": ["street-cars#chassis"],
+  "bakeshop#vaultLights": ["street-gardens#gardenAssets", "street-cars#chassis"],
+  "ballooning#ballooning": ["street-cars#chassis", "street-secrets#seedShape"],
+  "ballooning#crawl": ["street-secrets#seedShape", "street-cars#chassis"],
+  "ballooning#silk": ["street-cars#chassis"],
+  "block#paving": ["street-gardens#gardenAssets", "street-secrets#seedShape", "street-cars#chassis"],
+  "block#retail": ["drying#weave", "street-cars#chassis"],
+  "cabin#cabin": ["street-cars#chassis"],
+  "cabin#dash": ["street-cars#chassis"],
+  "cabin#seats": ["street-cars#chassis"],
+  "cars/sal-cab#backSeat": ["street-cars#chassis", "street-secrets#writing", "cars/sal-cab#papers"],
+  "cars/sal-cab#boot": ["street-cars#chassis"],
+  "cars/sal-cab#glovebox": ["cars/sal-cab#papers", "street-cars#chassis"],
+  "cars/sal-cab#licence": ["livery#documents", "cars/sal-cab#papers"],
+  "cars/sal-cab#paper": ["cars/sal-cab#papers"],
+  "cars/sal-cab#tripSheet": ["cars/sal-cab#papers"],
+  "cars/sal-cab#twoWay": ["street-cars#chassis"],
+  "cars/sal-cab#visor": ["cars/sal-cab#papers"],
+  "cars/undersides#hubcap": ["street-cars#chassis"],
+  "cc-alarm-clock#alarm": ["cc-alarm-clock#paint"],
+  "cc-kay-sort#sort": ["cc-kay-sort#paint"],
+  "cc-print-wash#tray": ["cc-print-wash#paint"],
+  "cc-rain-gauge#gauge": ["cc-rain-gauge#paint"],
+  "cc-tape-marks#strip": ["cc-tape-marks#sheets"],
+  "cc-tape-marks#tee": ["cc-tape-marks#sheets"],
+  "cinders#ashPit": ["street-cars#chassis"],
+  "city/near#back": ["masonry#masonry"],
+  "city/near#crossBacks": ["masonry#masonry"],
+  "city/near#landmarks": ["masonry#masonry", "skyline#tankShape"],
+  "city/near#nearCity": ["masonry#masonry", "skyline#tankShape"],
+  "city/near#roofTop": ["masonry#masonry", "skyline#tankShape"],
+  "city/near#row": ["masonry#masonry", "skyline#tankShape"],
+  "clockpost#sidewalkClock": ["street-cars#chassis", "streetworks/papers#papers"],
+  "coachwork#greenhouse": ["street-cars#chassis"],
+  "coffee/bar#coffeeBar": ["pavement-cafe#art", "street-cars#chassis"],
+  "coffee/bar#sink": ["pavement-cafe#art", "street-cars#chassis"],
+  "coffee/room#coffeeRoom": ["pavement-cafe#art", "street-cars#chassis"],
+  "coffee/room#tables": ["pavement-cafe#art", "street-cars#chassis"],
+  "court-life#bottles": ["masonry#masonry", "street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets", "archaeology#clodShape"],
+  "court-life#courtyard": ["masonry#masonry", "life#leafArt"],
+  "court-life#ironBed": ["masonry#masonry"],
+  "court-life#shaft": ["masonry#masonry"],
+  "curios#benchmark": ["street-cars#chassis"],
+  "curios#onBicycle": ["street-cars#chassis", "street-secrets#seedShape", "life#leafArt"],
+  "curios#valveWear": ["street-cars#chassis"],
+  "drains#ballast": ["life#leafArt"],
+  "drivetrain#bolt": ["street-cars#chassis"],
+  "drivetrain#mechanics": ["street-cars#chassis"],
+  "duet-ballgame-radio#body": ["duet-ballgame-radio#canvases"],
+  "duet-ballgame-radio#taped": ["duet-ballgame-radio#canvases", "duet-ballgame-radio#geometry"],
+  "duet-bat#eyeball": ["duet-bat#membranes"],
+  "duet-bat#mouth": ["duet-bat#membranes"],
+  "duet-bat#torso": ["duet-bat#membranes"],
+  "duet-bat#wing": ["duet-bat#membranes"],
+  "duet-bat#wraps": ["duet-bat#membranes"],
+  "duet-beehives#beeBody": ["duet-beehives#paint"],
+  "duet-beehives#beeWing": ["duet-beehives#paint"],
+  "duet-beehives#hive": ["duet-beehives#paint"],
+  "duet-beehives#jar": ["duet-beehives#paint"],
+  "duet-bell-cufflink#link": ["duet-bell-cufflink#faces"],
+  "duet-bird-feeder#body": ["duet-bird-feeder#shapesFor"],
+  "duet-bird-feeder#cone": ["duet-bird-feeder#tag"],
+  "duet-bird-feeder#head": ["duet-bird-feeder#shapesFor"],
+  "duet-bird-feeder#perchedParts": ["duet-bird-feeder#shapesFor"],
+  "duet-bird-feeder#quill": ["duet-bird-feeder#shapesFor"],
+  "duet-bird-feeder#wings": ["duet-bird-feeder#shapesFor"],
+  "duet-bottle-lighthouse#bottle": ["duet-bottle-lighthouse#shapesOnce", "duet-bottle-lighthouse#paints"],
+  "duet-bottle-lighthouse#cradle": ["duet-bottle-lighthouse#paints"],
+  "duet-bottle-lighthouse#sails": ["duet-bottle-lighthouse#shapesOnce"],
+  "duet-cafe-change#cafeChange": ["street-cars#chassis"],
+  "duet-cafe-change#coin": ["duet-cafe-change#faces"],
+  "duet-cafe-change#dust": ["street-cars#chassis"],
+  "duet-cafe-change#spinner": ["duet-cafe-change#faces"],
+  "duet-canary#body": ["duet-canary#shapesFor"],
+  "duet-canary#head": ["duet-canary#shapesFor"],
+  "duet-canary#perchedParts": ["duet-canary#shapesFor"],
+  "duet-canary#quill": ["duet-canary#shapesFor"],
+  "duet-canary#wings": ["duet-canary#shapesFor"],
+  "duet-cat-staircase#boardedSash": ["duet-cat-staircase#paint"],
+  "duet-cat-staircase#bodyParts": ["upstairs#apartmentArt"],
+  "duet-cat-staircase#catStaircase": ["upstairs#apartmentArt"],
+  "duet-cat-staircase#curledParts": ["upstairs#apartmentArt"],
+  "duet-cat-staircase#fur": ["upstairs#apartmentArt"],
+  "duet-cat-staircase#headParts": ["upstairs#apartmentArt"],
+  "duet-cat-staircase#landing": ["duet-cat-staircase#paint"],
+  "duet-cat-staircase#shelf": ["duet-cat-staircase#paint"],
+  "duet-cat-staircase#tailParts": ["upstairs#apartmentArt"],
+  "duet-ceiling-stars#daylight": ["duet-ceiling-stars#shapesAndPaper"],
+  "duet-ceiling-stars#glowing": ["duet-ceiling-stars#shapesAndPaper"],
+  "duet-ceiling-stars#sticker": ["duet-ceiling-stars#shapesAndPaper"],
+  "duet-cellar-knock#bag": ["duet-cellar-knock#pictures"],
+  "duet-cellar-knock#glowPlane": ["duet-cellar-knock#pictures"],
+  "duet-cellar-knock#leaf": ["duet-cellar-knock#pictures"],
+  "duet-crossing-guard#paddle": ["duet-crossing-guard#octagonShapes", "duet-crossing-guard#paint"],
+  "duet-crossing-guard#vest": ["duet-crossing-guard#vestShape"],
+  "duet-dog-bowl#leaf": ["duet-dog-bowl#canvases"],
+  "duet-doll-laundry#dress": ["duet-doll-laundry#paints"],
+  "duet-doll-laundry#towel": ["duet-doll-laundry#paints"],
+  "duet-doll-laundry#windowBox": ["duet-doll-laundry#paints"],
+  "duet-doormat-nest#key": ["duet-doormat-nest#paints"],
+  "duet-doormat-nest#mat": ["duet-doormat-nest#paints"],
+  "duet-fairy-lights#afghan": ["duet-fairy-lights#textures"],
+  "duet-fairy-lights#chair": ["duet-fairy-lights#textures"],
+  "duet-fairy-lights#table": ["duet-fairy-lights#textures"],
+  "duet-fairy-lights#wire": ["duet-fairy-lights#textures"],
+  "duet-firefly-spare#door": ["duet-firefly-spare#paints", "street-cars#chassis"],
+  "duet-firefly-spare#fireflySpare": ["street-cars#chassis"],
+  "duet-honesty-flowers#bunch": ["duet-honesty-flowers#canvases"],
+  "duet-honesty-flowers#card": ["duet-honesty-flowers#canvases"],
+  "duet-honesty-flowers#coffeeCan": ["duet-honesty-flowers#canvases"],
+  "duet-honesty-flowers#petals": ["duet-honesty-flowers#canvases"],
+  "duet-kiddie-ride#base": ["duet-kiddie-ride#paints"],
+  "duet-kiddie-ride#scooter": ["duet-kiddie-ride#paints"],
+  "duet-knothole-garden#crateAndTray": ["duet-knothole-garden#paintBed"],
+  "duet-knothole-garden#knotholeGarden": ["life#leafArt"],
+  "duet-lone-sock#drapedSock": ["duet-lone-sock#paint"],
+  "duet-lone-sock#hangingSock": ["duet-lone-sock#paint"],
+  "duet-love-lock#newLock": ["duet-love-lock#faces"],
+  "duet-love-lock#oldLock": ["duet-love-lock#faces"],
+  "duet-mailbox-garden#chickweed": ["street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets"],
+  "duet-mailbox-garden#grain": ["street-secrets#seedShape"],
+  "duet-mailbox-garden#litter": ["street-secrets#seedShape", "street-gardens#gardenAssets"],
+  "duet-mailbox-garden#mailboxGarden": ["street-gardens#gardenAssets", "street-cars#chassis", "street-secrets#seedShape"],
+  "duet-mailbox-garden#pillBug": ["street-secrets#seedShape", "street-cars#chassis"],
+  "duet-mailbox-garden#pillBugs": ["street-secrets#seedShape", "street-cars#chassis"],
+  "duet-mailbox-garden#rod": ["street-cars#chassis"],
+  "duet-mailbox-garden#rosette": ["street-cars#chassis", "street-secrets#seedShape"],
+  "duet-mailbox-garden#seeds": ["street-secrets#seedShape", "street-cars#chassis"],
+  "duet-mailbox-garden#soilAndMoss": ["street-gardens#gardenAssets"],
+  "duet-monarch#wing": ["duet-monarch#art"],
+  "duet-moths#body": ["duet-moths#wingsAndBody"],
+  "duet-moths#wing": ["duet-moths#wingsAndBody"],
+  "duet-paper-ghost#bat": ["duet-paper-ghost#geometry"],
+  "duet-pie-pulley#almaNote": ["duet-pie-pulley#paint"],
+  "duet-pie-pulley#basket": ["duet-pie-pulley#paint"],
+  "duet-pie-pulley#emptyPlate": ["duet-pie-pulley#paint"],
+  "duet-pie-pulley#fernNote": ["duet-pie-pulley#paint"],
+  "duet-pie-pulley#napkin": ["duet-pie-pulley#paint"],
+  "duet-pie-pulley#pie": ["duet-pie-pulley#wedgeShape"],
+  "duet-pie-pulley#slice": ["duet-pie-pulley#wedgeShape"],
+  "duet-pie-pulley#wholePie": ["duet-pie-pulley#wedgeShape", "duet-pie-pulley#paint"],
+  "duet-pothole-garden#sign": ["duet-pothole-garden#canvases"],
+  "duet-red-glove#glove": ["duet-red-glove#knit"],
+  "duet-reserved-pigeon#capAndSign": ["duet-reserved-pigeon#paints"],
+  "duet-reserved-pigeon#frank": ["pigeons#plumage"],
+  "duet-reserved-pigeon#spikes": ["pigeons#plumage"],
+  "duet-reserved-pigeon#towel": ["duet-reserved-pigeon#paints"],
+  "duet-roof-glasses#cup": ["duet-roof-glasses#geometries", "duet-roof-glasses#paints"],
+  "duet-roof-glasses#glasses": ["duet-roof-glasses#geometries", "duet-roof-glasses#paints"],
+  "duet-seed-library#cabinet": ["duet-seed-library#paints"],
+  "duet-seed-library#door": ["duet-seed-library#paints"],
+  "duet-seed-library#jar": ["duet-seed-library#paints"],
+  "duet-seed-library#packet": ["duet-seed-library#paints"],
+  "duet-sign-nest#chain": ["duet-sign-nest#materials"],
+  "duet-sign-nest#seg": ["duet-sign-nest#materials"],
+  "duet-skeleton-bike#notice": ["duet-skeleton-bike#art"],
+  "duet-snail-race#snailBody": ["duet-snail-race#shellArt"],
+  "duet-sneakers#shoe": ["duet-sneakers#sides"],
+  "duet-snow-globe#bellPush": ["duet-snow-globe#paints"],
+  "duet-snow-globe#cradle": ["duet-snow-globe#paints"],
+  "duet-snow-globe#globe": ["duet-snow-globe#paints"],
+  "duet-snow-globe#globeRig": ["duet-snow-globe#paints"],
+  "duet-snow-globe#house": ["duet-snow-globe#paints"],
+  "duet-snow-globe#model": ["duet-snow-globe#paints"],
+  "duet-spy-kit#drawer": ["duet-spy-kit#paints", "upstairs#apartmentArt"],
+  "duet-spy-kit#herbs": ["duet-spy-kit#paints"],
+  "duet-spy-kit#planter": ["duet-spy-kit#paints"],
+  "duet-spy-kit#spyKit": ["upstairs#apartmentArt"],
+  "duet-spy-kit#tray": ["duet-spy-kit#paints", "upstairs#apartmentArt"],
+  "duet-squirrel#body": ["duet-squirrel#shaped"],
+  "duet-squirrel#tail": ["duet-squirrel#shaped"],
+  "duet-stoop-carvings#leaf": ["duet-stoop-carvings#paintings"],
+  "duet-swallowed-toy#cab": ["duet-swallowed-toy#paints"],
+  "duet-swallowed-toy#lips": ["street#patina"],
+  "duet-swallowed-toy#swallowedToy": ["street#patina"],
+  "duet-tea-party#bear": ["duet-tea-party#paint"],
+  "duet-tea-party#cup": ["duet-tea-party#paint"],
+  "duet-tea-party#dolly": ["duet-tea-party#paint"],
+  "duet-tea-party#nameCard": ["duet-tea-party#paint"],
+  "duet-tea-party#plate": ["duet-tea-party#paint"],
+  "duet-tea-party#pot": ["duet-tea-party#paint"],
+  "duet-tea-party#vera": ["duet-tea-party#paint"],
+  "duet-tin-can-phone#can": ["duet-tin-can-phone#paint"],
+  "duet-tree-kite#kite": ["duet-tree-kite#sails", "duet-tree-kite#paint"],
+  "duet-tree-kite#treeKite": ["street-trees#treeShapes", "street-trees#veins"],
+  "duet-tree-sign#biscuit": ["duet-tree-sign#paint"],
+  "duet-tree-sign#leafFall": ["street-trees#treeShapes", "street-trees#veins"],
+  "duet-tree-sign#placard": ["duet-tree-sign#paint"],
+  "duet-tree-sign#treeSign": ["street-trees#treeShapes", "street-trees#veins"],
+  "duet-umbrella#canopy": ["duet-umbrella#furl", "duet-umbrella#paint"],
+  "duet-umbrella#handle": ["duet-umbrella#paint"],
+  "duet-walk-dance#button": ["duet-walk-dance#paints"],
+  "duet-walk-dance#frames": ["duet-walk-dance#paints"],
+  "duet-weather-station#book": ["duet-weather-station#paints"],
+  "duet-weather-station#crate": ["duet-weather-station#paints"],
+  "duet-weather-station#gauge": ["duet-weather-station#paints"],
+  "duet-weather-station#mast": ["duet-weather-station#paints"],
+  "duet-weather-station#thermometer": ["duet-weather-station#paints"],
+  "duet-weather-station#vane": ["duet-weather-station#paints"],
+  "duet-weather-station#windsock": ["duet-weather-station#paints"],
+  "duet-yarn-bomb#cozy": ["duet-yarn-bomb#canvases"],
+  "duet-yarn-bomb#pumpkin": ["duet-yarn-bomb#canvases"],
+  "duet-yarn-bomb#tag": ["duet-yarn-bomb#canvases"],
+  "dwelling#dress": ["interiors#makePrints"],
+  "eggs/bowl#bowl": ["street-trees#treeShapes", "street-trees#veins"],
+  "eggs/path#pathEggs": ["street-trees#treeShapes", "street-trees#veins"],
+  "ends#crosstown": ["masonry#masonry"],
+  "ends#ends": ["masonry#masonry", "skyline#tankShape"],
+  "espresso#drinks": ["pavement-cafe#art", "street-cars#chassis", "sidewalk#stories"],
+  "espresso#machine": ["pavement-cafe#art", "street-cars#chassis"],
+  "espresso#pastry": ["interiors#makePrints", "shop-life#sackMaterials"],
+  "express#endwall": ["express#routeBadge"],
+  "express#shell": ["express#routeBadge"],
+  "express#subwayCar": ["express#routeBadge"],
+  "facades#pitched": ["masonry#masonry"],
+  "facades#wallFront": ["masonry#masonry"],
+  "far/city#block": ["far/city#cityShapes"],
+  "far/city#frontage": ["far/city#cityShapes"],
+  "far/river#aircraft": ["far/city#cityShapes"],
+  "far/river#river": ["far/city#cityShapes"],
+  "fascia#head": ["street-cars#chassis"],
+  "fascia#lampSet": ["street-cars#chassis"],
+  "fascia#rear": ["street-cars#chassis"],
+  "fascia#roofLight": ["street-cars#chassis"],
+  "flats#flat": ["upstairs#apartmentArt", "groceries#groceryLabels", "suites#suiteMaterials"],
+  "flats#galley": ["upstairs#apartmentArt", "groceries#groceryLabels", "suites#suiteMaterials"],
+  "flats#newel": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "floors/flats#floorsFlat": ["upstairs#apartmentArt", "interiors#makePrints"],
+  "groceries#biscuit": ["street-cars#chassis"],
+  "groceries#readingRoom": ["payphone#tokenArt", "street-secrets#seedShape"],
+  "groceries#restock": ["groceries#groceryLabels", "street-cars#chassis"],
+  "ground/finds#cap": ["ground/finds#findPrints"],
+  "ground/finds#finds": ["ground/finds#findPrints", "payphone#tokenArt"],
+  "ground/finds#lotto": ["ground/finds#findPrints"],
+  "ground/finds#matches": ["ground/finds#findPrints"],
+  "ground/finds#metro": ["ground/finds#findPrints"],
+  "ground/finds#token": ["payphone#tokenArt"],
+  "ground/index#groundWorks": ["life#leafArt", "street-gardens#gardenAssets", "payphone#tokenArt"],
+  "ground/kerb#kerbAndGutter": ["life#leafArt"],
+  "ground/leaves#leafDrifts": ["life#leafArt"],
+  "ground/pavement#stamp": ["ground/index#prints"],
+  "ground/places#openPlaces": ["leaf-litter#leanLeaves", "life#leafArt", "street-gardens#gardenAssets"],
+  "ground/places#places": ["life#leafArt", "ground/finds#findPrints", "payphone#tokenArt"],
+  "ground/print#tag": ["ground/index#prints"],
+  "halls/landing-things#dressBox": ["halls/landing-things#paperwork"],
+  "halls/landing-things#parcels": ["halls/landing-things#paperwork"],
+  "halls/landing-things#pinned": ["halls/landing-things#paperwork"],
+  "halls/landing-things#rags": ["shop-life#sackMaterials"],
+  "halls/meters#meterCupboard": ["plaster#tin"],
+  "halls/sheet#slip": ["halls/landing-things#paperwork"],
+  "halls/sheet#tag": ["halls/landing-things#paperwork"],
+  "halls/works#hallWorks": ["plaster#tin"],
+  "headhouse#chimney": ["masonry#masonry"],
+  "headhouse#exteriorDoor": ["masonry#masonry"],
+  "headhouse#headhouse": ["masonry#masonry"],
+  "headhouse#streetEdge": ["masonry#masonry"],
+  "high-life#basket": ["drying#weave"],
+  "high-life#washday": ["drying#weave"],
+  "homes/afterwork#artie": ["upstairs#apartmentArt"],
+  "homes/afterwork#ed": ["upstairs#apartmentArt"],
+  "homes/afterwork#evenings": ["upstairs#apartmentArt"],
+  "homes/afterwork#gambit": ["upstairs#apartmentArt"],
+  "homes/afterwork#june": ["upstairs#apartmentArt"],
+  "homes/afterwork#linkAt": ["street-cars#chassis"],
+  "homes/afterwork#pedals": ["upstairs#apartmentArt"],
+  "homes/afterwork#repair": ["upstairs#apartmentArt", "street-cars#chassis"],
+  "homes/afterwork#weights": ["upstairs#apartmentArt"],
+  "homes/bijou#bijou": ["upstairs#apartmentArt"],
+  "homes/bijou#cat": ["upstairs#apartmentArt"],
+  "homes/family#cushion": ["upstairs#apartmentArt"],
+  "homes/family#frozenGeese": ["suites#suiteMaterials"],
+  "homes/family#seamKit": ["upstairs#apartmentArt"],
+  "homes/family#sewing": ["upstairs#apartmentArt", "suites#suiteMaterials"],
+  "homes/family#swatch": ["homes/family#swatches"],
+  "homes/fortyeight#celeste": ["upstairs#apartmentArt"],
+  "homes/fortyeight#duet": ["upstairs#apartmentArt"],
+  "homes/fortyeight#form": ["upstairs#apartmentArt"],
+  "homes/fortyeight#hearth": ["upstairs#apartmentArt"],
+  "homes/fortyeight#mina": ["upstairs#apartmentArt", "suites#suiteMaterials"],
+  "homes/fortyeight#rack": ["upstairs#apartmentArt"],
+  "homes/friday#friday": ["upstairs#apartmentArt", "suites#suiteMaterials"],
+  "homes/hall#halls": ["upstairs#apartmentArt"],
+  "homes/hall#proofWall": ["suites#suiteMaterials"],
+  "homes/hall#specimen": ["upstairs#apartmentArt"],
+  "homes/interiors#armchair": ["upstairs#apartmentArt"],
+  "homes/larder#bottle": ["groceries#groceryLabels"],
+  "homes/larder#bucket": ["upstairs#apartmentArt"],
+  "homes/larder#carton": ["groceries#groceryLabels"],
+  "homes/larder#cones": ["upstairs#apartmentArt"],
+  "homes/larder#cupboardStock": ["groceries#groceryLabels"],
+  "homes/larder#folded": ["suites#suiteMaterials"],
+  "homes/larder#frozen": ["groceries#groceryLabels"],
+  "homes/larder#icebag": ["upstairs#apartmentArt"],
+  "homes/larder#jar": ["groceries#groceryLabels"],
+  "homes/larder#linen": ["suites#suiteMaterials"],
+  "homes/larder#parcel": ["upstairs#apartmentArt"],
+  "homes/larder#shoes": ["upstairs#apartmentArt"],
+  "homes/larder#stand": ["groceries#groceryLabels"],
+  "homes/larder#tin": ["groceries#groceryLabels"],
+  "homes/larder#towels": ["suites#suiteMaterials"],
+  "homes/larder#wrap": ["groceries#groceryLabels"],
+  "homes/larder#wrapped": ["upstairs#apartmentArt"],
+  "homes/linen#bunkFort": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/linen#disk": ["suites#suiteMaterials"],
+  "homes/linen#linen": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/linen#onSpread": ["suites#suiteMaterials"],
+  "homes/linen#oval": ["suites#suiteMaterials"],
+  "homes/linen#pencil": ["suites#suiteMaterials"],
+  "homes/linen#shoes": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/linen#soft": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/linen#tuckedAway": ["suites#suiteMaterials"],
+  "homes/prints#back": ["suites#suiteMaterials"],
+  "homes/prints#edition": ["upstairs#apartmentArt"],
+  "homes/prints#fern": ["suites#suiteMaterials"],
+  "homes/prints#iris": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/prints#seedling": ["suites#suiteMaterials"],
+  "homes/river#lou": ["upstairs#apartmentArt"],
+  "homes/river#sailmaker": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/river#signal": ["suites#suiteMaterials"],
+  "homes/river#survey": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/river#vera": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/river#waterfront": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "homes/ruth#lunch": ["upstairs#apartmentArt"],
+  "homes/ruth#ruth": ["upstairs#apartmentArt"],
+  "horizon#distantTank": ["skyline#tankShape"],
+  "horizon#landmarks": ["skyline#tankShape"],
+  "horology#clockRoom": ["interiors#clockFaces", "interiors#makePrints"],
+  "horology#tallCase": ["interiors#clockFaces"],
+  "interiors#banquette": ["interiors#makePrints"],
+  "interiors#books": ["interiors#makePrints"],
+  "interiors#bottle": ["interiors#makePrints"],
+  "interiors#bulb": ["interiors#makePrints"],
+  "interiors#clock": ["interiors#clockFaces"],
+  "interiors#clocks": ["interiors#makePrints"],
+  "interiors#coffee": ["interiors#makePrints", "pavement-cafe#art", "street-cars#chassis", "sidewalk#stories", "shop-life#sackMaterials"],
+  "interiors#cup": ["interiors#makePrints"],
+  "interiors#cushion": ["interiors#makePrints"],
+  "interiors#dining": ["interiors#makePrints"],
+  "interiors#dot": ["interiors#makePrints"],
+  "interiors#finishRoom": ["street-gardens#gardenAssets", "interiors#makePrints"],
+  "interiors#finishingTouches": ["street-gardens#gardenAssets", "interiors#makePrints"],
+  "interiors#interior": ["drying#weave", "street-cars#chassis"],
+  "interiors#jazz": ["interiors#makePrints", "upstairs#apartmentArt"],
+  "interiors#lamp": ["interiors#makePrints"],
+  "interiors#palm": ["street-gardens#gardenAssets", "interiors#makePrints"],
+  "interiors#pizza": ["interiors#makePrints", "street#patina", "shop-life#endgrain", "yards/yard-ground#sheets"],
+  "interiors#records": ["street-cars#chassis", "interiors#makePrints"],
+  "interiors#rod": ["interiors#makePrints"],
+  "interiors#shell": ["masonry#masonry"],
+  "interiors#toys": ["interiors#makePrints", "drying#weave", "street-cars#chassis"],
+  "keepsakes#keepsakes": ["upstairs#apartmentArt"],
+  "kiosk#concession": ["street-cars#chassis"],
+  "kiosk#magazine": ["street#press"],
+  "kiosk#newsstand": ["street-cars#chassis", "street#press", "streetworks/papers#papers"],
+  "kiosk#papers": ["street#press"],
+  "landings#entrancesAt": ["street-cars#chassis", "life#leafArt", "upstairs#apartmentArt"],
+  "landings#flatDoor": ["street-cars#chassis", "life#leafArt", "upstairs#apartmentArt"],
+  "landings#nook": ["masonry#masonry"],
+  "landings#stairs": ["masonry#masonry", "lifts#noticeSheet", "lifts#chalk", "lifts#gatePlate", "lifts#stopNotice", "lifts#logCard", "lifts#wireMesh", "lifts#makerPlate", "lifts#certificate", "lifts#ropePlate", "lifts#stencil", "plaster#tin", "upstairs#apartmentArt", "street-cars#chassis", "life#leafArt"],
+  "lease#leaseChamber": ["lease#papers"],
+  "lease#leaseChute": ["lease#papers"],
+  "lenox#checkout": ["lenox#jackets"],
+  "lenox#newYork": ["lenox#jackets"],
+  "lenox#parcel": ["lenox#jackets"],
+  "lenox#pile": ["lenox#jackets"],
+  "lenox/answers#lenoxAnswers": ["lenox#jackets"],
+  "lenox/hands#desk": ["interiors#makePrints"],
+  "lenox/hands#lenoxHands": ["interiors#makePrints"],
+  "lenox/hands#lenoxShelf": ["interiors#makePrints"],
+  "lenox/small#lendingBay": ["interiors#makePrints"],
+  "lenox/stock#deskWork": ["interiors#makePrints"],
+  "life#litter": ["street-gardens#gardenAssets", "municipal#utilities", "pavement-cafe#art"],
+  "lifts#crate": ["lifts#stencil"],
+  "lifts#freightLift": ["masonry#masonry", "lifts#noticeSheet", "lifts#chalk", "lifts#gatePlate", "lifts#stopNotice", "lifts#logCard", "lifts#wireMesh", "lifts#makerPlate", "lifts#certificate", "lifts#ropePlate", "lifts#stencil"],
+  "livery#cap": ["street-cars#chassis"],
+  "livery#childCarrier": ["street-cars#chassis"],
+  "livery#fir": ["street-cars#chassis"],
+  "livery#passengers": ["street-cars#chassis"],
+  "luca#makeLine": ["luca#flour"],
+  "luca#wallMemories": ["street#patina", "interiors#gingham"],
+  "luca#woodbox": ["street#patina", "shop-life#endgrain"],
+  "luca/fire#ovenFire": ["street#patina"],
+  "luca/index#lucaRoom": ["street#patina", "yards/yard-ground#sheets"],
+  "luca/room#highShelf": ["street#patina"],
+  "luca/room#room": ["street#patina", "yards/yard-ground#sheets"],
+  "luca/room#sideboard": ["street#patina", "interiors#gingham"],
+  "luca/room#staffMeal": ["yards/yard-ground#sheets"],
+  "market-day#delivery": ["street-cars#chassis", "street-secrets#seedShape"],
+  "market-day#letters": ["street-cars#chassis"],
+  "market-day#wasp": ["street-cars#chassis", "street-secrets#seedShape"],
+  "municipal#bulletin": ["municipal#utilities", "street-cars#chassis", "block#prepare"],
+  "municipal#lampPedestal": ["street-cars#chassis"],
+  "neighbors#court": ["neighbors#boughArt"],
+  "neighbors#neighbors": ["masonry#masonry"],
+  "neighbors#rowhouse": ["masonry#masonry"],
+  "night-things#nightThings": ["shop-life#sackMaterials"],
+  "night-things#stall": ["shop-life#sackMaterials"],
+  "number45#upstairs": ["drying#weave"],
+  "october#bulbs": ["street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets"],
+  "october#nest": ["street-cars#chassis", "october#farecard"],
+  "october#pot": ["street-gardens#gardenAssets", "street-cars#chassis", "street-secrets#seedShape"],
+  "october#puddle": ["street-gardens#gardenAssets"],
+  "october#seed": ["street-secrets#seedShape"],
+  "october#skiff": ["street-gardens#gardenAssets", "street-secrets#seedShape"],
+  "october#stitch": ["street-cars#chassis"],
+  "october#straps": ["street-cars#chassis"],
+  "paper#sheet": ["props#label"],
+  "pavement-cafe#cup": ["pavement-cafe#art", "street-cars#chassis"],
+  "pavement-cafe#outsideCoffee": ["street-cars#chassis"],
+  "pavement-cafe#scarf": ["street-cars#chassis"],
+  "pavement-cafe#stains": ["pavement-cafe#art"],
+  "pavement-cafe#tote": ["street-cars#chassis"],
+  "payphone#armored": ["street-cars#chassis"],
+  "payphone#callBox": ["street-cars#chassis"],
+  "payphone#coinReturn": ["street-cars#chassis"],
+  "payphone#coinage": ["street-cars#chassis"],
+  "perry#booth": ["payphone#tokenArt"],
+  "perry#damp": ["vines#foliage"],
+  "perry#edge": ["street-cars#chassis"],
+  "perry#platformWorks": ["street-cars#chassis", "payphone#tokenArt", "vines#foliage"],
+  "perry#signalShelf": ["street-cars#chassis"],
+  "perry#way": ["street-cars#chassis"],
+  "pigeons#bird": ["pigeons#plumage"],
+  "plaster#shopPlaster": ["masonry#masonry"],
+  "printshop#framed": ["homes/editions#artFor"],
+  "printshop#plate": ["sleeves#pressings"],
+  "printshop#print": ["printshop#paper"],
+  "railway#railway": ["street-cars#chassis"],
+  "railway#scenery": ["street-cars#chassis"],
+  "returns#returns": ["masonry#masonry"],
+  "riders#person": ["riders#tailoring"],
+  "riders#reading": ["riders#printRun"],
+  "roofs/roof-46#roof46": ["masonry#masonry"],
+  "roofs/roof-47#bulbs": ["yards/yard-ground#sheets"],
+  "roofs/roof-47#flue": ["yards/yard-ground#sheets"],
+  "roofs/roof-47#roof47": ["yards/yard-ground#sheets"],
+  "roofs/roof-49#placard": ["roofs/roof-49#faces"],
+  "roofs/roof-49#roof49": ["yards/yard-ground#sheets"],
+  "roofs/roof-49#signs": ["roofs/roof-49#faces"],
+  "roofs/roof-49#stand": ["roofs/roof-49#faces", "yards/yard-ground#sheets"],
+  "roofs/roof-50#roof50": ["street-cars#chassis"],
+  "roofs/roof-51#lantern": ["yards/yard-ground#sheets"],
+  "roofs/roof-51#roof51": ["yards/yard-ground#sheets"],
+  "saddles#leafEdge": ["saddles#undercoat"],
+  "saddles#saddle": ["street-cars#chassis", "life#leafArt"],
+  "sashes#apartmentWindows": ["upstairs#apartmentArt"],
+  "shellbank#shellBank": ["archaeology#clodShape"],
+  "shop-life#records": ["interiors#makePrints"],
+  "shops#burrow": ["payphone#tokenArt", "street-secrets#seedShape"],
+  "shops#cafe": ["street-cars#chassis", "life#leafArt"],
+  "shops#cozy": ["street-secrets#seedShape"],
+  "shops#market": ["street-cars#chassis", "payphone#tokenArt", "street-secrets#seedShape"],
+  "shops#produce": ["block#prepare"],
+  "side-b#bin": ["sleeves#pressings"],
+  "side-b#dollarCrate": ["sleeves#pressings"],
+  "side-b#jacket": ["sleeves#pressings"],
+  "side-b#racks": ["street-cars#chassis"],
+  "side-b#sideB": ["street-cars#chassis"],
+  "side-b#tickets": ["sleeves#pressings"],
+  "sideb/first-bins#sleeve": ["sleeves#pressings", "sideb/first-words#sheet"],
+  "sideb/window#easel": ["sleeves#pressings"],
+  "sideb/window#windows": ["sleeves#pressings"],
+  "sidewalk#furnishSidewalk": ["street-cars#chassis"],
+  "skyline#parked": ["street-cars#chassis"],
+  "small/48-2-trunks#trunks": ["interiors#makePrints"],
+  "small/48-3-hoist#hoist": ["interiors#makePrints"],
+  "small/48-3-rosin#rosin": ["interiors#makePrints"],
+  "small/48-4-wicks#wicks": ["interiors#makePrints"],
+  "small/48-50#each": ["interiors#makePrints"],
+  "small/48-50#small4850": ["interiors#makePrints"],
+  "small/48-hall-cork#corkBoard": ["interiors#makePrints"],
+  "small/49-2-knot#knotHole": ["interiors#makePrints"],
+  "small/49-3-notices#notices": ["interiors#makePrints"],
+  "small/49-4-clippings#clippings": ["interiors#makePrints"],
+  "small/49-51#each": ["interiors#makePrints"],
+  "small/49-51#hall4951": ["interiors#makePrints"],
+  "small/49-51#small4951": ["interiors#makePrints"],
+  "small/49-hall-oil#oilStore": ["interiors#makePrints"],
+  "small/49-hall-oil#store": ["interiors#makePrints"],
+  "small/50-2-radiator#behindRadiator": ["interiors#makePrints"],
+  "small/50-3-bookcase#treasurer": ["interiors#makePrints"],
+  "small/50-4-bath#waterStore": ["interiors#makePrints"],
+  "small/51-2-watch#railroadWatch": ["interiors#makePrints"],
+  "small/51-3-signal#signal": ["interiors#makePrints"],
+  "small/51-4-moon#moonSight": ["interiors#makePrints"],
+  "small/51-hall-riser#riser": ["interiors#makePrints"],
+  "small/kit-48-50#thimble": ["interiors#makePrints"],
+  "small/kit-49-51#lamp": ["interiors#makePrints"],
+  "soil#bed": ["street-gardens#gardenAssets", "street-secrets#seedShape"],
+  "soil#clover": ["street-cars#chassis", "street-secrets#seedShape", "street-gardens#gardenAssets"],
+  "soil#cushion": ["street-secrets#seedShape", "street-gardens#gardenAssets"],
+  "soil#slate": ["street-gardens#gardenAssets"],
+  "station#catchBasin": ["street-cars#chassis"],
+  "station#channel": ["masonry#masonry", "street-cars#chassis"],
+  "station#partition": ["masonry#masonry"],
+  "station#stationWorks": ["street-cars#chassis", "masonry#masonry", "payphone#tokenArt"],
+  "street-cars#axle": ["street-cars#chassis"],
+  "street-cars#car": ["street-cars#chassis", "street-secrets#monogram", "street-secrets#seedShape", "life#leafArt"],
+  "street-cars#pipe": ["street-cars#chassis"],
+  "street-cars#underbody": ["street-cars#chassis"],
+  "street-cars#wingMirror": ["street-cars#chassis"],
+  "street-furniture#binBay": ["street-cars#chassis"],
+  "street-furniture#mailbox": ["street-cars#chassis", "streetworks/papers#papers"],
+  "street-furniture#munimeter": ["streetworks/papers#papers"],
+  "street-furniture#publicWorks": ["street-cars#chassis", "streetworks/papers#papers", "street#patina", "street#press"],
+  "street-furniture#regulations": ["street-cars#chassis"],
+  "street-furniture#standpipe": ["street#patina"],
+  "street-furniture#waterBoxes": ["street-cars#chassis"],
+  "street-gardens#beetle": ["street-secrets#seedShape", "street-cars#chassis"],
+  "street-gardens#creek": ["street-gardens#gardenAssets", "street-secrets#seedShape"],
+  "street-gardens#fern": ["street-cars#chassis", "street-gardens#gardenAssets"],
+  "street-gardens#flowers": ["street-cars#chassis", "street-trees#treeShapes", "street-secrets#seedShape"],
+  "street-gardens#footbridge": ["street-cars#chassis"],
+  "street-gardens#gardens": ["street-secrets#seedShape", "street-cars#chassis", "street-trees#treeShapes", "street-trees#veins"],
+  "street-gardens#grass": ["street-trees#treeShapes", "street-trees#veins", "street-gardens#gardenAssets"],
+  "street-gardens#mushroom": ["street-gardens#gardenAssets"],
+  "street-gardens#nectar": ["street-secrets#seedShape", "street-cars#chassis", "street-trees#treeShapes", "street-gardens#flowers"],
+  "street-gardens#pumpkins": ["street-secrets#seedShape", "street-trees#treeShapes"],
+  "street-gardens#seed": ["street-secrets#seedShape"],
+  "street-gardens#snail": ["street-gardens#gardenAssets", "street-secrets#seedShape", "street-cars#chassis"],
+  "street-gardens#stem": ["street-cars#chassis"],
+  "street-gardens#web": ["street-secrets#seedShape", "street-cars#chassis"],
+  "street-secrets#offcut": ["street-cars#chassis"],
+  "street-secrets#pearls": ["street-cars#chassis"],
+  "street-secrets#secrets": ["street-cars#chassis"],
+  "street-secrets#wire": ["street-cars#chassis"],
+  "street-trees#trees": ["street#patina", "street-secrets#seedShape"],
+  "streetworks/bench#benchAndBasket": ["street#press"],
+  "streetworks/clockdoor#clockDoor": ["streetworks/papers#papers", "street-cars#chassis"],
+  "streetworks/meter#meterWorks": ["streetworks/papers#papers"],
+  "streetworks/papers#paper": ["streetworks/papers#papers"],
+  "streetworks/post#lodged": ["streetworks/papers#papers"],
+  "streetworks/stand#daily": ["street#press"],
+  "streetworks/stand#standWorks": ["street#press", "streetworks/papers#papers"],
+  "suites#archive": ["suites#suiteMaterials"],
+  "suites#bulb": ["suites#suiteMaterials"],
+  "suites#club": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#coatRack": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#disc": ["suites#suiteMaterials"],
+  "suites#feature": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#hanging": ["suites#suiteMaterials"],
+  "suites#hungDoor": ["suites#suiteMaterials"],
+  "suites#kitchenSink": ["suites#suiteMaterials"],
+  "suites#lamp": ["suites#suiteMaterials"],
+  "suites#meal": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#pad": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#partition": ["suites#suiteMaterials"],
+  "suites#pedestal": ["suites#suiteMaterials"],
+  "suites#picture": ["suites#sketch"],
+  "suites#project": ["suites#suiteMaterials"],
+  "suites#refractor": ["suites#suiteMaterials"],
+  "suites#rod": ["suites#suiteMaterials"],
+  "suites#roller": ["suites#suiteMaterials"],
+  "suites#round": ["suites#suiteMaterials"],
+  "suites#runner": ["upstairs#apartmentArt"],
+  "suites#sideboard": ["suites#suiteMaterials"],
+  "suites#sofa": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#stool": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#suites": ["upstairs#apartmentArt", "groceries#groceryLabels"],
+  "suites#twoBedrooms": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#upright": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "suites#workshop": ["suites#suiteMaterials", "upstairs#apartmentArt"],
+  "sweepings#bluestone": ["street-secrets#seedShape", "street-cars#chassis"],
+  "sweepings#curbFinds": ["life#leafArt", "street-gardens#gardenAssets", "payphone#tokenArt", "street-cars#chassis", "street-secrets#seedShape"],
+  "sweepings#link": ["street-cars#chassis"],
+  "timepieces#carriage": ["interiors#clockFaces"],
+  "timepieces#chronometer": ["interiors#clockFaces"],
+  "timepieces#counter": ["interiors#clockFaces"],
+  "timepieces#domes": ["interiors#clockFaces"],
+  "timepieces#mantel": ["interiors#clockFaces"],
+  "timepieces#rail": ["interiors#clockFaces"],
+  "timepieces#regulator": ["interiors#clockFaces"],
+  "timepieces#timepieces": ["interiors#clockFaces", "interiors#makePrints"],
+  "timepieces#walnutWall": ["interiors#clockFaces", "interiors#makePrints"],
+  "towers#rooftopWorks": ["life#leafArt", "masonry#masonry"],
+  "towers#tower": ["street-cars#chassis", "street-secrets#seedShape"],
+  "toyroom#tinyTown": ["drying#weave", "street-cars#chassis"],
+  "toys/index#toyShop": ["toyroom#gameCovers"],
+  "toys/top-shelf#topShelf": ["toyroom#gameCovers"],
+  "trim#trim": ["flowers#flowerShapes"],
+  "underways#chamber": ["underways#lineDiagram"],
+  "underways#chute": ["lease#papers"],
+  "underways#underways": ["lease#papers"],
+  "upstairs#shell": ["upstairs#apartmentArt"],
+  "vigil#token": ["payphone#tokenArt"],
+  "vigil#vigil": ["payphone#tokenArt"],
+  "walls-in/flats#wallsInFlat": ["upstairs#apartmentArt"],
+  "walls-in/sheet#lay": ["walls-in/sheet#end"],
+  "wheels#disc": ["street-cars#chassis"],
+  "wheels#wheel": ["street-cars#chassis"],
+  "workbench#jeweller": ["interiors#clockFaces"],
+  "workbench#velvet": ["interiors#clockFaces"],
+  "yards#back": ["masonry#masonry"],
+  "yards#pavers": ["street-gardens#gardenAssets", "masonry#masonry"],
+  "yards/yard-44#bulbs": ["yards/yard-ground#sheets"],
+  "yards/yard-44#cupboard": ["upstairs#apartmentArt", "court-life#sisal"],
+  "yards/yard-44#deckAndTable": ["upstairs#apartmentArt"],
+  "yards/yard-44#maple": ["life#leafArt"],
+  "yards/yard-44#tableTop": ["yards/yard-44#papers"],
+  "yards/yard-44#yard44": ["upstairs#apartmentArt", "yards/yard-ground#sheets", "life#leafArt", "court-life#sisal"],
+  "yards/yard-45#corner": ["life#leafArt"],
+  "yards/yard-45#gnome": ["yards/yard-45#papers"],
+  "yards/yard-45#grandstand": ["yards/yard-45#papers"],
+  "yards/yard-45#maple": ["life#leafArt"],
+  "yards/yard-45#tapAndWheel": ["yards/yard-45#papers"],
+  "yards/yard-45#yard45": ["upstairs#apartmentArt", "life#leafArt", "yards/yard-ground#sheets", "street-gardens#gardenAssets"],
+  "yards/yard-46#hatch": ["masonry#masonry"],
+  "yards/yard-46#stand": ["masonry#masonry"],
+  "yards/yard-46#yard46": ["masonry#masonry"],
+  "yards/yard-47#staffTable": ["yards/yard-47#papers"],
+  "yards/yard-47#yard47": ["yards/yard-ground#sheets", "life#leafArt"],
+  "yards/yard-48#crates": ["upstairs#apartmentArt"],
+  "yards/yard-48#ground": ["life#leafArt"],
+  "yards/yard-48#grounds": ["yards/yard-48#papers"],
+  "yards/yard-48#lift": ["yards/yard-48#papers"],
+  "yards/yard-48#sparrows": ["court-life#sisal"],
+  "yards/yard-49#bandstand": ["upstairs#apartmentArt"],
+  "yards/yard-49#candles": ["yards/yard-ground#sheets"],
+  "yards/yard-49#chair": ["upstairs#apartmentArt"],
+  "yards/yard-49#lights": ["yards/yard-ground#sheets"],
+  "yards/yard-49#trapCase": ["upstairs#apartmentArt"],
+  "yards/yard-49#upright": ["yards/yard-49#papers"],
+  "yards/yard-49#yard49": ["upstairs#apartmentArt", "yards/yard-ground#sheets", "street-gardens#gardenAssets", "life#leafArt"],
+  "yards/yard-50#dryingRack": ["yards/yard-50#sheet"],
+  "yards/yard-50#ground": ["life#leafArt"],
+  "yards/yard-50#looseBrick": ["yards/yard-50#sheet"],
+  "yards/yard-50#readingBench": ["upstairs#apartmentArt", "yards/yard-50#sheet"],
+  "yards/yard-50#smallWorlds": ["life#leafArt"],
+  "yards/yard-50#stoneBench": ["upstairs#apartmentArt"],
+  "yards/yard-51#clockCase": ["court-life#sisal"],
+  "yards/yard-51#lanterns": ["yards/yard-ground#sheets"],
+  "yards/yard-51#noonMark": ["yards/yard-51#papers"],
+  "yards/yard-51#rainGauge": ["yards/yard-51#papers"],
+  "yards/yard-51#seat": ["upstairs#apartmentArt"],
+  "yards/yard-51#small": ["life#leafArt"],
+  "yards/yard-51#sundial": ["yards/yard-51#papers"],
+  "yards/yard-51#workshopWindow": ["yards/yard-ground#sheets"],
+  "yards/yard-51#yard51": ["yards/yard-ground#sheets", "upstairs#apartmentArt", "life#leafArt", "street-gardens#gardenAssets", "court-life#sisal"],
+  "yards/yard-ground#bed": ["street-gardens#gardenAssets"],
+  "yards/yard-ground#drift": ["life#leafArt"],
+  "yards/yard-ground#gravel": ["yards/yard-ground#sheets"],
+  "yards/yard-ground#pool": ["yards/yard-ground#sheets"],
+  "yards/yard-ground#steam": ["yards/yard-ground#sheets"]
 }

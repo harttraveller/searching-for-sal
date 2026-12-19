@@ -25,17 +25,21 @@
     <div class="search"><input id="query" type="search" placeholder="Search assets, places or source files…" aria-label="Find an asset" autocomplete="off"><button id="close" aria-label="Close library">×</button></div>
     <div class="filters">
       <select id="category" aria-label="Category"><option value="">All categories</option></select>
-      <select id="filter" aria-label="Show"><option value="">All assets</option><option value="motion">Motion</option><option value="action">Actions</option><option value="new">Unreviewed</option><option>Revisit</option><option>Reviewed</option></select>
+      <select id="filter" aria-label="Show"><option value="">All assets</option><option value="models">Hide simple parts</option><option value="parts">Simple parts</option><option value="motion">Motion</option><option value="action">Actions</option></select>
+      <select id="status" aria-label="Review filter">
+        <option value="">All statuses</option><option value="new">Unreviewed</option>
+        <option value="Passed">Passed</option><option value="Failed">Failed</option>
+      </select>
       <button id="clear">Clear</button>
       <span id="match"></span>
     </div>
     <div id="results"></div>
-    <div class="hint">↑ ↓ Select · Enter Open · Esc Close</div>
+    <div class="hint">↑ ↓ Select · Enter Open · Esc Close<button id="export" title="Download all marked assets as JSON">Export reviews</button></div>
   </dialog>
   <main>
     <canvas id="view" aria-label="3D asset. Drag to orbit, shift-drag to pan, scroll to zoom."></canvas>
     <div class="toolbar">
-      <button id="fit" title="Fit asset (F)">Fit</button>
+      <button id="fit" title="Fit asset (Home)" aria-keyshortcuts="Home">Fit</button>
       <button id="front">Front</button><button id="side">Side</button><button id="top">Top</button>
       <i></i>
       <button id="grid" aria-pressed="false">Grid</button>
@@ -65,8 +69,16 @@
   <footer>
     <div><strong id="shop"></strong><small id="stats"></small></div>
     <code id="source"></code>
-    <select id="review" aria-label="Review status" title="Saved in this browser"><option value="">Unreviewed</option><option>Revisit</option><option>Reviewed</option></select>
-    <span>Drag to orbit · Shift + drag to pan · Scroll to zoom</span>
+    <div class="review-bar">
+      <span id="progress" role="status"></span>
+      <button id="pass" aria-keyshortcuts="P" title="Pass and advance"><kbd>P</kbd> Pass</button>
+      <button id="fail" aria-keyshortcuts="F" title="Fail and advance"><kbd>F</kbd> Fail</button>
+      <select id="review" aria-label="Review status" title="Change this mark without advancing">
+        <option value="">Unreviewed</option><option value="Passed">Passed</option><option value="Failed">Failed</option>
+      </select>
+      <button id="undo" aria-keyshortcuts="Backspace" title="Undo last mark (Backspace)" disabled>Undo</button>
+    </div>
+    <span class="help">Drag to orbit · Shift + drag to pan · Scroll to zoom</span>
   </footer>
   <script>
     // Keep the connection alive even when the asset fails to compile or run.

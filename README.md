@@ -102,15 +102,27 @@ The [art studies](docs/studies.md) describe the photographs used for reference a
 
 ## Reviewing one model
 
-Run `npm run assets` and open [Asset studio](http://127.0.0.1:4748/). It serves locally and builds just the selected model in an empty scene. Choose [the Village Coffee register](http://127.0.0.1:4748/?asset=register&open=1), [Sal](http://127.0.0.1:4748/?asset=sal) or another entry in the dropdown. The footer identifies the source file. Set `ASSET_PORT` to use a different port.
+Run `npm run assets` and open [Asset Studio](http://127.0.0.1:4748/). Only the selected model is built. Set `ASSET_PORT` to change the port.
 
-- Drag to orbit, Shift-drag to pan and scroll to zoom. Press **F** to fit the model. Use the view buttons, grid, wireframe and background switch to inspect details.
-- Open the café drawer or play and scrub a character's motion. **Copy view** pauses playback and copies a local URL with the model, camera, pose, drawer and display settings. Paste it into chat with feedback. Anyone using the link needs the same local server and source revision.
-- Save a change to the model or its imports. The page reloads at the same angle and zoom. A compile error appears in the tab and clears on the next successful build. No game build or saved screenshots are necessary.
+- Press **/** or click **Browse**. Search by name, file or function. Filter by category, motion, actions or review status. **Hide simple parts** skips static builders with fewer than four parts. Use **↑** and **↓** then **Enter** to open a result. Outside search, **←** and **→** cycle through the filtered list. **Clear** resets the filters.
+- Press **P** to pass or **F** to fail. Each mark saves immediately and opens the next unreviewed match. The footer shows how many are left. **Backspace** undoes the last mark and returns to that asset. Use the status menu to change or clear a mark without advancing.
+- In **Browse**, combine **Unreviewed**, **Passed** or **Failed** with the other filters. When reviewing a specific set of marks, P and F advance through that set. Existing **Reviewed** and **Revisit** marks remain separate.
+- Marks are stored in this browser for the current server address and port. Use **Browse → Export reviews** to download all marked assets as JSON, including their IDs and source files. **Clear** only resets filters.
+- Try the [pigeon](http://127.0.0.1:4748/?asset=pigeon) or [squirrel](http://127.0.0.1:4748/?asset=squirrel). Click **Approach** to move a simulated visitor close enough to startle it. **Follow** tracks the animal. **Step away** moves the visitor back. **Reset** starts the behavior over.
+- Play or scrub the [gerbil engine](http://127.0.0.1:4748/?asset=gerbil-engine), [passing train](http://127.0.0.1:4748/?asset=subway) or [Sal](http://127.0.0.1:4748/?asset=sal). Try a door on [Sal’s cab](http://127.0.0.1:4748/?asset=car-sal), the [lamp switch](http://127.0.0.1:4748/?asset=lamp) or a key on the [piano](http://127.0.0.1:4748/?asset=piano). Sound is optional.
+- Drag to orbit, Shift-drag to pan, scroll to zoom and press **Home** to fit. Use the view buttons, grid, wireframe and background switch for detail work. The footer identifies the source.
+- **Copy view** pauses playback and copies a local URL with the model, camera, time, display settings and door or drawer positions. Share it with feedback. Save a change to the model or an import to reload the same view. A compile error appears in the tab and clears on the next successful build.
 
-The studio uses the game's geometry and materials with separate lighting. People stay in place. Check placement, shadows and interactions in the full game before signing off.
+Use the same local port and source revision when sharing a link. The studio uses the game's geometry and materials with separate lighting. Walkers stay in place. A link cannot replay a sequence of interactions, and a time slider cannot rewind every stateful animation. Check placement, collisions, shadows and interactions that need other parts of the world in the full game.
 
-To add a model, export its builder from a module under `src/` and call it from both the game and [the catalog](tools/asset-lab/catalog.js). Keep the shop or street transform in the game. A catalog entry needs a unique `id`, `name`, `group`, `source` and a zero-argument `build` function. Have it prepare any needed textures and construct the object around the origin. It can return `{ drawer }` from a slide or `{ pose(seconds) { ... } }` for animation. The viewer batches the pieces and fits the camera. With the Claude review tools installed, `node tools/claude/checks/assets.mjs` tests all entries and live reload in a disposable copy.
+### Updating the library
+
+The catalog includes whole models, assemblies and small parts. The game and studio use the same builders. Put a new independent model in `src/assets/` and leave placement in its caller. When splitting an existing builder, `src/assets/<original module>/<model>.js` with the original function name keeps the review ID. Keep stateful helpers with their owner when they need its private state.
+
+- Editing an existing builder needs only a save. To discover new builders, install the [review tools](tools/claude) with `npm ci --prefix tools/claude` and run `npm run assets:scan` with Chrome available. This traces top-level functions in a local build, tries representative calls in isolation, and updates [models.json](tools/asset-lab/models.json). The intermediate inventory and [coverage table](.local/lab/coverage.tsv) stay local. The table lists source lines, callers, failures and links to the closest available preview.
+- Inline details and closures belong to the surrounding model. The scan covers the world construction paths it runs. It skips very large assemblies and calls whose arguments require live objects or unnamed callbacks. A row in the catalog represents one example of a builder, with extra variants for cars and the gerbil.
+- Add texture and geometry prerequisites to [setup.json](tools/asset-lab/setup.json) before scanning. Use [names.js](tools/asset-lab/names.js) for aliases or [catalog.js](tools/asset-lab/catalog.js) for custom builds like the [register](http://127.0.0.1:4748/?asset=register&open=1). Private builders are exposed only in the studio bundle.
+- Run `node tools/claude/checks/assets.mjs` to check search, interactions, camera restore and live reload in a disposable copy. Add `--all` to open every entry in a fresh page.
 
 ## Building and checking the game
 

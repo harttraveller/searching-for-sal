@@ -285,7 +285,8 @@ const jigs = [];
 export function puppetPose(i, m, a) {
   const e = now() - (jigs[i] ?? -Infinity),
     f = e < 3 ? 1 - e / 3 : 0;
-  m.makeRotationZ(a + 0.09 * sin(6 * e) * f);
+  // Before the first jig the elapsed time is infinite.
+  m.makeRotationZ(f ? a + 0.09 * sin(6 * e) * f : a);
   if (f) m.elements[13] += 0.03 * Math.abs(sin(9 * e)) * f;
 }
 // In the puppet's own group: the cross bar at the origin, the figure

@@ -78,7 +78,7 @@ export function cuckoo(x, y, z, r) {
       (m, t) => {
         const age = (performance.now() - reply) * 0.001;
         const out = Math.min(1, Math.max(0, Math.min((age - 0.31) * 3.7, (3.1 - age) * 2.43)));
-        const bob = 0.008 * sin(age * 12.52);
+        const bob = out ? 0.008 * sin(age * 12.52) : 0;
         m.makeTranslation(0, out * (0.014 + bob), 0.149 * out);
       },
       () => {

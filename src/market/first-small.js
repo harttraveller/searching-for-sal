@@ -18,10 +18,11 @@
 //
 // No solids. The bag is paper ('petal'), open at the mouth to a 7 cm
 // visitor and walked through by everyone else.
-import { add, animateParts, ball, box, group, line, pi, plane } from '../render.js';
+import { add, ball, box, group, line, pi, plane } from '../render.js';
 import { swing } from '../works.js';
 import { cell, slip } from './sheet.js';
 import { write } from '../handwriting.js';
+import { weevil } from '../assets/market/first-small/weevil.js';
 
 const kraft = 0xb68a56,
   rice = 0xf2ecdc;
@@ -83,38 +84,6 @@ function bag() {
       () => group(-0.02, 0.048, W * 0.5 - 0.024, 0, () => slip('mkFirstTag', 0, 0, 0, 0.026, 0xf4ecd6, 0, 0, 0)),
     );
   });
-}
-
-// The weevil, 3 mm, in the frame of its grain (x along the grain).
-function weevil() {
-  const brown = 0x3a2416;
-  // Wing cases, pronotum, the four spots.
-  add('ball', 0.0012, 0.0006, 0, 0.0018, 0.0011, 0.0013, brown, 'white', 0, 0, 0.12);
-  add('ball', -0.0002, 0.0008, 0, 0.0011, 0.001, 0.001, 0x2c1a10, 'white', 0, 0, 0.18);
-  for (const [x, z] of [[0.0006, 0.0004], [0.0006, -0.0004], [0.0017, 0.00035], [0.0017, -0.00035]])
-    add('ball', x, 0.0011, z, 0.0004, 0.00012, 0.0003, 0x9a4a22);
-  // Six legs gripping the grain.
-  for (const s of [-1, 1])
-    for (let k = 0; k < 3; k++) {
-      const x = -0.0004 + k * 0.0008;
-      line(x, 0.0004, s * 0.0005, x + 0.0004 * (k - 1), -0.0002, s * 0.0011, 0.00009, 0x2a1a10, 'pole', 'white', 'metal');
-    }
-  // The head and snout, nodding into the hole as it bores.
-  animateParts(
-    -0.0008,
-    0.0008,
-    0,
-    (m, t) => m.makeRotationZ(0.18 * Math.sin(5.2 * t) * Math.max(0, Math.sin(0.7 * t))),
-    () => {
-      add('ball', -0.0011, 0.0006, 0, 0.0007, 0.0006, 0.0006, 0x24160e);
-      line(-0.0013, 0.0005, 0, -0.0024, -0.0001, 0, 0.00012, 0x24160e, 'pole', 'white', 'metal');
-      for (const s of [-1, 1]) {
-        line(-0.0016, 0.0004, s * 0.0001, -0.0016, 0.0009, s * 0.0005, 0.00005, 0x3a2416, 'pole', 'white', 'metal');
-        line(-0.0016, 0.0009, s * 0.0005, -0.0021, 0.0011, s * 0.0007, 0.00005, 0x3a2416, 'pole', 'white', 'metal');
-      }
-    },
-    0.02,
-  );
 }
 
 function grains() {

@@ -11,10 +11,8 @@
 // under it) or is in a mode that does not collide ('alloy', 'vinyl', the
 // oil's own modes), so the hiding places under three of the cars and the
 // ways to them are as they were.
-import { add, ball, box, line, plane, ring, animateParts, group } from '../render.js';
-import { tabby } from '../tabby.js';
-import { touch } from '../touch.js';
-import { worked } from '../works.js';
+import { add, ball, box, line, plane, ring, animateParts } from '../render.js';
+import { cat } from '../assets/cars/undersides/cat.js';
 
 const pi = Math.PI;
 // A generator of its own: never the world's rand().
@@ -83,28 +81,6 @@ export function underside(index, type, taxi) {
   if (index === 6) cat();
   if (index === 5) hubcap();
   if (index === 7) spaldeen();
-}
-// Marmalade: a tortoiseshell, crouched in the dry under the green sedan
-// with her paws tucked, watching the kerb. She turns her head to a hand.
-function cat() {
-  const x = 0.25,
-    z = 0.55,
-    st = { goal: 0, s: 0, last: 0 };
-  group(x, 0, z, 0, () => tabby(st));
-  let found = false;
-  touch(x, 0.1, z + 0.15, 0.14, 1.2, () => (st.goal ? 'Leave her be' : 'Hold out a hand to the cat'), (audio, notify) => {
-    st.goal = st.goal ? 0 : 1;
-    audio.cars?.('mew');
-    if (st.goal) notify('She looks at the hand and does not come out. Tortoiseshell, the poster said.', 3600);
-    if (!found) {
-      found = true;
-      worked.listen?.('egg', {
-        id: 'cat-under-car',
-        name: 'Have you seen her?',
-        line: 'Found the tortoiseshell cat from the lamp post’s poster under a green sedan on Hudson Street.',
-      });
-    }
-  });
 }
 // A full-size hubcap lost off another car, lying dished side up with the
 // last of the rain and two leaves in it.

@@ -1401,6 +1401,12 @@ function gallery(n, c, title) {
   if (n !== 8) sideboard(1.375, -7.492, 0, c, n);
   feature(n, c);
 }
+function suiteMaterials(n = 0) {
+  residence = n;
+  seed = 89597 + n * 992;
+  assets();
+}
+
 export function suites(id, level) {
   smallFlat4446(id, level + 1);
   wallsInFlat(id, level + 1);
@@ -1408,9 +1414,7 @@ export function suites(id, level) {
     [plan, , c, , title] = homes[n];
   small4951(id, level + 1);
   small4850(id, level + 1);
-  residence = n;
-  seed = 89597 + n * 992;
-  assets();
+  suiteMaterials(n);
   smallUpper(id, level);
   if (plan === studios) {
     // Hal and Mel enter through facing doors in an inset lobby. The other

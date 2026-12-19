@@ -11,7 +11,7 @@ const port = 4800 + Math.floor(Math.random() * 100);
 const url = 'http://127.0.0.1:' + port + '/';
 mkdirSync(path.join(root, '.local'), { recursive: true });
 const dir = mkdtempSync(path.join(root, '.local/asset-test-'));
-for (const file of ['tools/asset-lab', 'tools/fonts.mjs', 'src'])
+for (const file of ['tools/asset-lab', 'tools/fonts.mjs', 'src', 'docs/people'])
   cpSync(path.join(root, file), path.join(dir, file), { recursive: true });
 symlinkSync(path.join(root, 'art'), path.join(dir, 'art'), 'dir');
 const server = spawn(process.execPath, ['tools/asset-lab/serve.mjs'], {
@@ -33,7 +33,9 @@ try {
   await page.setViewport({ width: 1100, height: 750 });
   const ready = async () => {
     await page.waitForFunction(
-      () => document.querySelector('#loading').hidden && document.querySelector('#live').className === 'ready',
+      () =>
+        !document.querySelector('#error').hidden ||
+        (document.querySelector('#loading').hidden && document.querySelector('#live').className === 'ready'),
     );
     assert.equal(await page.$eval('#error', (e) => e.textContent), '');
   };
@@ -44,7 +46,9 @@ try {
   await page.goto(url);
   await ready();
   const ids = await page.$$eval('#asset option', (options) => options.map((o) => o.value));
-  assert(ids.includes('register') && ids.includes('sal'));
+  assert.equal(new Set(ids).size, ids.length);
+  assert(ids.length > 1000);
+  console.log(ids.length, 'unique previews');
   await page.click('#drawer');
   await page.click('#grid');
   await page.mouse.move(515, 340);
@@ -80,11 +84,113 @@ try {
   await page.waitForFunction(() => document.querySelector('#error').textContent.includes('cash-register.js'));
   errors.length = 0; // The expected esbuild syntax error.
   await edit(original);
-  for (const id of ids) {
-    await page.goto(url + '?asset=' + id + '&t=2.5');
+  await page.keyboard.press('/');
+  await page.type('#query', 'hamster');
+  assert.equal(await page.$$eval('#results .result', (rows) => rows.length), 3);
+  // Rate a whole filtered queue. Each mark changes which items match.
+  const navigate = async (action) => {
+    await Promise.all([page.waitForNavigation(), action()]);
+    await ready();
+    return page.$eval('#asset', (el) => el.value);
+  };
+  const press = (key) => navigate(() => page.keyboard.press(key));
+  const mark = () => page.$eval('#review', (el) => el.value);
+  const results = () => page.$$eval('#results .result strong', (els) => els.map((e) => e.textContent));
+  await page.select('#status', 'new');
+  const names = await results();
+  assert.equal(names.length, 3);
+  const first = await navigate(() => page.click('#results .result'));
+  const second = await press('p');
+  assert.notEqual(first, second);
+  assert.equal(await page.$eval('#progress', (e) => e.textContent), '2 left');
+  assert.equal(await press('Backspace'), first);
+  assert.equal(await mark(), '');
+  assert.equal(await press('p'), second);
+  const third = await press('f');
+  assert(![first, second].includes(third));
+  await page.keyboard.press('p');
+  assert.equal(await mark(), 'Passed');
+  assert.equal(await page.$eval('#progress', (e) => e.textContent), 'End of queue');
+  await page.reload();
+  await ready();
+  assert.equal(await mark(), 'Passed');
+  await page.click('#browse');
+  assert.deepEqual(await results(), []);
+  await page.select('#status', 'Passed');
+  assert.deepEqual(await results(), [names[0], names[2]]);
+  await page.select('#status', 'Failed');
+  assert.deepEqual(await results(), [names[1]]);
+  assert.equal(await navigate(() => page.click('#results .result')), second);
+  assert.equal(await mark(), 'Failed');
+  await page.click('#browse');
+  await page.click('#clear');
+  await page.type('#query', 'pf');
+  await page.keyboard.press('Escape');
+  assert.equal(await mark(), 'Failed');
+  await page.select('#review', '');
+  assert.equal(await mark(), '');
+  await page.click('#browse');
+  await page.click('#clear');
+  await page.keyboard.press('Escape');
+  console.log('Pass, fail, undo, queue completion and saved filters passed.');
+  const sample = [
+    'register',
+    'side-b',
+    'sal',
+    'manny',
+    'lamp',
+    'street-lamp',
+    'piano',
+    'bass',
+    'drums',
+    'bicycle',
+    'car-sal',
+    'car-silver',
+    'pigeon',
+    'squirrel',
+    'sparrows',
+    'gerbil',
+    'gerbil-engine',
+    'subway',
+    'subway-car',
+    'geese',
+    'airliner',
+    'toyroom:puppet',
+    'timepieces:cuckoo',
+    'owl/answers-49:candle',
+    'ground/pavement:stamp',
+    'street-gardens:nectar',
+    'ground/places:places',
+    'homes/post:tack',
+    'suites:twoBedrooms',
+  ];
+  for (const id of process.argv.includes('--all') ? ids : sample) {
+    await page.goto(url + '?asset=' + encodeURIComponent(id) + '&t=2.5');
     await ready();
     assert.equal(await page.$eval('#asset', (e) => e.value), id);
-    if (await page.$eval('#pose', (e) => !e.hidden)) {
+    if (id === 'pigeon' || id === 'squirrel' || id === 'sparrows') {
+      const target = () =>
+        page.evaluate(() => {
+          window.saveView();
+          return new URL(location.href).searchParams.get('view').split(',').slice(3).map(Number);
+        });
+      const first = await target();
+      await page.click('#approach');
+      await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 3.25);
+      await page.click('#play');
+      const after = await target();
+      assert(Math.hypot(...after.map((v, i) => v - first[i])) > 0.1, id + ' did not react to Approach');
+    } else if (['toyroom:puppet', 'timepieces:cuckoo', 'owl/answers-49:candle'].includes(id)) {
+      await page.click('#use');
+      await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 2.9);
+      assert.equal(await page.$eval('#notice', (el) => el.hidden), true);
+      if (id === 'owl/answers-49:candle')
+        assert.match(await page.$eval('#action', (el) => el.options[0].textContent), /Light the candle/);
+    } else if (id === 'lamp') {
+      const before = await page.$eval('#use', (e) => e.textContent);
+      await page.click('#use');
+      await page.waitForFunction((text) => document.querySelector('#use').textContent !== text, {}, before);
+    } else if (sample.includes(id) && (await page.$eval('#pose', (e) => !e.hidden))) {
       await page.click('#play');
       await page.waitForFunction(() => document.querySelector('#time').valueAsNumber > 2.5);
       await page.click('#play');

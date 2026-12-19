@@ -29,9 +29,13 @@ const varieties = [
   [[0xcc448d, 0xfe8c94, 0xfbaa91], 0xfd8524, 19, 0.061, 16],
   [[0xf89323, 0xf16c1f, 0xffb945], 0x89291a, 14, 0.069, 17],
 ];
-export function bouquet(i) {
+function flowerShapes() {
   shapes.petal ??= blade(false);
   shapes.spear ??= blade(true);
+}
+
+export function bouquet(i) {
+  flowerShapes();
   const [colors, center, count, radius, petals] = varieties[i % 5];
   for (let j = 0; j < count; j++) {
     const a = j * 2.39996 + i,

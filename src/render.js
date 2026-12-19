@@ -193,6 +193,18 @@ export async function preload() {
     c.fillRect(0, 0, 2, 2);
   });
   textures.limewash = textures.white;
+  // The roof and yard props specify paper and linen as diffuse maps.
+  // Their instance tints supply the colour. Keep the weave neutral.
+  textures.paper = textures.white;
+  canvas('linen', 128, 128, (c, w, h) => {
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#00000010';
+    for (let i = 0; i < w; i += 4) {
+      c.fillRect(i, 0, 1, h);
+      c.fillRect(0, i, w, 1);
+    }
+  });
   // Periodic multi-octave noise with separate fine gravel and stain channels.
   canvas(
     'grain',
