@@ -5,6 +5,7 @@ import { loft, pipe } from './assets/profiles.js';
 import * as T from 'three';
 import {
   point,
+  canvas,
   scene,
   eye,
   group,
@@ -195,7 +196,137 @@ function printRun() {
     covers.length,
   );
 }
+// Share one set of tailored shapes across all five cars. Long folds
+// follow the sleeve, while the shorter folds bunch up at the elbow.
+function sleeve(name, rows, elbow) {
+  const n = 18;
+  const g = shapes[loft(name, rows, n)];
+  const { position, uv } = g.attributes;
+  for (let i = 0; i < position.count; i++) {
+    const a = (i % n) * 2 * pi / n;
+    const y = position.getY(i);
+    const pull = Math.exp(-(((elbow - y) / .32) ** 2));
+    const ridge = sin(3 * a - 4 * y) + .56 * sin(5 * a + y * 7);
+    const fold = .012 * ridge + .023 * pull * cos(4 * a + 17 * y);
+    position.setXYZ(i, position.getX(i) + fold * sin(a),
+      y + .063 * pull * sin(2 * a + y * 3) + .012 * ridge, position.getZ(i) + fold * cos(a));
+    uv.setXY(i, 2 * (i % n) / n, 1.35 * y);
+  }
+  g.computeVertexNormals();
+}
+
 function tailoring() {
+  // Heathered wool, the vertical ribs of the sweater and long fibres on
+  // the earflaps. These swatches repeat independently of the service seed.
+  for (const map of ['riderWool', 'riderRib', 'riderFur']) {
+    canvas(map, 192, 192, (c, w, h) => {
+      const rand = variation(4465);
+      const swatch = c.createImageData(w, h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const i = 4 * (y * w + x);
+        const value = map === 'riderRib'
+          ? 139 + 26 * sin(x * pi / 3 + .22 * cos(y * pi / 3)) + rand(-18, 18)
+          : 156 + 7 * sin((x + y) * pi / 2) + rand(-21, 21);
+        swatch.data[i] = swatch.data[i + 1] = swatch.data[i + 2] = value;
+        swatch.data[i + 3] = 255;
+      }
+      c.putImageData(swatch, 0, 0);
+      if (map === 'riderFur') {
+        c.lineWidth = .76;
+        for (let i = 0; i < 4100; i++) {
+          const x = rand(0, w), y = rand(-21, h);
+          const dx = rand(-4, 4) + 6 * sin(x * pi / 24 + .8 * sin(y * pi / 48));
+          const light = Math.floor(rand(55, 248));
+          c.strokeStyle = 'rgba(' + [light, light, light, .64] + ')';
+          c.beginPath();
+          c.moveTo(x, y);
+          c.quadraticCurveTo(x + dx, y + 7, x + 1.5 * dx, y + rand(8, 22));
+          c.stroke();
+        }
+      }
+    }, true);
+  }
+  loft('riderCollar', [
+    [.268, 0, 0, .109], [.377, .047, .017, .1], [.455, .079, .022, .098],
+    [.53, .079, .024, .079], [.567, .078, .049, .04], [.573, .074, .073],
+    [.578, .079, .079], [.588, .077, .075], [.607, .073, .074], [.614, .067, .069],
+    [.614, .056, .056],
+  ]);
+  const knit = shapes.riderCollar.attributes;
+  for (let i = 0; i < knit.position.count; i++) {
+    knit.uv.setX(i, 5.5 * knit.position.getX(i));
+  }
+  // The base seats inside the knit. Taper below the jaw and slope
+  // forward into the skull behind the ears, leaving the chin free.
+  loft('riderNeck', [
+    [.573, .059, .057, .012], [.612, .055, .054, .013],
+    [.623, .052, .053, .017], [.632, .051, .055, .021],
+    [.64, .05, .06, .028], [.648, .05, .066, .034],
+    [.66, .05, .068, .038], [.685, .049, .059, .038], [.712, .042, .047, .041],
+    [.731, 0, 0, .043],
+  ], 18);
+  const lapel = [
+    [.26, .001, .002, .119, .009], [.368, .031, .009, .128, .053],
+    [.475, .064, .012, .132, .096], [.487, .065, .013, .129, .097],
+    [.521, .025, .013, .119, .068], [.532, .06, .013, .115, .101],
+    [.538, .057, .013, .113, .104], [.565, .043, .014, .088, .089],
+    [.594, .017, .013, .054, .081], [.615, .009, .01, .018, .08],
+    [.617, .004, .004, .007, .072],
+  ];
+  for (const s of [-1, 1]) {
+    const g = shapes[loft('riderLapel' + s, lapel.map(([y, w, d, z, x]) => [y, w, d, z, s * x]), 16)];
+    const { position, uv } = g.attributes;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      position.setZ(i, position.getZ(i) - 1.24 * x * x);
+      uv.setXY(i, x * 6, position.getY(i) * 6);
+    }
+    g.computeVertexNormals();
+  }
+  loft('riderFinger', [
+    [-.6, 0], [-.47, .5], [-.08, .53, .5, .075], [.23, .46], [.42, .43],
+    [.54, .32], [.58, 0],
+  ], 8);
+  loft('riderPalm', [
+    [-.68, 0], [-.64, .27, .33], [-.43, .33, .39], [-.2, .388, .413], [.06, .446, .459],
+    [.29, .423, .406], [.47, .338, .37], [.55, 0],
+  ], 12);
+  loft('riderWrist', [
+    [.26, .33], [.318, .345], [.334, .318], [.412, .318], [.426, .286], [.421, .19], [.295, .18],
+  ], 12);
+  sleeve('riderSleeve', [
+    [-.745, 0], [-.7, .278], [-.63, .383], [-.54, .445],
+    [-.36, .472], [-.08, .464], [.024, .437], [.11, .471], [.15, .441],
+    [.2, .458], [.28, .42], [.35, .455], [.43, .431], [.54, .397],
+  ], .23);
+  sleeve('riderForearm', [
+    [-.68, 0], [-.56, .39], [-.44, .52], [-.36, .49], [-.29, .56],
+    [-.21, .458], [-.16, .52], [-.09, .461], [.012, .497], [.132, .448],
+    [.22, .45], [.24, .423], [.251, .443], [.336, .445], [.349, .421],
+    [.346, .379], [.23, .342], [.21, 0],
+  ], -.24);
+  loft('trapperCrown', [
+    [.036, .089, .11], [.064, .109, .124], [.094, .106, .122], [.117, .094, .108],
+    [.133, .076, .089], [.142, .047, .058], [.148, 0, 0],
+  ]);
+  loft('trapperBand', [
+    [.028, .089, .115], [.034, .108, .132], [.046, .116, .139],
+    [.069, .116, .139], [.088, .108, .129], [.102, .09, .119], [.108, .064, .101],
+  ], 32);
+  loft('earFlap', [
+    [-.145, 0, 0], [-.136, .015, .04], [-.11, .022, .06], [-.069, .027, .075],
+    [-.032, .025, .081], [.032, .028, .084], [.076, .018, .059], [.086, 0, 0],
+  ], 20);
+  const rand = variation(4391);
+  for (const key of ['trapperBand', 'earFlap', 'trapperCrown']) {
+    const { position, uv } = shapes[key].attributes;
+    for (let i = 0; i < position.count; i++) {
+      const x = position.getX(i);
+      position.setY(i, position.getY(i) + rand(-.0025, .0025) - (key === 'trapperBand' ? 1.45 * x * x : 0));
+      uv.setX(i, ((uv.getX(i) + .5) % 1) * (key === 'earFlap' ? 2 : 5));
+    }
+    shapes[key].computeVertexNormals();
+  }
   const contour = [
     [0, 0.151, 0.085],
     [0.018, 0.174, 0.11],
@@ -203,21 +334,23 @@ function tailoring() {
     [0.224, 0.167, 0.117],
     [0.337, 0.164, 0.114],
     [0.428, 0.184, 0.119],
-    [0.502, 0.201, 0.101],
-    [0.542, 0.185, 0.099],
+    [.502, .209, .104],
+    [.541, .199, .098],
+    [.559, .159, .085],
     [0.586, 0.091, 0.076],
     [0.603, 0.069, 0.064],
   ];
   const pos = [],
     uv = [],
     indices = [],
-    N = 18;
+    N = 30;
   for (let j = 0; j < contour.length; j++) {
     const [y, w, d] = contour[j];
     for (let k = 0; k <= N; k++) {
       const a = (2 * pi * k) / N;
-      pos.push(sin(a) * w, y, cos(a) * d - 0.011);
-      uv.push(k / N, y);
+      const wrinkle = .004 * sin(a * 7 + y * 11) + .003 * cos(a * 11 - y * 14);
+      pos.push(sin(a) * (w + wrinkle), y + .006 * sin(4 * a + y * 10), cos(a) * (d + wrinkle) - .011);
+      uv.push(2 * k / N, 2 * y);
       const i = j * (N + 1) + k;
       if (j && k) indices.push(i - N - 2, i - N - 1, i, i - N - 2, i, i - 1);
     }
@@ -270,8 +403,11 @@ function strap(x, y, z) {
   add(handle, x, y, z, 1, 1, 1, 0x704625);
   for (const s of [-1, 1]) pole(x + 0.067 * s, y + 0.069, z, 0.013, 0.016, brass);
 }
+function openBook(title) {
+  return covers.includes(title) && title !== 'Side B' && title !== 'Brass & Bell';
+}
 function parcel(title, y, c, i) {
-  if (covers.includes(title) && !['Side B', 'Brass & Bell'].includes(title)) {
+  if (openBook(title)) {
     reading(title, 0, y, 0.321);
     if (['Notes', 'Night Fare', 'Cornice', 'Austerlitz'].includes(title))
       line(0.146, y + 0.118, 0.291, 0.037, y - 0.014, 0.372, 0.006, i === 5 ? 0xb52119 : gold);
@@ -463,11 +599,14 @@ function basis() {
 function person(i, d) {
   const [id, coat, tint, k, mode, item] = profiles[i],
     standing = mode === 'stand' || mode === 'hang';
-  const skin = skins[id],
+  const skin = new T.Color(skins[id]).multiply(new T.Color(.19, .213, .235)),
     pitch = mode === 'asleep' ? -0.139 : mode === 'read' ? 0.139 : i === 1 ? 0.169 : 0.047;
   const angle = mode === 'hang' ? 0.1 * cos(i) : i === 7 ? -0.093 : i === 39 ? 0.444 : 0.221 * sin(5 * i);
   const pants = [0x2e3039, 0x1a344e, 0x5d584d, 0x394466, 0x30302b][i % 5];
   const hip = standing ? 0.875 * k : 0.445 + 0.064 * k;
+  // Reading tips the chin toward the chest, sleep tips it away.
+  // Keep head placement local to the torso so the hat and jaw travel together.
+  const headZ = mode === 'read' ? .076 : mode === 'asleep' ? .05 : .069;
   // Head matrices follow the same pivot as the coat and carried objects.
   const wave = (m, t) =>
     m.makeRotationZ((standing ? 0.026 : 0.014) * sin(t * 3.74 + 2.131 * i) + 0.009 * cos(7 * t + i));
@@ -488,7 +627,10 @@ function person(i, d) {
           [
             [0, 0.52],
             [0.25, 0.51],
-            [0.69, 0.46],
+            [.55, .455],
+            [.66, .47],
+            [.78, .423],
+            [.83, .445],
             [0.95, 0.4],
             [1, 0.36],
           ].map(([y, r]) => [y - 0.5, r]),
@@ -500,16 +642,18 @@ function person(i, d) {
             [0, 0.51],
             [0.21, 0.54],
             [0.67, 0.44],
-            [0.91, 0.427],
+            [.79, .411],
+            [.83, .47],
+            [.91, .427],
             [0.94, 0.46],
             [1, 0.43],
             [1, 0],
           ].map(([y, r]) => [y - 0.5, r]),
           12,
         );
-        line(0.089 * s, 0.051, 0, ...knee, 0.094, pants, thigh);
-        ball(...knee, 0.155, 0.16, 0.156, pants);
-        line(...knee, ...foot, 0.077, pants, calf);
+        line(0.089 * s, 0.051, 0, ...knee, 0.094, pants, thigh, 'riderWool');
+        ball(...knee, 0.155, 0.16, 0.156, pants, 'riderWool');
+        line(...knee, ...foot, 0.077, pants, calf, 'riderWool');
         const c = i === 31 ? 0xf38235 : i === 1 ? cream : i === 7 ? red : 0x362727;
         ball(foot[0], -hip / k + 0.063, foot[2] + 0.047, 0.119, 0.129, 0.251, c);
         const sole = loft(
@@ -540,55 +684,55 @@ function person(i, d) {
             0,
             0,
             () => {
-              add('overcoat', 0, 0, 0, 1 + 0.081 * cos(i), 1, 1, coat);
-              add('ball', 0, 0.437, 0.094, 0.166, 0.319, 0.056, tint);
-              pole(0, 0.621, 0.021, 0.059, 0.139, skin);
+              const width = 1 + .081 * cos(i);
+              add('overcoat', 0, 0, 0, width, 1, 1, coat, 'riderWool');
+              add('riderCollar', 0, 0, .012, 1, 1, 1, item === 'Flowers' ? 0xae7132 : tint, 'riderRib');
+              add('riderNeck', 0, 0, 0, 1, 1, 1, skin);
+              const book = openBook(item);
+              const y = standing ? .282 : mode === 'read' ? .261 : i === 7 ? .331 : .195;
               for (let s of [-1, 1]) {
                 const flap = coat === black ? 0x24222a : coat;
-                box(s * 0.071, 0.437, 0.119, 0.073, 0.291, 0.026, flap, 'white', s * 0.167, 0, -s * 0.383);
-                box(s * 0.085, 0.532, 0.136, 0.073, 0.108, 0.026, flap, 'white', s * 0.069, 0, s * 0.408);
-                box(s * 0.113, 0.173, 0.097, 0.094, 0.021, 0.018, coat, 'white', 0, 0, s * 0.19);
+                add('riderLapel' + s, 0, 0, 0, 1, 1, 1, flap, 'riderWool');
+                line(.075 * s * width, .19, .097, .144 * s * width, .16, .059, .008, flap, 'pole', 'riderWool');
                 // Elbow and wrist angles depend on what is being carried.
                 const reach = mode === 'hang' && s === 1;
+                const chinRest = i === 1 && s === 1;
                 const elbow = reach ? [0.216, 0.703, 0.13] : [s * 0.226, 0.242, 0.069];
                 const Y = standing ? 0.319 : i === 1 ? 0.171 : mode === 'read' ? 0.272 : i === 7 ? 0.338 : 0.216;
                 const hand = reach
                   ? [0.126, 1.782 / k - 0.875, -0.159]
                   : mode === 'asleep'
                     ? [-s * 0.113, 0.352, 0.138]
-                    : i === 1 && s === 1
-                      ? [s * 0.094, 0.672, 0.148]
+                    : chinRest
+                      ? [.066, .642, headZ + .059]
                       : [s * 0.137, Y - 0.034, 0.303];
-                const shoulder = [s * 0.177, 0.492, -0.007];
-                const arm = loft(
-                  'riderSleeve',
-                  [
-                    [-0.78, 0],
-                    [-0.72, 0.25],
-                    [-0.58, 0.46],
-                    [-0.42, 0.51],
-                    [0.23, 0.426],
-                    [0.48, 0.39],
-                    [0.51, 0.36],
-                  ],
-                  12,
-                );
-                line(...shoulder, ...elbow, 0.084, coat, arm);
-                ball(...elbow, 0.125, 0.13, 0.134, coat);
-                line(...elbow, ...hand, 0.064, coat, 'cap');
-                ball(...hand, 0.067, 0.069, 0.085, skin);
+                // Follow the outer edges of the tilted covers. Standing
+                // passengers also use this grip when holding the rail.
+                if (!reach && book) {
+                  hand[0] = .162 * s;
+                  hand[1] = y - .027;
+                  hand[2] = .364;
+                }
+                const shoulder = [s * .175, .5, -.007];
+                line(...shoulder, ...elbow, .085, coat, 'riderSleeve', 'riderWool');
+                ball(...elbow, 0.125, 0.13, 0.134, coat, 'riderWool');
+                const cuff = mode === 'asleep' || book ? .067 : .074;
+                line(...elbow, ...hand, cuff, coat, 'riderForearm', 'riderWool');
+                line(...elbow, ...hand, cuff * .87, tint, 'riderWrist', 'riderRib');
+                const [hx, hy, hz] = hand;
+                const wrist = chinRest ? [hx + .021, hy - .062, hz - .007] : [hx + s * .023, hy + .012, hz - .049];
+                line(...wrist, hx - s * .027, hy, hz + .039, .043, skin, 'riderPalm');
+                line(hx - s * .01, hy + .019, hz + .007, hx - s * .049, hy + .025, hz + .047, .013, skin, 'riderFinger');
+                ball(hx - s * .049, hy + .025, hz + .047, .022, .02, .021, skin);
                 for (let finger = -1; finger <= 2; finger++) {
-                  const [x, y, z] = hand;
                   line(
-                    x - 0.014 * s,
-                    y + finger * 0.012,
-                    z + 0.014,
-                    x - 0.036 * s,
-                    y + finger * 0.012 - 0.007,
-                    z + 0.049 - 0.004 * Math.abs(finger),
-                    0.0077,
-                    skin,
-                    'twig',
+                    hx - .023 * s,
+                    hy + finger * .014 - .008,
+                    hz + .036,
+                    hx - (.063 - .006 * Math.abs(finger)) * s,
+                    hy + finger * .015 - .015 + .002 * finger,
+                    hz + .047 - .004 * Math.abs(finger),
+                    .0092, skin, 'riderFinger',
                   );
                 }
                 if (reach) {
@@ -599,7 +743,7 @@ function person(i, d) {
                 if (i === 19 && s < 0) ring(hand[0], hand[1], hand[2], 0.035, 0.009, gold, half);
               }
               for (let j = 0; j < 4; j++)
-                ball(0.017, 0.107 + j * 0.075, 0.119, 0.018, 0.018, 0.013, i % 4 ? ink : gold);
+                ball(.017, .107 + j * .075, .112 - j * .002, .018, .018, .015, i % 4 ? ink : gold);
               if ([8, 11, 16, 26, 30, 34, 39, 40].includes(i)) {
                 ring(0, 0.583, 0.023, 0.099, 0.029, tint, half);
                 box(0.076, 0.443, 0.152, 0.081, 0.31, 0.051, tint, 'white', 0.162, 0, 0.219);
@@ -608,12 +752,11 @@ function person(i, d) {
               }
               if (i === 26) box(0, 0.599, 0.126, 0.037, 0.031, 0.012, cream);
               if (i === 14) for (let j = 0; j < 6; j++) box(0, 0.154 + j * 0.059, 0.148, 0.212, 0.021, 0.009, navy);
-              const y = standing ? 0.282 : mode === 'read' ? 0.261 : i === 7 ? 0.331 : 0.195;
               parcel(item, y, tint, i);
               group(
                 0,
-                0.751,
-                0.034,
+                .755,
+                headZ,
                 i === 39 ? 0.21 : 0.18 * sin(i * 2.631),
                 () => {
                   const head = basis();
@@ -635,15 +778,17 @@ function person(i, d) {
                     ball(0, 0.073, 0.089, 0.206, 0.021, 0.163, hat);
                     ring(0, 0.079, 0.003, 0.102, 0.012, hat, half);
                   }
-                  if (i === 12 || i === 3) {
-                    ball(0, 0.069, -0.026, 0.237, 0.149, 0.223, tint);
-                    for (let s of [-1, 1]) ball(0.093 * s, -0.041, -0.027, 0.061, 0.264, 0.18, tint);
+                  if (item === 'Fern' || item === 'Flowers') {
+                    const fur = item === 'Flowers' ? 0xb88e69 : tint;
+                    add('trapperCrown', 0, 0, -.018, 1, 1, 1, fur, 'riderFur');
+                    add('trapperBand', 0, 0, -.018, 1.08, 1.07, 1.02, fur, 'riderFur', -.12);
+                    for (const s of [-1, 1]) add('earFlap', .096 * s, 0, .006, 1.06, 1, 1.17, fur, 'riderFur', 0, 0, s * .09);
                   }
                   if (i === 39)
-                    for (let s of [-1, 1])
-                      add('ball', s * 0.023, -0.051, 0.091, 0.06, 0.021, 0.027, 0x5b5047, 'white', 0, 0, -s * 0.236);
+                    for (const s of [-1, 1])
+                      add('ball', s * .019, -.055, .077, .045, .013, .013, 0x837567, 'white', 0, 0, -s * .236);
                   if ([3, 5, 8, 11, 16, 27, 37].includes(i))
-                    for (let s of [-1, 1]) ring(s * 0.091, -0.061, 0.007, 0.014, 0.003, gold);
+                    for (let s of [-1, 1]) ring(s * .079, -.055, -.001, .012, .0025, gold);
                 },
                 1,
                 mode === 'asleep' ? -0.21 : mode === 'read' ? 0.197 : 0.037,

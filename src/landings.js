@@ -29,6 +29,7 @@ import {
   lettering,
   ring,
 } from './render.js';
+import { doorwayLight } from './illumination.js';
 import { swing } from './works.js';
 import { viewer, scope } from './peephole.js';
 import { freightLift, bayOf } from './lifts.js';
@@ -342,6 +343,7 @@ function flatDoor(id, j, e, number, names) {
       return 'Locked, maybe there’s another way in…';
     },
   });
+  doorwayLight(id + 8 * j, number, origin, inward, leaf.state);
   viewer(1.6, leaf);
   doorways.push({ origin, inward, across: point(1, 0, 0).sub(origin), leaf, bolted: () => bolted, unbolt: () => (bolted = false) });
   // From the hall the keyhole gives a narrow piece of the room, at the

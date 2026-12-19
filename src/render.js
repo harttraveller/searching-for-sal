@@ -22,7 +22,7 @@ import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './dayl
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
-import { fixture, lampTable, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye } from './illumination.js';
+import { fixture, lampTable, updateDoorLight, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye } from './illumination.js';
 import { floors, roof, address, headhouses, headroom, rearOpenings, hallOpenings, backWall, building } from './geography.js';
 import { cameraPass, skinFirst, seen as metered } from './photography.js';
 import * as T from 'three';
@@ -1008,7 +1008,6 @@ void main(){
  }
  ${closeSurface}
  float direct=max(0.,dot(n,sun));
- float shade=shadowAt(P+n*(.014+.021*(1.-direct)));
  float groundY=(P.x>1.65&&P.x<9.65)?-.12:0.;
  bool elevated=P.y>4.07&&(P.x< -4.||P.x>15.35);
  float deck=4.1+3.15*clamp(floor((P.y-4.065)/3.15),0.,3.);
@@ -1049,8 +1048,11 @@ void main(){
  }
  // The edge of the street shadow map is open sky. Deep inside a
  // building outside that map only the windows admit direct sunlight.
- shade*=1.-inside;
- if(shade>0.)shade*=movingSun(P);
+ float shade=0.;
+ if(inside<1.&&sunGain>0.){
+   shade=(1.-inside)*shadowAt(P+n*(.014+.021*(1.-direct)));
+   if(shade>0.)shade*=movingSun(P);
+ }
  // Furniture near a window throws a soft shadow into the room. The floor
  // maps hold every footprint, so read them again one step and two steps
  // nearer the glass and let that darkness trail away from the light.
@@ -2231,10 +2233,13 @@ function underMaps(base, layerOf, both) {
 // lists reference the original batches, without reparenting any meshes,
 // duplicating instance buffers or inheriting camera visibility.
 const sunLists = Array.from({ length: 12 }, () => new T.Scene());
+const sectionCasters = new Set();
 function collectSunCasters() {
   const underground = new Set();
-  for (const s of sections)
-    if (s.level === 'local' || s.level === 'train') for (const m of s.meshes) underground.add(m);
+  for (const s of sections) {
+    const set = s.level === 'local' || s.level === 'train' ? underground : sectionCasters;
+    for (const m of s.meshes) set.add(m);
+  }
   let next = 0;
   for (const o of scene.children) {
     const d = o.material?.defines;
@@ -2260,7 +2265,9 @@ function drawSunList(finish) {
   if (!cursor) renderer.clear();
   do {
     const list = sunLists[cursor++];
-    for (const m of list.children) if (!m.visible) {
+    // Only undo camera culling. A hidden object (e.g. an absent flock)
+    // outside the sections must never cast from its parked position.
+    for (const m of list.children) if (!m.visible && sectionCasters.has(m)) {
       hidden.push(m);
       m.visible = true;
     }
@@ -2489,6 +2496,7 @@ export function draw(t) {
   common.exposure.value = within * hourExposure.value * metered.gain;
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
+  updateDoorLight();
   renderer.getDrawingBufferSize(common.resolution.value);
   eye.updateMatrixWorld();
   const camera = eye.position;

@@ -5,10 +5,11 @@ import { scene, eye, solids } from './render.js';
 import { trackFootfalls } from './footfalls.js';
 
 import { portrait } from './faces.js';
+import { bindElbow, salHand } from './sal.js';
 import { cloth, smile, glance } from './tailoring.js';
 import { sleeve as cutSleeve, legsCloth } from './seams.js';
 import { shoesFor } from './footwear.js';
-import { jacket, panel } from './wardrobe.js';
+import { jacket, panel, stitch } from './wardrobe.js';
 import { tea, sip } from './tea.js';
 import { marketWrist, carry, paperWrist, grip, finger } from './hands.js';
 import { groceries } from './parcels.js';
@@ -207,8 +208,9 @@ function hands(b, sign, skin, y) {
 }
 // The index and middle fingers pinch a paper cylinder above the filter.
 function cigarette(b, skin) {
-  b.ell(21, 23, 1, 32, 52, 21, skin, -0.63, 16);
-  b.ell(13, 47, -9, 19, 32, 19, skin, -0.13, 14);
+  b.ell(21, 24, 1, 29, 51, 21, skin, -.63, 16, 8);
+  b.ell(2, 4, 0, 24, 31, 22, skin, -.38, 14, 8);
+  b.ell(13, 47, -9, 19, 32, 19, skin, -0.13, 14, 8);
   for (let j = 0; j < 4; j++) {
     const y = 66 - j * 17;
     const knuckle = [48, y, 2],
@@ -218,17 +220,12 @@ function cigarette(b, skin) {
       tip[0] -= 27;
       tip[1] -= 8;
     }
-    b.tube(knuckle, joint, 11, skin, 9, 10);
-    b.ell(...joint, 9.3, 9.3, 9.3, skin, 0, 10, 8);
-    const joint2 = [joint[0] + (j < 2 ? 15 : 10), joint[1] + (j < 2 ? 1 : -3), joint[2] - (j < 2 ? 4 : 15)];
-    b.tube(joint, joint2, 9, skin, 8.3, 10);
-    b.ell(...joint2, 8.4, 8.4, 8.4, skin, 0, 10, 8);
-    b.tube(joint2, tip, 8.3, skin, 7.8, 10);
-    b.ell(...tip, 8, 8, 8, skin, 0, 10, 8);
-    b.ell(tip[0] + 1, tip[1] + 1, tip[2] + 6, 6, 5.2, 2, 0xb47a55, 0, 10);
+    b.tube([26, y - 17, 1], knuckle, 11, skin, 10.7, 10, 8);
+    const mid = [joint[0] + (j < 2 ? 15 : 10), joint[1] + (j < 2 ? 1 : -3), joint[2] - (j < 2 ? 4 : 15)];
+    finger(b, [knuckle, joint, mid, tip], skin, j < 2 ? 0xaa7556 : null);
   }
-  b.tube([12, 51, -13], [62, 57, -38], 14, skin, 10, 10);
-  b.ell(62, 57, -38, 11, 10, 10, skin);
+  b.tube([12, 51, -13], [62, 57, -38], 14, skin, 10, 10, 8);
+  b.ell(62, 57, -38, 11, 10, 10, skin, 0, 12, 8);
   b.tube([101, 76, -45], [96, 76, -25], 4.2, 0xd39850, 4.2, 12);
   b.tube([96, 76, -25], [81, 76, 35], 4.2, 0xfff2db, 4.2, 12);
   b.tube([81, 76, 35], [80, 76, 39], 4.3, 0xff6218, 4.3, 12);
@@ -236,18 +233,27 @@ function cigarette(b, skin) {
 }
 function sleeve(upper, lower, id, sign, skin, shirt) {
   cutSleeve(upper, lower, id, sign, skin, shirt);
-  if (id >= 4 && id < 6) hands(lower, sign, skin, -285);
+  if (id === 4 || id === 5) {
+    const start = lower.p.length;
+    salHand(lower, sign, skin);
+    const size = id === 5 ? .82 : .96;
+    for (let j = start; j < lower.p.length; j += 3) {
+      lower.p.data[j] *= size;
+      lower.p.data[j + 1] = size * lower.p.data[j + 1] - 257;
+      lower.p.data[j + 2] *= size;
+    }
+  }
 }
 const looks = [
   // skin, hair, top, trousers, stance
-  [0xdca681, 0x45291a, 0xc18950, 0x314455, 0.29],
-  [0x995937, 0x21160e, 0x355875, 0x363434, 1.09],
-  [0xd2997b, 0xb8afa1, 0x583e30, 0xb7956e, 3.46],
-  [0xbb8669, 0x362923, 0x5e603c, 0x292337, -1.18],
-  [0xd69872, 0x442f24, 0x28272a, 0x242223, 2.68],
-  [0xe3ae87, 0x261b18, 0x802b2e, 0x4a6a88, 0.66],
-  [0xc88661, 0x51463e, 0xffbe22, 0x262431, 0],
-  [0xbd8560, 0x817669, 0x394c3f, 0x394764, PI],
+  [0xc49575, 0x372319, 0x9c6a3f, 0x314455, 0.29],
+  [0x895237, 0x21160e, 0x304762, 0x363434, 1.09],
+  [0xbf8c71, 0xab9f8e, 0x583e30, 0xb7956e, 3.46],
+  [0xab7759, 0x30231e, 0x4e5135, 0x292337, -1.18],
+  [0xbf8767, 0x37271f, 0x2c2b30, 0x242223, 2.68],
+  [0xcd9671, 0x271c18, 0x80232b, 0x4a6a88, 0.66],
+  [0xb97e59, 0x51463e, 0xedac26, 0x272734, 0],
+  [0xb68164, 0x938c84, 0x2e4137, 0x394764, PI],
 ];
 const shared = [];
 function joint(parent, x, y, z) {
@@ -255,6 +261,35 @@ function joint(parent, x, y, z) {
   parent.add(g);
   g.position.set(x, y, z);
   return g;
+}
+// Portraits are modelled around the eye line. Pivot below it at the
+// upper neck so a nod carries the face forward over the collar. Keep
+// the resulting transform on the head for the lip and hat contacts.
+function poseHead(head, pitch, yaw, roll, lift = 0) {
+  head.rotation.set(pitch, yaw, roll);
+  head.position.set(0, 84, 0).applyQuaternion(head.quaternion);
+  head.position.y += 1575 + lift;
+  head.position.z += 57;
+}
+// Follow the seat around to the fly, with shallow tension lines
+// running from the pockets down toward the inseam.
+function trousers(b, pants) {
+  const at = (a, t, extra = 0) => {
+    const x = sin(a), z = cos(a);
+    const rise = 1 - (1 - t) ** 3;
+    const y = 775 + 192 * t;
+    const bias = y - 115 * abs(x);
+    const fold = (4 * sin(bias * .124) + 2 * sin(bias * .21)) * bell(y - 868, 64);
+    const depth = 53 + 77 * rise + fold + extra;
+    return [(51 + 136 * rise + fold + extra) * x, y, depth * z, .98 + .07 * t + .026 * fold];
+  };
+  panel(b, 48, 32, (u, t) => at((u - .5) * PI * 2, t), pants);
+  for (const s of [-1, 1]) {
+    stitch(b, 32, (t) => at(s * (1.36 - .58 * t), .46 + .49 * t, 1.7), 0x1c1a25, 2.2);
+    stitch(b, 32, (t) => at(s * (1.33 - .58 * t), .46 + .49 * t, 1.7), 0x453c4a, .72, .64);
+  }
+  stitch(b, 32, (t) => at(0, t, 1.4), 0x17151e, 1.8);
+  stitch(b, 36, (t) => at(.123 * min(1, t * 6), .22 + .73 * t, 1.6), 0x433b4a, .8, .69);
 }
 export function person(map, h, x, y, z) {
   const sal = map === 'sal';
@@ -270,7 +305,8 @@ export function person(map, h, x, y, z) {
   const mat = (shared[sal ? 1 : 0] ??= cloth(sal));
   let b = new Brush();
   const leg = legs(body, mat, id, pants);
-  b.loft(
+  if (sal) trousers(b, pants);
+  else b.loft(
     [
       [787, 42, 43, 0, -11, 0.76],
       [841, 146, 91],
@@ -285,8 +321,9 @@ export function person(map, h, x, y, z) {
   const spine = joint(body, 0, 948, 0),
     torso = joint(spine, 0, -948, 0);
   b.mesh(torso, mat);
-  const head = joint(torso, 0, 1643, 19);
+  const head = joint(torso, 0, 0, 0);
   b = new Brush();
+  if (sal) head.scale.setScalar(1.125);
   portrait(b, id, skin, hair);
   b.mesh(head, mat);
   const crown = joint(head, 0, -6, 0);
@@ -303,8 +340,9 @@ export function person(map, h, x, y, z) {
     const shoulder = upper.mesh(torso, mat, sign * 183 * w, 1416, 0);
     const elbow = lower.mesh(shoulder, mat, 0, -298, 0);
     const palm = new Brush();
-    hands(palm, sign, skin, -34);
-    arms.push({ shoulder, elbow, sign, hand: palm.mesh(torso, mat) });
+    if (sal) salHand(palm, sign, skin);
+    else hands(palm, sign, skin, -34);
+    arms.push({ shoulder, elbow, sign, hand: palm.mesh(torso, mat), bend: sal ? bindElbow(elbow) : null });
   }
   if (sal) {
     // The capsule gives a forgiving center target even at mouse scale.
@@ -409,27 +447,29 @@ function pose(r, t) {
     r.gaze * 0.393 - 0.037,
     0.034 + 0.014 * sin(0.5 * beat),
   );
-  head.rotation.y = r.gaze * 0.603 + 0.086 * sin(0.52 * beat) * (1 - look) - 0.137 * lookAgain;
-  head.rotation.x =
-    0.034 +
-    0.017 * cos(beat) +
-    0.053 * sin(0.411 * beat) +
-    0.195 * nod -
-    0.089 * lookAgain +
-    0.016 * laugh -
-    look * clamp(Math.atan2(delta.y - width * 0.42, Math.hypot(delta.x, delta.z)), -0.386, 0.39);
-  head.rotation.z = 0.029 * sin(0.31 * beat) - 0.089 * look + 0.083 * lookAgain;
+  poseHead(
+    head,
+    (r.sal ? .022 : .034) +
+      0.017 * cos(beat) +
+      0.053 * sin(0.411 * beat) +
+      0.195 * nod -
+      0.089 * lookAgain +
+      0.016 * laugh -
+      look * clamp(Math.atan2(delta.y - width * 0.42, Math.hypot(delta.x, delta.z)), -0.386, 0.39),
+    r.gaze * 0.603 + (0.086 * sin(0.52 * beat) - (r.sal ? .066 : 0)) * (1 - look) - 0.137 * lookAgain,
+    0.029 * sin(0.31 * beat) - 0.089 * look + 0.083 * lookAgain,
+    (r.sal ? 8 : 0) + 1.71 * sin(beat) + 2.33 * laugh,
+  );
   const lift = bell(elapsed - 0.732, 0.202) * tip;
-  crown.rotation.x = -0.219 * lift;
-  crown.position.set(0, -3 + lift * 26, 4 * lift);
-  head.position.y = 1643 + 1.71 * sin(beat) + 2.33 * laugh;
+  crown.rotation.x = (r.sal ? -.052 : 0) - .219 * lift;
+  crown.position.set(0, (r.sal ? 1 : -3) + lift * 26, 4 * lift);
   smile.value = 0.417 * look + 0.553 * start(elapsed, 0.064, 0.384) + 0.068 * laugh;
   glance.value = clamp((angle - r.gaze) * look * 3, -2.223, 2.223);
-  for (const { shoulder, elbow, sign, hand } of arms) {
+  for (const { shoulder, elbow, sign, hand, bend } of arms) {
     const shy = sign < 0;
     const wrist = V(
-      sign * (237 + 13 * cos(beat) * sign),
-      884 + 14 * sin(beat + sign),
+      sign * ((r.sal ? 268 : 237) + 13 * cos(beat) * sign),
+      (r.sal ? 877 : 884) + 14 * sin(beat + sign),
       79 + 28 * cos(beat + sign),
     );
     const palm = new T.Quaternion();
@@ -444,13 +484,15 @@ function pose(r, t) {
       const hold = V(-46, 30, 112)
         .applyQuaternion(crown.quaternion)
         .add(crown.position)
+        .multiply(head.scale)
         .applyQuaternion(head.quaternion)
         .add(head.position);
+      const index = r.sal ? V(19, -157, 36) : V(10, -123, 29);
       const grip = new T.Quaternion().setFromUnitVectors(
-        V(10, -123, 29).normalize(),
+        index.clone().normalize(),
         V(0.532, 0.802, -0.413).normalize(),
       );
-      const contact = hold.sub(V(10, -123, 29).applyQuaternion(grip));
+      const contact = hold.sub(index.applyQuaternion(grip));
       wrist.lerp(contact, tip);
       wrist.z += 188 * sin(PI * tip) * (1 - wave);
       palm.slerp(grip, tip);
@@ -458,7 +500,11 @@ function pose(r, t) {
     reach(shoulder, elbow, wrist, V(sign * 0.671, -0.49, -0.191 + 0.447 * (wave + tip)), 298, 265);
     hand.position.copy(wrist);
     hand.quaternion.multiplyQuaternions(shoulder.quaternion, elbow.quaternion);
+    if (r.sal) {
+      hand.quaternion.slerp(orientation.setFromAxisAngle(down, sign * 1.04), .74 * (1 - (shy ? max(wave, tip) : 0)));
+    }
     if (shy) hand.quaternion.slerp(palm, min(1, wave + tip));
+    bend?.(hand, shoulder);
   }
 }
 export function updatePeople(t, crowdTime = t) {
@@ -556,7 +602,7 @@ function wrists(arm, body, mat, id, s, skin) {
   } else {
     if (id === 1 && s === 1) {
       // Thumb over the glass. Curl the other fingers across the back.
-      b.ell(50, -49, 25, 22, 43, 19, skin);
+      b.ell(50, -49, 25, 22, 43, 19, skin, 0, 16, 8);
       for (let j = 0; j < 4; j++) {
         let y = -73 + j * 19;
         const x = [-8, -22, -24, -16][j];
@@ -628,8 +674,9 @@ function write(r, t) {
   r.spine.position.set(0, hip, 0);
   r.spine.rotation.x = 0.178 - 0.089 * pause + 0.011 * breath;
   r.spine.rotation.y = 0.06 * pause;
-  r.head.rotation.set(
-    0.251 + 0.064 * cos(t * 1.31) + 0.119 * nod - 0.338 * lift - 0.167 * study,
+  poseHead(
+    r.head,
+    0.211 + 0.064 * cos(t * 1.31) + 0.119 * nod - 0.338 * lift - 0.167 * study,
     0.44 * nod + 0.25 * study + 0.042 * sin(t * 1.721),
     0.032 - 0.113 * lift,
   );
@@ -667,8 +714,9 @@ function breakTime(r, t) {
   const hip = 867;
   r.spine.position.set(0, hip, 0);
   r.spine.rotation.x = -0.071 + 0.014 * sin(t * 2);
-  r.head.rotation.set(
-    0.35 - 0.294 * drag - 0.34 * exhale - 0.19 * check,
+  poseHead(
+    r.head,
+    0.389 - 0.333 * drag - 0.34 * exhale - 0.19 * check,
     0.193 * (1 - drag) - 0.39 * exhale - 0.77 * check,
     0.025 * sin(t * 1.1),
   );
@@ -684,6 +732,7 @@ function breakTime(r, t) {
       // Work from the lips back to the wrist so the filter stays seated
       // through the inhale, including when the head subtly nods.
       const mouth = V(-6, -64, 93)
+        .multiply(r.head.scale)
         .applyQuaternion(r.head.quaternion)
         .add(r.head.position)
         .add(r.torso.position)
@@ -694,7 +743,7 @@ function breakTime(r, t) {
         drag,
       );
       wrist.z += 71 * sin(PI * drag);
-      aim(r, a, wrist.x, wrist.y, wrist.z, 0.2 * (1 - drag), -0.42 * (1 - drag), -0.95 * (1 - drag));
+      aim(r, a, wrist.x, wrist.y, wrist.z, 0.11 * (1 - drag), -0.24 * (1 - drag), -1.07 * (1 - drag));
       const tip = V(80, 76, 40).applyQuaternion(a.hand.quaternion).add(wrist);
       r.smoke(t, tip, mouth, u > 3.59 && u < 4.74);
     }
@@ -710,14 +759,15 @@ function puzzle(r, t) {
     hip = 532;
   r.spine.position.set(0, hip, 0);
   r.spine.rotation.set(0.219 - 0.165 * lift + 0.011 * sin(t * 1.88), 0.01 * sin(t), 0);
-  r.head.rotation.set(
-    0.39 * (1 - lift) -
+  poseHead(
+    r.head,
+    0.267 * (1 - lift) -
       lift * clamp(Math.atan2(delta.y - 1.26, Math.hypot(delta.x, delta.z)), -0.61, 0.49) +
       0.04 * sin(1.61 * t),
     -0.13 * cos(t * 1.2) * (1 - lift) + lift * clamp(Math.atan2(-delta.x, -delta.z), -1.05, 1.05),
     0.048 * lift,
   );
-  const h = 931 - 97 * lift + 6 * sin(t * 1.65);
+  const h = 905 - 71 * lift + 6 * sin(t * 1.65);
   r.paper.position.set(0, h, 498);
   r.paper.rotation.set(0.68 + 0.19 * lift, 0, 0.025 * sin(t * 1.28));
   holdPaper(r, t);
@@ -747,8 +797,9 @@ function read(r, t) {
     0.054 * cos(t * 0.513) + 0.194 * turn,
     -0.026 - 0.014 * sin(t * 0.413),
   );
-  r.head.rotation.set(
-    0.394 - 0.302 * turn + 0.025 * sin(t * 0.7),
+  poseHead(
+    r.head,
+    0.345 - 0.268 * turn + 0.025 * sin(t * 0.7),
     -0.166 * cos(t * 1.557) + 0.691 * turn,
     0.02 * sin(t),
   );
@@ -801,7 +852,8 @@ function walk(r, t) {
     0.071 * sin(k) * drive + 0.13 * checking + 0.07 * nod,
     0.025 * cos(k) * drive + 0.17 * stretch * sin(t * 1.9),
   );
-  r.head.rotation.set(
+  poseHead(
+    r.head,
     0.021 +
       0.034 * sin(k * 2 + 0.46) * drive +
       0.42 * checking - 0.19 * rest +
@@ -873,7 +925,13 @@ export function portraitMesh(id, parent, mat = (shared[0] ??= cloth(false))) {
   const [skin, hair] = looks[id],
     face = new Brush();
   portrait(face, id, skin, hair);
-  if (id === 1 || id === 4 || id === 7) hat(face, id);
+  if (id === 1 || id === 4 || id === 7) {
+    const start = face.p.length;
+    hat(face, id);
+    // Raise the bill clear of the eyes when looking down at the phone.
+    if (id === 1) for (let j = start; j < face.p.length; j += 3)
+      face.p.data[j + 1] += 4 + .078 * face.p.data[j + 2];
+  }
   return face.mesh(parent, mat);
 }
 function neighbor(id, x, z, height, yaw, start) {
@@ -893,7 +951,8 @@ function neighbor(id, x, z, height, yaw, start) {
     spine = joint(body, 0, 900, 0),
     torso = joint(spine, 0, -900, 0);
   const coat = new Brush();
-  coat.loft(
+  if (id >= 1 && id <= 5) trousers(coat, pants);
+  else coat.loft(
     [
       [787, 42, 31, 0, -14, 0.68],
       [822, 119, 65, 0, -7, 0.75],
@@ -911,7 +970,8 @@ function neighbor(id, x, z, height, yaw, start) {
     carry(coat, skin);
   }
   coat.mesh(torso, mat);
-  const head = joint(torso, 0, 1643, 19);
+  const head = joint(torso, 0, 0, 0);
+  head.scale.setScalar([1.073, 1.078, 1.083, 1.06, 1.074, 1.074, 1, 1.077][id]);
   portraitMesh(id, head, mat);
   const arms = [];
   for (const sign of [-1, 1]) {

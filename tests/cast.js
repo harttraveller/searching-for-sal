@@ -34,6 +34,10 @@ export function castCheck(clock, t) {
     updatePeople(time, time);
     for (const r of group) {
       r.target.updateMatrixWorld(true);
+      // The knit collar reaches 1537 mm and flares to a 78 mm radius.
+      // A low chin must clear it even when the shoulders are tilted.
+      const chin = r.torso.worldToLocal(point(r.head, 0, -111, 69));
+      if (chin.y < 1537 && Math.hypot(chin.x, chin.z) < 78) issues.add('Chin inside collar ' + r.id);
       for (const arm of r.arms) {
         if (!arm.hand && r.id !== 3) continue;
         const hand =
@@ -51,6 +55,10 @@ export function castCheck(clock, t) {
         const rim = point(r.cup, 1, 45, -43),
           lips = point(r.head, 3, -65, 86);
         if (lips.distanceTo(rim) > 0.001) issues.add('Cup missed lip');
+      }
+      if (r.id === 1 && j === 20) {
+        const filter = point(r.arms.find((arm) => arm.sign < 0).hand, 101, 76, -45);
+        if (filter.distanceTo(point(r.head, -6, -64, 93)) > 0.001) issues.add('Filter missed lip');
       }
       for (const { foot } of r.leg) {
         const sole = point(foot, 0, -86, 92);

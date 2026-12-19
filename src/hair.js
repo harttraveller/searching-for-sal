@@ -51,30 +51,32 @@ const forward = () => [0, 0, 1];
 function facial(b, f, hair, at, r) {
   const id = f.id;
   for (const s of [-1, 1]) {
-    const m = { 2: 0xddd6cc, 4: 0x573326, 6: 0x44322a, 7: 0x786e61 }[id];
+    const m = { 1: 0x271711, 2: 0xcfc5b6, 4: 0x412e22, 6: 0x44322a, 7: 0xa29a8b }[id];
     if (m) {
       // Fan away from the philtrum, then turn around the smile.
-      const span = f.sal ? 40 : id === 2 ? 33 : 29;
-      const density = f.sal ? 74 : id === 2 ? 48 : 17;
+      const span = f.sal ? 42 : id === 2 ? 37 : 33;
+      const density = f.sal ? 100 : id === 2 ? 64 : 61;
       for (let j = 0; j < density; j++) {
         const t = j / density;
         const x = 0.6 + t * (span - 7),
           y = -43.6 - 4.27 * t - 3 * sin(t * PI) + r(-2, 0.67);
-        const grey = f.age && r() < (f.sal ? 0.463 : 0.603);
-        const w = grey ? 0.095 + r() * 0.354 : r(0.498, 1.659);
+        const grey = f.age && r() < (f.sal ? .32 : 0.603);
+        const w = f.sal
+          ? grey ? .095 + r() * .354 : r(.498, 1.659)
+          : grey ? r(.29, .94) : r(.22, .86);
         const lift = r(0.41, 1.696);
-        const turn = r(4.316, 9.161) * sin(t * 2.3);
-        const fall = r(10.98, 16.213) + (f.sal ? 1 : 0) * 7 * t * t * t;
+        const turn = (f.sal ? r(6, 11) : r(4.316, 9.161)) * sin(t * 2.3);
+        const fall = r(9, 14) + (f.sal ? 8 : 6) * t ** 3 + (id === 2 ? 2 : id === 1 ? -1 : 0);
         strand(
           b,
           (u) => {
             const X = (x + turn * sin(u * 2.089) + 0.5 * sin(7 * u + t * 12)) * s;
             const Y = y - fall * u - s * 1.05 * t;
-            return [X, Y, at(X, Y) + lift + 1.42 * sin(u * 3.73) - 1.23];
+            return [X, Y, at(X, Y) + lift + (f.sal ? 3.45 : 2.69) * sin(u * 3.73) - 1.23];
           },
           forward,
           w,
-          grey ? 0xa59583 : m,
+          grey ? (f.sal ? 0xa59583 : 0xb3a99f) : m,
           r(0.749, 1.39),
           r(),
           6,
@@ -92,8 +94,8 @@ function facial(b, f, hair, at, r) {
       [17.51, 2.47],
       [14, 1.92],
     ][id];
-    const brow = f.sal ? 0x2f211c : id === 2 ? 0x9e8d80 : hair;
-    for (let j = 0; j < (f.sal ? 36 : 19); j++) {
+    const brow = f.sal ? 0x2f211c : id === 2 ? 0x8f7e74 : hair;
+    for (let j = 0; j < (f.sal ? 36 : 62); j++) {
       const t = r(),
         X = 11 + t * 37,
         y0 = height + 1.632 + 4.36 * sin(2.92 * t) - 2.63 * t + r(-2.913, 1.12);
@@ -102,10 +104,10 @@ function facial(b, f, hair, at, r) {
         (v) => {
           const x = (X + v * (5 + 6.63 * t)) * s,
             y = y0 + v * (4.97 - 9.92 * t);
-          return [x, y, at(x, y) + -0.104 + 0.802 * sin(v * PI)];
+          return [x, y, at(x, y) + (f.sal ? -.104 : .26) + .802 * sin(v * PI)];
         },
         forward,
-        width * r(0.107, 0.354),
+        width * (f.sal ? r(.107, .354) : r(.2, .49)),
         f.age && j % 9 === 5 ? 0xb8aba2 : brow,
         r(0.61, 1.19),
         r(),
@@ -114,36 +116,101 @@ function facial(b, f, hair, at, r) {
     }
   }
 }
+// The short growth on the jaw follows the skin beneath the stubble
+// texture. Sparse tips at the cheek give way to coarser hair on the chin.
+function beard(b, f, hair, at, skull, jawCurve) {
+  const r = variation(76 + f.id);
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 244; j++) {
+      const a = r(.006, 1.47);
+      const line = -78 + 45 * (a / 1.47) ** 1.55 + r(-5, 4);
+      const y0 = r(-108, line);
+      const len = r(3, 6) + (f.id === 7 ? 1.5 : 0);
+      const tilt = r(-.055, .03) - .03 * sin(a);
+      const fade = f.age ? r(.81, 1.14) : r(.56, .89);
+      const tint = f.age && r() < .52 ? 0xa7a199 : hair;
+      strand(b, t => {
+        const y = y0 - len * t;
+        const x = side * sin(a + tilt * t) * skull(y).w;
+        const z = at(x, y), base = jawCurve(y, z);
+        return [x, y + 18 * base, z - 8 * base + .32 + 1.86 * sin(2.22 * t)];
+      }, forward, r(.17, .81), tint, fade, r(), 2, 2);
+    }
+  }
+}
+const outward = ([x, y, z]) => [x, y, z + 12];
+// A fringe is combed in bundles. Each bundle splits over the forehead,
+// with a few loose hairs curling back towards the temple.
+function fringe(b, id, hair, surface) {
+  const r = variation(529 + id);
+  const sweep = id === 5, grey = id === 2;
+  for (let j = 0; j < 24; j++) {
+    const end = (j - 11.5) * .093 + r(-.03, .03);
+    const s = Math.sign(end - (grey ? .18 : .09));
+    const drift = sweep ? s * .47 : grey ? -s * .61 : -.16 + r(-.13, .11);
+    const reach = r(.39, .78);
+    const fall = sweep ? r(0, 4) : grey ? r(2, 7) : r(2, 7) + 1.5 * cos(end * 6);
+    const wave = grey ? .16 : .052;
+    const lift = sweep ? r(1, 6) : grey ? r(5, 11) : r(4, 9);
+    for (let k = 0; k < 5; k++) {
+      const offset = r(-.06, .06);
+      const length = fall + r(-2, 3);
+      const width = k === 0 ? r(2.1, 3.7) : r(.19, 1.08);
+      const depth = k === 0 ? 0 : r(-1, 3);
+      strand(b, t => {
+        const a = end + drift * (1 - t) ** 1.5 + offset + wave * sin(2 * PI * t + end) * s;
+        const curl = grey ? 5 * sin(PI * t) : 0;
+        const [x, y, z] = surface(a, reach * (1 - t),
+          (lift + depth) * sin(PI * t) + 1.8 * t);
+        return [x, y - length * t ** 3, z + (sweep ? 1 : 2) * t ** 2 + curl];
+      }, outward, width, hair, grey ? r(.84, 1.26) : r(.66, 1.34), r(), 9, k === 0 ? 4 : 2);
+    }
+  }
+}
+// Fine independent arcs soften the crown and break the silhouette.
+function wisps(b, id, hair, surface) {
+  const r = variation(139 + id);
+  for (let j = 0; j < 104; j++) {
+    const a = r(-PI, PI), start = r(.03, .59);
+    const bend = r(-.65, .65), lift = r(5, 15), end = r(.16, .51);
+    const phase = r(0, 2 * PI);
+    strand(b, t => surface(a + t * bend + .045 * sin(phase + 7 * t),
+      start + end * t, (lift + 2 * sin(phase + 10 * t)) * sin(PI * t) - .8),
+    outward, r(.16, .51), hair, r(.73, 1.52), r(), 7, 2);
+  }
+}
 function hairline(a, id) {
   const t = cos(a),
     u = sin(a);
   // Temples curve back into a shallow point just in front of each ear.
   const tall = id === 2 || id === 6;
   let y = 64 * t - 9 + 7 * u * u + 3.93 * sin(4 * a + 0.9);
-  if (id === 2) y += 28 * max(0, t);
-  if (id === 5) y += 3.3;
+  if (id === 2) y += (22 + 2 * sin(a * 6 + .87)) * max(0, t);
+  if (id === 5) y += 5.5 + 5 * max(0, t) * abs(sin(2 * a));
+  if (id === 0 || id === 3) y -= (7 + 2 * cos(7 * a)) * max(0, t);
   y += 9.11 * max(0, t) * abs(sin(a * 2)) - (tall ? 20 : 28) * Math.exp(-(((t - 0.274) / 0.133) ** 2));
   y += 12.3 * Math.exp(-((t / 0.198) ** 2));
+  if (id === 6) y -= 16 * Math.exp(-(((t - .28) / .19) ** 2));
   return y;
 }
 function tied(b, id, hair, r) {
   const bun = id === 3;
   const runner = id === 5;
-  const cy = bun ? 66 : runner ? 50 : -26;
-  const length = runner ? 221 : 159;
+  const cy = bun ? 105 : runner ? 72 : -14;
+  const length = runner ? 221 : 184;
   // Shape the mass gathered behind the ears before drawing the finer
   // locks over it. The elastic bends the flow sharply at the nape.
   if (bun) {
-    b.ell(0, cy, -132, 51, 49, 40, hair, 0.09, 24, 4);
+    b.ell(0, cy, -104, 44, 39, 40, hair, 0.09, 24, 4);
     for (let j = 0; j < 48; j++) {
       const a = (j * 2 * PI) / 48;
       strand(
         b,
         (t) => {
           const s = a + 2.4 * t;
-          return [53.7 * sin(s) * sin(PI * t), cy + 51 * cos(s) * sin(PI * t), -132 - 43 * cos(PI * t)];
+          return [46 * sin(s) * sin(PI * t), cy + 41 * cos(s) * sin(PI * t), -104 - 43 * cos(PI * t)];
         },
-        (p) => [p[0], p[1] - cy, p[2] + 132],
+        (p) => [p[0], p[1] - cy, p[2] + 104],
         r(3.8, 8.27),
         hair,
         r(0.81, 1.34),
@@ -153,15 +220,16 @@ function tied(b, id, hair, r) {
     }
     // Two crossed amber hairpins.
     for (const s of [-1, 1]) {
-      b.tube([32 * s, 39, -142], [-43 * s, 109, -126], 1.81, 0x893e18, 3.31, 8);
-      b.ell(-43 * s, 109, -126, 5.24, 4.78, 4.97, 0xd6ad61, 0, 10, 11);
+      b.tube([32 * s, cy - 26, -110], [-43 * s, cy + 30, -102], 1.81, 0x893e18, 3.31, 8);
+      b.ell(-43 * s, cy + 30, -102, 5.24, 4.78, 4.97, 0xd6ad61, 0, 10, 11);
     }
     return;
   }
   const center = (t) => [
     (runner ? -37 : 29) * t + 11 * sin(t * 6.6),
     cy + 9 - t * length,
-    -125 - (runner ? 39 : 25) * sin(1.3 * PI * t) - 21.3 * t,
+    // Sweep the writer's hair over the back of her wrapped scarf.
+    -125 - (runner ? 39 : 25) * sin(1.3 * PI * t) - 21.3 * t - (runner ? 0 : 64 * t * (2 - t)),
   ];
   const radius = (t) => (17.2 + 20.2 * sin(pow(t, 0.62) * PI)) * (1.26 - 0.47 * t);
   const rows = Array.from({ length: 15 }, (_, j) => {
@@ -197,12 +265,14 @@ function tied(b, id, hair, r) {
   }
   b.ell(0, cy + 3, -117, 26, 19, 24, runner ? 0x452834 : 0x21141a, 0, 16, 10);
 }
-export function groom(b, f, hair, at, skull) {
+export function groom(b, f, hair, at, skull, jawCurve) {
   const r = variation(1401 + f.id * 827);
   const { id, female } = f;
   const cropped = id === 1,
     capped = cropped || id === 6 || id === 7 || id === 4;
-  const height = capped ? 3.26 : id === 2 ? 7.2 : 10.39;
+  const height = capped ? 3.26 : id === 2 ? 9.5 : 11.2;
+  // Shade the tightly packed roots more deeply than the fine hairs above.
+  const base = capped ? 1 : id === 2 ? .85 : .78;
   function surface(a, t, lift) {
     const start = hairline(a, id);
     const h = sin((min(1, t) * PI) / 2);
@@ -210,7 +280,8 @@ export function groom(b, f, hair, at, skull) {
     const { w, d, z } = skull(y);
     const c = cos(a),
       s = sin(a);
-    const amp = height * (0.466 + 0.549 * min(1, max(0, t * 8))) + lift;
+    const texture = capped ? 0 : (2.9 * sin(a * 8 + 5 * t) + 1.8 * cos(a * 11 - t * 8)) * sin(PI * t);
+    const amp = height * (.466 + .549 * min(1, max(0, t * 8))) + lift + texture;
     const up = Math.max(0, y / 114) ** 3.55;
     const l = sqrt(max(0, 1 - up * up));
     const bulge = !capped ? 0.923 + 0.119 * cos(11 * a + t * 1.99) : 0.983;
@@ -224,18 +295,18 @@ export function groom(b, f, hair, at, skull) {
       const a = (i * 2 * PI) / n,
         t = max(j, 0) / 18;
       const p = surface(a, t, j === -1 ? -9 : 0);
-      b.v(...p, hair, j < 1 ? 0.836 : 1, 4, i / n, t);
+      b.v(...p, hair, base * (j < 1 ? (id === 2 ? .58 : .836) : 1), 4, i / n, t);
     }
     if (j >= 0) b.band(n);
   }
-  const count = capped ? 73 : 184;
+  const count = f.sal ? 102 : capped ? 73 : 165;
   const dir = id === 2 ? 0.419 : id === 0 ? -0.381 : -0.168;
   for (let j = 0; j < count; j++) {
     const a = (2 * PI * (j + r(-0.52, 0.53))) / count;
-    const bend = r(-0.167, 0.19) + dir;
-    const reach = capped ? r(0.122, 0.322) : r(0.593, 1.03);
-    const lift = cropped ? r(0.27, 1.41) : r(0.838, 4.712);
-    const wave = r(-0.046, 0.046),
+    const bend = r(-.167, .19) + (id === 5 ? .61 * sin(a) : dir);
+    const reach = capped ? r(0.122, 0.322) : r(.554, .973);
+    const lift = cropped ? r(0.27, 1.41) : capped ? r(.838, 4.712) : r(1.3, 8.2);
+    const wave = id === 2 ? r(-.14, .14) : r(-.046, .046),
       wave0 = r(0, 6.28);
     const root = r(-0.031, 0.014);
     const c = id === 6 && r() < 0.52 ? 0x7d6b5b : hair;
@@ -250,26 +321,47 @@ export function groom(b, f, hair, at, skull) {
         );
       },
       normal,
-      r(1.524, 4.927),
+      capped ? r(1.524, 4.927) : r(1.44, 4.1),
       c,
-      r(0.871, 1.23),
+      capped ? r(.871, 1.23) : r(.69, 1.11),
       r(),
       capped ? 6 : 11,
-      4,
+      capped ? 4 : 3,
     );
+  }
+  if (!f.sal) {
+    const loose = variation(543 + id);
+    // Sideburns and stray tendrils curve in front of the ear. Shorten
+    // the turns for close-cropped hair under the baseball cap.
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 33; j++) {
+        const a = s * loose(1.08, 1.39);
+        const [x, y, z] = surface(a, loose(.08, .18), -2);
+        const end = female ? loose(-34, 5) : cropped ? loose(-22, -10) : loose(-42, -17);
+        const reach = loose(2, female ? 13 : 5);
+        const curl = loose(.6, 3.1), phase = loose(0, 2 * PI);
+        const width = female ? loose(.2, .72) : loose(.28, 1.23);
+        const tint = id === 7 && j % 3 ? 0xb3aea9 : hair;
+        strand(b, t => {
+          const lift = sin(PI * t);
+          return [x + s * ((reach + curl * sin(9 * t + phase)) * lift - t * t * 2),
+            y + (end - y) * t, z + 3 * t + curl * cos(9 * t + phase)];
+        }, outward, width, tint, loose(.75, 1.18), loose(), 6, 2);
+      }
+    }
   }
   if (!cropped) {
     for (const s of [-1, 1]) {
       // Loose waves follow the cheek and the back of the ear.
       const grey = f.sal || id === 2;
       for (let j = 0; j < (grey ? 42 : 23); j++) {
-        const front = j % 3 === 0;
-        const a = s * (front ? r(1.118, 1.401) : r(1.765, 2.784));
+        const front = f.sal ? j % 2 === 0 : j % 3 === 0;
+        const a = s * (front ? (f.sal ? r(1.19, 1.37) : r(1.118, 1.401)) : r(1.765, 2.784));
         const p = surface(a, r(0.116, 0.257), -0.92);
         const end = front ? (female ? r(-59, 4) : r(-28, -14)) : r(-72, -40);
-        const amp = r(1.237, 4.618),
+        const amp = f.sal ? r(.5, 1.9) : r(1.237, 4.618),
           theta = r(0, 2 * PI);
-        const w = female ? r(0.285, 1.48) : r(0.54, 2.967);
+        const w = f.sal ? r(.45, 1.5) : female ? r(0.285, 1.48) : r(0.54, 2.967);
         const color = grey && r() < 0.637 ? (f.sal ? 0x7a6d60 : 0xc7bcad) : hair;
         strand(
           b,
@@ -279,7 +371,7 @@ export function groom(b, f, hair, at, skull) {
             const x =
               p[0] +
               s * bend * (amp * sin(t * (grey ? 14 : 7) + theta) + (grey ? 3.12 : 2.147)) -
-              s * 5.6 * t * t;
+              s * (f.sal && front ? 1.3 : 5.6) * t * t;
             const z = p[2] + t * (front ? 0.97 : 11) + bend * amp * cos(t * (grey ? 13 : 6) + theta);
             return [x, y, z];
           },
@@ -291,24 +383,23 @@ export function groom(b, f, hair, at, skull) {
           9,
         );
       }
-      if (id === 0 || id === 2) {
+      if (id === 0) {
         for (let j = 0; j < 15; j++) {
           const a = r(-0.29, 1.1);
           const frac = r(0.48, 1.18);
-          const side = id === 2 ? 1 : -1;
-          const phi = side * (a + (s === 1 ? 0.1 : 0));
+          const phi = -(a + (s === 1 ? .1 : 0));
           strand(
             b,
             (t) =>
               surface(
-                phi + side * 0.581 * t,
-                0.134 * frac * (1 - t) + 0.223 * t - 0.129 * sin(PI * t),
+                phi - .581 * t,
+                0.134 * frac * (1 - t) + 0.223 * t - .129 * sin(PI * t),
                 2.6 + 5.96 * sin(PI * t),
               ),
             normal,
             r(1.63, 4.77),
             hair,
-            r(0.89, 1.49),
+            r(.89, 1.34),
             r(),
             8,
           );
@@ -317,5 +408,10 @@ export function groom(b, f, hair, at, skull) {
     }
   }
   if (female) tied(b, id, hair, r);
+  if (!capped) {
+    fringe(b, id, hair, surface);
+    wisps(b, id, hair, surface);
+  }
+  if (id === 1 || id === 4 || id === 7) beard(b, f, hair, at, skull, jawCurve);
   facial(b, f, hair, at, r);
 }

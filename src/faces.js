@@ -53,7 +53,11 @@ function skull(y, f) {
     t = (y - a[0]) / (b[0] - a[0]);
   const sample = (k) =>
     cubic(sections[max(i - 2, 0)][k], a[k], b[k], sections[min(i + 1, sections.length - 1)][k], t);
-  const width = sample(1) * f.width * (1 + f.jaw * gauss(y + 78, 31));
+  // The angle of the mandible rises to the ear, while the chin
+  // tapers independently below the mouth.
+  const masseter = f.jaw * gauss(y + 78, 27);
+  const taper = f.chin * gauss(y + 107, 17);
+  const width = sample(1) * f.width * (1 + masseter + taper);
   return { y, w: width, d: sample(2), z: sample(3) };
 }
 function sitter(id) {
@@ -68,11 +72,14 @@ function sitter(id) {
     chinY,
     iris: irises[id],
     half: [31, 32, 32, 31.5, 31.4, 31.2, 31.9, 31][id],
-    width: [0.946, 1.035, 1.057, 1.099, 0.987, 0.997, 1.107, 0.957][id],
-    jaw: [-0.027, 0.074, 0.078, 0.064, 0.032, -0.028, 0.116, 0.004][id],
+    width: [0.977, 1.035, 1.041, 1.05, 1.003, 1.019, 1.074, 1.012][id],
+    jaw: [.009, .109, .115, .034, .103, -.012, .087, .086][id],
+    chin: [.006, .071, .046, -.034, .074, -.04, .025, .013][id],
+    arch: [.66, .87, 1.31, .9, 1.08, .64, 1, .89][id],
+    curve: [.0021, .0002, -.0023, -.0015, .0007, .0012, .00304, -.001][id],
     mouth: [-66, -64, -65, -67, -67, -69, -63, -64][id],
     aw: [0.879, 1.226, 1.055, 1.07, 0.99, 0.87, 1.19, 1.04][id],
-    bridge: [0.919, 0.769, 0.995, 0.861, 0.939, 0.728, 0.979, 0.996][id],
+    bridge: [0.919, 0.769, 0.995, 0.861, 0.939, 0.728, 1.058, 0.996][id],
     cheek: [1, 0.92, 1.24, 1.19, 0.87, 1.01, 1.17, 0.76][id],
     female: id === 0 || id === 3 || id === 5,
     age: id === 2 || id === 7 || id === 6,
@@ -90,9 +97,9 @@ function sculpt(x, y, front, f) {
   const socket =
     orbit *
     (-9.1 * gauss(y, 14.4) +
-      (f.female ? 3.84 : 5.6) * gauss(y - 15 + ex * 0.063, 8.3) -
+      6.24 * f.arch * gauss(y - 15 - abs(x) * .046 + ex * .057, 8.3) -
       1.37 * gauss(y + 11.7 + 0.005 * ex * ex, 3.6));
-  const lids = pupil * (5.4 * gauss(y, 7) - 1.47 * gauss(y - 6.7, 1.64) + 2.67 * gauss(y + 5, 3.64));
+  const lids = pupil * (5.7 * gauss(y, 7.2) - 1.82 * gauss(y - 6.7 + .009 * ex * ex, 1.6) + 2.51 * gauss(y + 5, 3.64));
   const septum =
     f.bridge *
     (16.07 * gauss(y + 21.7, 23.7) * gauss(x, 10.17 * f.aw) +
@@ -108,7 +115,7 @@ function sculpt(x, y, front, f) {
         3.4 * gauss(y + 34, 18) * gauss(u - 21.71, 11.5)) -
     3.8 * gauss(y + 58, 22.064) * gauss(u - 48, 14);
   const fold = -gauss(u - 19.81 + (y + 43) * 0.491, 3.77) * gauss(y + 54, 14) * (f.age ? 3.17 : 1.65);
-  const delta = y - f.mouth - 0.00304 * x * x + (f.sal ? 0.058 * x : 0) + 1.12 * gauss(x, 3);
+  const delta = y - f.mouth - f.curve * x * x + (f.sal ? .058 : .019) * x + 1.12 * gauss(x, 3);
   const lips =
     gauss(x, 23.96) *
     (4.6 * gauss(delta, 19.243) +
@@ -120,9 +127,21 @@ function sculpt(x, y, front, f) {
   const chin =
     (f.age ? 6.643 : 3.957) * gauss(y + 99.62, 14) * gauss(u, 25.7) -
     2.158 * gauss(y + 81.1, 6.71) * gauss(x, 24);
+  // The lower lid, smile line and jowl soften the transition into the jaw.
+  const age = f.age ? (
+    2.4 * orbit * gauss(y + 9 + .012 * ex * ex, 4.5) -
+    1.5 * orbit * gauss(y + 14 - .009 * ex * ex, 2.8) +
+    2.9 * gauss(u - 41, 14) * gauss(y + 63, 22) +
+    2.1 * gauss(x, 24) * gauss(y + 69, 5) -
+    1.9 * gauss(u - 32, 5.6) * gauss(y + 61, 6)
+  ) : 1.42 * orbit * gauss(y + 8, 4) + 1.48 * gauss(u - 39, 17) * gauss(y + 49, 27);
+  const glabella = f.arch * (1.65 * gauss(u - 6, 6) - .88 * gauss(x, 3)) * gauss(y - 15, 17);
+  const corner = -2.8 * gauss(u - 25.3, 4.7) * gauss(delta + .4, 3.6);
+  const plane = 2.7 * gauss(u - 55, 13) * gauss(y + 14, 16) -
+    1.93 * gauss(u - 58, 10) * gauss(y - 9, 15);
   return (
     max(0, front) *
-    (septum + ala + nostril + cheeks + socket + lids + lips + fold + chin + philtrum + whiskers)
+    (septum + ala + nostril + cheeks + socket + lids + lips + fold + chin + philtrum + whiskers + age + glabella + plane + corner)
   );
 }
 function faceColour(x, y, f) {
@@ -147,6 +166,11 @@ function front(x, y, f) {
     z = sqrt(max(0, 1 - (x * x) / (q.w * q.w)));
   return q.z + z * q.d + sculpt(x, y, z, f);
 }
+// Raise the underside toward the nape by depth, so even the tiny
+// last ring under the chin closes smoothly from front to back.
+function jawCurve(y, z) {
+  return (1 - soft(z, -52, 47)) * soft(-y, 43, 120);
+}
 // One point of the shell: what faceShell does at each step round a cut. It
 // stands in a function of its own, builds no function and unpacks no list,
 // so that the two loops that call it stay small. As one long loop this was
@@ -160,10 +184,10 @@ function shellPoint(b, f, skin, hair, q, y, j, n) {
     p = a - 0.554 * sin(a),
     face = cos(p);
   const x = q.w * sin(p);
-  // The base of the cranium rounds into the nape behind the ear.
-  const base = (1 - soft(face, -0.183, 0.767)) * soft(-y, 43, 120);
+  const depth = q.z + face * q.d + sculpt(x, y, face, f);
+  const base = jawCurve(y, depth);
   const Y = y + base * (f.female ? 26 : 18);
-  const z = q.z + face * q.d + sculpt(x, y, face, f) - base * 8;
+  const z = depth - base * 8;
   const tint = faceColour(x, y, f),
     tx = tint[0],
     ty = tint[1];
@@ -187,13 +211,13 @@ function shellPoint(b, f, skin, hair, q, y, j, n) {
     0.157 * gauss(y + 42, 4) * gauss(x, 16) -
     0.161 * soft(y, 11, 57) * Number(f.id === 1 || f.id === 4 || f.id === 7 || f.id === 6);
   const safeY = f.sal ? ty : clamp(ty, f.id < 3 ? 0.502 : 0.002, f.id < 3 ? 0.998 : 0.498);
-  b.v(x, Y, z, color, ao, f.id === 7 ? 5 : 2, tx, safeY, fade);
+  b.v(x, Y, z, color, ao, 24 + f.id, tx, safeY, fade);
 }
 function faceShell(b, f, skin, hair) {
-  const n = 84;
+  const n = 108;
   const cuts = [];
   for (let k = 0; k <= 9; k++) cuts.push(-121 + 4 * k);
-  for (let k = 0; k < 23; k++) cuts.push(-82 + k * 2.206);
+  for (let k = 0; k < 32; k++) cuts.push(-82 + k * 1.56);
   for (let k = 0; k < 15; k++) cuts.push(-32 + k * 1.31);
   for (let k = 0; k < 19; k++) cuts.push(-12 + k * 1.54);
   for (let k = 0; k <= 17; k++) cuts.push(18 + (k * 96) / 17);
@@ -209,7 +233,7 @@ function eye(b, f, s) {
   // top edge on a blink. Pupil, limbus and tear film are in eye space.
   const n = 22,
     row = 9;
-  const aperture = [0.916, 0.881, 0.765, 0.904, 0.871, 0.824, 0.811, 0.824][f.id];
+  const aperture = [.893, .808, .738, .841, .852, .923, .912, .823][f.id];
   const at = (t, h) => {
     const a = clamp(t * 2 - 1, -1, 1);
     const x = s * (f.half + 14.068 * a);
@@ -233,26 +257,42 @@ function eye(b, f, s) {
   for (let j = 0; j < n; j++) {
     const a = j / n,
       d = (j + 1) / n;
-    const c = f.id === 1 ? 0x462319 : 0x91584d;
+    const c = f.id === 1 ? 0x472921 : 0x92554a;
     b.tube(at(a, 0), at(d, 0), 0.35, c, 0.32, 4);
-    b.tube(at(a, 1), at(d, 1), 0.27, 0x291d16, 0.193, 4);
+    // A rolled lid margin and fine lash line partially cover the cornea.
+    const swell = .22 + .41 * sin(PI * a);
+    b.tube(at(a, 1), at(d, 1), swell, 0x321f1a, swell, 5);
+    const lash = at(a, 1);
+    if (j > 3 && j < n - 1) {
+      const length = (f.female ? 3.2 : 2.1) * (.88 + .24 * sin(19 * j));
+      b.tube(lash, [lash[0] + s * length * a, lash[1] + .82, lash[2] + length],
+        .24, 0x38251b, .052, 3);
+    }
   }
   const end = at(0.018, 0.5);
   b.ell(...end, 1.46, 0.94, 0.627, f.id === 1 ? 0x83433b : 0xac5d55, 0, 8);
 }
 function ear(b, s, f, skin) {
-  const x = s * 72.3 * f.width;
-  b.ell(x, -17, -8, 11.5, 29.5, 15.8, skin, -s * 0.146, 16, 8);
-  b.ell(x + s * 8.37, -16.5, -5.68, 4.6, 16, 10, f.id === 1 ? 0x703b2f : 0xac6f54, -s * 0.179, 12, 8);
-  const loop = (a) => [
-    x + s * (8.13 + 5.42 * cos(a)),
-    -17 + 25.5 * cos(a),
-    -10 + 13.11 * sin(a) - 3.85 * cos(a),
-  ];
-  for (let k = 0; k < 21; k++)
-    b.tube(loop((k * 2 * PI) / 21), loop(((k + 1) * 2 * PI) / 21), 3.53, skin, 3.47, 7, 8);
-  b.ell(x + s * 12, -15, -10, 3.34, 10.4, 4, skin, 0.14 * s, 12, 8);
-  b.ell(x + s * 11, -23, 2, 4.58, 7, 5.84, skin, 0, 12, 8);
+  // A cupped pinna with a raised helix. Roll its front edge toward
+  // the cheek, leaving the hollow and lobe visible in three-quarter view.
+  const n = f.sal ? 32 : 22;
+  const root = f.sal ? 75 : 71 * f.width;
+  const x = s * root;
+  for (const [k, [r, out, light]] of [
+    [.005, 6, .47], [.28, 7, .58], [.47, 11, .72], [.56, 14, .94],
+    [.67, 13, .83], [.75, 10, .6], [.83, 14, .93], [.91, 14, 1],
+    [1, 10, .84], [.97, 5, .77], [.82, -2, .68], [.01, -4, .65],
+  ].entries()) {
+    for (let j = 0; j < n; j++) {
+      const a = 2 * PI * j / n, v = r * cos(a);
+      const back = r * sin(a) * (17 + 4 * v);
+      const lobe = gauss(v + .79, .29);
+      b.v(s * (root + 5 * v + out + .43 * back), -15 + 31 * v,
+        -7 - back + .38 * out - 4 * v, skin, light + lobe * (.94 - light), 8);
+    }
+    if (k) b.band(n);
+  }
+  b.ell(x + s * 8, -22, 6, 5.2, 7.1, 4.9, skin, .12 * s, 12, 8);
   if (f.female) {
     const c = f.id === 5 ? 0xc1bbb3 : 0xdbb278;
     b.ell(x + s * 6.1, -41.7, -1.44, 3.2, 4.5, 3, c, 0, 10, 11);
@@ -335,5 +375,5 @@ export function portrait(b, id, skin, hair) {
     const x = s * 10.36 * f.aw;
     b.ell(x, -39.92, at(x, -39.92) - 0.26, 3.42 * f.aw, 1.42, 1.83, 0x391e17, 0.386 * s, 10);
   }
-  groom(b, f, hair, at, (y) => skull(y, f));
+  groom(b, f, hair, at, (y) => skull(y, f), jawCurve);
 }

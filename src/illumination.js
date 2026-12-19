@@ -127,7 +127,7 @@ export function fixture(e, kind, color, task = false, target) {
 //   columns 52-59 task light optical axis and output. Reuse the sampler.
 //   column 60     landing recess: world Z, inner depth, half width, mouth depth
 const accents = Array.from({ length: 32 }, () => []);
-const wide = 61,
+const wide = 63,
   hallGlobe = 1.1,
   // The share of a room's lamp power that comes back off its walls,
   // ceiling and floor as a soft fill. Dark paper and dark wood return
@@ -135,6 +135,28 @@ const wide = 61,
   returned = 0.0048;
 export const shadowed = 4;
 let data, table;
+// Two aperture records per landing. Direction points into the flat,
+// with length equal to the fraction of the swing. Room switches repack
+// lamp slots, so rewrite the door records along with that row.
+const doors = [];
+export function doorwayLight(row, number, origin, inward, state) {
+  doors.push({ row, offset: 4 * (wide * row + 61 + number), origin, inward, state });
+}
+function writeDoor(door) {
+  const { origin, inward, state: { s }, offset } = door;
+  const angle = s * s * (3 - 2 * s);
+  data[offset] = origin.x;
+  data[offset + 1] = origin.z;
+  data[offset + 2] = inward.x * angle;
+  data[offset + 3] = inward.z * angle;
+  door.last = s;
+}
+export function updateDoorLight() {
+  for (const door of doors) if (door.last !== door.state.s) {
+    writeDoor(door);
+    table.needsUpdate = true;
+  }
+}
 // A household that has put its lamps out for the night, or gone out, has
 // put out the rest with them: bulbs in their shades, the fairy lights, the
 // film on the wall. A visitor who switches a lamp off has not.
@@ -165,6 +187,7 @@ function writeRow(i) {
   for (const [k, l] of hall.moving.entries()) if (l && l.at[1] + l.reach > base && l.at[1] - l.reach < roof) data.set([...l.at, l.power], 4 * (wide * i + 21 + k));
   if (i >= 8) panes(i % 8, i >> 3).slice(0, 5).forEach((pane, k) => data.set(pane, 4 * (wide * i + 23 + k)));
   if (recesses[i]) data.set(recesses[i], 4 * (wide * i + 60));
+  for (const door of doors) if (door.row === i) writeDoor(door);
   // Sources beyond the direct-light budget still light nearby surfaces.
   let slot = 0;
   function accent(at, reach, rgb, gain) {
@@ -244,7 +267,11 @@ export function lampTable(most = Infinity) {
   detail.sort((a, b) => b.output - a.output).forEach((lamp, index) => (lamp.detail = index));
   // The first globe of each stair-hall storey casts too: the balusters
   // and rails of the open well throw their bars on the walls and steps.
-  for (const hall of halls) hall.tiles = hall.fixtures.map((list) => (list.length ? tile++ : -1));
+  for (const hall of halls) hall.tiles = hall.fixtures.map((list) => {
+    // Keep the stair rail's shadow map on a globe above the flight.
+    list.sort((a, b) => Number(address(a[0], a[2]).depth < 8) - Number(address(b[0], b[2]).depth < 8));
+    return list.length ? tile++ : -1;
+  });
   // Equal bulbs in a run have equal power regardless of their build order.
   // The spacing of the sources matters more than the number of ornaments.
   for (const row of rows.slice(0, 8)) {
@@ -408,6 +435,49 @@ float hallVisibility(vec3 p,vec3 v,float depth,vec4 recess){
  float penumbra=.008+.11*t;
  return 1.-smoothstep(-penumbra,penumbra,edge);
 }
+// A short throw across an open threshold. Intersect the receiver-to-globe
+// ray with the door plane, the swinging leaf and the outer reveal. No
+// extra light on the other side of a closed leaf or above the lintel.
+float throughDoor(vec3 p,vec3 n,float floorY,int row){
+ if(row<8||p.y>floorY+2.34||max(-4.-p.x,p.x-15.35)<5.1)return 0.;
+ float light=0.;
+ for(int k=0;k<2;k++){
+  vec4 door=texelFetch(lamps,ivec2(61+k,row),0);
+  float swing=length(door.zw);
+  if(swing<.01)continue;
+  vec2 offset=p.xz-door.xy,axis=door.zw/swing;
+  float distanceIn=dot(offset,axis);
+  if(distanceIn<=0.||dot(offset,offset)>4.)continue;
+  vec2 across=vec2(axis.y,-axis.x)*(k==0?-1.:1.);
+  vec4 recess=texelFetch(lamps,ivec2(60,row),0);
+  for(int j=17;j<21;j++){
+   vec4 globe=texelFetch(lamps,ivec2(j,row),0);
+   if(globe.w<.01)break;
+   vec3 v=globe.xyz-p;
+   float reach=-dot(v.xz,axis);
+   if(reach<=distanceIn)continue;
+   float t=distanceIn/reach;
+   vec3 hit=p+v*t;
+   float x=dot(hit.xz-door.xy,across);
+   float edge=min(.48-abs(x),floorY+2.31-hit.y);
+   float beam=smoothstep(-.06*t,.001+.06*t,edge);
+   if(beam<=0.)continue;
+   // In this frame the hinge is at +.488. Measure from it towards
+   // the latch. At the farthest point reached by the leaf, the ray
+   // must still be on the open side of that leaf.
+   float a=1.570796*swing;
+   float along=min(distanceIn,.969*sin(a));
+   float gap=(.488-x+dot(v.xz,across)*along/reach)*sin(a)-along*cos(a);
+   beam*=smoothstep(-.01,.07,gap);
+   float d=max(-4.-hit.x,hit.x-15.35);
+   beam*=hallVisibility(hit,globe.xyz-hit,d,recess);
+   float d2=dot(v,v);
+   light+=beam*globe.w*max(0.,dot(n,v))*inversesqrt(.01+d2)/(.24+d2)
+          *(1.-smoothstep(.64,4.,dot(offset,offset)));
+  }
+ }
+ return light/(1.+light);
+}
 float hallLight(vec3 p,vec3 n,float depth,int row,vec4 recess){
  float hallLamp=0.;
  // Globes of the storeys above and below reach through the open well.
@@ -429,6 +499,12 @@ float hallLight(vec3 p,vec3 n,float depth,int row,vec4 recess){
    float pass=(1.-smoothstep(1.35,3.12,abs(v.y)))*(.58+.42*smoothstep(.0,.75,l2));
    e*=hallVisibility(p,v,depth,recess);
    if(j==17&&hallTile>-.5&&e>.004)e*=.18+.82*lampShadow(p,n,light.xyz,hallTile,-1.);
+   // A landing floor receives its own globe even at full pendant
+   // height. Keep the vertical fade in the open well between flights.
+   if(k==0&&recess.z>0.&&depth<recess.w){
+    float floorShare=max(0.,n.y)*(1.-smoothstep(recess.w-.32,recess.w,depth));
+    pass=mix(pass,1.,floorShare);
+   }
    hallLamp+=e*pass*well;
   }
  }
@@ -730,7 +806,6 @@ export const interiorLight = `
   // The boards themselves, and a rug on them, ask what is low over them.
   vec2 lowMid=hall<.99&&n.y>.5&&abs(P.y-deck*upstairs-.005)<.027?underFloor(P,row)*(1.-hall)*inside:vec2(0.);
   if(hall<1.){
-   {
     float live=upstairs>.5?1.-quiet:shopIsOpen(P);
     for(int j=28;j<40;j++){
      vec4 bulb=texelFetch(lamps,ivec2(j,row),0);
@@ -742,10 +817,10 @@ export const interiorLight = `
      float f=1.-d2/r2;
      roomDirect+=inside*(1.-hall)*tint.rgb*(tint.a<0.?-tint.a:tint.a*live)*f*f*max(0.,dot(n,v))*inversesqrt(.0001+d2)/(.85+16.*d2/r2);
     }
-   }
   }
   float hallLamp=hall>0.?hallLight(P,n,depth,row,recess):0.;
-  lamp=mix(field.direct,hallLamp,hall)*inside;
+  float spill=hall<1.&&room.x>.5?throughDoor(P,n,deck*upstairs,row):0.;
+  lamp=mix(field.direct+spill,hallLamp,hall)*inside;
   // The cooler is on its own circuit. Its vertical tubes wash the boards
   // immediately in front of the cabinet even when the market shuts.
   if(row==2&&P.x> -11.22&&P.x< -8.6&&P.y<2.5){

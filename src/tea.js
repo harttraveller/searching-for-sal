@@ -71,6 +71,7 @@ export function sip(r, t) {
   r.cup.rotation.set(-0.386 * tip, -0.168 * rise, -0.026 * rise);
   mouth
     .set(3, -65, 86)
+    .multiply(r.head.scale)
     .applyQuaternion(r.head.quaternion)
     .add(r.head.position)
     .add(r.torso.position)

@@ -13,15 +13,19 @@ function crown(b, contours, shape, colour, finish, segments = 52) {
 }
 function watchCap(b, id) {
   const red = id === 7,
-    base = red ? 0x722b23 : 0x332f2e,
-    fold = red ? 0x923f2d : 0x463a34;
+    base = red ? 0x722b23 : 0x252426,
+    fold = red ? 0x923f2d : 0x322f2c;
   const size = red ? 0.978 : 1;
   const fit = (t, [y, w, d, z]) => {
     const rise = 1 - y / 145;
-    const pinch = (2.43 * sin(t * 8 + 0.011 * y) + 1.108 * sin(4 * t - 0.049 * y)) * (1 - 0.55 * rise);
+    // Raised darts and a little slack where the crown gathers at the top.
+    const gather = max(0, 1 - abs(101 - y) / 59);
+    const seam = max(0, cos(t * 6 - y * .016)) ** 7;
+    const pinch = (2.43 * sin(t * 8 + .011 * y) + 1.108 * sin(4 * t - .049 * y)) * (1 - .55 * rise)
+      + gather * (2.4 * sin(t * 6 + y * .029) - 5.8 * seam);
     return [
       (w + pinch) * sin(t) * size + 14.21 * (1 - rise) ** 3,
-      y + (11 * cos(t) - 4.63 * sin(t - 1)) * rise,
+      y + (11 * cos(t) - 4.63 * sin(t - 1)) * rise + (red ? 9 : 3) * (1 - rise) ** 2 - gather * 2.9 * seam,
       z + (d + pinch) * cos(t),
     ];
   };

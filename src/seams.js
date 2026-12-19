@@ -1,3 +1,4 @@
+import { armSkin } from './sal.js';
 import { panel, stitch } from './wardrobe.js';
 import { variation } from './street-trees.js';
 
@@ -8,7 +9,7 @@ const gauss = (v, w) => exp((-v * v) / (w * w));
 
 // Trouser creases and blouse folds run across the limb on the bias.
 // The central shoulder cap slopes into the clavicle, away from the cuff.
-function piece(b, rows, tint, side, mode, amount, seam, peak = 0, ny = 30) {
+function piece(b, rows, tint, side, mode, amount, seam, peak = 0, ny = 30, trouser = false, sleeve = false) {
   const base = rows[0][0],
     length = rows.at(-1)[0] - base;
   const contour = (t, u, extra = 0) => {
@@ -24,17 +25,49 @@ function piece(b, rows, tint, side, mode, amount, seam, peak = 0, ny = 30) {
     const edge = gauss(y - peak, 64),
       wave = y + 32 * sin(a * 1.94 + y * 0.006) + 28 * s;
     const diagonal = 3.63 * sin(wave * 0.109) * sin(1.6 * a + y * 0.028) + 3 * sin(wave * 0.258 + a * 0.92);
-    const wrinkle =
+    let wrinkle =
       amount * (1.632 * sin(7 * a - y * 0.014) + 0.871 * sin(11 * a + 0.0078 * y) + edge * diagonal);
     const warp = 2.7 * amount * sin(3 * a + 1.17) + 1.13 * amount * cos(11 * a) + edge * sin(a) * 3;
+    // Let tension from the fly continue over each moving thigh.
+    let denim = 1;
+    if (trouser) {
+      const bias = y - 52 * side * s;
+      const pull = gauss(y + 71, 77);
+      const folds = pull * (3.7 * sin(.102 * bias) + 2.1 * sin(.174 * bias + .5));
+      wrinkle += folds;
+      denim = 1 + .029 * folds - .18 * pull - .12 * max(0, -side * s);
+    }
+    // The outside elbow stretches. Fabric bunches on the inside of
+    // the joint, then hangs in longer channels toward the cuff.
+    if (sleeve) {
+      const upper = peak < -120;
+      const toward = s * side;
+      // Bias folds meet in a chevron away from the long shoulder seam.
+      // A tighter shaded valley follows the broad, rounded face of each fold.
+      const ridge = (u, w) => gauss(u, w) - .86 * gauss(u + w, .56 * w);
+      const along = (upper ? 1 : -1) * (y - peak);
+      const fan = 38 * toward - 15 * c + 5 * sin(2 * a + side);
+      const elbow = 8 * ridge(along + .7 * fan + 33, 14)
+        + 9 * ridge(along - .64 * fan - 14, 16)
+        + 7 * ridge(along + .25 * fan - 64 - 14 * c, 17);
+      const pleat = upper
+        ? 5.5 * ridge(along - 112 - 49 * toward + 23 * c, 23)
+        : 5.7 * ridge(along - 121 + 27 * c + 13 * toward, 19);
+      const tension = 3 * sin(5 * a + .012 * y) + 1.7 * cos(9 * a - .018 * y);
+      const compression = amount * (elbow * (.59 + .23 * c) + .75 * pleat);
+      const dart = gauss(toward + .23, .075) * (upper ? gauss(y + 11, 107) : 0);
+      wrinkle = compression + tension - 2.7 * dart + .66 * sin(11 * a + .009 * y);
+      denim = (.95 + .033 * compression - .27 * dart) * (1 - .42 * max(0, -toward) ** 2 - .079 * edge);
+    }
+    const shade = mode === 1 ? 1 - .36 * max(0, -side * s) ** 2 - .11 * edge : denim;
     return [
       x + (X - x) * v + s * (w + (r - w) * v + wrinkle + extra),
       y + warp,
       z + (Z - z) * v + c * (d + (q - d) * v + wrinkle + extra),
-      0.992 + 0.021 * wrinkle - 0.064 * edge,
+      (0.992 + 0.021 * wrinkle - 0.064 * edge) * shade,
     ];
   };
-  panel(b, 24, ny, contour, tint, mode);
+  panel(b, sleeve ? 32 : 24, ny, contour, tint, mode);
   for (const u of [0, 1]) {
     const [_, , , cx = 0, cz = 0] = u ? rows.at(-1) : rows[0];
     panel(
@@ -59,19 +92,55 @@ function piece(b, rows, tint, side, mode, amount, seam, peak = 0, ny = 30) {
 function cuff(b, s, shirt, fit, id, at) {
   const runner = id === 5,
     sal = id === 6;
+  if (sal) {
+    // Two overlapping turns, rounded right around the sleeve.
+    for (let k = 0; k < 2; k++) {
+      const roll = (t, v) => {
+        const a = (v - .5) * PI;
+        const u = (.031 + k * .056) + .037 * sin(a) + .005 * sin(4 * PI * t);
+        const [x, y, z, shade] = at(t, u, 3 + (k ? 10 : 9) * cos(a));
+        return [x, y, z, shade * (.59 + .46 * cos(a))];
+      };
+      panel(b, 36, 8, roll, shirt, 1);
+      stitch(b, 46, (t) => roll(t, .73), 0x90642a, .63, .68);
+    }
+    return;
+  }
   const atHem = (t, v) => {
-    const u = sal ? v * 0.166 : v * 0.114;
-    return at(t, u, 4.81 + 2.79 * sin(v * 2 * PI) + 1.41 * sin(v * 12));
+    const u = v * (runner ? .112 : .145);
+    const roll = 2.7 * sin(PI * v) + 1.31 * sin(3 * PI * v);
+    return at(t, u, 4.7 + roll);
   };
   const c = runner ? 0x222229 : shirt;
-  panel(b, 24, 8, atHem, c, sal ? 1 : runner || id === 1 ? 10 : 3);
+  panel(b, 32, 8, atHem, c, runner ? 10 : 3);
   const trim = [0x905338, 0x304a63, 0x35231c, 0x39392d, 0x191a1d, 0x171416, 0xc18c28, 0x20342a][id];
-  for (const v of [0, 0.976]) stitch(b, 24, (t) => atHem(t, v), trim, 1.629);
+  // Return the cuff inwards to the dark knitted lining.
+  panel(b, 32, 4, (t, v) => {
+    const [x, y, z] = atHem(t, 0);
+    return [x * (1 - .3 * v), y - sin(v * PI) * 3, z * (1 - .3 * v), .92 - .63 * v];
+  }, c);
+  for (const v of [0, 0.976]) stitch(b, 32, (t) => atHem(t, v), trim, 1.26);
   stitch(b, 39, (t) => atHem(t, 0.158), trim, 0.71, 0.739);
   if (!runner) {
     const side = s < 0 ? 0.753 : 0.247;
     const p = atHem(side, 0.443).slice(0, 3);
-    b.ell(...p, 4.72, 6.12, 6.28, id === 1 || id === 2 || sal ? brass : ink, 0, 12, 11);
+    b.ell(...p, 4.72, 6.12, 6.28, id === 1 || id === 2 ? brass : ink, 0, 12, 11);
+  }
+}
+function bunchedCuff(b, end, w, shade, skin, id, s) {
+  if (id === 5 && s < 0) return;
+  const r = w * 40;
+  b.loft([[end - 14, r * .83, r * .94, 0, 0, .58],
+    [end - 12, r, r * 1.08], [end - 7, r * 1.03, r * 1.11],
+    [end + 5, r, r * 1.08]], shade, 10, 24);
+  if (id === 1) {
+    // Both hands pivot at the wrist, unlike the grips defined relative
+    // to the larger props. End the forearm within the heel of the palm.
+    b.loft([[-280, 4, 5], [-270, 15, 18, 0, 0, .86], [-262, 20, 23, 0, 0, .73],
+      [-246, 26, 28, 0, 0, .64]], skin, 8, 18);
+  } else if (id < 4 || id === 7) {
+    b.loft([[end - 31, 3, 4], [end - 25, 16, 19], [end - 15, 24, 26, 0, 0, .73],
+      [end, 27, 31, 0, 0, .65]], skin, 8, 18);
   }
 }
 function timepiece(b, smart) {
@@ -114,6 +183,21 @@ function timepiece(b, smart) {
     );
   b.ell(-51, h, 0, 0.62, 1.37, 1.37, brass, 0, 6, 11);
 }
+// Sew the chevron to the curved outside of Sal’s sleeve.
+function sleeveBadge(b, sleeve) {
+  const at = (x, y, depth) => sleeve(.142 + .002 * x, .585 + y / 271, depth);
+  const base = (u, v) => {
+    const x = 2 * u - 1;
+    return at(x * (27 - 6 * (1 - v) ** 3), -34 + 60 * v + (14 - 21 * v) * x * x, 2);
+  };
+  panel(b, 12, 10, base, 0x55431e);
+  for (const k of [0, 1]) {
+    stitch(b, 18, (t) => base(t, k), 0x967231, 1.45);
+    stitch(b, 18, (t) => base(k, t), 0x967231, 1.45);
+  }
+  panel(b, 12, 3, (u, v) => at((u - .5) * 32, 11 - 34 * abs(u - .5) + 8 * v, 3.2), 0xc18a31);
+  panel(b, 6, 4, (u, v) => at((u - .5) * 16 * v, 19 * v - 17, 3.2), 0xb78734);
+}
 export function sleeve(upper, lower, id, s, skin, shirt) {
   const sal = id === 6;
   const w = [0.916, 1.014, 0.971, 0.938, 0.991, 0.797, 1.095, 0.954][id];
@@ -132,67 +216,23 @@ export function sleeve(upper, lower, id, s, skin, shirt) {
     [64, 11, 14, -41 * s],
   ];
   if (sal) {
-    piece(
-      upper,
-      suit([
-        [-336, 5, 6],
-        [-331, 27, 32],
-        [-323, 41, 47],
-        [-300, 49, 52],
-        [-273, 50, 55],
-        [-200, 54, 66],
-        [-190, 56, 66],
-        [-167, 54, 65],
-      ]),
-      skin,
-      s,
-      8,
-      0,
-      null,
-      0,
-      13,
-    );
+    armSkin(lower, s, skin);
     const top = piece(
       upper,
       suit([[-207, 66, 74], [-188, 68, 75], [-171, 64, 75], ...cap]),
       shirt,
       s,
       1,
-      0.874,
+      0.55,
       shade,
-      -176,
+      -156,
       27,
     );
     cuff(upper, s, shirt, w, id, top);
-    piece(
-      lower,
-      suit([
-        [-267, 28, 31],
-        [-247, 30, 33],
-        [-218, 31, 36],
-        [-186, 34, 40],
-        [-150, 37, 44],
-        [-116, 43, 50],
-        [-81, 48, 54],
-        [-57, 51, 55],
-        [-34, 52, 55],
-        [1, 48, 53],
-        [28, 37, 38],
-        [37, 19, 21],
-        [41, 2, 2],
-      ]),
-      skin,
-      s,
-      8,
-      0,
-      null,
-      0,
-      15,
-    );
-    lower.ell(0, 0, 0, 55, 53, 57, skin, 0, 24, 8);
     if (s < 0) timepiece(lower, false);
+    else sleeveBadge(upper, top);
   } else {
-    piece(
+    const top = piece(
       upper,
       suit([
         [-349, 3, 4],
@@ -209,12 +249,19 @@ export function sleeve(upper, lower, id, s, skin, shirt) {
       shirt,
       s,
       3,
-      1,
+      id === 4 ? .65 : 1,
       shade,
-      -253,
-      33,
+      -238,
+      53, false, true,
     );
-    const end = id === 5 && s < 0 ? -229 : -264;
+    // Set-in sleeve seam follows the curved cap over the shoulder.
+    const seam = (t, extra) => {
+      const h = t * PI, a = .25 - .247 * cos(h);
+      return top(a * s, .54 + .445 * sin(h) ** .43, extra);
+    };
+    stitch(upper, 48, (t) => seam(t, 1.5), shade, 1.65);
+    stitch(upper, 56, (t) => seam(t, 2.5), shirt, .91, .68);
+    const end = id === 5 && s < 0 ? -229 : id === 1 ? -251 : -264;
     const low = piece(
       lower,
       suit([
@@ -235,12 +282,14 @@ export function sleeve(upper, lower, id, s, skin, shirt) {
       shirt,
       s,
       3,
-      id === 5 ? 0.81 : 1,
+      id === 4 ? .71 : 1,
       shade,
-      -69,
-      32,
+      -71,
+      45, false, true,
     );
     lower.ell(0, 0, 0, 58 * w, 58 * w, 63 * w, shirt, 0, 18, 3);
+    // Ribbing fills the inside of the open sleeve while the hand turns.
+    bunchedCuff(lower, end, w, shade, skin, id, s);
     cuff(lower, s, shirt, w, id, low);
     if (s < 0 && id === 5) {
       lower.loft(
@@ -257,7 +306,7 @@ export function sleeve(upper, lower, id, s, skin, shirt) {
 }
 
 export function legsCloth(upper, lower, id, s, pants) {
-  const w = [0.86, 0.968, 0.974, 0.857, 0.928, 0.785, 1.031, 0.982][id];
+  const w = [0.929, 1.018, 1.036, 0.899, 1.042, 0.898, 1.083, 0.982][id];
   const trim = [0x4e5e6e, 0x514b45, 0x917150, 0x252030, 0x282323, 0x748d96, 0x181725, 0x495567][id];
   const cut = (rows) => rows.map(([y, x, z, ...rest]) => [y, x * w, z * w, ...rest]);
   const upperLeg = piece(
@@ -283,7 +332,8 @@ export function legsCloth(upper, lower, id, s, pants) {
     0.884,
     trim,
     -367,
-    38,
+    46,
+    true,
   );
   const low = piece(
     lower,
@@ -354,7 +404,7 @@ export function legsCloth(upper, lower, id, s, pants) {
       );
     }
   }
-  if (id === 2 || id === 6) {
+  if (id === 2) {
     // The pressed crease resumes on the far side of the bent knee.
     stitch(upper, 22, (t) => upperLeg(0.0002, 0.143 + t * 0.618, 1.17), trim, 0.917);
     stitch(lower, 20, (t) => low(0.0002, 0.16 + t * 0.642, 1.04), trim, 0.953);
