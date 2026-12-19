@@ -169,9 +169,37 @@ const seasons = [
   [0xc8922c, 0xd8a83a, 0xb9762a, 0xe0b850],
   [0xb0532a, 0xc46a2e, 0x9a4426, 0xcf8a3a],
 ];
-export function crownTree(X, Z, n, lump = 'ball', size = 1) {
+// The two rows of houses of the block itself, in the world's own
+// coordinates, and how far a point of the cross streets stands from the
+// nearest of them (0 inside one).
+const rows = [
+  [-14.92, -4],
+  [15.35, 26.27],
+];
+const clearOfHouses = (x, z) =>
+  Math.min(...rows.map(([a, b]) => Math.hypot(Math.max(a - x, 0, x - b), Math.max(-23 - z, 0, z - 17))));
+// `wall` is for a tree planted where X and Z are the world's own: by an end
+// wall of the block. Such a tree stands a pace and a half from the bricks,
+// and its crown was once built straight through them into the rooms. A limb
+// or a twig that would run inside is left off, and a spray of leaves that
+// would touch the wall is made as small as fits or left off, as a tree
+// grown against a house has little on that side.
+export function crownTree(X, Z, n, lump = 'ball', size = 1, wall = false) {
   let state = 977 + n * 7919;
   const r = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
+  const outside = (x0, z0, x1, z1) => {
+    if (!wall) return true;
+    for (let i = 0; i <= 6; i++)
+      if (clearOfHouses(x0 + ((x1 - x0) * i) / 6, z0 + ((z1 - z0) * i) / 6) < 0.15) return false;
+    return true;
+  };
+  // The width a lump of leaves may have at a place (nothing under a hand's
+  // breadth of a third of a metre: a leafless branch end by the bricks).
+  const fits = (x, z, w) => {
+    if (!wall) return w;
+    const most = Math.min(w, 2 * (clearOfHouses(x, z) - 0.1));
+    return most < 0.45 * size ? 0 : most;
+  };
   const bark = 0x3e3127,
     season = n % 4 === 3 ? null : seasons[n % 3],
     H = (5.2 + 1.6 * r()) * size;
@@ -184,19 +212,24 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1) {
       x1 = X + reach * Math.sin(a),
       z1 = Z + reach * Math.cos(a),
       y1 = y0 + (1.4 + 1.2 * r()) * size;
-    line(X, y0, Z, x1, y1, z1, (0.1 - j * 0.008) * size, bark, 'twig', 'white', 'ledge');
+    const limb = outside(X, Z, x1, z1);
+    if (limb) line(X, y0, Z, x1, y1, z1, (0.1 - j * 0.008) * size, bark, 'twig', 'white', 'ledge');
     for (let i = 0; i < 3; i++) {
       const b = a + (i - 1) * 0.7 + r() * 0.3,
         l = (0.9 + 0.8 * r()) * size,
         x2 = x1 + l * Math.sin(b),
         z2 = z1 + l * Math.cos(b),
-        y2 = y1 + (0.6 + 0.9 * r()) * size;
-      line(x1, y1, z1, x2, y2, z2, 0.045 * size, bark, 'twig', 'white', 'ledge');
+        y2 = y1 + (0.6 + 0.9 * r()) * size,
+        branch = limb && outside(x1, z1, x2, z2);
+      if (branch) line(x1, y1, z1, x2, y2, z2, 0.045 * size, bark, 'twig', 'white', 'ledge');
       if (!season) {
         // Bare: the fine twigs show against the sky instead.
         for (let k = 0; k < 2; k++) {
-          const c = b + (k - 0.5) * 0.9;
-          line(x2, y2, z2, x2 + 0.7 * size * Math.sin(c), y2 + 0.6 * size, z2 + 0.7 * size * Math.cos(c), 0.02 * size, 0x4a3b30, 'twig', 'white', 'ledge');
+          const c = b + (k - 0.5) * 0.9,
+            x3 = x2 + 0.7 * size * Math.sin(c),
+            z3 = z2 + 0.7 * size * Math.cos(c);
+          if (branch && outside(x2, z2, x3, z3))
+            line(x2, y2, z2, x3, y2 + 0.6 * size, z3, 0.02 * size, 0x4a3b30, 'twig', 'white', 'ledge');
         }
         continue;
       }
@@ -204,15 +237,26 @@ export function crownTree(X, Z, n, lump = 'ball', size = 1) {
       // as many sprays and not as one smooth cushion.
       for (let k = 0, m = lump === 'ball' ? 3 : 1; k < m; k++) {
         const w = (m > 1 ? 0.75 + 0.55 * r() : 1.3 + 0.8 * r()) * size,
-          c = b + k * 2.1;
-        add(lump, x2 + 0.45 * k * size * Math.sin(c), y2 + (0.15 + 0.35 * (k % 2) - 0.2 * (k > 1)) * size, z2 + 0.45 * k * size * Math.cos(c), w, w * (0.7 + 0.25 * r()), w, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
+          c = b + k * 2.1,
+          x3 = x2 + 0.45 * k * size * Math.sin(c),
+          z3 = z2 + 0.45 * k * size * Math.cos(c),
+          tall = 0.7 + 0.25 * r(),
+          leaf = season[Math.floor(r() * 4)],
+          turn = r() * 3,
+          v = branch ? fits(x3, z3, w) : 0;
+        if (v) add(lump, x3, y2 + (0.15 + 0.35 * (k % 2) - 0.2 * (k > 1)) * size, z3, v, v * tall, v, leaf, 'white', 0, turn, 0, 'ledge');
       }
     }
   }
   if (season) {
     // The top of the crown and its shaded heart.
-    add(lump, X, H + 0.6 * size, Z, 2.6 * size, 1.9 * size, 2.6 * size, season[Math.floor(r() * 4)], 'white', 0, r() * 3, 0, 'ledge');
-    add(lump, X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, 3.4 * size, 2.0 * size, 3.4 * size, season[1] - 0x0a0a04, 'white', 0, 0, 0, 'ledge');
+    const leaf = season[Math.floor(r() * 4)],
+      turn = r() * 3,
+      top = fits(X, Z, 2.6 * size),
+      heart = fits(X + 0.3 * size, Z - 0.2 * size, 3.4 * size);
+    if (top) add(lump, X, H + 0.6 * size, Z, top, (1.9 / 2.6) * top, top, leaf, 'white', 0, turn, 0, 'ledge');
+    if (heart)
+      add(lump, X + 0.3 * size, H - 0.6 * size, Z - 0.2 * size, heart, (2 / 3.4) * heart, heart, season[1] - 0x0a0a04, 'white', 0, 0, 0, 'ledge');
   }
 }
 
@@ -300,7 +344,7 @@ export function neighbors(center, lane) {
       // Trim the canopies back from the corner buildings. Shoots reach
       // as far as 3.6 m from the trunk, including the spread of each spray.
       for (const d of [17.284 + j * 1.713, 30.37 - j, 42.184 + j])
-        crownTree(center + d * side, lane + j * 4.218 - j * (d < 24 ? 1.2 : 0.6), key + Math.ceil(d), 'pebble', 0.9);
+        crownTree(center + d * side, lane + j * 4.218 - j * (d < 24 ? 1.2 : 0.6), key + Math.ceil(d), 'pebble', 0.9, true);
       if (j !== Math.sign(lane)) continue;
       trim(center + side * 25.773, 0.841, lane + j * 7.542, 4.664, 1.811, 0.221, 0x604030);
       for (let i = 0; i < 12; i++)
