@@ -17,3 +17,6 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - pigeons are absolutely terrible. their legs don't move when they walk, and they go in circles without changing angle, often backwards. when they take off the unchanging pigeon asset just launches into the air. comically bad.
 - remove all references to "things that answer" as a way of refering to things that are interactive. "things that answer" is annoying claudish.
 - for lighting, check codevember-2026/18. That's a rendering of a church. Specifically look at the lighting. so much better
+- textures shouldn't move over surfaces of moving objects, it's like the texture is globally frozen in place, and the object is moving without the texture moving, which causes it to look like the texture is moving over the surface
+- there should be another size between the biggest and the second biggest
+- can't see down into water tower or change size on top, it says finish climbing to change size even though already finished climbing
