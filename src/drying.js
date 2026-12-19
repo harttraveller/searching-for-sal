@@ -2,7 +2,7 @@ import * as T from 'three';
 import { canvas, add, box, group, pi, shapes, line, ring, pole, solid, textures } from './render.js';
 import { variation } from './street-trees.js';
 
-function weave(style) {
+export function weave(style) {
   const key = 'cloth' + style;
   if (textures[key]) return key;
   canvas(key, style === 'geese' ? 768 : 256, style === 'geese' ? 512 : 384, (c, w, h) => {
@@ -78,7 +78,7 @@ function weave(style) {
   });
   return key;
 }
-function shape(style) {
+export function shape(style) {
   const name = style === 'shirt' ? 'hungShirt' : 'hungCloth';
   if (shapes[name]) return name;
   // The hem doubles back over the line. Fold amplitude dies away at
@@ -136,12 +136,15 @@ export function laundry(x, y, z, yaw, span, articles, posts = true) {
         v = span * ((j + 1) / 24 - 0.5);
       for (let a of [0, -0.14]) line(u, sag(u) + a, 0.19, v, sag(v) + a, 0.19, 0.006, 0xbfae90, 'twig');
     }
+    // The washing is pegged to the lower strand of the loop, as on any
+    // pulley line: the upper strand runs back clear above it.
+    const low = (u) => sag(u) - 0.14;
     for (let [u, w, h, style, tint = 0xffffff] of articles) {
-      const v = sag(u) + 0.014,
+      const v = low(u) + 0.014,
         angle = Math.atan((0.358 * u) / (d * d));
       add(shape(style), u, v, 0.19, w, h, Math.min(h, 1.321), tint, weave(style), 0, 0, angle, 'linen');
       const b = (style === 'shirt' ? 0.29 : 0.418) * w;
-      for (const k of [-1, 1]) peg(u + b * k, sag(u + b * k) + 0.013, 0.192);
+      for (const k of [-1, 1]) peg(u + b * k, low(u + b * k) + 0.013, 0.192);
       if (w > 1.43) peg(u, v, 0.193);
       if (posts) solid(u, v - h * 0.5, 0.199, w * 0.895, h - 0.012, 0.047);
     }

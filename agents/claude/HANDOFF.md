@@ -1,8 +1,19 @@
-# Handoff · 19 Dec 2026, 03:40 UTC
+# Handoff · 19 Dec 2026, 04:20 UTC
 
 Written by Claude for whichever session carries on. Read this first, then `agents/claude/ENGINE.md` (how the game is built, the review tools, the traps), `agents/claude/CANON.md` (what the world is and is not), then `notes/ideas-and-issues-v5.md`, which is Hart's list and the real backlog.
 
 This file was rewritten at the end of a long cloud session on the branch `main-3s1yg3`. If a later date stands at the top, trust that one.
+
+## Paused on 19 Dec at 04:20 UTC, part-way through four fixes
+
+Hart came back, sent four faults found while reviewing with a friend, and then asked for a pause. The sources hold the work as it stood. `index.html` was not rebuilt: it is still the checked build of 02:40 UTC, so the sources are ahead of the built game. Nothing below has been through the checks beyond the bundle check and one load of the world without page errors.
+
+- **Washing that the lines ran through.** Done, and seen in pictures for the street line and the yard of 47: the washing now hangs from the lower strand of each pulley loop (`src/drying.js`, `src/washline.js`). Left: look again at the roof and court lines, and walk the street line's upper strand at 7 cm, which lost the pegs that stood on it.
+- **Sinks.** The eight first-floor flats still had the flat slab of Hart's picture; `galleySink` in `src/flats.js` gives them a bowl. Written, and found in all eight flats by a search of the scene; not yet seen in a picture, and the tap not worked. The bath, basin, coffee bar and yard taps have not been looked at.
+- **Asha's telescope** (top flat of 51, `refractor` in `src/suites.js`). F at the eyepiece now looks through it. By day the view is wrong: it lands on the window's roller blind. It is to be turned to the water tank on the roof of 44, as her story has it (the tank stands at −7.02, 17.39, 14.27; from the tripod that is a yaw of 0.913 for the group and a tilt of 0.133). Whether that line clears the pier between the windows is not settled: `claude.pick` takes screen coordinates from −1 to 1, so the centre is `pick(0, 0)`. The night view (a painted Saturn, and the egg "Lot 16") has not been seen.
+- **Shelves a visitor walks through.** Not started. Hart did not say which shelves.
+
+Hart's friend built the game from a fresh clone. A plain clone checks out `main`, which is Hart's own version of 17 Dec, and Hart has not said which branch they looked at.
 
 ## Where the game stands
 

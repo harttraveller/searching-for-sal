@@ -13,6 +13,7 @@
 // to the street below.
 import * as T from 'three';
 import { animateParts, box, ball, line, ring, plane, add, canvas, pi } from './render.js';
+import { peg as clothesPeg, shape as hung, weave } from './drying.js';
 import { write } from './handwriting.js';
 import { define, feat, mark } from './feats.js';
 
@@ -66,109 +67,59 @@ function strand(t, angle, out = new T.Vector3(), drop = 0) {
 }
 
 // ---- The washing ----------------------------------------------------------
-// [t, width, drop, colour, kind]. Pegs at both shoulders of each piece.
+// [t, width, drop, colour, weave]. Every piece is pegged to the LOWER strand
+// of the loop, as washing on a pulley line is: the upper strand runs back
+// clear above it, and that is the one a small visitor walks.
 const washing = [
   // Ken and Zoe: a compositor's apron, a black dress for accompanying
-  // auditions, grey work socks, a shirt with the sleeves pegged up.
-  [0.045, 0.62, 0.78, 0xcdbf9b, 'apron'],
-  [0.095, 0.5, 1.02, 0x1c1b1f, 'dress'],
-  [0.133, 0.11, 0.3, 0x7d7c78, 'sock'],
-  [0.142, 0.11, 0.3, 0x86847e, 'sock'],
-  [0.175, 0.56, 0.72, 0xe9e6dc, 'shirt'],
-  // Mrs Park: three lengths of quilting cotton washed before cutting, in
-  // the green of the delivery door, the red of cheese wax and an orange,
-  // and the twins' school shirts, one size, two names in the collars.
-  // The middle of the run, both households: sheets, long johns, the red
-  // dress, a row of socks, towels and pillowcases.
-  [0.235, 1.3, 1.25, 0xeeeae0, 'sheet'],
-  [0.295, 0.42, 1.02, 0xd9cdb4, 'johns'],
-  [0.33, 0.56, 0.72, 0x9fb6cf, 'shirt'],
-  [0.37, 0.56, 0.72, 0xe9e6dc, 'shirt'],
-  [0.425, 1.3, 1.2, 0xe6e9ee, 'sheet'],
-  [0.468, 0.11, 0.3, 0x2b2c33, 'sock'],
-  [0.476, 0.11, 0.3, 0x2b2c33, 'sock'],
-  [0.484, 0.11, 0.3, 0xa8462f, 'sock'],
-  [0.492, 0.11, 0.3, 0xa8462f, 'sock'],
-  [0.5, 0.11, 0.3, 0x7d7c78, 'sock'],
-  [0.508, 0.11, 0.3, 0x7d7c78, 'sock'],
-  [0.54, 0.5, 1.02, 0xb3202a, 'dress'],
-  [0.585, 0.6, 0.52, 0x3d6f8e, 'cloth'],
-  [0.645, 1.3, 1.22, 0xf1eee6, 'sheet'],
-  [0.7, 0.5, 0.62, 0xe8e2d0, 'cloth'],
-  [0.74, 0.56, 0.72, 0x7d8fa6, 'shirt'],
-  [0.79, 0.34, 0.4, 0x8c2c1f, 'stripe'],
-  [0.815, 0.34, 0.4, 0x8c2c1f, 'stripe'],
-  [0.86, 0.5, 0.46, 0x2f4a36, 'cloth'],
-  [0.9, 0.5, 0.46, 0xc3262b, 'cloth'],
-  [0.94, 0.5, 0.46, 0xe0782e, 'cloth'],
+  // auditions, grey work socks, a shirt.
+  [0.045, 0.62, 0.78, 0xcdbf9b, 'plain'],
+  [0.095, 0.46, 1.02, 0x2a282d, 'plain'],
+  [0.133, 0.1, 0.3, 0x8d8c88, 'plain'],
+  [0.142, 0.1, 0.3, 0x96948e, 'plain'],
+  [0.175, 0.74, 0.7, 0xffffff, 'shirt'],
+  // The middle of the run, both households: sheets, jeans, shirts, the
+  // red dress, a row of socks, towels and pillowcases.
+  [0.235, 1.3, 1.25, 0xffffff, 'plain'],
+  [0.295, 0.5, 1.02, 0xffffff, 'jeans'],
+  [0.33, 0.74, 0.7, 0xb9cde6, 'shirt'],
+  [0.37, 0.74, 0.7, 0xffffff, 'shirt'],
+  [0.425, 1.3, 1.2, 0xf1f4fa, 'plain'],
+  [0.468, 0.1, 0.3, 0x3a3b44, 'plain'],
+  [0.476, 0.1, 0.3, 0x3a3b44, 'plain'],
+  [0.484, 0.1, 0.3, 0xb8523a, 'plain'],
+  [0.492, 0.1, 0.3, 0xb8523a, 'plain'],
+  [0.5, 0.1, 0.3, 0x8d8c88, 'plain'],
+  [0.508, 0.1, 0.3, 0x8d8c88, 'plain'],
+  [0.54, 0.46, 1.02, 0xc22a33, 'plain'],
+  [0.585, 0.6, 0.72, 0xffffff, 'towel'],
+  [0.645, 1.3, 1.22, 0xffffff, 'plain'],
+  [0.7, 0.5, 0.62, 0xffffff, 'check'],
+  [0.74, 0.74, 0.7, 0xa9b9d2, 'shirt'],
+  // Mrs Park: the twins' school shirts, one size, two names in the
+  // collars, and three lengths of quilting cotton washed before cutting,
+  // in the green of the delivery door, the red of cheese wax and an orange.
+  [0.79, 0.5, 0.48, 0xdfe6f2, 'shirt'],
+  [0.815, 0.5, 0.48, 0xdfe6f2, 'shirt'],
+  [0.86, 0.5, 0.46, 0x4f7a5a, 'plain'],
+  [0.9, 0.5, 0.46, 0xd63a3e, 'plain'],
+  [0.94, 0.5, 0.46, 0xf08a3c, 'plain'],
 ];
-const pegs = [];
-for (const [t, w] of washing) {
-  const dt = (w / 2 - 0.02) / span;
-  pegs.push(t - dt, t + dt);
-}
-// A peg stands 1.6 cm proud of the cord: a small visitor steps over it.
-function pegHeight(t) {
-  let h = 0;
-  for (const p of pegs) {
-    const d = Math.abs(t - p) * span;
-    if (d < 0.0075) h = Math.max(h, 0.016 * Math.min(1, (0.0075 - d) / 0.002));
+// The lower strand, 't' along it and 'u' metres further on.
+const lower = (t, u = 0) => strand(t + u / span, 0, new T.Vector3(), 2 * wheel);
+function garment(t, w, drop, c, style) {
+  const top = lower(t),
+    a = lower(t, -0.05),
+    b = lower(t, 0.05);
+  // The cloth is cut to hang from a level line: turn it to the slope of
+  // the cord where it is pegged, so that its hem lies along the cord.
+  add(hung(style), top.x, top.y + 0.006, top.z, w, drop, Math.min(drop, 1.321), c, weave(style), 0, 0, Math.atan2(b.y - a.y, b.x - a.x), 'linen');
+  const reach = (style === 'shirt' ? 0.29 : 0.418) * w;
+  for (const k of w > 0.2 ? [-1, 1] : [0]) {
+    const at = lower(t, k * reach);
+    clothesPeg(at.x, at.y + 0.008, at.z + 0.002);
   }
-  return h;
-}
-function garment(t, w, drop, c, kind) {
-  const top = strand(t, 0),
-    x = top.x,
-    y = top.y - cord,
-    z = top.z;
-  const peg = (u) => {
-    const at = strand(t + u / span, 0);
-    box(at.x, at.y + 0.004, z, 0.011, 0.066, 0.013, 0xc4a06d);
-    box(at.x, at.y - 0.012, z, 0.012, 0.005, 0.016, 0x9c8a6b);
-  };
-  peg(-(w / 2 - 0.02));
-  peg(w / 2 - 0.02);
-  if (kind === 'apron') {
-    box(x, y - drop / 2, z, w, drop, 0.006, c);
-    box(x, y - 0.03, z + 0.004, w, 0.05, 0.004, 0xb9a983);
-    for (const s of [-1, 1]) line(x + s * (w / 2 - 0.02), y - 0.04, z, x + s * (w / 2 + 0.03), y - 0.5, z + 0.01, 0.006, 0xb9a983);
-    // Ink where a hand is wiped, at the hip, and a pocket for a line gauge.
-    box(x + 0.17, y - 0.34, z + 0.004, 0.14, 0.2, 0.002, 0x2b2a2c);
-    box(x - 0.12, y - 0.42, z + 0.004, 0.22, 0.16, 0.003, 0xc2b38f);
-    box(x - 0.08, y - 0.37, z + 0.006, 0.014, 0.12, 0.003, 0x8a8b8d);
-  } else if (kind === 'dress') {
-    box(x, y - 0.18, z, w * 0.62, 0.36, 0.006, c);
-    box(x, y - 0.62, z, w, 0.56, 0.006, c);
-    for (const s of [-1, 1]) box(x + s * w * 0.36, y - 0.08, z, 0.09, 0.16, 0.005, c, 'white', 0, 0, s * 0.5);
-  } else if (kind === 'sock') {
-    box(x, y - drop / 2 + 0.03, z, w * 0.8, drop - 0.06, 0.01, c);
-    box(x + 0.035, y - drop + 0.03, z, w * 0.9, 0.07, 0.012, c);
-    box(x, y - 0.02, z, w * 0.82, 0.04, 0.011, 0x5e5d59);
-  } else if (kind === 'shirt' || kind === 'stripe') {
-    // Pegged by the hem, hanging upside down, as shirts are.
-    const body = drop * 0.82;
-    if (kind === 'shirt') box(x, y - body / 2, z, w * 0.82, body, 0.006, c);
-    else
-      for (let k = 0; k < 9; k++)
-        box(x, y - (body / 9) * (k + 0.5), z, w * 0.82, body / 9 + 0.001, 0.006, k % 2 ? 0xe8e3d6 : 0x2c3557);
-    for (const s of [-1, 1])
-      box(x + s * w * 0.48, y - body + 0.04, z, w * 0.2, w * 0.34, 0.005, kind === 'shirt' ? c : 0x2c3557, 'white', 0, 0, s * 0.35);
-    box(x, y - body - 0.012, z, w * 0.3, 0.04, 0.007, kind === 'shirt' ? 0xdedbd0 : 0xe8e3d6);
-  } else if (kind === 'sheet') {
-    // Folded once over the cord: two layers, the near one a little shorter,
-    // and the hem darker where it is still wet.
-    box(x, y - drop / 2, z - 0.006, w, drop, 0.004, c);
-    box(x, y - drop * 0.46, z + 0.006, w * 0.99, drop * 0.92, 0.004, c);
-    box(x, y - drop + 0.05, z - 0.006, w, 0.1, 0.005, 0xc9c4b8);
-  } else if (kind === 'johns') {
-    // Pegged at the waist, the legs hanging apart, ribbed cuffs.
-    box(x, y - 0.17, z, w, 0.34, 0.006, c);
-    for (const s of [-1, 1]) {
-      box(x + s * w * 0.24, y - 0.34 - (drop - 0.34) / 2, z, w * 0.4, drop - 0.34, 0.006, c, 'white', 0, 0, s * 0.04);
-      box(x + s * w * 0.26, y - drop + 0.03, z, w * 0.38, 0.06, 0.007, 0xc4b79b);
-    }
-    for (let k = 0; k < 4; k++) box(x, y - 0.06 - 0.05 * k, z + 0.004, 0.012, 0.012, 0.002, 0xf0ece2);
-  } else box(x, y - drop / 2, z, w, drop, 0.004, c);
+  if (w > 1.2) clothesPeg(top.x, top.y + 0.008, top.z + 0.003);
 }
 
 // ---- What is built ------------------------------------------------------------
@@ -301,7 +252,7 @@ export function lineFloor(x, z, from, h) {
   if (!at) return;
   const [t, p] = at;
   if (Math.abs(z - p.z) > 0.05 || !near(p.y, from)) return;
-  return p.y + cord + pegHeight(t);
+  return p.y + cord;
 }
 let parapetTop = 14.341;
 const top = () => parapetTop;
@@ -388,7 +339,7 @@ export function lineTick(p, feet, h, dt, time) {
     return;
   }
   const [t, c] = at;
-  const top = c.y + cord + pegHeight(t);
+  const top = c.y + cord;
   if (Math.abs(feet - top) > 0.03) {
     state.lastZ = state.lastPz = null;
     return;
