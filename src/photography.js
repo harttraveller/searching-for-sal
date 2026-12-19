@@ -2,9 +2,10 @@ import { focused, opticsPass } from './lens.js';
 import * as T from 'three';
 import { hourFilm } from './weather.js';
 
-// Optional print-like colour steps, selected at load. The HUD and text
-// outside the scene stay at the display's normal resolution.
-const pixelArt = typeof location !== 'undefined' && new URLSearchParams(location.search).has('pixel');
+// Use the URL as an initial setting. Changing it in play needs only a
+// uniform update, so both views share the same world and camera.
+const pixelOption = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('pixel');
+export const pixelArt = { enabled: pixelOption !== null && !/^(0|false|off)$/i.test(pixelOption) };
 
 // Use the camera depth buffer in metres. Reconstruct the normal from the
 // nearer of two neighbours at silhouettes to avoid a halo on thin railings.
@@ -110,15 +111,27 @@ const develop =
  uniform sampler2D light;
  uniform vec2 edges;
  uniform float shafts;
+ uniform float cellSize;
  void main(){
-  vec3 base=developLens(texture2D(frame,v).rgb);
-  vec3 lightSum=texture2D(light,v).rgb*2.;
+  // Sample the entire exposure at the centre of the same square. If
+  // even one of focus, shadows or edges uses v, detail leaks between cells.
+  vec2 cell=floor(gl_FragCoord.xy/cellSize);
+  vec2 uv=cellSize>1. ? (cell+.5)*cellSize*pixel : v;
+  vec3 base=texture2D(frame,uv).rgb;
+  if(cellSize>2.){
+    // Prefilter wider cells so thin rails and wires survive a slow pan.
+    vec2 q=pixel*(cellSize*.25);
+    base=.25*(texture2D(frame,uv-q).rgb+texture2D(frame,uv+q).rgb+
+              texture2D(frame,uv+vec2(q.x,-q.y)).rgb+texture2D(frame,uv+vec2(-q.x,q.y)).rgb);
+  }
+  base=developLens(base,uv);
+  vec3 lightSum=texture2D(light,uv).rgb*2.;
   float halo=0.;
   vec2 axis=vec2(1.,0.);
   for(int i=0;i<10;i++){
     axis=mat2(-.737,.675,-.675,-.737)*axis;
-    lightSum+=texture2D(light,v+axis*pixel*(1.15+float(i)*.166)).rgb;
-    halo+=texture2D(light,v+axis*pixel*(3.+1.51*float(i))).b;
+    lightSum+=texture2D(light,uv+axis*pixel*(1.15+float(i)*.166)).rgb;
+    halo+=texture2D(light,uv+axis*pixel*(3.+1.51*float(i))).b;
   }
   vec3 masks=lightSum/12.;
   vec3 warm=vec3(1.,.695,.377);
@@ -127,7 +140,7 @@ const develop =
   // edge is a little lighter than its faces, and a corner where dust
   // gathers a little darker. Far off, or out of focus, there is no edge
   // to see.
-  ivec2 here=ivec2(gl_FragCoord.xy);
+  ivec2 here=ivec2(cellSize>1. ? (cell+.5)*cellSize : gl_FragCoord.xy);
   vec3 p=texelAt(here);
   if(-p.z<22.&&lensBlur<.98){
     float reach=-p.z*extent.y*pixel.y*4.5;
@@ -141,15 +154,13 @@ const develop =
   col=clamp(col,0.,1.);
   col=mix(col,col*col*(3.-2.*col),vec3(.25,.24,.2));
   col+=vec3(.006,.017,.031)*(1.-col)*(1.-col);
-  ${pixelArt ? `
-  // A two-pixel grid, softened with the original sample to protect
-  // fine strokes. Preserve more tones in the street's dark corners.
-  vec2 cell=floor(gl_FragCoord.xy*.5);
-  vec3 block=texture2D(frame,(2.*cell+1.)*pixel).rgb;
-  col+=.57*(block-base)*(1.-lensBlur);
-  float screen=dot(mod(cell,2.),vec2(.5,.25));
-  col=pow(floor(sqrt(clamp(col,0.,1.))*39.+screen+.125)/39.,vec3(2.));
-  ` : 'col+=.011*(random(gl_FragCoord.xy)-.5);'}
+  if(cellSize>1.){
+    // Ordered dither in the pixel grid. Use more tones in the shadows.
+    vec2 b=mod(cell,2.);
+    float dither=(2.*abs(b.x-b.y)+b.y-1.5)*.165;
+    vec3 tone=floor(sqrt(clamp(col,0.,1.))*24.+.5+dither)/24.;
+    col=tone*tone;
+  }else col+=.011*(random(gl_FragCoord.xy)-.5);
   gl_FragColor=vec4(col,1.);
  }
 `;
@@ -196,6 +207,7 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     reversed: { value: reverse ? 1 : 0 },
     extent: { value: new T.Vector2() },
     pixel: { value: new T.Vector2() },
+    cellSize: { value: 1 },
     toLight: { value: new T.Matrix4() },
     source: { value: new T.Vector3() },
     shade: { value: shadow.depthTexture },
@@ -236,6 +248,7 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix) {
     const range = 2 * Math.tan((eye.fov * Math.PI) / 360);
     common.planes.value.set(eye.near, eye.far);
     common.pixel.value.set(1 / w, 1 / h);
+    common.cellSize.value = pixelArt.enabled ? Math.max(2, Math.round(h / 300)) : 1;
     common.extent.value.set(range * eye.aspect, range);
     common.toLight.value.multiplyMatrices(sunMatrix, eye.matrixWorld);
     common.source.value.copy(sun).transformDirection(eye.matrixWorldInverse);

@@ -394,7 +394,7 @@ export async function gamePage(browser, { reload = false, width = 1600, height =
   return page;
 }
 
-// views: { name, mode: 'walk'|'fly', x, y, z, yaw, pitch, n, level, t, hour, settle, step }
+// views: { name, mode: 'walk'|'fly', x, y, z, yaw, pitch, n, level, t, hour, pixel, settle, step }
 export async function shoot(page, view, dir = shotsDir, { quality } = {}) {
   const v = { mode: 'walk', n: 0, level: 0, pitch: 0, settle: 900, ...view };
   const state = await page.evaluate(async (v) => {
@@ -403,6 +403,7 @@ export async function shoot(page, view, dir = shotsDir, { quality } = {}) {
     c.ui(!!v.ui);
     if (v.t !== undefined) c.time(v.t);
     if (Number.isFinite(v.hour)) c.hours.setHour(v.hour);
+    c.setPixelArt?.(v.pixel === true);
     const s =
       v.mode === 'visit'
         ? c.visit(v.d, v.i, v.scale ?? 1, v.n ?? v.d)

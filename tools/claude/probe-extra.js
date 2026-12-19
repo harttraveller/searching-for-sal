@@ -111,6 +111,7 @@ import { slim as claudeSlim } from './visibility.js';
       day,
     },
     errors: () => window.__claudeErrors || [],
+    setPixelArt,
     ready: () => tryGet(() => ready, false),
     // Freeze the game loop so only our draws reach the canvas.
     hold(on = true) {

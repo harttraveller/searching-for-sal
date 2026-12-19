@@ -22,6 +22,7 @@ Find the cabbie in a yellow checked shirt and a flat cap. Click Sal’s portrait
 | Z, double-click or a two-finger click | Look closer, ×3. The wheel goes on to ×5 and ×9 and back. Z again lets go. |
 | H | Ask a neighbor, then reveal the place, then show directions. Press again to hide the route. |
 | V | Hide or restore the interface |
+| P | Toggle pixel art |
 | R | Return to the start without moving Sal |
 | M | Toggle the city soundscape |
 | Menu | Pause, toggle street motion, read the controls or start a new search |
@@ -46,7 +47,7 @@ The [December field report review](notes/report-review.md) links each of the fir
 
 ## Exploring the block
 
-For a subtle pixel-art treatment, open `index.html?pixel`. Leave off `?pixel` for the regular view.
+Press **P** or choose **Pixel art** in the pause menu to switch views mid-game. To start in pixel art, open `index.html?pixel` or add `&pixel` to an existing query such as `?debug&pixel`.
 
 Try Q three times. You can walk at 1.75 m, 34 cm, 7 cm and 8 mm. Motion and sound slow down as you get smaller. The search timer and daylight cycle keep the same pace at all four sizes. Audio starts on the first movement or look gesture. Press M to mute it. The [recording credits and edit list](docs/field-recordings.md) cover the CC0 New York soundwalk, subway, café and other location sounds.
 

@@ -551,6 +551,9 @@ dialog strong {
   touch-action: none;
   cursor: crosshair;
 }
+#view.pixel-art {
+  image-rendering: pixelated;
+}
 #loading {
   position: absolute;
   inset: 0;

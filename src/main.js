@@ -19,6 +19,7 @@ import { withinReach, beyondReach, nearly, activate } from './touch.js';
 import { knuckle } from './knock.js';
 import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
+import { pixelArt } from './photography.js';
 import { stepMotion } from './footstep.js';
 import { fineFits, fineFooting } from './contact.js';
 import { railFloor, trainStep, railPrompt, railUse } from './railway.js';
@@ -75,6 +76,12 @@ const $ = (s) => document.querySelector(s),
   audio = soundscape(),
   strideMotion = stepMotion(audio.land, reduced),
   climb = ladderControl($('#climb'));
+function setPixelArt(enabled) {
+  pixelArt.enabled = enabled;
+  view.classList.toggle('pixel-art', enabled);
+}
+setPixelArt(pixelArt.enabled);
+const pixelLabel = () => 'Pixel art · ' + (pixelArt.enabled ? 'On' : 'Off');
 const modes = ['Easy', 'Medium', 'Hard'],
   heights = [1.75, 0.34, 0.07, 0.008],
   sizes = [1.73, 0.316, 0.064];
@@ -847,6 +854,7 @@ fieldNotes({
       sound: $('#audio').title === 'Mute sound', heard: audio.heard(),
       motion: streetMotion,
       focus: lens.enabled,
+      pixel: pixelArt.enabled,
       quality,
       climbing: climb.active,
     };
@@ -996,7 +1004,8 @@ function show(which) {
       row('level', 'Difficulty · ' + modes[difficulty], 'levels') +
       row('home', 'Back to where you started', 'back') +
       row('motion', 'Street motion · ' + (streetMotion ? 'On' : 'Off'), 'clock') +
-      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus');
+      row('lens', 'Close focus · ' + (lens.enabled ? 'On' : 'Off'), 'focus') +
+      row('pixel', pixelLabel(), 'pixel');
   } else if (which === 'level') {
     content.innerHTML =
       '<h2>Difficulty</h2><p>Each one starts a new search.</p>' +
@@ -1024,7 +1033,7 @@ function show(which) {
       '<p><strong>Q</strong> makes you smaller and <strong>E</strong> larger: 1.75 m, 34 cm, 7 cm, 8 mm. The street’s clock runs slower the smaller you are. At 7 cm you pass under a door. At 8 mm you fit the gap behind a baseboard.</p>' +
       '<p><strong>Z</strong>, a double click or a right click narrows the view for reading something across a room. The wheel changes its power. Do the same again to open it out.</p>' +
       '<p><strong>F</strong> or a click uses whatever the dot is on: a door, a drawer, a tap, a light switch, a lamp, a ladder, a bell, the payphone. The dot opens into a ring on a thing that will answer once you are nearer. On anything else F raps it with a knuckle. Tag Sal the same way. You have to be his size or smaller.</p>' +
-      '<p><strong>H</strong> asks a neighbor. A second press names the place, a third draws the way and a fourth hides it. V hides this frame, R takes you back to where you started and M is the sound.</p>' +
+      '<p><strong>H</strong> asks a neighbor. A second press names the place, a third draws the way and a fourth hides it. V hides this frame, P toggles pixel art, R takes you back to where you started and M is the sound.</p>' +
       '<p>On a touchscreen, walk with the left pad, swipe to look and tap to use or to tag.</p>' +
       primary('play', 'Resume');
   } else {
@@ -1066,6 +1075,12 @@ menu.onclick = (e) => {
     lens.enabled = !lens.enabled;
     show('menu');
     $('#content [data-do="lens"]').focus();
+  } else if (a === 'pixel') {
+    setPixelArt(!pixelArt.enabled);
+    notify(pixelLabel(), 1300);
+    drawView();
+    show('menu');
+    $('#content [data-do="pixel"]').focus();
   } else if (a === 'home') {
     reset();
     resume();
@@ -1114,6 +1129,10 @@ addEventListener('keydown', (e) => {
   // Walking off, changing size or reaching for the zoom leaves a door viewer.
   if (peep.on && /^(Key[WASDQEZR]|Arrow)/.test(e.code)) peep.on = null;
   if (e.code === 'KeyV') document.body.classList.toggle('unframed');
+  if (e.code === 'KeyP') {
+    setPixelArt(!pixelArt.enabled);
+    notify(pixelLabel(), 1300);
+  }
   if (e.code === 'KeyZ') zoom(zoomStep < 0 ? 0 : -1);
   if (e.code === 'KeyQ') resizeBody(1);
   if (e.code === 'KeyE') resizeBody(-1);

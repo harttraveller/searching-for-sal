@@ -150,6 +150,7 @@ body.unframed #fieldhud{display:none}
       t: +f.clock.toFixed(1),
       // The street slows when small, daylight keeps its own pace.
       hour: +f.hour.toFixed(5),
+      pixel: f.pixel,
     };
     return [
       '# ' + (lines[0] || 'A view, no words'),
@@ -166,7 +167,7 @@ body.unframed #fieldhud{display:none}
       f.at ? '- **Looking at:** x ' + fixed(f.at[0]) + ', y ' + fixed(f.at[1]) + ', z ' + fixed(f.at[2]) + ', ' + fixed(f.at[3], 2) + ' m away' : null,
       '- **Round:** ' + f.mode + ', Sal is "' + f.hide + '", ' + f.search + ' searched, ' + f.hints + ' hints' + (f.won ? ', found' : ''),
       '- **Street clock:** ' + fixed(f.clock, 1) + ' s',
-      '- **Settings:** sound ' + (f.sound ? 'on' : 'off') + ', street motion ' + (f.motion ? 'on' : 'off') + ', close focus ' + (f.focus ? 'on' : 'off') + ', picture quality ' + fixed(f.quality, 2) + (f.climbing ? ', climbing' : ''),
+      '- **Settings:** sound ' + (f.sound ? 'on' : 'off') + ', street motion ' + (f.motion ? 'on' : 'off') + ', close focus ' + (f.focus ? 'on' : 'off') + ', pixel art ' + (f.pixel ? 'on' : 'off') + ', picture quality ' + fixed(f.quality, 2) + (f.climbing ? ', climbing' : ''),
       // Each sound that reaches the listener: its name, the room it is made in, its level and its tone ceiling.
       f.sound ? '- **Heard:** ' + (f.heard.length ? f.heard.map(([key, room, gain, lp]) => key + ' (' + room + ') ' + gain + ' under ' + lp + ' Hz').join(', ') : 'nothing') : null,
       '- **Screen:** ' + innerWidth + ' × ' + innerHeight + ' at ' + devicePixelRatio + '×, picture ' + view.width + ' × ' + view.height + ', ' + hud.dataset.fps + ' fps',
