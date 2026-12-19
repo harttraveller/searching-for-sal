@@ -30,21 +30,48 @@ def near(pc, back=2500, fwd=1200):
             if s and all(s != t for _, t in found):
                 found.append((start + i - pc, s))
     return found
+def by_frame_pointer(frame, limit=48):
+    # The debugger cannot unwind the browser's own frames (it has no table
+    # for them), but the browser keeps frame pointers, in its compiled
+    # JavaScript too: follow them by hand.
+    found = []
+    try:
+        rbp = int(frame.read_register('rbp'))
+    except gdb.error:
+        return found
+    while rbp and len(found) < limit:
+        try:
+            older, ret = struct.unpack('<QQ', inf.read_memory(rbp, 16).tobytes())
+        except gdb.MemoryError:
+            break
+        if ret < 0x10000:
+            break
+        found.append(ret)
+        if older <= rbp:
+            break
+        rbp = older
+    return found
+def show(n, pc):
+    print('#%s 0x%x %s' % (n, pc, gdb.solib_name(pc) or ''))
+    for off, s in near(pc)[:14]:
+        print('      %+6d  %s' % (off, s[:110]))
 for th in inf.threads():
     if th.ptid[1] not in wanted:
         continue
     th.switch()
     print('==== thread', th.ptid[1], th.name)
     f = gdb.newest_frame()
+    last = f
     n = 0
-    while f is not None and n < 28:
-        pc = f.pc()
-        print('#%d 0x%x %s' % (n, pc, gdb.solib_name(pc) or ''))
-        for off, s in near(pc)[:14]:
-            print('      %+6d  %s' % (off, s[:110]))
+    while f is not None and f.pc() > 0x10000 and n < 28:
+        show(n, f.pc())
+        last = f
         try:
             f = f.older()
         except gdb.error as e:
             print('   (unwind stopped: %s)' % e)
             break
         n += 1
+    print('   -- by frame pointer from the last frame above')
+    for k, pc in enumerate(by_frame_pointer(last)):
+        show('fp%d' % k, pc)
