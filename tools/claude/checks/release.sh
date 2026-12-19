@@ -6,6 +6,7 @@
 # Writes tools/claude/out/release-HHMM.txt and prints it.
 cd "$(dirname "$0")/../../.." || exit 1
 T=$(date '+%H%M')
+mkdir -p tools/claude/out || exit 1
 O=tools/claude/out/release-$T.txt
 : > $O
 if [[ "$1" != "--no-reload" ]]; then
