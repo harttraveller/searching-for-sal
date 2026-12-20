@@ -1,4 +1,6 @@
+import { tubeRoofs } from './visibility.js';
 import {
+  capture,
   box,
   group,
   solid,
@@ -361,24 +363,26 @@ function express(side) {
 }
 function tube(len, skip = 0) {
   box(0, -0.001, 0, 0.043, 0.002, len, 0x8e562c, 'wood');
-  for (let i = -11; i <= 11; i++) {
-    const a = i * 0.19;
-    if (skip * Math.sin(a) > 0.641) continue;
-    box(
-      0.022 * Math.sin(a),
-      0.013 + 0.022 * Math.cos(a),
-      0,
-      0.00435,
-      0.0017,
-      len,
-      [0x895c41, 0x945239, 0x935539][(12 + i) % 3],
-      'white',
-      0,
-      0,
-      -a,
-      'metal',
-    );
-  }
+  const roof = capture(() => {
+    for (let i = -11; i <= 11; i++) {
+      const a = i * 0.19;
+      if (skip * Math.sin(a) > 0.641) continue;
+      box(
+        0.022 * Math.sin(a),
+        0.013 + 0.022 * Math.cos(a),
+        0,
+        0.00435,
+        0.0017,
+        len,
+        [0x895c41, 0x945239, 0x935539][(12 + i) % 3],
+        'white',
+        0,
+        0,
+        -a,
+        'metal',
+      );
+    }
+  });
   for (const s of [-1, 1]) {
     if (skip !== s) {
       box(s * 0.019, 0.004, 0, 0.003, 0.01, len, iron);
@@ -399,6 +403,7 @@ function tube(len, skip = 0) {
     box(0.0165 * s, 0.021, z, 0.0051, 0.00057, 0.0052, iron);
     ball(0.016 * s, 0.019, z, 0.004, 0.004, 0.004, 0xffc958, 'white', 'glow');
   }
+  return roof;
 }
 function exchange() {
   const mid = (westJunction + eastJunction) / 2;
@@ -482,7 +487,12 @@ export function underways() {
       if (id < 6) {
         const end = stops[id + 2] + 0.1145,
           top = z - 0.1145;
-        const run = (a, b, s = 0) => group(X, invert, (a + b) / 2, 0, () => tube(b - a, s));
+        const run = (a, b, s = 0) => {
+          let panels;
+          group(X, invert, (a + b) / 2, 0, () => { panels = tube(b - a, s); });
+          // Neither the cut-out at the crossing nor a chamber forms a closed arch.
+          if (!s) tubeRoofs.push({ x: X, y: invert, lo: a, hi: b, panels });
+        };
         if (end < crossing && top > crossing) {
           run(end, crossing - 0.021);
           run(crossing - 0.021, crossing + 0.021, east ? -1 : 1);

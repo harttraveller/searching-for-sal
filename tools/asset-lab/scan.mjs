@@ -7,6 +7,7 @@ import { read, images, functions, residents, sources } from './source.mjs';
 import { connect, patience } from '../claude/lib.mjs';
 
 const definitions = {};
+const geometry = process.argv.includes('--geometry');
 for (const file of sources()) {
   const code = read('src/' + file);
   for (const [name, node] of functions(code)) definitions[file.slice(0, -3) + '#' + name] = node.loc.start.line;
@@ -14,6 +15,12 @@ for (const file of sources()) {
 function instrument(file) {
   let code = read('src/' + file);
   if (file === 'render.js') {
+    if (geometry) {
+      const start = 'const slot = batch.count++ % 32;';
+      if (code.split(start).length !== 2) throw Error('Update asset placement hook');
+      code = code.replace(start, 'window.trace?.placement(id, batch); ' + start);
+      code += '\nglobalThis.__packProfiles = packProfiles;';
+    }
     code = code
       .replace(/(export function add\(.*?\) \{)/, '$1 window.trace?.part();')
       .replace(/(export function animateParts\(.*?\) \{)/, '$1 window.trace?.move();')
@@ -54,7 +61,7 @@ const bundle = await build({
   format: 'esm',
   bundle: true,
   write: false,
-  define: { RESIDENTS: residents() },
+  define: { RESIDENTS: residents(), REVIEW_GEOMETRY: JSON.stringify(geometry) },
   plugins: [
     {
       name: 'inventory',
@@ -94,7 +101,11 @@ try {
   await Promise.race([failure, page.waitForFunction(() => window.inventory, { timeout: patience })]);
   const inventory = await page.evaluate(() => window.inventory);
   const { records, parts, moves } = inventory;
-  writeFileSync('.local/lab/inventory.json', JSON.stringify({ definitions, ...inventory }));
+  if (geometry) {
+    const { rows, placements, assets } = inventory.review;
+    writeFileSync('.local/lab/geometry.json', JSON.stringify(inventory.review));
+    console.log(placements.length, 'batches and scene meshes,', assets.length, 'distinct geometries');
+  } else writeFileSync('.local/lab/inventory.json', JSON.stringify({ definitions, ...inventory }));
   console.log(
     Object.keys(definitions).length,
     'functions,',

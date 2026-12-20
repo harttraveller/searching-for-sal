@@ -1,4 +1,5 @@
 import { sunSampling } from './sunlight.js';
+import { bindDepthMap } from './depth-map.js';
 import { roomSun } from './weather.js';
 import * as T from 'three';
 
@@ -60,7 +61,7 @@ export function windowLight(renderer, scene) {
         sky = scene.background;
       scene.background = null;
       renderer.autoClear = false;
-      renderer.setRenderTarget(target);
+      bindDepthMap(renderer, target);
       renderer.clear();
       for (let i = 0; i < 2; i++) {
         camera.projectionMatrix.copy(maps[i]);

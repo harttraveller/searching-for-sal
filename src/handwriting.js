@@ -349,6 +349,10 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
     [thin, weight, bite, speck] = f.tool;
   if (p[5]) text = text.toUpperCase();
   if (f.typing) text = struck(text);
+  // These trial lines are clipped to an empty rectangle. Let the outer
+  // fillText wrapper measure them for atlas sizing. Keep hand-drawn symbols
+  // (current path) and textured pens (shared scratch pixels affect later ink).
+  if (habit?.fitting && !outline && !bite && !/[✓→←↑↓]/.test(text)) return;
   // Words and the gaps between them. A hand leaves a fair gap between
   // words whatever its space is drawn as (some faces' are a hair wide),
   // and joined hands a little more, so loops do not run words together.
@@ -575,7 +579,7 @@ export function write(c, text, x, y, options = {}) {
     rows.push(row);
   }
   const prior = habit;
-  habit = { mess, lean: options.lean ?? p[3] };
+  habit = { mess, lean: options.lean ?? p[3], fitting: options.fitting };
   // The left edge wanders down the page.
   const creep = r(-0.04, 0.1) * mess * em;
   let widest = 0;

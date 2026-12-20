@@ -2,9 +2,10 @@
 import { block } from '../../src/block.js';
 import { shops } from '../../src/shops.js';
 import { street } from '../../src/street.js';
-import { litter } from '../../src/life.js';
+import { animateStreet, litter } from '../../src/life.js';
 import { pigeons } from '../../src/pigeons.js';
-import { furnishSidewalk } from '../../src/characters.js';
+import { furnishSidewalk, person } from '../../src/characters.js';
+import { atmosphere } from '../../src/skyline.js';
 import { washLine } from '../../src/washline.js';
 import { duet } from '../../src/duet.js';
 import { underways } from '../../src/underways.js';
@@ -12,6 +13,8 @@ import { stationWorks } from '../../src/station.js';
 import { claudecode } from '../../src/claudecode.js';
 import { scene, preload, textures, shapes } from '../../src/render.js';
 import { inkwell } from '../../src/handwriting.js';
+import { geometryReview } from './geometry.js';
+import { trialProxies } from './proxy.js';
 
 const records = {},
   stack = [];
@@ -39,7 +42,12 @@ function argsFor(args) {
   return null;
 }
 const active = () => stack.at(-1)?.id;
+const review = REVIEW_GEOMETRY ? geometryReview(trialProxies) : null;
+const path = () => stack.map(x => x.id);
 window.trace = {
+  placement(id, batch) {
+    review.part(id, batch, path());
+  },
   enter(id, args, seed) {
     stack.push({ id, args, seed, parts, moves, children: 0, prior: active() });
   },
@@ -70,7 +78,10 @@ window.trace = {
     geometry[name] = stack.slice(-4).map((x) => x.id);
   },
 };
-scene.addEventListener('childadded', () => parts++);
+scene.addEventListener('childadded', ({ child }) => {
+  parts++;
+  review?.root(child, path());
+});
 await inkwell();
 await preload();
 await block(async () => {});
@@ -87,4 +98,10 @@ for (const build of [
   claudecode,
 ])
   build();
-window.inventory = { records, maps, geometry, parts, moves };
+if (review) {
+  globalThis.__packProfiles();
+  atmosphere();
+  animateStreet();
+  person('sal', 1.73, 0, 0, 0);
+}
+window.inventory = { records, maps, geometry, parts, moves, review: review?.finish(shapes, scene, records) };

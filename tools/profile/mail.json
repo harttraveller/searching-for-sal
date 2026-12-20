@@ -1,0 +1,13 @@
+[
+  {"name":"mail","x":-11.547,"z":7.6,"yaw":0,"pitch":0,"n":3,"level":-0.155},
+  {"name":"west-turn","x":-11.547,"z":7.6,"yaw":0,"pitch":0.18,"n":3,"level":-0.155,"pan":2.5},
+  {"name":"west-roof","x":-11.547,"z":2.4,"yaw":0.4,"pitch":1.14,"n":3,"level":-0.155,"pan":-1.4},
+  {"name":"east-return","x":22.897,"z":4.2,"yaw":3.14,"pitch":0.04,"n":3,"level":-0.155,"pan":0.55,"walk":true},
+  {"name":"junction","x":22.897,"z":-3.516,"yaw":3.14,"pitch":0.1,"n":3,"level":-0.155,"pan":-1.1,"walk":true},
+  {"name":"crossing","x":-11.547,"z":-3.46,"yaw":-1.57,"pitch":0.02,"n":3,"level":-0.155,"pan":0.4},
+  {"name":"entry","x":-11.547,"z":0.67,"yaw":0,"pitch":0.3,"n":3,"level":-0.155,"walk":true},
+  {"name":"off-axis","x":-11.544,"z":3.8,"yaw":1.2,"pitch":0.38,"n":3,"level":-0.155,"pan":-2.4},
+  {"name":"east-night","x":22.897,"z":-10.1,"yaw":0,"pitch":0.19,"n":3,"level":-0.155,"hour":22,"pan":-1.2},
+  {"name":"mail-zoom","x":-11.547,"z":7.6,"yaw":0.2,"pitch":0.72,"n":3,"level":-0.155,"zoom":1,"pan":0.51},
+  {"name":"pixel","x":-11.547,"z":7.6,"yaw":0,"pitch":0,"n":3,"level":-0.155,"pixel":true,"pan":0.2}
+]

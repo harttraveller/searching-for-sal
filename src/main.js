@@ -162,6 +162,7 @@ let markRoute,
   streetMotion = true,
   stride = 0,
   quality = 1,
+  resizePending = false,
   slow = 0;
 let joyX = 0,
   joyZ = 0;
@@ -820,6 +821,9 @@ $('#climb').onclick = () => {
 };
 // Quick notes and the live frame must use the same optical path.
 function drawView() {
+  // Updating the canvas size clears the drawing buffer. Pair it with the
+  // next draw, even for a paused menu or a note taken between frames.
+  if (resizePending) resize();
   const stepBack = peep.on && peep.aim();
   try {
     draw(clock);
@@ -967,6 +971,7 @@ function resize() {
     Math.min(devicePixelRatio, Math.sqrt(2150000 / (innerWidth * innerHeight))) * quality,
   );
   renderer.setSize(innerWidth, innerHeight, false);
+  resizePending = false;
 }
 // A fault in one part of a frame costs that part, never the picture or the
 // controls. Each part reports its first fault. The loop itself cannot stop.
@@ -1024,7 +1029,7 @@ function frame(now) {
         slow = Math.max(0, slow + (now - last > 39 ? 1 : -2));
         if (slow > 85) {
           quality *= 0.84;
-          resize();
+          resizePending = true;
           slow = 0;
         }
       }
@@ -1182,7 +1187,7 @@ $('#screen').onclick = () =>
   document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 document.onfullscreenchange = () =>
   ($('#screen').innerHTML = icon(document.fullscreenElement ? 'exit' : 'full'));
-addEventListener('resize', resize);
+addEventListener('resize', () => { resizePending = true; });
 addEventListener('blur', clearKeys);
 document.onvisibilitychange = () => {
   clearKeys();

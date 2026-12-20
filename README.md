@@ -104,6 +104,8 @@ The [art studies](docs/studies.md) describe the photographs used for reference a
 
 Run `npm run assets` and open [Asset Studio](http://127.0.0.1:4748/). Only the selected model is built. Set `ASSET_PORT` to change the port.
 
+For new models and simplification work, follow the [asset creation skill](skills/create-assets/SKILL.md). The [geometry review](tools/profile/README.md#asset-review) measures shared surfaces across builders and checks cheaper alternatives.
+
 - Press **/** or click **Browse**. Search by name, file or function. Filter by category, motion, actions or review status. **Hide simple parts** skips static builders with fewer than four parts. Use **↑** and **↓** then **Enter** to open a result. Outside search, **←** and **→** cycle through the filtered list. **Clear** resets the filters.
 - Press **P** to pass or **F** to fail. Each mark saves immediately and opens the next unreviewed match. The footer shows how many are left. **Backspace** undoes the last mark and returns to that asset. Use the status menu to change or clear a mark without advancing.
 - In **Browse**, combine **Unreviewed**, **Passed** or **Failed** with the other filters. When reviewing a specific set of marks, P and F advance through that set. Existing **Reviewed** and **Revisit** marks remain separate.

@@ -1,3 +1,4 @@
+import { differences, replay } from './exact.mjs';
 import { summarize, hotspots } from './stats.mjs';
 import { compare, summary } from './report.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, unlinkSync } from 'node:fs';
@@ -8,15 +9,21 @@ import { parseArgs } from 'node:util';
 import { createRequire, SourceMap } from 'node:module';
 
 const { values } = parseArgs({ options: {
-  'build-only': { type: 'boolean' }, 'no-cpu': { type: 'boolean' }, frames: { type: 'string', default: '90' },
+  'build-only': { type: 'boolean' }, 'no-cpu': { type: 'boolean' }, frames: { type: 'string' },
   views: { type: 'string' }, out: { type: 'string' }, baseline: { type: 'string' },
-  help: { type: 'boolean' },
+  help: { type: 'boolean' }, exact: { type: 'boolean' }, 'cpu-canvas': { type: 'boolean' }, assets: { type: 'boolean' },
 } });
 if (values.help) {
-  console.log('node tools/profile/run.mjs [--build-only] [--no-cpu] [--frames 90] [--views views.json] [--out NEW_DIR] [--baseline OLD_DIR]');
+  console.log('node tools/profile/run.mjs [--build-only | --exact [--cpu-canvas] [--assets]] [--no-cpu] [--frames N] [--views views.json] [--out NEW_DIR] [--baseline OLD_DIR]');
+  console.log('Defaults to 90 timing frames or 6 exact frames per view.');
   process.exit();
 }
-const frames = Number(values.frames);
+if (values.exact && values['build-only']) throw Error('Exact replay needs a browser');
+if (values.assets && !values.exact) throw Error('Use --assets with --exact to keep per-draw tracking out of timings');
+const cpuCanvas = !!values['cpu-canvas'];
+if (cpuCanvas && !values.exact) throw Error('Use --cpu-canvas only for exact replays');
+const frames = Number(values.frames ?? (values.exact ? 6 : 90));
+const sceneView = input => ({ t: 35.2, hour: 17.18, motion: true, pixel: false, ...input });
 if (!Number.isSafeInteger(frames) || frames < 2) throw Error('Expected at least two frames');
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
 const views = values.views ? read(values.views) : [
@@ -38,14 +45,36 @@ const save = (name, data) => writeFileSync(join(dir, name), JSON.stringify(data)
 function build(mode) {
   execFileSync(process.execPath, ['build.mjs', '--profile', dir, mode], { stdio: 'inherit' });
 }
-const start = performance.now();
-build('release');
-const report = { build: read(join(dir, 'build.json')), wallMs: performance.now() - start, frames, sampling: !values['no-cpu'], scenes: [] };
-unlinkSync(join(dir, 'release.html'));
-save('report.json', report);
-console.log('Packaged in ' + Math.round(report.wallMs) + ' ms');
+if (values.exact) {
+  const previous = baseline && read(join(baseline, 'exact.json'));
+  const result = await capture();
+  save('exact.json', result);
+  if (previous) {
+    const diff = differences(result, previous);
+    save('differences.json', diff);
+    console.log(diff.length, 'of', result.rows.length, 'frames differ', diff.slice(0, 5));
+    if (diff.length) process.exitCode = 1;
+  }
+} else {
+  await profile();
+}
 
-async function capture() {
+async function profile() {
+  const start = performance.now();
+  build('release');
+  const report = { build: read(join(dir, 'build.json')), wallMs: performance.now() - start, frames, sampling: !values['no-cpu'], scenes: [] };
+  unlinkSync(join(dir, 'release.html'));
+  save('report.json', report);
+  console.log('Packaged in ' + Math.round(report.wallMs) + ' ms');
+  if (!values['build-only']) await capture(report);
+  if (baseline) report.delta = await compare(report, dir, baseline);
+  save('report.json', report);
+  const output = summary(report);
+  writeFileSync(join(dir, 'summary.txt'), output);
+  console.log(output);
+}
+
+async function capture(report) {
   const require = createRequire(resolve('tools/claude/package.json'));
   const puppeteer = require('puppeteer-core');
   const executablePath = process.env.CLAUDE_CHROME || [
@@ -54,19 +83,33 @@ async function capture() {
   ].find(existsSync);
   if (!executablePath) throw Error('Set CLAUDE_CHROME to a Chrome or Chromium executable');
   const mainLines = readFileSync('src/main.js', 'utf8').split('\n').length;
-  build('runtime');
-  const map = report.sampling && new SourceMap(read(join(dir, 'game.js.map')));
+  const mode = values.exact ? 'exact' : 'runtime';
+  build(mode);
+  const map = report?.sampling && new SourceMap(read(join(dir, 'game.js.map')));
   const browser = await puppeteer.launch({
     executablePath, pipe: true, protocolTimeout: 900000,
     defaultViewport: { width: 1280, height: 720, deviceScaleFactor: 1 },
-    args: ['--enable-precise-memory-info', '--enable-gpu', ...(process.platform === 'darwin' ? ['--use-angle=metal'] : [])],
+    args: [
+      '--enable-precise-memory-info', '--enable-gpu',
+      ...(process.platform === 'darwin' ? ['--use-angle=metal'] : []),
+      ...(cpuCanvas ? ['--disable-accelerated-2d-canvas'] : []),
+    ],
   });
   try {
-    report.chrome = await browser.version();
+    const chrome = await browser.version();
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', e => { console.error(e); errors.push(String(e)); });
     page.on('console', m => { if (m.type() === 'error') { console.error(m.text()); errors.push(m.text()); } });
+    if (values.exact) {
+      const settings = { chrome, frames, views: views.map(sceneView) };
+      if (cpuCanvas) settings.cpuCanvas = true;
+      if (values.assets) await page.evaluateOnNewDocument(() => { window.measureBatches = true; });
+      const result = await replay(page, dir, settings, errors);
+      if (values.assets) save('assets.json', { frames, views, batches: await page.evaluate(() => window.salProfile.assets()) });
+      return result;
+    }
+    report.chrome = chrome;
     const cdp = await page.createCDPSession();
     await cdp.send('Profiler.enable');
     const begin = () => report.sampling && cdp.send('Profiler.start');
@@ -93,7 +136,7 @@ async function capture() {
     save('report.json', report);
     await page.evaluate(() => document.querySelector('#audio').click());
     for (const [i, input] of views.entries()) {
-      const view = { t: 35.2, hour: 17.18, motion: true, pixel: false, ...input };
+      const view = sceneView(input);
       const before = await page.evaluate(v => window.salProfile.prepare(v), view);
       await page.screenshot({ path: join(dir, i + '.png') });
       await begin();
@@ -106,12 +149,6 @@ async function capture() {
     }
   } finally {
     await browser.close();
-    unlinkSync(join(dir, 'runtime.html'));
+    unlinkSync(join(dir, mode + '.html'));
   }
 }
-if (!values['build-only']) await capture();
-if (baseline) report.delta = await compare(report, dir, baseline);
-save('report.json', report);
-const output = summary(report);
-writeFileSync(join(dir, 'summary.txt'), output);
-console.log(output);

@@ -35,14 +35,14 @@ export function cell(key, aspect, paint) {
 // A paper in someone's hand, wrapped to the cell; '|' breaks a line.
 export function note(key, who, text, aspect = 0.75, px = 26, tool = '') {
   cell(key, aspect, (c, w, h) => {
-    const paint = (size) =>
-      write(c, text, w * 0.07, size * 1.2, { who, px: size, width: w * 0.86, color: '#ffffff', tool });
+    const paint = (size, fitting) =>
+      write(c, text, w * 0.07, size * 1.2, { who, px: size, width: w * 0.86, color: '#ffffff', tool, fitting });
     c.save();
     c.beginPath();
     c.rect(0, 0, 0, 0);
     c.clip();
     let size = px;
-    while (size > 8 && paint(size).bottom + size * 0.42 > h) size--;
+    while (size > 8 && paint(size, true).bottom + size * 0.42 > h) size--;
     c.restore();
     paint(size);
   });

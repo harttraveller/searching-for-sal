@@ -1,4 +1,7 @@
+import { indexSurface } from './index-surface.js';
+import { poolSurfaceAttributes } from './pool-surface.js';
 import { sunWidth, sunHeight, sunSampling } from './sunlight.js';
+import { bindDepthMap } from './depth-map.js';
 import { actorWidth, footfallUniforms, footfallShader, paintFootfalls } from './footfalls.js';
 import { pen } from './handwriting.js';
 import {shelve,trimDistant,readNearby} from './prints.js';
@@ -1956,6 +1959,10 @@ function packProfiles() {
 // Batch the pieces independently of the street's lighting and shadow maps.
 export function assemble() {
   packProfiles();
+  // Rounded boxes passed the image replays. Extrusions did not, even
+  // with byte-identical vertex data and unchanged triangle order.
+  for (const geometry of Object.values(shapes)) if (geometry?.type === 'RoundedBoxGeometry') indexSurface(geometry);
+  poolSurfaceAttributes(shapes);
   const mats = new Map(),
     built = new Map();
   for (const [id, { kind, map, mode, count, pages, drivers, room }] of batches) {
@@ -2018,7 +2025,7 @@ export function assemble() {
 // programs are the ones the shadow pass, the camera pass and the mirrors
 // share, because all of those draw into a target with the same encoding.
 export async function warm(report, breathe) {
-  renderer.setRenderTarget(shadow);
+  bindDepthMap(renderer, shadow);
   const waiting = [...renderer.compile(scene, sunEye)];
   renderer.setRenderTarget(null);
   // Without the extension a program can only say it is ready by finishing,
@@ -2051,8 +2058,8 @@ function sunlight() {
 // The strongest ceiling lamps of every room cast shadows. Each has a tile
 // of one depth atlas, the view straight down from the lamp through a 120
 // degree lens, drawn once with only its own room's pieces in the scene.
-// 160 texels a tile, sixteen tiles a row: about 2.7 MB a row of tiles
-// (16-bit depth and the 8-bit colour the target must carry).
+// 160 texels a tile, sixteen tiles a row. Each row uses 800 KiB of
+// 16-bit depth, plus 400 KiB of colour on the compatibility path.
 const lampTile = 160,
   lampColumns = 16,
   lampLens = new T.PerspectiveCamera(120, 1, 0.28, 12),
@@ -2064,9 +2071,44 @@ const lampTile = 160,
 lampLens.up.set(0, 0, -1);
 taskLens.up.copy(lampLens.up);
 let lampTarget = null;
+// Each batch belongs to one section, but several sections can share
+// a room. Gather the original meshes in scene order for tie-breaking.
+// These temporary lists neither reparent meshes nor allocate new scenes.
+function lampRooms(children) {
+  const lists = new Map(), members = new Map();
+  const key = (x, z, layer) => x + ',' + z + ',' + layer;
+  for (const s of sections) {
+    const layer = s.level === 'home' ? 1 : s.level === 'shop' ? 0 : s.level;
+    const id = key(s.x, s.z, layer);
+    if (!lists.has(id)) lists.set(id, []);
+    for (const m of s.meshes) members.set(m, lists.get(id));
+  }
+  for (const m of children) members.get(m)?.push(m);
+  return (x, z, layer) => lists.get(key(x, z, layer)) ?? [];
+}
 function lampShadows() {
   const casters = shadowCasters();
   if (!casters.length) return;
+  const children = scene.children,
+    shown = children.map((o) => o.visible),
+    auto = scene.matrixWorldAutoUpdate,
+    clear = renderer.autoClear,
+    sky = scene.background;
+  // This synchronous bake only moves the cameras. Three updates those
+  // separately, even with automatic scene matrix updates disabled.
+  if (auto) scene.updateMatrixWorld();
+  scene.matrixWorldAutoUpdate = false;
+  try {
+    drawLampTiles(casters, shown, lampRooms(children));
+  } finally {
+    scene.children = children;
+    children.forEach((o, i) => (o.visible = shown[i]));
+    scene.matrixWorldAutoUpdate = auto;
+    renderer.autoClear = clear;
+    scene.background = sky;
+  }
+}
+function drawLampTiles(casters, shown, room) {
   // The lamps' tiles fill the first rows; the last sixteen rows hold what
   // stands over each floor, seen from below and from above (underMaps,
   // below). A card that cannot hold an atlas that tall gets the view from
@@ -2104,23 +2146,19 @@ function lampShadows() {
   lampLens.updateMatrixWorld();
   common.lampView.value.multiplyMatrices(lampLens.projectionMatrix, lampLens.matrixWorldInverse);
   common.lampAtlas.value.set(lampColumns, rows, lampTile, both ? 1 : 0);
-  // Show only the rooms, and remember what was shown.
-  const shown = scene.children.map((o) => o.visible);
-  for (const o of scene.children) o.visible = false;
-  const layerOf = (s) => (s.level === 'home' ? 1 : s.level === 'shop' ? 0 : s.level);
-  const clear = renderer.autoClear,
-    sky = scene.background;
+  const children = scene.children;
+  for (const o of children) o.visible = false;
   scene.background = null;
   renderer.autoClear = false;
-  renderer.setRenderTarget(lampTarget);
+  bindDepthMap(renderer, lampTarget);
   renderer.clear();
   for (const lamp of casters) {
     const [x, y, z] = lamp.at,
       storey = lamp.row >> 3,
       side = x < 5.675 ? -4 : 15.35,
       centre = 2 - 10 * Math.round((2 - z) / 10);
-    const mine = sections.filter((s) => s.x === side && s.z === centre && (lamp.stairs ? s.level === 'stairs' : layerOf(s) === storey));
-    for (const s of mine) for (const m of s.meshes) m.visible = true;
+    scene.children = room(side, centre, lamp.stairs ? 'stairs' : storey);
+    for (const m of scene.children) m.visible = true;
     const fine = lamp.detail < strips * 8,
       lens = fine ? taskLens : lampLens,
       size = fine ? 2 * lampTile : lampTile,
@@ -2143,9 +2181,10 @@ function lampShadows() {
         renderer.render(scene, sideLens);
       }
     }
-    for (const s of mine) for (const m of s.meshes) m.visible = false;
+    for (const m of scene.children) m.visible = false;
   }
   if (streetRows) {
+    scene.children = children;
     // Layer one is the exterior shell and street furniture. Keep moving
     // parts out of this one-time bake. Clip below the decorative collar
     // to keep it from projecting a hard black disc directly under the post.
@@ -2167,11 +2206,8 @@ function lampShadows() {
     }
     for (const o of scene.children) o.visible = false;
   }
-  underMaps(lampRows * lampTile, layerOf, both);
+  underMaps(lampRows * lampTile, room, both);
   lampTarget.viewport.set(0, 0, lampColumns * lampTile, rows * lampTile);
-  scene.children.forEach((o, i) => (o.visible = shown[i]));
-  renderer.autoClear = clear;
-  scene.background = sky;
   common.lampShade.value = lampTarget.depthTexture;
 }
 // What stands over each point of a room. Every storey of every house is
@@ -2198,7 +2234,7 @@ const underTop = 1.8,
   overLens = new T.OrthographicCamera(-5.65, 5.65, 5.05, -5.05, 0.001, underTop);
 underLens.up.set(0, 0, -1);
 overLens.up.set(0, 0, -1);
-function underMaps(base, layerOf, both) {
+function underMaps(base, room, both) {
   const tile = 2 * lampTile,
     down = base + (both ? 4 * tile : 0);
   for (let row = 0; row < 32; row++) {
@@ -2209,8 +2245,8 @@ function underMaps(base, layerOf, both) {
       side = east ? 15.35 : -4,
       x = east ? 20.9 : -9.55,
       y = floors[storey] + underTop;
-    const mine = sections.filter((s) => s.x === side && s.z === centre && layerOf(s) === storey);
-    for (const s of mine) for (const m of s.meshes) m.visible = true;
+    scene.children = room(side, centre, storey);
+    for (const m of scene.children) m.visible = true;
     underLens.position.set(x, y, centre);
     underLens.lookAt(x, y - 1, centre);
     underLens.updateMatrixWorld();
@@ -2225,7 +2261,7 @@ function underMaps(base, layerOf, both) {
       renderer.setRenderTarget(lampTarget);
       renderer.render(scene, overLens);
     }
-    for (const s of mine) for (const m of s.meshes) m.visible = false;
+    for (const m of scene.children) m.visible = false;
   }
 }
 // Keep the same casters as the first bake, including roofs, yards and
@@ -2553,9 +2589,12 @@ export function draw(t) {
   }
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
   paintFootfalls(renderer, shadow, sun, hourUniforms.sunGain.value);
-  reflectedDetail(eye, common.resolution.value.y, rules.empty);
-  mirrors.refresh(frustum, !!lost);
-  eyeDetail(rules.empty);
-  photograph(scene, common.resolution.value);
-  allDetail();
+  try {
+    reflectedDetail(eye, common.resolution.value.y, rules.empty);
+    mirrors.refresh(frustum, !!lost);
+    eyeDetail(rules.empty);
+    photograph(scene, common.resolution.value);
+  } finally {
+    allDetail();
+  }
 }

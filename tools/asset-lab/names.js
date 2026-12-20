@@ -30,6 +30,8 @@ export const manual = {
 };
 export function idFor(key) {
   const [file, fn] = key.split('#');
+  // Preserve the four original shelf-item links following their extraction.
+  if (file === 'market/packages' && ['butter', 'carton', 'cup', 'eggs'].includes(fn)) return 'market/cold:' + fn;
   if (key === 'street-cars#car') return 'car-sal';
   return manual[key] ?? featured[key]?.[0] ?? originOf(file) + ':' + fn;
 }

@@ -1,3 +1,4 @@
+import { renderView, roofSpan } from './visibility.js';
 import { tileSampling } from './sunlight.js';
 import { focused, opticsPass } from './lens.js';
 import * as T from 'three';
@@ -273,7 +274,7 @@ export function cameraPass(renderer, eye, sun, shadow, sunMatrix, sunBlend) {
     renderer.setRenderTarget(image);
     if (reverse) turn(true);
     try {
-      renderer.render(scene, eye);
+      renderView(renderer, scene, eye, roofSpan(eye, h));
     } finally {
       if (reverse) turn(false);
     }

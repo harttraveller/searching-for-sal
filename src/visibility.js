@@ -3,7 +3,9 @@
 // a shorter prefix without a second upload. Repartition only on movement.
 import * as T from 'three';
 
-const groups = [],
+const clipped = [],
+  covered = [],
+  groups = [],
   coarse = new Map();
 // The street trees' crowns (street-trees.js) choose their detail with a
 // little hysteresis, which is a memory: left to choose anew for each
@@ -155,7 +157,31 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     east = max(east, center.x + half);
   }
   const far = limits ? farShape(kind, source) : null;
-  groups.push({ mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, optional, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false });
+  const group = { mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, optional, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false };
+  groups.push(group);
+  // Only the fixed world-space batches use these centres. Exclude shader
+  // displacement, apart from the vine blades with a known sway envelope.
+  if (limits && count && !['linen', 'leaf', 'scatter', 'forager', 'pile', 'farland'].includes(mode)) {
+    const box = source.boundingBox;
+    box.getCenter(center);
+    let scale = 1;
+    for (const shape of [simple, far]) {
+      if (!shape) continue;
+      if (!shape.boundingBox) shape.computeBoundingBox();
+      for (const axis of ['x', 'y', 'z']) {
+        const lo = shape.boundingBox.min[axis], hi = shape.boundingBox.max[axis];
+        if (lo >= box.min[axis] && hi <= box.max[axis]) continue;
+        if (!size[axis]) return;
+        scale = max(scale, 2 * max(center[axis] - lo, hi - center[axis]) / size[axis]);
+      }
+    }
+    if (mode === 'sprig' && (!leafRows[kind] || size.z < 1)) return;
+    // Each vine blade spans local Z from 0 to 1 and has UV.y in [0,1].
+    // Its sway is bounded by .048 * length(m[2]), at most .070 * extent.
+    group.scale = 1.51 * scale + (mode === 'sprig' ? 0.071 : 0);
+    if (count > 1) clipped.push(group);
+    if (count > 1 || room?.level !== 'post') covered.push(group);
+  }
 }
 // From inside a house whose own front is out of view, nothing east of the
 // west row's front wall (or west of the east row's) can be seen: no line of
@@ -271,11 +297,21 @@ function whole(g, p, pixels) {
   const d = hypot(s.center.x - p.x, s.center.y - p.y, s.center.z - p.z) - s.radius;
   g.near = g.mirror = d > 0.61 + pixels * g.reach * u.swell ? 0 : g.count;
 }
-// A batch of a room that has nothing to draw in a view (every piece too
-// small from there, or below its sill, or the room itself out of sight)
-// leaves that view altogether: left in, it still costs the frame its
-// program, its textures and its uniforms for a draw of no instances. The
-// room says each frame whether it is shown at all (render.js, draw).
+// Three sets up the program, textures and uniforms even for zero instances.
+// Rooms own their visibility. Elsewhere only undo our own changes, including
+// when a batch is empty in the mirrors but visible to the eye.
+const hidden = [];
+function showBatch({ mesh, room }, lean) {
+  if (room) mesh.visible = room.shown && (!lean || mesh.count > 0);
+  else if (lean && mesh.count === 0 && mesh.visible && !mesh.children.length) {
+    hidden.push(mesh);
+    mesh.visible = false;
+  }
+}
+function restoreHidden() {
+  for (const mesh of hidden) mesh.visible = true;
+  hidden.length = 0;
+}
 export function reflectedDetail(camera, height, lean = true) {
   const pixels = Math.max(246, (height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * 0.58);
   const update = anchor.distanceToSquared(camera.position) > 0.106 || lastPixels !== pixels;
@@ -297,10 +333,11 @@ export function reflectedDetail(camera, height, lean = true) {
     if (slim.on && g.far && g.farEnough) g.mesh.geometry = g.far;
     else if (simple) g.mesh.geometry = simple;
     else g.mesh.geometry = g.source;
-    if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
+    showBatch(g, lean);
   }
 }
 export function eyeDetail(lean = true) {
+  restoreHidden();
   for (const g of groups) {
     if (g.optional && !slim.on) {
       g.mesh.count = g.count;
@@ -310,13 +347,101 @@ export function eyeDetail(lean = true) {
     g.mesh.count = g.out ? 0 : g.near;
     const simple = slim.on || !g.mine ? g.simple : null;
     g.mesh.geometry = slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
-    if (g.room) g.mesh.visible = g.room.shown && (!lean || g.mesh.count > 0);
+    showBatch(g, lean);
   }
 }
 export function allDetail() {
+  restoreHidden();
   for (const g of groups) {
     g.mesh.count = g.count;
     g.mesh.geometry = g.source;
     if (g.room) g.mesh.visible = g.room.shown;
+  }
+}
+
+// Apply this only to the eye. Trimming reflections too made long frames
+// worse at the shop. The side planes are independent of reversed depth.
+// The distance sort gives us world centres and extents in current slot order.
+// For transformed box edge lengths a >= b >= c, the radius is at most
+// (a+b+c)/2 <= 1.5*(.691*a+.309*b), even under shear.
+const sideVolume = new T.Frustum(), projection = new T.Matrix4();
+const changed = [];
+// Of the 23 opaque panels in a straight, uncut mail tube (underways.js),
+// the middle 21 span -1.90 to 1.90 radians. Their inner faces meet
+// at .02115*tan(.095) < .002175 m from each panel centre. Both ends
+// are below the eye. Any upward ray from this central strip hits the
+// roof within .030 m of transverse travel, unless it leaves the run.
+export const tubeRoofs = [];
+function opaque(mesh) {
+  const m = mesh.material;
+  return mesh.renderOrder === 0 && !m.transparent && m.depthWrite && m.depthTest && m.depthFunc === T.LessEqualDepth;
+}
+export function roofSpan(camera, height) {
+  const p = camera.position;
+  if (p.y >= 0) return 0;
+  // Stay clear of the near plane and keep a subpixel overlap at the seams.
+  const h = Math.tan(camera.fov * Math.PI / 360) / camera.zoom;
+  if (!(camera.near * hypot(1, h, h * camera.aspect) < 0.003 && height / (2 * h) >= 500)) return 0;
+  for (const t of tubeRoofs) {
+    if (Math.abs(p.x - t.x) > 0.002 || p.y - t.y < 0.007 || p.y - t.y > 0.008) continue;
+    const span = min(p.z - t.lo, t.hi - p.z) - 0.02;
+    if (span <= 0) continue;
+    // Handles follow the distance sort. Require every panel to participate
+    // in this eye pass, and leave this whole batch intact while in use.
+    if (t.panels.length !== 23) return 0;
+    for (const { mesh, i } of t.panels) {
+      if (!mesh?.visible || !(i < mesh.count) || !mesh.layers.test(camera.layers) ||
+          !opaque(mesh) || !mesh.boundingSphere?.containsPoint(p)) return 0;
+    }
+    return min(0.2, span);
+  }
+  return 0;
+}
+
+function inside(a, j, scale, planes, eye, span) {
+  const x = a[j], y = a[j + 1], z = a[j + 2];
+  const margin = a[j + 3] * scale + 0.04;
+  if (span && y - margin > eye.y + 0.001) {
+    // Bound every ray to the piece. Require at least twice the roof
+    // distance and leave anything that could see through an open end.
+    const cross = max(Math.abs(x - eye.x), y - eye.y) - margin;
+    if (cross > 0.06 && (Math.abs(z - eye.z) + margin) * 0.03 < cross * span) return false;
+  }
+  if (!planes) return true;
+  for (let i = 0; i < 4; i++) {
+    const p = planes[i], n = p.normal;
+    if (n.x * x + n.y * y + n.z * z + p.constant < -margin) return false;
+  }
+  return true;
+}
+
+export function renderView(renderer, scene, camera, span = 0) {
+  sideVolume.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  const planes = sideVolume.planes;
+  try {
+    for (const g of span ? covered : clipped) {
+      const m = g.mesh;
+      if (!m.visible || !m.count || !m.layers.test(camera.layers) || m.children.length) continue;
+      if (span && g.room?.level === 'post') continue;
+      const roof = span && opaque(m) ? span : 0;
+      if (g.count === 1 && !roof) continue;
+      // Avoid scanning a long batch that Three can quickly reject on its own.
+      if (m.count > 32 && m.boundingSphere && !sideVolume.intersectsSphere(m.boundingSphere)) continue;
+      let count = m.count;
+      while (count && !inside(g.limits, (count - 1) * 4, g.scale, g.count > 1 ? planes : null, camera.position, roof)) count--;
+      if (count === m.count) continue;
+      // Trim only the tail. Slot numbers seed grain and coplanar depth ties.
+      g.previousCount = m.count;
+      changed.push(g);
+      m.count = count;
+      if (!count) m.visible = false;
+    }
+    renderer.render(scene, camera);
+  } finally {
+    for (const g of changed) {
+      g.mesh.count = g.previousCount;
+      g.mesh.visible = true;
+    }
+    changed.length = 0;
   }
 }

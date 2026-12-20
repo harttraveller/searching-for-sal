@@ -1,0 +1,17 @@
+[
+  {"name":"street","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2},
+  {"name":"threshold","x":-3.45,"z":12,"yaw":1.5708,"pitch":-0.42,"n":1,"level":0,"pan":-0.6},
+  {"name":"mail","x":-11.547,"z":7.6,"yaw":0,"pitch":0,"n":3,"level":-0.155},
+  {"name":"flat-night","x":17.031,"z":-20.792,"yaw":3.48,"pitch":-0.28,"n":2,"level":4.1,"hour":22,"pan":-0.8},
+  {"name":"street-still","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0},
+  {"name":"street-repeat","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2},
+  {"name":"walk","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":-0.3,"walk":true,"hour":19.3},
+  {"name":"zoom","x":-3.45,"z":12,"yaw":1.5708,"pitch":-0.42,"n":1,"level":0,"pan":0.1,"zoom":1},
+  {"name":"pixel","x":-11.547,"z":7.6,"yaw":0,"pitch":0,"n":3,"level":-0.155,"pixel":true,"pan":0.2},
+  {"name":"mail-turn","x":-11.547,"z":7.6,"yaw":0,"pitch":0.18,"n":3,"level":-0.155,"pan":2.5},
+  {"name":"grazing","x":-3.7,"z":9.43,"yaw":0,"pitch":-0.2,"n":0,"level":0,"pan":0.65},
+  {"name":"reflections","x":-0.474,"z":9.43,"yaw":-1.57,"pitch":0,"n":0,"level":0,"pan":-0.65,"hour":21},
+  {"name":"door","x":-3.94,"z":12,"yaw":1.57,"pitch":-0.42,"n":1,"level":0,"pan":-0.05,"walk":true},
+  {"name":"walk-pan","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":0.45,"walk":true,"hour":12.5},
+  {"name":"sky","x":-3.45,"z":12,"yaw":1.5708,"pitch":0.95,"n":0,"level":0,"pan":0.69}
+]
