@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { distribution, summarize, hotspots } from './stats.mjs';
 import { compare } from './report.mjs';
+import { pixelDelta } from './live-pixels.mjs';
 import { differences } from './exact.mjs';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -65,4 +66,18 @@ test('comparison reports signed deltas and refuses mismatched quality', async t 
   assert.deepEqual(await compare({ wallMs: 90, build: { htmlBytes: 1030 } }, dir, dir), { wallMs: -10, htmlBytes: 30 });
   report.scenes[0].quality = 0.84;
   await assert.rejects(compare(report, dir, dir), /resolution differs/);
+});
+
+test('live comparisons count pixels once, retain canvas alpha and distinguish errors above eight', () => {
+  const reference = Uint8Array.of(21, 22, 23, 255, 9, 10, 11, 255);
+  const changed = Uint8Array.of(21, 22, 23, 246, 1, 11, 10, 255);
+  assert.deepEqual(pixelDelta(reference, changed, 3), {
+    pixels: 2, channels: 3, changed: 1, over8: 0, max: 8, meanAbsoluteChannelError: 10 / 6,
+  });
+  assert.deepEqual(pixelDelta(reference, changed, 4), {
+    pixels: 2, channels: 4, changed: 2, over8: 1, max: 9, meanAbsoluteChannelError: 19 / 8,
+  });
+  assert.equal(pixelDelta(reference, reference, 4).changed, 0);
+  assert.throws(() => pixelDelta(reference, changed.subarray(4), 3));
+  assert.throws(() => pixelDelta(reference, changed, 2));
 });

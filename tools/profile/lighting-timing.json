@@ -1,0 +1,11 @@
+[
+  {"name":"street","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2},
+  {"name":"brass-bell-task-lamp","x":16.49,"z":-19.48,"yaw":-0.98,"pitch":-0.39,"n":0,"level":0,"hour":17.18},
+  {"name":"threshold","x":-3.45,"z":12,"yaw":1.5708,"pitch":-0.42,"n":1,"level":0,"pan":-0.6},
+  {"name":"walk","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":-0.3,"walk":true,"hour":19.3},
+  {"name":"mail","x":-11.547,"z":7.6,"yaw":0,"pitch":0,"n":3,"level":-0.155},
+  {"name":"flat-night","x":17.031,"z":-20.792,"yaw":3.48,"pitch":-0.28,"n":2,"level":4.1,"hour":22,"pan":-0.8},
+  {"name":"brass-bell-after-sunset","x":16.14,"z":-19.19,"yaw":-0.94,"pitch":-0.3,"n":0,"level":0,"hour":18.36},
+  {"name":"hudson","x":22.211235,"z":2.436365,"yaw":25.563533,"pitch":-0.080567,"n":0,"level":10.4,"eyeY":12.01525,"zoom":-1,"t":524.101,"peopleTime":524.101,"hour":19.24515,"pixel":true,"motion":true,"focus":true},
+  {"name":"street-repeat","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2}
+]

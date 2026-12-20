@@ -1,5 +1,7 @@
 # Profiling Searching for Sal
 
+For the experimental renderer use the [live WebGPU profiler](live-gpu.md). It measures real game frames, compares GPU visibility strategies and checks rendered pixels. The [frozen geometry replay](webgpu.md) isolates a different workload.
+
 Use Node 24 and run `npm ci` in the project root. For browser runs, install Chrome and run `npm ci --prefix tools/claude` once for Puppeteer and Sharp. Set `CLAUDE_CHROME` if Chrome is installed elsewhere. No server or running review browser is required.
 
 ```sh
@@ -35,7 +37,14 @@ Use `--frames 20` for a smoke test or `--frames 300` for tails. Use `--no-cpu` t
 
 ## Checking quality
 
-Use a separate pair of fixed-step replays when the requirement is pixel identity. Exact mode defaults to six frames per view.
+The default goal for optimizations is **no perceptible loss of quality**. Pixel comparisons help locate changes. A small average can hide a missing shadow, and one bad frame can be a visible flash.
+
+1. Save matching views before and after each change. Repeat the unchanged build to measure noise. Keep a known-good reference, such as the original WebGL capture, so a series of small edits cannot quietly erase detail.
+2. Review the worst frames and the affected areas at native scale, then zoom in to diagnose differences. Include side-by-side crops or a slider in the report when changes are localized. Record the affected camera and step, the size and magnitude of changes, and what the player sees. A channel threshold such as `over8` is a diagnostic, never an automatic pass.
+3. Check the features at risk. For lighting, measure the [lamp arm shadow](live-gpu.md#check-pixels-separately) on both sides and inspect highlights and light leaks. For detail, compare pavement, wood and road at 8 mm and at 9× zoom. For reflections and visibility, turn and walk past windows, wet paving and doorways. Play the sequence at normal speed to catch flicker, popping, stale reflections and black frames.
+4. Keep changes with a measured benefit when the evidence supports preserved quality. Fix or revert a clear regression. For borderline changes, preserve the known-good default and show the user the comparison. State which views or behaviors remain untested.
+
+Use separate fixed-step replays for image comparisons. For WebGPU, follow the [live renderer guide](live-gpu.md#check-pixels-separately). For WebGL, exact mode defaults to six frames per view. Its strict result is useful for locating differences even when pixel identity is optional.
 
 ```sh
 node tools/profile/run.mjs --exact --views tools/profile/replay.json --frames 6 --out .local/control

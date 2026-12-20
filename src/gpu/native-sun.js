@@ -1,0 +1,585 @@
+import { BackSide, DoubleSide, Frustum, Matrix4 } from 'three';
+import { sunHeight, sunWidth } from '../sunlight.js';
+import { stops, slot, end } from '../conduit.js';
+import { grates } from '../survey.js';
+import { createSunRanges, sunRangeWGSL } from './sun-ranges.js';
+
+// Match the eight silhouettes in footfalls.js. The proxy matrices already
+// project each joint into the right part of the strip, in GL clip space.
+const people = 8,
+  tileHeight = (2 * sunHeight) / people,
+  actorWidth = tileHeight / 2;
+
+// Receivers in the main view and all reflections use the same map. Static
+// taps see the original unsigned D16 values. Compare each contributor
+// before filtering, and blend the two visibilities only after both tests.
+export const nativeSunWGSL = `
+${sunRangeWGSL}
+struct Feet {
+  counts: vec4f,
+  movingView: mat3x3f,
+  centre: array<vec4f,${people}>,
+  base: array<vec4f,${people}>,
+  heel: array<vec4f,${2 * people}>,
+  axis: array<vec4f,${2 * people}>,
+}
+@group(0) @binding(20) var actorDepth: texture_depth_2d;
+@group(0) @binding(21) var<uniform> feet: Feet;
+fn soleLight(p:vec3f,n:vec3f) -> f32 {
+  if (n.y<.52) { return 1.; }
+  var occlusion=0.;
+  for (var i=0; i<i32(feet.counts.x); i++) {
+    let base=feet.base[i];
+    let q=(p-base.xyz)*base.w;
+    if (q.y< -.049 || q.y>.065 || dot(q.xz,q.xz)>.94) { continue; }
+    var shade=0.;
+    for (var j=0; j<2; j++) {
+      let heel=feet.heel[2*i+j].xyz;
+      let axis=feet.axis[2*i+j];
+      let t=saturate(dot(p.xz-heel.xz,axis.xz)*axis.w);
+      let d=(heel+axis.xyz*t-p)*base.w;
+      let lift=max(0.,d.y);
+      let r=length(d.xz);
+      let contact=1.-smoothstep(.025,.109+lift*.38,r);
+      let penumbra=1.-smoothstep(.029,.282+lift*.47,r);
+      let receiver=1.-smoothstep(.008,.027,-d.y);
+      shade=max(shade,(.69*contact+.27*penumbra)*exp(-lift*18.)*receiver);
+    }
+    occlusion=max(occlusion,shade*(1.-smoothstep(.025,.049,abs(q.y-.016))));
+  }
+  return 1.-occlusion*smoothstep(.52,.88,n.y);
+}
+fn movingTap(tile:vec2i,texel:vec2f,z:f32) -> f32 {
+  let c=tile+vec2i(floor(texel));
+  let f=fract(texel);
+  let a=step(z,textureLoad(actorDepth,c,0));
+  let b=step(z,textureLoad(actorDepth,c+vec2i(1,0),0));
+  let d=step(z,textureLoad(actorDepth,c+vec2i(0,1),0));
+  let e=step(z,textureLoad(actorDepth,c+vec2i(1,1),0));
+  return mix(mix(a,b,f.x),mix(d,e,f.x),f.y);
+}
+fn movingSun(p:vec3f) -> f32 {
+  let light=feet.movingView*p;
+  var visibility=1.;
+  let size=vec2i(${actorWidth},${tileHeight});
+  for (var i=0; i<i32(feet.counts.y); i++) {
+    let centre=feet.centre[i];
+    let q=(light-centre.xyz)*centre.w;
+    if (q.z>1. || abs(q.x)>.69 || abs(q.y)>.96) { continue; }
+    let texel=(.5+.5*q.xy)*vec2f(size)-.5;
+    let tile=vec2i(0,i*size.y);
+    let z=min(.999,.5-.5*q.z-.003);
+    let radius=.62+.76*smoothstep(.35,3.,-q.z);
+    let a=vec2f(1.,.74)*radius;
+    let b=vec2f(-.37,2.)*radius;
+    let lightHere=movingTap(tile,texel+a,z)+movingTap(tile,texel-a,z)
+                 +movingTap(tile,texel+b,z)+movingTap(tile,texel-b,z);
+    visibility=min(visibility,.25*lightHere);
+  }
+  return visibility;
+}
+fn sunCompare(c:vec2i,z:f32) -> f32 {
+  return step(z,f32(textureLoad(sunDepth,c,0).r)/65535.);
+}
+fn filteredSun(uvw:vec3f,tile:i32,footprint:f32,frag:vec2f) -> f32 {
+  let edge=max(abs(uvw.x-.5),abs(uvw.y-.5));
+  if (edge>.5) { return 1.; }
+  let size=vec2f(${sunWidth},${sunHeight});
+  let origin=vec2i(0,tile*${sunHeight});
+  var value=0.;
+  let z=uvw.z-.00061;
+  let agreed=unanimousSun(uvw.xy*size,tile,z);
+  if (agreed>=0.) {
+    // Every comparison is the same 0 or 1, so the four nested linear
+    // interpolations are constant too. Keep the filter's own final math.
+    if (footprint<.005) {
+      value=4.*agreed;
+      return mix(value*.25,1.,smoothstep(.47,.5,edge));
+    }
+    value=12.*agreed;
+    return mix(value/12.,1.,smoothstep(.47,.5,edge));
+  }
+  if (footprint<.005) {
+    for (var i=0; i<4; i++) {
+      let offset=vec2f(select(.75,-.75,i==0||i==3),select(.75,-.75,i<2));
+      let t=uvw.xy*size+offset-.5;
+      let c=vec2i(clamp(floor(t),vec2f(0.),size-2.))+origin;
+      let f=fract(t);
+      let a=mix(sunCompare(c,z),sunCompare(c+vec2i(1,0),z),f.x);
+      let b=mix(sunCompare(c+vec2i(0,1),z),sunCompare(c+vec2i(1,1),z),f.x);
+      value+=mix(a,b,f.y);
+    }
+    return mix(value*.25,1.,smoothstep(.47,.5,edge));
+  }
+  let glFrag=vec2f(frag.x,camera.screen.y-frag.y);
+  let t=6.283185*fract(52.982*fract(dot(glFrag,vec2f(.06711,.00583715))));
+  var disk=vec2f(cos(t),sin(t));
+  for (var i=0; i<12; i++) {
+    let d=disk*sqrt(f32(i)+.16)*.000259;
+    disk=mat2x2f(-.737,.675,-.675,-.737)*disk;
+    let px=vec2i(clamp((uvw.xy+d)*size,vec2f(.5),size-.5));
+    value+=sunCompare(px+origin,z);
+  }
+  return mix(value/12.,1.,smoothstep(.47,.5,edge));
+}
+fn sunlight(p:vec3f,n:vec3f,frag:vec2f,footprint:f32) -> f32 {
+  if (camera.sun.w<=0.) { return 0.; }
+  let direct=max(0.,dot(n,camera.sun.xyz));
+  let point=vec4f(p+n*(.014+.021*(1.-direct)),1.);
+  let blend=camera.flags.x;
+  var shade=0.;
+  if (blend<1.) { shade+=(1.-blend)*filteredSun((camera.lightA*point).xyz*.5+.5,0,footprint,frag); }
+  if (blend>0.) { shade+=blend*filteredSun((camera.lightB*point).xyz*.5+.5,1,footprint,frag); }
+  if (shade>0. && feet.counts.y>0.) { shade*=movingSun(p); }
+  return shade;
+}
+`;
+
+// All readers address row zero as the bottom of the GL image. Reflect Y
+// once on output, including winding. Sun depth increases away from light,
+// independent of the reversed depth convention used by the eye.
+const sunClip = `
+fn sunClip(q:vec4f) -> vec4f {
+  return vec4f(q.x,-q.y,.5*(q.z+q.w),q.w);
+}`;
+
+const proxyShader =
+  sunClip +
+  `
+@vertex fn vertex(@location(0) pos:vec3f, @location(1) a:vec4f, @location(2) b:vec4f,
+                  @location(3) c:vec4f, @location(4) d:vec4f) -> @builtin(position) vec4f {
+  return sunClip(mat4x4f(a,b,c,d)*vec4f(pos,1.));
+}`;
+
+const depthStencil = { format: 'depth16unorm', depthWriteEnabled: true, depthCompare: 'less-equal' };
+function depthPass(encoder, view, clear) {
+  return encoder.beginRenderPass({
+    colorAttachments: [],
+    depthStencilAttachment: {
+      view,
+      depthLoadOp: clear ? 'clear' : 'load',
+      depthClearValue: 1,
+      depthStoreOp: 'store',
+    },
+  });
+}
+
+function movingShadows(device, buffer, texture) {
+  const info = new Float32Array(16 + 24 * people);
+  const actorBuffer = buffer('Sole contacts and sun views', info.byteLength, GPUBufferUsage.UNIFORM);
+  const actorView = texture(
+    'Moving silhouettes',
+    [actorWidth, 2 * sunHeight],
+    'depth16unorm',
+    GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+  ).createView();
+  let pipeline,
+    vertices,
+    indices,
+    matrices,
+    n,
+    count = 0;
+  function prepare(proxies) {
+    pipeline = device.createRenderPipeline({
+      layout: 'auto',
+      vertex: {
+        module: device.createShaderModule({ label: 'Moving shadows', code: proxyShader }),
+        entryPoint: 'vertex',
+        buffers: [
+          { arrayStride: 12, attributes: [{ shaderLocation: 0, format: 'float32x3', offset: 0 }] },
+          {
+            arrayStride: 64,
+            stepMode: 'instance',
+            attributes: Array.from({ length: 4 }, (_, i) => ({
+              shaderLocation: i + 1,
+              format: 'float32x4',
+              offset: 16 * i,
+            })),
+          },
+        ],
+      },
+      primitive: { frontFace: 'cw', cullMode: 'back' },
+      depthStencil,
+    });
+    const position = proxies.geometry.attributes.position.array,
+      index = proxies.geometry.index.array;
+    n = index.length;
+    vertices = buffer('Ellipsoid vertices', position.byteLength, GPUBufferUsage.VERTEX);
+    indices = buffer('Ellipsoid triangles', index.byteLength, GPUBufferUsage.INDEX);
+    matrices = buffer('Silhouette transforms', proxies.instanceMatrix.array.byteLength, GPUBufferUsage.VERTEX);
+    device.queue.writeBuffer(vertices, 0, position);
+    device.queue.writeBuffer(indices, 0, index);
+  }
+  function actors(proxies, uniforms) {
+    const { soleCount, movingCount, movingView, movingCentre, soleBase, soleHeel, soleAxis } = uniforms;
+    info[0] = soleCount.value;
+    info[1] = movingCount.value;
+    // Each column of a WGSL uniform mat3x3f occupies a full 16 bytes.
+    const m = movingView.value.elements;
+    for (let i = 0; i < 9; i++) info[4 + i + Math.floor(i / 3)] = m[i];
+    for (let i = 0; i < info[1]; i++) movingCentre.value[i].toArray(info, 16 + 4 * i);
+    for (let i = 0; i < info[0]; i++) {
+      soleBase.value[i].toArray(info, 16 + 4 * (people + i));
+      for (let k = 2 * i; k < 2 * i + 2; k++) {
+        soleHeel.value[k].toArray(info, 16 + 4 * (2 * people + k));
+        soleAxis.value[k].toArray(info, 16 + 4 * (4 * people + k));
+      }
+    }
+    device.queue.writeBuffer(actorBuffer, 0, info);
+    count = proxies.count;
+    if (!count) return;
+    if (!pipeline) prepare(proxies);
+    device.queue.writeBuffer(matrices, 0, proxies.instanceMatrix.array, 0, count * 16);
+  }
+  function encodeActors(encoder) {
+    if (!count) return;
+    const pass = depthPass(encoder, actorView, true);
+    pass.setPipeline(pipeline);
+    pass.setVertexBuffer(0, vertices);
+    pass.setVertexBuffer(1, matrices);
+    pass.setIndexBuffer(indices, 'uint16');
+    pass.drawIndexed(n, count);
+    pass.end();
+  }
+  return { actorView, actorBuffer, actors, encodeActors };
+}
+
+// Only material properties that can alter depth survive the bake. Uniform
+// groups are shared by recipe, including across differently coloured signs.
+const LEAF = 1,
+  SPRIG = 2,
+  LINEN = 4,
+  SLAB = 8,
+  ROAD = 16,
+  FRONT = 32,
+  BACK = 64,
+  CHALK = 128,
+  MAP = 256,
+  INK = 512,
+  NEGATIVE = 1024,
+  EDITION = 2048,
+  SILVER = 4096,
+  SCATTER = 8192,
+  PILE = 16384;
+const holes = grates.map(([x, z]) => `all(abs(p.xz-vec2f(${x},${z}))<vec2f(.231,.313))`).join(' || ');
+const casterShader = `
+diagnostic(off, derivative_uniformity);
+${sunClip}
+struct Instance { world:mat4x4f, color:vec4f }
+struct Light { vp:mat4x4f, eyeTime:vec4f }
+@group(0) @binding(0) var<uniform> light: Light;
+@group(0) @binding(1) var<storage,read> items: array<Instance>;
+@group(0) @binding(2) var<uniform> recipe: vec4f;
+@group(1) @binding(0) var paint: texture_2d<f32>;
+@group(1) @binding(1) var brush: sampler;
+@group(2) @binding(0) var grain: texture_2d<f32>;
+@group(2) @binding(1) var repeatTap: sampler;
+struct Varyings {
+  @builtin(position) clip: vec4f,
+  @location(0) point: vec3f,
+  @location(1) uv: vec2f,
+  @location(2) @interpolate(flat) page: f32,
+  @location(3) normal: vec3f,
+}
+fn has(flag:u32) -> bool { return (u32(recipe.x)&flag)!=0u; }
+@vertex fn vertex(@location(0) pos:vec3f, @location(1) normal:vec3f,
+                  @location(2) uv:vec2f, @builtin(instance_index) id:u32) -> Varyings {
+  let item=items[id];
+  let m=item.world;
+  let time=light.eyeTime.w;
+  var p=(m*vec4f(pos,1.)).xyz;
+  var st=uv;
+  if (has(${SCATTER}u)) {
+    let r=length(m[3].xz-light.eyeTime.xz);
+    p=m[3].xyz+(p-m[3].xyz)*(1.-smoothstep(.136,.196,r));
+  } else if (has(${PILE}u)) {
+    let offset=m[3].xz-light.eyeTime.xz;
+    let r=length(offset);
+    let bend=1.-smoothstep(.004,.018,r);
+    let shift=offset*bend*.494*pos.y;
+    p+=vec3f(shift.x,-bend*(p.y-m[3].y)*.98,shift.y);
+    p=m[3].xyz+(p-m[3].xyz)*(1.-smoothstep(.031,.051,r));
+    st=item.color.rg;
+  }
+  if (has(${LINEN}u)) {
+    let sway=1.-uv.y;
+    let ripple=sin(time*1.833+p.x*.982+p.z*.956)+.35*sin(p.y*5.+time*4.+uv.x*2.);
+    p+=normalize(m[2].xyz)*sway*(.067*ripple+.026*sin(uv.x*19.+time*1.24));
+    p.y+=sway*.011*abs(ripple);
+  } else if (has(${SPRIG}u)) {
+    p.x+=.048*length(m[2].xyz)*sin(time*1.856+p.z*2.8+p.x*1.712)*uv.y*uv.y;
+  } else if (has(${LEAF}u)) {
+    p.x+=.045*sin(time*1.7+p.z*2.+p.x*.6)*uv.y;
+  }
+  var n=normal;
+  if (recipe.z>0.) {
+    let a=m[0].xyz; let b=m[1].xyz; let c=m[2].xyz;
+    n=normalize(mat3x3f(cross(b,c),cross(c,a),cross(a,b))*normal);
+  }
+  let clip=sunClip(light.vp*vec4f(p,1.));
+  return Varyings(clip,p,st,floor(item.color.b*255.+.5),n);
+}
+@fragment fn fragment(v:Varyings,@builtin(front_facing) front:bool) {
+  let p=v.point;
+  if (abs(p.z+3.)>21.91 || (has(${FRONT}u)&&!front) || (has(${BACK}u)&&front)) { discard; }
+  if (has(${ROAD}u)) {
+    if (p.y< -.11 && (${holes})) { discard; }
+    if (p.y< -.28 && abs(p.z+3.46)<.022 &&
+        (abs(p.x-3.324)<.014 || abs(p.x-1.62)<.011 || abs(p.x-9.68)<.011)) { discard; }
+  }
+  if (has(${SLAB}u)) {
+    let d=max(-4.-p.x,p.x-15.35);
+    let k=2*i32(clamp(floor((17.-p.z)/10.),0.,3.))+select(0,1,p.x>10.);
+    let holes=array<f32,8>(${stops.join(',')});
+    if (d>${slot} && d<${end} &&
+        abs(p.z-holes[k])<.026+.18*max(0.,7.293-d)+.187*max(0.,d-7.417)) { discard; }
+  }
+  var alpha=1.;
+  if (has(${MAP}u)) {
+    var st=v.uv;
+    if (recipe.z>0.) {
+      let a=abs(normalize(v.normal));
+      st=select(select(p.xy,vec2f(-p.z,p.y),a.x>a.z),p.xz,a.y>.72)*recipe.z;
+    }
+    if (has(${EDITION}u)) {
+      let sheet=vec2f(v.page%10.,recipe.y-1.-floor(v.page*.1));
+      st=(sheet+.013+.974*st)/vec2f(10.,recipe.y);
+    } else if (has(${SILVER}u)) {
+      let sheet=vec2f(v.page%4.,3.-floor(v.page*.25));
+      st=(sheet+.039+.922*st)*.25;
+    }
+    let tex=textureSample(paint,brush,st);
+    alpha=tex.a;
+    if (has(${INK}u)) {
+      let texel=st*vec2f(textureDimensions(paint));
+      let zoom=1./max(max(length(dpdx(texel)),length(dpdy(texel))),1e-4);
+      let edge=smoothstep(.06,.24,fwidth(tex.r)*zoom);
+      let coverage=saturate((tex.r-.5)*mix(1.,clamp(zoom,1.,6.),edge)+.5);
+      alpha=select(coverage,1.-coverage,has(${NEGATIVE}u));
+    }
+  }
+  if (has(${CHALK}u)) {
+    let slab=fract(vec2f((p.x-26.344)*11./7.01,(p.z-7.)*1.6));
+    if (max(abs(slab.x-.5),abs(slab.y-.5))>.495) { discard; }
+    let powder=textureSample(grain,repeatTap,p.xz*16.).g;
+    if (alpha+powder*.46<.689) { discard; }
+  }
+  if (alpha<recipe.w) { discard; }
+}`;
+
+const excluded = [
+  'GLOW',
+  'CITY',
+  'LEDGE',
+  'CROWN',
+  'TENEMENT',
+  'CURTAINWALL',
+  'FARLAND',
+  'VITRINE',
+  'FRONTAGE',
+  'WIRED',
+  'GLAZE',
+  'AUTO',
+  'ENGINEOIL',
+  'GEAROIL',
+  'SCAR',
+  'POWDER',
+  'WARMPOOL',
+  'LIGHTGAP',
+  'TRAIN',
+];
+
+export function createNativeSun(device, world, textures) {
+  const resources = [];
+  function texture(label, size, format, usage) {
+    const t = device.createTexture({ label, size, format, usage });
+    resources.push(t);
+    return t;
+  }
+  function buffer(label, size, usage) {
+    const b = device.createBuffer({ label, size, usage: usage | GPUBufferUsage.COPY_DST });
+    resources.push(b);
+    return b;
+  }
+  const extent = [sunWidth, sunHeight],
+    bytesPerRow = 2 * sunWidth;
+  const atlas = texture(
+    'Sunlight',
+    [sunWidth, 2 * sunHeight],
+    'r16uint',
+    GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_BINDING,
+  );
+  const depth = texture(
+    'Sun bake',
+    extent,
+    'depth16unorm',
+    GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+  );
+  const target = depth.createView();
+  // WebGPU depth copies must cover a full subresource. Stage one whole
+  // tile in device memory and reinterpret its 16-bit words in the atlas.
+  // The 5120-byte pitch is a multiple of 256. This buffer is never mapped.
+  const staging = buffer('Sun D16 words', bytesPerRow * sunHeight, GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE);
+  const bounds = createSunRanges(device, buffer, staging);
+  const values = new Float32Array(20);
+  const light = buffer('Baking sun view', values.byteLength, GPUBufferUsage.UNIFORM);
+  const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
+  const layout = device.createBindGroupLayout({
+    entries: [
+      { binding: 0, visibility: V, buffer: {} },
+      { binding: 1, visibility: V, buffer: { type: 'read-only-storage' } },
+      { binding: 2, visibility: V | F, buffer: {} },
+    ],
+  });
+  const module = device.createShaderModule({ label: 'Static sun casters', code: casterShader });
+  const pipeline = device.createRenderPipeline({
+    label: 'Static sun casters',
+    layout: device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout, textures.layout] }),
+    vertex: {
+      module,
+      entryPoint: 'vertex',
+      buffers: [
+        {
+          arrayStride: 32,
+          attributes: [
+            { shaderLocation: 0, offset: 0, format: 'float32x3' },
+            { shaderLocation: 1, offset: 12, format: 'float32x3' },
+            { shaderLocation: 2, offset: 24, format: 'float32x2' },
+          ],
+        },
+      ],
+    },
+    fragment: { module, entryPoint: 'fragment', targets: [] },
+    primitive: { frontFace: 'cw' },
+    depthStencil,
+  });
+  const groups = new Map();
+  function recipe(flags, rows, tiling, alpha) {
+    const key = flags + '/' + rows + '/' + tiling + '/' + alpha;
+    let group = groups.get(key);
+    if (!group) {
+      const settings = buffer('Caster recipe', 16, GPUBufferUsage.UNIFORM);
+      device.queue.writeBuffer(settings, 0, new Float32Array([flags, rows, tiling, alpha]));
+      group = device.createBindGroup({
+        layout,
+        entries: [light, world.instances, settings].map((buffer, binding) => ({
+          binding,
+          resource: { buffer },
+        })),
+      });
+      groups.set(key, group);
+    }
+    return group;
+  }
+  const vp = new Matrix4(),
+    volume = new Frustum();
+  let frame = 0,
+    pending = -1;
+  function bake(list, camera, tile, first, last, time, sectionCasters) {
+    // A seek can abandon any partially rendered tile. Clear scratch depth
+    // on a new first list. Publish only a complete tile, in queue order.
+    if (first) pending = tile;
+    if ((tile !== 0 && tile !== 1) || pending !== tile) throw Error('Incomplete sun bake');
+    --frame;
+    list.updateMatrixWorld();
+    if (camera.parent === null) camera.updateMatrixWorld();
+    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).toArray(values);
+    volume.setFromProjectionMatrix(vp);
+    camera.position.toArray(values, 16);
+    values[19] = time;
+    device.queue.writeBuffer(light, 0, values);
+    const encoder = device.createCommandEncoder({ label: 'Sun bake' });
+    const pass = depthPass(encoder, target, first);
+    pass.setPipeline(pipeline);
+    pass.setVertexBuffer(0, world.vertices);
+    pass.setIndexBuffer(world.indices, 'uint32');
+    const white = textures.get(null, frame);
+    let lastRecipe,
+      lastPaint,
+      withGrain = false;
+    pass.setBindGroup(2, white);
+    function draw(mesh) {
+      const m = mesh.material;
+      if (!m?.visible || !m.depthWrite || !m.colorWrite || (!mesh.count && mesh.isInstancedMesh)) return;
+      const d = m.defines ?? {},
+        u = m.uniforms;
+      if (u?.portrait || excluded.some((key) => d[key])) return;
+      if (mesh.frustumCulled && !volume.intersectsObject(mesh)) return;
+      // allDetail restores the complete caster batch before baking. Visit
+      // physical slots directly, independent of the eye's sorted prefix.
+      // Negative stamps cannot hide an update from the next camera frame.
+      const {
+        row,
+        draw: { shape },
+      } = world.enter(mesh, frame);
+      const range = mesh.geometry.drawRange;
+      const n = Math.min(range.count, shape.nIndices - range.start);
+      if (n < 3) return;
+      const count = mesh.isInstancedMesh ? mesh.count : 1;
+      if (count > row.capacity) throw Error('Sun caster exceeds scene slots');
+      let flags = d.LEAF ? LEAF : d.SPRIG ? SPRIG : d.LINEN ? LINEN : d.SCATTER ? SCATTER : d.PILE ? PILE : 0;
+      if (d.SLAB) flags |= SLAB;
+      if (d.GROUND || d.STRIPING) flags |= ROAD;
+      if (d.CHALK) {
+        flags |= CHALK;
+        if (!withGrain) {
+          pass.setBindGroup(2, textures.get(u.grain.value, frame));
+          withGrain = true;
+        }
+      }
+      const front = d.SIGN || d.NEON || d.RELAY || d.SILVERPRINT || d.EDITION;
+      if (front || m.side !== DoubleSide) {
+        const flip = mesh.matrixWorld.determinant() < 0;
+        flags |= (m.side === BackSide) !== flip ? BACK : FRONT;
+      }
+      const ink = u?.ink?.value;
+      const image = u?.diffuseTex?.value ?? m.map;
+      const masked = ink && (ink[0].w < 0.5 || ink[1].w < 0.5);
+      // Both opaque inks, timber and test strips always produce alpha 1.
+      const sample =
+        image &&
+        image.name !== 'white' &&
+        !d.TIMBER &&
+        !d.TESTSTRIP &&
+        (ink ? masked : !!u?.diffuseTex || m.alphaTest > 0);
+      if (sample) {
+        flags |= MAP;
+        if (ink) flags |= INK | (ink[0].w >= 0.5 ? NEGATIVE : 0);
+        if (d.EDITION) flags |= EDITION;
+        if (d.SILVERPRINT) flags |= SILVER;
+      }
+      const group = recipe(
+        flags,
+        d.EDITION ? u.editionRows.value : 0,
+        sample ? (u?.tiling?.value ?? 0) : 0,
+        ink ? 0.018 : m.alphaTest || 0.47,
+      );
+      const paint = sample ? textures.get(image, frame) : white;
+      if (lastRecipe !== group) pass.setBindGroup(0, (lastRecipe = group));
+      if (lastPaint !== paint) pass.setBindGroup(1, (lastPaint = paint));
+      pass.drawIndexed(n, count, shape.indexBase + range.start, shape.vertexBase, row.instanceBase);
+    }
+    function visit(o) {
+      if (!o.visible && !sectionCasters?.has(o)) return;
+      if (o.isMesh && o.layers.test(camera.layers)) draw(o);
+      for (const child of o.children) visit(child);
+    }
+    for (const root of list.children) visit(root);
+    pass.end();
+    if (last) {
+      const words = { buffer: staging, bytesPerRow };
+      encoder.copyTextureToBuffer({ texture: depth, aspect: 'depth-only' }, words, extent);
+      encoder.copyBufferToTexture(words, { texture: atlas, origin: [0, tile * sunHeight] }, extent);
+      bounds.encode(encoder, tile);
+      pending = -1;
+    }
+    const uploaded = world.flush();
+    const mipPasses = textures.flush();
+    device.queue.submit([encoder.finish()]);
+    return { uploaded, mipPasses };
+  }
+  function destroy() {
+    for (const resource of resources) resource.destroy();
+  }
+  return { view: atlas.createView(), ranges: bounds.ranges, bake, ...movingShadows(device, buffer, texture), destroy };
+}

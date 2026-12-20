@@ -1,0 +1,7 @@
+[
+ {"name":"street","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2},
+ {"name":"enter-shop","x":-3.15,"z":12,"yaw":1.57079633,"pitch":-0.34,"n":1,"level":0,"walk":true},
+ {"name":"ground","x":-0.474,"z":9.43,"yaw":0,"pitch":-0.74,"n":3,"level":0,"pan":0.24},
+ {"name":"turn","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":6.283185307,"hour":18.7493},
+ {"name":"return","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":1.2}
+]

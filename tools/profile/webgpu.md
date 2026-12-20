@@ -1,5 +1,7 @@
 # WebGPU feasibility replay
 
+For gameplay, see the [live WebGPU profiler](live-gpu.md) and [renderer results](../../notes/webgpu-renderer.md).
+
 This experiment asks how quickly Three.js can submit and draw a fixed street scene on each backend. It cannot predict the game's frame rate after a port. It also cannot establish visual equivalence for the game's shaders.
 
 Use the [profiler prerequisites](README.md). Close other GPU-heavy jobs first. Run the following from the repository root on Chrome with hardware WebGPU available.

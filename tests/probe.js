@@ -926,7 +926,7 @@ if (location.search === '?budget')
     sample();
     setInterval(sample, 750);
   });
-if (location.search === '?check')
+if (new URLSearchParams(location.search).has('check'))
   gameReady.then(() => {
     const summary = window.probe.check();
     const failures = summary.filter((s) => !s.reachable || !s.free || !s.route);

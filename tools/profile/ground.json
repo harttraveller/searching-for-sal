@@ -1,0 +1,11 @@
+[
+  {"name":"pavement-7cm","x":-0.474,"z":9.43,"yaw":0,"pitch":-0.74,"n":2,"level":0,"pan":0.24},
+  {"name":"pavement-8mm","x":-0.474,"z":9.43,"yaw":0,"pitch":-0.74,"n":3,"level":0,"pan":0.24},
+  {"name":"pavement-8mm-9x","x":-0.474,"z":9.43,"yaw":0,"pitch":-0.74,"n":3,"level":0,"pan":0.012,"zoom":2},
+  {"name":"road-8mm","x":6.07,"z":2.95,"yaw":-0.6,"pitch":-0.86,"n":3,"level":-0.12,"pan":0.16},
+  {"name":"road-8mm-9x","x":6.07,"z":2.95,"yaw":-0.6,"pitch":-0.86,"n":3,"level":-0.12,"pan":0.009,"zoom":2},
+  {"name":"paint-8mm","x":2.861,"z":1.47,"yaw":0,"pitch":-0.73,"n":3,"level":-0.12,"pan":0.16},
+  {"name":"wood-8mm","x":17.031,"z":-20.792,"yaw":3.48,"pitch":-0.68,"n":3,"level":4.1,"pan":0.16},
+  {"name":"wood-8mm-9x","x":17.031,"z":-20.792,"yaw":3.48,"pitch":-0.68,"n":3,"level":4.1,"zoom":2,"pan":0.02},
+  {"name":"threshold-8mm","x":-3.45,"z":12,"yaw":1.5708,"pitch":-0.59,"n":3,"level":0,"pan":0.13}
+]

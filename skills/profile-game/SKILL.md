@@ -11,12 +11,21 @@ Run commands from the repo root. See the [profiler guide](../../tools/profile/RE
 
 - For packaging alone, run `node tools/profile/run.mjs --build-only`. For a long loading screen, run the full browser profile so it measures world construction and shader startup.
 - For general performance, run `node tools/profile/run.mjs`. Save the printed directory as the baseline. Keep the checkout stable during capture because packaging and instrumentation read the source separately.
+- For the experimental WebGPU build, follow the [live profiler guide](../../tools/profile/live-gpu.md). Compare frame pacing with `node tools/profile/live-gpu.mjs --modes webgl,prepass --frames 180 --step-ms 16.666667 --views street,walk,street-repeat`. Chrome is the default. Add `--browser firefox` for a separate run in a visible Firefox window. Keep the replay visible. Set `SAL_FIREFOX` to its executable if needed.
+- For WebGPU pass timings and allocations, run `node tools/profile/live-gpu.mjs --modes prepass --gpu-meter --frames 300 --step-ms 16.666667 --views tools/profile/movement.json`. This covers a doorway crossing, the smallest player, a turn at dusk and a return to the street. Repeat without the meter for FPS.
+- For lighting changes, capture both renderers with `--modes webgl,prepass --capture-only --frames 3 --views tools/profile/lighting.json` at 1280 × 720. Run `node tools/profile/workbench.mjs <capture directory>` to check the work light on both sides of the lamp arm shadow. Keep the full pixel comparisons and the screen captures.
+- When testing WebGL edge or depth differences, run `node tools/profile/sample-grid.mjs` and record the actual sample count. Repeat the full WebGL and WebGPU capture with `--paired` and compare to the default at the same resolution and step. The optional `?paired` game mode repeats the main camera at two subpixel offsets. A matching synthetic grid still requires pixel checks on real frames. Report its cost separately.
+- For changes to camera visibility, compare `--modes direct,prepass --capture-only --frames 2 --views tools/profile/cameras.json` before and after. Check both candidate canvases against their own controls and against the preceding build. The playable default is `prepass`. Use `hiz` to measure the effect of disabling early depth for the main camera and cube.
 - For a specific location, pass `--views path/to/views.json` with the reported retake and a representative control view. Use `pan` for camera rotation. Reproduce interactions such as walking through a door separately in the playable game.
-- Use `--frames 20` for a smoke test or longer runs such as `--frames 300` for intermittent stalls. Repeat a view within one run to investigate memory growth.
+- Use `--frames 20` for a smoke test or longer runs such as `--frames 300` for intermittent stalls. Use `--laps 3` to compare allocations and transition spikes at the same views without reloading. Count explicit releases separately from memory reclaimed by the browser.
 
 ## Trace the cost
 
-Read `summary.txt` first, then use `report.json` to check the leading hypothesis.
+For instrumented WebGPU runs, check `gpuMeter.status`, dropped or invalid samples, and rounded zeros. Use `gpuMeter.ms.covered` for the union of pass intervals. The eye, reflections, shadows and post-processing can overlap. Inspect `counters[i].gpuMs` alongside capture and bake events. `gpuMeter.memory` tracks logical allocations and explicit releases. Validate suspected leaks independently.
+
+For live renderer runs, read `live-gpu.json`. Check `complete`, browser, hardware adapter, controls and full resolution. Compare `gapMs.p95`, slow frame counts, `submitMs` and `msPerFrame` with the final queue drain. Repeat under similar load and report slower runs too. WebGL counts all Three.js calls. WebGPU `inspect` counts indirect scene draws only.
+
+For `run.mjs`, read `summary.txt` first, then use `report.json` to check the leading hypothesis.
 
 - Compare `build.stages` with `startup.buildTimes`. Treat module sizes as evidence about bundle weight only.
 - For stutters, inspect `scenes[i].stats.worst` alongside p95 and p99 intervals. Check which systems or passes were expensive on those frames. For sustained low FPS, also examine median intervals and mean work.
@@ -29,10 +38,22 @@ Read `summary.txt` first, then use `report.json` to check the leading hypothesis
 
 When asked to optimize, target one measured cost at a time. Prefer reusing identical resources, eliminating repeated work or skipping demonstrably invisible work. Preserve resolution, detail, lighting, reflections, animation, audio and gameplay.
 
-Replay with the same options and append `--baseline <previous-run-directory>`. Omit `--out` for a fresh output directory. Compare on the same machine under similar load. Deltas are current minus baseline. Repeat noisy results. If sampling overhead is suspected, capture a separate matched pair with `--no-cpu` on both runs.
+**The default is no perceptible loss of quality.** Keep measuring exact differences. Use the [visual regression checks](../../tools/profile/README.md#checking-quality) to decide what they mean. Compare with both the preceding build and a known-good reference to catch gradual drift. Never treat a low average error or the agent's visual impression alone as proof that a change is safe. If a visible tradeoff is uncertain, keep the established behavior by default and show the user the affected area before adopting the change.
 
-For pixel identity, run `node tools/profile/run.mjs --exact --frames 6 --views tools/profile/replay.json` before changing the game. Repeat the unchanged control and each candidate with `--baseline <exact-run-directory>`. Require zero differences in the game buffer, composed screen and exposure on every frame. Investigate unstable controls and add views for affected features. Keep these readbacks separate from performance runs. See [checking quality](../../tools/profile/README.md#checking-quality) for replay constraints.
+For `run.mjs`, replay with the same options and append `--baseline <previous-run-directory>`. Omit `--out` for a fresh output directory. Compare on the same machine under similar load. Deltas are current minus baseline. Repeat noisy results. If sampling overhead is suspected, capture a separate matched pair with `--no-cpu` on both runs.
+
+For WebGL, run `node tools/profile/run.mjs --exact --frames 6 --views tools/profile/replay.json` before changing the game. Repeat the unchanged control and each candidate with `--baseline <exact-run-directory>`. Investigate mismatches in the game buffer, composed screen and exposure on every affected frame. The exact check still fails on differences. Require zero differences throughout when pixel identity is explicitly requested. Keep these readbacks separate from performance runs.
 
 For camera culling, also compare `--exact --frames 4 --views tools/profile/cameras.json`. For mail-tube occlusion, use `--exact --frames 5 --views tools/profile/mail.json`. Give each suite its own baseline. Check the calls and triangles in `exact.json` to confirm the optimized path ran. Compare actual callback start gaps as well as browser frame intervals when faster submission changes exposure readback stalls.
 
-Inspect the numbered PNG pairs even when `changedPct` is small. They show the starting views only. Check motion, interactions and sound in a normal build and run the relevant [game checks](../../README.md#building-and-checking-the-game). Report the affected views, source locations, measured changes, quality checks, remaining uncertainty and paths to the captures.
+Inspect the numbered PNG pairs from the general profiler even when `changedPct` is small. They show the starting views only. Check motion, interactions and sound in a normal build and run the relevant [game checks](../../README.md#building-and-checking-the-game). Report the affected views, source locations, measured changes, quality checks, remaining uncertainty and paths to the captures.
+
+## Verify the live renderer
+
+For indoor light or material changes, include `node tools/profile/live-gpu.mjs --modes webgl,prepass --capture-only --frames 3 --views tools/profile/lighting.json`. Check the [Brass & Bell workbench](../../notes/webgpu-lighting.md) for cast shadows, material highlights and light leaking beneath the furniture. Compare both renderers on a fresh page. Check the lamp shadow strips as well as full-frame errors. Report any pixel changes even when the measured difference is small.
+
+Use `node tools/profile/live-gpu.mjs --modes webgl,prepass --capture-only --frames 6 --views tools/profile/replay.json` for a paired renderer comparison. Repeat with `--views tools/profile/ground.json` for close pavement, paint, road, wood and zoom. Use `--modes direct,prepass` with the replay suite and four frames of `tools/profile/cameras.json` to isolate visibility within WebGPU. Run the applicable pairs in each target browser. The first mode supplies the reference. Capture-only saves every step and omits timing.
+
+Use `node tools/profile/live-diff.mjs "$BEFORE" "$AFTER"` for two saved WebGPU capture directories. Add `--from webgl` when the baseline mode is WebGL. Add `--exact` to fail on any changed pixel. Verify the paired flags and retain the per-frame counts in the report.
+
+Require a complete replay with matching controls, quality and dimensions. Repeat the unchanged control to measure variation. Check both canvas and screen for every step. Compare `inspect` for WebGPU work counts. Report [differences in both images](../../tools/profile/live-gpu.md#check-pixels-separately) even if the CLI succeeds. Reserve pixel identity for the tested pairs with zero differences throughout. Use a WebGL reference for any claim of parity with the original renderer.

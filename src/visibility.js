@@ -211,7 +211,10 @@ function swap(a, i, j, n) {
     a[r + k] = tmp;
   }
 }
-function sort(g, p, pixels) {
+// Native draws can address an arbitrary storage slot. Move only the slot
+// index on a distance change. Selection and object handles keep their
+// physical indices. Keep the partition algorithm and logical draw IDs.
+function sort(g, p, pixels, indirect) {
   const { mesh, limits, count } = g;
   if (!limits) return;
   const a = mesh.instanceMatrix,
@@ -227,9 +230,19 @@ function sort(g, p, pixels) {
     side = facade < 0 ? -1 : 1,
     street = side * (facade - p.x),
     cull = sill != null && street > 0.8;
+  const order = indirect && count > 1
+    ? (mesh.userData.slotOrder ??= Uint32Array.from({length:count}, (_, i) => i))
+    : null;
   const tags = mesh.userData.tags;
   function flip(i, j) {
     if (i === j) return;
+    if (order) {
+      const tmp = order[i];
+      order[i] = order[j];
+      order[j] = tmp;
+      changed = true;
+      return;
+    }
     swap(a.array, i, j, 16);
     swap(b.array, i, j, 3);
     swap(limits, i, j, 4);
@@ -247,7 +260,7 @@ function sort(g, p, pixels) {
   // move, and the colour always travels with the transform.
   let i = 0;
   while (i < end) {
-    const k = i * 4,
+    const k = (order ? order[i] : i) * 4,
       x = limits[k] - p.x,
       y = limits[k + 1] - p.y,
       z = limits[k + 2] - p.z,
@@ -279,7 +292,8 @@ function sort(g, p, pixels) {
     if (d < (0.23 + 41 * r) ** 2) flip(i++, front++);
     else i++;
   }
-  if (changed) a.needsUpdate = b.needsUpdate = true;
+  if (changed && order) mesh.userData.slotVersion = (mesh.userData.slotVersion || 0) + 1;
+  else if (changed) a.needsUpdate = b.needsUpdate = true;
   g.coarseEnough = coarseEnough;
   g.coarseNear = coarseNear;
   g.farEnough = farEnough;
@@ -312,13 +326,24 @@ function restoreHidden() {
   for (const mesh of hidden) mesh.visible = true;
   hidden.length = 0;
 }
-export function reflectedDetail(camera, height, lean = true) {
+let usingSlots = false;
+export function reflectedDetail(camera, height, lean = true, indirect = false) {
+  if (usingSlots && !indirect) {
+    for (const g of groups) {
+      if (g.mesh.userData.slotOrder) {
+        delete g.mesh.userData.slotOrder;
+        g.mesh.userData.slotVersion = (g.mesh.userData.slotVersion || 0) + 1;
+      }
+    }
+    anchor.x = Infinity;
+  }
+  usingSlots = indirect;
   const pixels = Math.max(246, (height / (2 * Math.tan((camera.fov * Math.PI) / 360))) * 0.58);
   const update = anchor.distanceToSquared(camera.position) > 0.106 || lastPixels !== pixels;
   if (update) {
     anchor.copy(camera.position);
     lastPixels = pixels;
-    for (const item of groups) sort(item, anchor, pixels);
+    for (const item of groups) sort(item, anchor, pixels, indirect);
   }
   for (const g of groups) if (!g.limits) whole(g, camera.position, pixels);
   for (const lod of crowns) lod.update(camera);

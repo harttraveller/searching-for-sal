@@ -4,7 +4,7 @@
 const sheets = new Map();
 const scratch = document.createElement('canvas');
 
-export function shelve(texture, mesh, redraw) {
+export function shelve(texture, mesh, redraw, cacheBoth = false) {
   if (!redraw || !texture || !mesh.frustumCulled) return;
   const { width, height } = texture.image;
   const area = width * height;
@@ -15,6 +15,7 @@ export function shelve(texture, mesh, redraw) {
     sheet = {
       texture,
       redraw,
+      cacheBoth,
       origin: [],
       wide: false,
       large: area > 520000,
@@ -32,16 +33,25 @@ export function shelve(texture, mesh, redraw) {
     sheet.wide = sheet.hold = true;
   } else sheet.origin.push(mesh.boundingSphere);
 }
-function reduce({ texture, scale }) {
+function reduce(sheet) {
+  const { texture, scale } = sheet;
   const c = texture.image;
   scratch.width = Math.ceil(c.width * scale);
   scratch.height = Math.ceil(c.height * scale);
   const ctx = scratch.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(c, 0, 0, scratch.width, scratch.height);
-  c.width = scratch.width;
-  c.height = scratch.height;
-  c.getContext('2d').drawImage(scratch, 0, 0);
+  // The two dense lettering sheets take tens of milliseconds to paint.
+  // Keep their original canvases in the experiment. The thumbnails still
+  // go through the same high-quality resampling as every other print.
+  if (sheet.cacheBoth) {
+    sheet.full = c;
+    sheet.thumbnail = texture.image = document.createElement('canvas');
+  }
+  const small = texture.image;
+  small.width = scratch.width;
+  small.height = scratch.height;
+  small.getContext('2d').drawImage(scratch, 0, 0);
   texture.needsUpdate = true;
 }
 export function trimDistant() {
@@ -74,9 +84,21 @@ export function readNearby(eye, reading) {
     }
     if (near === sheet.wide) continue;
     sheet.wide = near;
-    sheet.texture.dispose();
-    sheet.redraw();
-    if (!near) reduce(sheet);
+    // WebGL needs to release the old size. WebGPU can reuse the
+    // allocation the next time the player crosses the reading radius.
+    sheet.texture.userData.switchingPrint = true;
+    try {
+      sheet.texture.dispose();
+    } finally {
+      sheet.texture.userData.switchingPrint = false;
+    }
+    if (sheet.full) {
+      sheet.texture.image = near ? sheet.full : sheet.thumbnail;
+      sheet.texture.needsUpdate = true;
+    } else {
+      sheet.redraw();
+      if (!near) reduce(sheet);
+    }
     if (++costs >= 7) break;
   }
   return costs;

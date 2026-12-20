@@ -1,0 +1,328 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import { createNativeSun } from '../src/gpu/native-sun.js';
+import { createScene } from '../src/gpu/scene.js';
+import { sunWidth, sunHeight } from '../src/sunlight.js';
+import { actorWidth, footfallUniforms } from '../src/footfalls.js';
+
+// Exercise the real scene allocator, the queue boundary and every upload.
+// This recorder deliberately has no mapAsync(), CPU read or texture upload.
+function stage(t) {
+  for (const [key, value] of Object.entries({
+    GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
+    GPUTextureUsage: { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 },
+    GPUBufferUsage: { COPY_SRC: 4, COPY_DST: 8, INDEX: 16, VERTEX: 32, UNIFORM: 64, STORAGE: 128 },
+  })) {
+    if (key in globalThis) continue;
+    globalThis[key] = value;
+    t.after(() => delete globalThis[key]);
+  }
+  const resources = [],
+    passes = [],
+    copies = [],
+    events = [];
+  function resource(desc) {
+    const item = {
+      ...desc,
+      destroy() {
+        assert.ok(!this.destroyed);
+        this.destroyed = true;
+      },
+    };
+    resources.push(item);
+    return item;
+  }
+  const rangeLayout = {};
+  const device = {
+    limits: { maxStorageBufferBindingSize: 128 << 20 },
+    createBuffer: resource,
+    createTexture(desc) {
+      const texture = resource(desc);
+      texture.createView = () => ({ texture });
+      return texture;
+    },
+    createBindGroupLayout: (d) => d,
+    createPipelineLayout: (d) => d,
+    createShaderModule: (d) => d,
+    createRenderPipeline: (d) => d,
+    createComputePipeline: (d) => ({ ...d, getBindGroupLayout: () => rangeLayout }),
+    createBindGroup: (d) => d.entries.map((e) => (d.layout === rangeLayout ? e.resource : e.resource.buffer)),
+    queue: {
+      writeBuffer(b, offset, data, first = 0, n = data.length - first) {
+        assert.ok((b.usage & GPUBufferUsage.COPY_DST) !== 0);
+        assert.equal((n * data.BYTES_PER_ELEMENT) % 4, 0);
+        assert.ok(offset + n * data.BYTES_PER_ELEMENT <= b.size);
+        b.written = data.slice(first, first + n);
+      },
+      submit() {
+        events.push('submit');
+      },
+    },
+    createCommandEncoder() {
+      return {
+        beginRenderPass({ depthStencilAttachment: depth, colorAttachments }) {
+          assert.deepEqual(colorAttachments, []);
+          assert.equal(depth.depthClearValue, 1);
+          assert.equal(depth.depthStoreOp, 'store');
+          assert.equal(depth.view.texture.format, 'depth16unorm');
+          const entry = { depth, draws: [], vertices: [] };
+          const groups = [];
+          passes.push(entry);
+          return {
+            setPipeline(p) {
+              assert.deepEqual(p.depthStencil, {
+                format: 'depth16unorm',
+                depthCompare: 'less-equal',
+                depthWriteEnabled: true,
+              });
+              assert.equal(p.primitive.frontFace, 'cw');
+            },
+            setVertexBuffer(i, b) {
+              entry.vertices[i] = b;
+            },
+            setIndexBuffer(b, type) {
+              entry.indexType = type;
+            },
+            setBindGroup(i, g) {
+              groups[i] = g;
+            },
+            drawIndexed(...args) {
+              entry.draws.push({ args, groups: groups.slice() });
+            },
+            end() {
+              entry.done = true;
+            },
+          };
+        },
+        copyTextureToBuffer({ texture, aspect }, words, size) {
+          assert.equal(aspect, 'depth-only');
+          assert.equal(texture, passes.at(-1).depth.view.texture);
+          assert.equal(passes.at(-1).done, true);
+          assert.equal(texture.usage, 17);
+          assert.deepEqual(size, texture.size);
+          assert.deepEqual(size, [sunWidth, sunHeight]);
+          assert.equal(words.bytesPerRow % 256, 0);
+          assert.equal(words.bytesPerRow, 2 * sunWidth);
+          assert.equal(words.buffer.size, sunHeight * words.bytesPerRow);
+          assert.equal(words.buffer.usage, 12 | GPUBufferUsage.STORAGE);
+          this.words = words;
+        },
+        copyBufferToTexture(words, destination, size) {
+          assert.deepEqual(words, this.words);
+          assert.deepEqual(size, [sunWidth, sunHeight]);
+          copies.push(destination);
+          this.cellTile = destination.origin[1] / sunHeight;
+        },
+        beginComputePass() {
+          assert.ok(this.cellTile === 0 || this.cellTile === 1, 'publish depth before bounds');
+          const encoder = this;
+          const bytes = (sunWidth * sunHeight) / 4;
+          return {
+            setPipeline(p) {
+              assert.equal(p.getBindGroupLayout(0), rangeLayout);
+            },
+            setBindGroup(i, [input, output]) {
+              assert.equal(i, 0);
+              assert.equal(input.buffer, encoder.words.buffer);
+              assert.equal(output.buffer, sun.ranges);
+              assert.equal(output.offset, bytes * encoder.cellTile);
+              assert.equal(output.offset % 256, 0);
+              assert.equal(output.size, bytes);
+              assert.equal(output.buffer.size, 2 * bytes);
+            },
+            dispatchWorkgroups(x, y) {
+              assert.deepEqual([x * 32, y * 32], [sunWidth, sunHeight]);
+              encoder.reduced = true;
+            },
+            end() {
+              assert.equal(encoder.reduced, true);
+              delete encoder.cellTile;
+            },
+          };
+        },
+        finish() {
+          assert.equal(this.cellTile, undefined);
+          assert.equal(!!this.words, !!this.reduced);
+          return {};
+        },
+      };
+    },
+  };
+  const scene = new T.Scene(),
+    camera = new T.OrthographicCamera(-32, 32, 18, -18, 1, 112);
+  camera.position.set(0, 0, 58);
+  const world = createScene(device, scene);
+  const textures = {
+    layout: {},
+    get(image) {
+      return image ?? 'white';
+    },
+    flush() {
+      events.push('mips');
+    },
+  };
+  const sun = createNativeSun(device, world, textures);
+  t.after(() => {
+    sun.destroy();
+    assert.ok(!world.instances.destroyed);
+    world.destroy();
+    assert.ok(resources.every((r) => r.destroyed));
+  });
+  return { device, scene, camera, world, sun, passes, copies, events };
+}
+
+test('a seek forgets unfinished lists and only completed D16 tiles reach the atlas', (t) => {
+  const { scene, camera, sun, passes, copies, events } = stage(t);
+  assert.equal(sun.view.texture.format, 'r16uint');
+  assert.deepEqual(sun.view.texture.size, [sunWidth, 2 * sunHeight]);
+  const bake = (tile, first, last) => sun.bake(scene, camera, tile, first, last, 1.25);
+  bake(0, true, true);
+  for (let i = 0; i < 4; i++) bake(1, i === 0, false);
+  assert.deepEqual(
+    copies.map((c) => c.origin),
+    [[0, 0]],
+  );
+  assert.throws(() => bake(0, false, true), /Incomplete/);
+  for (let i = 0; i < 12; i++) bake(1, i === 0, i === 11);
+  bake(0, true, true);
+  assert.deepEqual(
+    passes.map((p) => p.depth.depthLoadOp),
+    ['clear', 'clear', 'load', 'load', 'load', 'clear', ...Array(11).fill('load'), 'clear'],
+  );
+  assert.ok(copies.every((c) => c.texture === sun.view.texture));
+  assert.deepEqual(
+    copies.map((c) => c.origin),
+    [
+      [0, 0],
+      [0, sunHeight],
+      [0, 0],
+    ],
+  );
+  assert.deepEqual(
+    events,
+    passes.flatMap(() => ['mips', 'submit']),
+  );
+});
+
+test('sun projection, room visibility, active ranges and physical slots survive camera culling', (t) => {
+  const { scene, camera, world, sun, passes } = stage(t);
+  const box = new T.BoxGeometry(),
+    plain = new T.MeshBasicMaterial();
+  const mesh = () => new T.Mesh(box, plain);
+  const wall = mesh(),
+    parked = mesh(),
+    masked = mesh(),
+    glass = mesh(),
+    distant = mesh();
+  const hiddenRoom = new T.InstancedMesh(new T.PlaneGeometry(), plain, 3);
+  hiddenRoom.geometry.setDrawRange(3, 3);
+  hiddenRoom.visible = parked.visible = false;
+  hiddenRoom.userData.slotOrder = Uint32Array.of(2, 0, 1);
+  hiddenRoom.setMatrixAt(1, new T.Matrix4().makeTranslation(1, 2, 3));
+  masked.layers.set(1);
+  glass.material = new T.MeshBasicMaterial({ depthWrite: false });
+  distant.position.x = 150;
+  scene.add(wall, hiddenRoom, parked, masked, glass, distant);
+  const section = new Set([hiddenRoom]);
+  sun.bake(scene, camera, 0, true, true, 12.5, section);
+  const { draws, indexType } = passes[0];
+  assert.equal(indexType, 'uint32');
+  assert.deepEqual(
+    draws.map((d) => d.args),
+    [
+      [36, 1, 0, 0, 0],
+      [3, 3, 39, 24, 1],
+    ],
+  );
+  assert.equal(hiddenRoom.visible, false);
+  assert.equal(parked.visible, false);
+  assert.deepEqual([...world.order.written], [0, 2, 0, 1]);
+  assert.deepEqual([...world.instances.written.slice(52, 55)], [1, 2, 3]);
+  const [light, instances] = draws[0].groups[0];
+  assert.equal(instances, world.instances);
+  assert.deepEqual([...light.written.slice(16)], [0, 0, 58, 12.5]);
+  const vp = new T.Matrix4().fromArray(light.written);
+  // Check both frustum endpoints against the original GL map convention,
+  // converted into WebGPU viewport coordinates with Y reflected once.
+  for (const [x, y, z, expected] of [
+    [-32, -18, 57, [0, 0, 0]],
+    [32, 18, -54, [sunWidth, sunHeight, 65535]],
+  ]) {
+    const q = new T.Vector3(x, y, z).applyMatrix4(vp);
+    const pixel = [((q.x + 1) * sunWidth) / 2, ((1 - -q.y) * sunHeight) / 2, ((q.z + 1) * 65535) / 2];
+    pixel.forEach((v, i) => assert.ok(Math.abs(v - expected[i]) < 0.01));
+  }
+  assert.ok(world.rows[1].frame < 0);
+  hiddenRoom.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
+  hiddenRoom.instanceMatrix.needsUpdate = true;
+  world.enter(hiddenRoom, 1);
+  assert.deepEqual([...world.instances.written.slice(32, 35)], [4, 5, 6]);
+  sun.bake(scene, camera, 1, true, true, 12.75);
+  assert.equal(passes[1].draws.length, 1);
+});
+
+test('transparent ink uses its real coverage texture, opaque ink avoids an upload', (t) => {
+  const { scene, camera, sun, passes } = stage(t);
+  const print = new T.Texture(),
+    ink = [new T.Vector4(0, 0, 0, 0), new T.Vector4(1, 1, 1, 1)];
+  const material = new T.ShaderMaterial({
+    side: T.DoubleSide,
+    transparent: true,
+    defines: { EDITION: 1, INK: true },
+    uniforms: { diffuseTex: { value: print }, ink: { value: ink }, editionRows: { value: 14 } },
+  });
+  const paper = new T.Mesh(new T.PlaneGeometry(), material);
+  scene.add(paper);
+  sun.bake(scene, camera, 0, true, true, 0);
+  ink[0].w = 1;
+  sun.bake(scene, camera, 1, true, true, 0);
+  const [[masked], [solid]] = passes.map((p) => p.draws);
+  assert.equal(masked.groups[1], print);
+  assert.equal(solid.groups[1], 'white');
+  assert.equal(masked.groups[0][2].written[1], 14);
+  assert.equal(masked.groups[0][2].written[3], Math.fround(0.018));
+  assert.notEqual(masked.groups[0], solid.groups[0]);
+});
+
+test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', (t) => {
+  const { sun, passes, device } = stage(t);
+  const uniforms = structuredCloneUniforms(footfallUniforms);
+  function structuredCloneUniforms(fields) {
+    const clone = T.UniformsUtils.clone(fields);
+    // Three shares vectors nested in array uniforms in some versions.
+    for (const u of Object.values(clone)) if (Array.isArray(u.value)) u.value = u.value.map((v) => v.clone());
+    return clone;
+  }
+  const proxies = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), new T.MeshBasicMaterial(), 8 * 13);
+  const encoder = device.createCommandEncoder();
+  uniforms.movingCount.value = uniforms.soleCount.value = 8;
+  uniforms.movingView.value.set(1, 2, 3, 4, 5, 6, 7, 8, 9);
+  uniforms.movingCentre.value[7].set(10, 11, 12, 13);
+  uniforms.soleBase.value[7].set(14, 15, 16, 17);
+  uniforms.soleHeel.value[14].set(18, 19, 20, 21);
+  uniforms.soleAxis.value[15].set(22, 23, 24, 25);
+  proxies.setMatrixAt(103, new T.Matrix4().makeTranslation(7, 8, 9));
+  sun.actors(proxies, uniforms);
+  sun.encodeActors(encoder);
+  const data = sun.actorBuffer.written;
+  assert.equal(data.length, 208);
+  assert.deepEqual([...data.slice(0, 16)], [8, 8, 0, 0, 1, 4, 7, 0, 2, 5, 8, 0, 3, 6, 9, 0]);
+  assert.deepEqual([...data.slice(44, 48)], [10, 11, 12, 13]);
+  assert.deepEqual([...data.slice(76, 80)], [14, 15, 16, 17]);
+  assert.deepEqual([...data.slice(136, 140)], [18, 19, 20, 21]);
+  assert.deepEqual([...data.slice(-4)], [22, 23, 24, 25]);
+  assert.deepEqual(passes[0].depth.view.texture.size, [actorWidth, 2 * sunHeight]);
+  assert.equal(passes[0].indexType, 'uint16');
+  assert.deepEqual(passes[0].draws[0].args, [proxies.geometry.index.count, 104]);
+  assert.deepEqual([...passes[0].vertices[1].written.slice(-4)], [7, 8, 9, 1]);
+  proxies.count = uniforms.movingCount.value = 0;
+  sun.actors(proxies, uniforms);
+  sun.encodeActors(encoder);
+  assert.deepEqual([...sun.actorBuffer.written.slice(0, 2)], [8, 0]);
+  uniforms.soleCount.value = 0;
+  sun.actors(proxies, uniforms);
+  sun.encodeActors(encoder);
+  assert.deepEqual([...sun.actorBuffer.written.slice(0, 2)], [0, 0]);
+  assert.equal(passes.length, 1);
+});

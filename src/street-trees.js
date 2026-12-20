@@ -66,7 +66,7 @@ function planeLeaf(detail) {
 
 function veins() {
   const rand = variation(3904);
-  canvas('veins', 256, 256, (c) => {
+  const map = canvas('veins', 256, 256, (c) => {
     const g = c.createLinearGradient(0, 0, 0, 256);
     g.addColorStop(0, '#fffdf1');
     g.addColorStop(0.51, '#f4cd89');
@@ -98,6 +98,9 @@ function veins() {
       vein(128, 42, 128 + sign * 109, 65, 2);
     }
   });
+  // The gradient fills the whole image and the veins only paint over it.
+  // A tree blade's outline comes from its mesh, unlike a flat bough card.
+  map.userData.opaque = true;
 }
 
 // The entire tree uses the same per-leaf transforms at all three detail levels.

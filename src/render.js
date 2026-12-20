@@ -25,9 +25,9 @@ import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './dayl
 import { reflectedViews } from './mirrors.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
-import { fixture, lampTable, updateDoorLight, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye } from './illumination.js';
+import { fixture, lampTable, updateDoorLight, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye, settlingEye } from './illumination.js';
 import { floors, roof, address, headhouses, headroom, rearOpenings, hallOpenings, backWall, building } from './geography.js';
-import { cameraPass, skinFirst, seen as metered } from './photography.js';
+import { cameraPass, pixelArt, skinFirst, seen as metered } from './photography.js';
 import * as T from 'three';
 export const V = (...a) => new T.Vector3(...a),
   pi = Math.PI;
@@ -46,6 +46,38 @@ export const renderer = new T.WebGLRenderer({
 });
 export const textures = {},
   image = {};
+const experiment = typeof SAL_WEBGPU !== 'undefined' && SAL_WEBGPU && !new URLSearchParams(location.search).has('webgl');
+const windowPanes = [];
+let nativeView, reportFallback;
+function resumeGL(error) {
+  console.error('Returning to WebGL', error.message, error.stack);
+  const old = nativeView;
+  window.salGPU = nativeView = undefined;
+  try {
+    old?.destroy();
+  } finally {
+    reportFallback?.();
+    reportFallback = undefined;
+  }
+}
+export async function startGPU(onFallback) {
+  if (!experiment) return false;
+  reportFallback = onFallback;
+  if (!navigator.gpu) {
+    onFallback();
+    return false;
+  }
+  try {
+    const { createRenderer } = await import('./gpu/renderer.js');
+    nativeView = await createRenderer({ scene, renderer, common, windowPanes, onFailure: resumeGL });
+    bakeNativeLists(sunTile, 0, sunLists.length);
+    window.salGPU = nativeView;
+    return true;
+  } catch (e) {
+    resumeGL(e);
+    return false;
+  }
+}
 // Retain small drawing instructions, not a second full-resolution copy
 // of every poster, rug and sign. Live screens keep their drawing surface.
 const redraw = new Map();
@@ -141,7 +173,7 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
       draw(false);
       t.needsUpdate = true;
     });
-    t.onUpdate = () => {
+    if (!experiment) t.onUpdate = () => {
       c.width = c.height = 1;
     };
   }
@@ -197,6 +229,8 @@ export async function preload() {
     c.fillStyle = 'white';
     c.fillRect(0, 0, 2, 2);
   });
+  // Its entire canvas is filled, including the copies used for paper and limewash.
+  textures.white.userData.opaque = true;
   textures.limewash = textures.white;
   // The roof and yard props specify paper and linen as diffuse maps.
   // Their instance tints supply the colour. Keep the weave neutral.
@@ -1975,6 +2009,9 @@ export function assemble() {
     const key = map + mode + (service ?? '') + timber;
     if (!mats.has(key)) mats.set(key, material(map, mode, service, timber));
     const m = new T.InstancedMesh(shapes[kind], mats.get(key), count);
+    // Parts (including moving mechanisms) store world transforms per
+    // instance. Only the train moves the batch itself in draw().
+    if (experiment && service !== 'train') m.matrixAutoUpdate = m.matrixWorldAutoUpdate = false;
     if ((!room || room.level === 'deck' || mode === 'frontage') && kind !== 'pebble' && mode !== 'vitrine')
       m.layers.enable(1);
     if (room) room.meshes.push(m);
@@ -1986,6 +2023,10 @@ export function assemble() {
         drivers[i].parts.push([m, i, local.clone()]);
         if (service === 'train') m.frustumCulled = false;
       }
+      // Bound the glass before detail selection and the first animation.
+      // A stationary eye may reuse a reflection as a sash moves.
+      if (experiment && mode === 'frontage')
+        windowPanes.push({ geometry: m.geometry, base: local.clone(), motion: drivers?.[i] });
       m.setMatrixAt(i, local);
       m.setColorAt(i, tint.fromArray(page, k + 16));
     }
@@ -2003,7 +2044,7 @@ export function assemble() {
       m.userData.swell = 1;
     }
     if (!drivers && service !== 'train' && !['grain', 'pool', 'white', 'shellStripe', 'menu'].includes(map))
-      shelve(textures[map], m, redraw.get(map));
+      shelve(textures[map], m, redraw.get(map), experiment && (map === 'hallPostSheet' || map === 'handy'));
     if (service !== 'train') distanceGroups(m, kind, mode, !!drivers, room);
     m.userData.source = shapes[kind];
     m.name = id;
@@ -2291,29 +2332,66 @@ const fadeMs = 540;
 export function sunReady(now) {
   return cursor === 0 && now - fadeStart >= fadeMs;
 }
-function drawSunList(finish) {
-  const start = performance.now(), clear = renderer.autoClear;
-  const hidden = [];
+// During native play, keep only the camera needed to recover each GL
+// tile. The first cutaway or a lost device can rebuild it on demand.
+const pendingGL = [null, null];
+let nativePrefix = false;
+function bakeNativeLists(tile, from, to) {
+  for (let i = from; i < to; i++) {
+    nativeView.bake(sunLists[i], sunEye, tile, i === 0, i === sunLists.length - 1,
+      common.time.value, sectionCasters);
+  }
+}
+function bakeGLLists(camera, tile, from, to) {
+  const clear = renderer.autoClear, hidden = [];
   common.shadowMapTex.value = null;
   common.baking.value = true;
   renderer.autoClear = false;
+  selectSunTile(tile);
   renderer.setRenderTarget(shadow);
-  if (!cursor) renderer.clear();
-  do {
-    const list = sunLists[cursor++];
-    // Only undo camera culling. A hidden object (e.g. an absent flock)
-    // outside the sections must never cast from its parked position.
-    for (const m of list.children) if (!m.visible && sectionCasters.has(m)) {
-      hidden.push(m);
-      m.visible = true;
+  try {
+    if (!from) renderer.clear();
+    for (let i = from; i < to; i++) {
+      const list = sunLists[i];
+      // Undo section culling only. A parked, absent flock cannot cast.
+      for (const m of list.children) if (!m.visible && sectionCasters.has(m)) {
+        hidden.push(m);
+        m.visible = true;
+      }
+      renderer.render(list, camera);
     }
-    renderer.render(list, sunEye);
-  } while (finish && cursor < sunLists.length);
-  for (const m of hidden) m.visible = false;
-  renderer.setRenderTarget(null);
-  renderer.autoClear = clear;
-  common.baking.value = false;
-  common.shadowMapTex.value = shadow.depthTexture;
+  } finally {
+    for (const m of hidden) m.visible = false;
+    renderer.setRenderTarget(null);
+    renderer.autoClear = clear;
+    common.baking.value = false;
+    common.shadowMapTex.value = shadow.depthTexture;
+  }
+}
+function flushPendingSun() {
+  for (let i = 0; i < 2; i++) if (pendingGL[i]) {
+    bakeGLLists(pendingGL[i], i, 0, sunLists.length);
+    pendingGL[i] = null;
+  }
+}
+function drawSunList(finish) {
+  const start = performance.now(), tile = 1 - sunTile;
+  const to = finish ? sunLists.length : cursor + 1;
+  if (nativeView) {
+    try {
+      bakeNativeLists(tile, cursor, to);
+      nativePrefix = to < sunLists.length;
+      if (!nativePrefix) pendingGL[tile] = sunEye.clone();
+    } catch (e) {
+      resumeGL(e);
+    }
+  }
+  if (!nativeView) {
+    pendingGL[tile] = null;
+    bakeGLLists(sunEye, tile, nativePrefix ? 0 : cursor, to);
+    nativePrefix = false;
+  }
+  cursor = to;
   // The next draw is ordered after this one. Never wait for a GPU fence.
   submitted += performance.now() - start;
   if (cursor < sunLists.length) return;
@@ -2337,12 +2415,12 @@ export function bakeSun(direction, immediate) {
   // On seeks discard any unfinished work. Only the inactive tile is
   // written, so no consumer can read a partially built shadow.
   cursor = submitted = 0;
+  nativePrefix = false;
   fadeStart = -Infinity;
   common.sunBlend.value = sunTile;
   sun.copy(direction);
   if (bakedKey.distanceToSquared(direction) < 1e-12) return;
   nextKey.copy(direction);
-  selectSunTile(1 - sunTile);
   sunEye.position.copy(direction).multiplyScalar(58).add(V(5.6, 10, -3));
   sunEye.lookAt(5.6, 10, -3);
   sunEye.updateMatrixWorld();
@@ -2351,7 +2429,7 @@ export function bakeSun(direction, immediate) {
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 // It is drawn again when the hour passes from day to dusk to night.
-let cube = null;
+let cube = null, cubeDirty = false, nativeCubeDirty = true;
 export function reflections() {
   if (!cube) {
     const env = new T.WebGLCubeRenderTarget(384, {
@@ -2370,9 +2448,17 @@ export function reflections() {
 }
 export function bakeStreetscape() {
   if (!cube) return;
+  // Each renderer refreshes on its next frame, including after a cutaway.
+  // The visible hour class changes on the same tick for every cube face.
+  nativeCubeDirty = cubeDirty = true;
+  if (!nativeView) refreshStreetscape();
+}
+function refreshStreetscape() {
+  flushPendingSun();
   for (const s of sections) for (const m of s.meshes) m.visible = true;
   reflections();
   bakes.streetscape++;
+  cubeDirty = false;
 }
 // A background tab, a driver reset or a card out of memory can take the
 // graphics context away. Repainting in place was tried when the context came
@@ -2521,6 +2607,11 @@ function streetLost(camera) {
 // For the review tools: what the eye has settled on, gain and white point.
 export const eyeAdapted = () => [common.exposure.value, ...common.eyeWhite.value.toArray(), metered.gain, metered.mean];
 export function draw(t) {
+  const native = nativeView?.available();
+  if (!native) {
+    flushPendingSun();
+    if (cubeDirty) refreshStreetscape();
+  }
   const beforeRead=seed;
   readNearby(eye.position, lens.reading);
   seed=beforeRead;
@@ -2530,6 +2621,7 @@ export function draw(t) {
   // Indoors above ground (below it the eye is already as open as it goes).
   metered.gain = darkEye(lens.height, metered, hourUniforms.night.value, within > 1.6 ? 0 : Math.min(1, Math.max(0, (within - 1) * 4)));
   common.exposure.value = within * hourExposure.value * metered.gain;
+  const jump = nativeView && settlingEye();
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
   windClocks(t);
   updateDoorLight();
@@ -2588,6 +2680,33 @@ export function draw(t) {
     for (const m of s.meshes) m.visible = visible;
   }
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
+  if (native) {
+    try {
+      paintFootfalls(renderer, shadow, sun, hourUniforms.sunGain.value, nativeView.actors);
+      nativeView.begin(common.resolution.value.x, common.resolution.value.y);
+      if (nativeCubeDirty) {
+        nativeView.capture(common, within * hourExposure.value, sections);
+        nativeCubeDirty = false;
+        bakes.streetscape++;
+      }
+      reflectedDetail(eye, common.resolution.value.y, rules.empty, nativeView.indirectSort);
+      mirrors.refresh(frustum, !!lost, nativeView.collect);
+      eyeDetail(rules.empty);
+      nativeView.collect('eye', eye, null, 0);
+      nativeView.finish(common, within * hourExposure.value,
+        {height:lens.height, night:hourUniforms.night.value, within, jump}, pixelArt.enabled);
+      return;
+    } catch (e) {
+      resumeGL(e);
+    } finally {
+      allDetail();
+    }
+    flushPendingSun();
+    if (cubeDirty) {
+      refreshStreetscape();
+      allDetail();
+    }
+  }
   paintFootfalls(renderer, shadow, sun, hourUniforms.sunGain.value);
   try {
     reflectedDetail(eye, common.resolution.value.y, rules.empty);

@@ -1,0 +1,686 @@
+import { passageFragment } from '../src/transit-light.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from 'three';
+import { createScene, DRAW_WORDS } from '../src/gpu/scene.js';
+import { createView, depthFormat, encodeViews, format } from '../src/gpu/view.js';
+
+// Record the upload, dispatch and execution offsets, including replays
+// of earlier bundles. Use real scene slots to exercise hidden sun casters.
+function stage(t, firstInstance = true) {
+  const noop = () => {};
+  for (const [name, value] of Object.entries({
+    GPUBuffer: class {
+      constructor(desc) {
+        Object.assign(this, desc);
+      }
+      destroy() {}
+    },
+    GPUTextureUsage: { COPY_SRC: 1, TEXTURE_BINDING: 4, STORAGE_BINDING: 8, RENDER_ATTACHMENT: 16 },
+    GPUBufferUsage: { COPY_SRC: 4, COPY_DST: 8, INDEX: 16, VERTEX: 32, UNIFORM: 64, STORAGE: 128, INDIRECT: 256 },
+  })) {
+    if (name in globalThis) continue;
+    globalThis[name] = value;
+    t.after(() => delete globalThis[name]);
+  }
+  const uploads = [],
+    dispatches = [],
+    events = [],
+    passes = [];
+  const pipeline = { getBindGroupLayout: noop };
+  function renderPass(desc, bundle = false) {
+    const calls = [],
+      bundles = [];
+    const viewports = [], scissors = [];
+    const mask = (bundle ? desc.colorFormats : desc.colorAttachments).length === 0;
+    if (!bundle) {
+      events.push(mask ? 'depth' : 'color');
+      passes.push({ ...desc, calls, bundles, viewports, scissors });
+    }
+    let base = 0,
+      program,
+      shading,
+      paint;
+    return {
+      setViewport(...rect) { viewports.push(rect); },
+      setScissorRect(...rect) { scissors.push(rect); },
+      draw(n, instances) {
+        if (program === 'Window apertures') {
+          assert.equal(n, 4);
+          passes.at(-1).apertures = instances;
+        } else assert.equal(n, 3);
+      },
+      setPipeline(p) {
+        assert.equal(p === 'blocker' || p === 'solidDepth' || p === 'Window apertures', mask);
+        program = p;
+      },
+      setBindGroup(i, group) {
+        if (i === 0) shading = group;
+        else paint = group;
+      },
+      setIndexBuffer: noop,
+      end: noop,
+      setVertexBuffer(i, buffer, offset = 0) {
+        if (i === 1) base = offset;
+      },
+      drawIndexedIndirect(commands, offset) {
+        assert.ok(offset + 20 <= commands.size);
+        assert.ok(program && shading && paint);
+        calls.push({ offset, base, program, shading, paint });
+      },
+      finish: () => ({ desc, calls }),
+      executeBundles(list) {
+        for (const b of list) {
+          assert.deepEqual(b.desc.colorFormats, mask ? [] : [format]);
+          assert.equal(b.desc.depthStencilFormat, depthFormat);
+          assert.equal(b.desc.sampleCount, desc.depthStencilAttachment.view.description.sampleCount);
+          bundles.push(b);
+          calls.push(...b.calls);
+        }
+      },
+    };
+  }
+  let response;
+  const device = {
+    limits: { maxStorageBufferBindingSize: 128 << 20 },
+    createBuffer: (desc) => new GPUBuffer(desc),
+    createTexture: (description) => ({ createView: () => ({ description }), destroy: noop }),
+    createComputePipeline: () => pipeline,
+    createRenderPipeline: ({ label }) => label === 'Window apertures' ? label : pipeline,
+    createShaderModule: noop,
+    createBindGroup: ({ entries }) => entries.map((e) => e.resource),
+    createRenderBundleEncoder: (desc) => renderPass(desc, true),
+    queue: {
+      writeBuffer(buffer, offset, data, start = 0, n = data.length - start) {
+        assert.ok(offset + n * 4 <= buffer.size);
+        if (buffer.label.endsWith(' draws')) uploads.push(n * 4);
+        if (buffer.label.endsWith(' camera')) response = [...data.subarray(32, 36)];
+        if (buffer.label.endsWith(' camera')) buffer.controls = [...new Uint32Array(data.buffer, 320, 4)];
+      },
+    },
+  };
+  const encoder = {
+    beginRenderPass: (desc) => renderPass(desc),
+    beginComputePass({ label }) {
+      const visibility = label.endsWith(' visibility');
+      if (!visibility) events.push(label);
+      let bindings;
+      return {
+        setPipeline: noop,
+        setBindGroup(i, group) {
+          bindings = group;
+        },
+        end: noop,
+        dispatchWorkgroups(count) {
+          if (!visibility) return;
+          dispatches.push(count);
+          const [mode, phase] = bindings[0].buffer.controls;
+          events.push(['visibility', mode, phase]);
+        },
+      };
+    },
+  };
+  const camera = new T.PerspectiveCamera(60, 1, 0.01, 100);
+  const scene = new T.Scene(),
+    geometry = new T.PlaneGeometry();
+  const world = createScene(device, scene);
+  t.after(() => world.destroy());
+  function mesh(count = 1, transparent = false) {
+    const m = new T.InstancedMesh(geometry, new T.ShaderMaterial({ transparent }), count);
+    m.frustumCulled = false;
+    scene.add(m);
+    return m;
+  }
+  for (let i = 0; i < 5; i++) {
+    const hidden = mesh(7);
+    hidden.visible = false;
+    world.enter(hidden, -1);
+  }
+  world.flush();
+  const state = {
+    device,
+    world,
+    scene,
+    firstInstance,
+    revision: 0,
+    mode: 'hiz',
+    views: {},
+    windy: [],
+    pipelines: { cull: pipeline, solidDepth: 'blocker', blocker: 'blocker', opaque: 'opaque', covered: 'covered', prime: 'prime', alpha: 'alpha', add: 'add' },
+    textures: { get: (map) => map ?? geometry, mipChain: () => noop },
+    wind: {},
+    exposure: {},
+    cube: { view: {}, blank: {} },
+    sun: {},
+    lamps: {},
+    maps: {},
+    ao: Array(5).fill({}),
+    billboards: { begin: noop, draw: noop },
+    points: { begin: noop, draw: noop },
+  };
+  state.pipelines.eye = state.pipelines;
+  for (const k of ['west', 'east', 'wet', 'silver']) state.views[k] = { color: {} };
+  const vector = new T.Vector3();
+  const common = new Proxy(
+    {
+      sunMatrix: { value: [new T.Matrix4(), new T.Matrix4()] },
+    },
+    { get: (obj, key) => obj[key] ?? { value: vector } },
+  );
+  function view(id, width = 8, height = 8) {
+    const v = createView(state, id, width, height);
+    t.after(() => v.destroy());
+    return v;
+  }
+  function run(v, frame, gain = 1) {
+    v.collect(camera, null, v.id === 'eye' || v.id === 'streetscape' ? 0 : 2, frame);
+    world.flush();
+    const stats = { commands: 0, instances: 0, triangles: 0, recorded: 0, bundles: 0, views: [] };
+    v.encode(encoder, common, gain, stats);
+    const eye = v.id === 'eye';
+    assert.equal(v.color.description.sampleCount, 1);
+    const hardware = eye && !state.pairedEye;
+    assert.equal(v.depth.description.sampleCount, hardware ? 4 : 1);
+    for (const p of passes) {
+      if (p.label === 'Eye pair resolve') {
+        assert.equal(p.colorAttachments[0].view, v.color);
+        assert.equal(p, passes.at(-1));
+        continue;
+      }
+      assert.equal(p.depthStencilAttachment.view, v.depth);
+      const [color] = p.colorAttachments;
+      if (!color) continue;
+      assert.equal(color.view.description.sampleCount, hardware ? 4 : 1);
+      const resolve = hardware && p === passes.at(-1);
+      assert.equal(color.resolveTarget, resolve ? v.color : undefined);
+      assert.equal(color.storeOp, resolve ? 'discard' : 'store');
+    }
+    const size = v.recordCount;
+    assert.deepEqual(uploads.splice(0), size ? [size * DRAW_WORDS * 4] : []);
+    assert.deepEqual(dispatches.splice(0), !size ? [] : ['hiz', 'prepass'].includes(state.mode) ? [size, size] : [size]);
+    const draws = passes.flatMap((p) => p.calls.map((c) => [c.offset, c.base]));
+    assert.equal(stats.commands, draws.length);
+    assert.equal(stats.bundles, passes.flatMap((p) => p.bundles).length);
+    return { draws, stats, response, passes: passes.splice(0), events: events.splice(0) };
+  }
+  return { state, world, view, mesh, run, common };
+}
+
+test('sun-only residency stays out of both camera passes and hidden bundle members become empty', (t) => {
+  const { world, view, mesh, run } = stage(t);
+  const eye = view('eye');
+  assert.deepEqual(run(eye, 1).draws, []);
+  assert.equal(eye.recordCount, 0);
+  const a = mesh(3),
+    glass = mesh(1, true),
+    b = mesh(2);
+  world.enter(b, -2).draw.windBase = 87;
+  const first = run(eye, 2);
+  assert.equal(world.rows.length, 8);
+  assert.equal(eye.recordCount, 3);
+  assert.deepEqual(first.draws, [
+    [0, 0],
+    [40, 0],
+    [20, 0],
+  ]);
+  assert.equal(first.stats.instances, 6);
+  assert.equal(eye.data[7], 37);
+  assert.equal(eye.data[2 * DRAW_WORDS + 7], 35);
+  assert.equal(eye.data[2 * DRAW_WORDS + 11], 87);
+  a.visible = false;
+  const second = run(eye, 3);
+  assert.deepEqual(second.draws, first.draws);
+  assert.equal(second.stats.recorded, 0);
+  assert.equal(second.stats.instances, 3);
+  assert.equal(eye.data[0], 0);
+  assert.equal(eye.recordCount, 3);
+  glass.visible = b.visible = false;
+  assert.equal(run(eye, 4).stats.instances, 0);
+  assert.ok(eye.data.every((v) => v === 0));
+});
+
+test('two view orders preserve physical slot offsets without indirect first-instance support', (t) => {
+  const { state, view, mesh, run } = stage(t, false);
+  state.mode = 'direct';
+  const eye = view('eye'),
+    west = view('west');
+  const a = mesh(3),
+    b = mesh(2);
+  a.visible = false;
+  assert.deepEqual(run(west, 1).draws, [[0, 35 * 8]]);
+  a.visible = true;
+  assert.deepEqual(run(eye, 1).draws, [
+    [0, 37 * 8],
+    [20, 35 * 8],
+  ]);
+  assert.equal(west.recordCount, 1);
+  assert.deepEqual(run(west, 2).draws, [
+    [0, 35 * 8],
+    [20, 37 * 8],
+  ]);
+  assert.equal(west.recordCount, 2);
+  assert.equal(eye.data[0], 3);
+  assert.equal(west.data[0], 2);
+  b.visible = false;
+  assert.equal(run(west, 3).stats.instances, 3);
+  assert.equal(west.data[0], 0);
+});
+
+test('a one-command arena fits a high scene ID and rejects a second distinct record', (t) => {
+  const { world, view, mesh, run } = stage(t);
+  world.limit = 1;
+  const eye = view('eye');
+  mesh();
+  assert.deepEqual(run(eye, 1).draws, [[0, 0]]);
+  assert.deepEqual(run(eye, 2).draws, [[0, 0]]);
+  mesh(1, true);
+  assert.throws(() => run(eye, 3), /view capacity/);
+  assert.equal(eye.recordCount, 1);
+});
+
+test('only planar reflections defer blocker lighting in hiz mode', (t) => {
+  const { view, mesh, run } = stage(t);
+  mesh().name = 'box:white:slab:street';
+  mesh();
+  for (const id of ['eye', 'streetscape', 'wet', 'west', 'east', 'silver']) {
+    const [first, second] = run(view(id), 1).passes;
+    const planar = id !== 'eye' && id !== 'streetscape';
+    assert.equal(first.colorAttachments.length, planar ? 0 : 1);
+    assert.equal(second.colorAttachments[0].loadOp, planar ? 'clear' : 'load');
+    assert.equal(second.depthStencilAttachment.depthLoadOp, 'load');
+    assert.deepEqual(first.calls.map((c) => c.offset), [0]);
+    assert.deepEqual(second.calls.map((c) => c.offset), planar ? [0, 20] : [20]);
+  }
+});
+
+test('the eye prepass shades in the same opaque and transparent order as a single pass', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  const eye = view('eye');
+  mesh();
+  const glass = mesh(1, true);
+  glass.name = 'box:white:slab:street';
+  glass.renderOrder = 2;
+  mesh(2).name = 'box:white:slab:street';
+  const thin = mesh();
+  thin.name = 'box:white:slab:street';
+  thin.material.depthWrite = false;
+  const glow = mesh(1, true);
+  glow.material.blending = T.AdditiveBlending;
+  mesh(3).name = 'plane:white:ground:street';
+
+  const first = run(eye, 1);
+  const [depth, color] = first.passes;
+  assert.deepEqual(first.events, [['visibility', 2, 0], 'depth', 'Hi-Z', ['visibility', 2, 1], 'color']);
+  assert.equal(depth.depthStencilAttachment.view, eye.depth);
+  assert.equal(depth.depthStencilAttachment.depthLoadOp, 'clear');
+  assert.equal(depth.depthStencilAttachment.depthClearValue, 0);
+  assert.equal(depth.depthStencilAttachment.depthStoreOp, 'store');
+  assert.equal(color.depthStencilAttachment.view, eye.depth);
+  assert.equal(color.depthStencilAttachment.depthLoadOp, 'load');
+  assert.equal(color.colorAttachments[0].loadOp, 'clear');
+  const order = (pass) => pass.calls.map((c) => [c.program, c.offset / 20]);
+  assert.deepEqual(order(depth), [['blocker', 2], ['blocker', 5]]);
+  assert.deepEqual(order(color), [
+    ['prime', 0], ['prime', 3],
+    ['covered', 2], ['covered', 5], ['covered', 0], ['covered', 3], ['add', 4], ['alpha', 1],
+  ]);
+  const flags = Array.from({ length: 6 }, (_, i) => eye.data[i * DRAW_WORDS + 15] & 2);
+  assert.deepEqual(flags, [0, 0, 2, 0, 0, 2]);
+  assert.equal(first.stats.instances, 9);
+  assert.equal(first.stats.triangles, 18);
+
+  let frame = 1;
+  for (const mode of ['direct', 'bundle', 'frustum']) {
+    state.mode = mode;
+    const result = run(eye, ++frame);
+    assert.deepEqual(result.events, [['visibility', mode === 'frustum' ? 1 : 0, 0], 'color']);
+    const [single] = result.passes;
+    assert.equal(single.depthStencilAttachment.depthLoadOp, 'clear');
+    assert.deepEqual(order(single), order(color).filter(([program]) => program !== 'prime'));
+    assert.equal(result.stats.bundles, mode === 'direct' ? 0 : color.bundles.length - 2);
+  }
+});
+
+test('depth and color bundles share current draw bindings and invalidate together across mode switches', (t) => {
+  const { state, view, mesh, run } = stage(t, false);
+  const west = view('west');
+  const slab = () => {
+    const m = mesh(2);
+    m.name = 'box:white:slab:street';
+    return m;
+  };
+  const a = slab();
+  slab();
+  const first = run(west, 1);
+  assert.equal(first.stats.recorded, 2);
+  assert.deepEqual(first.draws, [
+    [0, 35 * 8], [20, 37 * 8],
+    [0, 35 * 8], [20, 37 * 8],
+  ]);
+  a.visible = false;
+  const replay = run(west, 2);
+  assert.equal(replay.stats.recorded, 0);
+  assert.equal(west.data[0], 0);
+  for (const i of [0, 1]) assert.equal(replay.passes[i].bundles[0], first.passes[i].bundles[0]);
+
+  a.visible = true;
+  a.material.map = new T.Texture();
+  const paint = run(west, 3);
+  assert.equal(paint.stats.recorded, 2);
+  for (const pass of paint.passes) assert.equal(pass.calls[0].paint, a.material.map);
+
+  // A revision during a single-pass frame must also retire the dormant
+  // depth bundle. It may refer to a wind buffer that no longer exists.
+  state.mode = 'frustum';
+  state.wind.outputBuffer = new GPUBuffer({ size: 256 });
+  state.revision++;
+  const single = run(west, 4);
+  assert.equal(single.stats.recorded, 1);
+  state.mode = 'hiz';
+  const resumed = run(west, 5);
+  assert.equal(resumed.stats.recorded, 1);
+  assert.equal(resumed.passes[1].bundles[0], single.passes[0].bundles[0]);
+  for (const pass of resumed.passes) assert.equal(pass.calls[0].shading[3].buffer, state.wind.outputBuffer);
+
+  slab();
+  const grown = run(west, 6);
+  assert.equal(grown.stats.recorded, 2);
+  for (const pass of grown.passes) assert.deepEqual(pass.calls.map((c) => c.offset), [0, 20, 40]);
+});
+
+
+test('a simultaneous room and hour change bakes all six faces under the last eye response', (t) => {
+  const { view, run, common } = stage(t);
+  const probe = view('streetscape'), eye = view('eye'), mirror = view('west');
+  common.eyeWhite = { value: new T.Vector3(1, 0.75, 1.25) };
+  assert.deepEqual(run(probe, 1.125, 1.5).response, [1, 1, 1, 1]);
+  assert.deepEqual(run(eye, 1, 1.5).response, [1, 0.75, 1.25, 1.5]);
+  common.eyeWhite.value.set(0.75, 1, 1.125);
+  const resized = view('eye');
+  assert.deepEqual(run(mirror, 2, 2.5).response, [0.75, 1, 1.125, 2.5]);
+  for (let i = 1; i <= 6; ++i) {
+    assert.deepEqual(run(probe, 2 + i / 8, 2.5).response, [1, 0.75, 1.25, 1.5]);
+  }
+  assert.deepEqual(run(resized, 2, 2.5).response, [0.75, 1, 1.125, 2.5]);
+  assert.deepEqual(run(probe, 3.125, 1).response, [0.75, 1, 1.125, 2.5]);
+});
+
+test('in-place ink changes invalidate the opaque pipeline without changing draw order', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.covered = 'covered';
+  const mirror = view('west');
+  const prop = mesh();
+  const sign = mesh();
+  const ink = [new T.Vector4(1, 1, 1, 1), new T.Vector4(0, 0, 0, 1)];
+  sign.material = new T.ShaderMaterial({ uniforms: { ink: { value: ink } } });
+  const map = new T.Texture();
+  prop.material.map = map;
+  mesh(1, true);
+  const shaders = (frame) => run(mirror, frame).passes.at(-1).calls.map((c) => c.program);
+  assert.deepEqual(shaders(1), ['opaque', 'covered', 'alpha']);
+  map.userData.opaque = true;
+  ink[1].w = 0;
+  assert.deepEqual(shaders(2), ['covered', 'opaque', 'alpha']);
+  assert.equal(run(mirror, 3).stats.recorded, 0);
+});
+
+test('the special pipeline follows transport flags, actor paint, blend state and material changes', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.figures = 'figures';
+  state.pipelines.road = 'road';
+  const mirror = view('west');
+  const actor = mesh();
+  actor.material = new T.ShaderMaterial({
+    uniforms: { portrait: { value: null }, personal: { value: null }, smile: { value: 0 }, glance: { value: 0 }, time: { value: 1 } },
+  });
+  const tunnel = mesh();
+  const transit = new T.ShaderMaterial({ fragmentShader: passageFragment });
+  tunnel.material = transit;
+  mesh(1, true).material.fragmentShader = passageFragment;
+  const paving = mesh();
+  paving.material = new T.ShaderMaterial({ defines: { GROUND: 1 } });
+  const programs = (frame) => run(mirror, frame).passes.at(-1).calls.map((c) => c.program);
+  assert.deepEqual(programs(1), ['figures', 'figures', 'road', 'alpha']);
+  tunnel.material = new T.ShaderMaterial();
+  paving.material = transit;
+  assert.deepEqual(programs(2), ['figures', 'covered', 'figures', 'alpha']);
+  assert.equal(run(mirror, 3).stats.recorded, 0);
+});
+
+test('only guaranteed coverage draws use the vertex-only depth prepass', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.covered = 'covered';
+  state.pipelines.solidDepth = 'solidDepth';
+  const mirror = view('west');
+  const prop = mesh(); prop.name = 'box:white:slab:street';
+  const map = new T.Texture();
+  prop.material.map = map;
+  const order = (frame) => run(mirror, frame).passes.map((p) => p.calls.map((c) => c.program));
+  assert.deepEqual(order(1), [['blocker'], ['opaque']]);
+  map.userData.opaque = true;
+  assert.deepEqual(order(2), [['solidDepth'], ['covered']]);
+  assert.equal(run(mirror, 3).stats.recorded, 0);
+  map.userData.opaque = false;
+  assert.deepEqual(order(4), [['blocker'], ['opaque']]);
+});
+
+test('city buildings and distant terrain use the horizon pipeline in eye and mirror views', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.city = 'city';
+  const eye = view('eye'), mirror = view('east');
+  const modes = ['CITY', 'LEDGE', 'TENEMENT', 'CURTAINWALL', 'CROWN', 'FARLAND'];
+  for (const name of modes) mesh().material = new T.ShaderMaterial({ defines: { [name]: 1 } });
+  mesh();
+  for (const [i, camera] of [eye, mirror].entries()) {
+    const colors = run(camera, i + 1).passes.at(-1).calls;
+    assert.deepEqual(colors.map((c) => c.program), [...modes.map(() => 'city'), 'covered']);
+  }
+});
+
+test('planar targets retain the full mip range sampled by each material', (t) => {
+  const { view } = stage(t);
+  for (const [id, lod] of Object.entries({ west: 0.87, east: 0.87, silver: 1.33, wet: 2.76 })) {
+    assert.equal(view(id).color.description.mipLevelCount, 1 + Math.ceil(lod));
+  }
+});
+
+test('only the full depth prepass may move the eye before mirror colors', () => {
+  const log = [];
+  const views = ['west', 'wet', 'eye'].map((id) =>
+    Object.fromEntries(['prepare', 'blockers', 'refine', 'shade', 'encode'].map((phase) => [
+      phase, () => log.push(phase + ' ' + id),
+    ])),
+  );
+  encodeViews(views, {}, {}, 1, {}, 'prepass');
+  assert.deepEqual(log.splice(0), [
+    'prepare west', 'prepare wet', 'prepare eye',
+    'blockers west', 'blockers wet', 'blockers eye',
+    'refine west', 'refine wet', 'refine eye',
+    'shade west', 'shade wet', 'shade eye',
+  ]);
+  for (const mode of ['hiz', 'frustum', 'bundle', 'direct']) {
+    encodeViews(views, {}, {}, 1, {}, mode);
+    assert.deepEqual(log.splice(0), ['encode west', 'encode wet', 'encode eye']);
+  }
+});
+
+test('decline oversized visible indices before allocating scene arenas', (t) => {
+  const { state } = stage(t);
+  const tooMany = { traverse: (visit) => visit({ isMesh: true, instanceMatrix: { count: 2 ** 21 } }) };
+  assert.throws(() => createScene(state.device, tooMany), /visible index capacity/);
+});
+
+
+test('paired eye keeps GL coverage aligned through odd resizes with one cull and one resolve', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  state.pairedEye = true;
+  const points = [], billboards = [];
+  state.points.draw = (_, id, offset) => points.push([id, offset]);
+  state.billboards.draw = (_, id, offset) => billboards.push([id, offset]);
+  mesh();
+  mesh(3, true);
+  for (const [i, width] of [1280, 987, 1].entries()) {
+    const height = 653;
+    const eye = view('eye', width, height);
+    const { passes, events } = run(eye, 10 + i);
+    for (const records of [points, billboards]) {
+      assert.deepEqual(records.splice(0), [['eye', 4], ['eye', 8]]);
+    }
+    assert.deepEqual(passes.map((p) => p.label), ['eye depth', 'eye color', 'Eye pair resolve']);
+    assert.equal(events.filter((e) => e === 'Hi-Z').length, 1);
+    const stride = width + (width & 1);
+    assert.deepEqual(eye.color.description.size, [width, height]);
+    assert.deepEqual(eye.depth.description.size, [width + stride + 4, height + 4]);
+    for (const pass of passes.slice(0, 2)) {
+      assert.deepEqual(pass.scissors, [[2, 2, width, height], [2 + stride, 2, width, height]]);
+      for (const [index, [x, y, w, h]] of pass.viewports.entries()) {
+        const [left, top] = pass.scissors[index];
+        assert.equal(left % 2, 0);
+        assert.equal(top % 2, 0);
+        assert.deepEqual([left + 0.5 - x, top + 0.5 - y], index ? [0.25, 0.75] : [0.75, 0.25]);
+        assert.ok(x >= 0 && x + w <= eye.depth.description.size[0]);
+        assert.ok(y >= 0 && y + h <= eye.depth.description.size[1]);
+      }
+      const half = pass.calls.length / 2;
+      assert.deepEqual(pass.calls.slice(0, half), pass.calls.slice(half));
+    }
+  }
+  const mirror = run(view('west'), 20);
+  assert.deepEqual(points, [['west', 0]]);
+  assert.deepEqual(billboards, [['west', 0]]);
+  assert.equal(mirror.passes.length, 2);
+  assert.ok(mirror.passes.every((p) => p.viewports.length === 1 && !p.scissors.length));
+});
+
+test('in-pass depth follows current coverage, visibility and material changes', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  const eye = view('eye');
+  const prop = mesh(), neighbor = mesh();
+  const map = new T.Texture();
+  prop.material.map = map;
+  neighbor.material.map = new T.Texture();
+  const programs = (frame) => run(eye, frame).passes.at(-1).calls.map((c) => c.program);
+  assert.deepEqual(programs(1), ['opaque', 'opaque']);
+  map.userData.opaque = true;
+  assert.deepEqual(programs(2), ['prime', 'covered', 'opaque']);
+  assert.equal(run(eye, 3).stats.recorded, 0);
+  prop.visible = false;
+  assert.ok(!programs(4).includes('prime'));
+  prop.visible = true;
+  assert.deepEqual(programs(5), ['prime', 'covered', 'opaque']);
+  map.userData.opaque = false;
+  assert.deepEqual(programs(6), ['opaque', 'opaque']);
+});
+
+test('basic paint respects side, reflection, leaf alpha test, tint and pass selection', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.figures = 'figures';
+  state.mode = 'prepass';
+  const eye = view('eye');
+  const outer = mesh(), inner = mesh(), leaves = mesh(2), blended = mesh(1, true);
+  outer.material = new T.MeshBasicMaterial({ color: 0xe2d1b3 });
+  inner.material = new T.MeshBasicMaterial({ side: T.BackSide });
+  leaves.material = new T.MeshBasicMaterial({ side: T.DoubleSide, alphaTest: 0.48, color: 0xff8034 });
+  leaves.setColorAt(0, new T.Color(0xff8834));
+  leaves.name = 'box:foliage:slab';
+  blended.material = new T.MeshBasicMaterial({ transparent: true, opacity: 0.5 });
+  const colors = (n) => run(eye, n).passes.map((p) => p.calls.map((c) => c.program));
+  assert.deepEqual(colors(1), [['blocker'], ['figures', 'figures', 'figures', 'alpha']]);
+  const data = new Float32Array(eye.data.buffer);
+  const face = (i) => data[i * DRAW_WORDS + 20];
+  for (let i = 0; i < 4; ++i) assert.equal(eye.data[i * DRAW_WORDS + 13], 57);
+  assert.deepEqual([face(0), face(1), face(2)], [1, -1, 0]);
+  assert.deepEqual([...data.slice(16, 20)], [1, 1, 1, 0]);
+  const offset = 2 * DRAW_WORDS + 16;
+  assert.deepEqual([...data.slice(offset, offset + 4)], [...leaves.material.color.toArray(), 0.48].map(Math.fround));
+  inner.matrixWorld.makeScale(-1, 1, 1);
+  leaves.material.alphaTest = 0.5;
+  colors(2);
+  assert.equal(face(1), 1);
+  assert.equal(data[offset + 3], 0.5);
+});
+
+test('only a window depth prepass with a usable eye projection opens apertures', (t) => {
+  const { state, view, run } = stage(t);
+  const pane = (x) => ({ geometry: new T.PlaneGeometry(), base: new T.Matrix4().makeTranslation(x, 0, -4) });
+  state.windowPanes = [pane(-1), pane(1), pane(-0.3)];
+  state.mode = 'prepass';
+  const west = view('west', 716, 416), wet = view('wet');
+  const first = (v, n) => run(v, n).passes[0];
+  assert.equal(first(west, 1).depthStencilAttachment.depthClearValue, 0);
+  state.views.eye = view('eye', 1280, 720);
+  first(state.views.eye, 2);
+  const masked = first(west, 2);
+  assert.equal(masked.depthStencilAttachment.depthClearValue, 1);
+  assert.equal(masked.apertures, 2);
+  assert.equal(first(wet, 2).depthStencilAttachment.depthClearValue, 0);
+  state.mode = 'direct';
+  const normal = first(west, 3);
+  assert.equal(normal.depthStencilAttachment.depthClearValue, 0);
+  assert.equal(normal.apertures, undefined);
+});
+
+test('planar cameras share only the current reflection snapshot', (t) => {
+  const { state, world, view, mesh, run } = stage(t);
+  const west = view('west'), east = view('east'), eye = view('eye');
+  const shared = mesh(3), detail = mesh(), hidden = mesh(2);
+  detail.layers.set(1);
+  hidden.visible = false;
+  shared.frustumCulled = true;
+  shared.boundingSphere = new T.Sphere(new T.Vector3(), 1);
+  shared.matrixWorld.makeTranslation(0, 0, -3);
+  let walks = 0, enters = 0;
+  const traverse = state.scene.traverseVisible.bind(state.scene);
+  state.scene.traverseVisible = (cb) => { walks++; traverse(cb); };
+  const enter = world.enter.bind(world);
+  world.enter = (...args) => { enters++; return enter(...args); };
+  assert.equal(run(west, 1).stats.instances, 3);
+  assert.equal(run(east, 1).stats.instances, 3);
+  assert.equal(walks, 1);
+  assert.equal(enters, 1);
+  assert.deepEqual(west.data.subarray(0, DRAW_WORDS), east.data.subarray(0, DRAW_WORDS));
+  shared.count = 1;
+  detail.layers.enable(0);
+  assert.equal(run(eye, 1).stats.instances, 2);
+  assert.equal(walks, 2);
+  assert.equal(enters, 3);
+  detail.visible = false;
+  shared.matrixWorld.makeTranslation(100, 0, -3);
+  hidden.visible = true;
+  assert.equal(run(east, 2).stats.instances, 2);
+  assert.equal(run(west, 2).stats.instances, 2);
+  assert.equal(walks, 3);
+  assert.equal(enters, 4);
+  assert.equal(west.data[0], 0);
+  assert.equal(east.data[0], 0);
+  assert.deepEqual(west.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS), east.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS));
+});
+
+test('sharing reflected data preserves camera-local layers, frusta, passes and draw indices', (t) => {
+  const { view, mesh } = stage(t);
+  const west = view('west'), east = view('east'), wet = view('wet');
+  const inside = mesh(11), street = mesh(12), ground = mesh(13), shared = mesh(14);
+  street.layers.set(1);
+  ground.layers.enable(1);
+  shared.layers.enable(1);
+  ground.material.defines = { GROUND: 1 };
+  const distant = mesh(15);
+  distant.layers.enable(1);
+  distant.frustumCulled = true;
+  distant.boundingSphere = new T.Sphere(new T.Vector3(10, 0, -3), 1);
+  const camera = new T.PerspectiveCamera(60, 1, 0.01, 100);
+  const counts = (v) => Array.from({ length: v.recordCount }, (_, i) => v.data[i * DRAW_WORDS]);
+  west.collect(camera, null, 2, 1);
+  camera.position.x = 10;
+  camera.updateMatrixWorld();
+  camera.layers.set(1);
+  east.collect(camera, null, 2, 1);
+  wet.collect(camera, null, 1, 1);
+  assert.deepEqual(counts(west), [11, 13, 14]);
+  assert.deepEqual(counts(east), [12, 13, 14, 15]);
+  assert.deepEqual(counts(wet), [12, 14, 15]);
+  assert.deepEqual(west.data.subarray(2 * DRAW_WORDS, 3 * DRAW_WORDS), wet.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS));
+});

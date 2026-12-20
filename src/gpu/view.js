@@ -1,0 +1,596 @@
+import { createAperture } from './aperture.js';
+import { pairLayout, pairedResolve } from './paired.js';
+import { fullCoverage } from './finishes.js';
+import { probeLevels } from './streetscape.js';
+import { belowFlags } from './below.js';
+import { actorPaint } from './actors.js';
+import { BackSide, DoubleSide, Frustum, Matrix4, Sphere, Vector3 } from 'three';
+import { createHiZ } from './hiz.js';
+import { DRAW_WORDS } from './scene.js';
+
+// photography.js and mirrors.js resolve to 8-bit UNORM before the next
+// pass reads the image. Match their clipping, blending and quantization.
+export const format = 'rgba8unorm';
+export const depthFormat = 'depth32float';
+
+// Pre-sized draw ranges keep an unchanged address in the command buffer
+// when a room disappears, a newspaper changes texture or a leaf switches LOD.
+export function createView(state, id, width, height) {
+  const { device, world, pipelines: programs, textures, wind, exposure, sampler, sun, sky, firstInstance } = state;
+  const buffer = (label, size, usage) => device.createBuffer({ label: id + ' ' + label, size, usage });
+  const eye = id === 'eye', probe = id === 'streetscape';
+  const pipelines = eye ? programs.eye : programs;
+  const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
+  const sampleCount = eye && !pair ? 4 : 1;
+  const target = (format, mipLevelCount = 1, samples = 1, size = [width, height]) =>
+    device.createTexture({
+      label: id,
+      size,
+      format,
+      mipLevelCount,
+      sampleCount: samples,
+      usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING |
+        (samples === 1 ? GPUTextureUsage.COPY_SRC : 0),
+    });
+  // Include both sides of the coarsest trilinear lookup. Glass uses
+  // LOD <= 0.87, silver <= 1.33 (glass.js) and wet paving <= 2.76
+  // (road.js). Keep all probe levels for the roughness lookup.
+  const levels = { west: 2, east: 2, silver: 3, wet: 4 };
+  const image = target(format, eye ? 1 : probe ? probeLevels : (levels[id] ?? 4)),
+    eyeColor = eye ? target(format, 1, sampleCount, pair?.size) : null,
+    z = target(depthFormat, 1, sampleCount, pair?.size);
+  const color = image.createView(),
+    depth = z.createView();
+  const attachment = eye ? eyeColor.createView() : image.createView({ mipLevelCount: 1 });
+  const finishColor = pair
+    ? pairedResolve(device, format, attachment, color)
+    : eye ? null : textures.mipChain(image);
+  const pyramid = createHiZ(device, width, height, pair ? 2 : sampleCount);
+  const data = new Uint32Array(world.limit * DRAW_WORDS);
+  const floats = new Float32Array(data.buffer);
+  const meta = buffer('draws', data.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const uniforms = [0, 1].map(() => buffer('camera', 384, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST));
+  const commands = buffer(
+    'commands',
+    world.limit * 20,
+    GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_SRC,
+  );
+  const visible = buffer('visible', world.slots * 8, GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX);
+  const cameraData = new Float32Array(96),
+    controls = new Uint32Array(cameraData.buffer, 320, 4);
+  // GL captures in hourTick(), before draw() applies the next room's
+  // exposure and white point. The probe also reads the last metered GPU
+  // gain. Pair it with the same frame's base gain, even across a resize.
+  const response = cameraData.subarray(32, 36);
+  const previousEye = (state.previousEye ??= new Float32Array([1, 1, 1, 1]));
+  const vp = new Matrix4(),
+    volume = new Frustum();
+  const rect = [0, 0, width, height];
+  const aperture = id === 'west' || id === 'east'
+    ? createAperture(device, id, width, height, state.windowPanes) : null;
+  let masked = false;
+  const batches = [[], []],
+    records = [],
+    active = [],
+    transparent = [];
+  const glass = { members: [], bundle: null };
+  // The sun also makes geometry resident in rooms this camera never
+  // sees. Keep a dense, stable command index for this view alone. The
+  // physical instance slots stay shared across all views and sun bakes.
+  let recordCount = 0;
+  const projected = new Vector3(),
+    glView = new Matrix4();
+  let revision = -1,
+    shading,
+    hasSky,
+    frame;
+  const culling = uniforms.map((u) =>
+    bind(pipelines.cull.getBindGroupLayout(0), [
+      u,
+      world.instances,
+      meta,
+      commands,
+      visible,
+      pyramid.view,
+      world.order,
+    ]),
+  );
+  function bind(layout, values, extra = []) {
+    return device.createBindGroup({
+      layout,
+      entries: values.map((v, binding) => ({ binding, resource: v instanceof GPUBuffer ? { buffer: v } : v })).concat(extra),
+    });
+  }
+
+  // Group adjacent objects by room and blend state. Visibility determines
+  // which groups run. Compute writes zero instances for absent members.
+  const tails = new Map();
+  function include(row) {
+    const mesh = row.mesh;
+    const material = mesh.material;
+    const blend = material.transparent ? (material.blending === 2 ? 'add' : 'alpha') : 'opaque';
+    const [kind, , mode, room] = mesh.name.split(':');
+    const large =
+      mode === 'slab' ||
+      mode === 'ground' ||
+      mode === 'tar' ||
+      (kind === 'box' && mesh.boundingSphere?.radius > 2);
+    const phase = blend !== 'opaque' ? 2 : large && material.depthWrite ? 0 : 1;
+    if (recordCount >= world.limit) throw Error('WebGPU view capacity exceeded');
+    const index = recordCount++;
+    if (phase === 2) {
+      return (records[row.id] = { batch: { phase, pipeline: pipelines[blend] }, row, index });
+    }
+    const key = phase + '-' + blend + '-' + room;
+    let batch = tails.get(key);
+    if (!batch || batch.members.length === 32) {
+      batch = { members: [], phase, pipeline: pipelines[blend] };
+      batches[phase].push(batch);
+      tails.set(key, batch);
+    }
+    const rec = { batch, row, index };
+    batch.members.push(rec);
+    batch.mask = batch.bundle = null;
+    records[row.id] = rec;
+    return rec;
+  }
+
+  // All planar cameras see the same reflectedDetail() snapshot. Reuse
+  // its traversal, world bounds and packed records until eyeDetail()
+  // changes counts and shapes. Eye and cube always use their own scene.
+  const shared = eye || probe ? null : (state.mirrorList ??= { items: [], length: 0 });
+  function gather(mesh) {
+    if (!mesh.material?.visible || mesh.count === 0) return;
+    const i = shared.length++;
+    const entry = (shared.items[i] ??= { sphere: new Sphere() });
+    entry.mesh = mesh;
+    entry.bounded = false;
+    entry.prepared = null;
+  }
+
+  function collect(camera, viewport, pass, n) {
+    frame = n;
+    hasSky = false;
+    active.length = transparent.length = 0;
+    data.fill(0, 0, recordCount * DRAW_WORDS);
+    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    glView.copy(vp);
+    if (eye) state.eyeClip = glView;
+    volume.setFromProjectionMatrix(vp);
+    const proj = camera.projectionMatrix.clone();
+    // Avoid subtracting nearly equal values for the eye's very distant
+    // far plane. Mirrors use the full oblique row in GL clip space.
+    const p = proj.elements;
+    if (eye) {
+      p[10] = camera.near / (camera.far - camera.near);
+      p[14] = (camera.near * camera.far) / (camera.far - camera.near);
+    } else {
+      for (let j = 2; j < 16; j += 4) p[j] = (p[j + 1] - p[j]) * 0.5;
+    }
+    vp.multiplyMatrices(proj, camera.matrixWorldInverse).toArray(cameraData);
+    if (viewport) {
+      rect[0] = viewport.x;
+      rect[1] = height - viewport.y - viewport.w;
+      rect[2] = viewport.z;
+      rect[3] = viewport.w;
+    }
+    cameraData.set([rect[0] / width, rect[1] / height, rect[2] / width, rect[3] / height], 16);
+    camera.position.toArray(cameraData, 20);
+    cameraData[23] = pass;
+    state.billboards.begin(id);
+    state.points.begin(id, rect[2], rect[3]);
+    if (shared) {
+      if (shared.frame !== frame) {
+        shared.length = 0;
+        state.scene.traverseVisible(gather);
+        shared.frame = frame;
+      }
+      for (let i = 0; i < shared.length; i++) {
+        const entry = shared.items[i];
+        visit(entry.mesh, entry);
+      }
+    } else state.scene.traverseVisible(visit);
+
+    function visit(mesh, entry) {
+      if (!mesh.layers.test(camera.layers) || !mesh.material?.visible || mesh.count === 0) return;
+      if (mesh.isPoints || mesh.geometry?.attributes.origin) {
+        state.points.prepare(id, camera, mesh, frame);
+        return;
+      }
+      if (!mesh.isMesh || mesh.material.colorWrite === false) return;
+      if (mesh.geometry.attributes.source && mesh.geometry.attributes.extent) {
+        state.billboards.prepare(id, camera, mesh, frame);
+        return;
+      }
+      if (mesh.material.uniforms?.skyMix && mesh.material.uniforms.noiseTex) {
+        sky.prepare(id, camera, mesh.material, frame);
+        hasSky = true;
+        return;
+      }
+      // Broad phase only. Individual instance visibility, depth and the
+      // final command counts belong to the compute stage.
+      if (mesh.frustumCulled) {
+        if (!entry) {
+          if (!volume.intersectsObject(mesh)) return;
+        } else {
+          if (!entry.bounded) {
+            const source = mesh.boundingSphere !== undefined ? mesh : mesh.geometry;
+            if (!source.boundingSphere) source.computeBoundingSphere();
+            entry.sphere.copy(source.boundingSphere).applyMatrix4(mesh.matrixWorld);
+            entry.bounded = true;
+          }
+          if (!volume.intersectsSphere(entry.sphere)) return;
+        }
+      }
+      if (pass === 1 && (mesh.material.defines?.GROUND || mesh.material.defines?.TAR)) return;
+      const prepared = entry?.prepared;
+      const { row, draw } = prepared ?? world.enter(mesh, frame);
+      const { shape } = draw;
+      const range = mesh.geometry.drawRange;
+      const n = Math.min(range.count, shape.nIndices - range.start);
+      if (n < 3) return;
+      const rec = records[row.id] ?? include(row);
+      const { batch } = rec;
+      batch.frame = frame;
+      const k = rec.index * DRAW_WORDS;
+      let program, paint, count;
+      if (prepared && prepared.batch.phase === batch.phase && prepared !== rec) {
+        // Mesh order, frustum, transparent depth and bundle ownership
+        // remain local to the camera. Only the draw payload is shared.
+        data.set(prepared.words, k);
+        paint = prepared.paint;
+        program = prepared.program;
+        count = data[k];
+      } else {
+        const u = mesh.material.uniforms;
+        const ink = u?.ink?.value;
+        const map = row.mode === 8 ? actorPaint(mesh, floats, k + 16) : (u?.diffuseTex?.value ?? mesh.material.map);
+        paint = textures.get(map, frame);
+        count = mesh.isInstancedMesh ? mesh.count : 1;
+        if (!Number.isSafeInteger(count) || count < 0 || count > row.capacity)
+          throw Error('Instance count exceeds allocated slots');
+        data[k] = count;
+        data[k + 1] = n;
+        data[k + 2] = shape.indexBase + range.start;
+        data[k + 3] = draw.vertexBase;
+        floats.set(shape.bounds, k + 4);
+        data[k + 7] = row.instanceBase;
+        data[k + 12] = shape.nVertices;
+        data[k + 13] = row.mode;
+        floats[k + 14] = u?.tiling?.value ?? 0;
+        data[k + 15] =
+          (ink ? 1 : 0) |
+          (batch.phase === 0 ? 2 : 0) |
+          belowFlags(mesh.material) |
+          row.finish |
+          ((u?.editionRows?.value ?? 10) << 8);
+        program = batch.pipeline;
+        if (batch.phase !== 2) {
+          if (row.mode === 8 || row.mode === 57 || (data[k + 15] & 4)) program = pipelines.figures;
+          else if (row.mode === 5 || (row.mode >= 52 && row.mode <= 56)) program = pipelines.city;
+          else if (row.mode === 1) program = pipelines.road;
+          else if (fullCoverage(row.mode, data[k + 15], map, ink)) program = pipelines.covered;
+        }
+        if (row.mode === 57) {
+          // Basic paint uses these two vectors for colour, alpha test and
+          // face orientation. With per-instance colour, Three multiplies
+          // by the material colour. Otherwise that is already the tint.
+          const material = mesh.material;
+          if (mesh.instanceColor) material.color.toArray(floats, k + 16);
+          else floats.fill(1, k + 16, k + 19);
+          floats[k + 19] = material.alphaTest;
+          const back = (material.side === BackSide) !== (mesh.matrixWorld.determinant() < 0);
+          floats[k + 20] = material.side === DoubleSide ? 0 : back ? -1 : 1;
+        } else if (ink) {
+          ink[0].toArray(floats, k + 16);
+          ink[1].toArray(floats, k + 20);
+        }
+        if (entry) {
+          rec.words ??= data.subarray(k, k + DRAW_WORDS);
+          entry.prepared = rec;
+        }
+      }
+      if (batch.phase === 1 && program === pipelines.covered) batch.solidFrame = frame;
+      if (rec.paint !== paint || rec.program !== program) {
+        rec.program = program;
+        rec.paint = paint;
+        if (batch.phase === 2) glass.bundle = null;
+        else batch.mask = batch.bundle = null;
+      }
+      if (batch.phase === 2) {
+        // Glass can reverse order as the player turns. Preserve the
+        // camera's current back-to-front ordering outside opaque bundles.
+        const holder = mesh.boundingSphere !== undefined ? mesh : mesh.geometry;
+        if (!holder.boundingSphere) holder.computeBoundingSphere();
+        rec.z = projected.copy(holder.boundingSphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(glView).z;
+        let group = mesh.parent;
+        while (group && !group.isGroup) group = group.parent;
+        rec.group = group?.renderOrder ?? 0;
+        transparent.push(rec);
+      }
+      rec.draw = draw;
+      active.push(rec);
+      if (!draw.animated) return;
+      if (draw.windFrame !== frame) {
+        draw.windFrame = frame;
+        draw.windCount = count;
+        state.windy.push(draw);
+      } else draw.windCount = Math.max(draw.windCount, count);
+    }
+  }
+
+  function dispatch(encoder, phase) {
+    if (!recordCount) return;
+    const c = encoder.beginComputePass({ label: id + ' visibility' });
+    c.setPipeline(pipelines.cull);
+    c.setBindGroup(0, culling[phase]);
+    c.dispatchWorkgroups(recordCount);
+    c.end();
+  }
+
+  function record(pass, batch, mask = false) {
+    if (mask) batch.maskDraws = 0;
+    pass.setBindGroup(0, shading);
+    pass.setVertexBuffer(0, world.vertices);
+    if (firstInstance) pass.setVertexBuffer(1, visible);
+    pass.setIndexBuffer(world.indices, 'uint32');
+    let last, pipeline;
+    for (const { row, paint, index, program } of batch.members) {
+      let next = program;
+      if (mask) {
+        if (batch.phase === 1 && program !== pipelines.covered) continue;
+        batch.maskDraws++;
+        next = batch.phase === 1 ? pipelines.prime :
+          program === pipelines.covered ? pipelines.solidDepth : pipelines.blocker;
+      }
+      if (next !== pipeline) {
+        pipeline = next;
+        pass.setPipeline(pipeline);
+      }
+      if (paint !== last) {
+        pass.setBindGroup(1, paint);
+        last = paint;
+      }
+      if (!firstInstance) pass.setVertexBuffer(1, visible, 8 * row.instanceBase);
+      pass.drawIndexedIndirect(commands, 20 * index);
+    }
+  }
+
+  function recorded(batch, stats, mask = false) {
+    if (batch.revision !== revision) batch.mask = batch.bundle = null;
+    let bundle = mask ? batch.mask : batch.bundle;
+    if (!bundle) {
+      const b = device.createRenderBundleEncoder({
+        sampleCount,
+        colorFormats: mask && batch.phase === 0 ? [] : [format],
+        depthStencilFormat: depthFormat,
+      });
+      record(b, batch, mask);
+      bundle = b.finish();
+      if (mask) batch.mask = bundle;
+      else batch.bundle = bundle;
+      batch.revision = revision;
+      stats.recorded++;
+    }
+    return bundle;
+  }
+
+  function render(encoder, start, end, stats, prepass) {
+    const loadOp = start === 0 ? 'clear' : 'load';
+    const mask = prepass && end === 1;
+    // Keep the early color samples live across Hi-Z. Resolve only the
+    // final pass, including sky, alpha, steam, glints and point sprites.
+    const resolve = eye && !pair && end === 3;
+    const pass = encoder.beginRenderPass({
+      label: id + (mask ? ' depth' : ' color'),
+      colorAttachments: mask ? [] : [{
+        view: attachment, resolveTarget: resolve ? color : undefined,
+        loadOp: prepass ? 'clear' : loadOp, storeOp: resolve ? 'discard' : 'store', clearValue: [0.56, 0.68, 0.81, 1],
+      }],
+      depthStencilAttachment: { view: depth, depthLoadOp: loadOp, depthStoreOp: 'store', depthClearValue: masked && mask ? 1 : 0 },
+    });
+    // Visibility and the indirect draw list are shared. Both fractional
+    // viewports use the same order and animation instant. Keep each
+    // scissored to its own image even for odd-sized render targets.
+    if (pair) {
+      for (let i = 0; i < 2; i++) {
+        pair.set(pass, i);
+        // Procedural sky and particle draws reserve four corner IDs per
+        // viewport. The low bits still select the same triangle or quad.
+        draw(pass, start, end, stats, prepass, mask, 4 * (i + 1));
+      }
+    } else {
+      pass.setViewport(...rect, 0, 1);
+      if (masked && mask) aperture.draw(pass);
+      draw(pass, start, end, stats, prepass, mask);
+    }
+    pass.end();
+  }
+
+  function draw(pass, start, end, stats, prepass, mask, firstVertex = 0) {
+    const bundles = [];
+    // Visibility has already rejected detail behind large blockers.
+    // Prime depth for surviving solids inside this pass so they can
+    // reject expensive shading too, without another attachment load.
+    if (end === 3 && state.mode === 'prepass' && !probe) {
+      for (const batch of batches[1]) {
+        if (batch.solidFrame !== frame) continue;
+        bundles.push(recorded(batch, stats, true));
+        stats.commands += batch.maskDraws;
+      }
+    }
+    // Phase zero's commands and compacted instance slots survive the
+    // second dispatch. Reuse them unmodified, including tie ordering.
+    for (let i = prepass ? 0 : start; i < Math.min(end, 2); i++) {
+      for (const batch of batches[i]) {
+        if (batch.frame !== frame) continue;
+        stats.commands += batch.members.length;
+        if (state.mode === 'direct') {
+          record(pass, batch);
+          continue;
+        }
+        bundles.push(recorded(batch, stats, mask));
+      }
+    }
+    if (bundles.length) pass.executeBundles(bundles);
+    stats.bundles += bundles.length;
+    if (end === 3) {
+      if (hasSky) sky.draw(pass, id, firstVertex);
+      if (transparent.length) {
+        transparent.sort(
+          (a, b) =>
+            a.group - b.group ||
+            a.row.mesh.renderOrder - b.row.mesh.renderOrder ||
+            b.z - a.z ||
+            a.row.mesh.id - b.row.mesh.id,
+        );
+        if (state.mode === 'direct') record(pass, { members: transparent });
+        else {
+          if (transparent.length !== glass.members.length || transparent.some((r, i) => r !== glass.members[i])) {
+            glass.bundle = null;
+            glass.members = transparent.slice();
+          }
+          pass.executeBundles([recorded(glass, stats)]);
+          stats.bundles++;
+        }
+        stats.commands += transparent.length;
+      }
+      state.billboards.draw(pass, id, firstVertex);
+      state.points.draw(pass, id, firstVertex);
+    }
+  }
+
+  let hiz, prepass;
+  function prepare(encoder, common, gain, stats) {
+    if (revision !== state.revision) {
+      revision = state.revision;
+      const mirrors = ['west', 'east', 'wet', 'silver'].map((k) => (eye ? state.views[k].color : state.blank));
+      shading = bind(pipelines.layout, [
+        uniforms[0],
+        world.instances,
+        meta,
+        wind.outputBuffer,
+        exposure.buffer,
+        sun.view,
+        ...mirrors,
+        sampler,
+        state.lamps.buffer,
+        state.grain,
+        state.repeatTap,
+        ...state.ao,
+        state.relief,
+        sun.actorView,
+        sun.actorBuffer,
+        sun.ranges,
+      ], [
+        { binding: 24, resource: probe ? state.cube.blank : state.cube.view },
+        { binding: 25, resource: state.maps.sampler },
+      ]);
+    }
+    for (const rec of active) {
+      const k = rec.index * DRAW_WORDS;
+      data[k + 11] = rec.draw.windBase;
+      stats.instances += data[k];
+      stats.triangles += Math.floor(data[k + 1] / 3) * data[k];
+    }
+    const { sunGain, skyGain, sunHue, skyHue, fogHue, eyeWhite, sunMatrix, reflectionsOn } = common;
+    common.sun.value.toArray(cameraData, 24);
+    cameraData[27] = sunGain.value;
+    cameraData.set(skyHue.value, 28);
+    cameraData[31] = skyGain.value;
+    if (probe) response.set(previousEye);
+    else {
+      eyeWhite.value.toArray(response);
+      response[3] = gain;
+      if (eye) previousEye.set(response);
+    }
+    cameraData.set(fogHue.value, 36);
+    cameraData[39] = common.hazeNear.value;
+    cameraData.set(sunHue.value, 40);
+    cameraData[43] = common.hazeSun.value;
+    cameraData.set([common.sunBlend.value, common.roomBase.value, common.lampGain.value, common.night.value], 44);
+    sunMatrix.value[0].toArray(cameraData, 48);
+    sunMatrix.value[1].toArray(cameraData, 64);
+    reflectionsOn.value.toArray(cameraData, 84);
+    cameraData[87] = common.silverImage.value ? 1 : 0;
+    cameraData.set([width, height, common.time.value, common.shadeCool.value], 88);
+    // The eye resolves once, after all transparent draws. An early
+    // depth-only pass keeps occluded surfaces out of the lighting pass
+    // and avoids storing and loading four color samples between passes.
+    const fullPrepass = state.mode === 'prepass';
+    masked = fullPrepass && aperture && state.eyeClip && state.views.eye &&
+      aperture.project(state.eyeClip, rect, state.views.eye.width, state.views.eye.height);
+    hiz = state.mode === 'hiz' || fullPrepass;
+    prepass = fullPrepass || (hiz && !eye && !probe);
+    controls[0] = hiz ? 2 : state.mode === 'frustum' ? 1 : 0;
+    controls[2] = firstInstance ? 1 : 0;
+    controls[3] = probe ? 1 : 0;
+    if (probe) cameraData.fill(0, 84, 88);
+    common.silverCenter.value.toArray(cameraData, 92);
+    cameraData[95] = common.sunSpec.value;
+    for (let i = 0; i < (hiz ? 2 : 1); i++) {
+      controls[1] = i;
+      device.queue.writeBuffer(uniforms[i], 0, cameraData);
+    }
+    if (recordCount) device.queue.writeBuffer(meta, 0, data, 0, recordCount * DRAW_WORDS);
+    dispatch(encoder, 0);
+  }
+  function blockers(encoder, stats) {
+    if (hiz) render(encoder, 0, 1, stats, prepass);
+  }
+  function refine(encoder) {
+    if (!hiz) return;
+    pyramid.encode(encoder, depth);
+    dispatch(encoder, 1);
+  }
+  function shade(encoder, stats) {
+    render(encoder, hiz ? 1 : 0, 3, stats, prepass);
+    finishColor?.(encoder);
+    stats.views.push(id);
+  }
+
+  function destroy() {
+    aperture?.destroy();
+    eyeColor?.destroy();
+    for (const resource of [image, z, pyramid, meta, commands, visible, ...uniforms]) resource.destroy();
+  }
+  return {
+    collect,
+    prepare,
+    blockers,
+    refine,
+    shade,
+    encode(encoder, common, gain, stats) {
+      prepare(encoder, common, gain, stats);
+      blockers(encoder, stats);
+      refine(encoder);
+      shade(encoder, stats);
+    },
+    destroy,
+    commands,
+    color,
+    image,
+    depth,
+    width,
+    height,
+    data,
+    id,
+    get recordCount() {
+      return recordCount;
+    },
+  };
+}
+
+// The prepass can run independently for every camera. Queue enough
+// independent depth work to fill the gap while the GPU finishes earlier
+// tiles. The final loop preserves the mirror-to-eye color dependency.
+export function encodeViews(views, encoder, common, gain, stats, mode) {
+  if (mode !== 'prepass') {
+    for (const view of views) view.encode(encoder, common, gain, stats);
+    return;
+  }
+  for (const view of views) view.prepare(encoder, common, gain, stats);
+  for (const view of views) view.blockers(encoder, stats);
+  for (const view of views) view.refine(encoder);
+  for (const view of views) view.shade(encoder, stats);
+}

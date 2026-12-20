@@ -148,7 +148,7 @@ function silhouette(rig, scale) {
 }
 
 const viewport = new T.Vector4(), scissor = new T.Vector4(), origin = new T.Vector3();
-export function paintFootfalls(renderer, shadow, sun, gain) {
+export function paintFootfalls(renderer, shadow, sun, gain, native) {
   soleCount.value = movingCount.value = proxies.count = 0;
   view.lookAt(sun, origin, camera.up).transpose();
   movingView.value.setFromMatrix4(view);
@@ -161,6 +161,7 @@ export function paintFootfalls(renderer, shadow, sun, gain) {
     contact(rig, scale);
     if (gain > .001 && sun.y > 0) silhouette(rig, scale);
   }
+  if (native) return native(proxies, footfallUniforms);
   if (!proxies.count) return;
   proxies.instanceMatrix.needsUpdate = true;
   const previous = renderer.getRenderTarget(), test = shadow.scissorTest;

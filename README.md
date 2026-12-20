@@ -136,6 +136,8 @@ The catalog includes whole models, assemblies and small parts. The game and stud
 
 ## Building and checking the game
 
+Run `npm run build:webgpu` to try the experimental renderer in `.local/webgpu.html`. It requires WebGL 2 for startup and cutaways and falls back to the original renderer when WebGPU is unavailable. Append `?webgl` to force that fallback or `?paired` to test the slower WebGPU mode that more closely matches WebGL edges. See the [reflection benchmarks and pixel checks](notes/webgpu-reflections.md) for the latest results and the [street and sampling report](notes/webgpu-street.md) for background. The [WebGPU profiler](tools/profile/live-gpu.md) can replay each camera and compare individual frames.
+
 Run `node tools/profile/run.mjs --build-only` for packaging costs or `node tools/profile/run.mjs` for a [full performance profile](tools/profile/README.md). The full run uses Chrome and the review dependencies (`npm ci --prefix tools/claude`). It reports startup costs, frame spikes, CPU callers, rendering work and memory, and saves screenshots for before-and-after checks.
 
 The playable HTML is already built. To edit it, run `npm ci`, change the source, and run `npm run build`. The build bundles Three.js, gzips the JavaScript and embeds the compressed textures and sound files. Only `index.html` is needed for distribution.

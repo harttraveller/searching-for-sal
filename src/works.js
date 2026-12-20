@@ -174,7 +174,11 @@ export function swing(x, y, z, angle, options, build) {
 }
 // On runners: a drawer, a sash, a tray. 'by' is the travel when worked.
 export function slide(x, y, z, by, options, build) {
-  return mover(x, y, z, (m, s) => m.makeTranslation(by[0] * s, by[1] * s, by[2] * s), { sound: 'drawer', kind: 'drawer', ...options }, build);
+  const item = mover(x, y, z, (m, s) => m.makeTranslation(by[0] * s, by[1] * s, by[2] * s),
+    { sound: 'drawer', kind: 'drawer', ...options }, build);
+  // A cached window reflection must cover both endpoints of a sliding pane.
+  item.motion.travel = by;
+  return item;
 }
 // A switch plate on a wall, its face towards local +z after the turn. It
 // works the ceiling fixtures of the room in front of it. Options:

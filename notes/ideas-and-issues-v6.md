@@ -36,3 +36,4 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - can't see down into water tower or change size on top, it says finish climbing to change size even though already finished climbing
 - art changes significantly depending on how close you are to it
 - NPC behavior complexity is low. lotta work needed on this front. shouldn't just walk in circles
+- it would be good to maybe add a performance recorder of some sort, maybe combined with a logger, to the debug mode, because I'm noticing that in chrome even though it's smooth, there are frequent frame drops where it stutters between the smoothness.

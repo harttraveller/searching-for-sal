@@ -5,7 +5,8 @@ import { fontFaces, fontWait, fontLicences } from './tools/fonts.mjs';
 // Only the profiling CLI requests a private output or game instrumentation.
 const profile = process.argv[2] === '--profile' ? await import('./tools/profile/build.mjs') : null;
 const test = process.argv.includes('--test');
-if (test) mkdirSync('.local', { recursive: true });
+const gpu = process.argv.includes('--webgpu');
+if (test || gpu) mkdirSync('.local', { recursive: true });
 // Keep the manuscripts out of the game. Only the five physical design
 // choices at the end of each portrait are needed by the renderer.
 const archive = {};
@@ -22,6 +23,7 @@ const source = await build({
   stdin: { contents: profile?.instrument(entry) ?? entry, resolveDir: process.cwd() + '/src' },
   // The debug mode shows when the file was made, so a stale copy is obvious.
   define: {
+    SAL_WEBGPU: String(gpu),
     RESIDENTS: JSON.stringify(archive),
     BUILD: JSON.stringify(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace('T', ' ')),
   },
@@ -75,7 +77,8 @@ const html = read('src/page.html', 'utf8')
   .replace('/*game*/', () => js)
   .replace('</body>', () => `<!--${read('node_modules/three/LICENSE', 'utf8')}-->\n<!--${fontLicences()}-->\n</body>`);
 profile?.mark('Assemble HTML and fonts');
-writeFileSync(profile?.output ?? (test ? '.local/test.html' : 'index.html'), html);
+const gameFile = gpu ? (test ? '.local/test-webgpu.html' : '.local/webgpu.html') : (test ? '.local/test.html' : 'index.html');
+writeFileSync(profile?.output ?? gameFile, html);
 profile?.finish(source, html, images, sounds);
 console.log(
   'Code (gzip + base64)',

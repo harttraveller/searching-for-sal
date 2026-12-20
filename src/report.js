@@ -146,7 +146,7 @@ body.unframed #fieldhud{display:none}
     sheet.width = w;
     sheet.height = h + band;
     const g = sheet.getContext('2d');
-    g.drawImage(view, 0, 0, w, h);
+    g.drawImage((typeof SAL_WEBGPU !== 'undefined' && SAL_WEBGPU && window.salGPU && !window.salGPU.canvas.hidden && window.salGPU.canvas) || view, 0, 0, w, h);
     g.strokeStyle = '#fff';
     g.globalAlpha = 0.75;
     g.lineWidth = Math.max(1, w / 900);

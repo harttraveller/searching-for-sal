@@ -95,7 +95,7 @@ export function reflectedViews(renderer, eye, scene) {
     cycle = 0;
   const done = new WeakSet();
   renderer.domElement.addEventListener('webglcontextrestored', () => previous.identity());
-  function view(axis, value, buffer, inside = false, bounds = null, slot = 0) {
+  function view(axis, value, buffer, inside = false, bounds = null, slot = 0, collect) {
     // Update every visible mirror on all camera changes. At rest stagger
     // the three exterior views while figures and leaves keep moving.
     if (bounds && !moving && done.has(buffer) && cycle !== slot) return true;
@@ -131,8 +131,12 @@ export function reflectedViews(renderer, eye, scene) {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.layers.set(inside ? 0 : 1);
     uniforms.pass.value = horizontal ? 1 : 2;
-    renderer.setRenderTarget(buffer);
-    renderer.render(scene, camera);
+    if (collect) {
+      collect(buffer === silvered ? 'silver' : ['west', 'east', 'wet'][slot], camera, buffer.viewport, uniforms.pass.value);
+    } else {
+      renderer.setRenderTarget(buffer);
+      renderer.render(scene, camera);
+    }
     done.add(buffer);
     return true;
   }
@@ -154,8 +158,11 @@ export function reflectedViews(renderer, eye, scene) {
   }
   // `lost`: the eye is indoors with its own front out of view (render.js,
   // streetLost), so no shop window and no wet road can be in sight.
-  function refresh(frustum, lost = false) {
+  let previousBackend;
+  function refresh(frustum, lost = false, collect) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
+    if (previousBackend !== collect) moving = true;
+    previousBackend = collect;
     if (moving) {
       previous.copy(eye.matrixWorld);
       previousProj.copy(eye.projectionMatrix);
@@ -166,30 +173,30 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.silverCenter.value.set(0, -200, 0);
     uniforms.wetImage.value = uniforms.westImage.value = uniforms.eastImage.value = null;
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
-    reflectGarden(renderer, eye, frustum);
+    if (!collect) reflectGarden(renderer, eye, frustum);
     if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
       for (const [i, w] of windows.entries()) {
         const inside = i === 0 ? x < w.x : x > w.x;
         const visible = w.panes.filter((p) => frustum.intersectsBox(p));
         if (!visible.length) continue;
-        if (view('x', w.x, w.texture, inside, visible, i)) available.setComponent(i, 1);
+        if (view('x', w.x, w.texture, inside, visible, i, collect)) available.setComponent(i, 1);
       }
       if (y > -0.015 && y < roof && frustum.intersectsBox(street)) {
         const inBed = Math.abs(x - 1.06) < 0.65 || Math.abs(x - 10.6) < 0.598;
         const height = y > 0.51 ? -0.04 : inBed ? 0.0192 : x > 1.66 && x < 9.64 ? -0.12 : 0;
-        if (y > height + 0.003 && view('y', height, pools, false, [street], 2)) available.z = 1;
+        if (y > height + 0.003 && view('y', height, pools, false, [street], 2, collect)) available.z = 1;
       }
     }
-    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, [street], 2))
+    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, [street], 2, collect))
       available.z = 1;
     if (
       y > roof + 0.002 &&
       roofs.some((b) => frustum.intersectsBox(b)) &&
-      view('y', roof, pools, false, roofs, 2)
+      view('y', roof, pools, false, roofs, 2, collect)
     )
       available.z = 2;
     const nearest = glass(frustum);
-    if (nearest && view(nearest.axis, nearest.center[nearest.axis], silvered, true)) {
+    if (nearest && view(nearest.axis, nearest.center[nearest.axis], silvered, true, null, 0, collect)) {
       uniforms.silverCenter.value.copy(nearest.center);
       uniforms.silverImage.value = silvered.texture;
     }

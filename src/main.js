@@ -47,7 +47,7 @@ import { pigeons } from './pigeons.js';
 import { claudecode } from './claudecode.js';
 import { streetScale } from './grains.js';
 import * as T from 'three';
-import { scene, eye, renderer, preload, finish, warm, draw, solids, reflections } from './render.js';
+import { scene, eye, renderer, preload, finish, warm, draw, solids, reflections, startGPU } from './render.js';
 import { block, lights } from './block.js';
 import { shops } from './shops.js';
 import { street, streetHides } from './street.js';
@@ -1411,6 +1411,13 @@ async function init() {
     buildTimes.push([name, Math.round(performance.now() - began)]);
   }
   await breathe();
+  if (typeof SAL_WEBGPU !== 'undefined' && SAL_WEBGPU) {
+    const fallback = () => notify(
+      'Running in WebGL. To use WebGPU, try a Chromium browser with hardware acceleration and a WebGPU adapter.',
+      12000,
+    );
+    if (await startGPU(fallback)) draw(0);
+  }
   buildTimes.push(['In all', Math.round(performance.now())]);
   $('#loading').remove();
   openCard(matchMedia('(pointer:coarse)').matches);

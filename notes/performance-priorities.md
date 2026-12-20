@@ -1,6 +1,12 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**WebGPU evaluation.** In the [matched street geometry replay](../tools/profile/webgpu.md#measured-results), Three.js WebGPU took longer to submit the same 5,387 draws and the simplified images differed. Keep the game on WebGL 2. A future WebGPU trial should first demonstrate a reduction in the number of submissions with real lighting and reflections.
+See the [final reflection pass](webgpu-reflections.md) for the latest street timings and pixel comparisons. The [street performance and sampling report](webgpu-street.md) describes the preceding build. The [lighting report](webgpu-lighting.md) covers the earlier shadow restoration.
+
+See the [earlier street benchmarks and pixel checks](webgpu-performance.md) for the restored reflection cube, camera depth passes, GPU timestamps and memory measurements.
+
+**WebGPU follow-up.** See the [image comparisons and updated timings](webgpu-parity.md) for miniature ground detail, Firefox support, the cost of matching shadows and the source of the mail-tube stalls.
+
+**WebGPU experiment.** The [live GPU-driven renderer](webgpu-renderer.md) now runs gameplay with lighting, reflections, compute visibility and cached indirect commands. The [original fixed street replay](../tools/profile/webgpu.md#measured-results) tested 5,387 unchanged Three.js draws. Keep WebGL 2 as the default while the live experiment still has visible differences and misses the 60 FPS target.
 
 **Round 3.** [Street rendering and asset review](asset-optimization.md) covers the resize fix, reflection and wildlife trials, exact geometry checks and the [2,291-builder review table](asset-review.tsv). The release still uses WebGL 2 and the original wildlife detail.
 

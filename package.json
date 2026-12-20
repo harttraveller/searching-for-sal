@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:webgpu": "node build.mjs --webgpu",
     "notes": "node tools/reports.mjs",
     "assets": "node tools/asset-lab/serve.mjs",
     "assets:scan": "node tools/asset-lab/scan.mjs && node tools/asset-lab/audit.mjs && node tools/asset-lab/index-models.mjs"

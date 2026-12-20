@@ -306,6 +306,7 @@ let last = 0,
 // The review tools put the eye somewhere and photograph it at once: they
 // ask for an eye that has already settled there, in gain and in colour.
 export const eyeJump = () => (jump = 5);
+export const settlingEye = () => jump > 0;
 export function adapt(p) {
   const t = performance.now(),
     dt = Math.min(250, t - last);
