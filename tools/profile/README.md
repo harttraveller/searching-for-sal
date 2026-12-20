@@ -11,6 +11,8 @@ node tools/profile/run.mjs --out .local/after --baseline .local/before
 
 Each run prints its directory. Omit `--out` for a fresh directory under `.local/profiles`. An explicit directory must be new. Only private builds are written. The profiler leaves the playable HTML and the review browser alone. Keep the checkout stable during each run because the packaging and instrumented builds read the source separately.
 
+For a hardware comparison of Three.js backends, use the [WebGPU feasibility replay](webgpu.md). It isolates the cost of drawing the street geometry with simple materials. Use the main profiler above for gameplay and image checks.
+
 ## Finding a bottleneck
 
 Start with `summary.txt`. Use `report.json` to inspect the numbers behind it. All times are milliseconds unless indicated. Memory fields are bytes except for Node peak RSS in KiB.
