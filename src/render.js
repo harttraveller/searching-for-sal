@@ -2683,7 +2683,7 @@ export function draw(t) {
   if (native) {
     try {
       paintFootfalls(renderer, shadow, sun, hourUniforms.sunGain.value, nativeView.actors);
-      nativeView.begin(common.resolution.value.x, common.resolution.value.y);
+      nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump);
       if (nativeCubeDirty) {
         nativeView.capture(common, within * hourExposure.value, sections);
         nativeCubeDirty = false;

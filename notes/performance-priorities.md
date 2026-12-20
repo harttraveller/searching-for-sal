@@ -1,6 +1,6 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-See the [final reflection pass](webgpu-reflections.md) for the latest street timings and pixel comparisons. The [street performance and sampling report](webgpu-street.md) describes the preceding build. The [lighting report](webgpu-lighting.md) covers the earlier shadow restoration.
+The [temporal reflection experiment](webgpu-temporal.md) measures the first change under perceptual review. The merge decision is pending playtesting. See the [previous reflection pass](webgpu-reflections.md) for the baseline renderer, the [street performance and sampling report](webgpu-street.md) for antialiasing and the [lighting report](webgpu-lighting.md) for shadow restoration.
 
 See the [earlier street benchmarks and pixel checks](webgpu-performance.md) for the restored reflection cube, camera depth passes, GPU timestamps and memory measurements.
 

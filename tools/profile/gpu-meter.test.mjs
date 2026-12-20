@@ -131,6 +131,22 @@ test('camera phases, pyramids and mip passes retain their owner with one asynchr
   assert.equal(target.timestampWrites, undefined);
 });
 
+test('attribute a reprojected view and its mip chain separately from the freshly shaded view', async () => {
+  const { device, meter } = await recorder();
+  meter.begin(1);
+  meter.frame(0);
+  const encoder = device.createCommandEncoder({ label: 'Hudson Street' });
+  encoder.beginRenderPass({ label: 'east reproject' });
+  encoder.beginRenderPass({ colorAttachments: [{}] });
+  encoder.beginRenderPass({ label: 'wet color' });
+  const row = { counters: [{}], gpuMeter: await meter.finish() };
+  summarizeGpuMeter(row, values => values.filter(Number.isFinite));
+  assert.deepEqual(row.gpuMeter.ms['east/reproject'], [1]);
+  assert.deepEqual(row.gpuMeter.ms['east/mipmaps'], [1]);
+  assert.deepEqual(row.gpuMeter.ms['wet/color-1'], [1]);
+  assert.equal(row.counters[0].gpuMs.east, 2);
+});
+
 test('six streetscape faces contribute one sample on refresh frames and leave eye timings separate', async () => {
   const { device, meter } = await recorder();
   meter.begin(2);

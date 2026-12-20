@@ -24,15 +24,17 @@ const { values } = parseArgs({
     'capture-only': { type: 'boolean' },
     'gpu-meter': { type: 'boolean' },
     paired: { type: 'boolean' },
+    'full-reflections': { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes webgl,hiz] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes webgl,hiz] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired] [--full-reflections] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
+  console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
   console.log('--gpu-meter estimates WebGPU allocations and samples pass timestamps on supported timed runs. Use a separate unmetered run for frame pacing.');
   console.log(
     'Modes are webgl, direct, bundle, frustum, hiz, prepass and physical (hiz with buffer reordering). Default frustum,hiz. The first mode is the pixel reference. Capture-only saves canvas and composed images every step (default 3).',
@@ -107,6 +109,7 @@ const viewport = { width, height, deviceScaleFactor: 1 };
 const report = {
   modes,
   paired: !!values.paired,
+  fullReflections: !!values['full-reflections'],
   laps,
   frames,
   stepMs,
@@ -142,6 +145,7 @@ async function setup(page, mode) {
   });
   const params = ['webgl', 'physical', 'prepass'].includes(mode) ? [mode] : [];
   if (values.paired && mode !== 'webgl') params.push('paired');
+  if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   const query = params.length ? '?' + params.join('&') : '';
   await page.goto(pathToFileURL(html).href + query, { timeout: 900000 });
   await page.waitForFunction(
@@ -221,6 +225,7 @@ function render(mode, pan, n, timed, stepMs, view) {
     const webgl = mode === 'webgl',
       gl = game.webgl;
     const expected = mode === 'physical' ? 'hiz' : mode;
+    const temporal = expected === 'prepass' && !new URLSearchParams(location.search).has('fullReflections');
     const readStats = () => (webgl ? gl.stats() : gpu.stats);
     const drain = () => (webgl ? gl.drain() : gpu.device.queue.onSubmittedWorkDone());
     checkRenderer();
@@ -260,11 +265,16 @@ function render(mode, pan, n, timed, stepMs, view) {
       stats = readStats();
       if (stats?.mode !== expected || !(stats.frame > prior) || !(stats.commands > 0))
         throw Error('Missing submission in ' + mode + ' at step ' + (i + 1));
+      if (!webgl && (stats.temporal !== temporal || (!temporal && stats.reused.length)))
+        throw Error('Unexpected reflection mode in ' + mode + ' at step ' + (i + 1));
       const { uploaded, viewBytes, recorded = 0, commands, bundles = 0, sunMs, windVertices, mipPasses } = stats;
       counters.push(
         webgl
           ? { calls: stats.calls, triangles: stats.triangles, commands, bundles, recorded }
-          : { uploaded, viewBytes, recorded, commands, bundles, sunMs, windVertices, mipPasses, streetscape: stats.streetscape },
+          : {
+              uploaded, viewBytes, recorded, commands, bundles, sunMs, windVertices, mipPasses,
+              streetscape: stats.streetscape, reused: stats.reused,
+            },
       );
       prior = stats.frame;
     }

@@ -14,6 +14,7 @@ import { createSky } from './sky.js';
 import { cull } from './visibility.js';
 import { createPost } from './post.js';
 import { surface } from './surface.js';
+import { createReprojection } from './temporal.js';
 
 async function pipelines(device, textures) {
   const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
@@ -168,7 +169,12 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
     const output = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format: output, alphaMode: 'opaque' });
     const textures = createTextures(device);
-    const programs = await pipelines(device, textures);
+    const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
+    // Compile the warp alongside surface shaders, before movement begins.
+    const [programs, temporal] = await Promise.all([
+      pipelines(device, textures),
+      new URLSearchParams(location.search).has('fullReflections') ? null : createReprojection(device, sampler, format),
+    ]);
     // These zero-area meshes schedule flight poses before the first camera.
     // A camera must never see matrices from two different animation times.
     const drivers = [],
@@ -185,7 +191,6 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
     const sun = createNativeSun(device, world, textures);
     const maps = createLightMaps(device, renderer, common);
     const points = createPoints(device, format, textures, sun.view, maps.windows);
-    const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
     const repeatTap = device.createSampler({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
@@ -226,34 +231,41 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
     };
     state.cube = createStreetscape(state, format, createView);
     const queue = [];
+    let reuse = !!temporal;
     let frame = 0,
       stats,
       eye;
     function setMode(mode) {
       if (!['direct', 'bundle', 'frustum', 'hiz', 'prepass'].includes(mode)) throw Error('Unknown WebGPU mode: ' + mode);
+      if (state.mode !== mode) temporal?.invalidate();
       state.mode = mode;
     }
     // Interactive cutaways erase depth under an aperture and then draw a
     // miniature scene there. Use the original ordered mask pass while open.
     function available() {
       canvas.hidden = portals.some((o) => o.visible);
+      if (canvas.hidden) temporal?.invalidate();
       return !canvas.hidden;
     }
-    function begin(width, height) {
+    function begin(width, height, jump) {
       for (const driver of drivers) if (driver.visible) driver.onBeforeRender();
       frame++;
       queue.length = state.windy.length = 0;
       scene.updateMatrixWorld();
+      if (jump || sunBytes) temporal?.invalidate();
       if (!views.eye || canvas.width !== width || canvas.height !== height) {
+        temporal?.invalidate();
         canvas.width = width;
         canvas.height = height;
         views.eye?.destroy();
         views.eye = createView(state, 'eye', width, height);
       }
     }
-    function collect(id, camera, viewport, pass) {
+    function collect(id, camera, viewport, pass, plane, moving) {
       if (id === 'eye') eye = camera;
       const view = (views[id] ??= createView(state, id, ...sizes[id]));
+      if (reuse && (id === 'west' || id === 'east' || id === 'wet') && state.mode === 'prepass' &&
+          temporal.stage(view, camera, viewport, frame, common.time.value, plane, moving)) return true;
       view.collect(camera, viewport, pass, frame);
       queue.push(view);
     }
@@ -284,6 +296,7 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
     }
     let captureStats;
     function capture(common, gain, sections) {
+      temporal?.invalidate();
       const now = window.realTime ?? performance.now.bind(performance);
       const t = now();
       lighting(common);
@@ -301,6 +314,8 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
         commands: 0,
         recorded: 0,
         views: [],
+        temporal: reuse && state.mode === 'prepass',
+        reused: [],
         uploaded: sunBytes + world.flush(),
         viewBytes: queue.reduce((bytes, v) => bytes + v.recordCount * DRAW_WORDS * 4, 0),
       };
@@ -316,6 +331,7 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       captureStats = undefined;
       stats.windVertices = wind.encode(encoder, common.time.value, state.windy);
       exposure.adapt(encoder, options);
+      temporal?.encode(encoder, stats);
       encodeViews(queue, encoder, common, gain, stats, state.mode);
       exposure.encode(encoder, views.eye.color);
       post.encode(encoder, views.eye, context, eye, common, pixelArt);
@@ -360,6 +376,7 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       stopped = true;
       canvas.remove();
       context.unconfigure();
+      temporal?.destroy();
       for (const v of Object.values(views)) v.destroy();
       state.cube.destroy();
       for (const resource of [world, wind, billboards, points, sky, exposure, textures, sun, lamps, state.maps, post, blank])
@@ -380,6 +397,11 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       finish,
       inspect,
       setMode,
+      toggleReflections: temporal && (() => {
+        temporal.invalidate();
+        reuse = !reuse;
+        return reuse;
+      }),
       destroy,
       get stats() {
         return stats;

@@ -91,13 +91,13 @@ export function reflectedViews(renderer, eye, scene) {
   }
   const previous = new T.Matrix4(),
     previousProj = new T.Matrix4();
-  let moving = true,
+  let moving = true, canReproject = false,
     cycle = 0;
   const done = new WeakSet();
   renderer.domElement.addEventListener('webglcontextrestored', () => previous.identity());
   function view(axis, value, buffer, inside = false, bounds = null, slot = 0, collect) {
-    // Update every visible mirror on all camera changes. At rest stagger
-    // the three exterior views while figures and leaves keep moving.
+    // Schedule every visible mirror on camera changes. At rest stagger
+    // the exterior views, except when replacing a reprojected image.
     if (bounds && !moving && done.has(buffer) && cycle !== slot) return true;
     const horizontal = axis === 'y';
     const direction = Math.sign(eye.position[axis] - value);
@@ -132,7 +132,13 @@ export function reflectedViews(renderer, eye, scene) {
     camera.layers.set(inside ? 0 : 1);
     uniforms.pass.value = horizontal ? 1 : 2;
     if (collect) {
-      collect(buffer === silvered ? 'silver' : ['west', 'east', 'wet'][slot], camera, buffer.viewport, uniforms.pass.value);
+      const id = buffer === silvered ? 'silver' : ['west', 'east', 'wet'][slot];
+      if (collect(id, camera, buffer.viewport, uniforms.pass.value, value, canReproject && !inside) === true) {
+        // A one-frame estimate must be replaced even if the eye stops
+        // and this view would normally wait for its turn at rest.
+        done.delete(buffer);
+        return true;
+      }
     } else {
       renderer.setRenderTarget(buffer);
       renderer.render(scene, camera);
@@ -161,6 +167,7 @@ export function reflectedViews(renderer, eye, scene) {
   let previousBackend;
   function refresh(frustum, lost = false, collect) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
+    canReproject = moving && eye.fov >= 55 && previousBackend === collect && previousProj.equals(eye.projectionMatrix);
     if (previousBackend !== collect) moving = true;
     previousBackend = collect;
     if (moving) {

@@ -64,13 +64,14 @@ export function installGpuMeter(timed, scope = globalThis) {
       let camera = '', visibility = 0, color = 0;
       function name(pass) {
         const label = pass.label || '';
-        const match = /^(eye|west|east|wet|silver|streetscape) (color|visibility|depth)$/.exec(label);
+        const match = /^(eye|west|east|wet|silver|streetscape) (color|visibility|depth|reproject)$/.exec(label);
         if (match) {
           if (camera !== match[1]) {
             camera = match[1];
             visibility = color = 0;
           }
           if (match[2] === 'depth') return camera + '/depth';
+          if (match[2] === 'reproject') return camera + '/reproject';
           const phase = match[2] === 'visibility' ? ++visibility : ++color;
           return camera + '/' + match[2] + '-' + phase;
         }

@@ -6,6 +6,20 @@ This build requires working WebGL 2 for the underlying game. A missing WebGPU ad
 
 Run `node build.mjs --test --webgpu` and open `.local/test-webgpu.html?check` for the game's collision, route, tagging and pose checks. Verify that `window.salGPU?.stats?.frame` advances after the checks. Also exercise movement, changes of size, zoom and resizing in the playable build. Run the automated suites with `node --test tools/profile/test.mjs tools/profile/gpu-meter.test.mjs tools/asset-lab/*.test.mjs tests/*.mjs`.
 
+## Compare moving reflections
+
+On the experimental branch, use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The WebGL path and the other WebGPU modes are unchanged.
+
+Run each of the following with a new output directory. Check `stats.reused` and the frame counters for the view names. The first five frames after a camera jump draw fresh reflections. A short capture or a fast pan can miss the experiment entirely.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --capture-only --step-ms 16.666667 --frames 8 --views tools/profile/reflections.json --full-reflections --out .local/reflections-off
+node tools/profile/live-gpu.mjs --modes prepass --capture-only --step-ms 16.666667 --frames 8 --views tools/profile/reflections.json --out .local/reflections-on
+node tools/profile/live-diff.mjs .local/reflections-off .local/reflections-on
+```
+
+Repeat with [the west-facing route](reflections-west.json) and 12 frames. For timing, omit `--capture-only` and use `--frames 180 --views street,walk,street-repeat` with the same clock. Repeat in the opposite order. Add `--gpu-meter` in separate runs to inspect `east/reproject`, `west/reproject` and `wet/reproject`. Texture copies fall outside render pass timestamps. Inspect changes to frame gaps as well as shading costs. See the [measurements and visual checks](../../notes/webgpu-temporal.md).
+
 ## Compare the sample positions
 
 The playable WebGPU build uses native four-sample antialiasing. Open the experiment with `?paired` to try two offset viewports at the WebGL sample positions measured on the M2 Max. The two views reuse visibility and animate at the same instant. They repeat geometry and shading, so time this mode separately. The reference and reflection cameras keep their existing sampling.

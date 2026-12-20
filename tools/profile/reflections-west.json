@@ -1,0 +1,6 @@
+[
+  {"name":"west-glass","x":0.55,"z":9.43,"yaw":1.52,"pitch":-0.03,"n":0,"level":0,"pan":0.075,"hour":17.18},
+  {"name":"west-night","x":5.7,"z":4.5,"yaw":1.35,"pitch":-0.06,"n":0,"level":0,"pan":-0.06,"hour":21,"walk":true},
+  {"name":"close-east","x":12.8,"z":7.82,"yaw":-1.56,"pitch":0,"n":0,"level":0,"pan":0.06,"hour":21},
+  {"name":"cross-guard","x":0.55,"z":9.43,"yaw":1.57,"pitch":-0.13,"n":0,"level":0,"walk":true,"hour":19.3}
+]

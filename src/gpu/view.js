@@ -556,6 +556,7 @@ export function createView(state, id, width, height) {
   }
   return {
     collect,
+    finishColor,
     prepare,
     blockers,
     refine,

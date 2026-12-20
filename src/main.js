@@ -1204,6 +1204,9 @@ addEventListener('keydown', (e) => {
   if (peep.on && (/^Key[WASDQEZR]/.test(e.code) || (!peep.on.orbit && e.code.startsWith('Arrow'))))
     peep.on = null;
   if (e.code === 'KeyV') document.body.classList.toggle('unframed');
+  if (e.code === 'KeyG' && window.salGPU?.toggleReflections) {
+    notify(window.salGPU.toggleReflections() ? 'Temporal reflections on' : 'Temporal reflections off', 1400);
+  }
   if (e.code === 'KeyP') {
     setPixelArt(!pixelArt.enabled);
     notify(pixelLabel(), 1300);

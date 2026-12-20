@@ -136,7 +136,9 @@ The catalog includes whole models, assemblies and small parts. The game and stud
 
 ## Building and checking the game
 
-Run `npm run build:webgpu` to try the experimental renderer in `.local/webgpu.html`. It requires WebGL 2 for startup and cutaways and falls back to the original renderer when WebGPU is unavailable. Append `?webgl` to force that fallback or `?paired` to test the slower WebGPU mode that more closely matches WebGL edges. See the [reflection benchmarks and pixel checks](notes/webgpu-reflections.md) for the latest results and the [street and sampling report](notes/webgpu-street.md) for background. The [WebGPU profiler](tools/profile/live-gpu.md) can replay each camera and compare individual frames.
+Run `npm run build:webgpu` to try the experimental renderer in `.local/webgpu.html`. It requires WebGL 2 for startup and cutaways and falls back to the original renderer when WebGPU is unavailable. Append `?webgl` to force that fallback or `?paired` to test the slower WebGPU mode that more closely matches WebGL edges. The [WebGPU profiler](tools/profile/live-gpu.md) can replay each camera and compare individual frames.
+
+On the [temporal reflections branch](notes/webgpu-temporal.md), press **G** while walking to switch between reusing and redrawing distant reflections. The experiment starts enabled. Open with `?fullReflections` for a full session with reuse disabled. See the [earlier reflection benchmarks](notes/webgpu-reflections.md) and [street and sampling report](notes/webgpu-street.md) for background.
 
 Run `node tools/profile/run.mjs --build-only` for packaging costs or `node tools/profile/run.mjs` for a [full performance profile](tools/profile/README.md). The full run uses Chrome and the review dependencies (`npm ci --prefix tools/claude`). It reports startup costs, frame spikes, CPU callers, rendering work and memory, and saves screenshots for before-and-after checks.
 
