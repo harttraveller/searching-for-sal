@@ -988,7 +988,7 @@ export function assemble() {
       m.userData.swell = 1;
     }
     if (!drivers && service !== 'train' && !['grain', 'pool', 'white', 'shellStripe', 'menu'].includes(map))
-      shelve(textures[map], m, redraw.get(map), map === 'hallPostSheet' || map === 'handy');
+      shelve(textures[map], m, redraw.get(map));
     if (service !== 'train') distanceGroups(m, kind, mode, !!drivers, room);
     m.userData.source = shapes[kind];
     m.name = id;

@@ -330,7 +330,7 @@ test('print transitions reuse two GPU images and upload current content without 
   assert.deepEqual(destroyed.sort(), [3, 4]);
 });
 
-test('LRU eviction retires old unpinned textures and triggers bundle invalidation without immediate destroy', (t) => {
+function evictionFixture(t) {
   for (const [key, value] of Object.entries({
     GPUShaderStage: { FRAGMENT: 1 },
     GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
@@ -354,12 +354,18 @@ test('LRU eviction retires old unpinned textures and triggers bundle invalidatio
     },
     () => revisions++,
   );
-  const make = (name) => {
-    const tex = new Texture({ width: 512, height: 512 });
+  const make = (name, width = 512, height = 512) => {
+    const tex = new Texture({ width, height });
     tex.name = name;
     tex.generateMipmaps = false;
     return tex;
   };
+  return { cache, make, destroyed, get revisions() { return revisions; } };
+}
+
+test('LRU eviction retires old unpinned textures and triggers bundle invalidation without immediate destroy', (t) => {
+  const fixture = evictionFixture(t);
+  const { cache, make, destroyed } = fixture;
   const pinned = make('pinned'),
     stale = make('stale'),
     fresh = make('fresh');
@@ -375,12 +381,35 @@ test('LRU eviction retires old unpinned textures and triggers bundle invalidatio
   assert.equal(first.lifetime.retired, true);
   assert.equal(second.lifetime.retired, true);
   assert.equal(recent.lifetime.retired, false);
-  assert.equal(revisions, 1);
+  assert.equal(fixture.revisions, 1);
   assert.deepEqual(destroyed, []);
   const garbage = cache.drainRetired();
   assert.equal(garbage.length, 1);
   assert.equal(garbage[0].label, 'stale');
   for (const g of garbage) g.destroy();
   assert.deepEqual(destroyed, ['stale']);
+  cache.destroy();
+});
+
+test('only recent small images share the extra eviction allowance and they eventually expire', (t) => {
+  const fixture = evictionFixture(t);
+  const { cache, make } = fixture;
+  const pinned = make('pinned');
+  cache.pin(pinned);
+  const permanent = cache.get(pinned, 1);
+  const stale = cache.get(make('large'), 3);
+  const shadow = cache.get(make('shadow-only', 4, 4), -1);
+  const small = cache.get(make('older', 64, 128), 1);
+  const newer = cache.get(make('newer', 64, 128), 2);
+  // A 1 MiB budget allows one extra 32 KiB label.
+  assert.equal(cache.evict(400, 1 << 20), 3);
+  for (const group of [stale, shadow, small]) assert.equal(group.lifetime.retired, true);
+  assert.equal(newer.lifetime.retired, false);
+  assert.equal(cache.evict(1442, 1 << 20), 0);
+  assert.equal(fixture.revisions, 1);
+  assert.equal(cache.evict(1443, 1 << 20), 1);
+  assert.equal(fixture.revisions, 2);
+  assert.equal(newer.lifetime.retired, true);
+  assert.equal(permanent.lifetime.retired, false);
   cache.destroy();
 });

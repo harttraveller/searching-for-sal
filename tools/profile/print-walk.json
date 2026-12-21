@@ -1,0 +1,10 @@
+[
+  {"name":"distant-post","x":-0.474,"z":9.43,"yaw":0.18,"pitch":0,"n":0,"level":0,"pan":0.12},
+  {"name":"approach-mail","x":-3.58,"z":-11.7,"yaw":1.1,"pitch":-0.28,"n":0,"level":0,"walk":true,"pan":0.18},
+  {"name":"mail-hall","x":-5.67,"z":-13.79,"yaw":3.14,"pitch":-1.12,"n":1,"level":0.004,"pan":0.04},
+  {"name":"mail-zoom","x":-5.514,"z":-13.61,"yaw":0.15,"pitch":-1.2,"n":1,"level":0.004,"zoom":0,"pan":0.02},
+  {"name":"cork-board","x":-13.462,"z":-12.709,"yaw":-0.02,"pitch":-0.033,"n":2,"level":4.1,"pan":0.04},
+  {"name":"notice-zoom","x":-13.462,"z":-12.709,"yaw":0.09,"pitch":-0.033,"n":2,"level":4.1,"zoom":0,"pan":-0.03},
+  {"name":"back-to-street","x":-0.474,"z":9.43,"yaw":0.18,"pitch":0,"n":0,"level":0,"pan":0.12},
+  {"name":"mail-return","x":-5.514,"z":-13.61,"yaw":0.15,"pitch":-1.2,"n":1,"level":0.004,"pan":-0.04}
+]

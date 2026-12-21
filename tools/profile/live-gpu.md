@@ -21,6 +21,18 @@ For frame pacing, omit `--gpu-meter`. In `live-gpu.json`, `submitMs` and `gapMs`
 
 Use [street-detail.json](street-detail.json) to check prints from the pavement, through a window, inside the apartments, at night and on a repeat visit. The [street report](../../notes/webgpu-street-hitch.md) includes matched timing and image comparison commands.
 
+## Measure returning to the street and reading prints
+
+Use a single page for both legs. The first pan ages textures for 900 frames. The walk resets the view and time of day, then moves about 26 metres down the block. Shorter runs miss both the eviction pressure and the mailboxes. Each command starts a fresh page. Save separate directories before and after the change.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 900 --views street,walk
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 900 --views street,walk --gpu-meter
+node tools/profile/live-gpu.mjs --modes prepass --size 1280x720 --step-ms 16.666667 --frames 6 --views tools/profile/print-walk.json --capture-only
+```
+
+In `runs[1]`, check `counters[0].mipPasses` and the next several gaps. Include `counters[i].streetscape?.mipPasses` separately when summing work across cameras. A busy GPU can delay a later callback. On the [December route](../../notes/webgpu-street-pacing.md), `gaps[541]` and `gaps[582]` showed the cost of preparing mail and small papers. Compare `submissions` at the same indices. Also inspect the worst gap anywhere in each leg in case the work moved. Use the separate metered run for GPU pass durations and memory. Compare the last command's captures with `live-diff.mjs` at matching steps.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

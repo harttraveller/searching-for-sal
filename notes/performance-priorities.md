@@ -1,6 +1,8 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Current development branch, 21 December.** The [street hitch investigation](webgpu-street-hitch.md) covers the first playable frames, turning from spawn, hidden prints, character shadow costs and texture eviction. It includes the latest measurements and next priorities. `codex/webgpu` also includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md).
+**Current development branch, 21 December.** On `codex/webgpu`, the [longer street walk](webgpu-street-pacing.md) exposed two expensive paper redraws and a burst of texture uploads after a turn. The worst gap on the walking leg fell from 127–132 ms to 28.8 ms at 1080p on the M2 Max. The first camera jump remains slow. See the [next priorities](webgpu-street-pacing.md#next-priorities).
+
+The earlier [street hitch investigation](webgpu-street-hitch.md) covers the first playable frames, turning from spawn, hidden prints, character shadow costs and texture eviction. The branch also includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md).
 
 **Windows freeze follow-up, 21 December.** Firefox acquired a device. A subsequent full load timed out around 80%. The [updated loader](windows-startup.md#slow-load-at-80) continues waiting for slow jobs and keeps Stop and Escape available. Windows validation is still open.
 

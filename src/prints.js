@@ -4,7 +4,7 @@
 const sheets = new Map();
 const scratch = document.createElement('canvas');
 
-export function shelve(texture, mesh, redraw, cacheBoth = false) {
+export function shelve(texture, mesh, redraw) {
   if (!redraw || !texture || !mesh.frustumCulled) return;
   const fullSize = texture.userData.size;
   const width = fullSize ? fullSize[0] : texture.image.width,
@@ -15,10 +15,13 @@ export function shelve(texture, mesh, redraw, cacheBoth = false) {
   texture.userData.shelved = true;
   let sheet = sheets.get(texture);
   if (!sheet) {
+    // Only these two immutable ink atlases caused long first-read stalls.
+    const packedInk = texture.userData.ink && (texture.name === 'hallPostSheet' || texture.name === 'sl4850Sheet');
     sheet = {
       texture,
       redraw,
-      cacheBoth,
+      packedInk,
+      cacheBoth: packedInk || texture.name === 'handy',
       origin: [],
       wide: false,
       large: area > 520000,
@@ -37,27 +40,28 @@ export function shelve(texture, mesh, redraw, cacheBoth = false) {
     texture.userData.keepFull = true;
   } else sheet.origin.push(mesh.boundingSphere);
 }
-function reduce(sheet) {
-  const { texture, scale } = sheet;
+function thumbnail({ texture, scale }, small = document.createElement('canvas')) {
   const c = texture.image;
-  const fullSize = texture.userData.size;
-  const fullW = fullSize ? fullSize[0] : c.width,
-    fullH = fullSize ? fullSize[1] : c.height;
-  scratch.width = Math.max(1, Math.ceil(fullW * scale));
-  scratch.height = Math.max(1, Math.ceil(fullH * scale));
-  const ctx = scratch.getContext('2d');
+  const [width, height] = texture.userData.size ?? [c.width, c.height];
+  small.width = Math.max(1, Math.ceil(width * scale));
+  small.height = Math.max(1, Math.ceil(height * scale));
+  const ctx = small.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(c, 0, 0, scratch.width, scratch.height);
-  // The two dense lettering sheets take tens of milliseconds to paint.
-  // Keep their original canvases for reuse. The thumbnails still
-  // go through the same high-quality resampling as every other print.
+  ctx.drawImage(c, 0, 0, small.width, small.height);
+  return small;
+}
+
+function reduce(sheet) {
+  const { texture } = sheet;
+  const c = texture.image;
+  thumbnail(sheet, scratch);
   if (sheet.cacheBoth) {
     sheet.full = c;
     if (texture.userData.deferredGrow) {
       sheet.fullDirty = true;
       c.width = c.height = 1;
       delete texture.userData.deferredGrow;
-    }
+    } else if (sheet.packedInk) sheet.full = packInk(c);
     sheet.thumbnail = texture.image = document.createElement('canvas');
   } else if (texture.userData.deferredGrow) {
     delete texture.userData.deferredGrow;
@@ -68,8 +72,36 @@ function reduce(sheet) {
   small.getContext('2d').drawImage(scratch, 0, 0);
   texture.needsUpdate = true;
 }
+// RedFormat lettering samples just the red channel of an opaque canvas.
+// Retain those bytes in CPU memory for reuse, without keeping a large
+// RGBA canvas alive or uploading a reading-size atlas at startup.
+function packInk(canvas) {
+  const { width, height } = canvas;
+  const ctx = canvas.getContext('2d');
+  const data = new Uint8Array(width * height);
+  for (let y = 0; y < height; y += 64) {
+    const strip = ctx.getImageData(0, y, width, Math.min(64, height - y)).data;
+    for (let i = 0; i < strip.length; i += 4) data[width * y + (i >> 2)] = strip[i];
+  }
+  canvas.width = canvas.height = 1;
+  return { data, width, height };
+}
+
 export function trimDistant() {
-  for (const s of sheets.values()) if (!s.wide && !s.texture.userData.ensure) reduce(s);
+  for (const s of sheets.values()) {
+    if (s.wide) continue;
+    const t = s.texture;
+    if (s.packedInk && t.userData.ensure) {
+      // Before the first close look the hall uses directly painted small
+      // text. On leaving it uses a reduction of the reading-size artwork.
+      // Preserve both appearances and the original promotion schedule.
+      const ensure = t.userData.ensure;
+      ensure(true);
+      s.thumbnail = thumbnail(s);
+      s.full = packInk(t.image);
+      ensure(false);
+    } else if (!t.userData.ensure) reduce(s);
+  }
   scratch.width = scratch.height = 1;
 }
 // 'reading' is the place a zoomed view is looking at, if any. A print there
@@ -132,23 +164,18 @@ export function readNearby(eye, reading) {
       sheet.redraw();
       sheet.fullDirty = false;
     }
+    // The painter still references the original direct thumbnail. Once
+    // promoted, all later visits use the downsampled one instead.
+    const previous = sheet.texture.image;
+    if (near && sheet.packedInk && previous !== sheet.thumbnail) previous.width = previous.height = 1;
     sheet.texture.image = near ? sheet.full : sheet.thumbnail;
     sheet.texture.needsUpdate = true;
   } else if (sheet.cacheBoth && near) {
-    // Lazy cacheBoth atlas (hallPostSheet / handy) entering reading range for
-    // the first time: paint full-res and cache both full & thumbnail copies.
+    // First close look at a lazy canvas. Keep both sizes for later visits.
     const c = sheet.texture.image;
     sheet.redraw();
     sheet.full = c;
-    sheet.thumbnail = document.createElement('canvas');
-    const fullSize = sheet.texture.userData.size;
-    const fullW = fullSize ? fullSize[0] : c.width,
-      fullH = fullSize ? fullSize[1] : c.height;
-    sheet.thumbnail.width = Math.max(1, Math.ceil(fullW * sheet.scale));
-    sheet.thumbnail.height = Math.max(1, Math.ceil(fullH * sheet.scale));
-    const tctx = sheet.thumbnail.getContext('2d');
-    tctx.imageSmoothingQuality = 'high';
-    tctx.drawImage(c, 0, 0, sheet.thumbnail.width, sheet.thumbnail.height);
+    sheet.thumbnail = thumbnail(sheet);
     sheet.texture.image = sheet.full;
     sheet.texture.needsUpdate = true;
   } else {

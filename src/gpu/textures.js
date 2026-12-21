@@ -383,11 +383,24 @@ export function createTextures(device, onEvict, stageImages = false) {
     }
     if (!candidates.length) return 0;
     candidates.sort((a, b) => a[0] - b[0]);
+    // Turning back can rebuild thousands of mip levels for tiny labels.
+    // Keep the most recently seen small images a little longer, within
+    // a shared allowance. Exclude shadow-only images and print pairs.
+    let allowance = Math.min(4 << 20, budgetBytes / 32);
+    for (let i = candidates.length - 1; i >= 0 && allowance > 0; --i) {
+      const [when, tex] = candidates[i];
+      if (when < 0 || frame - when > maxAge * 4) break;
+      const row = cache.get(tex);
+      if (row.spare || row.bytes > (32 << 10) || row.bytes > allowance) continue;
+      allowance -= row.bytes;
+      candidates[i] = null;
+    }
     const targetBytes = budgetBytes * 0.78;
     let evicted = 0;
-    for (const [, tex] of candidates) {
+    for (const candidate of candidates) {
       if (liveBytes <= targetBytes) break;
-      release(tex, false, false);
+      if (!candidate) continue;
+      release(candidate[1], false, false);
       evicted++;
     }
     if (evicted) onEvict();

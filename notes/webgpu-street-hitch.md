@@ -96,6 +96,8 @@ The 90-frame GPU runs recorded a peak logical allocation of 522.5 → 516.4 → 
 
 ## Next priorities
 
+The [longer street walk](webgpu-street-pacing.md) follows up on the first two items with a browser trace, separate GPU timings, cache changes and first-use measurements.
+
 1. **Find the remaining long gaps.** Two 1080p gaps of 55.8 and 54.5 ms followed frame calls of only 8.1 and 9.0 ms, with 16 and 4 bundles recorded and 7 and 6 mip passes respectively. The baseline return also had a 53.1 ms gap. A separate metered repeat saw no gap above 30 ms after the initial jump. Median GPU pass coverage was 11.08 / 11.14 / 11.08 ms with no invalid or omitted samples. Capture browser scheduling, queue waits and garbage collection on a longer continuous walk before attributing the pauses to any one of them.
 2. **Reduce first-use uploads further.** Trace the remaining images by material and time of first visibility. Test sharing identical sources and mip chains before considering background preparation. Check startup limits, upload counts, peak allocation and fast reversals. Keep full detail on the first visible frame.
 3. **Revisit reflection demand on slower hardware.** A tighter wet-road crop remains unproven for crossing streets, tilted surfaces, puddles, distortion, filtered taps and reprojected edges. This pass leaves reflection coverage and refresh rules intact. Compare the same 720p and native-size routes on a Framework before choosing a GPU-specific change.

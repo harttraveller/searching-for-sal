@@ -10,6 +10,8 @@ The [loader](../src/gpu/startup.js) now lets the current job finish. After 10 se
 
 The [startup regression test](../tools/profile/check-startup.mjs) held the first GPU queue wait at 80% through the 10-second notice and advanced the game clock by 60 seconds. Pipeline requests, submissions and queue waits stayed unchanged while held. Releasing the wait reached gameplay. Escape after a simulated 11-second synchronous shader call prevented the first pipeline request. On the same Mac the separate limited and native starts took 10.983 and 11.016 s versus 10.959 and 10.976 s before. All three loads kept 41 asynchronous requests, one at a time, zero synchronous requests, at most one submission per wait and at most 32 image copies per batch. All 183 automated tests passed.
 
+The [street texture changes](webgpu-street-pacing.md#startup-and-memory) move two ink preparations into loading. The delayed 80% check still reached play, cancellation still worked, and both standard starts kept the same concurrency and peak GPU allocations. One native start on the Mac took 196 ms longer. This change adds 7.06 MiB of retained CPU ink data and some temporary canvas storage. Windows still needs separate validation.
+
 ## Windows device check
 
 The player supplied a Firefox 162.0 result from diagnostic `4b32c8bb289e`. The adapter and device check took 95 ms. Firefox reported `isFallbackAdapter: false` and returned empty identification fields, so the specific GPU is unknown. The device accepted `indirect-first-instance` and a maximum 2D texture dimension of 16,384.
