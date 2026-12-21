@@ -29,7 +29,7 @@ function layer(steam) {
   );
 }
 
-function stage(t) {
+async function stage(t) {
   for (const [name, value] of Object.entries({
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUBufferUsage: { VERTEX: 32, UNIFORM: 64, COPY_DST: 8 },
@@ -48,7 +48,7 @@ function stage(t) {
     createShaderModule: (d) => d,
     createBindGroupLayout: (d) => d,
     createPipelineLayout: (d) => d,
-    createRenderPipeline(desc) {
+    createRenderPipelineAsync(desc) {
       assert.equal(desc.layout.bindGroupLayouts[1], textures.layout);
       assert.deepEqual(desc.depthStencil, {
         format: 'depth32float',
@@ -105,7 +105,7 @@ function stage(t) {
       draws.push({ pipeline, count, firstVertex, camera: groups[0], map: groups[1], source: vertices[0], extent: vertices[1] });
     },
   };
-  const sprites = createBillboards(device, 'rgba16float', textures);
+  const sprites = await createBillboards(device, 'rgba16float', textures);
   const eye = new T.PerspectiveCamera(66, 16 / 9, 0.032, 460);
   eye.position.set(3, 1.75, -1);
   eye.updateMatrixWorld();
@@ -116,8 +116,8 @@ function stage(t) {
   return { eye, sprites, buffers, pass, uploads, draws };
 }
 
-test('glints precede steam with separate textures, blend factors and full instance counts', (t) => {
-  const { eye, sprites, pass, uploads, draws } = stage(t);
+test('glints precede steam with separate textures, blend factors and full instance counts', async (t) => {
+  const { eye, sprites, pass, uploads, draws } = await stage(t);
   const mist = layer(true),
     glints = layer(false);
   sprites.begin('eye');
@@ -158,8 +158,8 @@ test('glints precede steam with separate textures, blend factors and full instan
   assert.equal(draws.length, 2, 'an empty view must not replay the last frame');
 });
 
-test('cropped mirrors capture oblique planes independently and share lamp size updates', (t) => {
-  const { eye, sprites, buffers, pass, uploads, draws } = stage(t);
+test('cropped mirrors capture oblique planes independently and share lamp size updates', async (t) => {
+  const { eye, sprites, buffers, pass, uploads, draws } = await stage(t);
   const mesh = layer(false),
     extent = mesh.geometry.attributes.extent;
   const p = eye.projectionMatrix.elements;

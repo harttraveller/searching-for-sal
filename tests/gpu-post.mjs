@@ -7,7 +7,7 @@ import { createPost } from '../src/gpu/post.js';
 
 // Keep the real camera, weather and lens controls. Record GPU operations
 // so the pass graph and settings can be checked without a browser.
-function stage(t) {
+async function stage(t) {
   for (const [name, value] of Object.entries({
     GPUTextureUsage: { TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 },
     GPUBufferUsage: { UNIFORM: 64, COPY_DST: 8 },
@@ -53,6 +53,7 @@ function stage(t) {
   }
   const device = {
     createShaderModule: ({ code }) => code,
+    async createRenderPipelineAsync(desc) { return this.createRenderPipeline(desc); },
     createRenderPipeline({ vertex, fragment }) {
       const label = fragment.entryPoint;
       assert.equal(vertex.entryPoint, label === 'lighting' ? 'lightVertex' : 'vs');
@@ -112,7 +113,7 @@ function stage(t) {
   const sun = {},
     sampler = {};
   const textures = { view: (slide) => slide.image, flush() {} };
-  const post = createPost(device, 'bgra8unorm', sampler, sun, textures);
+  const post = await createPost(device, 'bgra8unorm', sampler, sun, textures);
   function frame(pixel = false) {
     calls.length = 0;
     camera.updateMatrixWorld();
@@ -133,8 +134,8 @@ function stage(t) {
   return { frame, camera, common, view, resources, calls, instruments };
 }
 
-test('optical instruments use the developed frame or the selected slide and release the image on exit', (t) => {
-  const { frame, calls, instruments, view } = stage(t);
+test('optical instruments use the developed frame or the selected slide and release the image on exit', async (t) => {
+  const { frame, calls, instruments, view } = await stage(t);
   const glass = { kind: 4, fill: .9, span: .6, rim: [.21, .15, .07] };
   lens.instrument = { view: glass, tanV: .5, turn: 0, open: 1 };
   frame();
@@ -157,8 +158,8 @@ test('optical instruments use the developed frame or the selected slide and rele
   assert.deepEqual(calls.map((c) => c.label), ['lighting', 'blurH', 'blurV', 'develop']);
 });
 
-test('the moving camera transforms both sun maps and the light vector, with one shared mask', (t) => {
-  const { frame, camera, common, calls, resources, view } = stage(t);
+test('the moving camera transforms both sun maps and the light vector, with one shared mask', async (t) => {
+  const { frame, camera, common, calls, resources, view } = await stage(t);
   camera.position.set(4, 3, -2);
   camera.rotation.y = 0.64;
   const data = frame();
@@ -192,8 +193,8 @@ test('the moving camera transforms both sun maps and the light vector, with one 
   assert.deepEqual(calls[0].view.item.size, [1056, 594]);
 });
 
-test('close focus measures the subject, alternates history, and bypasses blur at low quality', (t) => {
-  const { frame, calls, resources } = stage(t);
+test('close focus measures the subject, alternates history, and bypasses blur at low quality', async (t) => {
+  const { frame, calls, resources } = await stage(t);
   lens.height = 0.07;
   lens.subject = { visible: true, position: new Vector3(0, -0.21, -2), scale: new Vector3(1, 1, 1) };
   const data = frame();

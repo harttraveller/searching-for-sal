@@ -1,5 +1,7 @@
 # Searching for Sal performance priorities · 19 December 2026
 
+**Windows freeze follow-up, 21 December.** [Startup safeguards and test plan](windows-startup.md) covers the isolated one-pipeline diagnostic, measured queue limits and remaining Windows validation. Keep the affected PC out of the initial tests.
+
 **21 December update.** The [performance pass and regression checks](webgpu-performance-fixes.md) cover startup, street frame times, miniature paint, window visibility, adaptive resolution, Asset Studio and remaining Windows risks.
 
 **20 December update.** The [WebGPU-only migration](webgpu-independent.md) removes WebGL startup and cutaways, measures the remaining frame-time and memory costs and records the Windows freeze follow-up. The older entries below describe earlier builds.

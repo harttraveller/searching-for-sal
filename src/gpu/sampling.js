@@ -1,10 +1,13 @@
 import { msaaEye, pairedEye } from './paired.js';
 
 // Single-sample eye by default (antialiased in post-processing); optional 4x MSAA via ?msaa.
-export function cameraPipeline(device, descriptor) {
-  const single = device.createRenderPipeline(descriptor);
+export async function cameraPipeline(device, descriptor, checkpoint) {
+  const name = descriptor.label ?? descriptor.vertex.module.label;
+  await checkpoint?.(name);
+  const single = await device.createRenderPipelineAsync(descriptor);
   if (!msaaEye) return () => single;
-  const eye = device.createRenderPipeline({ ...descriptor, multisample: { count: 4 } });
+  await checkpoint?.(name);
+  const eye = await device.createRenderPipelineAsync({ ...descriptor, multisample: { count: 4 } });
   return (id) => (id === 'eye' ? eye : single);
 }
 

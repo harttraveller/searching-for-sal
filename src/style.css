@@ -564,16 +564,33 @@ dialog strong {
   color: #ffcf63;
   font: 24px Georgia;
 }
+#loading.confirm-start,
 #loading.graphics-error {
   position: fixed;
   z-index: 99999;
   padding: 24px;
 }
+#loading.confirm-start i {
+  display: none;
+}
+#loading.confirm-start label {
+  display: block;
+  max-width: 36ch;
+  margin: 20px auto 0;
+  font: 16px/1.45 Georgia;
+  cursor: pointer;
+}
+#loading.confirm-start input {
+  accent-color: #ffcf63;
+}
+#loading.confirm-start small,
 #loading.graphics-error small {
   max-width: 36ch;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
   line-height: 1.6;
 }
-#loading.graphics-error button {
+#loading button {
   margin-top: 24px;
   padding: 10px 24px;
   border-radius: 24px;
@@ -581,6 +598,12 @@ dialog strong {
   color: #221f1a;
   font: 17px Georgia;
   cursor: pointer;
+}
+#loading #stop-loading {
+  background: transparent;
+  color: #ffcf63;
+  border: 1px solid #ffcf6370;
+  font-size: 15px;
 }
 #loading p {
   margin: 0 0 18px;

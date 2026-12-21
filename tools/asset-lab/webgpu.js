@@ -1,7 +1,7 @@
 // The studio draws one production eye view. No street, metering, mirrors,
 // shadow bakes or photographic post-processing are needed to inspect a model.
 import { createScene, packGeometry } from '../../src/gpu/scene.js';
-import { pipelines } from '../../src/gpu/renderer.js';
+import { pipelines } from '../../src/gpu/pipelines.js';
 import { createView, format, depthFormat } from '../../src/gpu/view.js';
 import { msaaEye, pairedEye } from '../../src/gpu/paired.js';
 import { createTextures } from '../../src/gpu/textures.js';
@@ -142,10 +142,10 @@ export async function createStudio(canvas, scene, common, art, grid) {
   const filters = { minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' };
   const state = {
     ...room, device, scene, world, textures, lamps, pairedEye, msaaEye,
-    exposure: createExposure(device),
-    billboards: createBillboards(device, format, textures),
-    points: createPoints(device, format, textures, room.sun.view, room.maps.windows),
-    sky: createSky(device, format, textures),
+    exposure: await createExposure(device),
+    billboards: await createBillboards(device, format, textures),
+    points: await createPoints(device, format, textures, room.sun.view, room.maps.windows),
+    sky: await createSky(device, format, textures),
     sampler: device.createSampler(filters),
     repeatTap: device.createSampler({ ...filters, addressModeU: 'repeat', addressModeV: 'repeat', maxAnisotropy: 16 }),
     grain: textures.view(common.grain.value, 0),

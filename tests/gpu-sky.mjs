@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { createSky } from '../src/gpu/sky.js';
 
-test('the sky captures off-axis rays, light and grain before reusing a mirror camera', (t) => {
+test('the sky captures off-axis rays, light and grain before reusing a mirror camera', async (t) => {
   for (const [name, value] of Object.entries({
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUBufferUsage: { COPY_DST: 8, UNIFORM: 64 },
@@ -34,7 +34,7 @@ test('the sky captures off-axis rays, light and grain before reusing a mirror ca
     createShaderModule: (desc) => desc,
     createBindGroupLayout: (desc) => desc,
     createPipelineLayout: (desc) => desc,
-    createRenderPipeline(desc) {
+    createRenderPipelineAsync(desc) {
       assert.equal(desc.layout.bindGroupLayouts[1], textures.layout);
       assert.equal(desc.fragment.targets[0].format, 'rgba16float');
       assert.deepEqual(desc.depthStencil, {
@@ -63,7 +63,7 @@ test('the sky captures off-axis rays, light and grain before reusing a mirror ca
       },
     },
   };
-  const sky = createSky(device, 'rgba16float', textures);
+  const sky = await createSky(device, 'rgba16float', textures);
   const camera = new PerspectiveCamera(63, 1.6, 0.001, 404);
   camera.setViewOffset(1600, 1000, 523, 77, 730, 412);
   camera.position.set(-5, 2.4, 18);

@@ -15,7 +15,7 @@ import {
 } from 'three';
 import { createPoints } from '../src/gpu/points.js';
 
-function fixture(t) {
+async function fixture(t) {
   for (const [name, value] of Object.entries({
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUBufferUsage: { VERTEX: 32, UNIFORM: 64, COPY_DST: 8 },
@@ -33,7 +33,7 @@ function fixture(t) {
     createShaderModule: (d) => d,
     createBindGroupLayout: (d) => d,
     createPipelineLayout: (d) => d,
-    createRenderPipeline(d) {
+    createRenderPipelineAsync(d) {
       assert.equal(d.layout.bindGroupLayouts[1], textures.layout);
       assert.equal(d.primitive.topology, 'triangle-strip');
       assert.equal(d.vertex.buffers[0].stepMode, 'instance');
@@ -84,7 +84,7 @@ function fixture(t) {
       draws.push({ args, blend: this.blend, data: this[0].data, image: this[1].image, vertex: this.vertex });
     },
   };
-  const points = createPoints(device, 'rgba16float', textures, sun, windows);
+  const points = await createPoints(device, 'rgba16float', textures, sun, windows);
   const camera = new PerspectiveCamera(60, 1.6, 0.01, 400);
   camera.position.set(0, 1, 4);
   camera.updateMatrixWorld();
@@ -98,8 +98,8 @@ function seeds() {
   );
 }
 
-test('clue trail honors draw range, strength updates, depth projection, and disappearing views', (t) => {
-  const { camera, points, pass, buffers, draws } = fixture(t);
+test('clue trail honors draw range, strength updates, depth projection, and disappearing views', async (t) => {
+  const { camera, points, pass, buffers, draws } = await fixture(t);
   const g = seeds(),
     hint = new BufferAttribute(new Float32Array([0, 0.5, 0.75, 0]), 1);
   g.setAttribute('hint', hint);
@@ -131,8 +131,8 @@ test('clue trail honors draw range, strength updates, depth projection, and disa
   assert.ok(buffers.every((b) => b.destroyed === 1));
 });
 
-test('smoke draws the emission records as alpha-blended quads with body scale', (t) => {
-  const { camera, points, pass, draws } = fixture(t);
+test('smoke draws the emission records as alpha-blended quads with body scale', async (t) => {
+  const { camera, points, pass, draws } = await fixture(t);
   const g = new InstancedBufferGeometry().copy(new PlaneGeometry());
   const origin = new InstancedBufferAttribute(new Float32Array(54 * 4), 4);
   origin.setXYZW(32, 45, 1618, 23, 3.25);
@@ -153,8 +153,8 @@ test('smoke draws the emission records as alpha-blended quads with body scale', 
   assert.deepEqual([...draws[0].vertex.data.slice(256, 260)], [45, 1618, 23, 3.25]);
 });
 
-test('static dust seeds upload once across cameras while viewport and view transforms stay separate', (t) => {
-  const { camera, points, pass, draws } = fixture(t);
+test('static dust seeds upload once across cameras while viewport and view transforms stay separate', async (t) => {
+  const { camera, points, pass, draws } = await fixture(t);
   const mesh = new Points(seeds(), new PointsMaterial({ size: 0.016, opacity: 0.61 }));
   points.begin('eye', 1280, 720);
   points.prepare('eye', camera, mesh, 7);
@@ -174,8 +174,8 @@ test('static dust seeds upload once across cameras while viewport and view trans
   assert.equal(draws[1].data[43], Math.fround(0.61));
 });
 
-test('window dust follows the room while close air keeps both sun transforms', (t) => {
-  const { camera, points, pass, draws } = fixture(t);
+test('window dust follows the room while close air keeps both sun transforms', async (t) => {
+  const { camera, points, pass, draws } = await fixture(t);
   const daylight = { value: {} };
   const air = new Points(
     seeds(),
@@ -217,8 +217,8 @@ test('window dust follows the room while close air keeps both sun transforms', (
 });
 
 
-test('each paired particle viewport preserves the original draw range', (t) => {
-  const { camera, points, pass, draws } = fixture(t);
+test('each paired particle viewport preserves the original draw range', async (t) => {
+  const { camera, points, pass, draws } = await fixture(t);
   const geometry = seeds();
   geometry.setDrawRange(1, 2);
   const mesh = new Points(geometry, new PointsMaterial({ size: 0.016, opacity: 0.61 }));

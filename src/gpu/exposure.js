@@ -40,12 +40,14 @@ fn meter(@builtin(local_invocation_id) cell: vec3u, @builtin(local_invocation_in
 }
 `;
 
-export function createExposure(device) {
+export async function createExposure(device, checkpoint) {
   const module = device.createShaderModule({ label: 'Eye adaptation', code: metering });
-  const pipeline = (entryPoint) =>
-    device.createComputePipeline({ label: entryPoint, layout: 'auto', compute: { module, entryPoint } });
-  const opening = pipeline('adapt'),
-    meter = pipeline('meter');
+  async function pipeline(entryPoint) {
+    await checkpoint?.('Exposure · ' + entryPoint);
+    return device.createComputePipelineAsync({ label: entryPoint, layout: 'auto', compute: { module, entryPoint } });
+  }
+  const opening = await pipeline('adapt'),
+    meter = await pipeline('meter');
   const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear' });
   const buffer = device.createBuffer({
     label: 'Gain, mean, measured gain, reading count',

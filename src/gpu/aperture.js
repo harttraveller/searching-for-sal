@@ -1,6 +1,30 @@
 import { Matrix4, Vector4 } from 'three';
 
 const pipelines = new WeakMap();
+const label = 'Window apertures';
+
+function descriptor(device) {
+  const module = device.createShaderModule({ label, code: `
+@vertex fn vs(@location(0) r:vec4f, @builtin(vertex_index) i:u32) -> @builtin(position) vec4f {
+  let p = select(r.xy, r.zw, (vec2u(i) & vec2u(1u,2u)) != vec2u(0u));
+  return vec4f(p,0.,1.);
+}` });
+  return {
+    label, layout: 'auto',
+    vertex: {
+      module, entryPoint: 'vs',
+      buffers: [{ arrayStride: 16, stepMode: 'instance', attributes: [{ shaderLocation: 0, format: 'float32x4', offset: 0 }] }],
+    },
+    primitive: { topology: 'triangle-strip' },
+    depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'always' },
+  };
+}
+
+export async function prepareAperture(device, checkpoint) {
+  if (pipelines.has(device)) return;
+  if (checkpoint) await checkpoint(label);
+  pipelines.set(device, await device.createRenderPipelineAsync(descriptor(device)));
+}
 
 // Clear reversed depth to near, then open only those rectangles that
 // glass could read. The ordinary blockers, depth pyramid, shading and
@@ -24,26 +48,10 @@ export function createAperture(device, id, width, height, panes) {
   }
   if (!boxes.length) return null;
   const rects = new Float32Array(4 * boxes.length);
-  const label = 'Window apertures';
   const buffer = device.createBuffer({
     label, size: rects.byteLength, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
-  if (!pipelines.has(device)) {
-    const module = device.createShaderModule({ label, code: `
-@vertex fn vs(@location(0) r:vec4f, @builtin(vertex_index) i:u32) -> @builtin(position) vec4f {
-  let p = select(r.xy, r.zw, (vec2u(i) & vec2u(1u,2u)) != vec2u(0u));
-  return vec4f(p,0.,1.);
-}` });
-    pipelines.set(device, device.createRenderPipeline({
-      label, layout: 'auto',
-      vertex: {
-        module, entryPoint: 'vs',
-        buffers: [{ arrayStride: 16, stepMode: 'instance', attributes: [{ shaderLocation: 0, format: 'float32x4', offset: 0 }] }],
-      },
-      primitive: { topology: 'triangle-strip' },
-      depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'always' },
-    }));
-  }
+  if (!pipelines.has(device)) pipelines.set(device, device.createRenderPipeline(descriptor(device)));
   const pipeline = pipelines.get(device);
   const point = new Vector4();
   let n;

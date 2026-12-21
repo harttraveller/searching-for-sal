@@ -79,7 +79,7 @@ test('the device limit reserves floor coverage before extra lamp faces and close
   assert.throws(() => createLightViews(new T.Scene(), [], common, 1536, casters), /atlas exceeds/);
 });
 
-test('lamps and windows render into their final depth textures and only floor AO requires upload', (t) => {
+test('lamps and windows render into their final depth textures and only floor AO requires upload', async (t) => {
   if (!globalThis.GPUTextureUsage) {
     globalThis.GPUTextureUsage = { COPY_DST: 2, TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 };
     t.after(() => delete globalThis.GPUTextureUsage);
@@ -108,17 +108,60 @@ test('lamps and windows render into their final depth textures and only floor AO
       },
     },
   };
-  const maps = createLightMaps(device, sun, common, plan);
+  const maps = await createLightMaps(device, sun, common, plan);
   for (const view of [maps.view, maps.windows]) {
     assert.equal(view.format, 'depth16unorm');
     assert.equal(view.usage, GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING);
   }
   assert.deepEqual(maps.view.size, [plan.width, plan.height]);
   assert.deepEqual(maps.windows.size, plan.windows.size);
-  assert.deepEqual(rendered, [[maps.windows, plan.windows.views, 1.25], [maps.view, plan.views, 1.25, true]]);
+  assert.deepEqual(rendered, [
+    [maps.windows, plan.windows.views, 1.25, false, undefined],
+    [maps.view, plan.views, 1.25, true, undefined],
+  ]);
   assert.deepEqual(maps.sampler, { compare: 'less-equal', minFilter: 'linear', magFilter: 'linear' });
   assert.deepEqual(uploads, [[0, 180, 1], [1, 181, 2], [2, 182, 3], [3, 183, 4]]);
   assert.equal(common.upperAO.value.image.data[0], 1);
   maps.destroy();
   assert.deepEqual(destroyed, ['depth16unorm', 'depth16unorm', 'r8unorm']);
+
+  const stages = [];
+  uploads.length = 0;
+  const guarded = await createLightMaps(device, {
+    async bakeViews(view, views, time, skipDecals, checkpoint) {
+      assert.equal(uploads.length, 0);
+      assert.equal(stages.length, skipDecals ? 1 : 0);
+      await checkpoint(skipDecals ? 'Lamps' : 'Windows', true);
+    },
+  }, common, plan, async (name, drain) => {
+    assert.equal(drain, true);
+    await Promise.resolve();
+    stages.push([name, uploads.length]);
+  });
+  assert.deepEqual(stages, [['Windows', 0], ['Lamps', 0], ['Floor shadows', 4]]);
+  guarded.destroy();
+});
+
+test('stopping during a window batch releases partial maps and skips lamps and floors', async (t) => {
+  if (!globalThis.GPUTextureUsage) {
+    globalThis.GPUTextureUsage = { TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 };
+    t.after(() => delete globalThis.GPUTextureUsage);
+  }
+  let allocated = 0, destroyed = 0, calls = 0;
+  const device = {
+    createTexture(spec) {
+      allocated++;
+      return { createView: () => spec, destroy: () => destroyed++ };
+    },
+  };
+  const plan = createLightViews(new T.Scene(), [], settings(), 8192, []);
+  const sun = {
+    async bakeViews(view, views, time, skipDecals, checkpoint) {
+      calls++;
+      assert.equal(views, plan.windows.views);
+      await checkpoint('Window shadows', true);
+    },
+  };
+  await assert.rejects(createLightMaps(device, sun, {}, plan, async () => { throw Error('Stopped'); }), /Stopped/);
+  assert.deepEqual([calls, allocated, destroyed], [1, 2, 2]);
 });

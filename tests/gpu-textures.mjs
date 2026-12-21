@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Texture, LinearMipmapLinearFilter, RGBAFormat, UnsignedByteType } from 'three';
+import { Texture, LinearMipmapLinearFilter, RedFormat, RGBAFormat, UnsignedByteType } from 'three';
 import { createTextures } from '../src/gpu/textures.js';
 
 test('two new prints bind real thumbnails together and retain close-first reading detail', async (t) => {
@@ -55,7 +55,76 @@ test('two new prints bind real thumbnails together and retain close-first readin
   assert.equal(far.userData.print, 12);
 });
 
-test('a street-sized mip upload submits bounded batches, in order, without waiting', (t) => {
+test('flipped AO uploads preserve every texel across strips, row padding and a partial last strip', (t) => {
+  for (const [key, value] of Object.entries({
+    GPUShaderStage: { FRAGMENT: 1 },
+    GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
+  })) {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => (saved ? Object.defineProperty(globalThis, key, saved) : delete globalThis[key]));
+  }
+  const width = 1023, height = 517, stride = 1024;
+  const data = new Uint8Array(stride * height + 12).subarray(13);
+  for (let i = 0; i < data.length; i++) data[i] = i % 251;
+  const before = data.slice();
+  let written = 0;
+  const same = (x) => x;
+  const textures = createTextures({
+    createBindGroupLayout: same, createSampler: same, createBindGroup: same,
+    createTexture: () => ({ createView: () => ({}), destroy() {} }),
+    queue: {
+      writeTexture({ origin }, bytes, { bytesPerRow }, [w, count]) {
+        assert.deepEqual(origin, [0, written]);
+        assert.equal(w, width);
+        assert.equal(bytesPerRow, stride);
+        assert.ok(bytes.buffer.byteLength <= 256 << 10);
+        for (let i = 0; i < count; i++) {
+          const start = (height - 1 - written++) * stride;
+          assert.deepEqual(bytes.subarray(i * stride, i * stride + width), before.subarray(start, start + width));
+        }
+      },
+    },
+  });
+  t.after(() => textures.destroy());
+  textures.get({ image: { data, width, height }, flipY: true, unpackAlignment: 4, format: RedFormat, type: UnsignedByteType });
+  assert.equal(written, height);
+  assert.deepEqual(data, before);
+});
+
+test('startup waits between mip formats, honours cancellation and reuses each finished pipeline', async (t) => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'GPUShaderStage');
+  Object.defineProperty(globalThis, 'GPUShaderStage', { value: { FRAGMENT: 1 }, configurable: true });
+  t.after(() => saved ? Object.defineProperty(globalThis, 'GPUShaderStage', saved) : delete globalThis.GPUShaderStage);
+  const same = (x) => x;
+  const events = [];
+  const textures = createTextures({
+    createBindGroupLayout: same, createPipelineLayout: same, createShaderModule: same, createSampler: same,
+    async createRenderPipelineAsync({ fragment }) {
+      const { format } = fragment.targets[0];
+      events.push('begin ' + format);
+      await Promise.resolve();
+      events.push('end ' + format);
+      return { format };
+    },
+    createRenderPipeline() { assert.fail('unexpected synchronous compilation'); },
+  });
+  t.after(() => textures.destroy());
+  await assert.rejects(textures.prepare(async (step) => {
+    events.push(step);
+    if (step.endsWith(' r8unorm')) throw Error('cancelled');
+  }), /cancelled/);
+  assert.deepEqual(events, ['Diffuse mipmaps rgba8unorm', 'begin rgba8unorm', 'end rgba8unorm', 'Diffuse mipmaps r8unorm']);
+  events.length = 0;
+  await textures.prepare();
+  await textures.prepare();
+  for (const format of ['rgba8unorm', 'r8unorm']) {
+    textures.mipChain({ format, mipLevelCount: 1, createView: same });
+  }
+  assert.deepEqual(events, ['begin r8unorm', 'end r8unorm']);
+});
+
+function streetUploads(t, count = 400, external) {
   for (const [key, value] of Object.entries({
     GPUShaderStage: { FRAGMENT: 1 },
     GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
@@ -69,6 +138,10 @@ test('a street-sized mip upload submits bounded batches, in order, without waiti
   const device = {
     queue: {
       writeTexture() {},
+      copyExternalImageToTexture({ source }, { texture }, size) {
+        assert.deepEqual(size, [source.width, source.height]);
+        external.push(texture.label);
+      },
       submit([commands]) {
         batches.push(commands);
       },
@@ -107,9 +180,10 @@ test('a street-sized mip upload submits bounded batches, in order, without waiti
       };
     },
   };
-  const textures = createTextures(device);
+  const textures = createTextures(device, undefined, !!external);
+  t.after(() => textures.destroy());
   const image = { width: 256, height: 1, data: new Uint8Array(1024) };
-  const inputs = Array.from({ length: 400 }, (_, i) => ({
+  const inputs = Array.from({ length: count }, (_, i) => ({
     name: 'asset-' + i,
     version: 1,
     image,
@@ -119,6 +193,35 @@ test('a street-sized mip upload submits bounded batches, in order, without waiti
     generateMipmaps: true,
   }));
   for (const x of inputs) textures.get(x, 0);
+  return { textures, inputs, batches };
+}
+
+test('startup bounds artwork copies and returns to immediate uploads after the first view', async (t) => {
+  const copies = [], sizes = [];
+  const { textures, batches } = streetUploads(t, 0, copies);
+  const images = [1024,1024,1024,2048, ...Array(33).fill(16)].map((width, i) => {
+    const texture = new Texture({ width, height: width });
+    texture.name = String(i);
+    textures.get(texture, 0);
+    return texture;
+  });
+  assert.deepEqual(copies, []);
+  await textures.flushStartup(async (name, drain) => {
+    assert.ok(drain);
+    if (name.startsWith('Artwork')) {
+      assert.equal(batches.length, 0);
+      sizes.push(copies.length);
+    } else assert.equal(copies.length, images.length);
+  }, true);
+  assert.deepEqual(sizes, [2, 3, 4, 36, 37]);
+  assert.deepEqual(copies, images.map((x) => x.name));
+  images[0].needsUpdate = true;
+  textures.get(images[0], 1);
+  assert.equal(copies.length, 38);
+});
+
+test('a street-sized mip upload submits bounded batches, in order, without waiting', (t) => {
+  const { textures, inputs, batches } = streetUploads(t);
   assert.equal(textures.flush(), 3200);
   assert.ok(batches.every((arr) => arr.length > 0 && arr.length <= 128));
   assert.deepEqual(
@@ -130,7 +233,40 @@ test('a street-sized mip upload submits bounded batches, in order, without waiti
   inputs[5].version++;
   textures.get(inputs[5], 2);
   assert.equal(textures.flush(), 8);
-  textures.destroy();
+});
+
+test('startup drains every mip batch before submitting another, including the last batch', async (t) => {
+  const { textures, inputs, batches } = streetUploads(t, 401);
+  let checkpoints = 0;
+  const total = await textures.flushStartup(async (name, drain) => {
+    checkpoints++;
+    assert.equal(drain, true);
+    assert.equal(name, `Texture details ${Math.min(checkpoints * 16, 401)}/401`);
+    assert.equal(batches.length, checkpoints);
+    const current = batches.length;
+    await Promise.resolve();
+    assert.equal(batches.length, current);
+  });
+  assert.equal(total, 3208);
+  assert.equal(checkpoints, 26);
+  assert.ok(batches.slice(0, -1).every((batch) => batch.length === 128));
+  assert.equal(batches.at(-1).length, 8);
+  assert.deepEqual(
+    batches.flat(),
+    inputs.flatMap(({ name }) => Array.from({ length: 8 }, (_, i) => ({ image: name, level: i + 1 }))),
+  );
+  assert.equal(await textures.flushStartup(() => assert.fail('empty checkpoint')), 0);
+  assert.equal(textures.flush(), 0);
+});
+
+test('cancelling a startup mip upload leaves only unsubmitted images pending', async (t) => {
+  const { textures, batches } = streetUploads(t);
+  await assert.rejects(textures.flushStartup(async () => {
+    throw Error('cancelled');
+  }), /cancelled/);
+  assert.equal(batches.length, 1);
+  assert.equal(textures.flush(), 3200 - 128);
+  assert.equal(batches[1][0].image, 'asset-16');
 });
 
 test('print transitions reuse two GPU images and upload current content without retaining stale dimensions', (t) => {

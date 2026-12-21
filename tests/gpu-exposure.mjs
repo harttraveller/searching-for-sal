@@ -4,7 +4,7 @@ import { createExposure } from '../src/gpu/exposure.js';
 
 // Record the actual resource and dispatch contract. No map, readback,
 // explicit submit or synchronization API is available on the stub.
-function fixture(t) {
+async function fixture(t) {
   const usage = { UNIFORM: 64, STORAGE: 128, COPY_DST: 8 };
   const prior = Object.getOwnPropertyDescriptor(globalThis, 'GPUBufferUsage');
   Object.defineProperty(globalThis, 'GPUBufferUsage', { value: usage, configurable: true });
@@ -29,7 +29,7 @@ function fixture(t) {
     createSampler(opts) {
       return opts;
     },
-    createComputePipeline({ compute }) {
+    createComputePipelineAsync({ compute }) {
       assert.match(compute.module.code, new RegExp('fn ' + compute.entryPoint + '\\('));
       return { ...pipeline, label: compute.entryPoint };
     },
@@ -80,13 +80,13 @@ function fixture(t) {
       };
     },
   };
-  const exposure = createExposure(device);
+  const exposure = await createExposure(device);
   const settings = buffers.find((b) => b.usage & usage.UNIFORM);
   return { exposure, encoder, settings, groups, passes, buffers, usage };
 }
 
-test('gain starts at one, remains on the GPU, and survives a resized scene', (t) => {
-  const { exposure, encoder, settings, groups, passes, buffers, usage } = fixture(t);
+test('gain starts at one, remains on the GPU, and survives a resized scene', async (t) => {
+  const { exposure, encoder, settings, groups, passes, buffers, usage } = await fixture(t);
   const a = {},
     b = {};
   assert.equal(exposure.buffer.size, 16);
@@ -120,8 +120,8 @@ test('gain starts at one, remains on the GPU, and survives a resized scene', (t)
   );
 });
 
-test('adapt every frame, remeasure only past 90 ms, and cap paused time at 250 ms', (t) => {
-  const { exposure, encoder, settings, passes } = fixture(t);
+test('adapt every frame, remeasure only past 90 ms, and cap paused time at 250 ms', async (t) => {
+  const { exposure, encoder, settings, passes } = await fixture(t);
   const view = {};
   for (const now of [90, 91, 181, 182, 1000]) {
     exposure.adapt(encoder, { now });
@@ -137,8 +137,8 @@ test('adapt every frame, remeasure only past 90 ms, and cap paused time at 250 m
   );
 });
 
-test('a camera jump changes the gain on that same draw and preserves the meter cadence', (t) => {
-  const { exposure, encoder, settings, passes } = fixture(t);
+test('a camera jump changes the gain on that same draw and preserves the meter cadence', async (t) => {
+  const { exposure, encoder, settings, passes } = await fixture(t);
   const view = {};
   const steps = [
     { now: 10000, height: 1.75, within: 1, night: 0 },

@@ -37,6 +37,8 @@ The first two 1080p columns use Gemini's saved `opt-base/1080` and `opt-p5f/1080
 
 ## Windows follow-up
 
+The [next startup pass](windows-startup.md) supersedes these measurements and adds an isolated diagnostic.
+
 The [startup check](../tools/profile/check-startup.mjs) now counts all five street shader modules. It observed 17 asynchronous render pipeline requests, at most two outstanding together. The earlier counter saw only nine requests on Gemini's split shaders. This limit covers the street compilation queue. It cannot constrain all browser or driver threads. The missing-device cases, WebGL block, resize and device-loss tests passed on macOS.
 
 Adam's Windows freeze remains unverified. Start with the [staged Windows investigation](webgpu-independent.md#windows-follow-up-before-wider-testing) on controlled hardware. The standard startup check launches the full game. Avoid that check on the affected machine until a limited test and an agreed retest are in place.

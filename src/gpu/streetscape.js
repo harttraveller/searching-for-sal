@@ -24,14 +24,13 @@ export function probeCameras(origin = centre, near = .125) {
 // One temporary camera view suffices for every face. Each submission
 // orders camera uniforms, sky, wind and instance permutations before
 // the next face. The flat painting uses the same pass without a cube.
-function captureFace(state, view, camera, faceIndex, common, gain, frame, cube, stats, encodeActors) {
-  const { device, world, textures, wind, sun } = state;
+function recordFace(state, view, camera, faceIndex, common, gain, frame, cube, stats, encodeActors) {
+  const { device, world, wind, sun } = state;
   state.windy.length = 0;
   view.collect(camera, null, 0, frame + (faceIndex + 1) / 16);
   stats.uploaded += world.flush();
   if (wind && world.additions.length && wind.prepare(world.additions)) state.revision++;
   world.additions.length = 0;
-  stats.mipPasses += textures.flush();
   const encoder = device.createCommandEncoder({ label: (view.id ?? 'Probe') + ' ' + faceIndex });
   if (encodeActors) sun.encodeActors(encoder);
   if (wind) stats.windVertices += wind.encode(encoder, common.time.value, state.windy);
@@ -46,13 +45,21 @@ function captureFace(state, view, camera, faceIndex, common, gain, frame, cube, 
       );
     }
   }
-  device.queue.submit([encoder.finish()]);
+  return encoder.finish();
 }
-export function captureProbe(state, view, cameras, common, gain, frame, cube) {
-  const stats = {
+function captureFace(state, view, camera, faceIndex, common, gain, frame, cube, stats, encodeActors) {
+  const commands = recordFace(state, view, camera, faceIndex, common, gain, frame, cube, stats, encodeActors);
+  stats.mipPasses += state.textures.flush();
+  state.device.queue.submit([commands]);
+}
+function probeStats() {
+  return {
     views: [], instances: 0, triangles: 0, commands: 0, recorded: 0, bundles: 0,
     uploaded: 0, mipPasses: 0, windVertices: 0,
   };
+}
+export function captureProbe(state, view, cameras, common, gain, frame, cube) {
+  const stats = probeStats();
   try {
     for (let i = 0; i < cameras.length; i++) {
       captureFace(state, view, cameras[i], i, common, gain, frame, cube, stats, !!cube && i === 0);
@@ -82,7 +89,7 @@ export function createStreetscape(state, format, createView) {
   let scratch,
     staging,
     nextFace = 0;
-  function capture(common, gain, sections, frame, immediate = true) {
+  function withStreet(sections, draw) {
     const hidden = [];
     try {
       // Restore only street-visible layer-1 section meshes (deck/frontage);
@@ -94,10 +101,36 @@ export function createStreetscape(state, format, createView) {
         }
       }
       scratch ??= createView(state, 'streetscape', probeSize, probeSize);
+      return draw();
+    } finally {
+      state.windy.length = 0;
+      for (const mesh of hidden) mesh.visible = false;
+    }
+  }
+  function resetStaging() {
+    staging?.texture.destroy();
+    staging = null;
+    nextFace = 0;
+  }
+  // No frame samples the first cube until startup completes. Write directly
+  // to it, restoring visibility and clearing wind draws before every yield.
+  async function captureStartup(common, gain, sections, frame, checkpoint) {
+    resetStaging();
+    const stats = probeStats();
+    for (let i = 0; i < cameras.length; i++) {
+      const commands = withStreet(sections, () =>
+        recordFace(state, scratch, cameras[i], i, common, gain, frame, cube, stats, i === 0));
+      stats.mipPasses += await state.textures.flushStartup(checkpoint);
+      state.device.queue.submit([commands]);
+      await checkpoint(`Street reflections ${i + 1}/${cameras.length}`, true);
+    }
+    stats.done = true;
+    return stats;
+  }
+  function capture(common, gain, sections, frame, immediate = true) {
+    return withStreet(sections, () => {
       if (immediate) {
-        staging?.texture.destroy();
-        staging = null;
-        nextFace = 0;
+        resetStaging();
         const stats = captureProbe(state, scratch, cameras, common, gain, frame, cube);
         stats.done = true;
         return stats;
@@ -108,15 +141,9 @@ export function createStreetscape(state, format, createView) {
         staging = probeTarget(state.device, format, probeSize, 'Street staging', GPUTextureUsage.COPY_SRC);
         nextFace = 0;
       }
-      const stats = {
-        views: [], instances: 0, triangles: 0, commands: 0, recorded: 0, bundles: 0,
-        uploaded: 0, mipPasses: 0, windVertices: 0, done: false,
-      };
-      try {
-        captureFace(state, scratch, cameras[nextFace], nextFace, common, gain, frame, staging, stats, nextFace === 0);
-      } finally {
-        state.windy.length = 0;
-      }
+      const stats = probeStats();
+      stats.done = false;
+      captureFace(state, scratch, cameras[nextFace], nextFace, common, gain, frame, staging, stats, nextFace === 0);
       if (++nextFace >= cameras.length) {
         const encoder = state.device.createCommandEncoder({ label: 'Streetscape swap' });
         for (let level = 0; level < cube.levels; level++) {
@@ -135,9 +162,7 @@ export function createStreetscape(state, format, createView) {
         stats.done = true;
       }
       return stats;
-    } finally {
-      for (const mesh of hidden) mesh.visible = false;
-    }
+    });
   }
   function destroy() {
     scratch?.destroy();
@@ -145,7 +170,7 @@ export function createStreetscape(state, format, createView) {
     cube.texture.destroy();
     empty.texture.destroy();
   }
-  return { view: cube.view, blank: empty.view, capture, destroy };
+  return { view: cube.view, blank: empty.view, capture, captureStartup, destroy };
 }
 
 export const streetscapeWGSL = `

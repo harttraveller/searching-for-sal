@@ -13,7 +13,13 @@ node tools/profile/run.mjs --out .local/after --baseline .local/before
 
 Each run prints its directory. Omit `--out` for a fresh directory under `.local/profiles`. An explicit directory must be new. Only private builds are written. The profiler leaves the playable HTML and the review browser alone. Keep the checkout stable during each run because the packaging and instrumented builds read the source separately.
 
-For startup compatibility, build the game and run `node tools/profile/check-startup.mjs`. It blocks both WebGL contexts, checks the early error screen, verifies the surface pipeline limit, resizes the canvas and simulates device loss. Run it on a machine known to handle the full game. The [migration report](../../notes/webgpu-independent.md) covers the remaining Windows startup risk.
+## Startup and Windows testing
+
+For a reported machine freeze, keep the game closed on the affected PC. Use `node tools/profile/windows-probe.mjs` to generate `.local/windows-probe.html`. It runs offline, requests a device on the first click and offers one real street shader compile on a second click. No scene, draw calls or automatic game launch. Even one compile can stall a driver. Start on a separate test machine and follow the [Windows test plan](../../notes/windows-startup.md).
+
+For a machine already cleared to run the **full game**, build it and run `node tools/profile/check-startup.mjs`. The check disables Chrome's GPU shader disk cache, blocks WebGL, checks error handling, stalls a pipeline promise, cancels startup, verifies the request and upload limits, resizes the canvas and simulates device loss. It prints measured startup counters. `peakImageBytes` estimates four bytes per external source pixel between completed queue waits. One large image can exceed the 8 MiB target.
+
+Windows players must choose **Load game**. On cleared test hardware, append `--full-game` to `check-startup.mjs`, `run.mjs` or `live-gpu.mjs` to acknowledge that prompt in automation. These runs can start the full game multiple times. The build-only path and the isolated probe generator need no such flag.
 
 ## Finding a bottleneck
 

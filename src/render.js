@@ -35,10 +35,14 @@ export const textures = {},
   image = {};
 const windowPanes = [];
 let nativeView;
-export async function startGPU(graphics, lightViews) {
+export async function startGPU(graphics, lightViews, prepared, checkpoint) {
   const { createRenderer } = await import('./gpu/renderer.js');
-  nativeView = await createRenderer({ graphics, scene, common, windowPanes, lightViews });
-  bakeNativeLists(sunTile, 0, sunLists.length);
+  nativeView = await createRenderer({ graphics, scene, common, windowPanes, lightViews, prepared, checkpoint });
+  for (let i = 0; i < sunLists.length; i++) {
+    await nativeView.bakeStartup(sunLists[i], sunEye, sunTile, i === 0, i === sunLists.length - 1,
+      common.time.value, sectionCasters);
+    await checkpoint(`Sun shadows ${i + 1}/${sunLists.length}`, true);
+  }
   window.salGPU = nativeView;
 }
 
@@ -1199,7 +1203,7 @@ function streetLost(camera) {
 }
 // For the review tools: what the eye has settled on, gain and white point.
 export const eyeAdapted = () => [common.exposure.value, ...common.eyeWhite.value.toArray(), metered.gain, metered.mean];
-export function draw(t) {
+export function draw(t, checkpoint) {
   eye.updateMatrixWorld();
   frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
   const gazingBall = updateGazingBall(eye, frustum);
@@ -1273,24 +1277,44 @@ export function draw(t) {
   windClocks(t);
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
   const gain = within * hourExposure.value;
-  try {
+  function beginView() {
     paintFootfalls(sun, hourUniforms.sunGain.value, nativeView.actors);
     nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump);
-    if (cubeDirty) {
-      if (nativeView.capture(common, gain, sections, cubeFirst)) {
-        cubeDirty = false;
-        cubeFirst = false;
-        bakes.streetscape++;
-      }
-    }
+  }
+  function captured() {
+    cubeDirty = cubeFirst = false;
+    bakes.streetscape++;
+  }
+  function collectView() {
     if (gazingBall) nativeView.garden(common, gain);
     reflectedDetail(eye, common.resolution.value.y, rules.empty, nativeView.indirectSort);
     mirrors.refresh(frustum, !!lost, nativeView.collect);
     eyeDetail(rules.empty);
     nativeView.collect('eye', eye, null, 0);
-    nativeView.finish(common, gain,
-      { height: lens.height, night: hourUniforms.night.value, within, jump }, pixelArt.enabled);
+  }
+  const options = { height: lens.height, night: hourUniforms.night.value, within, jump };
+  // Hold a single pose across the initial six faces. During play this
+  // stays synchronous, including updates to the sun and cube.
+  if (checkpoint) return firstView();
+  try {
+    beginView();
+    if (cubeDirty && nativeView.capture(common, gain, sections, cubeFirst)) captured();
+    collectView();
+    nativeView.finish(common, gain, options, pixelArt.enabled);
   } finally {
     allDetail();
+  }
+  async function firstView() {
+    try {
+      beginView();
+      if (cubeDirty) {
+        await nativeView.captureStartup(common, gain, sections, checkpoint);
+        captured();
+      }
+      collectView();
+      await nativeView.finishStartup(common, gain, options, pixelArt.enabled, checkpoint);
+    } finally {
+      allDetail();
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { differences, replay } from './exact.mjs';
+import { confirmLoad, differences, replay } from './exact.mjs';
 import { summarize, hotspots } from './stats.mjs';
 import { compare, summary } from './report.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, mkdtempSync, unlinkSync } from 'node:fs';
@@ -9,12 +9,12 @@ import { parseArgs } from 'node:util';
 import { createRequire, SourceMap } from 'node:module';
 
 const { values } = parseArgs({ options: {
-  'build-only': { type: 'boolean' }, 'no-cpu': { type: 'boolean' }, frames: { type: 'string' },
+  'full-game': { type: 'boolean' }, 'build-only': { type: 'boolean' }, 'no-cpu': { type: 'boolean' }, frames: { type: 'string' },
   views: { type: 'string' }, out: { type: 'string' }, baseline: { type: 'string' },
   help: { type: 'boolean' }, exact: { type: 'boolean' }, 'cpu-canvas': { type: 'boolean' }, assets: { type: 'boolean' },
 } });
 if (values.help) {
-  console.log('node tools/profile/run.mjs [--build-only | --exact [--cpu-canvas] [--assets]] [--no-cpu] [--frames N] [--views views.json] [--out NEW_DIR] [--baseline OLD_DIR]');
+  console.log('node tools/profile/run.mjs [--full-game] [--build-only | --exact [--cpu-canvas] [--assets]] [--no-cpu] [--frames N] [--views views.json] [--out NEW_DIR] [--baseline OLD_DIR]');
   console.log('Defaults to 90 timing frames or 6 exact frames per view.');
   process.exit();
 }
@@ -105,7 +105,7 @@ async function capture(report) {
       const settings = { chrome, frames, views: views.map(sceneView) };
       if (cpuCanvas) settings.cpuCanvas = true;
       if (values.assets) await page.evaluateOnNewDocument(() => { window.measureBatches = true; });
-      const result = await replay(page, dir, settings, errors);
+      const result = await replay(page, dir, settings, errors, values['full-game']);
       if (values.assets) save('assets.json', { frames, views, batches: await page.evaluate(() => window.salProfile.assets()) });
       return result;
     }
@@ -127,6 +127,7 @@ async function capture(report) {
     await begin();
     await page.goto(pathToFileURL(join(dir, 'runtime.html')).href, { timeout: 900000 });
     await page.waitForFunction(() => window.profileFailure || window.salProfile || document.querySelector('#loading')?.textContent.includes('Could not'), { timeout: 900000 });
+    await confirmLoad(page, values['full-game']);
     report.startup = await page.evaluate(() => {
       if (!window.salProfile) throw Error(window.profileFailure || document.querySelector('#loading').textContent);
       return window.salProfile.ready();

@@ -148,7 +148,32 @@ function depthPass(encoder, view, clear) {
   });
 }
 
-function movingShadows(device, buffer, texture) {
+function movingPipeline(device) {
+  return device.createRenderPipelineAsync({
+    label: 'Moving shadows',
+    layout: 'auto',
+    vertex: {
+      module: device.createShaderModule({ label: 'Moving shadows', code: proxyShader }),
+      entryPoint: 'vertex',
+      buffers: [
+        { arrayStride: 12, attributes: [{ shaderLocation: 0, format: 'float32x3', offset: 0 }] },
+        {
+          arrayStride: 64,
+          stepMode: 'instance',
+          attributes: Array.from({ length: 4 }, (_, i) => ({
+            shaderLocation: i + 1,
+            format: 'float32x4',
+            offset: 16 * i,
+          })),
+        },
+      ],
+    },
+    primitive: { frontFace: 'cw', cullMode: 'back' },
+    depthStencil,
+  });
+}
+
+function movingShadows(device, buffer, texture, pipeline) {
   const info = new Float32Array(16 + 24 * people);
   const actorBuffer = buffer('Sole contacts and sun views', info.byteLength, GPUBufferUsage.UNIFORM);
   const actorView = texture(
@@ -157,34 +182,12 @@ function movingShadows(device, buffer, texture) {
     'depth16unorm',
     GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
   ).createView();
-  let pipeline,
-    vertices,
+  let vertices,
     indices,
     matrices,
     n,
     count = 0;
   function prepare(proxies) {
-    pipeline = device.createRenderPipeline({
-      layout: 'auto',
-      vertex: {
-        module: device.createShaderModule({ label: 'Moving shadows', code: proxyShader }),
-        entryPoint: 'vertex',
-        buffers: [
-          { arrayStride: 12, attributes: [{ shaderLocation: 0, format: 'float32x3', offset: 0 }] },
-          {
-            arrayStride: 64,
-            stepMode: 'instance',
-            attributes: Array.from({ length: 4 }, (_, i) => ({
-              shaderLocation: i + 1,
-              format: 'float32x4',
-              offset: 16 * i,
-            })),
-          },
-        ],
-      },
-      primitive: { frontFace: 'cw', cullMode: 'back' },
-      depthStencil,
-    });
     const position = proxies.geometry.attributes.position.array,
       index = proxies.geometry.index.array;
     n = index.length;
@@ -212,7 +215,7 @@ function movingShadows(device, buffer, texture) {
     device.queue.writeBuffer(actorBuffer, 0, info);
     count = proxies.count;
     if (!count) return;
-    if (!pipeline) prepare(proxies);
+    if (!matrices) prepare(proxies);
     device.queue.writeBuffer(matrices, 0, proxies.instanceMatrix.array, 0, count * 16);
   }
   function encodeActors(encoder) {
@@ -381,7 +384,7 @@ const excluded = [
   'TRAIN',
 ];
 
-export function createNativeSun(device, world, textures) {
+export async function createNativeSun(device, world, textures, checkpoint) {
   const resources = [];
   function texture(label, size, format, usage) {
     const t = device.createTexture({ label, size, format, usage });
@@ -393,27 +396,8 @@ export function createNativeSun(device, world, textures) {
     resources.push(b);
     return b;
   }
-  // Render each sun tile directly into its own depth16unorm array layer.
-  // Only the inactive layer is written while baking, so readers never see
-  // an incomplete tile and no staging buffer or range reduction is needed.
-  const atlas = texture(
-    'Sunlight',
-    [sunWidth, sunHeight, 2],
-    'depth16unorm',
-    GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-  );
-  const targets = [0, 1].map((layer) =>
-    atlas.createView({ dimension: '2d', baseArrayLayer: layer, arrayLayerCount: 1 }),
-  );
-  const atlasView = atlas.createView({ dimension: '2d-array' });
+  if (checkpoint) await checkpoint('Shadow casters');
   const values = new Float32Array(20);
-  // The one-time lamp bake visits hundreds of cameras. One small ring of
-  // aligned light records lets each batch share a pass and the same caster
-  // recipes. A sun list subsequently uses only the first record.
-  const batchSize = 64;
-  const alignment = device.limits.minUniformBufferOffsetAlignment ?? 256;
-  const stride = Math.ceil(values.byteLength / alignment) * alignment;
-  const light = buffer('Shadow cameras', batchSize * stride, GPUBufferUsage.UNIFORM);
   const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
   const layout = device.createBindGroupLayout({
     entries: [
@@ -423,7 +407,7 @@ export function createNativeSun(device, world, textures) {
     ],
   });
   const module = device.createShaderModule({ label: 'Shadow casters', code: casterShader });
-  const pipeline = device.createRenderPipeline({
+  const pipeline = await device.createRenderPipelineAsync({
     label: 'Shadow casters',
     layout: device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout, textures.layout] }),
     vertex: {
@@ -444,6 +428,29 @@ export function createNativeSun(device, world, textures) {
     primitive: { frontFace: 'cw' },
     depthStencil,
   });
+  if (checkpoint) await checkpoint('Moving shadows');
+  const actorPipeline = await movingPipeline(device);
+  if (checkpoint) await checkpoint('Shadow maps');
+  // Render each sun tile directly into its own depth16unorm array layer.
+  // Only the inactive layer is written while baking, so readers never see
+  // an incomplete tile and no staging buffer or range reduction is needed.
+  const atlas = texture(
+    'Sunlight',
+    [sunWidth, sunHeight, 2],
+    'depth16unorm',
+    GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+  );
+  const targets = [0, 1].map((layer) =>
+    atlas.createView({ dimension: '2d', baseArrayLayer: layer, arrayLayerCount: 1 }),
+  );
+  const atlasView = atlas.createView({ dimension: '2d-array' });
+  // The one-time lamp bake visits hundreds of cameras. One small ring of
+  // aligned light records lets each batch share a pass and the same caster
+  // recipes. A sun list subsequently uses only the first record.
+  const batchSize = 64;
+  const alignment = device.limits.minUniformBufferOffsetAlignment ?? 256;
+  const stride = Math.ceil(values.byteLength / alignment) * alignment;
+  const light = buffer('Shadow cameras', batchSize * stride, GPUBufferUsage.UNIFORM);
   const groups = new Map();
   function recipe(flags, rows, tiling, alpha) {
     const key = flags + '/' + rows + '/' + tiling + '/' + alpha;
@@ -545,6 +552,7 @@ export function createNativeSun(device, world, textures) {
       if (lastRecipe !== group) pass.setBindGroup(0, (lastRecipe = group), offset);
       if (lastPaint !== paint) pass.setBindGroup(1, (lastPaint = paint));
       pass.drawIndexed(n, count, shape.indexBase + range.start, shape.vertexBase, row.instanceBase);
+      return n * count;
     }
     return { draw, select };
   }
@@ -552,34 +560,57 @@ export function createNativeSun(device, world, textures) {
   // Project every tile directly into its final D16 atlas. One viewport is
   // active per camera, in the same bottom-row-first order the receiver
   // samples. The shader's Y flip and depth conversion are shared with sun.
-  function bakeViews(view, views, time, skipDecals = false) {
+  async function bakeViews(view, views, time, skipDecals = false, checkpoint) {
     --frame;
     const cameras = new Float32Array(batchSize * stride / 4);
-    for (let first = 0; first < views.length; first += batchSize) {
-      const count = Math.min(batchSize, views.length - first);
+    // A window can see thousands of casters, while a lamp may see just a
+    // handful. Guarded startup also splits *within* a camera. Continue its
+    // viewport with load, the same frame stamp and the original draw order.
+    // Stop at a mesh boundary, so a single instanced draw can exceed the
+    // triangle target. Count rejected meshes as well to bound CPU work.
+    const cameraLimit = checkpoint ? 16 : batchSize;
+    let camera = 0, cursor = 0;
+    while (camera < views.length) {
       const encoder = device.createCommandEncoder({ label: 'Static light maps' });
-      const pass = depthPass(encoder, view, first === 0);
+      const pass = depthPass(encoder, view, camera === 0 && cursor === 0);
       const { draw, select } = casterPass(pass, skipDecals);
-      for (let i = 0; i < count; i++) {
-        const { viewport, vp, eye, meshes } = views[first + i];
-        const index = i * stride / 4;
+      let count = 0, candidates = 0, indices = 0, full = false;
+      while (camera < views.length && count < cameraLimit && !full) {
+        const { viewport, vp, eye, meshes } = views[camera];
+        const index = count * stride / 4;
         vp.toArray(cameras, index);
         eye.toArray(cameras, index + 16);
         cameras[index + 19] = time;
         volume.setFromProjectionMatrix(vp);
         pass.setViewport(...viewport, 0, 1);
         pass.setScissorRect(...viewport);
-        select(i);
-        for (const mesh of meshes) draw(mesh);
+        select(count++);
+        while (cursor < meshes.length) {
+          const n = draw(meshes[cursor++]);
+          if (checkpoint) {
+            indices += n ?? 0;
+            full = ++candidates >= 4096 || indices >= 3 * 2_000_000;
+            if (full) break;
+          }
+        }
+        if (cursor === meshes.length) {
+          cursor = 0;
+          camera++;
+        }
       }
       pass.end();
       device.queue.writeBuffer(light, 0, cameras, 0, count * stride / 4);
       world.flush();
-      textures.flush();
+      if (checkpoint) await textures.flushStartup(checkpoint);
+      else textures.flush();
       device.queue.submit([encoder.finish()]);
+      if (checkpoint) {
+        const name = skipDecals ? 'Lamp shadows' : 'Window shadows';
+        await checkpoint(`${name} ${camera + (cursor ? 1 : 0)}/${views.length}`, true);
+      }
     }
   }
-  function bake(list, camera, tile, first, last, time, sectionCasters) {
+  function recordBake(list, camera, tile, first, last, time, sectionCasters) {
     // A seek can abandon any partially rendered tile. Clear scratch depth
     // on a new first list. Publish only a complete tile, in queue order.
     if (first) pending = tile;
@@ -603,13 +634,22 @@ export function createNativeSun(device, world, textures) {
     for (const root of list.children) visit(root);
     pass.end();
     if (last) pending = -1;
-    const uploaded = world.flush();
+    return { uploaded: world.flush(), commands: encoder.finish() };
+  }
+  function bake(...args) {
+    const { uploaded, commands } = recordBake(...args);
     const mipPasses = textures.flush();
-    device.queue.submit([encoder.finish()]);
+    device.queue.submit([commands]);
+    return { uploaded, mipPasses };
+  }
+  async function bakeStartup(...args) {
+    const { uploaded, commands } = recordBake(...args);
+    const mipPasses = await textures.flushStartup(checkpoint);
+    device.queue.submit([commands]);
     return { uploaded, mipPasses };
   }
   function destroy() {
     for (const resource of resources) resource.destroy();
   }
-  return { view: atlasView, bake, bakeViews, ...movingShadows(device, buffer, texture), destroy };
+  return { view: atlasView, bake, bakeStartup, bakeViews, ...movingShadows(device, buffer, texture, actorPipeline), destroy };
 }

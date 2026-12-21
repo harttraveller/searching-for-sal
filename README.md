@@ -2,6 +2,8 @@
 
 Open [index.html](index.html) in a browser with WebGPU and hardware acceleration enabled. The game runs directly from the file, with no server or internet connection. If the browser cannot provide a hardware device, try a recent version of Chrome or Edge with hardware acceleration enabled.
 
+On Windows, choose **Load game** to begin. A checkbox lets you limit the picture to about 720p for this session. **Stop loading** or **Escape** stops further startup work. If the game has frozen your computer before, leave the game closed while we [check the Windows issue](notes/windows-startup.md).
+
 Find the cabbie in a yellow checked shirt and a flat cap. Click Sal’s portrait to choose a difficulty. A new search picks a hiding spot at random and avoids repeating the last one. All shops and apartments are available on every difficulty.
 
 | Difficulty | Sal’s height | Hiding spots | Player height for tagging |
@@ -138,7 +140,7 @@ The catalog includes whole models, assemblies and small parts. The game and stud
 
 Both `npm run build` and `npm run build:webgpu` build the same WebGPU game. The first writes `index.html` and the second writes `.local/webgpu.html`. There is no renderer fallback. The default uses FXAA. Append `?msaa` for native four-sample antialiasing or `?paired` to try the slower two-view experiment. See the [performance and regression checks](notes/webgpu-performance-fixes.md), [migration results](notes/webgpu-independent.md) and [WebGPU profiler](tools/profile/live-gpu.md) for performance and visual checks.
 
-Run `node tools/profile/check-startup.mjs` with the review dependencies installed to exercise unsupported browsers, shader request concurrency, resizing and device loss in a disposable Chrome session. The check blocks WebGL requests and deliberately destroys the test device.
+For the [isolated graphics diagnostic](notes/windows-startup.md#isolated-diagnostic), run `node tools/profile/windows-probe.mjs`. This creates a separate local file. The full regression check, `node tools/profile/check-startup.mjs`, loads the complete game in disposable Chrome sessions. It blocks WebGL requests and exercises startup failures, cancellation, shader concurrency, queue pacing, resizing and device loss. See the [profiler guide](tools/profile/README.md) before running it on Windows.
 
 On the [temporal reflections branch](notes/webgpu-temporal.md), press **G** while walking to switch between reusing and redrawing distant reflections. The experiment starts enabled. Open with `?fullReflections` for a full session with reuse disabled. See the [earlier reflection benchmarks](notes/webgpu-reflections.md) and [street and sampling report](notes/webgpu-street.md) for background.
 

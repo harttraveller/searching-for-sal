@@ -72,18 +72,30 @@ const code = pairLayoutWGSL + `
 // An ordinary RGBA8 target lets the existing exposure meter and lens
 // consume the resolved pair exactly as they consume the hardware resolve.
 const pipelines = new WeakMap();
-export function pairedResolve(device, format, source, view) {
+const label = 'Eye pair resolve';
+function forDevice(device) {
   if (!pipelines.has(device)) pipelines.set(device, new Map());
-  const cache = pipelines.get(device);
-  if (!cache.has(format)) {
-    const module = device.createShaderModule({ label: 'Eye pair resolve', code });
-    cache.set(format, device.createRenderPipeline({
-      label: 'Eye pair resolve',
-      layout: 'auto',
-      vertex: { module, entryPoint: 'vs' },
-      fragment: { module, entryPoint: 'fs', targets: [{ format }] },
-    }));
-  }
+  return pipelines.get(device);
+}
+function descriptor(device, format) {
+  const module = device.createShaderModule({ label, code });
+  return {
+    label, layout: 'auto',
+    vertex: { module, entryPoint: 'vs' },
+    fragment: { module, entryPoint: 'fs', targets: [{ format }] },
+  };
+}
+
+export async function preparePairedResolve(device, format, checkpoint) {
+  const cache = forDevice(device);
+  if (cache.has(format)) return;
+  if (checkpoint) await checkpoint(label);
+  cache.set(format, await device.createRenderPipelineAsync(descriptor(device, format)));
+}
+
+export function pairedResolve(device, format, source, view) {
+  const cache = forDevice(device);
+  if (!cache.has(format)) cache.set(format, device.createRenderPipeline(descriptor(device, format)));
   const pipeline = cache.get(format);
   const group = device.createBindGroup({
     layout: pipeline.getBindGroupLayout(0),
@@ -91,7 +103,7 @@ export function pairedResolve(device, format, source, view) {
   });
   return (encoder) => {
     const pass = encoder.beginRenderPass({
-      label: 'Eye pair resolve',
+      label,
       colorAttachments: [{ view, loadOp: 'clear', storeOp: 'store' }],
     });
     pass.setPipeline(pipeline);

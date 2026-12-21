@@ -342,23 +342,24 @@ fn masksAt(uv:vec2f) -> vec4f { return textureSampleLevel(light,tap,flip(uv),0.)
   return vec4f(col,1.);
 }`;
 
-export function createPost(device, outputFormat, sampler, sunView, textures) {
+export async function createPost(device, outputFormat, sampler, sunView, textures, checkpoint) {
   const module = device.createShaderModule({ label: 'Camera', code: shader });
-  function pipeline(entryPoint, format = 'rgba8unorm') {
-    return device.createRenderPipeline({
+  async function pipeline(entryPoint, format = 'rgba8unorm') {
+    await checkpoint?.('Camera · ' + entryPoint);
+    return device.createRenderPipelineAsync({
       label: entryPoint,
       layout: 'auto',
       vertex: { module, entryPoint: entryPoint === 'lighting' ? 'lightVertex' : 'vs' },
       fragment: { module, entryPoint, targets: [{ format }] },
     });
   }
-  const lighting = pipeline('lighting'),
-    blurH = pipeline('blurH'),
-    blurV = pipeline('blurV'),
-    develop = pipeline('develop', outputFormat);
-  const measure = pipeline('measure'),
-    gather = pipeline('gather'),
-    settle = pipeline('settle');
+  const lighting = await pipeline('lighting'),
+    blurH = await pipeline('blurH'),
+    blurV = await pipeline('blurV'),
+    develop = await pipeline('develop', outputFormat);
+  const measure = await pipeline('measure'),
+    gather = await pipeline('gather'),
+    settle = await pipeline('settle');
   const params = new Float32Array(56),
     matrix = new Matrix4(),
     centre = new Vector3();

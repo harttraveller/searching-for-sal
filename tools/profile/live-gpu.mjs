@@ -7,12 +7,14 @@ import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { confirmLoad } from './exact.mjs';
 import { pixelDelta } from './live-pixels.mjs';
 import { distribution } from './stats.mjs';
 import { installGpuMeter, summarizeGpuMeter } from './gpu-meter.mjs';
 
 const { values } = parseArgs({
   options: {
+    'full-game': { type: 'boolean' },
     browser: { type: 'string', default: 'chrome' },
     views: { type: 'string' },
     laps: { type: 'string', default: '1' },
@@ -32,7 +34,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--msaa selects four-sample eye rendering. The default uses single-sample rendering with FXAA.');
@@ -164,6 +166,7 @@ async function setup(page, mode) {
       document.querySelector('#loading')?.textContent.includes('Could not'),
     { timeout: 900000 },
   );
+  await confirmLoad(page, values['full-game']);
   await page.addStyleTag({ content: '* { transition: none !important; animation: none !important }' });
   return page.evaluate(
     (mode, firefox, viewport, gpuMeter) =>

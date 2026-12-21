@@ -8,7 +8,7 @@ import { actorWidth, footfallUniforms } from '../src/footfalls.js';
 
 // Exercise the real scene allocator, the queue boundary and every upload.
 // This recorder deliberately has no mapAsync(), CPU read or texture upload.
-function stage(t) {
+async function stage(t, checkpoint) {
   for (const [key, value] of Object.entries({
     GPUShaderStage: { VERTEX: 1, FRAGMENT: 2 },
     GPUTextureUsage: { COPY_SRC: 1, COPY_DST: 2, TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 },
@@ -21,7 +21,8 @@ function stage(t) {
   const resources = [],
     passes = [],
     copies = [],
-    events = [];
+    events = [],
+    pipelines = [];
   function resource(desc) {
     const item = {
       ...desc,
@@ -45,7 +46,12 @@ function stage(t) {
     createBindGroupLayout: (d) => d,
     createPipelineLayout: (d) => d,
     createShaderModule: (d) => d,
-    createRenderPipeline: (d) => d,
+    async createRenderPipelineAsync(d) {
+      pipelines.push('start ' + d.label);
+      await Promise.resolve();
+      pipelines.push('end ' + d.label);
+      return d;
+    },
     createComputePipeline: (d) => ({ ...d, getBindGroupLayout: () => rangeLayout }),
     createBindGroup: (d) => d.entries.map((e) => (d.layout === rangeLayout ? e.resource : e.resource.buffer)),
     queue: {
@@ -166,22 +172,37 @@ function stage(t) {
     get(image) {
       return image ?? 'white';
     },
+    async flushStartup() { return this.flush(); },
     flush() {
       events.push('mips');
     },
   };
-  const sun = createNativeSun(device, world, textures);
+  const sun = await createNativeSun(device, world, textures, checkpoint);
   t.after(() => {
     sun.destroy();
     assert.ok(!world.instances.destroyed);
     world.destroy();
     assert.ok(resources.every((r) => r.destroyed));
   });
-  return { device, scene, camera, world, sun, passes, copies, events };
+  return { device, scene, camera, world, sun, passes, copies, events, pipelines };
 }
 
-test('a seek forgets unfinished lists and renders directly into each D16 atlas layer', (t) => {
-  const { scene, camera, sun, passes, events } = stage(t);
+test('shadow shaders compile serially and moving shadows are ready before the first frame', async (t) => {
+  const stages = [];
+  const { pipelines, device, world } = await stage(t, async name => stages.push(name));
+  assert.deepEqual(stages, ['Shadow casters', 'Moving shadows', 'Shadow maps']);
+  assert.deepEqual(pipelines, [
+    'start Shadow casters', 'end Shadow casters', 'start Moving shadows', 'end Moving shadows',
+  ]);
+  pipelines.length = 0;
+  await assert.rejects(createNativeSun(device, world, { layout: {} }, async name => {
+    if (name === 'Moving shadows') throw Error('Stopped');
+  }), /Stopped/);
+  assert.deepEqual(pipelines, ['start Shadow casters', 'end Shadow casters']);
+});
+
+test('a seek forgets unfinished lists and renders directly into each D16 atlas layer', async (t) => {
+  const { scene, camera, sun, passes, events } = await stage(t);
   assert.equal(sun.view.texture.format, 'depth16unorm');
   assert.equal(sun.view.dimension, '2d-array');
   assert.deepEqual(sun.view.texture.size, [sunWidth, sunHeight, 2]);
@@ -206,8 +227,8 @@ test('a seek forgets unfinished lists and renders directly into each D16 atlas l
   );
 });
 
-test('sun projection, room visibility, active ranges and physical slots survive camera culling', (t) => {
-  const { scene, camera, world, sun, passes } = stage(t);
+test('sun projection, room visibility, active ranges and physical slots survive camera culling', async (t) => {
+  const { scene, camera, world, sun, passes } = await stage(t);
   const box = new T.BoxGeometry(),
     plain = new T.MeshBasicMaterial();
   const mesh = () => new T.Mesh(box, plain);
@@ -261,6 +282,7 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   hiddenRoom.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
   hiddenRoom.instanceMatrix.needsUpdate = true;
   world.enter(hiddenRoom, 1);
+  world.flush();
   assert.deepEqual(
     [world.instances.written[1 * 16 + 3], world.instances.written[1 * 16 + 7], world.instances.written[1 * 16 + 11]],
     [4, 5, 6],
@@ -269,8 +291,8 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   assert.equal(passes[1].draws.length, 1);
 });
 
-test('transparent ink uses its real coverage texture, opaque ink avoids an upload', (t) => {
-  const { scene, camera, sun, passes } = stage(t);
+test('transparent ink uses its real coverage texture, opaque ink avoids an upload', async (t) => {
+  const { scene, camera, sun, passes } = await stage(t);
   const print = new T.Texture(),
     ink = [new T.Vector4(0, 0, 0, 0), new T.Vector4(1, 1, 1, 1)];
   const material = new T.ShaderMaterial({
@@ -301,8 +323,8 @@ test('transparent ink uses its real coverage texture, opaque ink avoids an uploa
   assert.equal(passes.at(-1).draws[1].groups[1], 'white');
 });
 
-test('interior art casts the same shadow before and after painting without sampling ink decals', (t) => {
-  const { scene, camera, sun, passes } = stage(t);
+test('interior art casts the same shadow before and after painting without sampling ink decals', async (t) => {
+  const { scene, camera, sun, passes } = await stage(t);
   const art = new T.Texture(), lettering = new T.Texture();
   art.userData.opaque = true;
   lettering.userData.interiorDecal = true;
@@ -325,8 +347,8 @@ test('interior art casts the same shadow before and after painting without sampl
   }
 });
 
-test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', (t) => {
-  const { sun, passes, device } = stage(t);
+test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', async (t) => {
+  const { sun, passes, device } = await stage(t);
   const uniforms = structuredCloneUniforms(footfallUniforms);
   function structuredCloneUniforms(fields) {
     const clone = T.UniformsUtils.clone(fields);
@@ -367,8 +389,8 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   assert.equal(passes.length, 1);
 });
 
-test('light cameras share the caster pipeline and keep every D16 tile through batch boundaries', (t) => {
-  const { sun, passes, copies } = stage(t);
+test('light cameras share the caster pipeline and keep every D16 tile through batch boundaries', async (t) => {
+  const { sun, passes, copies } = await stage(t);
   const target = { texture: { format: 'depth16unorm' } };
   const box = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial());
   // A visible section in the lamp view may be hidden in the eye camera.
@@ -379,7 +401,7 @@ test('light cameras share the caster pipeline and keep every D16 tile through ba
     meshes: [box],
     viewport: [(i % 16) * 160, (i >> 4) * 160, 160, 160],
   }));
-  sun.bakeViews(target, views, 3.75);
+  await sun.bakeViews(target, views, 3.75);
   assert.deepEqual(passes.map((pass) => pass.depth.depthLoadOp), ['clear', 'load']);
   assert.deepEqual(passes.flatMap((p) => p.draws.map((d) => d.viewport.slice(0, 4))), views.map((v) => v.viewport));
   assert.equal(copies.length, 0);
@@ -390,4 +412,52 @@ test('light cameras share the caster pipeline and keep every D16 tile through ba
   const data = passes[1].draws[0].groups[0][0].written;
   for (let i = 0; i < 3; i++)
     assert.deepEqual([...data.slice(64 * i + 16, 64 * i + 20)], [1, 2, 64 + i, 3.75]);
+});
+
+test('guarded light batches can resume a single heavy camera without dropping or duplicating draws', async (t) => {
+  const { sun, passes, events } = await stage(t);
+  const target = { texture: { format: 'depth16unorm' } };
+  const box = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial());
+  const many = new T.InstancedMesh(new T.PlaneGeometry(1, 1, 16, 16), box.material, 4096);
+  many.frustumCulled = false;
+  const culled = new T.Mesh();
+  culled.material.visible = false;
+  const views = Array.from({ length: 20 }, (_, i) => ({
+    vp: new T.Matrix4(), eye: new T.Vector3(1, 2, i),
+    meshes: i ? [box] : [box, ...Array(4095).fill(culled), many, box],
+    viewport: [0, 32 * i, 32, 32],
+  }));
+  await sun.bakeViews(target, views, 1.5);
+  const project = p => p.draws.map(d => [d.args, d.viewport]);
+  const reference = passes.flatMap(project);
+  passes.length = events.length = 0;
+  const checkpoints = [];
+  await sun.bakeViews(target, views, 1.5, false, async (name, drain) => {
+    assert.equal(drain, true);
+    assert.equal(events.at(-1), 'submit');
+    const before = passes.length;
+    await Promise.resolve();
+    assert.equal(passes.length, before);
+    checkpoints.push(name);
+  });
+  assert.deepEqual(passes.flatMap(project), reference);
+  assert.deepEqual(passes.map(p => p.depth.depthLoadOp), ['clear', 'load', 'load', 'load']);
+  assert.deepEqual(checkpoints, [
+    'Window shadows 1/20', 'Window shadows 1/20', 'Window shadows 16/20', 'Window shadows 20/20',
+  ]);
+});
+
+test('guarded light batches skip empty lists and stop submitting when the drain fails', async (t) => {
+  const { sun, passes } = await stage(t);
+  const target = { texture: { format: 'depth16unorm' } };
+  const view = { vp: new T.Matrix4(), eye: new T.Vector3(), meshes: [], viewport: [0, 0, 16, 16] };
+  const checkpoint = async (name, drain) => {
+    assert.equal(drain, true);
+    assert.equal(name, 'Lamp shadows 16/20');
+    throw Error('Lost device');
+  };
+  await sun.bakeViews(target, [], 0, true, checkpoint);
+  assert.equal(passes.length, 0);
+  await assert.rejects(sun.bakeViews(target, Array(20).fill(view), 0, true, checkpoint), /Lost device/);
+  assert.equal(passes.length, 1);
 });

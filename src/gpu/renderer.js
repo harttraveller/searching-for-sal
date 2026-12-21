@@ -1,5 +1,7 @@
 import { createGazingBall } from './gazing-ball.js';
-import { msaaEye, pairedEye } from './paired.js';
+import { prepareAperture } from './aperture.js';
+import { prepareHiZ } from './hiz.js';
+import { msaaEye, pairedEye, preparePairedResolve } from './paired.js';
 import { createLightMaps } from './light-maps.js';
 import { createStreetscape } from './streetscape.js';
 import { createScene, DRAW_WORDS } from './scene.js';
@@ -11,202 +13,36 @@ import { createExposure } from './exposure.js';
 import { createPoints } from './points.js';
 import { createBillboards } from './billboards.js';
 import { createSky } from './sky.js';
-import { cull } from './visibility.js';
 import { createPost } from './post.js';
-import { depthSurface, citySurface, figuresSurface, coveredSurface, surface } from './surface.js';
 import { createReprojection } from './temporal.js';
-
-export async function pipelines(device, textures) {
-  const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
-  const storage = (visibility) => ({ visibility, buffer: { type: 'read-only-storage' } });
-  const layout = device.createBindGroupLayout({
-    entries: [
-      { binding: 0, visibility: V | F, buffer: {} },
-      { binding: 1, ...storage(V) },
-      { binding: 2, ...storage(V | F) },
-      { binding: 4, ...storage(F) },
-      { binding: 5, visibility: F, texture: { sampleType: 'depth', viewDimension: '2d-array' } },
-      { binding: 6, visibility: F, texture: {} },
-      { binding: 7, visibility: F, texture: {} },
-      { binding: 8, visibility: F, texture: {} },
-      { binding: 9, visibility: F, texture: {} },
-      { binding: 10, visibility: F, sampler: {} },
-      { binding: 11, ...storage(F) },
-      { binding: 12, visibility: F, texture: {} },
-      { binding: 13, visibility: F, sampler: {} },
-      { binding: 14, visibility: F, texture: {} },
-      { binding: 15, visibility: F, texture: { viewDimension: '2d-array' } },
-      { binding: 16, visibility: F, texture: {} },
-      { binding: 17, visibility: F, texture: { sampleType: 'depth' } },
-      { binding: 18, visibility: F, texture: { sampleType: 'depth' } },
-      { binding: 19, visibility: F, texture: {} },
-      { binding: 20, visibility: F, texture: { sampleType: 'depth' } },
-      { binding: 21, visibility: F, buffer: {} },
-      { binding: 24, visibility: F, texture: { viewDimension: 'cube' } },
-      { binding: 25, visibility: F, sampler: { type: 'comparison' } },
-    ],
-  });
-  const depthMod = device.createShaderModule({ label: 'Street depth', code: depthSurface });
-  const cityMod = device.createShaderModule({ label: 'Street horizon', code: citySurface });
-  const figuresMod = device.createShaderModule({ label: 'Street figures', code: figuresSurface });
-  const coveredMod = device.createShaderModule({ label: 'Street covered', code: coveredSurface });
-  const module = device.createShaderModule({ label: 'Street surfaces', code: surface });
-  const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout] });
-  const vertexBuffers = [
-    {
-      arrayStride: 32,
-      attributes: [
-        { shaderLocation: 0, format: 'float32x3', offset: 0 },
-        { shaderLocation: 1, format: 'float32x3', offset: 12 },
-        { shaderLocation: 2, format: 'float32x2', offset: 24 },
-      ],
-    },
-    {
-      arrayStride: 8,
-      stepMode: 'instance',
-      attributes: [{ shaderLocation: 3, format: 'uint32x2', offset: 0 }],
-    },
-  ];
-  const baseFor = (mod, entryPoint) => ({
-    layout: pipelineLayout,
-    vertex: { module: mod, entryPoint, buffers: vertexBuffers },
-  });
-  const base = baseFor(module, 'vertex');
-  const depthBase = baseFor(depthMod, 'depthVertex');
-  const cityBase = baseFor(cityMod, 'cityVertex');
-  const figuresBase = baseFor(figuresMod, 'figureVertex');
-  const coveredBase = baseFor(coveredMod, 'coveredVertex');
-  // Limit concurrent pipeline compiles to avoid queuing every variant at once.
-  const slots = [Promise.resolve(), Promise.resolve()];
-  let nextSlot = 0;
-  function compile(descriptor) {
-    const i = nextSlot++ % slots.length;
-    slots[i] = slots[i].then(() => device.createRenderPipelineAsync(descriptor));
-    return slots[i];
-  }
-  async function passes(count, reflectionPass, shared) {
-    const color = (dstFactor, roadPass = false) =>
-      compile({
-        ...base,
-        multisample: { count },
-        depthStencil: { format: depthFormat, depthWriteEnabled: !dstFactor, depthCompare: 'greater-equal' },
-        fragment: {
-          module,
-          entryPoint: 'fragment',
-          constants: { roadPass, fullCoverage: false, blended: !!dstFactor, reflectionPass },
-          targets: [
-            {
-              format,
-              blend: dstFactor && {
-                color: { srcFactor: 'src-alpha', dstFactor },
-                alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
-              },
-            },
-          ],
-        },
-      });
-    const [opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime, cutaway] = await Promise.all([
-      color(),
-      compile({
-        ...figuresBase,
-        multisample: { count },
-        depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-        fragment: {
-          module: figuresMod,
-          entryPoint: 'figureOrPassage',
-          constants: { reflectionPass },
-          targets: [{ format }],
-        },
-      }),
-      shared
-        ? shared.city
-        : compile({
-            ...cityBase,
-            multisample: { count },
-            depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-            fragment: { module: cityMod, entryPoint: 'city', targets: [{ format }] },
-          }),
-      color(undefined, true),
-      compile({
-        ...coveredBase,
-        multisample: { count },
-        depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-        fragment: {
-          module: coveredMod,
-          entryPoint: 'fragment',
-          constants: { fullCoverage: true, reflectionPass },
-          targets: [{ format }],
-        },
-      }),
-      color('one-minus-src-alpha'),
-      color('one'),
-      shared
-        ? shared.blocker
-        : compile({
-            ...base,
-            multisample: { count },
-            depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-            fragment: { module, entryPoint: 'blocker', constants: { reflectionPass: true }, targets: [] },
-          }),
-      shared
-        ? shared.solidDepth
-        : compile({
-            ...depthBase,
-            multisample: { count },
-            depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-          }),
-      shared
-        ? shared.prime
-        : compile({
-            ...depthBase,
-            multisample: { count },
-            depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-            fragment: { module: depthMod, entryPoint: 'prime', targets: [{ format, writeMask: 0 }] },
-          }),
-      shared
-        ? shared.cutaway
-        : compile({
-            ...baseFor(depthMod, 'cutawayVertex'),
-            label: 'Cutaway opening',
-            multisample: { count },
-            depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'always' },
-            fragment: { module: depthMod, entryPoint: 'prime', targets: [{ format, writeMask: 0 }] },
-          }),
-    ]);
-    return { opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime, cutaway };
-  }
-  const visibilityPromise = device.createComputePipelineAsync({
-    label: 'Camera visibility',
-    layout: 'auto',
-    compute: { module: device.createShaderModule({ label: 'Cull', code: cull }), entryPoint: 'main' },
-  });
-  let single, eye;
-  if (msaaEye) {
-    [single, eye] = await Promise.all([passes(1, true), passes(4, false)]);
-  } else {
-    eye = await passes(1, false);
-    single = await passes(1, true, eye);
-  }
-  const visibility = await visibilityPromise;
-  return { layout, ...single, eye: { layout, ...eye, cull: visibility }, cull: visibility };
-}
+import { pipelines } from './pipelines.js';
 
 const sizes = { west: [512, 288], east: [512, 288], wet: [384, 224], silver: [512, 288] };
-export async function createRenderer({ graphics, scene, common, windowPanes, lightViews }) {
+// Try the expensive compiler path before building the world or allocating
+// the geometry and shadow atlases. Never queue a second compile behind it.
+export async function prepareRenderer(device, checkpoint) {
+  const state = { revision: 0 };
+  const textures = createTextures(device, () => state.revision++, true);
+  const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
+  const programs = await pipelines(device, textures, checkpoint);
+  await checkpoint('Reflections');
+  const temporal = new URLSearchParams(location.search).has('fullReflections')
+    ? null : await createReprojection(device, sampler, format);
+  await textures.prepare(checkpoint);
+  await prepareHiZ(device, pairedEye ? 2 : msaaEye ? 4 : 1, checkpoint);
+  await prepareAperture(device, checkpoint);
+  if (pairedEye) await preparePairedResolve(device, format, checkpoint);
+  return { state, textures, sampler, programs, temporal };
+}
+
+export async function createRenderer({ graphics, scene, common, windowPanes, lightViews, prepared, checkpoint }) {
   const { device, context } = graphics;
   const canvas = context.canvas;
   const firstInstance = device.features.has('indirect-first-instance');
+  const { state, textures, sampler, programs, temporal } = prepared;
   try {
     const output = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format: output, alphaMode: 'opaque' });
-    let bumpRevision = () => {};
-    const textures = createTextures(device, () => bumpRevision());
-    const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
-    // Compile the warp alongside surface shaders, before movement begins.
-    const [programs, temporal] = await Promise.all([
-      pipelines(device, textures),
-      new URLSearchParams(location.search).has('fullReflections') ? null : createReprojection(device, sampler, format),
-    ]);
     // These zero-area meshes schedule flight poses before the first camera.
     // A camera must never see matrices from two different animation times.
     const drivers = [];
@@ -220,11 +56,12 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       size: world.slots * 8,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX,
     });
-    const billboards = createBillboards(device, format, textures);
-    const exposure = createExposure(device);
-    const sun = createNativeSun(device, world, textures);
-    const maps = createLightMaps(device, sun, common, lightViews);
-    const points = createPoints(device, format, textures, sun.view, maps.windows);
+    await checkpoint('Street geometry', true);
+    const billboards = await createBillboards(device, format, textures, checkpoint);
+    const exposure = await createExposure(device, checkpoint);
+    const sun = await createNativeSun(device, world, textures, checkpoint);
+    const maps = await createLightMaps(device, sun, common, lightViews, checkpoint);
+    const points = await createPoints(device, format, textures, sun.view, maps.windows, checkpoint);
     const repeatTap = device.createSampler({
       addressModeU: 'repeat',
       addressModeV: 'repeat',
@@ -242,11 +79,12 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       maxAnisotropy: 1,
     });
     const lamps = createLamps(device);
-    const sky = createSky(device, format, textures);
+    const sky = await createSky(device, format, textures, checkpoint);
     const blank = device.createTexture({ size: [1, 1], format, usage: GPUTextureUsage.TEXTURE_BINDING });
-    const post = createPost(device, output, sampler, sun.view, textures);
+    const post = await createPost(device, output, sampler, sun.view, textures, checkpoint);
+    await checkpoint('Reflection cameras');
     const views = {};
-    const state = {
+    Object.assign(state, {
       pairedEye,
       msaaEye,
       device,
@@ -268,13 +106,11 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       repeatTap,
       reflectionRepeatTap,
       blank: blank.createView(),
-      revision: 0,
       firstInstance,
       pipelines: programs,
       windy: [],
       mode: new URLSearchParams(location.search).has('hiz') ? 'hiz' : 'prepass',
-    };
-    bumpRevision = () => state.revision++;
+    });
     state.cube = createStreetscape(state, format, createView);
     state.gazingBall = createGazingBall(state, format, depthFormat, createView);
     const queue = [];
@@ -340,6 +176,11 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       sunMips += counts.mipPasses;
       sunMs += now() - t;
     }
+    async function bakeStartup(...args) {
+      const counts = await sun.bakeStartup(...args);
+      sunBytes += counts.uploaded;
+      sunMips += counts.mipPasses;
+    }
     function lighting(common) {
       lamps.update(common);
       if (!state.ao) {
@@ -368,9 +209,22 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       if (captureStats.done !== false) temporal?.invalidate();
       return captureStats.done !== false;
     }
+    async function captureStartup(common, gain, sections, checkpoint) {
+      lighting(common);
+      await checkpoint('Street lighting', true);
+      captureStats = await state.cube.captureStartup(common, gain, sections, frame, checkpoint);
+      temporal?.invalidate();
+    }
     function garden(common, gain) {
       lighting(common);
       state.gazingBall.capture(common, gain, frame);
+    }
+    // Finish uploads before acquiring the first canvas texture. It cannot
+    // be held across a yield to the browser.
+    async function finishStartup(common, gain, options, pixelArt, checkpoint) {
+      sunMips += await textures.flushStartup(checkpoint, true);
+      await checkpoint('Drawing the first view', true);
+      finish(common, gain, options, pixelArt);
     }
     function finish(common, gain, options, pixelArt) {
       stats = {
@@ -467,12 +321,15 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       msaaEye,
       indirectSort: !new URLSearchParams(location.search).has('physical'),
       bake,
+      bakeStartup,
       actors: sun.actors,
       begin,
       capture,
+      captureStartup,
       garden,
       collect,
       finish,
+      finishStartup,
       inspect,
       setMode,
       toggleReflections: temporal && (() => {

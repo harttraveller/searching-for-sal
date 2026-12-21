@@ -96,7 +96,7 @@ function isIdentity(e) {
     e[11] === 0 && e[12] === 0 && e[13] === 0 && e[14] === 0
   );
 }
-export function packInstances(mesh, data, start, count) {
+export function packInstances(mesh, data, start, count, source = 0) {
   const { instanceMatrix, instanceColor, matrixWorld, material } = mesh;
   const opacity = material.opacity ?? 1;
   const colArr = instanceColor?.array;
@@ -107,7 +107,7 @@ export function packInstances(mesh, data, start, count) {
     const arr = instanceMatrix.array;
     for (let i = 0; i < count; i++) {
       const k = (start + i) * INSTANCE_FLOATS;
-      const o = i * 16;
+      const o = (source + i) * 16;
       data[k] = arr[o];
       data[k + 1] = arr[o + 4];
       data[k + 2] = arr[o + 8];
@@ -121,7 +121,7 @@ export function packInstances(mesh, data, start, count) {
       data[k + 10] = arr[o + 10];
       data[k + 11] = arr[o + 14];
       if (colArr) {
-        const c = i * 3;
+        const c = (source + i) * 3;
         data[k + 12] = colArr[c];
         data[k + 13] = colArr[c + 1];
         data[k + 14] = colArr[c + 2];
@@ -137,7 +137,7 @@ export function packInstances(mesh, data, start, count) {
   for (let i = 0; i < count; i++) {
     const k = (start + i) * INSTANCE_FLOATS;
     const e = instanceMatrix
-      ? m.fromArray(instanceMatrix.array, i * 16).premultiply(matrixWorld).elements
+      ? m.fromArray(instanceMatrix.array, (source + i) * 16).premultiply(matrixWorld).elements
       : matrixWorld.elements;
     data[k] = e[0];
     data[k + 1] = e[4];
@@ -152,7 +152,7 @@ export function packInstances(mesh, data, start, count) {
     data[k + 10] = e[10];
     data[k + 11] = e[14];
     if (colArr) {
-      const c = i * 3;
+      const c = (source + i) * 3;
       data[k + 12] = colArr[c];
       data[k + 13] = colArr[c + 1];
       data[k + 14] = colArr[c + 2];
@@ -209,7 +209,12 @@ export function createScene(device, scene) {
   const vertices = arena('Positions, normals, UVs', vertexBytes, GPUBufferUsage.VERTEX);
   const indices = arena('Triangle lists', indexBytes, GPUBufferUsage.INDEX);
   const instances = arena('World matrices and tints', slots * INSTANCE_FLOATS * 4, 0);
-  const data = new Float32Array(slots * INSTANCE_FLOATS);
+  // Instanced meshes already retain the source attributes. Stream contiguous
+  // rows through at most 1 MiB instead of mirroring every GPU slot on the CPU.
+  // writeBuffer snapshots its source, so the next range can reuse this array.
+  const chunk = Math.min(slots, (1 << 20) / (INSTANCE_FLOATS * 4));
+  const data = new Float32Array(chunk * INSTANCE_FLOATS);
+  const lastSingle = new Uint32Array(limit * INSTANCE_FLOATS);
   const single = new Float32Array(INSTANCE_FLOATS);
   const words = new Uint32Array(data.buffer),
     candidate = new Uint32Array(single.buffer);
@@ -226,32 +231,50 @@ export function createScene(device, scene) {
     used = 0,
     flushed = 0;
   let bytes = 0;
-  function upload(start, end) {
-    const k = start * INSTANCE_FLOATS,
-      n = (end - start) * INSTANCE_FLOATS;
-    device.queue.writeBuffer(instances, k * 4, data, k, n);
+  let base = 0,
+    head = 0,
+    staged = 0;
+  function upload() {
+    if (!staged) return;
+    const n = staged * INSTANCE_FLOATS;
+    device.queue.writeBuffer(instances, base * INSTANCE_FLOATS * 4, data, head * INSTANCE_FLOATS, n);
     bytes += n * 4;
+    staged = 0;
   }
-  // Plain meshes have no attribute version. Compare exactly the 80 bytes
+  function stage(mesh, row, start, end) {
+    while (start < end) {
+      const slot = row.instanceBase + start;
+      // Camera traversal can visit adjacent changed meshes in reverse order.
+      if (!mesh.instanceMatrix && staged && head && slot === base - 1) {
+        words.set(candidate, --head * INSTANCE_FLOATS);
+        base--;
+        staged++;
+        return;
+      }
+      if (head + staged === chunk || base + staged !== slot || slot === flushed) upload();
+      if (!staged) {
+        base = slot;
+        head = slot < flushed && !mesh.instanceMatrix ? chunk >> 1 : 0;
+      }
+      const dest = head + staged;
+      const count = Math.min(end - start, chunk - dest);
+      if (mesh.instanceMatrix) packInstances(mesh, data, dest, count, start);
+      else words.set(candidate, dest * INSTANCE_FLOATS);
+      staged += count;
+      start += count;
+    }
+  }
+  // Plain meshes have no attribute version. Compare exactly the 64 bytes
   // the shader reads, including in-place edits of the material or matrix.
-  // Adjacent changed slots go to the queue together, never across a gap.
-  let first = -1,
-    end = -1;
+  // Use the dense mesh id, independent of preceding instance counts.
   function updateSingle(mesh, row) {
-    const slot = row.instanceBase;
-    const k = slot * INSTANCE_FLOATS;
+    const k = row.id * INSTANCE_FLOATS;
     packInstances(mesh, single, 0, 1);
     for (let i = 0; i < INSTANCE_FLOATS; i++) {
-      if (words[k + i] === candidate[i]) continue;
-      words.set(candidate, k);
+      if (row.frame !== undefined && lastSingle[k + i] === candidate[i]) continue;
+      lastSingle.set(candidate, k);
       row.world.copy(mesh.matrixWorld);
-      if (slot === end) end++;
-      else if (slot + 1 === first) first--;
-      else {
-        if (first >= 0) upload(first, end);
-        first = slot;
-        end = slot + 1;
-      }
+      stage(mesh, row, 0, 1);
       break;
     }
   }
@@ -344,7 +367,7 @@ export function createScene(device, scene) {
         row.slotVersion = version;
       }
       const { instanceMatrix, instanceColor, material } = mesh;
-      if (!instanceMatrix && row.instanceBase < flushed) {
+      if (!instanceMatrix) {
         updateSingle(mesh, row);
       } else {
         const staticWorld = row.frame !== undefined && mesh.matrixWorldAutoUpdate === false;
@@ -371,45 +394,23 @@ export function createScene(device, scene) {
           mesh.userData.dirtyVersion === instanceMatrix.version &&
           isIdentity(mesh.matrixWorld.elements)
         ) {
-          const arr = instanceMatrix.array;
           if (dirtySlots.length > 1) dirtySlots.sort((a, b) => a - b);
           let runStart = -1,
-            runEnd = -1,
-            prev = -1;
+            runEnd = -1;
           for (let s = 0; s < dirtySlots.length; s++) {
             const idx = dirtySlots[s];
-            if (idx === prev || idx >= row.capacity) continue;
-            prev = idx;
-            const k = (row.instanceBase + idx) * INSTANCE_FLOATS;
-            const o = idx * 16;
-            data[k] = arr[o];
-            data[k + 1] = arr[o + 4];
-            data[k + 2] = arr[o + 8];
-            data[k + 3] = arr[o + 12];
-            data[k + 4] = arr[o + 1];
-            data[k + 5] = arr[o + 5];
-            data[k + 6] = arr[o + 9];
-            data[k + 7] = arr[o + 13];
-            data[k + 8] = arr[o + 2];
-            data[k + 9] = arr[o + 6];
-            data[k + 10] = arr[o + 10];
-            data[k + 11] = arr[o + 14];
-            if (row.instanceBase < flushed) {
-              const slot = row.instanceBase + idx;
-              if (slot === runEnd) runEnd++;
-              else {
-                if (runStart >= 0) upload(runStart, runEnd);
-                runStart = slot;
-                runEnd = slot + 1;
-              }
+            if (idx < 0 || idx < runEnd || idx >= row.capacity) continue;
+            if (idx !== runEnd) {
+              if (runStart >= 0) stage(mesh, row, runStart, runEnd);
+              runStart = idx;
             }
+            runEnd = idx + 1;
           }
-          if (runStart >= 0) upload(runStart, runEnd);
+          if (runStart >= 0) stage(mesh, row, runStart, runEnd);
           dirtySlots.length = 0;
           row.a = instanceMatrix.version;
         } else if (
           row.frame === undefined ||
-          !instanceMatrix ||
           row.matrix !== instanceMatrix ||
           row.color !== instanceColor ||
           instanceMatrix.version !== row.a ||
@@ -419,7 +420,7 @@ export function createScene(device, scene) {
           row.opacity !== opacity ||
           (!instanceColor && (row.cr !== cr || row.cg !== cg || row.cb !== cb))
         ) {
-          packInstances(mesh, data, row.instanceBase, row.capacity);
+          stage(mesh, row, 0, row.capacity);
           if (dirtySlots) dirtySlots.length = 0;
           row.world.copy(mesh.matrixWorld);
           row.matrix = instanceMatrix;
@@ -430,7 +431,6 @@ export function createScene(device, scene) {
           row.cr = cr;
           row.cg = cg;
           row.cb = cb;
-          if (row.instanceBase < flushed) upload(row.instanceBase, row.instanceBase + row.capacity);
         }
       }
       if (row.material !== material) {
@@ -469,10 +469,7 @@ export function createScene(device, scene) {
     return { row, draw };
   }
   function flush() {
-    if (first >= 0) {
-      upload(first, end);
-      first = end = -1;
-    }
+    upload();
     if (used > flushed) {
       orderStart = Math.min(orderStart, flushed);
       orderEnd = used;
@@ -483,10 +480,7 @@ export function createScene(device, scene) {
       orderStart = slots;
       orderEnd = 0;
     }
-    if (used > flushed) {
-      upload(flushed, used);
-      flushed = used;
-    }
+    flushed = used;
     const uploaded = bytes;
     bytes = 0;
     return uploaded;

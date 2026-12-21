@@ -143,7 +143,7 @@ ${screenCenterWGSL}
   return vec4f(v.tint.rgb,v.tint.a*(1.-smoothstep(.003,.224,dot(p,p))));
 }`;
 
-export function createPoints(device, format, textures, sunView, windows) {
+export async function createPoints(device, format, textures, sunView, windows, checkpoint) {
   const module = device.createShaderModule({ label: 'Street particles', code: sprites });
   const layout = device.createBindGroupLayout({
     entries: [
@@ -185,9 +185,9 @@ export function createPoints(device, format, textures, sunView, windows) {
           },
         ],
       },
-    });
-  const add = pipeline('one'),
-    smoke = pipeline('one-minus-src-alpha');
+    }, checkpoint);
+  const add = await pipeline('one'),
+    smoke = await pipeline('one-minus-src-alpha');
   const views = new Map(),
     clouds = new Map(),
     mv = new Matrix4();

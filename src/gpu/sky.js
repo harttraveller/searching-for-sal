@@ -101,18 +101,18 @@ fn plain(d: vec3f, h: f32, a: f32, west: f32) -> vec3f {
 }
 `;
 
-export function createSky(device, format, textures) {
+export async function createSky(device, format, textures, checkpoint) {
   const module = device.createShaderModule({ label: 'City sky', code: paint });
   const layout = device.createBindGroupLayout({
     entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} }],
   });
-  const pipeline = cameraPipeline(device, {
+  const pipeline = await cameraPipeline(device, {
     label: 'City sky',
     layout: device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout] }),
     vertex: { module, entryPoint: 'vertex' },
     fragment: { module, entryPoint: 'fragment', targets: [{ format }] },
     depthStencil: { format: 'depth32float', depthCompare: 'greater-equal', depthWriteEnabled: false },
-  });
+  }, checkpoint);
   const views = new Map();
   function prepare(viewID, camera, skyMaterial, frame) {
     let view = views.get(viewID);

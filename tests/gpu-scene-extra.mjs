@@ -5,7 +5,7 @@ import { createScene, packInstances, INSTANCE_FLOATS } from '../src/gpu/scene.js
 
 // Record writes at their real byte offsets. Unwritten ranges keep their
 // previous contents, just like the shared eye, mirror and sun arenas.
-function stage(t) {
+function stage(t, scene = new T.Scene()) {
   if (!globalThis.GPUBufferUsage) {
     globalThis.GPUBufferUsage = { STORAGE: 128, COPY_DST: 8, INDEX: 16, VERTEX: 32 };
     t.after(() => delete globalThis.GPUBufferUsage);
@@ -24,7 +24,7 @@ function stage(t) {
         },
       },
     },
-    new T.Scene(),
+    scene,
   );
   t.after(() => world.destroy());
   for (const buffer of [world.instances, world.order]) buffer.data = new Uint8Array(buffer.size);
@@ -108,6 +108,39 @@ test('unchanged packed bytes still allow a new material and dynamic geometry', (
   const writes = step(-2, sign);
   assert.ok(writes.some((w) => w.buffer === world.vertices));
   assert.ok(!writes.some((w) => w.buffer === world.instances));
+});
+
+test('large rows stream through bounded writes with exact colours, transforms and sparse edits', (t) => {
+  const count = 35000;
+  const trees = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), count);
+  const { step, world, mesh } = stage(t, new T.Scene().add(trees));
+  const before = mesh(), after = mesh();
+  const matrix = new T.Matrix4(), color = new T.Color();
+  for (let i = 0; i < count; i++) {
+    trees.setMatrixAt(i, matrix.makeTranslation(i, i + 1, i + 2));
+    trees.setColorAt(i, color.setRGB(i / count, 1, 0.25));
+  }
+  const writes = (frame) => step(frame, before, trees, after).filter((w) => w.buffer === world.instances);
+  const initial = writes(-1);
+  assert.ok(initial.every((w) => w.bytes <= 1 << 20));
+  assert.equal(initial.reduce((n, w) => n + w.bytes, 0), (count + 2) * 64);
+  // Repeat with a non-identity world matrix to cover both packing paths.
+  trees.matrixWorld.makeTranslation(4, 5, 6);
+  assert.ok(writes(1).length >= 3);
+  trees.matrixWorld.identity();
+  writes(2);
+  trees.matrixWorldAutoUpdate = false;
+  const dirtySlots = [33000, 16383, 16384, 33000];
+  for (const i of dirtySlots) trees.setMatrixAt(i, matrix.makeTranslation(-i, 0, 1));
+  trees.instanceMatrix.needsUpdate = true;
+  trees.userData.dirtySlots = dirtySlots;
+  trees.userData.dirtyVersion = trees.instanceMatrix.version;
+  after.material.opacity = 0.4;
+  assert.deepEqual(writes(3).map((w) => [w.offset / 64, w.bytes]), [
+    [16384, 128], [33001, 64], [count + 1, 64],
+  ]);
+  assert.equal(dirtySlots.length, 0);
+  assert.equal(writes(4).length, 0);
 });
 
 test('partial permutations and mutable instanced colours survive a shadow-only room becoming visible', (t) => {

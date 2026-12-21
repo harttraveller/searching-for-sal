@@ -14,7 +14,14 @@ export function differences(current, previous) {
   });
 }
 
-export async function replay(page, dir, settings, errors) {
+// Browser automation must explicitly accept the same Windows interlock as a player.
+export async function confirmLoad(page, allow) {
+  if (!(await page.$('#load-game'))) return;
+  if (!allow) throw Error('Game startup needs confirmation. Use --full-game only on a cleared test machine.');
+  await page.click('#load-game');
+}
+
+export async function replay(page, dir, settings, errors, allow) {
   const sharp = createRequire(new URL('../claude/package.json', import.meta.url))('sharp');
   await page.evaluateOnNewDocument(() => {
     window.exactTime = 10000;
@@ -24,6 +31,7 @@ export async function replay(page, dir, settings, errors) {
   await page.goto(pathToFileURL(join(dir, 'exact.html')).href, { timeout: 900000 });
   await page.waitForFunction(() => window.profileFailure || window.salProfile ||
     document.querySelector('#loading')?.textContent.includes('Could not'), { timeout: 900000 });
+  await confirmLoad(page, allow);
   await page.addStyleTag({ content: '* { transition: none !important; animation: none !important }' });
   Object.assign(settings, await page.evaluate(() => {
     if (!window.salProfile) throw Error(window.profileFailure || document.querySelector('#loading').textContent);

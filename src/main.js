@@ -1,4 +1,5 @@
 import { requestGraphics } from './gpu/device.js';
+import { guardedStartup } from './gpu/startup.js';
 import { platformName, inLocal } from './survey.js';
 import { stationWorks } from './station.js';
 import { bulletin } from './homes/channel.js';
@@ -968,11 +969,12 @@ function tag(u = 0, v = 0) {
   celebrateUntil = performance.now() + 2140;
   return true;
 }
+let pixelBudget = 2150000;
 function resize() {
   eye.aspect = innerWidth / innerHeight;
   eye.updateProjectionMatrix();
   setResolution(innerWidth, innerHeight,
-    Math.min(devicePixelRatio, Math.sqrt(2150000 / (innerWidth * innerHeight))) * quality,
+    Math.min(devicePixelRatio, Math.sqrt(pixelBudget / (innerWidth * innerHeight))) * quality,
   );
   resizePending = false;
 }
@@ -1338,15 +1340,42 @@ stick.onlostpointercapture = () => {
 const bar = $('#loading b'),
   stageName = $('#loading small');
 const filled = (f) => (bar.style.transform = 'scaleX(' + clamp(f, 0, 1).toFixed(3) + ')');
-// Wait until the page has drawn, or a moment in a tab nobody is looking at.
-const breathe = () =>
-  new Promise((done) => {
-    const late = setTimeout(done, 150);
-    requestAnimationFrame(() => {
-      clearTimeout(late);
-      setTimeout(done);
-    });
-  });
+// Avoid automatically starting a heavy graphics workload on Windows or
+// repeating an interrupted startup when the browser restores the tab.
+const loadingKey = 'sal.starting';
+function interrupted() {
+  try { return sessionStorage.getItem(loadingKey) === '1'; } catch { return false; }
+}
+function markLoading(active) {
+  try {
+    if (active) sessionStorage.setItem(loadingKey, '1');
+    else sessionStorage.removeItem(loadingKey);
+  } catch { /* Storage may be unavailable in a local file. */ }
+}
+async function startPrompt() {
+  const windows = navigator.userAgentData?.platform === 'Windows' || /Windows NT/.test(navigator.userAgent);
+  const previous = interrupted();
+  if (!windows && !previous) return;
+  const panel = $('#loading');
+  panel.classList.add('confirm-start');
+  const title = $('#loading p');
+  title.textContent = previous ? 'The last load didn’t finish' : 'Searching for Sal';
+  stageName.textContent = 'Loading uses the graphics card heavily. If this game froze your computer before, close this tab.';
+  const choice = document.createElement('label');
+  const limited = document.createElement('input');
+  limited.type = 'checkbox';
+  choice.append(limited, ' Limit resolution to about 720p to use less graphics memory');
+  const start = document.createElement('button');
+  start.textContent = 'Load game';
+  start.id = 'load-game';
+  stageName.after(choice, start);
+  await new Promise((resolve) => start.onclick = resolve);
+  if (limited.checked) pixelBudget = 1280 * 720;
+  panel.classList.remove('confirm-start');
+  title.textContent = 'Building Hudson Street';
+  choice.remove();
+  start.remove();
+}
 const buildTimes = [];
 // A failed adapter check should cost the visitor no world construction.
 // Keep the message available after startup too, including device loss.
@@ -1365,30 +1394,76 @@ function graphicsError(error, unsupported = false) {
   panel.className = 'graphics-error';
   const wrap = document.createElement('div');
   const title = document.createElement('p');
-  title.textContent = unsupported ? 'WebGPU is required' : 'Could not draw Hudson Street';
+  const cancelled = error.name === 'AbortError';
+  title.textContent = unsupported ? 'WebGPU is required' : cancelled ? 'Loading stopped' : 'Could not draw Hudson Street';
   const detail = document.createElement('small');
   detail.textContent = unsupported
     ? 'Please use a browser with WebGPU and hardware acceleration enabled. Try a recent version of Chrome or Edge.'
-    : error.message + ' Reload the page to try again.';
+    : error.message + ' You can close this tab.';
   const retry = document.createElement('button');
   retry.textContent = 'Reload';
   retry.onclick = () => location.reload();
   wrap.append(title, detail, retry);
   panel.replaceChildren(wrap);
   retry.focus();
-  console.error(error);
+  if (!cancelled) console.error(error);
 }
 async function init() {
-  stageName.textContent = 'Checking WebGPU';
-  let graphics;
-  try {
-    graphics = await requestGraphics(view, graphicsError);
-  } catch (error) {
-    graphicsError(error, true);
-    throw error;
-  }
+  await startPrompt();
+  let graphics, startupSignal;
+  const stopButton = document.createElement('button');
+  stopButton.textContent = 'Stop loading';
+  stopButton.id = 'stop-loading';
+  stageName.after(stopButton);
+  const run = () => guardedStartup(async (startup) => {
+    const { signal, checkpoint, stop } = startup;
+    startupSignal = signal;
+    const cancel = () => stop(new DOMException('No further work will be submitted.', 'AbortError'));
+    stopButton.onclick = cancel;
+    const escape = (event) => { if (event.key === 'Escape') cancel(); };
+    window.addEventListener('keydown', escape, { signal });
+    window.addEventListener('pagehide', cancel, { signal });
+    try {
+      await checkpoint('Checking WebGPU');
+      markLoading(true);
+      try {
+        graphics = await requestGraphics(view, (error) => ready ? graphicsError(error) : stop(error), startup);
+      } catch (error) {
+        if (!signal.aborted) {
+          markLoading(false);
+          graphicsError(error, true);
+        }
+        throw error;
+      }
+      await buildStreet(graphics, checkpoint);
+    } finally {
+      window.removeEventListener('keydown', escape);
+      window.removeEventListener('pagehide', cancel);
+    }
+  }, {
+    report: (name) => stageName.textContent = name,
+    drain: () => graphics.device.queue.onSubmittedWorkDone(),
+  });
+  // Concurrent cold starts in two tabs would defeat the compile limit.
+  if (navigator.locks) {
+    await navigator.locks.request('sal-startup', { ifAvailable: true }, (lock) => {
+      if (!lock) throw Error('Hudson Street is already loading in another tab.');
+      return run();
+    });
+  } else await run();
+  startupSignal.throwIfAborted();
+  markLoading(false);
+  ready = true;
+  buildTimes.push(['In all', Math.round(performance.now())]);
+  $('#loading').remove();
+  openCard(matchMedia('(pointer:coarse)').matches);
+  notes.start();
+  last = performance.now();
+  requestAnimationFrame(frame);
+}
+async function buildStreet(graphics, checkpoint) {
   const maxTextureSize = graphics.device.limits.maxTextureDimension2D;
-  let lightViews;
+  let lightViews, prepared;
 
   $('.avatar img').src = art.sal;
   listenTo(audio);
@@ -1396,6 +1471,10 @@ async function init() {
   featsUI(document, audio);
   buildTimes.push(['Unpacking', Math.round(performance.now())]);
   const stages = [
+    ['Preparing graphics', 6, async () => {
+      const { prepareRenderer } = await import('./gpu/renderer.js');
+      prepared = await prepareRenderer(graphics.device, checkpoint);
+    }],
     // Every handwriting face is loaded before the first canvas is painted:
     // a sheet drawn before its face arrives keeps the fallback for good.
     ['Paint and paper', 1, async () => (await inkwell(), preload())],
@@ -1404,11 +1483,14 @@ async function init() {
     [
       'The street',
       3,
-      () => {
+      async (part) => {
         street();
+        await part(0.4);
         litter();
         pigeons();
+        await part(0.6);
         furnishSidewalk();
+        await part(0.9);
         washLine();
         duet();
       },
@@ -1416,8 +1498,9 @@ async function init() {
     [
       'Under the street',
       1,
-      () => {
+      async (part) => {
         underways();
+        await part(0.5);
         stationWorks();
         claudecode();
         indexBlock();
@@ -1443,40 +1526,29 @@ async function init() {
       'Lighting Hudson Street',
       10,
       async () => {
-        await startGPU(graphics, lightViews);
+        await startGPU(graphics, lightViews, prepared, checkpoint);
         lightViews = null;
-        if (graphicsFailed) return;
+        await checkpoint('First view');
         resize();
         newRound(0);
-        draw(0);
-        await window.salGPU.device.queue.onSubmittedWorkDone();
+        await draw(0, checkpoint);
+        await checkpoint('Finishing the first view', true);
       },
     ],
   ];
   const whole = stages.reduce((sum, stage) => sum + stage[1], 0);
   let done = 0;
   for (const [name, share, work] of stages) {
-    stageName.textContent = name;
-    await breathe();
+    await checkpoint(name);
     const began = performance.now();
-    if (graphicsFailed) return;
     await work(async (part) => {
       filled((done + share * part) / whole);
-      await breathe();
+      await checkpoint(name);
     });
     done += share;
     filled(done / whole);
     buildTimes.push([name, Math.round(performance.now() - began)]);
   }
-  await breathe();
-  if (graphicsFailed) return;
-  ready = true;
-  buildTimes.push(['In all', Math.round(performance.now())]);
-  $('#loading').remove();
-  openCard(matchMedia('(pointer:coarse)').matches);
-  notes.start();
-  last = performance.now();
-  requestAnimationFrame(frame);
 }
 const gameReady = init();
 gameReady.catch(graphicsError);

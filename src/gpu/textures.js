@@ -38,22 +38,33 @@ function address(wrap) {
 }
 
 // DataTexture is already in the requested channel order. writeTexture
-// accepts tightly packed rows (no 256-byte staging pitch). Never flip the
-// original array in place, as the WebGL path can use the same data.
+// accepts tightly packed rows (no 256-byte staging pitch). Flip AO masks
+// in strips. writeTexture snapshots the strip before we reuse its bytes.
 function writeData(queue, gpu, texture, image, width, height, channels) {
   const { data } = image;
   const row = width * channels * data.BYTES_PER_ELEMENT;
   const alignment = texture.unpackAlignment || 1;
   const stride = Math.ceil(row / alignment) * alignment;
-  let bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-  if (texture.flipY && height > 1) {
-    const flipped = new Uint8Array(stride * height);
-    for (let y = 0; y < height; y++) {
-      flipped.set(bytes.subarray(y * stride, y * stride + row), (height - 1 - y) * stride);
-    }
-    bytes = flipped;
+  const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+  if (!texture.flipY || height === 1) {
+    queue.writeTexture({ texture: gpu }, bytes, { bytesPerRow: stride }, [width, height]);
+    return;
   }
-  queue.writeTexture({ texture: gpu }, bytes, { bytesPerRow: stride }, [width, height]);
+  const rows = Math.min(height, Math.max(1, Math.floor((256 << 10) / stride)));
+  const flipped = new Uint8Array(stride * rows);
+  for (let y = 0; y < height; y += rows) {
+    const count = Math.min(rows, height - y);
+    for (let i = 0; i < count; i++) {
+      const source = (height - 1 - y - i) * stride;
+      flipped.set(bytes.subarray(source, source + row), i * stride);
+    }
+    queue.writeTexture(
+      { texture: gpu, origin: [0, y] },
+      flipped.subarray(0, count * stride),
+      { bytesPerRow: stride },
+      [width, count],
+    );
+  }
 }
 
 // get() copies changed base levels and returns the rendering bind group.
@@ -62,7 +73,7 @@ function writeData(queue, gpu, texture, image, width, height, channels) {
 // upload can exhaust native command buffers and lose the entire device.
 const maxMipPasses = 128;
 
-export function createTextures(device, onEvict) {
+export function createTextures(device, onEvict, stageImages = false) {
   const { queue } = device;
   const layout = device.createBindGroupLayout({
     label: 'Diffuse map',
@@ -77,6 +88,9 @@ export function createTextures(device, onEvict) {
     pending = new Set(),
     pinned = new Set(),
     retired = [];
+  // No animation or print-resizing runs between collection and submission
+  // of a startup view. Keep references only until that view's upload.
+  const copies = new Map();
   let liveBytes = 0;
   const white = {
     image: { data: new Uint8Array([255, 255, 255, 255]), width: 1, height: 1 },
@@ -132,6 +146,7 @@ export function createTextures(device, onEvict) {
     const row = cache.get(texture);
     if (!row) return;
     pending.delete(row);
+    copies.delete(row);
     liveBytes -= row.bytes + (row.spare?.bytes ?? 0);
     // An invisible member of a cached bundle still binds its texture,
     // even for a zero-instance draw. When onEvict is supplied, invalidate
@@ -154,6 +169,7 @@ export function createTextures(device, onEvict) {
     const row = cache.get(event.target);
     if (row && event.target.userData?.switchingPrint) {
       pending.delete(row);
+      copies.delete(row);
       row.switching = true;
     } else release(event.target);
   }
@@ -247,11 +263,13 @@ export function createTextures(device, onEvict) {
     else {
       // Game canvases and untagged WebPs are sRGB. Match the source color
       // space and use straight alpha unless the material asks for premultiplication.
-      queue.copyExternalImageToTexture(
+      const args = [
         { source: image, flipY: texture.flipY },
         { texture: row.gpu, colorSpace: 'srgb', premultipliedAlpha: texture.premultiplyAlpha },
         [width, height],
-      );
+      ];
+      if (stageImages) copies.set(row, args);
+      else queue.copyExternalImageToTexture(...args);
     }
     if (mips > 1) pending.add(row);
     Object.assign(row, { frame, version, source, image });
@@ -259,19 +277,28 @@ export function createTextures(device, onEvict) {
   }
 
   let module, pipelineLayout, linear;
-  function mipPipeline(format) {
+  function mipDescriptor(format) {
     module ??= device.createShaderModule({ label: 'Diffuse mipmaps', code: mipShader });
     pipelineLayout ??= device.createPipelineLayout({ bindGroupLayouts: [layout] });
     linear ??= device.createSampler({ minFilter: 'linear', magFilter: 'linear' });
-    if (!pipelines.has(format))
-      pipelines.set(
-        format,
-        device.createRenderPipeline({
-          layout: pipelineLayout,
-          vertex: { module, entryPoint: 'vertex' },
-          fragment: { module, entryPoint: 'fragment', targets: [{ format }] },
-        }),
-      );
+    return {
+      label: 'Diffuse mipmaps ' + format,
+      layout: pipelineLayout,
+      vertex: { module, entryPoint: 'vertex' },
+      fragment: { module, entryPoint: 'fragment', targets: [{ format }] },
+    };
+  }
+  // Compile one format at a time, before shadow baking starts uploading
+  // artwork and single-channel lettering. Tools can still request on demand.
+  async function prepare(checkpoint) {
+    for (const format of ['rgba8unorm', 'r8unorm']) {
+      if (pipelines.has(format)) continue;
+      await checkpoint?.('Diffuse mipmaps ' + format);
+      pipelines.set(format, await device.createRenderPipelineAsync(mipDescriptor(format)));
+    }
+  }
+  function mipPipeline(format) {
+    if (!pipelines.has(format)) pipelines.set(format, device.createRenderPipeline(mipDescriptor(format)));
     return pipelines.get(format);
   }
   function mipChain(gpu) {
@@ -294,24 +321,53 @@ export function createTextures(device, onEvict) {
       }
     };
   }
-  function flush() {
-    let encoder,
-      recorded = 0,
-      total = 0;
-    for (const { gpu, mips } of pending) {
-      // A submission boundary preserves GPU queue order without a CPU wait.
-      if (encoder && recorded + mips - 1 > maxMipPasses) {
-        queue.submit([encoder.finish()]);
-        encoder = undefined;
-        recorded = 0;
-      }
-      encoder ??= device.createCommandEncoder({ label: 'Diffuse mipmaps' });
-      mipChain(gpu)(encoder);
-      recorded += mips - 1;
-      total += mips - 1;
+  // Keep each image's mip chain together. Consume only this batch so a
+  // startup checkpoint can stop before the next command buffer is encoded.
+  function submitMipBatch() {
+    const encoder = device.createCommandEncoder({ label: 'Diffuse mipmaps' });
+    let recorded = 0;
+    for (const row of pending) {
+      const passes = row.mips - 1;
+      if (recorded && recorded + passes > maxMipPasses) break;
+      mipChain(row.gpu)(encoder);
+      recorded += passes;
+      pending.delete(row);
     }
-    if (encoder) queue.submit([encoder.finish()]);
-    pending.clear();
+    queue.submit([encoder.finish()]);
+    return recorded;
+  }
+  function flush() {
+    if (copies.size) {
+      for (const args of copies.values()) queue.copyExternalImageToTexture(...args);
+      copies.clear();
+    }
+    let total = 0;
+    while (pending.size) total += submitMipBatch();
+    return total;
+  }
+  async function flushStartup(checkpoint, last = false) {
+    // Bound both the count of tiny labels and the bytes of large posters.
+    // A single source stays whole. Charge four bytes even for single-channel ink.
+    const images = copies.size;
+    while (copies.size) {
+      let bytes = 0, n = 0;
+      for (const [row, args] of copies) {
+        const size = row.width * row.height * 4;
+        if (n && (n >= 32 || bytes + size > 8 * 1024 * 1024)) break;
+        queue.copyExternalImageToTexture(...args);
+        copies.delete(row);
+        bytes += size;
+        n++;
+      }
+      await checkpoint(`Artwork ${images - copies.size}/${images}`, true);
+    }
+    if (last) stageImages = false;
+    const count = pending.size;
+    let total = 0;
+    while (pending.size) {
+      total += submitMipBatch();
+      await checkpoint(`Texture details ${count - pending.size}/${count}`, true);
+    }
     return total;
   }
   function evict(frame, budgetBytes = 180 << 20, maxAge = 360) {
@@ -350,5 +406,5 @@ export function createTextures(device, onEvict) {
     get(texture, frame);
     return cache.get(texture).view;
   }
-  return { layout, get, view, pin, evict, drainRetired, flush, mipChain, destroy };
+  return { layout, prepare, get, view, pin, evict, drainRetired, flush, flushStartup, mipChain, destroy };
 }

@@ -45,25 +45,35 @@ fn main(@builtin(global_invocation_id) id: vec3u) {
 // Share pipelines between views and resizes. textureLoad needs no sampler
 // or float32-filterable feature (auto layout infers unfilterable-float).
 const pipelines = new WeakMap();
-function forDevice(device, samples) {
-  if (!pipelines.has(device)) {
-    const make = (label, code) =>
-      device.createComputePipeline({
-        label,
-        layout: 'auto',
-        compute: { module: device.createShaderModule({ label, code }), entryPoint: 'main' },
-      });
-    pipelines.set(device, { make, first: make('Hi-Z depth', reduce(true)), next: make('Hi-Z minimum', reduce(false)) });
+const reductions = {
+  1: { label: 'Hi-Z depth', code: () => reduce(true) },
+  2: { label: 'Hi-Z eye pair', code: () => reduce(true, false, true) },
+  4: { label: 'Hi-Z eye depth', code: () => reduce(true, true) },
+  next: { label: 'Hi-Z minimum', code: () => reduce(false) },
+};
+function forDevice(device) {
+  if (!pipelines.has(device)) pipelines.set(device, {});
+  return pipelines.get(device);
+}
+function variants(samples) {
+  // Reflections use single-sample depth even when the eye does not.
+  if (samples === 1) return [1, 'next'];
+  if (samples === 2 || samples === 4) return [1, 'next', samples];
+  throw Error('Expected 1, 2 or 4 samples');
+}
+function descriptor(device, variant) {
+  const { label, code } = reductions[variant];
+  const module = device.createShaderModule({ label, code: code() });
+  return { label, layout: 'auto', compute: { module, entryPoint: 'main' } };
+}
+
+export async function prepareHiZ(device, samples, checkpoint) {
+  const cache = forDevice(device);
+  for (const variant of variants(samples)) {
+    if (cache[variant]) continue;
+    if (checkpoint) await checkpoint(reductions[variant].label);
+    cache[variant] = await device.createComputePipelineAsync(descriptor(device, variant));
   }
-  const cached = pipelines.get(device);
-  if (samples === 1) return cached;
-  if (samples === 2) {
-    cached.pair ??= cached.make('Hi-Z eye pair', reduce(true, false, true));
-    return { first: cached.pair, next: cached.next };
-  }
-  if (samples !== 4) throw Error('Expected 1, 2 or 4 samples');
-  cached.eye ??= cached.make('Hi-Z eye depth', reduce(true, true));
-  return { first: cached.eye, next: cached.next };
 }
 
 // Recreate on resize. encode() goes after the current camera's depth pass
@@ -73,7 +83,11 @@ export function createHiZ(device, width, height, samples = 1) {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1) {
     throw new RangeError('Hi-Z requires positive integer dimensions');
   }
-  const { first, next } = forDevice(device, samples);
+  const cache = forDevice(device);
+  for (const variant of variants(samples)) {
+    cache[variant] ??= device.createComputePipeline(descriptor(device, variant));
+  }
+  const first = cache[samples], next = cache.next;
   width = Math.max(1, width >> 1);
   height = Math.max(1, height >> 1);
   const mipLevelCount = 1 + Math.floor(Math.log2(Math.max(width, height)));

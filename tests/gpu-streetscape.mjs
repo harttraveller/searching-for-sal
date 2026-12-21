@@ -88,7 +88,7 @@ function stage(t) {
   };
   const state={
     device,revision:0,windy:[],
-    textures:{flush:()=>1},
+    textures:{flush:()=>1,flushStartup:async()=>1},
     world:{additions:[1],flush:()=>13},
     sun:{encodeActors(){shadowPasses++;}},
     wind:{
@@ -136,7 +136,18 @@ function stage(t) {
       assert.equal(captures,1);
     }
   }
-  return {capture,state,stamps,times,shadows:()=>shadowPasses};
+  function captureStartup(frame, seconds, checkpoint) {
+    return cube.captureStartup({time:{value:seconds}},.8,sections,frame,async (name, drain)=>{
+      assert.equal(hidden.visible,false);
+      assert.equal(visible.visible,true);
+      assert.equal(parked.visible,false);
+      assert.equal(state.windy.length,0);
+      assert.equal(captures,1);
+      assert.equal(drain,true);
+      await checkpoint(name);
+    });
+  }
+  return {capture,captureStartup,state,stamps,times,shadows:()=>shadowPasses};
 }
 test('each complete update submits six faces at one time, reusing a single view',t=>{
   const {capture,state,stamps,times,shadows}=stage(t);
@@ -154,7 +165,31 @@ test('each complete update submits six faces at one time, reusing a single view'
   assert.equal(state.revision,1);
 });
 
-test('a failed capture restores section visibility before the WebGL fallback',t=>{
+test('a failed capture restores section visibility',t=>{
   const {capture}=stage(t);
   assert.throws(()=>capture(4,10,3),/capture failed/);
+});
+
+test('startup waits for every face and reproduces the immediate cube using one scratch view',async t=>{
+  const {capture,captureStartup,stamps,times,shadows}=stage(t);
+  let n=0;
+  const stats=await captureStartup(7,3,async name=>{
+    assert.equal(name,`Street reflections ${++n}/6`);
+    await Promise.resolve();
+    assert.equal(stamps.length,n);
+  });
+  assert.equal(n,6);
+  assert.equal(shadows(),1);
+  assert.deepEqual(stats,capture(7,3));
+  assert.deepEqual(stamps.slice(0,6),stamps.slice(6));
+  assert.deepEqual(times,Array(12).fill(3));
+});
+
+test('cancelling a startup reflection drain prevents later submissions',async t=>{
+  const {captureStartup,stamps,shadows}=stage(t);
+  await assert.rejects(captureStartup(7,3,async ()=>{
+    if(stamps.length===2) throw Error('Stopped');
+  }), /Stopped/);
+  assert.equal(stamps.length,2);
+  assert.equal(shadows(),1);
 });

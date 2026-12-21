@@ -63,16 +63,17 @@ ${screenCenterWGSL}
   return vec4f(s.tonePower.rgb,v.strength*spread);
 }`;
 
-export function createBillboards(device, format, textures) {
+export async function createBillboards(device, format, textures, checkpoint) {
   const module = device.createShaderModule({ label: 'Steam and glints', code: shader });
   const settings = device.createBindGroupLayout({
     entries: [{ binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} }],
   });
   const layout = device.createPipelineLayout({ bindGroupLayouts: [settings, textures.layout] });
-  const pipelines = [0, 1].map((steam) => {
+  const pipelines = [];
+  for (const steam of [0, 1]) {
     const dstFactor = steam ? 'one-minus-src-alpha' : 'one';
     const blend = { color: { srcFactor: 'src-alpha', dstFactor }, alpha: { srcFactor: 'one', dstFactor } };
-    return cameraPipeline(device, {
+    pipelines.push(await cameraPipeline(device, {
       label: steam ? 'Steam' : 'Glints',
       layout,
       vertex: {
@@ -95,8 +96,8 @@ export function createBillboards(device, format, textures) {
       fragment: { module, entryPoint: 'fragment', constants: { steam }, targets: [{ format, blend }] },
       primitive: { topology: 'triangle-strip' },
       depthStencil: { format: 'depth32float', depthCompare: 'greater-equal', depthWriteEnabled: false },
-    });
-  });
+    }, checkpoint));
+  }
   // All cameras share the same world positions and sizes. Switching lamps
   // only changes the extent attribute, independently of the source buffer.
   const attributes = new Map(),
