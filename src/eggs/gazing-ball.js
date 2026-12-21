@@ -17,7 +17,7 @@ const x = -1.5,
 const yaw = (21 * pi) / 180,
   distance = 4;
 // The upper right arc puts the paint just above the folded chairs.
-const rim = { x: 0.875, y: 0.112, span: 0.136 };
+const rim = { x: 0.875, y: 0.112 };
 const muralSize = new T.Vector2(6.45, 1.14),
   muralY = 1.493;
 const angle = (-78 * pi) / 180,
@@ -108,16 +108,15 @@ function mural() {
 
 // Follow a patch of silver around the equator. Horizontal movement carries
 // the eye round the pedestal, vertical movement scans up and down the arc.
-// Only lingering over the picture brings it close enough to fill the lens.
+// Lingering discovers the picture without changing the player's framing.
 function orbit(center) {
-  let bearing, tilt, still, focus, travel;
+  let bearing, tilt, still, travel;
   const rimAngle = Math.atan2(rim.y, rim.x);
-  const rimRadius = Math.hypot(rim.x, rim.y);
   return {
     reset() {
       // Start amongst the courtyard lights, away from the mural.
       bearing = -1.32;
-      tilt = still = focus = travel = 0;
+      tilt = still = travel = 0;
     },
     turn(dx, dy) {
       bearing = T.MathUtils.euclideanModulo(bearing + dx + pi, 2 * pi) - pi;
@@ -126,23 +125,15 @@ function orbit(center) {
       travel += Math.hypot(dx, dy);
       if (travel > 0.024) still = travel = 0;
     },
-    tick(dt, reduced) {
+    tick(dt) {
       // The fish crosses the middle of the wider view a little beyond
       // the angle where its proportions are true at the rim.
       const aligned = Math.hypot((bearing - 0.16) / 0.27, tilt / 0.115) < 1;
       still = aligned ? still + dt : 0;
-      const close = still > 0.5;
-      focus = reduced ? Number(close) : T.MathUtils.clamp(focus + dt * (close ? 2 : -4), 0, 1);
-      if (!close) return;
-      // Move the eye itself so a new drag picks up where it is now.
-      const remaining = focus === 1 ? 0 : Math.exp(-dt * 12 * focus);
-      bearing *= remaining;
-      tilt *= remaining;
       if (still >= 1 && still - dt < 1)
         egg('gazing-ball', 'The yard in a ball', 'Found the hidden painting in the glass behind 48 Hudson.');
     },
     aim(eye, view) {
-      const f = focus * focus * (3 - 2 * focus);
       const azimuth = view.yaw + bearing;
       eye.position.set(Math.sin(azimuth), 0, Math.cos(azimuth)).multiplyScalar(distance * radius).add(center);
       eye.rotation.set(0, azimuth, 0, 'YXZ');
@@ -150,9 +141,8 @@ function orbit(center) {
       // A crop of the actual reflection. Keep the crop on the camera
       // because the depth pass rebuilds the projection matrix.
       const angle = rimAngle + tilt;
-      const r = T.MathUtils.lerp(0.78, rimRadius, f);
-      const span = T.MathUtils.lerp(0.22, rim.span, f) / view.fill;
-      const w = eye.aspect, unit = Math.min(w, 1) * r;
+      const span = 0.22 / view.fill;
+      const w = eye.aspect, unit = Math.min(w, 1) * 0.78;
       const left = (w * (1 - span) + Math.cos(angle) * unit) / 2;
       const top = (1 - span - Math.sin(angle) * unit) / 2;
       eye.setViewOffset(w, 1, left, top, w * span, span);

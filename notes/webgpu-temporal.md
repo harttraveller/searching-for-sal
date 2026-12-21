@@ -113,3 +113,7 @@ Run `node tools/profile/live-gpu.mjs --modes prepass --views tools/profile/shop-
 | 1080p final, metered | 45.6 | 59.5 | 54.5 | 48.0 | 29.7 / 49.9 ms |
 
 The close-window slowdown remains open. At 1080p, the west window was shaded on all 90 moving frames and on 30 of 90 stationary frames. The 4.25 m quality guard deliberately keeps this view fresh. The west view cost a median 3.80 ms during the first pan. The eye cost 13.24 ms and the union of measured GPU passes took 16.45 ms, up from 13.57 ms at rest. Other overhead and frame scheduling also matter. The optical fixes leave the close-glass algorithm unchanged, so the faster 720p repeats do not establish a performance fix.
+
+### Gazing ball follow-up
+
+Removed the automatic zoom and camera movement when the painting is discovered. The view keeps the original wide framing. In the WebGPU build the discovery still appeared after a one-second pause. All 223,983 sampled interior pixels matched across a four-second hold and after a 55-pixel pan away and the same drag back. The comparison used a 285-pixel-radius circle in the 1280 × 720 window, excluding the prompt. Panning changed 223,696 of those pixels, confirming that the camera was responding. The field-note check now samples the painting on arrival and after the discovery delay.

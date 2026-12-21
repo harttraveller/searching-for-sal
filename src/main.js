@@ -522,7 +522,7 @@ function move(dt) {
   const turn = +keys.has('ArrowRight') - keys.has('ArrowLeft'),
     tilt = +keys.has('ArrowDown') - keys.has('ArrowUp');
   if (turn || tilt) look(dt * turn * 1.94, dt * tilt * 1.59);
-  peep.on?.orbit?.tick(dt, reduced);
+  peep.on?.orbit?.tick(dt);
   const strafe = +keys.has('KeyD') - keys.has('KeyA') + joyX;
   const forward = +keys.has('KeyW') - keys.has('KeyS') + joyZ;
   if (climb.active) {

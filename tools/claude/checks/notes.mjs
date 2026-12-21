@@ -243,10 +243,10 @@ try {
   await page.keyboard.press('KeyW');
   check('a movement key also releases the view', !(await view()).held);
 
-  // 8. B must capture the magnified reflection, even when the normal
+  // 8. B must capture the reflection, even when the normal
   // camera outside the ball is still aimed down at the pedestal.
   await page.evaluate(() => window.retake({
-    x: -19.013, z: -7.264, yaw: -3.894, pitch: -0.676, level: 0, n: 0, t: 391.6, pixel: false,
+    x: -19.013, z: -7.264, yaw: -3.894, pitch: -0.676, level: 0, n: 0, t: 391.6, hour: 17.24, pixel: false,
   }));
   await sleep(450);
   await page.keyboard.press('KeyF');
@@ -287,10 +287,20 @@ try {
   check('one turn returns to the opening view', Math.abs(loop.fish - opening.fish) < 100 && Math.abs(loop.wave - opening.wave) < 100, JSON.stringify(loop));
   await page.keyboard.press('Escape');
   await sweep(385);
+  await sleep(180);
+  await page.keyboard.press('KeyB');
+  const arrived = await muralColors();
+  await page.keyboard.press('Escape');
   await sleep(1600);
   await page.keyboard.press('KeyB');
   const colors = await muralColors();
-  check('lingering on the mural brings the fish and wave into the note', colors.fish > 650 && colors.wave > 400, JSON.stringify(colors));
+  // At the normal field of view the painting fills less of the lens.
+  // Check both the subject and its size across the discovery delay.
+  check('the fish and wave are visible at the normal magnification',
+    arrived.fish > 350 && arrived.wave > 230, JSON.stringify(arrived));
+  check('lingering on the mural keeps the same framing',
+    Math.abs(colors.fish - arrived.fish) < 60 && Math.abs(colors.wave - arrived.wave) < 60,
+    JSON.stringify({ arrived, colors }));
   await page.keyboard.press('Escape');
   await page.keyboard.press('ArrowRight');
   check('arrow keys keep the player at the glass', await page.evaluate(() => document.body.classList.contains('at-ball')));
