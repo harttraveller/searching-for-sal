@@ -1,6 +1,12 @@
 # Windows freeze investigation · 21 December 2026
 
-**Status — mitigations tested on macOS. Windows verification is still open.** Keep the full game and diagnostic off the affected PC for now. Use separate, monitored Windows hardware for the first tests.
+**Windows Firefox acquired a WebGPU device on the affected PC. Shader compilation and startup remain untested there.** Use separate, monitored Windows hardware for the next stage. Leave the full game and further probes off the affected PC for now.
+
+## Windows device check
+
+The player supplied a Firefox 162.0 result from diagnostic `4b32c8bb289e`. The adapter and device check took 95 ms. Firefox reported `isFallbackAdapter: false` and returned empty identification fields, so the specific GPU is unknown. The device accepted `indirect-first-instance` and a maximum 2D texture dimension of 16,384.
+
+The [probe](../tools/profile/windows-probe.mjs) recorded the device, then received a page visibility event and stopped with `Page hidden.` before step 2. There is no `compiling` section and `compileRequests` is zero. The 95 ms maximum heartbeat gap covers the check itself. This result provides no shader timing or evidence about system responsiveness during compilation, scene allocation or rendering. The original freeze remains unexplained.
 
 ## What changed since the incident
 

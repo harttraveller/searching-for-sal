@@ -2,7 +2,7 @@
 
 **Current development branch, 21 December.** The [street hitch investigation](webgpu-street-hitch.md) covers the first playable frames, turning from spawn, hidden prints, character shadow costs and texture eviction. It includes the latest measurements and next priorities. `codex/webgpu` also includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md).
 
-**Windows freeze follow-up, 21 December.** [Startup safeguards and test plan](windows-startup.md) covers the isolated one-pipeline diagnostic, measured queue limits and remaining Windows validation. Keep the affected PC out of the initial tests.
+**Windows freeze follow-up, 21 December.** [Firefox acquired a device on the affected PC](windows-startup.md#windows-device-check). The page became hidden before the shader test. Use separate monitored hardware for compilation and startup tests.
 
 **21 December update.** The [performance pass and regression checks](webgpu-performance-fixes.md) cover startup, street frame times, miniature paint, window visibility, adaptive resolution, Asset Studio and remaining Windows risks.
 
