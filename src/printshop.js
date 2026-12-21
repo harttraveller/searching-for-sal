@@ -12,6 +12,8 @@ export function editions(key, draw, size = 128, n = 100) {
     10 * size,
     rows * size,
     (c, w, h) => {
+      c.fillStyle = '#000';
+      c.fillRect(0, 0, w, h);
       for (let i = 0; i < n; i++) {
         c.save();
         c.translate((i % 10) * size, Math.floor(i / 10) * size);

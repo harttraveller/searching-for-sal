@@ -74,7 +74,7 @@ test('rug tufts keep their texture coordinates and unclipped yarn brightness in 
   const rgb = pile.instanceColor.array.subarray(0, pile.count * 3);
   assert.ok(rgb.some((v, i) => i % 3 === 2 && v > 1));
   for (let i = 0; i < pile.count; i++) {
-    const k = i * INSTANCE_FLOATS + 16;
+    const k = i * INSTANCE_FLOATS + 12;
     assert.deepEqual(packed.subarray(k, k + 3), rgb.subarray(i * 3, i * 3 + 3));
   }
 });

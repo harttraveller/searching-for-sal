@@ -228,7 +228,7 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   const section = new Set([hiddenRoom]);
   sun.bake(scene, camera, 0, true, true, 12.5, section);
   const { draws, indexType } = passes[0];
-  assert.equal(indexType, 'uint32');
+  assert.equal(indexType, 'uint16');
   assert.deepEqual(
     draws.map((d) => d.args),
     [
@@ -239,7 +239,10 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   assert.equal(hiddenRoom.visible, false);
   assert.equal(parked.visible, false);
   assert.deepEqual([...world.order.written], [0, 2, 0, 1]);
-  assert.deepEqual([...world.instances.written.slice(52, 55)], [1, 2, 3]);
+  assert.deepEqual(
+    [world.instances.written[2 * 16 + 3], world.instances.written[2 * 16 + 7], world.instances.written[2 * 16 + 11]],
+    [1, 2, 3],
+  );
   const [light, instances] = draws[0].groups[0];
   assert.equal(instances, world.instances);
   assert.deepEqual([...light.written.slice(16)], [0, 0, 58, 12.5]);
@@ -258,7 +261,10 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   hiddenRoom.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
   hiddenRoom.instanceMatrix.needsUpdate = true;
   world.enter(hiddenRoom, 1);
-  assert.deepEqual([...world.instances.written.slice(32, 35)], [4, 5, 6]);
+  assert.deepEqual(
+    [world.instances.written[1 * 16 + 3], world.instances.written[1 * 16 + 7], world.instances.written[1 * 16 + 11]],
+    [4, 5, 6],
+  );
   sun.bake(scene, camera, 1, true, true, 12.75);
   assert.equal(passes[1].draws.length, 1);
 });

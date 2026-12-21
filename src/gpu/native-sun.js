@@ -249,7 +249,15 @@ const holes = grates.map(([x, z]) => `all(abs(p.xz-vec2f(${x},${z}))<vec2f(.231,
 const casterShader = `
 diagnostic(off, derivative_uniformity);
 ${sunClip}
-struct Instance { world:mat4x4f, color:vec4f }
+struct Instance { r0:vec4f, r1:vec4f, r2:vec4f, color:vec4f }
+fn instanceWorld(item:Instance) -> mat4x4f {
+  return mat4x4f(
+    vec4f(item.r0.x,item.r1.x,item.r2.x,0.),
+    vec4f(item.r0.y,item.r1.y,item.r2.y,0.),
+    vec4f(item.r0.z,item.r1.z,item.r2.z,0.),
+    vec4f(item.r0.w,item.r1.w,item.r2.w,1.),
+  );
+}
 struct Light { vp:mat4x4f, eyeTime:vec4f }
 @group(0) @binding(0) var<uniform> light: Light;
 @group(0) @binding(1) var<storage,read> items: array<Instance>;
@@ -269,7 +277,7 @@ fn has(flag:u32) -> bool { return (u32(recipe.x)&flag)!=0u; }
 @vertex fn vertex(@location(0) pos:vec3f, @location(1) normal:vec3f,
                   @location(2) uv:vec2f, @builtin(instance_index) id:u32) -> Varyings {
   let item=items[id];
-  let m=item.world;
+  let m=instanceWorld(item);
   let time=light.eyeTime.w;
   var p=(m*vec4f(pos,1.)).xyz;
   var st=uv;
@@ -459,10 +467,10 @@ export function createNativeSun(device, world, textures) {
     volume = new Frustum();
   let frame = 0,
     pending = -1;
-  function casterPass(pass) {
+  function casterPass(pass, skipDecals = false) {
     pass.setPipeline(pipeline);
     pass.setVertexBuffer(0, world.vertices);
-    pass.setIndexBuffer(world.indices, 'uint32');
+    pass.setIndexBuffer(world.indices, world.indexFormat ?? 'uint32');
     const white = textures.get(null, frame);
     const offset = new Uint32Array(1);
     let lastRecipe,
@@ -510,6 +518,9 @@ export function createNativeSun(device, world, textures) {
       const ink = u?.ink?.value;
       const image = u?.diffuseTex?.value ?? m.map;
       const masked = ink && (ink[0].w < 0.5 || ink[1].w < 0.5);
+      // In 128x128 indoor room lamp maps, flat transparent-paper text decals
+      // pasted onto walls/shelves/books do not need shadow-map texture uploads.
+      if (skipDecals && masked) return;
       // Opaque diffuse maps, opaque inks, timber and test strips always produce alpha 1.
       const sample =
         image &&
@@ -541,14 +552,14 @@ export function createNativeSun(device, world, textures) {
   // Project every tile directly into its final D16 atlas. One viewport is
   // active per camera, in the same bottom-row-first order the receiver
   // samples. The shader's Y flip and depth conversion are shared with sun.
-  function bakeViews(view, views, time) {
+  function bakeViews(view, views, time, skipDecals = false) {
     --frame;
     const cameras = new Float32Array(batchSize * stride / 4);
     for (let first = 0; first < views.length; first += batchSize) {
       const count = Math.min(batchSize, views.length - first);
       const encoder = device.createCommandEncoder({ label: 'Static light maps' });
       const pass = depthPass(encoder, view, first === 0);
-      const { draw, select } = casterPass(pass);
+      const { draw, select } = casterPass(pass, skipDecals);
       for (let i = 0; i < count; i++) {
         const { viewport, vp, eye, meshes } = views[first + i];
         const index = i * stride / 4;

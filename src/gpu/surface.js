@@ -96,7 +96,7 @@ export const depthSurface =
   windVertexWGSL +
   `
 @vertex fn cutawayVertex(@location(0) pos:vec3f, @location(3) pair:vec2u) -> @builtin(position) vec4f {
-  let p = camera.vp * (items[unpackVisible(pair).x].world * vec4f(pos,1.));
+  let p = camera.vp * (instanceWorld(items[unpackVisible(pair).x]) * vec4f(pos,1.));
   return vec4f(p.xy,0.,p.w);
 }
 @vertex fn depthVertex(@location(0) pos:vec3f, @location(1) normal:vec3f, @location(2) uv:vec2f,
@@ -104,7 +104,7 @@ export const depthSurface =
   let slot=unpackVisible(pair);
   let d = draws[slot.y];
   let item = items[slot.x];
-  let m = item.world;
+  let m = instanceWorld(item);
   let local = slot.z;
   var p = (m * vec4f(pos,1.)).xyz;
   if (d.wind != 0xffffffffu) { p += applyWind(d.wind,p,uv,m,camera.screen.z); }
@@ -141,7 +141,7 @@ export const citySurface =
   let slot=unpackVisible(pair);
   let d = draws[slot.y];
   let item = items[slot.x];
-  let m = item.world;
+  let m = instanceWorld(item);
   let local = slot.z;
   var p = (m * vec4f(pos,1.)).xyz;
   let a=m[0].xyz; let b=m[1].xyz; let c=m[2].xyz;
@@ -193,7 +193,7 @@ export const figuresSurface =
   let slot=unpackVisible(pair);
   let d = draws[slot.y];
   let item = items[slot.x];
-  let m = item.world;
+  let m = instanceWorld(item);
   if (d.mode==8u) {return actorVertex(pos,normal,uv,m,d,slot.y);}
   if (d.mode>=59u && d.mode<=62u) {return flightVertex(pos,normal,uv,m,item.color,d,slot.y);}
   let local = slot.z;
@@ -276,7 +276,7 @@ export const coveredSurface =
   let slot=unpackVisible(pair);
   let d = draws[slot.y];
   let item = items[slot.x];
-  let m = item.world;
+  let m = instanceWorld(item);
   let local = slot.z;
   var p = (m * vec4f(pos,1.)).xyz;
   if (d.wind != 0xffffffffu) { p += applyWind(d.wind,p,uv,m,camera.screen.z); }
@@ -483,7 +483,7 @@ export const surface =
   let slot=unpackVisible(pair);
   let d = draws[slot.y];
   let item = items[slot.x];
-  let m = item.world;
+  let m = instanceWorld(item);
   if (d.mode==8u) {return actorVertex(pos,normal,uv,m,d,slot.y);}
   if (d.mode>=59u && d.mode<=62u) {return flightVertex(pos,normal,uv,m,item.color,d,slot.y);}
   let local = slot.z;

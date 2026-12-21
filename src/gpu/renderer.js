@@ -199,7 +199,8 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
   try {
     const output = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format: output, alphaMode: 'opaque' });
-    const textures = createTextures(device);
+    let bumpRevision = () => {};
+    const textures = createTextures(device, () => bumpRevision());
     const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
     // Compile the warp alongside surface shaders, before movement begins.
     const [programs, temporal] = await Promise.all([
@@ -214,6 +215,11 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       if (!o.material.depthWrite && o.renderOrder < 0) drivers.push(o);
     });
     const world = createScene(device, scene);
+    const sharedVisible = device.createBuffer({
+      label: 'Shared visible',
+      size: world.slots * 8,
+      usage: GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX,
+    });
     const billboards = createBillboards(device, format, textures);
     const exposure = createExposure(device);
     const sun = createNativeSun(device, world, textures);
@@ -247,6 +253,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       scene,
       windowPanes,
       world,
+      sharedVisible,
       views,
       wind: null,
       billboards,
@@ -267,6 +274,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       windy: [],
       mode: new URLSearchParams(location.search).has('hiz') ? 'hiz' : 'prepass',
     };
+    bumpRevision = () => state.revision++;
     state.cube = createStreetscape(state, format, createView);
     state.gazingBall = createGazingBall(state, format, depthFormat, createView);
     const queue = [];
@@ -295,7 +303,11 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
     }
     function collect(id, camera, viewport, pass, plane, moving) {
       if (id === 'eye') eye = camera;
-      const view = (views[id] ??= createView(state, id, ...sizes[id]));
+      let view = views[id];
+      if (!view) {
+        view = views[id] = createView(state, id, ...sizes[id]);
+        if (id !== 'eye') state.revision++;
+      }
       if (reuse && (id === 'west' || id === 'east' || id === 'wet') && state.mode === 'prepass' &&
           temporal.stage(view, camera, viewport, frame, common.time.value, plane, moving)) return true;
       view.collect(camera, viewport, pass, frame);
@@ -315,6 +327,10 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
     function lighting(common) {
       lamps.update(common);
       if (!state.ao) {
+        textures.pin(common.reliefMap.value);
+        textures.pin(common.grain.value);
+        textures.pin(common.aoTex.value);
+        textures.pin(common.detailAO.value);
         state.relief = textures.view(common.reliefMap.value, frame);
         state.grain = textures.view(common.grain.value, frame);
         state.ao = [
@@ -327,13 +343,14 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       }
     }
     let captureStats;
-    function capture(common, gain, sections) {
-      temporal?.invalidate();
+    function capture(common, gain, sections, immediate = true) {
       const now = window.realTime ?? performance.now.bind(performance);
       const t = now();
       lighting(common);
-      captureStats = state.cube.capture(common, gain, sections, frame);
+      captureStats = state.cube.capture(common, gain, sections, frame, immediate);
       captureStats.cpuMs = now() - t;
+      if (captureStats.done !== false) temporal?.invalidate();
+      return captureStats.done !== false;
     }
     function garden(common, gain) {
       lighting(common);
@@ -355,9 +372,9 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
         uploaded: sunBytes + world.flush(),
         viewBytes: queue.reduce((bytes, v) => bytes + v.recordCount * DRAW_WORDS * 4, 0),
       };
-      for (const id in sizes) views[id] ??= createView(state, id, ...sizes[id]);
       world.additions.length = 0;
       if (!captureStats) lighting(common);
+      if (frame >= 180 && frame % 60 === 0) textures.evict(frame);
       stats.mipPasses = sunMips + textures.flush();
       sunMs = sunBytes = sunMips = 0;
       const encoder = device.createCommandEncoder({ label: 'Hudson Street' });
@@ -371,6 +388,12 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       exposure.encode(encoder, views.eye.color);
       post.encode(encoder, views.eye, context, eye, common, pixelArt, frame);
       device.queue.submit([encoder.finish()]);
+      const garbage = textures.drainRetired();
+      if (garbage.length) {
+        device.queue.onSubmittedWorkDone?.().then(() => {
+          for (const g of garbage) g.destroy();
+        });
+      }
     }
     // Read indirect arguments only on explicit diagnostics, never in play.
     async function inspect(onDraw) {
@@ -417,7 +440,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       for (const v of Object.values(views)) v.destroy();
       state.cube.destroy();
       state.gazingBall.destroy();
-      for (const resource of [world, billboards, points, sky, exposure, textures, sun, lamps, state.maps, post, blank])
+      for (const resource of [world, sharedVisible, billboards, points, sky, exposure, textures, sun, lamps, state.maps, post, blank])
         resource.destroy();
       graphics.destroy();
     }

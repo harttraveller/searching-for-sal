@@ -62,7 +62,7 @@ function writeData(queue, gpu, texture, image, width, height, channels) {
 // upload can exhaust native command buffers and lose the entire device.
 const maxMipPasses = 128;
 
-export function createTextures(device) {
+export function createTextures(device, onEvict) {
   const { queue } = device;
   const layout = device.createBindGroupLayout({
     label: 'Diffuse map',
@@ -74,7 +74,10 @@ export function createTextures(device) {
   const cache = new Map(),
     samplers = new Map(),
     pipelines = new Map(),
-    pending = new Set();
+    pending = new Set(),
+    pinned = new Set(),
+    retired = [];
+  let liveBytes = 0;
   const white = {
     image: { data: new Uint8Array([255, 255, 255, 255]), width: 1, height: 1 },
     format: RGBAFormat,
@@ -82,6 +85,16 @@ export function createTextures(device) {
     minFilter: LinearFilter,
     magFilter: LinearFilter,
   };
+  pinned.add(white);
+  function estimateBytes(width, height, format, mips) {
+    const bpp = format.startsWith('rgba') ? (format.endsWith('16float') ? 8 : format.endsWith('32float') ? 16 : 4)
+      : format.startsWith('rg') ? (format.endsWith('16float') ? 4 : format.endsWith('32float') ? 8 : 2)
+      : format.endsWith('16float') ? 2 : format.endsWith('32float') ? 4 : 1;
+    return Math.ceil(width * height * bpp * (mips > 1 ? 1.333334 : 1));
+  }
+  function pin(texture) {
+    if (texture) pinned.add(texture);
+  }
   function bind(view, sampler) {
     return device.createBindGroup({
       layout,
@@ -115,17 +128,24 @@ export function createTextures(device) {
       );
     return samplers.get(key);
   }
-  function release(texture, shutdown = false) {
+  function release(texture, shutdown = false, notify = true) {
     const row = cache.get(texture);
     if (!row) return;
     pending.delete(row);
+    liveBytes -= row.bytes + (row.spare?.bytes ?? 0);
     // An invisible member of a cached bundle still binds its texture,
-    // even for a zero-instance draw. When prints.js replaces a sheet,
-    // drop ownership and let that bundle retain its old GPU view until
-    // it is re-recorded. Destroying a bound texture invalidates submission.
+    // even for a zero-instance draw. When onEvict is supplied, invalidate
+    // cached bundles via revision++ and defer GPU destruction until the
+    // next submitted work completes.
     if (shutdown) {
       row.gpu.destroy();
       row.spare?.gpu.destroy();
+    } else if (onEvict) {
+      if (row.group) row.group.retired = true;
+      if (row.spare?.group) row.spare.group.retired = true;
+      retired.push(row.gpu);
+      if (row.spare) retired.push(row.spare.gpu);
+      if (notify) onEvict();
     }
     cache.delete(texture);
     texture.removeEventListener?.('dispose', dispose);
@@ -177,7 +197,15 @@ export function createTextures(device) {
         spare = row;
         row = spare.spare;
         spare.spare = spare.image = null;
-        if (row && !matches(row, width, height, format, mips)) row = null;
+        if (row && !matches(row, width, height, format, mips)) {
+          liveBytes -= row.bytes;
+          if (onEvict) {
+            if (row.group) row.group.retired = true;
+            retired.push(row.gpu);
+            onEvict();
+          }
+          row = null;
+        }
       } else {
         release(texture);
         row = null;
@@ -191,7 +219,9 @@ export function createTextures(device) {
         mipLevelCount: mips,
         usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT,
       });
-      row = { gpu, width, height, format, mips, view: gpu.createView() };
+      const bytes = estimateBytes(width, height, format, mips);
+      liveBytes += bytes;
+      row = { gpu, width, height, format, mips, bytes, view: gpu.createView() };
       if (!spare) {
         cache.set(texture, row);
         texture.addEventListener?.('dispose', dispose);
@@ -278,8 +308,35 @@ export function createTextures(device) {
     pending.clear();
     return total;
   }
+  function evict(frame, budgetBytes = 180 << 20, maxAge = 360) {
+    if (!onEvict || liveBytes <= budgetBytes) return 0;
+    const candidates = [];
+    for (const [tex, row] of cache) {
+      if (pinned.has(tex) || row.frame === undefined) continue;
+      // Startup shadow-bake textures carry negative frames; evict them once
+      // the player has settled into play if unused, and evict idle room textures.
+      if ((row.frame < 0 && frame >= 180) || (row.frame >= 0 && frame - row.frame > maxAge)) {
+        candidates.push([row.frame, tex]);
+      }
+    }
+    if (!candidates.length) return 0;
+    candidates.sort((a, b) => a[0] - b[0]);
+    const targetBytes = budgetBytes * 0.78;
+    let evicted = 0;
+    for (const [, tex] of candidates) {
+      if (liveBytes <= targetBytes) break;
+      release(tex, false, false);
+      evicted++;
+    }
+    if (evicted) onEvict();
+    return evicted;
+  }
+  function drainRetired() {
+    return retired.length ? retired.splice(0) : [];
+  }
   function destroy() {
     for (const texture of cache.keys()) release(texture, true);
+    for (const gpu of retired.splice(0)) gpu.destroy();
     samplers.clear();
     pipelines.clear();
   }
@@ -287,5 +344,5 @@ export function createTextures(device) {
     get(texture, frame);
     return cache.get(texture).view;
   }
-  return { layout, get, view, flush, mipChain, destroy };
+  return { layout, get, view, pin, evict, drainRetired, flush, mipChain, destroy };
 }

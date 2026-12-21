@@ -115,8 +115,29 @@ function trackOpacity(ctx, c) {
     if (filled) tainted = true;
     return origClearRect.apply(this, arguments);
   };
-  ctx.putImageData = function () {
-    tainted = true;
+  ctx.putImageData = function (imgData, dx = 0, dy = 0) {
+    const d = imgData?.data;
+    let allOpaque = !!d;
+    if (d) {
+      for (let i = 3; i < d.length; i += 4) {
+        if (d[i] !== 255) {
+          allOpaque = false;
+          break;
+        }
+      }
+    }
+    if (!allOpaque) {
+      tainted = true;
+    } else if (
+      clipDepth === Infinity &&
+      dx <= 0 &&
+      dy <= 0 &&
+      dx + imgData.width >= c.width &&
+      dy + imgData.height >= c.height
+    ) {
+      filled = true;
+      tainted = false;
+    }
     return origPut.apply(this, arguments);
   };
   if (compDesc?.set) {
@@ -954,7 +975,8 @@ export function bakeSun(direction, immediate) {
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 // It is drawn again when the hour passes from day to dusk to night.
-let cubeDirty = true;
+let cubeDirty = true,
+  cubeFirst = true;
 export function bakeStreetscape() {
   cubeDirty = true;
 }
@@ -1143,9 +1165,11 @@ export function draw(t) {
     paintFootfalls(sun, hourUniforms.sunGain.value, nativeView.actors);
     nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump);
     if (cubeDirty) {
-      nativeView.capture(common, gain, sections);
-      cubeDirty = false;
-      bakes.streetscape++;
+      if (nativeView.capture(common, gain, sections, cubeFirst)) {
+        cubeDirty = false;
+        cubeFirst = false;
+        bakes.streetscape++;
+      }
     }
     if (gazingBall) nativeView.garden(common, gain);
     reflectedDetail(eye, common.resolution.value.y, rules.empty, nativeView.indirectSort);

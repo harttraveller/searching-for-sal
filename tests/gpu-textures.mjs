@@ -141,3 +141,51 @@ test('print transitions reuse two GPU images and upload current content without 
   cache.destroy();
   assert.deepEqual(destroyed.sort(), [3, 4]);
 });
+
+test('LRU eviction retires old unpinned textures and triggers bundle invalidation without immediate destroy', (t) => {
+  for (const [key, value] of Object.entries({
+    GPUShaderStage: { FRAGMENT: 1 },
+    GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
+  })) {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => (saved ? Object.defineProperty(globalThis, key, saved) : delete globalThis[key]));
+  }
+  let revisions = 0;
+  const destroyed = [];
+  const same = (x) => x;
+  const cache = createTextures(
+    {
+      createBindGroupLayout: same,
+      createBindGroup: same,
+      createSampler: same,
+      createTexture(desc) {
+        return { label: desc.label, createView: () => ({}), destroy: () => destroyed.push(desc.label) };
+      },
+      queue: { copyExternalImageToTexture() {} },
+    },
+    () => revisions++,
+  );
+  const make = (name) => {
+    const tex = new Texture({ width: 512, height: 512 });
+    tex.name = name;
+    tex.generateMipmaps = false;
+    return tex;
+  };
+  const pinned = make('pinned'),
+    stale = make('stale'),
+    fresh = make('fresh');
+  cache.pin(pinned);
+  cache.get(pinned, 1);
+  cache.get(stale, 1);
+  cache.get(fresh, 390);
+  assert.equal(cache.evict(400, 1 << 20), 1);
+  assert.equal(revisions, 1);
+  assert.deepEqual(destroyed, []);
+  const garbage = cache.drainRetired();
+  assert.equal(garbage.length, 1);
+  assert.equal(garbage[0].label, 'stale');
+  for (const g of garbage) g.destroy();
+  assert.deepEqual(destroyed, ['stale']);
+  cache.destroy();
+});

@@ -12,7 +12,7 @@ export function createLightMaps(device, sun, common, lightViews) {
   });
   const lampView = texture.createView(), windowView = windows.createView();
   sun.bakeViews(windowView, daylight.views, time);
-  sun.bakeViews(lampView, views, time);
+  sun.bakeViews(lampView, views, time, true);
   // Keep the four equal-sized upper storeys as layers. This leaves
   // texture slots for both window depth and the miniature contact map.
   const floors = device.createTexture({

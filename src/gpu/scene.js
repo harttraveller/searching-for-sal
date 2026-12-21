@@ -7,7 +7,7 @@ import { belowModes } from './below.js';
 import { packActorGeometry } from './actors.js';
 import { Matrix4 } from 'three';
 
-export const INSTANCE_FLOATS = 20,
+export const INSTANCE_FLOATS = 16,
   VERTEX_FLOATS = 8,
   DRAW_WORDS = 24;
 export const NONE = 0xffffffff;
@@ -66,7 +66,7 @@ export function modeOf(material) {
   return 0;
 }
 
-export function packGeometry(g) {
+export function packGeometry(g, index16 = false) {
   const { position, normal, uv } = g.attributes;
   const data = new Float32Array(position.count * VERTEX_FLOATS);
   for (let i = 0, k = 0; i < position.count; i++, k += VERTEX_FLOATS) {
@@ -80,9 +80,10 @@ export function packGeometry(g) {
     data[k + 7] = uv?.getY(i) ?? 0;
   }
   packActorGeometry(g, data);
+  const Index = index16 ? Uint16Array : Uint32Array;
   const indices = g.index
-    ? Uint32Array.from(g.index.array)
-    : Uint32Array.from({ length: position.count }, (_, i) => i);
+    ? Index.from(g.index.array)
+    : Index.from({ length: position.count }, (_, i) => i);
   return { data, indices };
 }
 
@@ -91,31 +92,58 @@ export function packInstances(mesh, data, start, count) {
   const { instanceMatrix, instanceColor, matrixWorld, material } = mesh;
   for (let i = 0; i < count; i++) {
     const k = (start + i) * INSTANCE_FLOATS;
-    if (instanceMatrix)
-      m.fromArray(instanceMatrix.array, i * 16)
-        .premultiply(matrixWorld)
-        .toArray(data, k);
-    else matrixWorld.toArray(data, k);
-    data[k + 16] = instanceColor?.getX(i) ?? material.color?.r ?? 1;
-    data[k + 17] = instanceColor?.getY(i) ?? material.color?.g ?? 1;
-    data[k + 18] = instanceColor?.getZ(i) ?? material.color?.b ?? 1;
-    data[k + 19] = material.opacity ?? 1;
+    const e = instanceMatrix
+      ? m.fromArray(instanceMatrix.array, i * 16).premultiply(matrixWorld).elements
+      : matrixWorld.elements;
+    data[k] = e[0];
+    data[k + 1] = e[4];
+    data[k + 2] = e[8];
+    data[k + 3] = e[12];
+    data[k + 4] = e[1];
+    data[k + 5] = e[5];
+    data[k + 6] = e[9];
+    data[k + 7] = e[13];
+    data[k + 8] = e[2];
+    data[k + 9] = e[6];
+    data[k + 10] = e[10];
+    data[k + 11] = e[14];
+    data[k + 12] = instanceColor?.getX(i) ?? material.color?.r ?? 1;
+    data[k + 13] = instanceColor?.getY(i) ?? material.color?.g ?? 1;
+    data[k + 14] = instanceColor?.getZ(i) ?? material.color?.b ?? 1;
+    data[k + 15] = material.opacity ?? 1;
   }
 }
 
-// Allocate persistent arenas once. New detail levels can be added without
-// changing buffer identities in any previously recorded bundle.
+// Allocate persistent arenas once, sized from actual scene geometry plus headroom.
+// New detail levels can be added without changing buffer identities in cached bundles.
 export function createScene(device, scene) {
   const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
   let total = 0,
-    batchCount = 0;
+    batchCount = 0,
+    uniqueVerts = 0,
+    uniqueIndices = 0,
+    maxShapeVerts = 0;
+  const seenGeom = new Set();
+  function countGeom(g) {
+    if (!g || seenGeom.has(g)) return;
+    seenGeom.add(g);
+    const verts = g.attributes?.position?.count ?? 0;
+    if (verts > maxShapeVerts) maxShapeVerts = verts;
+    uniqueVerts += verts;
+    uniqueIndices += g.index?.count ?? verts;
+    if (g.userData?.coarse) countGeom(g.userData.coarse);
+  }
   scene.traverse((o) => {
     if (!o.isMesh) return;
     total += o.instanceMatrix?.count ?? 1;
     batchCount++;
+    countGeom(o.geometry);
   });
-  const slots = total + 32768,
-    limit = batchCount + 2048;
+  const index16 = maxShapeVerts <= 65535;
+  const indexFormat = index16 ? 'uint16' : 'uint32';
+  const indexStride = index16 ? 2 : 4;
+  const slots = total + 8192,
+    limit = batchCount + 512;
   // The default storage limits already constrain both buffers more
   // tightly, but guard the packed indices on devices with larger arenas.
   if (slots > 2 ** 21 || limit > 2 ** 22) throw Error('WebGPU visible index capacity exceeded');
@@ -123,8 +151,12 @@ export function createScene(device, scene) {
     if (size > device.limits.maxStorageBufferBindingSize) throw Error(label + ' exceeds storage limit');
     return device.createBuffer({ label, size, usage: usage | flags });
   }
-  const vertices = arena('Positions, normals, UVs', 64 << 20, GPUBufferUsage.VERTEX);
-  const indices = arena('Triangle lists', 32 << 20, GPUBufferUsage.INDEX);
+  const alignMB = (bytes, minMB, maxMB) =>
+    Math.min(maxMB << 20, Math.max(minMB << 20, Math.ceil(bytes / (1 << 20)) << 20));
+  const vertexBytes = alignMB((uniqueVerts * 1.15 + 65536) * VERTEX_FLOATS * 4, 4, 64);
+  const indexBytes = alignMB((uniqueIndices * 1.15 + 196608) * indexStride, 2, index16 ? 16 : 32);
+  const vertices = arena('Positions, normals, UVs', vertexBytes, GPUBufferUsage.VERTEX);
+  const indices = arena('Triangle lists', indexBytes, GPUBufferUsage.INDEX);
   const instances = arena('World matrices and tints', slots * INSTANCE_FLOATS * 4, 0);
   const data = new Float32Array(slots * INSTANCE_FLOATS);
   const single = new Float32Array(INSTANCE_FLOATS);
@@ -183,7 +215,8 @@ export function createScene(device, scene) {
       shape.ix === g.index?.version
     )
       return shape;
-    const { data, indices: index } = packGeometry(g);
+    if (index16 && position.count > 65535) throw Error('Geometry exceeds uint16 index capacity');
+    const { data, indices: index } = packGeometry(g, index16);
     if (!shape) {
       shape = {
         vertexBase: firstVertex,
@@ -192,8 +225,9 @@ export function createScene(device, scene) {
         nIndices: index.length,
       };
       firstVertex += position.count;
-      firstIndex += index.length;
-      if (firstVertex * VERTEX_FLOATS * 4 > vertices.size || firstIndex * 4 > indices.size)
+      // Pad uint16 index slices to even counts so writeBuffer offset & size stay 4-byte aligned.
+      firstIndex += index16 ? (index.length + 1) & ~1 : index.length;
+      if (firstVertex * VERTEX_FLOATS * 4 > vertices.size || firstIndex * indexStride > indices.size)
         throw Error('WebGPU geometry capacity exceeded');
       shapes.set(g, shape);
     } else if (shape.nVertices !== position.count || shape.nIndices !== index.length) {
@@ -212,8 +246,13 @@ export function createScene(device, scene) {
       0,
     ];
     device.queue.writeBuffer(vertices, shape.vertexBase * 32, data);
-    device.queue.writeBuffer(indices, shape.indexBase * 4, index);
-    bytes += data.byteLength + index.byteLength;
+    let uploadIndex = index;
+    if (index16 && (index.length & 1)) {
+      uploadIndex = new Uint16Array(index.length + 1);
+      uploadIndex.set(index);
+    }
+    device.queue.writeBuffer(indices, shape.indexBase * indexStride, uploadIndex);
+    bytes += data.byteLength + uploadIndex.byteLength;
     return shape;
   }
   function enter(mesh, frame) {
@@ -266,11 +305,11 @@ export function createScene(device, scene) {
         instanceColor?.version !== row.b ||
         !row.world.equals(mesh.matrixWorld) ||
         row.material !== material ||
-        !Object.is(data[k + 19], Math.fround(material.opacity ?? 1)) ||
+        !Object.is(data[k + 15], Math.fround(material.opacity ?? 1)) ||
         (!instanceColor &&
-          (!Object.is(data[k + 16], Math.fround(material.color?.r ?? 1)) ||
-            !Object.is(data[k + 17], Math.fround(material.color?.g ?? 1)) ||
-            !Object.is(data[k + 18], Math.fround(material.color?.b ?? 1))))
+          (!Object.is(data[k + 12], Math.fround(material.color?.r ?? 1)) ||
+            !Object.is(data[k + 13], Math.fround(material.color?.g ?? 1)) ||
+            !Object.is(data[k + 14], Math.fround(material.color?.b ?? 1))))
       ) {
         packInstances(mesh, data, row.instanceBase, row.capacity);
         row.world.copy(mesh.matrixWorld);
@@ -337,5 +376,5 @@ export function createScene(device, scene) {
     instances.destroy();
     order.destroy();
   }
-  return { vertices, indices, instances, order, rows, additions, slots, limit, enter, flush, destroy };
+  return { vertices, indices, indexFormat, instances, order, rows, additions, slots, limit, enter, flush, destroy };
 }

@@ -561,11 +561,12 @@ test('planar targets retain the full mip range sampled by each material', (t) =>
 
 test('only the full depth prepass may move the eye before mirror colors', () => {
   const log = [];
-  const views = ['west', 'wet', 'eye'].map((id) =>
-    Object.fromEntries(['prepare', 'blockers', 'refine', 'shade', 'encode'].map((phase) => [
+  const views = ['west', 'wet', 'eye'].map((id) => ({
+    id,
+    ...Object.fromEntries(['prepare', 'blockers', 'refine', 'shade', 'encode'].map((phase) => [
       phase, () => log.push(phase + ' ' + id),
     ])),
-  );
+  }));
   encodeViews(views, {}, {}, 1, {}, 'prepass');
   assert.deepEqual(log.splice(0), [
     'prepare west', 'prepare wet', 'prepare eye',

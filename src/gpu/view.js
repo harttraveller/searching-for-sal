@@ -57,7 +57,11 @@ export function createView(state, id, width, height) {
     world.limit * 20,
     GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_SRC,
   );
-  const visible = buffer('visible', world.slots * 8, GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX);
+  const sharedBuf = eye || probe ? state.sharedVisible : null;
+  const ownsVisible = !sharedBuf;
+  const visible = ownsVisible
+    ? buffer('visible', world.slots * 8, GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX)
+    : sharedBuf;
   const cameraData = new Float32Array(96),
     controls = new Uint32Array(cameraData.buffer, 320, 4);
   // Capture in hourTick(), before draw() applies the next room's
@@ -344,9 +348,12 @@ export function createView(state, id, width, height) {
     pass.setBindGroup(0, shading);
     pass.setVertexBuffer(0, world.vertices);
     if (firstInstance) pass.setVertexBuffer(1, visible);
-    pass.setIndexBuffer(world.indices, 'uint32');
+    pass.setIndexBuffer(world.indices, world.indexFormat ?? 'uint32');
     let last, pipeline;
-    for (const { row, paint, index, program } of batch.members) {
+    for (const rec of batch.members) {
+      const { row, index, program } = rec;
+      if (rec.paint?.retired) rec.paint = textures.get(null, frame);
+      const paint = rec.paint;
       let next = program;
       if (mask) {
         if (batch.phase === 1 && program !== pipelines.covered) continue;
@@ -485,7 +492,9 @@ export function createView(state, id, width, height) {
   function prepare(encoder, common, gain, stats) {
     if (revision !== state.revision) {
       revision = state.revision;
-      const mirrors = ['west', 'east', 'wet', 'silver'].map((k) => (eye ? state.views[k].color : state.blank));
+      const mirrors = ['west', 'east', 'wet', 'silver'].map((k) =>
+        eye ? (state.views[k]?.color ?? state.blank) : state.blank,
+      );
       const entries = [
         [0, uniforms[0]],
         [1, world.instances],
@@ -584,7 +593,8 @@ export function createView(state, id, width, height) {
     aperture?.destroy();
     eyeColor?.destroy();
     if (!keepImage) image.destroy();
-    for (const resource of [z, pyramid, meta, commands, visible, ...uniforms]) resource.destroy();
+    const owned = ownsVisible ? [z, pyramid, meta, commands, visible, ...uniforms] : [z, pyramid, meta, commands, ...uniforms];
+    for (const resource of owned) resource.destroy();
   }
   return {
     collect,

@@ -25,7 +25,15 @@ struct Camera {
   fog: vec4f, tint: vec4f, flags: vec4f, lightA: mat4x4f, lightB: mat4x4f,
   controls: vec4u, reflection: vec4f, screen: vec4f, silverCenter: vec4f,
 }
-struct Instance { world: mat4x4f, color: vec4f }
+struct Instance { r0: vec4f, r1: vec4f, r2: vec4f, color: vec4f }
+fn instanceWorld(item: Instance) -> mat4x4f {
+  return mat4x4f(
+    vec4f(item.r0.x, item.r1.x, item.r2.x, 0.),
+    vec4f(item.r0.y, item.r1.y, item.r2.y, 0.),
+    vec4f(item.r0.z, item.r1.z, item.r2.z, 0.),
+    vec4f(item.r0.w, item.r1.w, item.r2.w, 1.),
+  );
+}
 struct Draw {
   count: u32, n: u32, first: u32, vertex: u32,
   center: vec3f, base: u32,
@@ -55,7 +63,7 @@ struct Command { indices:u32, count:u32, first:u32, vertex:u32, base:u32 }
   `
 fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   if (camera.controls.x == 0u || d.mode == 27u) { return true; }
-  let m = items[d.base + order[slot]].world;
+  let m = instanceWorld(items[d.base + order[slot]]);
   let c = (m * vec4f(d.center,1.)).xyz;
   // Aircraft are stored offstage until the vertex shader places them.
   if (d.mode==55u && c.y>3800.) {return true;}
