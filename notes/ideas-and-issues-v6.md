@@ -25,6 +25,9 @@ Note that a number of tickets will be filed in the reports directory. This docum
 
 ## issues
 
+- light shifts suddenly, could be fixed by hidden room deep inside that shifts light
+- telescope on roof broken
+- telescope in apartment during day shows water tower, but at night shows saturn, why would the water tower only occlude view in day?
 - loading time is long, would lose a bunch of people
 - cash register opening in book store clipping through book
 - turtle next to tree clipping through root
