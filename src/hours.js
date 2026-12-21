@@ -42,6 +42,7 @@ const rise = 7 + 25 / 60,
   shape = 0.52,
   dayArc = (h) => Math.sin((Math.PI * (h - rise)) / (set - rise)),
   peak = el0 / dayArc(first) ** shape;
+export { set as sunset };
 function sunAt(h) {
   let el;
   if (h >= rise && h <= set) el = peak * Math.max(0, dayArc(h)) ** shape;

@@ -2,8 +2,46 @@
 // The lamp table is built once, after every fixture has been registered.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Matrix4, Vector3 } from 'three';
+import { Frustum, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3 } from 'three';
+import { panes } from '../src/addresses.js';
+import { silveredBall, updateGazingBall } from '../src/eggs/silvered-glass.js';
 import { darkEye, eyeJump, fixture, lampTable, roomLamps, shadowCasters, switchLamp } from '../src/illumination.js';
+
+test('the gazing ball selects its optical pass before collection and releases it out of view', () => {
+  const scene = new Scene(), center = new Vector3(0, 1, 0);
+  const eye = new PerspectiveCamera(60, 16 / 9, 0.01, 100);
+  silveredBall(scene, center, 0.15, new Vector3(0, 1, -2), new Vector2(6, 1), 1.5);
+  function visible(z, yaw = 0) {
+    eye.position.set(0, 1, z);
+    eye.rotation.y = yaw;
+    eye.updateMatrixWorld();
+    const clip = new Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
+    const needed = updateGazingBall(eye, new Frustum().setFromProjectionMatrix(clip));
+    assert.equal(scene.getObjectByName('Gazing ball').visible, needed);
+    return needed;
+  }
+  assert.equal(visible(0.6), true);
+  assert.equal(visible(1, Math.PI), false);
+  assert.equal(visible(5), true);
+  assert.equal(visible(10), false);
+});
+
+test('the raised Roman shade clears the full field of Asha’s daytime telescope', () => {
+  const [center, bottom, top, halfWidth] = panes(7, 3)[2];
+  // The objective and steering limits from refractor() in suites.js.
+  const yaw = 0.174, tilt = 0.202, angle = 0.05 + 2.25 * Math.PI / 180;
+  const x = 0.854 + 0.8 * Math.cos(tilt) * Math.sin(yaw);
+  const y = 1.695 + 0.8 * Math.sin(tilt);
+  const z = -1.923 + 0.8 * Math.cos(tilt) * Math.cos(yaw);
+  for (const plane of [-0.215, -0.15]) {
+    for (const turn of [yaw - angle, yaw + angle]) {
+      const distance = (plane - z) / Math.cos(turn);
+      assert.ok(Math.abs(x + distance * Math.sin(turn) - center) < halfWidth);
+      assert.ok(y + distance * Math.tan(tilt - angle) > bottom);
+      assert.ok(y + distance * Math.tan(tilt + angle) < top);
+    }
+  }
+});
 
 test('decorative bulbs, reading lamps and horizontal tubes retain distinct light sources', () => {
   function add(kind, x, y, z, w, h, d, angle = 0) {

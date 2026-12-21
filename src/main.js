@@ -826,7 +826,8 @@ function drawView() {
   if (resizePending) resize();
   const stepBack = peep.on && peep.aim();
   try {
-    draw(clock);
+    // The lens composites from the WebGL framebuffer after this draw.
+    draw(clock, !!stepBack);
   } finally {
     if (stepBack) stepBack();
   }

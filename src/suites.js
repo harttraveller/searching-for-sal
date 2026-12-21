@@ -12,7 +12,7 @@ import { caseDesk, halls, kitchenPost, ovenGap } from './homes/hall.js';
 import { friday, supper, gouge } from './homes/friday.js';
 import { handhold } from './perches.js';
 import { scope } from './peephole.js';
-import { day } from './hours.js';
+import { day, sunset } from './hours.js';
 import { on } from './feats.js';
 import { egg } from './eggs/kit.js';
 import { point } from './render.js';
@@ -1856,7 +1856,8 @@ function refractor() {
   rod(0, 1.552, 0, 0.073, 0.119, ink);
   rod(0.022, 1.562, 0, 0.043, 0.461, brass, 0, half);
   rod(-0.209, 1.562, 0, 0.081, 0.037, ink, 0, half);
-  const tilt = 0.308;
+  // From the pivot, the west tank is about 60 m away and 12 m higher.
+  const tilt = 0.202;
   function tube(t, r, len, color, offset = 0) {
     rod(0, 1.695 + Math.sin(tilt) * t + offset, Math.cos(tilt) * t, r, len, color, half - tilt);
   }
@@ -1885,10 +1886,10 @@ function refractor() {
   for (let j of [-0.417, -0.181]) rod(0, 1.834 + Math.sin(tilt) * j, Math.cos(tilt) * j, 0.014, 0.106, brass);
   solid(0, 1.221, 0, 0.331, 0.681, 0.35);
   // An eye at the eyepiece. By day the glass is where her brother first
-  // left it, on the tank across Hudson Street: the grain of the wood. After
-  // dark it is on what lot 16 paid for.
+  // left it, on the tank across Hudson Street. At sunset she turns it to
+  // Saturn so the rings are visible during the long twilight as well.
   const along = (t) => [0, 1.695 + Math.sin(tilt) * t, Math.cos(tilt) * t],
-    dark = () => day.hour % 24 >= 18.6 || day.hour % 24 < 6.6,
+    dark = () => day.hour >= sunset || day.hour < 6.6,
     // The eye is set down past the object glass, clear of the tube.
     glass = { box: [0.28, 0.4, 0.42], reach: 1.85, at: along(0.8), fine: 0.11 };
   scope(...along(-0.99), {
@@ -1896,7 +1897,7 @@ function refractor() {
     title: ['Look through the telescope', 'Step back'],
     kind: 'lens',
     toward: along(60),
-    fov: 2.2,
+    fov: 4.5,
     swing: 0.05,
     id: 'asha-telescope',
     ready: () => !dark(),

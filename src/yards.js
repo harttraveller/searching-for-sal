@@ -17,7 +17,7 @@ import {
   canvas,
   textures,
 } from './render.js';
-import { floors, roof, yardDoor, yardOpen, plans } from './geography.js';
+import { floors, roof, yardDoor, yardOpen, plans, yardWall } from './geography.js';
 import { row } from './addresses.js';
 import { label, brass, cream, iron, glow } from './block.js';
 import { variation } from './street-trees.js';
@@ -41,7 +41,7 @@ const wood = 0x83624b,
   glass = 0x355055,
   metal = 0x393635;
 const trim = [0x48423f, 0xd9d0b8, 0x23483f, 0x833d2c, 0x697462, 0x2f363c, 0x7e614b, 0x324745];
-const border = 17.962;
+const border = yardWall.depth;
 const latch = [0.096, 0.088, 0.146, 0.134, 0.091, 0.085, 0.102, 0.204];
 
 function rearExit(id) {
@@ -312,13 +312,13 @@ function pavers(id) {
   }
   const maps = ['fieldRed', 'lime', 'flemish', 'ashlar', 'tapestry', 'fieldRed', 'lime', 'flemish'];
   const wallTint = id === 1 ? 0xfdf6e6 : id === 6 ? 0xf4cc9e : row[id].wall;
-  solid(0, 1.041, -border, 10, 2.106, 0.182);
+  solid(0, 1.041, -border, 10, 2.106, yardWall.thickness);
   // Short lengths of brickwork between projecting piers.
   for (let k = 0; k < 5; k++) {
-    box(k * 2 - 4, 1.041, -border, 2, 2.106, 0.182, wallTint, maps[id]);
-    if (k === 4) continue;
-    const x = k * 2 - 3;
-    box(x, 1.043, -border, 0.284, 2.106, 0.288, wallTint, maps[id]);
+    box(k * 2 - 4, 1.041, -border, 2, 2.106, yardWall.thickness, wallTint, maps[id]);
+    const x = yardWall.piers[k];
+    if (x === undefined) continue;
+    box(x, 1.043, -border, yardWall.pierWidth, 2.106, yardWall.pierDepth, wallTint, maps[id]);
     box(x, 2.137, -border, 0.361, 0.12, 0.365, row[id].stone);
     box(x, 0.094, -border, 0.336, 0.19, 0.339, row[id].stone);
   }

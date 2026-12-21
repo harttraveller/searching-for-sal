@@ -23,6 +23,7 @@ import { cityLight, farPosition, litWindowLight } from './horizon.js';
 import { bondScale } from './masonry.js';
 import { windowLight, windowMotes, closeAir, sunlightThroughGlass } from './daylight.js';
 import { reflectedViews } from './mirrors.js';
+import { updateGazingBall } from './eggs/silvered-glass.js';
 import { stops, slot, end, relayLight } from './conduit.js';
 import { cellarLight } from './below-light.js';
 import { fixture, lampTable, updateDoorLight, interiorLight, lampShadowing, shadowCasters, adapt, adaptColour, darkEye, settlingEye } from './illumination.js';
@@ -2606,8 +2607,11 @@ function streetLost(camera) {
 }
 // For the review tools: what the eye has settled on, gain and white point.
 export const eyeAdapted = () => [common.exposure.value, ...common.eyeWhite.value.toArray(), metered.gain, metered.mean];
-export function draw(t) {
-  const native = nativeView?.available();
+export function draw(t, throughLens = false) {
+  eye.updateMatrixWorld();
+  frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
+  const gazingBall = updateGazingBall(eye, frustum);
+  const native = nativeView?.available(throughLens || gazingBall);
   if (!native) {
     flushPendingSun();
     if (cubeDirty) refreshStreetscape();
@@ -2626,9 +2630,7 @@ export function draw(t) {
   windClocks(t);
   updateDoorLight();
   renderer.getDrawingBufferSize(common.resolution.value);
-  eye.updateMatrixWorld();
   const camera = eye.position;
-  frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
   const underground =
     camera.y < -0.222 ||
     (camera.y < 1.96 && grates.some(([x, z]) => Math.hypot(x - camera.x, z - camera.z) < 2.16));

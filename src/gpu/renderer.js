@@ -240,10 +240,11 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       if (state.mode !== mode) temporal?.invalidate();
       state.mode = mode;
     }
-    // Interactive cutaways erase depth under an aperture and then draw a
-    // miniature scene there. Use the original ordered mask pass while open.
-    function available() {
-      canvas.hidden = portals.some((o) => o.visible);
+    // Optical instruments composite into the WebGL canvas. Cutaways
+    // likewise need the original ordered mask pass. Expose that canvas
+    // for the whole frame and resume this renderer when the view clears.
+    function available(needsOptics) {
+      canvas.hidden = needsOptics || portals.some((o) => o.visible);
       if (canvas.hidden) temporal?.invalidate();
       return !canvas.hidden;
     }

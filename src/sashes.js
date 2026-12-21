@@ -1,4 +1,4 @@
-import { baysFor, divisions, roofRun, units, dressing, hung } from './addresses.js';
+import { baysFor, divisions, roofRun, units, dressing, hung, romanSpacing } from './addresses.js';
 import { add, box, line, plane, solid, group, pi, ring, ball, pole, point } from './render.js';
 import { touch, touchAt } from './touch.js';
 import { slide } from './works.js';
@@ -112,14 +112,15 @@ function hangings(key, tint, k, id) {
         for (const z of [-0.251, -0.199])
           box(x, 2.506 - height * 0.5, z, 0.018, height + 0.043, 0.006, 0xb99a70);
     } else {
+      const spacing = romanSpacing(id, k);
       for (let j = 0; j < 3 + Math.floor(count / 6); j++) {
-        box(0, 2.52 - 0.074 * j, -0.215 + j * 0.011, 1.264, 0.131, 0.024, col, 'velvet', 0, -0.13);
+        box(0, 2.52 - spacing * j, -0.215 + j * 0.011, 1.264, 0.131, 0.024, col, 'velvet', 0, -0.13);
         line(
           -0.632,
-          2.46 - 0.074 * j,
+          2.46 - spacing * j,
           -0.212 + j * 0.011,
           0.632,
-          2.46 - 0.074 * j,
+          2.46 - spacing * j,
           -0.212 + j * 0.011,
           0.015,
           col,

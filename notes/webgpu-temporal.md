@@ -90,3 +90,26 @@ A real-time keyboard route used the normal game loop and 27 segments per build. 
 The branch reused 145 east and 168 wet views. Every one followed a real render of that view on the immediately preceding frame. None occurred below 55° field of view. The west windows were protected on this walk. This automated route cannot judge shimmer or guarantee that no transient flash occurred between screenshots.
 
 All 137 automated tests passed. The test build passed the 92 hiding spot checks, routes and eight figure pose checks. Pressing G disabled reuse throughout a 40-frame walk and re-enabled it during movement. Resizing to 987 × 653 and 1920 × 1080 worked. Simulated device loss restored a working WebGL canvas. Testing here used Chrome on one Mac. The gain and visual behavior on other machines and browsers remain open.
+
+## Playtest follow-up · Optical instruments and close glass
+
+The WebGPU canvas covered the WebGL lens composite. The garden sphere also used a custom WebGL material and depended on a cube capture that only ran on the WebGL path. The game now decides which canvas to show before collecting the frame. It temporarily draws through WebGL when using a lens or when the gazing ball is within its 9 m visibility range and in the camera frustum. The WebGPU device stays alive and its reflection history is invalidated until the view returns. The wall painting now wraps over the projecting piers, which previously left brick stripes through the revealed fish even with the lens working.
+
+At Asha’s telescope the Roman shade also crossed the daytime sightline. The fabric and lighting opening now match. The refractor points at the west water tank with a 4.5° field of view. The [reported position](reports/20261219-203240-issue-telescope-view-of-saturn-now-blocked.md) was at 18:12 in the game. Saturn now starts at the almanac sunset of 17:56, 40 minutes earlier, and remains until 06:36. The instrument selects its view on entry.
+
+Checked both playable builds in Chrome at 1280 × 720 with F, a 385-pixel drag to the right at the ball, a pause for focus, and F to step back. The ball reflected the garden on approach. The whole fish appeared after the drag. The original telescope position showed the tank at noon and Saturn at 18:12 with pixel art enabled and at 21:00 with it disabled. The WebGPU canvas resumed on exit from the telescope and back on the street. No browser errors. All 139 automated tests passed.
+
+For a visual check, compared 248,171 interior pixels per image in a 300-pixel-radius circle, excluding the step-back prompt. The sunset and night views matched the WebGL build exactly. The fish differed at one pixel by one channel level. These real-time captures have independent animation and exposure. The daytime tank differed by 1.44 channel levels on average, and a pedestrian crossed the opening garden reflection in one run.
+
+### Movement 30 cm from the shop window
+
+Run `node tools/profile/live-gpu.mjs --modes prepass --views tools/profile/shop-glass.json --frames 90 --step-ms 16.666667`. The [route](../tools/profile/shop-glass.json) includes a close pan, the same location at rest, walking up to the glass and a second pan. GPU counters were collected in separate runs with `--gpu-meter`.
+
+| Chrome on M2 Max | First pan FPS | Still FPS | Approach FPS | Repeat pan FPS | First pan p95 / worst gap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 720p before fixes, metered | 50.8 | 60.0 | 53.9 | 51.2 | 25.6 / 52.1 ms |
+| 720p after restoring the optical views, metered | 58.3 | 60.0 | 60.0 | 60.0 | 21.7 / 47.6 ms |
+| 720p final, unmetered | 57.5 | 60.0 | 60.1 | 60.0 | 23.2 / 50.4 ms |
+| 1080p final, metered | 45.6 | 59.5 | 54.5 | 48.0 | 29.7 / 49.9 ms |
+
+The close-window slowdown remains open. At 1080p, the west window was shaded on all 90 moving frames and on 30 of 90 stationary frames. The 4.25 m quality guard deliberately keeps this view fresh. The west view cost a median 3.80 ms during the first pan. The eye cost 13.24 ms and the union of measured GPU passes took 16.45 ms, up from 13.57 ms at rest. Other overhead and frame scheduling also matter. The optical fixes leave the close-glass algorithm unchanged, so the faster 720p repeats do not establish a performance fix.

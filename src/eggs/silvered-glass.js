@@ -4,7 +4,15 @@ import { hourUniforms } from '../weather.js';
 // The curved glass samples a garden cube and the same brickwork and paint
 // seen on foot. A second, flat capture of the wall keeps its detail when
 // the eye magnifies a small part of the rim.
-let glass;
+let glass, ball, bounds;
+// Select the renderer before collecting the scene. The sphere uses a
+// custom WebGL material even when seen from outside the instrument.
+export function updateGazingBall(eye, frustum) {
+  if (!ball) return false;
+  ball.visible = eye.position.distanceToSquared(bounds.center) <= 81 && frustum.intersectsSphere(bounds);
+  return ball.visible;
+}
+
 export function silveredBall(scene, center, radius, wall, size, muralY) {
   const normal = center.clone().sub(wall).normalize();
   const right = new T.Vector3(0, 1, 0).cross(normal);
@@ -60,15 +68,14 @@ export function silveredBall(scene, center, radius, wall, size, muralY) {
         gl_FragColor=vec4(color*vec3(1.05,1.,1.01)+rim*vec3(.23,.28,.36),1.);
       }`,
   });
-  const ball = new T.Mesh(new T.SphereGeometry(radius, 128, 80), material);
+  ball = new T.Mesh(new T.SphereGeometry(radius, 128, 80), material);
   ball.position.copy(center);
   ball.visible = false;
   ball.name = 'Gazing ball';
   scene.add(ball);
-  const bounds = new T.Sphere(center, radius);
+  bounds = new T.Sphere(center, radius);
   let light = -1;
-  glass = (renderer, eye, frustum) => {
-    ball.visible = eye.position.distanceToSquared(center) <= 81 && frustum.intersectsSphere(bounds);
+  glass = (renderer) => {
     if (!ball.visible) return;
     const now = hourUniforms.skyGain.value;
     if (Math.abs(now - light) < 0.06) return;
@@ -84,6 +91,6 @@ export function silveredBall(scene, center, radius, wall, size, muralY) {
     }
   };
 }
-export function reflectGarden(renderer, eye, frustum) {
-  glass?.(renderer, eye, frustum);
+export function reflectGarden(renderer) {
+  glass?.(renderer);
 }

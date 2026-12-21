@@ -8,6 +8,11 @@ import { gardenHeight } from './garden-height.js';
 export const top = 4.1,
   roof = 13.55,
   floors = [0, top, 7.25, 10.4, roof];
+// The yard masonry and the painting on it share this cross section.
+export const yardWall = {
+  depth: 17.962, thickness: 0.182,
+  piers: [-3, -1, 1, 3], pierWidth: 0.284, pierDepth: 0.288,
+};
 export function address(x, z) {
   const left = x < 5.675,
     i = Math.max(-1, Math.min(2, Math.round((2 - z) / 10)));

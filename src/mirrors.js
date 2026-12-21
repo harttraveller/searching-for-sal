@@ -180,7 +180,7 @@ export function reflectedViews(renderer, eye, scene) {
     uniforms.silverCenter.value.set(0, -200, 0);
     uniforms.wetImage.value = uniforms.westImage.value = uniforms.eastImage.value = null;
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
-    if (!collect) reflectGarden(renderer, eye, frustum);
+    if (!collect) reflectGarden(renderer);
     if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
       for (const [i, w] of windows.entries()) {
         const inside = i === 0 ? x < w.x : x > w.x;

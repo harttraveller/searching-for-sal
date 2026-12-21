@@ -5,6 +5,7 @@ import { scope } from '../peephole.js';
 import { egg, generator } from './kit.js';
 import { flyingFish } from './flying-fish.js';
 import { silveredBall } from './silvered-glass.js';
+import { yardWall } from '../geography.js';
 
 // Yard coordinates, in metres. The eye is four radii from the centre,
 // looking along the garden at 21 degrees to the back wall's normal.
@@ -12,7 +13,7 @@ const x = -1.5,
   y = 0.96,
   z = -15.6,
   radius = 0.15,
-  wall = -17.865;
+  wall = -yardWall.depth + yardWall.thickness / 2 + 0.006;
 const yaw = (21 * pi) / 180,
   distance = 4;
 // The upper right arc puts the paint just above the folded chairs.
@@ -72,13 +73,34 @@ function paint(ctx, w, h) {
 }
 
 function mural() {
-  // Warp the UVs of a flat decal. This keeps fine strokes sharp even
-  // where the wall squeezes many scales into one course of brick.
+  // Wrap the paint over the projecting piers. The ball samples an
+  // orthographic wall image, so the two ends of each short return
+  // share a drawing coordinate. No strip of the fish hides behind brick.
   const { width, height } = muralSize;
-  const sheet = (shapes.koi = new T.PlaneGeometry(width, height, 96, 36));
+  const columns = [[0, 0]];
+  function run(end, depth) {
+    const start = columns.at(-1)[0];
+    const count = Math.ceil((end - start) * 96 / width);
+    for (let i = 1; i <= count; i++) columns.push([start + (end - start) * i / count, depth]);
+  }
+  const half = yardWall.pierWidth / 2 + 0.002;
+  const rise = (yardWall.pierDepth - yardWall.thickness) / 2;
+  for (const pier of yardWall.piers) {
+    const at = pier - x;
+    if (at <= 0 || at >= width) continue;
+    run(at - half, 0);
+    columns.push([at - half, rise]);
+    run(at + half, rise);
+    columns.push([at + half, 0]);
+  }
+  run(width, 0);
+  const sheet = (shapes.koi = new T.PlaneGeometry(width, height, columns.length - 1, 36));
   const { position, uv } = sheet.attributes;
   for (let i = 0; i < position.count; i++) {
-    uv.setXY(i, ...paintUV(position.getX(i) + width / 2, muralY + position.getY(i)));
+    const [across, depth] = columns[i % columns.length];
+    position.setX(i, across - width / 2);
+    position.setZ(i, depth);
+    uv.setXY(i, ...paintUV(across, muralY + position.getY(i)));
   }
   canvas('flyingFish', 1000, 1000, paint, false, 640000).userData.reflected = true;
   add('koi', x + width / 2, muralY, wall, 1, 1, 1, 0xffffff, 'flyingFish', 0, 0, 0, 'powder');

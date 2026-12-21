@@ -48,6 +48,9 @@ export const dressing = [
 ];
 // How many slats or folds hang in window k (sashes.js builds them).
 export const hung = (id, k) => 4 + ((id * 6 + 9 * k) % 17);
+// Asha gathers the Roman shade above her refractor. Keep all five folds
+// and use the same spacing for the cloth and the light through the sash.
+export const romanSpacing = (id, k) => (id === 7 && k === 2 ? 0.011 : 0.074);
 // The clear glass of each front window of a flat, as light from the street
 // finds it: [u, bottom, top, half width], in metres along the wall from the
 // lot's centre and above the storey's floor. An air conditioner fills the
@@ -60,7 +63,7 @@ export function panes(id, level) {
     const ac = !!(units[id][level - 1] & (1 << k)),
       count = hung(id, k);
     const drop =
-      style === 'roller' || style === 'blind' ? count * 0.031 + 0.02 : style === 'roman' ? 0.074 * (2 + Math.floor(count / 6)) + 0.066 : 0;
+      style === 'roller' || style === 'blind' ? count * 0.031 + 0.02 : style === 'roman' ? romanSpacing(id, k) * (2 + Math.floor(count / 6)) + 0.066 : 0;
     const half = style === 'curtain' ? 0.511 + (k % 2 === 0 ? 0.033 : 0) : style === 'linen' ? 0.568 + (k % 2 === 0 ? 0.033 : 0) : 0.633;
     // A slatted blind lets light between its slats: marked by a negative width.
     return [u, ac ? 0.882 : 0.441, 2.52 - drop, style === 'blind' ? -half : half];
