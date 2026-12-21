@@ -23,6 +23,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - stuff clipping through other stuff is a major recurring issue. happens a lot when an object that is interactive enters a new state, which would've have been accounted for when just screenshotting an object without interacting with it
 - the orb in the back patio is now broken when you look through it, with the scene outside not rendering most objects, including not rendering the wall art, which is also now occluded
 - when making modifications, do blind review with subagents to see which is preferred as a way of measuring regression
+- loading screen takes a while. should be a low poly minimap showing scene buildout above loading bar
 
 ## issues
 
