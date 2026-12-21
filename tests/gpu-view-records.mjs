@@ -423,6 +423,38 @@ test('a simultaneous room and hour change bakes all six faces under the last eye
   assert.deepEqual(run(probe, 3.125, 1).response, [0.75, 1, 1.125, 2.5]);
 });
 
+test('only plain glass facing the eye uses the frontage shader, including cached draws', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.frontage = 'frontage';
+  const eye = view('eye'), west = view('west');
+  const map = new T.Texture();
+  map.userData.opaque = true;
+  const uniforms = { diffuseTex: { value: map }, ink: { value: null }, tiling: { value: 0 } };
+  const pane = mesh(1, true);
+  pane.material = new T.ShaderMaterial({ transparent: true, defines: { FRONTAGE: 1 }, uniforms });
+  const programs = (v, frame) => run(v, frame).passes.at(-1).calls.map((c) => c.program);
+  assert.deepEqual(programs(eye, 1), ['frontage']);
+  assert.deepEqual(programs(west, 2), ['alpha']);
+  assert.equal(run(eye, 3).stats.recorded, 0);
+  uniforms.tiling.value = 0.5;
+  assert.deepEqual(programs(eye, 4), ['alpha']);
+  uniforms.tiling.value = 0;
+  assert.deepEqual(programs(eye, 5), ['frontage']);
+  uniforms.ink.value = [new T.Vector4(1, 1, 1, 1), new T.Vector4(0, 0, 0, 0)];
+  assert.deepEqual(programs(eye, 6), ['alpha']);
+  uniforms.ink.value = null;
+  assert.deepEqual(programs(eye, 7), ['frontage']);
+  map.userData.opaque = false;
+  assert.deepEqual(programs(eye, 8), ['alpha']);
+  map.userData.opaque = true;
+  assert.deepEqual(programs(eye, 9), ['frontage']);
+  // Blend groups are assigned when a mesh first enters the view.
+  pane.visible = false;
+  const glow = mesh(1, true);
+  glow.material = new T.ShaderMaterial({ transparent: true, defines: { FRONTAGE: 1 }, uniforms, blending: T.AdditiveBlending });
+  assert.deepEqual(programs(eye, 10), ['add']);
+});
+
 test('in-place ink changes invalidate the opaque pipeline without changing draw order', (t) => {
   const { state, view, mesh, run } = stage(t);
   state.pipelines.covered = 'covered';

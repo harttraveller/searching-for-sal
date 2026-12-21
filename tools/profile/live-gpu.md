@@ -8,7 +8,7 @@ Run `node build.mjs --test --webgpu` and open `.local/test-webgpu.html?check` fo
 
 ## Compare moving reflections
 
-On the experimental branch, use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.
+Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.
 
 Run each of the following with a new output directory. Check `stats.reused` and the frame counters for the view names. The first five frames after a camera jump draw fresh reflections. A short capture or a fast pan can miss the experiment entirely.
 
@@ -19,6 +19,8 @@ node tools/profile/live-diff.mjs .local/reflections-off .local/reflections-on
 ```
 
 Repeat with [the west-facing route](reflections-west.json) and 12 frames. For timing, omit `--capture-only` and use `--frames 180 --views street,walk,street-repeat` with the same clock. Repeat in the opposite order. Add `--gpu-meter` in separate runs to inspect `east/reproject`, `west/reproject` and `wet/reproject`. Texture copies fall outside render pass timestamps. Inspect changes to frame gaps as well as shading costs. See the [measurements and visual checks](../../notes/webgpu-temporal.md).
+
+Use [shop-glass.json](shop-glass.json) for a close pan, stationary view, approach and repeat pan. For image comparisons, [shop-glass-detail.json](shop-glass-detail.json) adds both sides of the pane, night, zoom, an upstairs sash and a grazing angle. See the [shop glass measurements](../../notes/webgpu-shop-glass.md) for the commands and reference results.
 
 ## Compare the sample positions
 

@@ -4,6 +4,7 @@ import { Matrix4, PlaneGeometry } from 'three';
 import { createHiZ, prepareHiZ } from '../src/gpu/hiz.js';
 import { createAperture, prepareAperture } from '../src/gpu/aperture.js';
 import { pairedResolve, preparePairedResolve } from '../src/gpu/paired.js';
+import { pipelines } from '../src/gpu/pipelines.js';
 
 const format = 'rgba8unorm';
 const pipeline = { getBindGroupLayout() {} };
@@ -65,6 +66,37 @@ test('warm views reuse the same descriptors as isolated views, one compile at a 
     assert.deepEqual(asyncDescriptors, cold.sync);
     assert.deepEqual(events, cold.sync.flatMap(({ label }) =>
       ['ready ', 'module ', 'begin ', 'end '].map((s) => s + label)));
+  }
+});
+
+test('frontage shares eye alpha state and adds only one serial compile', async (t) => {
+  if (!globalThis.GPUShaderStage) {
+    globalThis.GPUShaderStage = { VERTEX: 1, FRAGMENT: 2 };
+    t.after(() => delete globalThis.GPUShaderStage);
+  }
+  const { device, events, checkpoint, asyncDescriptors, sync } = recorder();
+  device.createBindGroupLayout = device.createPipelineLayout = (d) => d;
+  const programs = await pipelines(device, { layout: {} }, checkpoint);
+  assert.equal(programs.frontage, null);
+  assert.ok(programs.eye.frontage);
+  const draws = asyncDescriptors.filter((d) => d.fragment);
+  const panes = draws.filter((d) => d.fragment.entryPoint === 'frontage');
+  assert.equal(panes.length, 1);
+  const [pane] = panes;
+  const alpha = draws.find((d) => d.fragment.constants?.blended && !d.fragment.constants.reflectionPass &&
+    d.fragment.targets[0].blend.color.dstFactor === 'one-minus-src-alpha');
+  assert.deepEqual(pane.fragment.constants, { fullCoverage: true, reflectionPass: false });
+  assert.deepEqual(pane.vertex, alpha.vertex);
+  assert.deepEqual(pane.depthStencil, alpha.depthStencil);
+  assert.deepEqual(pane.multisample, alpha.multisample);
+  assert.deepEqual(pane.fragment.targets, alpha.fragment.targets);
+  assert.deepEqual(sync, []);
+  const progress = events.filter((s) => s.startsWith('ready Street shaders'));
+  const count = asyncDescriptors.filter((d) => d.vertex).length;
+  assert.equal(progress.length, count);
+  assert.equal(progress.at(-1), `ready Street shaders · ${count} of ${count}`);
+  for (const [i, event] of events.entries()) {
+    if (event.startsWith('begin ')) assert.equal(events[i + 1], event.replace('begin ', 'end '));
   }
 });
 

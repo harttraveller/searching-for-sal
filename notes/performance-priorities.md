@@ -1,12 +1,14 @@
 # Searching for Sal performance priorities · 19 December 2026
 
+**Current development branch, 21 December.** `codex/webgpu` includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md). That report revisits the original priorities and identifies the first street hitch as the next target.
+
 **Windows freeze follow-up, 21 December.** [Startup safeguards and test plan](windows-startup.md) covers the isolated one-pipeline diagnostic, measured queue limits and remaining Windows validation. Keep the affected PC out of the initial tests.
 
 **21 December update.** The [performance pass and regression checks](webgpu-performance-fixes.md) cover startup, street frame times, miniature paint, window visibility, adaptive resolution, Asset Studio and remaining Windows risks.
 
 **20 December update.** The [WebGPU-only migration](webgpu-independent.md) removes WebGL startup and cutaways, measures the remaining frame-time and memory costs and records the Windows freeze follow-up. The older entries below describe earlier builds.
 
-The [temporal reflection experiment](webgpu-temporal.md) measures the first change under perceptual review. The merge decision is pending playtesting. See the [previous reflection pass](webgpu-reflections.md) for the baseline renderer, the [street performance and sampling report](webgpu-street.md) for antialiasing and the [lighting report](webgpu-lighting.md) for shadow restoration.
+The [temporal reflection experiment](webgpu-temporal.md) measures the first change under perceptual review. It is now integrated. See the [previous reflection pass](webgpu-reflections.md) for the baseline renderer, the [street performance and sampling report](webgpu-street.md) for antialiasing and the [lighting report](webgpu-lighting.md) for shadow restoration.
 
 See the [earlier street benchmarks and pixel checks](webgpu-performance.md) for the restored reflection cube, camera depth passes, GPU timestamps and memory measurements.
 

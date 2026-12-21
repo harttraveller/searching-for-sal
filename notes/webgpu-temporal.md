@@ -1,6 +1,6 @@
 # Moving street reflections · 20 December 2026
 
-**Experiment 1 is awaiting playtesting.** The reference is the `codex/webgpu` checkpoint `6d74edf`. The experiment lives on `codex/temporal-reflections`. The WebGL release is unchanged. These comparisons use the same native WebGPU sampling on both sides.
+**Integrated into `codex/webgpu`.** These historical comparisons use checkpoint `6d74edf` and the same native WebGPU sampling on both sides. See the [current shop glass measurements](webgpu-shop-glass.md) for the subsequent WebGPU-only build.
 
 **Result so far.** Pooling the two long runs per build, the first street pan improved from 44.4 to 48.8 FPS. Including the return pans narrows the improvement to 44.2 → 46.8 FPS. One return was slower with reuse. The branch saves GPU work, but the gain in smoothness is inconsistent and the 60 FPS target remains unmet.
 

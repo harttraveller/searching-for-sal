@@ -386,6 +386,12 @@ export function createView(state, id, width, height) {
         const mapOpaque = !!map?.userData?.opaque;
         const cutaway = !!mesh.userData.cutaway;
         const inkOpaque = ink ? ink[0].w >= 0.5 && ink[1].w >= 0.5 : false;
+        // Only the eye has a specialized pane pipeline. The base map must
+        // prove coverage. Ink, tiling or a finish can change the normal or
+        // discard a pixel, even on a previously eligible material.
+        const plainPane = eye && mode === 2 && batch.pipeline === pipelines.alpha &&
+          map?.userData?.opaque === true && !ink && (u?.tiling?.value ?? 0) === 0 &&
+          row.finish === 0 && !belowFlags(mesh.material);
         const cacheable = mode !== 8 && mode !== 57 && mode !== 58;
         if (
           cacheable &&
@@ -396,6 +402,7 @@ export function createView(state, id, width, height) {
           rec.first === first &&
           rec.map === map &&
           rec.mapOpaque === mapOpaque &&
+          rec.plainPane === plainPane &&
           rec.cutaway === cutaway &&
           rec.inkOpaque === inkOpaque &&
           rec.meshMat === mesh.material &&
@@ -448,7 +455,7 @@ export function createView(state, id, width, height) {
             belowFlags(mesh.material) |
             row.finish |
             ((u?.editionRows?.value ?? 10) << 8);
-          program = batch.pipeline;
+          program = plainPane ? pipelines.frontage : batch.pipeline;
           if (batch.phase !== 2) {
             if (cutaway) program = pipelines.cutaway;
             else if (mode === 8 || (mode >= 57 && mode <= 61) || (data[k + 15] & 4)) program = pipelines.figures;
@@ -481,6 +488,7 @@ export function createView(state, id, width, height) {
           rec.first = first;
           rec.map = map;
           rec.mapOpaque = mapOpaque;
+          rec.plainPane = plainPane;
           rec.cutaway = cutaway;
           rec.inkOpaque = inkOpaque;
           rec.meshMat = mesh.material;

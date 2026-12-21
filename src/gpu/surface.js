@@ -513,6 +513,18 @@ export const surface =
   nativeSunWGSL +
   floorFilmWGSL +
   `
+// Untiled frontage with an opaque paint map. Keep the real vertex transform,
+// pane distortion and microscopic normals. Specializing the recipe lets
+// the compiler remove the paint and lighting unused by glazing.
+@fragment fn frontage(sampled:Varyings, @builtin(front_facing) front:bool) -> @location(0) vec4f {
+  let v=eyeCenter(sampled);
+  var pane:Draw;
+  pane.mode=2u;
+  let ray=v.point-camera.eye.xyz;
+  let finish=readFinish(v,pane,front,length(ray));
+  return glazing(v,2u,finish,normalize(ray),0.,vec3f(0.),vec3f(0.));
+}
+
 // The depth pyramid needs the same holes, alpha masks and back faces as
 // the image. All lighting and reflections can wait until the depth exists.
 @fragment fn blocker(sampled:Varyings, @builtin(front_facing) front:bool) {

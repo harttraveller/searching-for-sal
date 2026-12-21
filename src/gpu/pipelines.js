@@ -65,10 +65,10 @@ export async function pipelines(device, textures, checkpoint) {
   }
   let index = 0;
   async function next() {
-    await checkpoint?.(`Street shaders · ${++index} of ${msaaEye ? 22 : 17}`);
+    await checkpoint?.(`Street shaders · ${++index} of ${msaaEye ? 23 : 18}`);
   }
   async function passes(count, reflectionPass, shared) {
-    async function color(dstFactor, roadPass = false) {
+    async function color({ dstFactor, roadPass = false, entryPoint = 'fragment' } = {}) {
       await next();
       module ??= await shader('Street surfaces', surface);
       return device.createRenderPipelineAsync({
@@ -77,8 +77,10 @@ export async function pipelines(device, textures, checkpoint) {
         depthStencil: { format: depthFormat, depthWriteEnabled: !dstFactor, depthCompare: 'greater-equal' },
         fragment: {
           module,
-          entryPoint: 'fragment',
-          constants: { roadPass, fullCoverage: false, blended: !!dstFactor, reflectionPass },
+          entryPoint,
+          constants: entryPoint === 'frontage'
+            ? { fullCoverage: true, reflectionPass }
+            : { roadPass, fullCoverage: false, blended: !!dstFactor, reflectionPass },
           targets: [
             {
               format,
@@ -116,7 +118,7 @@ export async function pipelines(device, textures, checkpoint) {
         fragment: { module: cityMod, entryPoint: 'city', targets: [{ format }] },
       });
     }
-    const road = await color(undefined, true);
+    const road = await color({ roadPass: true });
     await next();
     coveredMod ??= await shader('Street covered', coveredSurface);
     const covered = await device.createRenderPipelineAsync({
@@ -130,8 +132,9 @@ export async function pipelines(device, textures, checkpoint) {
         targets: [{ format }],
       },
     });
-    const alpha = await color('one-minus-src-alpha');
-    const add = await color('one');
+    const alpha = await color({ dstFactor: 'one-minus-src-alpha' });
+    const add = await color({ dstFactor: 'one' });
+    const frontage = reflectionPass ? null : await color({ dstFactor: 'one-minus-src-alpha', entryPoint: 'frontage' });
     let blocker = shared?.blocker;
     if (!blocker) {
       await next();
@@ -173,7 +176,7 @@ export async function pipelines(device, textures, checkpoint) {
         fragment: { module: depthMod, entryPoint: 'prime', targets: [{ format, writeMask: 0 }] },
       });
     }
-    return { opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime, cutaway };
+    return { opaque, figures, city, road, covered, alpha, add, frontage, blocker, solidDepth, prime, cutaway };
   }
   let single, eye;
   if (msaaEye) {
