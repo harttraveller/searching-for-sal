@@ -299,6 +299,7 @@ function build(L) {
     dc = zf - zr;
   Object.assign(L, { half, zi, cx, zf, zr, zc, dc, skip: [] });
   L.doorway = point(0, 0, D / 2 + 0.4);
+  L.speaker = point(0, 0, zc).toArray();
   // The shipper rope runs through the car at the back corner on the
   // party-wall side, past the counterweight's run; the gate folds the
   // other way. The weight rides at the back, toward the party wall.
@@ -733,7 +734,7 @@ function gateUse(L, j, audio, notify) {
     return;
   }
   L.gateGoal = 1 - L.gateGoal;
-  audio.lift?.('gate', L.gateGoal === 1, L.k.year < 1915);
+  carSound(L, 'gate', L.gateGoal === 1, L.k.year < 1915);
   wake(L);
   worked.listen?.('gate', { building: 44 + L.id, floor: j });
 }
@@ -745,6 +746,13 @@ function inGateway(L) {
   const [x0, x1, z0, z1] = L.gateway;
   const feet = p.y - 0.923 * h;
   return p.x > x0 - r && p.x < x1 + r && p.z > z0 - r && p.z < z1 + r && Math.abs(feet - L.y) < 1;
+}
+
+// Keep one source per car. Its position moves with the platform, including
+// while a rail knock or the landing bell is still ringing.
+function carSound(L, kind, a, b) {
+  L.speaker[1] = L.y + carHigh / 2;
+  L.audio?.lift?.(kind, a, b, L.speaker);
 }
 
 // ---- Asking for a floor --------------------------------------------------
@@ -765,7 +773,7 @@ function request(L, to, audio, notify) {
     return;
   }
   if (to === L.at) {
-    audio.lift?.('bell');
+    carSound(L, 'bell');
     return;
   }
   if (L.gateGoal) {
@@ -779,7 +787,7 @@ function request(L, to, audio, notify) {
       return;
     }
     L.gateGoal = 0;
-    audio.lift?.('gate', false, L.k.year < 1915);
+    carSound(L, 'gate', false, L.k.year < 1915);
   }
   L.goal = to;
   L.from = L.at;
@@ -1261,17 +1269,17 @@ function tick(L, dt) {
   dt = Math.min(0.1, Math.max(0, dt));
   if (L.prop && L.prop.goal && L.prop.s < 1) {
     L.prop.s = Math.min(1, L.prop.s + dt / 1.1);
-    if (L.prop.s === 1) L.audio?.lift?.('shut', true);
+    if (L.prop.s === 1) carSound(L, 'shut', true);
   }
   if (L.gate !== L.gateGoal) {
     L.gate = L.gateGoal > L.gate ? Math.min(1, L.gate + dt / 0.95) : Math.max(0, L.gate - dt / 0.85);
-    if (L.gate === 0 && L.gateGoal === 0) L.audio?.lift?.('shut', L.k.year < 1915);
+    if (L.gate === 0 && L.gateGoal === 0) carSound(L, 'shut', L.k.year < 1915);
   }
   if (L.phase === 'closing' && L.gate === 0) {
     L.phase = 'start';
     L.timer = 0.3;
     L.thrown = Math.sign(L.goal - L.at);
-    L.audio?.lift?.('contactor', true);
+    carSound(L, 'contactor', true);
   } else if (L.phase === 'start') {
     if ((L.timer -= dt) <= 0) {
       L.phase = 'run';
@@ -1292,23 +1300,23 @@ function tick(L, dt) {
     const passing = stops.findIndex((y, j) => j !== L.passed && j !== L.goal && Math.abs(L.y - y) < 0.06);
     if (passing >= 0) {
       L.passed = passing;
-      L.audio?.lift?.('pass');
+      carSound(L, 'pass');
     }
-    L.audio?.lift?.('motor', L.v / top);
+    carSound(L, 'motor', L.v / top);
     if (rem - step < 0.0005) {
       L.y = goal;
       L.v = 0;
       L.at = L.goal;
       L.phase = 'settle';
       L.timer = 0.45;
-      L.audio?.lift?.('motor', 0);
-      L.audio?.lift?.('contactor', false);
+      carSound(L, 'motor', 0);
+      carSound(L, 'contactor', false);
     }
   } else if (L.phase === 'settle') {
     if ((L.timer -= dt) <= 0) {
       L.phase = 'idle';
       L.thrown = 0;
-      L.audio?.lift?.('bell');
+      carSound(L, 'bell');
       worked.listen?.('lift', { building: 44 + L.id, from: L.from + 1, to: L.at + 1 });
     }
   }
@@ -1967,7 +1975,7 @@ function propped(L) {
       if (P.goal) return;
       P.goal = 1;
       L.audio = audio;
-      audio.lift?.('pass');
+      carSound(L, 'pass');
       wake(L);
       worked.listen?.('thing', { what: 'lift crate' });
     },

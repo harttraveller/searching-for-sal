@@ -100,7 +100,7 @@ export function soundscape() {
     return sample;
   }
   // A short dry sample straight to the room, for something under the hand.
-  function knock(key, volume, rate = 1, delay = 0) {
+  function knock(key, volume, rate = 1, delay = 0, output = null) {
     if (!playing || !samples[key]) return;
     const sound = ac.createBufferSource(),
       top = ac.createBiquadFilter(),
@@ -112,8 +112,8 @@ export function soundscape() {
     top.frequency.value = 6800;
     top.Q.value = 0.5;
     weight.gain.value = volume;
-    sound.connect(top).connect(weight).connect(master);
-    weight.connect(verb);
+    sound.connect(top).connect(weight).connect(output ?? master);
+    if (!output) weight.connect(verb);
     sound.start(ac.currentTime + delay);
     sound.onended = () => {
       sound.disconnect();
@@ -158,7 +158,7 @@ export function soundscape() {
     }
     return sample;
   }
-  function chime(freq, offset, length, volume, type = 'sine', pan = 0) {
+  function chime(freq, offset, length, volume, type = 'sine', pan = 0, output = null) {
     if (!playing) return;
     const o = ac.createOscillator(),
       g = ac.createGain(),
@@ -172,8 +172,8 @@ export function soundscape() {
     // before the rise ended. Rise over at most two fifths of the note.
     g.gain.linearRampToValueAtTime(volume, start + Math.min(0.017, length * 0.4));
     g.gain.exponentialRampToValueAtTime(0.00001, start + length);
-    o.connect(g).connect(side).connect(master);
-    side.connect(verb);
+    o.connect(g).connect(side).connect(output ?? master);
+    if (!output) side.connect(verb);
     o.start(start);
     o.stop(start + length);
     o.onended = () => {
@@ -182,14 +182,14 @@ export function soundscape() {
       side.disconnect();
     };
   }
-  function ring(root, delay, vol, pan = 0, scale = 1) {
+  function ring(root, delay, vol, pan = 0, scale = 1, output = null) {
     for (const [partial, loud, decay] of [
       [1, 1, 2.45],
       [2.01, 0.29, 1.5],
       [3.081, 0.19, 0.79],
       [5.74, 0.05, 0.39],
     ])
-      chime(root * partial * scale, delay / scale, decay / scale, loud * vol, 'sine', pan);
+      chime(root * partial * scale, delay / scale, decay / scale, loud * vol, 'sine', pan, output);
   }
   // ---- Eggs a visitor meets on the way (src/eggs, second set) ----
   function eggsMet(kind, k) {
@@ -552,7 +552,16 @@ export function soundscape() {
         gain /= 1 + (d / range) ** 2.88;
         side = (Math.cos(yaw) * dx - Math.sin(yaw) * dz) / (d + 0.17);
       }
-      if (space === 'road' || space === 'bird') {
+      if (space === 'lift') {
+        if (!voice.motor && now >= voice.until) {
+          releaseLift(voice);
+          continue;
+        }
+        // A shaft is open between floors. Muffle the car continuously
+        // as it travels, without a volume jump at each landing.
+        lp = 450 + 3350 * gain / volume;
+        gain *= clamp((14 - d) / 4);
+      } else if (space === 'road' || space === 'bird') {
         const m =
           key === 'avenue'
             ? 0.844 + 0.228 * Math.sin(0.221 * t) + 0.081 * Math.sin(0.809 * t)
@@ -619,8 +628,8 @@ export function soundscape() {
       }
       voice.gain = gain;
       voice.lp = lp;
-      ease(src.playbackRate, rate * pitch, 0.098);
-      ease(amp.gain, gain, src.loop ? 0.194 : 0.021);
+      if (src) ease(src.playbackRate, rate * pitch, 0.098);
+      ease(amp.gain, gain, space === 'lift' ? 0.065 : src.loop ? 0.194 : 0.021);
       ease(filter.frequency, lp, 0.189);
       ease(pan.pan, clamp(side, -0.934, 0.934), 0.065);
     }
@@ -788,13 +797,35 @@ export function soundscape() {
   function sync() {
     if (ac) (playing && !paused ? ac.resume() : ac.suspend()).catch(() => {});
   }
-  // The lift motor: mains hum, the worm gear's whine rising with speed,
-  // the hiss of ropes over the sheave. One voice, made when the car starts
-  // and let go a second after it stops.
-  let motor = null;
-  function hoist(level) {
+  // A moving car has one positional mix for the motor, gate, rail
+  // joints and bell. Both the direct sound and room send follow it.
+  const cars = new Map();
+  function liftVoice(point) {
+    let v = cars.get(point);
+    if (!v) {
+      const filter = ac.createBiquadFilter(), amp = ac.createGain(), pan = ac.createStereoPanner();
+      filter.Q.value = -1;
+      amp.gain.value = 0;
+      filter.connect(amp).connect(pan).connect(master);
+      pan.connect(verb);
+      v = { key: 'hoist', space: 'lift', point, volume: 0.42, range: 2.5, filter, amp, pan, motor: null };
+      cars.set(point, v);
+      voices.add(v);
+      lastMix = -1;
+    }
+    // Leave time for the longest bell partial to decay.
+    v.until = ac.currentTime + 3;
+    return v;
+  }
+  function releaseLift(v) {
+    if (v.motor) for (const source of [v.motor.hum, v.motor.whine, v.motor.hiss]) source.stop();
+    for (const node of [v.filter, v.amp, v.pan]) node.disconnect();
+    voices.delete(v);
+    cars.delete(v.point);
+  }
+  function hoist(voice, level) {
     const t = ac.currentTime;
-    if (!motor && level > 0) {
+    if (!voice.motor && level > 0) {
       const hum = ac.createOscillator(),
         whine = ac.createOscillator(),
         hiss = ac.createBufferSource(),
@@ -802,13 +833,14 @@ export function soundscape() {
         band = ac.createBiquadFilter(),
         gain = ac.createGain(),
         hissGain = ac.createGain();
-      hum.type = 'sawtooth';
+      hum.type = 'triangle';
       hum.frequency.value = 60;
-      whine.type = 'triangle';
+      whine.type = 'sine';
+      whine.frequency.value = 90;
       low.type = 'lowpass';
-      low.frequency.value = 420;
+      low.frequency.value = 180;
       band.type = 'bandpass';
-      band.frequency.value = 2400;
+      band.frequency.value = 1450;
       band.Q.value = 0.7;
       samples.liftHiss ??= wash(1.3, 0.2, 6);
       hiss.buffer = samples.liftHiss;
@@ -816,25 +848,24 @@ export function soundscape() {
       gain.gain.value = hissGain.gain.value = 0;
       hum.connect(low);
       whine.connect(low);
-      low.connect(gain).connect(master);
-      gain.connect(verb);
-      hiss.connect(band).connect(hissGain).connect(master);
+      low.connect(gain).connect(voice.filter);
+      hiss.connect(band).connect(hissGain).connect(voice.filter);
       for (const o of [hum, whine, hiss]) o.start();
-      motor = { hum, whine, hiss, low, band, gain, hissGain, stop: 0 };
+      voice.motor = { hum, whine, hiss, low, band, gain, hissGain };
     }
-    if (!motor) return;
-    const m = motor;
-    m.whine.frequency.setTargetAtTime(90 + 330 * level, t, 0.08);
-    m.low.frequency.setTargetAtTime(260 + 900 * level, t, 0.1);
-    m.gain.gain.setTargetAtTime(level > 0 ? 0.014 + 0.02 * level : 0, t, level > 0 ? 0.12 : 0.25);
-    m.hissGain.gain.setTargetAtTime(0.05 * level, t, 0.15);
-    clearTimeout(m.stop);
-    if (level === 0)
-      m.stop = setTimeout(() => {
-        for (const o of [m.hum, m.whine, m.hiss]) o.stop();
-        for (const v of Object.values(m)) v?.disconnect?.();
-        if (motor === m) motor = null;
-      }, 1500);
+    const m = voice.motor;
+    if (!m) return;
+    m.whine.frequency.setTargetAtTime(90 + 150 * level, t, 0.1);
+    m.low.frequency.setTargetAtTime(180 + 340 * level, t, 0.12);
+    m.gain.gain.setTargetAtTime(0.024 * Math.sqrt(level), t, level > 0 ? 0.14 : 0.07);
+    m.hissGain.gain.setTargetAtTime(0.026 * level, t, 0.1);
+    if (level === 0) {
+      voice.motor = null;
+      m.hum.onended = () => {
+        for (const node of Object.values(m)) node.disconnect();
+      };
+      for (const o of [m.hum, m.whine, m.hiss]) o.stop(t + 0.55);
+    }
   }
   return {
     listen,
@@ -870,6 +901,7 @@ export function soundscape() {
       if (!window.AudioContext) return false;
       if (!ac) init();
       playing = !playing;
+      if (!playing) for (const v of cars.values()) releaseLift(v);
       lastMix = -1;
       previous = null;
       sync();
@@ -1079,32 +1111,39 @@ export function soundscape() {
     // controller pulls in or drops out; pass: a shoe over the rail joint at
     // a landing going by; motor (0…1): the hoist's hum and gear whine as it
     // runs; bell: the landing bell; button: a push under the thumb.
-    lift(kind, a, b) {
+    lift(kind, a, b, point) {
       if (!ac || !playing) return;
-      if (kind === 'motor') return hoist(a);
+      // A call button or a locked latch answers at the player's hand,
+      // even when the car is several floors away.
+      if (kind === 'button') return knock('tick', 0.06, 0.62);
+      if (kind === 'latched') {
+        knock('latch', 0.07, 1.1);
+        knock('latch', 0.05, 1.25, 0.11);
+        return;
+      }
+      const voice = liftVoice(point);
+      if (kind === 'motor') return hoist(voice, a);
+      const hit = (key, volume, pitch, delay) => knock(key, volume, pitch, delay, voice.filter);
       if (kind === 'gate') {
         const n = b ? 6 : 10;
         for (let j = 0; j < n; j++)
-          knock(b ? 'wood' : 'latch', b ? 0.05 : 0.035, b ? rand(0.8, 1.35) : rand(1.3, 2.1), j * 0.075 + rand(0, 0.04));
-        knock('runners', 0.15, a ? 0.72 : 0.6);
+          hit(b ? 'wood' : 'latch', b ? 0.05 : 0.035, b ? rand(0.8, 1.35) : rand(1.3, 2.1), j * 0.075 + rand(0, 0.04));
+        hit('runners', 0.15, a ? 0.72 : 0.6);
       } else if (kind === 'shut') {
-        knock(a ? 'wood' : 'catch', 0.16, a ? 0.72 : 1.15);
-        knock('latch', 0.11, 0.85, 0.04);
-      } else if (kind === 'latched') {
-        knock('latch', 0.12, 1.1);
-        knock('latch', 0.09, 1.25, 0.11);
+        hit(a ? 'wood' : 'catch', 0.16, a ? 0.72 : 1.15);
+        hit('latch', 0.11, 0.85, 0.04);
       } else if (kind === 'contactor') {
-        knock('snap', 0.17, a ? 0.72 : 0.6);
-        knock('catch', 0.09, a ? 1.45 : 1.2, 0.025);
-        if (!a) knock('landing', 0.14, 0.75, 0.18);
+        hit('snap', 0.12, a ? 0.72 : 0.6);
+        hit('catch', 0.08, a ? 1.45 : 1.2, 0.025);
+        if (!a) hit('landing', 0.11, 0.75, 0.18);
       } else if (kind === 'pass') {
-        knock('catch', 0.06, 1.7);
-        knock('wood', 0.04, 1.2, 0.05);
-        for (let j = 0; j < 3; j++) knock('latch', 0.02, rand(1.6, 2.2), 0.08 + j * 0.06);
+        hit('catch', 0.06, 1.7);
+        hit('wood', 0.04, 1.2, 0.05);
+        for (let j = 0; j < 3; j++) hit('latch', 0.02, rand(1.6, 2.2), 0.08 + j * 0.06);
       } else if (kind === 'bell') {
-        ring(698, 0, 0.03, 0, 0.9);
-        chime(1404, 0.002, 0.6, 0.006);
-      } else if (kind === 'button') knock('tick', 0.09, 0.62);
+        ring(698, 0, 0.022, 0, 0.9, voice.filter);
+        chime(1404, 0.002, 0.6, 0.003, 'sine', 0, voice.filter);
+      }
     },
     // Brass & Bell: a cylinder music box plays its tune once through; a
     // cuckoo pulled by its chain; the safe's bolts.
@@ -1158,6 +1197,8 @@ export function soundscape() {
       } else if (kind === 'bell') for (let j = 0; j < 4; j++) ring(1760, j * 0.36, 0.01 * level);
     },
     win() {
+      // The car stops ticking when the search ends, but the audio keeps playing.
+      for (const v of cars.values()) if (v.motor) hoist(v, 0);
       [329, 415, 493, 659, 830].forEach((n, i) => ring(n, i * 0.122, 0.044));
     },
     // Toy xylophone bars hung as a chime in the yard at 45: struck by a
