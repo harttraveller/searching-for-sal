@@ -1,14 +1,16 @@
 # Searching for Sal performance priorities · 19 December 2026
 
+**20 December update.** The [WebGPU-only migration](webgpu-independent.md) removes WebGL startup and cutaways, measures the remaining frame-time and memory costs and records the Windows freeze follow-up. The older entries below describe earlier builds.
+
 The [temporal reflection experiment](webgpu-temporal.md) measures the first change under perceptual review. The merge decision is pending playtesting. See the [previous reflection pass](webgpu-reflections.md) for the baseline renderer, the [street performance and sampling report](webgpu-street.md) for antialiasing and the [lighting report](webgpu-lighting.md) for shadow restoration.
 
 See the [earlier street benchmarks and pixel checks](webgpu-performance.md) for the restored reflection cube, camera depth passes, GPU timestamps and memory measurements.
 
 **WebGPU follow-up.** See the [image comparisons and updated timings](webgpu-parity.md) for miniature ground detail, Firefox support, the cost of matching shadows and the source of the mail-tube stalls.
 
-**WebGPU experiment.** The [live GPU-driven renderer](webgpu-renderer.md) now runs gameplay with lighting, reflections, compute visibility and cached indirect commands. The [original fixed street replay](../tools/profile/webgpu.md#measured-results) tested 5,387 unchanged Three.js draws. Keep WebGL 2 as the default while the live experiment still has visible differences and misses the 60 FPS target.
+**WebGPU experiment.** The [live GPU-driven renderer](webgpu-renderer.md) now runs gameplay with lighting, reflections, compute visibility and cached indirect commands. The [original fixed street replay](../tools/profile/webgpu.md#measured-results) tested 5,387 unchanged Three.js draws. WebGL 2 was the default at this stage.
 
-**Round 3.** [Street rendering and asset review](asset-optimization.md) covers the resize fix, reflection and wildlife trials, exact geometry checks and the [2,291-builder review table](asset-review.tsv). The release still uses WebGL 2 and the original wildlife detail.
+**Round 3.** [Street rendering and asset review](asset-optimization.md) covers the resize fix, reflection and wildlife trials, exact geometry checks and the [2,291-builder review table](asset-review.tsv). That release used WebGL 2 and the original wildlife detail.
 
 **Street investigation.** [Black flashes and street frame times](street-performance.md) includes the captured blank frame, a resize-order test and separate measurements of reflections, moving batches and characters.
 

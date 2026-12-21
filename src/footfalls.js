@@ -23,75 +23,6 @@ export const footfallUniforms = {
 };
 const { soleCount, soleBase, soleHeel, soleAxis, movingCount, movingView, movingCentre } = footfallUniforms;
 
-export const footfallShader = `
-uniform int soleCount,movingCount;
-uniform vec4 soleBase[${limit}],soleHeel[${2*limit}],soleAxis[${2*limit}],movingCentre[${limit}];
-uniform mat3 movingView;
-
-// Evaluate on the receiving surface itself, so the patch stops at a
-// step, a kerb or the edge of a table. The two ends of the sole can lift
-// independently. Distances are in metres at a grown person's scale.
-float soleLight(vec3 p,vec3 n){
- if(n.y<.52) return 1.;
- float occlusion=0.;
- for(int i=0;i<soleCount;i++){
-   vec4 base=soleBase[i];
-   vec3 q=(p-base.xyz)*base.w;
-   if(q.y<-.049||q.y>.065||dot(q.xz,q.xz)>.94) continue;
-   float shade=0.;
-   for(int j=0;j<2;j++){
-     vec3 heel=soleHeel[2*i+j].xyz;
-     vec4 axis=soleAxis[2*i+j];
-     float t=clamp(dot(p.xz-heel.xz,axis.xz)*axis.w,0.,1.);
-     vec3 d=(heel+axis.xyz*t-p)*base.w;
-     float lift=max(0.,d.y);
-     float r=length(d.xz);
-     float contact=1.-smoothstep(.025,.109+lift*.38,r);
-     float penumbra=1.-smoothstep(.029,.282+lift*.47,r);
-     // A raised foot can be resting on a low support. Never project
-     // its darkness onto a surface that rises above the tread.
-     float receiver=1.-smoothstep(.008,.027,-d.y);
-     shade=max(shade,(.69*contact+.27*penumbra)*exp(-lift*18.)*receiver);
-   }
-   occlusion=max(occlusion,shade*(1.-smoothstep(.025,.049,abs(q.y-.016))));
- }
- return 1.-occlusion*smoothstep(.52,.88,n.y);
-}
-
-// A surface in two silhouettes is in shade once. Compare before
-// filtering, including near the edge of each little orthographic view.
-float movingTap(ivec2 tile,vec2 texel,float ref){
- ivec2 c=tile+ivec2(floor(texel));
- vec2 f=fract(texel);
- float a=step(ref,texelFetch(shadowMapTex,c,0).r);
- float b=step(ref,texelFetch(shadowMapTex,c+ivec2(1,0),0).r);
- float d=step(ref,texelFetch(shadowMapTex,c+ivec2(0,1),0).r);
- float e=step(ref,texelFetch(shadowMapTex,c+ivec2(1,1),0).r);
- return mix(mix(a,b,f.x),mix(d,e,f.x),f.y);
-}
-float movingSun(vec3 p){
- if(movingCount==0) return 1.;
- vec3 light=movingView*p;
- float visibility=1.;
- const ivec2 size=ivec2(${actorWidth},${tileHeight});
- for(int i=0;i<movingCount;i++){
-   vec4 centre=movingCentre[i];
-   vec3 q=(light-centre.xyz)*centre.w;
-   if(q.z>1.||abs(q.x)>.69||abs(q.y)>.96) continue;
-   vec2 texel=(.5+.5*q.xy)*vec2(size)-.5;
-   ivec2 tile=ivec2(textureSize(shadowMapTex,0).x-size.x,i*size.y);
-   float ref=min(.999,.5-.5*q.z-.003);
-   // Four fixed taps. The shadow stays sharper at the shoe and
-   // softens further from the caster. Tiles are twice as tall as wide.
-   float radius=.62+.76*smoothstep(.35,3.,-q.z);
-   vec2 a=vec2(1.,.74)*radius,b=vec2(-.37,2.)*radius;
-   float lightHere=movingTap(tile,texel+a,ref)+movingTap(tile,texel-a,ref)
-                  +movingTap(tile,texel+b,ref)+movingTap(tile,texel-b,ref);
-   visibility=min(visibility,.25*lightHere);
- }
- return visibility;
-}`;
-
 const heel = new T.Vector3(), axis = new T.Vector3(), centre = new T.Vector3();
 function contact(rig, scale) {
   const i = soleCount.value++;
@@ -147,8 +78,8 @@ function silhouette(rig, scale) {
   }
 }
 
-const viewport = new T.Vector4(), scissor = new T.Vector4(), origin = new T.Vector3();
-export function paintFootfalls(renderer, shadow, sun, gain, native) {
+const origin = new T.Vector3();
+export function paintFootfalls(sun, gain, submit) {
   soleCount.value = movingCount.value = proxies.count = 0;
   view.lookAt(sun, origin, camera.up).transpose();
   movingView.value.setFromMatrix4(view);
@@ -161,20 +92,5 @@ export function paintFootfalls(renderer, shadow, sun, gain, native) {
     contact(rig, scale);
     if (gain > .001 && sun.y > 0) silhouette(rig, scale);
   }
-  if (native) return native(proxies, footfallUniforms);
-  if (!proxies.count) return;
-  proxies.instanceMatrix.needsUpdate = true;
-  const previous = renderer.getRenderTarget(), test = shadow.scissorTest;
-  viewport.copy(shadow.viewport);
-  scissor.copy(shadow.scissor);
-  shadow.viewport.set(shadow.width - actorWidth, 0, actorWidth, shadow.height);
-  shadow.scissor.copy(shadow.viewport);
-  shadow.scissorTest = true;
-  renderer.setRenderTarget(shadow);
-  if (!renderer.autoClear || !renderer.autoClearDepth) renderer.clearDepth();
-  renderer.render(proxies, camera);
-  shadow.viewport.copy(viewport);
-  shadow.scissor.copy(scissor);
-  shadow.scissorTest = test;
-  renderer.setRenderTarget(previous);
+  submit(proxies, footfallUniforms);
 }

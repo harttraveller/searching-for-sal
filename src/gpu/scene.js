@@ -25,6 +25,10 @@ export const modes = {
   CURTAINWALL: 54,
   CROWN: 55,
   FARLAND: 56,
+  GEESE: 59,
+  TUMBLER: 60,
+  AIRLINER: 61,
+  CONTRAIL: 62,
   GLASS: 38,
   GLAZE: 39,
   WIRED: 40,
@@ -53,6 +57,7 @@ export const modes = {
   METAL: 14,
 };
 export function modeOf(material) {
+  if (material.userData?.compartment) return 58;
   if (material.isMeshBasicMaterial) return 57;
   if (material.uniforms?.portrait) return 8;
   const defines = material.defines ?? {};

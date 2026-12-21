@@ -1,4 +1,5 @@
-import { passageFragment } from '../src/transit-light.js';
+import { cutawayMask } from '../src/photography.js';
+import { afterOpening } from '../src/gpu/visibility.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
@@ -239,6 +240,21 @@ test('sun-only residency stays out of both camera passes and hidden bundle membe
   assert.ok(eye.data.every((v) => v === 0));
 });
 
+test('diagnostics retain the submitted mesh and instance counts during asynchronous readback', (t) => {
+  const { view, mesh, run } = stage(t);
+  const eye = view('eye');
+  const wall = mesh(3), pane = mesh(1, true), table = mesh(2);
+  run(eye, 1);
+  const shot = eye.inspectDraws(true);
+  wall.visible = false;
+  run(eye, 2);
+  assert.deepEqual(shot.meshes, [wall, pane, table]);
+  assert.deepEqual([...shot.counts], [3, 1, 2]);
+  const next = eye.inspectDraws(false);
+  assert.equal(next.meshes, null);
+  assert.deepEqual([...next.counts], [0, 1, 2]);
+});
+
 test('two view orders preserve physical slot offsets without indirect first-instance support', (t) => {
   const { state, view, mesh, run } = stage(t, false);
   state.mode = 'direct';
@@ -435,9 +451,9 @@ test('the special pipeline follows transport flags, actor paint, blend state and
     uniforms: { portrait: { value: null }, personal: { value: null }, smile: { value: 0 }, glance: { value: 0 }, time: { value: 1 } },
   });
   const tunnel = mesh();
-  const transit = new T.ShaderMaterial({ fragmentShader: passageFragment });
+  const transit = new T.ShaderMaterial({ defines: { PASSAGE: true } });
   tunnel.material = transit;
-  mesh(1, true).material.fragmentShader = passageFragment;
+  mesh(1, true).material.defines.PASSAGE = true;
   const paving = mesh();
   paving.material = new T.ShaderMaterial({ defines: { GROUND: 1 } });
   const programs = (frame) => run(mirror, frame).passes.at(-1).calls.map((c) => c.program);
@@ -446,6 +462,64 @@ test('the special pipeline follows transport flags, actor paint, blend state and
   paving.material = transit;
   assert.deepEqual(programs(2), ['figures', 'covered', 'figures', 'alpha']);
   assert.equal(run(mirror, 3).stats.recorded, 0);
+});
+
+test('the flocks and jet use animated shading, with the fading trails drawn last', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.pipelines.figures = 'figures';
+  const eye = view('eye');
+  mesh(1, true).material.defines.CONTRAIL = 1;
+  mesh().material.defines.GEESE = 1;
+  const dusk = { value: 0.25 }, fade = { value: 0.5 };
+  mesh().material = new T.ShaderMaterial({ defines: { TUMBLER: 1 }, uniforms: { dusk } });
+  mesh().material = new T.ShaderMaterial({ defines: { AIRLINER: 1 }, uniforms: { fade } });
+  for (const frame of [1, 2]) {
+    const calls = run(eye, frame).passes.at(-1).calls;
+    const offsets = calls.map(c => c.offset / 20 * DRAW_WORDS);
+    const floats = new Float32Array(eye.data.buffer);
+    assert.deepEqual(calls.map(c => c.program), ['figures', 'figures', 'figures', 'alpha']);
+    assert.deepEqual(offsets.map(i => eye.data[i + 13]), [59, 60, 61, 62]);
+    assert.equal(floats[offsets[1] + 16], dusk.value);
+    assert.equal(floats[offsets[2] + 16], fade.value);
+    dusk.value += 0.25;
+    fade.value += 0.25;
+  }
+});
+
+test('a cutaway opens after the wall and before the bay, lid and glass, including when paired', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  state.pipelines.cutaway = 'cutaway';
+  state.pipelines.figures = 'figures';
+  // Insert in reverse order, including a sealed bay with its own lights.
+  mesh(1, true);
+  const lid = mesh();
+  lid.renderOrder = 7;
+  const bay = mesh();
+  bay.material.userData.compartment = [1, 2];
+  bay.material.defines.FLEECE = 1;
+  bay.renderOrder = 6;
+  let open = true;
+  const mask = cutawayMask(new T.PlaneGeometry(), () => open);
+  mask.visible = true;
+  state.scene.add(mask);
+  const wall = mesh();
+  wall.name = 'box:white:slab:street';
+  for (const paired of [false, true]) {
+    state.pairedEye = paired;
+    const eye = view('eye');
+    const passes = run(eye, paired ? 3 : 1).passes;
+    const repeat = (expected) => paired ? [...expected, ...expected] : expected;
+    assert.deepEqual(passes[0].calls.map((c) => c.program), repeat(['blocker']));
+    const calls = passes[1].calls;
+    assert.deepEqual(calls.map((c) => c.program), repeat(['covered', 'cutaway', 'figures', 'covered', 'alpha']));
+    const offset = calls[2].offset / 20 * DRAW_WORDS;
+    assert.ok(eye.data[offset + 15] & afterOpening);
+    assert.deepEqual([...new Float32Array(eye.data.buffer, (offset + 16) * 4, 3)], [1, 2, 1]);
+    open = false;
+    assert.ok(!run(eye, paired ? 4 : 2).passes.at(-1).calls.some((c) => c.program === 'cutaway'));
+    open = true;
+  }
 });
 
 test('only guaranteed coverage draws use the vertex-only depth prepass', (t) => {

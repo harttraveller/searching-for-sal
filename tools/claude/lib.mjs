@@ -29,13 +29,7 @@ const CHROME =
     '/opt/pw-browsers/chromium',
   ].find((file) => existsSync(file));
 const mac = process.platform === 'darwin';
-// A cloud session has no GPU. Of the software renderers its Chromium offers,
-// Mesa's lavapipe builds the world fastest (about 50 s once its shaders are
-// cached, against 80 s) and draws a 960 by 540 frame in about 3 s, the same
-// as the others. Set CLAUDE_WEBGL_RENDERER to choose another.
-if (!mac && existsSync('/opt/lavapipe/use-lavapipe.sh'))
-  process.env.CHROMIUM_WEBGL_RENDERER = process.env.CLAUDE_WEBGL_RENDERER || 'lavapipe-patched';
-// How long to wait for the world to be built. Seconds on a Mac, minutes here.
+// The game requires a hardware WebGPU adapter on the review host.
 export const patience = mac ? 180000 : 900000;
 let PORT = Number(process.env.CLAUDE_CDP_PORT || 9333);
 // The browser's own profile: caches and local history, never project
@@ -223,13 +217,8 @@ export async function startChrome({ width = 1600, height = 900 } = {}) {
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${PROFILE}`,
     `--window-size=${width},${height}`,
-    // Metal on a Mac. Elsewhere there is usually no GPU, and the software
-    // renderer draws the same picture many times more slowly.
-    mac ? '--use-angle=metal' : '--use-angle=swiftshader',
     ...(mac ? [] : ['--no-sandbox', '--disable-dev-shm-usage']),
     '--enable-gpu',
-    '--ignore-gpu-blocklist',
-    '--enable-unsafe-swiftshader',
     '--autoplay-policy=no-user-gesture-required',
     '--mute-audio',
     '--allow-file-access-from-files',
@@ -258,15 +247,13 @@ export async function connect() {
   const browser = await puppeteer.connect({
     browserURL: `http://127.0.0.1:${PORT}`,
     defaultViewport: null,
-    // One call into the page can take minutes on a software renderer.
+    // A long sequence of camera moves can take minutes.
     protocolTimeout: mac ? 180000 : 1800000,
   });
   return browser;
 }
 // Wait until a test run in the page is true, asking from this side every
-// half second. Puppeteer's own waitForFunction polls from inside the page,
-// and under a software renderer, where the page is busy drawing, it was
-// seen to answer seven minutes late.
+// half second. Avoid delaying the wait inside a busy render loop.
 // A browser can be stopped under a tool (to free memory, or to give its
 // slot to another checkout). Say so at once instead of waiting on it.
 const gone = (page) => page.__crashed || page.isClosed() || !(page.browser().connected ?? page.browser().isConnected?.() ?? true);
@@ -275,6 +262,8 @@ export async function until(page, test, timeout = patience) {
   for (const end = Date.now() + timeout; ; ) {
     if (gone(page)) throw Error(left);
     if (await page.evaluate(test).catch(() => false)) return;
+    const failure = await page.evaluate(() => document.querySelector('#loading.graphics-error')?.innerText).catch(() => null);
+    if (failure) throw Error(failure);
     if (Date.now() > end) throw Error('Waited ' + Math.round(timeout / 1000) + ' s for the page');
     await new Promise((r) => setTimeout(r, 500));
   }
@@ -293,15 +282,18 @@ async function loaded(page) {
       page
         .evaluate(() => {
           const l = document.querySelector('#loading');
-          return { ready: !!(window.claude && window.claude.ready() && !l), text: l ? l.textContent : '' };
+          return { ready: !!(window.claude && window.claude.ready() && !l), text: l?.innerText ?? '', failed: l?.classList.contains('graphics-error') };
         })
         .catch(() => null),
-      new Promise((r) => setTimeout(r, 30000)),
+      // A successful WebGPU check must not hold the CLI open for another
+      // thirty seconds while the losing timeout is still pending.
+      new Promise((r) => setTimeout(r, 30000).unref()),
     ]);
     if (s) heard = Date.now();
     else if (Date.now() - heard > 240000)
       throw Error('The page has not answered for four minutes while loading (was part of its browser killed for memory?). Run this again.');
     if (s?.ready) return;
+    if (s?.failed) throw Error(s.text);
     if (s && /Could not build/.test(s.text)) throw Error('The page could not build the world. ' + s.text.slice(0, 500));
     if (s && s.text !== last) (last = s.text), (moved = Date.now());
     if (page.__fault && Date.now() - Math.max(moved, page.__fault.at) > 90000)

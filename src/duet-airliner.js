@@ -15,7 +15,7 @@
 // at 330 m, and its 230 m/s becomes about 7.5 m/s. Everything here is in
 // those shrunk units, measured from the middle of the block.
 import * as T from 'three';
-import { eye, scene, solarTime, sun } from './render.js';
+import { eye, scene, solarTime } from './render.js';
 import { variation } from './street-trees.js';
 
 const { sin, cos, exp, sqrt, min, max, abs, floor, hypot } = Math;
@@ -239,37 +239,22 @@ function mergeAll(list) {
   for (const g of list) {
     const n = g.index ? g.toNonIndexed() : g;
     if (!n.attributes.normal) n.computeVertexNormals();
-    const c = new T.Color(g.userData.tone ?? 0xffffff);
-    for (let j = 0; j < n.attributes.position.count; j++) tones.push(c.r, c.g, c.b);
+    // One 24-bit sRGB value fits exactly in a float. Decode it once per vertex.
+    for (let j = 0; j < n.attributes.position.count; j++) tones.push(g.userData.tone ?? 0xffffff, 0);
     pos.push(...n.attributes.position.array);
     nor.push(...n.attributes.normal.array);
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
-  g.setAttribute('paint', new T.Float32BufferAttribute(tones, 3));
+  g.setAttribute('uv', new T.Float32BufferAttribute(tones, 2));
   return g;
 }
 
 const bodyMaterial = new T.ShaderMaterial({
   side: T.DoubleSide,
-  uniforms: { sun: { value: sun }, fade: { value: 1 } },
-  vertexShader: `attribute vec3 paint; varying vec3 C; varying vec3 N;varying vec3 W;
-void main(){C=paint;N=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader: `uniform vec3 sun;uniform float fade;varying vec3 C; varying vec3 N;varying vec3 W;
-void main(){
- vec3 n=normalize(N);vec3 v=normalize(cameraPosition-W);
- if(dot(n,v)<0.)n=-n;
- // The low sun from the side, the blue sky from above, the warm haze below.
- float key=max(0.,dot(n,sun));
- vec3 c=vec3(.6,.6,.64)*(.16+.3*max(0.,n.y))+vec3(1.,.79,.55)*key*1.05+vec3(.52,.38,.3)*.25*max(0.,-n.y);
- c*=C;
- c+=vec3(1.,.9,.75)*pow(max(0.,dot(reflect(-sun,n),v)),40.)*2.4;
- // Seven miles of air between: the speck takes on the colour of the sky.
- vec3 sky=vec3(.46,.58,.76);
- c=mix(sky,c,.62*fade);
- gl_FragColor=vec4(c,1.);
-}`,
+  defines: { AIRLINER: 1 },
+  uniforms: { fade: { value: 1 } },
 });
 
 // ---- The trails: two ribbons, one per engine, turned to face the eye.
@@ -277,7 +262,7 @@ const N = 96;
 function ribbon() {
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.BufferAttribute(new Float32Array(N * 2 * 3), 3).setUsage(T.DynamicDrawUsage));
-  g.setAttribute('edge', new T.BufferAttribute(new Float32Array(N * 2 * 2), 2).setUsage(T.DynamicDrawUsage));
+  g.setAttribute('uv', new T.BufferAttribute(new Float32Array(N * 2 * 2), 2).setUsage(T.DynamicDrawUsage));
   const index = [];
   for (let i = 0; i < N - 1; i++) {
     const a = i * 2;
@@ -293,22 +278,7 @@ const trailMaterial = new T.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   side: T.DoubleSide,
-  uniforms: { sun: { value: sun } },
-  vertexShader: `attribute vec2 edge;varying vec2 E;varying vec3 W;
-void main(){E=edge;vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
-  fragmentShader: `uniform vec3 sun;varying vec2 E;varying vec3 W;
-void main(){
- // E.x runs across the trail, E.y is how much of it is left.
- float body=1.-E.x*E.x;
- float a=body*E.y;
- vec3 v=normalize(W-cameraPosition);
- float toward=max(0.,dot(v,sun));
- // Ice lit by a sun that has nearly set for the street but not for it:
- // gold toward the sun, rose and lilac in the other direction.
- vec3 c=mix(vec3(1.,.84,.8),vec3(1.,.88,.66),toward*toward);
- c=mix(vec3(.78,.74,.84),c,.6+.4*E.y);
- gl_FragColor=vec4(c,a*.9);
-}`,
+  defines: { CONTRAIL: 1 },
 });
 
 // The anti-collision lights: a red beacon and the white wingtip strobes,
@@ -317,10 +287,6 @@ const lightMaterial = new T.ShaderMaterial({
   transparent: true,
   depthWrite: false,
   blending: T.AdditiveBlending,
-  uniforms: {},
-  vertexShader: `attribute vec4 tone;varying vec4 C;
-void main(){C=tone;gl_PointSize=2.+tone.a*1.5;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-  fragmentShader: `varying vec4 C;void main(){vec2 d=gl_PointCoord-.5;float f=1.-smoothstep(.15,.5,length(d));gl_FragColor=vec4(C.rgb*C.a*f,1.);}`,
 });
 
 export function airliner() {
@@ -360,7 +326,7 @@ export function airliner() {
   };
   function trail(f, mesh, t, s, offset, eye) {
     const pos = mesh.geometry.attributes.position.array,
-      edge = mesh.geometry.attributes.edge.array;
+      edge = mesh.geometry.attributes.uv.array;
     // Ages are spaced closer near the aircraft, where the line is fine.
     const oldest = min(t - f.at, f.life * 4);
     if (f.life === 0 || oldest <= 0.4) {
@@ -412,7 +378,7 @@ export function airliner() {
       edge[e + 3] = left;
     }
     mesh.geometry.attributes.position.needsUpdate = true;
-    mesh.geometry.attributes.edge.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
   }
   // Something has to be asked to draw every frame even when the sky is
   // empty, so the flight is placed from an empty mesh that is always on.

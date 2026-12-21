@@ -1,14 +1,14 @@
 # Playing and measuring the WebGPU build
 
-Run `npm run build:webgpu` from the root and open `.local/webgpu.html` in a hardware-accelerated browser. The portable HTML includes its assets. Use a secure browser context (localhost also works). Add `?webgl` to force the original renderer. A normal `npm run build` still produces the WebGL 2 release. See the [experiment log](../../notes/webgpu-parity.md) for performance and quality limits.
+Run `npm run build` and open `index.html` in a hardware-accelerated WebGPU browser. The portable HTML includes its assets. The local build alias `npm run build:webgpu` writes the same game to `.local/webgpu.html`. See the [migration report](../../notes/webgpu-independent.md).
 
-This build requires working WebGL 2 for the underlying game. A missing WebGPU adapter, a device loss or a renderer error returns to WebGL. In a development console, `window.salGPU?.stats` shows the most recent native frame. A missing object means WebGL. A hidden GPU canvas indicates a temporary cutaway using the original depth masks. Triggering `await salGPU.inspect()` reads the per-view indirect counts and can stall. Use it outside timing runs.
+The game checks the adapter, device and canvas before building the world. It displays instructions if WebGPU is unavailable and offers a reload on device loss. All cutaways use the same canvas. In a development console, `window.salGPU?.stats` shows the most recent frame. Invoking `await salGPU.inspect()` reads per-view indirect counts and can stall. Use it outside timing runs.
 
 Run `node build.mjs --test --webgpu` and open `.local/test-webgpu.html?check` for the game's collision, route, tagging and pose checks. Verify that `window.salGPU?.stats?.frame` advances after the checks. Also exercise movement, changes of size, zoom and resizing in the playable build. Run the automated suites with `node --test tools/profile/test.mjs tools/profile/gpu-meter.test.mjs tools/asset-lab/*.test.mjs tests/*.mjs`.
 
 ## Compare moving reflections
 
-On the experimental branch, use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The WebGL path and the other WebGPU modes are unchanged.
+On the experimental branch, use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.
 
 Run each of the following with a new output directory. Check `stats.reused` and the frame counters for the view names. The first five frames after a camera jump draw fresh reflections. A short capture or a fast pan can miss the experiment entirely.
 
@@ -26,11 +26,11 @@ The playable WebGPU build uses native four-sample antialiasing. Open the experim
 
 ```sh
 node tools/profile/sample-grid.mjs
-node tools/profile/live-gpu.mjs --modes webgl,prepass --paired --capture-only --frames 6 --views tools/profile/replay.json
+node tools/profile/live-gpu.mjs --modes prepass --paired --capture-only --frames 6 --views tools/profile/replay.json
 node tools/profile/live-gpu.mjs --modes prepass --paired --frames 180 --step-ms 16.666667 --views street,walk,street-repeat
 ```
 
-The grid probe reports the actual WebGL sample count, differing pixels for red coverage, RGB color, quantized 8-bit depth and the depth silhouette, plus the sum of absolute green and blue errors. These are synthetic edges before lighting. Other adapters can return different WebGL sample counts or locations. Always follow with the full game replay at the same dimensions and clock. Check the `paired` flag in the report. The profiler checks that the renderer used the requested sampling mode. Leave off `--paired` when measuring the default.
+The optional grid probe runs a synthetic WebGL comparison outside the game. It reports the actual WebGL sample count, differing pixels for red coverage, RGB color, quantized 8-bit depth and the depth silhouette, plus the sum of absolute green and blue errors. These are synthetic edges before lighting. Other adapters can return different WebGL sample counts or locations. Always follow with the full game replay at the same dimensions and clock. Check the `paired` flag in the report. The profiler checks that the renderer used the requested sampling mode. Leave off `--paired` when measuring the default.
 
 ## Repeat a route without reloading
 
@@ -44,25 +44,25 @@ node tools/profile/live-gpu.mjs --modes prepass --gpu-meter --frames 45 --step-m
 
 Use the [profiler prerequisites](README.md). The live profiler creates one temporary build per invocation and opens a fresh page for each mode in the same browser. An explicit `--out` directory must be new. The default location is under `.local/gpu-work`.
 
-Chrome runs headless by default. Use `--browser firefox` for a visible Firefox window and keep the page visible during replay. Set `SAL_FIREFOX` or `CLAUDE_CHROME` to the browser executable if needed. All modes require hardware WebGL 2. Use `--modes webgl` alone when WebGPU is unavailable. A requested WebGPU mode fails if the renderer falls back to WebGL.
+Chrome runs headless by default. Use `--browser firefox` for a visible Firefox window and keep the page visible during replay. Set `SAL_FIREFOX` or `CLAUDE_CHROME` to the browser executable if needed. Current modes require a hardware WebGPU device. Prefer comparing existing captures via `live-diff.mjs`. Only the optional historical comparison needs an archived profiler build with `--webgl-reference /path/to/old/exact.html --modes webgl,prepass`. This starts the old renderer on a separate page and can trigger its full shader compilation. Avoid running it on a machine with startup or responsiveness issues.
 
-For timing, compare the original renderer and WebGPU on the same browser and machine. Run each browser separately. The profiler defaults to `frustum,hiz`. Select `prepass` explicitly for the playable default.
+For timing, compare builds with matching modes on the same browser and machine. Run each browser separately. The profiler defaults to `frustum,hiz`. Select `prepass` explicitly for the playable default.
 
 ```sh
-node tools/profile/live-gpu.mjs --modes webgl,prepass --frames 180 --step-ms 16.666667 --views street,threshold,walk,mail,flat-night,street-repeat
-node tools/profile/live-gpu.mjs --browser firefox --modes webgl,prepass --frames 180 --step-ms 16.666667 --views street,threshold,walk,mail,flat-night,street-repeat
+node tools/profile/live-gpu.mjs --modes prepass --frames 180 --step-ms 16.666667 --views street,threshold,walk,mail,flat-night,street-repeat
+node tools/profile/live-gpu.mjs --browser firefox --modes prepass --frames 180 --step-ms 16.666667 --views street,threshold,walk,mail,flat-night,street-repeat
 node tools/profile/live-gpu.mjs --size 1920x1080 --modes prepass --frames 180 --step-ms 16.666667 --views street,walk,street-repeat
 node tools/profile/live-gpu.mjs --modes physical,hiz --frames 100 --views walk,street
 ```
 
 | Mode | What changes |
 | --- | --- |
-| `webgl` | Force the original WebGL renderer in the same build with `?webgl`. |
+| `webgl` | Archived builds only. Requires `--webgl-reference`. |
 | `direct` | Encode indirect commands each frame. Use every instance in the CPU-selected ranges. |
 | `bundle` | Cache opaque commands and reuse sorted transparent commands while their ordering stays valid. Keep the same instance ranges. |
 | `frustum` | Also compact individual instances against each camera in compute. |
 | `hiz` | Add current-frame hierarchical depth rejection. Defer lighting large opaque objects in planar reflections. Use `?hiz` to compare without an early depth pass for the eye. |
-| `prepass` | Also defer lighting in the main camera and the street cube. Default in the playable experiment. Only the main camera uses four coverage samples. |
+| `prepass` | Also defer lighting in the main camera and the street cube. Default in the game. Only the main camera uses four coverage samples. |
 | `physical` | Like `hiz`, with the original distance pass that moves entire transforms and tints. |
 
 Every mode runs the live game with its renderer's lighting, reflections, exposure and post-processing. The [older geometry test](webgpu.md) is a separate unlit benchmark.
@@ -98,30 +98,30 @@ node tools/profile/live-gpu.mjs --modes prepass --frames 90 --step-ms 16.666667 
 
 ## Check pixels separately
 
-For indoor lighting, include the [Brass & Bell replay](lighting.json). Compare the cast shadows behind the jars and lamp arm, highlights on the shade and desk, and shade under the workbench with the [lighting report](../../notes/webgpu-lighting.md). Both WebGPU modes share the local lighting shader, so comparing them alone can miss the regression.
+For indoor lighting, include the [Brass & Bell replay](lighting.json). Compare the cast shadows behind the jars and lamp arm, highlights on the shade and desk, and shade under the workbench with the [lighting report](../../notes/webgpu-lighting.md). The WebGPU modes share the local lighting shader, so comparing them alone can miss the regression.
 
 ```sh
-node tools/profile/live-gpu.mjs --modes webgl,prepass --capture-only --frames 3 --views tools/profile/lighting.json
+node tools/profile/live-gpu.mjs --modes prepass --capture-only --frames 3 --views tools/profile/lighting.json
 node tools/profile/workbench.mjs "$LIGHTING_CAPTURE"
 ```
 
-Set `LIGHTING_CAPTURE` to the directory printed by the first command. The second command checks the pose, step size, resolution, matched controls and saved canvas hashes. It measures two tabletop strips on step three, one in direct light and one in the shadow of the lamp arm. Compare the two readings and their difference with WebGL. On the M2 Max, a missing shadow produced a contrast of −1.4. The restored version and WebGL both produced 50.1. The full pixel comparison is still required.
+Set `LIGHTING_CAPTURE` to the directory printed by the first command. The second command checks the pose, step size, resolution, matched controls and saved canvas hashes. It measures two tabletop strips on step three, one in direct light and one in the shadow of the lamp arm. Compare the two readings and their difference against a saved reference. On the M2 Max, a missing shadow produced a contrast of −1.4. The restored version and WebGL both produced 50.1. The full pixel comparison is still required.
 
 Timed runs compare only the final browser screenshot per view. Use `--capture-only` for a canvas and a screenshot at **every step**. It defaults to three steps and omits timing. The first mode is the reference for all others.
 
 ```sh
-node tools/profile/live-gpu.mjs --modes webgl,prepass --capture-only --frames 6 --views tools/profile/replay.json
-node tools/profile/live-gpu.mjs --browser firefox --modes webgl,prepass --capture-only --frames 6 --views tools/profile/ground.json
+node tools/profile/live-gpu.mjs --modes prepass --capture-only --frames 6 --views tools/profile/replay.json
+node tools/profile/live-gpu.mjs --browser firefox --modes prepass --capture-only --frames 6 --views tools/profile/ground.json
 node tools/profile/live-gpu.mjs --modes direct,prepass --capture-only --frames 4 --views tools/profile/cameras.json
 ```
 
-Use `webgl,prepass` for renderer parity and `direct,prepass` to isolate visibility changes within WebGPU. Repeat the relevant suites on each target browser. The [ground suite](ground.json) covers pavement at 7 cm and 8 mm, road surfaces, paint, indoor wood and a threshold, including 9× zoom on selected surfaces. Pass the JSON path for this suite. Named views come from [replay.json](replay.json).
+Use saved WebGL captures for renderer parity and `direct,prepass` to isolate visibility changes within WebGPU. Repeat the relevant suites on each target browser. The [ground suite](ground.json) covers pavement at 7 cm and 8 mm, road surfaces, paint, indoor wood and a threshold, including 9× zoom on selected surfaces. Pass the JSON path for this suite. Named views come from [replay.json](replay.json).
 
 Pair rows by zero-based `view` and one-based `step`. The profiler checks matching replay controls between modes. For each candidate row inspect both comparisons.
 
 | Output | What it checks |
 | --- | --- |
-| `canvas`, `canvasHash`, `image.sameCanvas` | Game canvas before browser composition, normalized to top-down RGBA. The file ends in `-canvas.png`. WebGL also keeps the bottom-up `rgba` hash used by `run.mjs --exact`, whose steps start at 0. |
+| `canvas`, `canvasHash`, `image.sameCanvas` | Game canvas before browser composition, normalized to top-down RGBA. The file ends in `-canvas.png`. Current `run.mjs --exact` also reads top-down RGBA. Its steps start at 0. |
 | `image`, `screen` | Browser screenshot including overlays. The PNG comparison counts RGB differences. The `screen` hash includes alpha. |
 
 **Claim pixel identity only for tested steps where every pair matches.** Require equal dimensions and quality, `image.sameCanvas === true`, zero `canvas.changed` and `image.changed`, and equal `screen` hashes throughout. A successful command records differences even when this criterion fails. Repeat the unchanged control to check stability. If the canvas matches but the screenshot differs, inspect overlays and presentation. If the canvas differs, inspect the renderer even if composition hides the change. Report the affected views, `changed`, `max` and `meanAbsoluteChannelError` for both outputs. Small errors or a visually convincing image still fall short of pixel identity.

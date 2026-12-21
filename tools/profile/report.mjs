@@ -62,9 +62,9 @@ export function summary({ build, wallMs, startup, scenes, delta }) {
       s.over20ms + '/' + s.interval.n + ' over 20 ms, ' + s.over34ms + ' over 34 ms',
       'p95 callback ' + fmt(s.work.p95) + ' ms, GPU ' + (s.gpu ? fmt(s.gpu.p95) + ' ms (' + s.gpu.n + ' samples)' : 'unavailable'),
       'p95 ms by system  ' + s.parts.slice(0,6).map(p => p.name + ' ' + fmt(p.p95)).join(', '),
-      'Mean calls / triangles / submission ms per frame');
+      'Mean indirect commands / candidate triangles / draw CPU ms per frame');
     for (const p of s.passes) lines.push('  ' + p.name + '  ' + [p.calls.mean,p.triangles.mean,p.ms.mean].map(fmt).join(' / '));
-    lines.push('MB  ' + ['heap','textures','buffers','targets','imageBytes','audio'].map(k => k + ' ' + mb(m[k])).join(', '),
+    lines.push('MB  ' + ['heap','textures','buffers','imageBytes','audio'].map(k => k + ' ' + mb(m[k])).join(', '),
       'CPU self samples', cpu(scene.cpu));
   }
   if (delta) lines.push('', 'Change vs baseline (current minus previous). Review both PNGs.', JSON.stringify(delta, (k,v) => typeof v === 'number' ? +v.toFixed(3) : v, 2));

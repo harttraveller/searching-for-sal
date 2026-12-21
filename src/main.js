@@ -1,3 +1,4 @@
+import { requestGraphics } from './gpu/device.js';
 import { platformName, inLocal } from './survey.js';
 import { stationWorks } from './station.js';
 import { bulletin } from './homes/channel.js';
@@ -47,7 +48,7 @@ import { pigeons } from './pigeons.js';
 import { claudecode } from './claudecode.js';
 import { streetScale } from './grains.js';
 import * as T from 'three';
-import { scene, eye, renderer, preload, finish, warm, draw, solids, reflections, startGPU } from './render.js';
+import { scene, eye, setResolution, preload, finish, prepareLighting, draw, solids, startGPU } from './render.js';
 import { block, lights } from './block.js';
 import { shops } from './shops.js';
 import { street, streetHides } from './street.js';
@@ -826,8 +827,7 @@ function drawView() {
   if (resizePending) resize();
   const stepBack = peep.on && peep.aim();
   try {
-    // The lens composites from the WebGL framebuffer after this draw.
-    draw(clock, !!stepBack);
+    draw(clock);
   } finally {
     if (stepBack) stepBack();
   }
@@ -968,10 +968,9 @@ function tag(u = 0, v = 0) {
 function resize() {
   eye.aspect = innerWidth / innerHeight;
   eye.updateProjectionMatrix();
-  renderer.setPixelRatio(
+  setResolution(innerWidth, innerHeight,
     Math.min(devicePixelRatio, Math.sqrt(2150000 / (innerWidth * innerHeight))) * quality,
   );
-  renderer.setSize(innerWidth, innerHeight, false);
   resizePending = false;
 }
 // A fault in one part of a frame costs that part, never the picture or the
@@ -987,6 +986,7 @@ function attempt(part, run) {
   }
 }
 function frame(now) {
+  if (graphicsFailed) return;
   const dt = clamp((now - last) * 0.001, 0, 0.075);
   try {
     if (!paused && !document.hidden) {
@@ -1327,10 +1327,7 @@ stick.onlostpointercapture = () => {
   $('#stick div').style.transform = '';
 };
 // Building the block takes long enough to need a bar. The work stops
-// between stages so the page can draw it. Each stage has its share of the
-// whole wait. On a machine with a graphics card most of a first visit goes
-// on compiling shaders, so 'Light and shadow' has the largest share, and
-// reports its own progress one program at a time.
+// between stages so the page can draw it.
 const bar = $('#loading b'),
   stageName = $('#loading small');
 const filled = (f) => (bar.style.transform = 'scaleX(' + clamp(f, 0, 1).toFixed(3) + ')');
@@ -1344,7 +1341,48 @@ const breathe = () =>
     });
   });
 const buildTimes = [];
+// A failed adapter check should cost the visitor no world construction.
+// Keep the message available after startup too, including device loss.
+let graphicsFailed = false;
+function graphicsError(error, unsupported = false) {
+  if (graphicsFailed) return;
+  graphicsFailed = true;
+  ready = false;
+  paused = true;
+  audio.pause(true);
+  if (document.pointerLockElement) document.exitPointerLock();
+  if (menu.open) menu.close();
+  const panel = $('#loading') ?? document.body.appendChild(document.createElement('div'));
+  panel.id = 'loading';
+  panel.setAttribute('role', 'alert');
+  panel.className = 'graphics-error';
+  const wrap = document.createElement('div');
+  const title = document.createElement('p');
+  title.textContent = unsupported ? 'WebGPU is required' : 'Could not draw Hudson Street';
+  const detail = document.createElement('small');
+  detail.textContent = unsupported
+    ? 'Please use a browser with WebGPU and hardware acceleration enabled. Try a recent version of Chrome or Edge.'
+    : error.message + ' Reload the page to try again.';
+  const retry = document.createElement('button');
+  retry.textContent = 'Reload';
+  retry.onclick = () => location.reload();
+  wrap.append(title, detail, retry);
+  panel.replaceChildren(wrap);
+  retry.focus();
+  console.error(error);
+}
 async function init() {
+  stageName.textContent = 'Checking WebGPU';
+  let graphics;
+  try {
+    graphics = await requestGraphics(view, graphicsError);
+  } catch (error) {
+    graphicsError(error, true);
+    throw error;
+  }
+  const maxTextureSize = graphics.device.limits.maxTextureDimension2D;
+  let lightViews;
+
   $('.avatar img').src = art.sal;
   listenTo(audio);
   lineSetup({ fits, footing, audio, notify });
@@ -1378,14 +1416,13 @@ async function init() {
         indexBlock();
       },
     ],
-    ['Putting it all in place', 9, finish],
-    ['Light and shadow', 60, (part) => warm(part, breathe)],
+    ['Putting it all in place', 9, () => finish(maxTextureSize)],
+    ['Light and shadow', 2, () => (lightViews = prepareLighting(maxTextureSize))],
     [
       'The neighbors',
-      13,
+      5,
       () => {
         atmosphere();
-        reflections();
         updateStreet = animateStreet();
         wire(lights, setGlint);
         markRoute = lastSteps();
@@ -1393,10 +1430,19 @@ async function init() {
         updateDetails(0);
         sal = person('sal', 1.73, 0, 0, 0);
         lens.subject = sal;
-        ready = true;
+      },
+    ],
+    [
+      'Lighting Hudson Street',
+      10,
+      async () => {
+        await startGPU(graphics, lightViews);
+        lightViews = null;
+        if (graphicsFailed) return;
         resize();
         newRound(0);
         draw(0);
+        await window.salGPU.device.queue.onSubmittedWorkDone();
       },
     ],
   ];
@@ -1406,6 +1452,7 @@ async function init() {
     stageName.textContent = name;
     await breathe();
     const began = performance.now();
+    if (graphicsFailed) return;
     await work(async (part) => {
       filled((done + share * part) / whole);
       await breathe();
@@ -1415,13 +1462,8 @@ async function init() {
     buildTimes.push([name, Math.round(performance.now() - began)]);
   }
   await breathe();
-  if (typeof SAL_WEBGPU !== 'undefined' && SAL_WEBGPU) {
-    const fallback = () => notify(
-      'Running in WebGL. To use WebGPU, try a Chromium browser with hardware acceleration and a WebGPU adapter.',
-      12000,
-    );
-    if (await startGPU(fallback)) draw(0);
-  }
+  if (graphicsFailed) return;
+  ready = true;
   buildTimes.push(['In all', Math.round(performance.now())]);
   $('#loading').remove();
   openCard(matchMedia('(pointer:coarse)').matches);
@@ -1430,7 +1472,4 @@ async function init() {
   requestAnimationFrame(frame);
 }
 const gameReady = init();
-gameReady.catch((e) => {
-  $('#loading').textContent = 'Could not build the street. ' + e.message;
-  console.error(e);
-});
+gameReady.catch(graphicsError);

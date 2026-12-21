@@ -42,7 +42,7 @@ function reduce(sheet) {
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(c, 0, 0, scratch.width, scratch.height);
   // The two dense lettering sheets take tens of milliseconds to paint.
-  // Keep their original canvases in the experiment. The thumbnails still
+  // Keep their original canvases for reuse. The thumbnails still
   // go through the same high-quality resampling as every other print.
   if (sheet.cacheBoth) {
     sheet.full = c;
@@ -84,8 +84,7 @@ export function readNearby(eye, reading) {
     }
     if (near === sheet.wide) continue;
     sheet.wide = near;
-    // WebGL needs to release the old size. WebGPU can reuse the
-    // allocation the next time the player crosses the reading radius.
+    // Tell the texture cache to retain this allocation for later reuse.
     sheet.texture.userData.switchingPrint = true;
     try {
       sheet.texture.dispose();

@@ -16,7 +16,6 @@ import * as T from "three";
 import {
   scene,
   solarTime,
-  sun,
   line,
   plane,
   group,
@@ -81,8 +80,7 @@ const home = (() => {
 // flap or fold it; 'tone' picks the colour of the part.
 function tumbler() {
   const pos = [],
-    wing = [],
-    tone = [];
+    wingTone = [];
   const tri = (a, b, c, w, k) => {
     for (const [p, ww] of [
       [a, w[0]],
@@ -90,8 +88,7 @@ function tumbler() {
       [c, w[2]],
     ]) {
       pos.push(...p);
-      wing.push(ww);
-      tone.push(k);
+      wingTone.push(ww, k);
     }
   };
   const flat = [0, 0, 0];
@@ -181,78 +178,29 @@ function tumbler() {
   }
   const g = new T.BufferGeometry();
   g.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute("wing", new T.Float32BufferAttribute(wing, 1));
-  g.setAttribute("tone", new T.Float32BufferAttribute(tone, 1));
+  g.setAttribute("uv", new T.Float32BufferAttribute(wingTone, 2));
   return g;
 }
 
 const material = new T.ShaderMaterial({
   side: T.DoubleSide,
-  uniforms: {
-    time: { value: 0 },
-    sun: { value: sun },
-    dusk: { value: 0 },
-  },
-  vertexShader: `attribute float wing;attribute float tone;attribute vec4 beat;
-attribute vec3 coat;attribute vec3 mark;
-uniform float time;varying vec3 W;varying vec3 C;
-void main(){
- vec3 p=position;
- float w=abs(wing),open=beat.z;
- // Folded, the wing lies along the back with the hand over the tail.
- if(w>0.) p.z*=mix(.24,1.,open);
- p.x-=(1.-open)*.1*w;
- p.y+=(1.-open)*.018*w;
- float a=time*beat.x*6.2832+beat.y;
- float s=sin(a)+.2*sin(2.*a);
- p.y+=open*(beat.w*s*.17*w+.03*w*(1.-beat.w));
- p.x+=open*beat.w*-.03*cos(a)*w*w;
- C=tone>5.5?vec3(.014,.01,.009):tone<.5?coat:tone<1.5?mark:tone<2.5?mark:tone<3.5?mix(coat,mark,.6):tone<4.5?mark:vec3(.82,.66,.62);
- vec4 o=modelMatrix*instanceMatrix*vec4(p,1.);W=o.xyz;
- gl_Position=projectionMatrix*viewMatrix*o;}`,
-  fragmentShader: `uniform vec3 sun;uniform float dusk;varying vec3 W;varying vec3 C;
-void main(){
- vec3 n=normalize(cross(dFdx(W),dFdy(W)));
- float f=abs(dot(n,sun));
- vec3 c=C*(.42+.58*f);
- // The flash: a wing turned square to the low sun lights up.
- c+=vec3(1.,.82,.62)*pow(f,9.)*.38*max(0.,sun.y+.25);
- c*=1.-.45*dusk;
- float d=length(W-cameraPosition);
- vec3 sky=vec3(.55,.62,.74);
- c=mix(sky,c,clamp(1.12-d/600.,.5,.97));
- gl_FragColor=vec4(c,1.);
-}`,
+  defines: { TUMBLER: 1 },
+  uniforms: { dusk: { value: 0 } },
 });
 
 // The kit: pied, white and blue bar, each with its own place in the loop,
 // its own beat and its own spot on the loft roof.
 function birds() {
   const r = variation(46017);
-  const white = [0.93, 0.92, 0.89],
-    blue = [0.55, 0.58, 0.64],
-    bar = [0.22, 0.24, 0.28],
-    neck = [0.3, 0.36, 0.38],
-    red = [0.55, 0.36, 0.3];
-  const kinds = [
-    [white, white],
-    [white, white],
-    [white, [0.86, 0.85, 0.83]],
-    [blue, bar],
-    [white, neck],
-    [blue, neck],
-    [white, red],
-  ];
   const out = [];
   for (let i = 0; i < count; i++) {
-    const [coat, mark] = kinds[floor(r() * kinds.length)];
+    const kind = floor(r() * 7); // See the coat and marking colours in gpu/flight.js.
     // Their spots on the zinc: two loose rows, a few up on the back.
     const xl = -0.98 + (i / (count - 1)) * 1.96 + (r() - 0.5) * 0.06;
     const zl = [0.32, -0.05, -0.4][i % 3] + (r() - 0.5) * 0.12;
     const yl = 2.255 - 0.102 * zl;
     out.push({
-      coat,
-      mark,
+      kind,
       perch: toWorld(xl, yl, zl),
       // Most sit facing out over the cages, a few any old way.
       facing: -pi / 2 + (r() < 0.75 ? (r() - 0.5) * 0.8 : r() * tau),
@@ -273,17 +221,8 @@ function birds() {
 export function pigeonCoop() {
   const kit = birds();
   const shape = tumbler();
-  const beats = new T.InstancedBufferAttribute(new Float32Array(count * 4), 4);
-  const coats = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
-  const marks = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
-  kit.forEach((b, i) => {
-    coats.setXYZ(i, ...b.coat);
-    marks.setXYZ(i, ...b.mark);
-  });
-  shape.setAttribute("beat", beats);
-  shape.setAttribute("coat", coats);
-  shape.setAttribute("mark", marks);
   const flock = new T.InstancedMesh(shape, material, count);
+  flock.instanceColor = new T.InstancedBufferAttribute(new Float32Array(count * 3), 3);
   flock.frustumCulled = false;
   flock.name = "duet / pigeon kit";
   scene.add(flock);
@@ -392,7 +331,6 @@ export function pigeonCoop() {
     if (t === stamp) return;
     stamp = t;
     const dark = lampPower.value;
-    material.uniforms.time.value = t;
     material.uniforms.dusk.value = dark;
     if (!flight && t >= next && dark < 0.5) release(t);
     if (flight) {
@@ -422,7 +360,9 @@ export function pigeonCoop() {
           : 1;
         if (!circling) rate *= 1.25;
       }
-      beats.setXYZW(i, rate, b.phase, open, amp);
+      // Reuse the three per-instance tint slots for wing phase, extension
+      // and plumage. Amplitude is in [0,1], so adjacent colours never overlap.
+      flock.instanceColor.setXYZ(i, t * rate * 6.2832 + b.phase, open, 2 * b.kind + amp);
       if (!flying || u < 0.02) {
         // Sitting: a slow turn of the body, a bob.
         const yaw = b.facing + 0.25 * sin(t * 0.09 + b.wander[0]);
@@ -461,7 +401,7 @@ export function pigeonCoop() {
       m.makeBasis(fwd, lift, wingward).setPosition(p).multiply(s);
       flock.setMatrixAt(i, m);
     });
-    beats.needsUpdate = true;
+    flock.instanceColor.needsUpdate = true;
     flock.instanceMatrix.needsUpdate = true;
   };
 

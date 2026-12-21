@@ -472,24 +472,3 @@ export function groundLife(scene, shapes, material, textures, onTrail = () => fa
     }
   };
 }
-// Scale from the support point, in the outermost band only. The pile
-// also bends away from the camera to leave an opening among the tufts.
-export const atAnkle = `
- #if defined(SCATTER)||defined(FORAGER)||defined(PILE)
-   float distXZ=length(m[3].xz-cameraPosition.xz);
-   #ifdef PILE
-    float bend=1.-smoothstep(.004,.018,distXZ);
-    P.y-=bend*(P.y-m[3].y)*.98;
-    P.xz+=(m[3].xz-cameraPosition.xz)*bend*.494*position.y;
-    U=C.rg;
-    C=vec3(C.b)*(.58+.68*position.y);
-    float radius=1.-smoothstep(.031,.051,distXZ);
-   #else
-    float radius=1.-smoothstep(.136,.196,distXZ);
-    #ifdef FORAGER
-     radius=1.;
-    #endif
-   #endif
-   P=m[3].xyz+(P-m[3].xyz)*radius;
- #endif
-`;

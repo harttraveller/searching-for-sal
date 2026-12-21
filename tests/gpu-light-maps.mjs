@@ -1,123 +1,123 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
+import { createLightViews } from '../src/gpu/light-cameras.js';
 import { createLightMaps } from '../src/gpu/light-maps.js';
 
-function fixture(t) {
-  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'GPUTextureUsage');
-  Object.defineProperty(globalThis, 'GPUTextureUsage', {
-    configurable: true,
-    value: { COPY_DST: 2, TEXTURE_BINDING: 4 },
-  });
-  t.after(() => {
-    if (descriptor) Object.defineProperty(globalThis, 'GPUTextureUsage', descriptor);
-    else delete globalThis.GPUTextureUsage;
-  });
-  const lamp = new T.DepthTexture(16, 32, T.UnsignedShortType);
-  lamp.compareFunction = T.LessEqualCompare;
-  const window = new T.DepthTexture(2304, 1600, T.UnsignedShortType);
-  const common = { lampShade: { value: lamp }, daylight: { value: window } };
+function settings() {
+  return {
+    time: { value: 1.25 },
+    lampAtlas: { value: new T.Vector4() },
+    lampSides: { value: new T.Vector4() },
+    lampDetail: { value: new T.Vector4() },
+    streetProjection: { value: new T.Vector4() },
+    lampView: { value: new T.Matrix4() },
+  };
+}
+
+test('camera lists freeze room, window and lantern casters without changing scene visibility', () => {
+  const scene = new T.Scene(), common = settings();
+  const wall = new T.Mesh(), curtain = new T.Mesh(), furniture = new T.Mesh(), train = new T.Mesh();
+  wall.layers.enable(1);
+  curtain.layers.enable(1);
+  curtain.userData.heart = {};
+  furniture.visible = false;
+  scene.add(wall, curtain, furniture, train);
+  const sections = [
+    { x: -4, z: 12, level: 'shop', meshes: [furniture, wall] },
+    { x: -4, z: 12, level: 0, meshes: [curtain] },
+    { level: 'train', meshes: [train] },
+  ];
+  const lamps = [
+    { at: [-10, 3, 12], row: 0, tile: 0, strong: true },
+    { at: [-9, 2, 11], row: 0, tile: 1, detail: 0 },
+  ];
+  const plan = createLightViews(scene, sections, common, 8192, lamps);
+  assert.equal(furniture.visible, false);
+  assert.equal(scene.children.length, 4);
+  scene.add(new T.Mesh());
+  curtain.visible = false;
+  assert.equal(plan.time, 1.25);
+  assert.equal(plan.width, 2560);
+  assert.equal(plan.height, (1 + 1 + 2 + 2 + 16) * 160);
+  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 22, 160, 1]);
+  assert.deepEqual(plan.windows.size, [2304, 1600]);
+  for (const [i, { meshes, viewport, vp }] of plan.windows.views.entries()) {
+    assert.deepEqual(meshes, [wall, curtain]);
+    assert.deepEqual(viewport, [0, 800 * i, 2304, 800]);
+    const intercept = new T.Vector3(i ? 15.35 : -4, 7, -3).applyMatrix4(vp);
+    assert.ok(intercept.distanceTo(new T.Vector3(0, 0, -0.6)) < 1e-12);
+  }
+  const { views } = plan;
+  assert.equal(views.length, 2 + 4 + 8 + 64);
+  assert.deepEqual(views.map((v) => v.viewport).slice(0, 6), [
+    [0, 0, 160, 160], [0, 320, 320, 320],
+    [0, 160, 80, 80], [80, 160, 80, 80], [0, 240, 80, 80], [80, 240, 80, 80],
+  ]);
+  assert.deepEqual(views[0].eye.toArray(), lamps[0].at);
+  assert.deepEqual(views[1].eye.toArray(), lamps[1].at);
+  assert.deepEqual(views[0].meshes, [wall, curtain, furniture]);
+  assert.deepEqual(views[6].meshes, [wall]);
+  assert.deepEqual(views[14].meshes, [wall, curtain, furniture]);
+  assert.deepEqual(views[15].meshes, [wall, curtain, furniture]);
+  assert.deepEqual(views[14].viewport, [0, 2240, 320, 320]);
+  assert.deepEqual(views[15].viewport, [0, 960, 320, 320]);
+  assert.deepEqual(views[14].eye.toArray(), [-9.55, 1.8, 12]);
+  assert.deepEqual(views[15].eye.toArray(), [-9.55, 0.03, 12]);
+});
+
+test('the device limit reserves floor coverage before extra lamp faces and close work lights', () => {
+  const common = settings();
+  const casters = Array.from({ length: 128 }, (_, i) => ({ at: [-9, 2, 12], row: 0, tile: i, detail: i }));
+  const plan = createLightViews(new T.Scene(), [], common, 2560, casters);
+  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 16, 160, 0]);
+  assert.equal(common.lampSides.value.y, 0);
+  assert.equal(common.lampDetail.value.y, 0);
+  assert.equal(plan.height, 2560);
+  assert.equal(plan.views.length, 128 + 32);
+  assert.throws(() => createLightViews(new T.Scene(), [], common, 2048, casters), /atlas exceeds/);
+});
+
+test('lamps and windows render into their final depth textures and only floor AO requires upload', (t) => {
+  if (!globalThis.GPUTextureUsage) {
+    globalThis.GPUTextureUsage = { COPY_DST: 2, TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 };
+    t.after(() => delete globalThis.GPUTextureUsage);
+  }
+  const common = settings();
+  const plan = createLightViews(new T.Scene(), [], common, 8192, []);
   for (const [layer, key] of ['upperAO', 'thirdAO', 'fourthAO', 'rooftopAO'].entries()) {
     const bytes = new Uint8Array(1024 * 1024);
     bytes[0] = layer + 1;
     bytes[1024 * 1023] = 180 + layer;
     common[key] = { value: new T.DataTexture(bytes, 1024, 1024, T.RedFormat) };
   }
-  const original = new T.WebGLCubeRenderTarget(8);
-  const priorSampler = {};
-  let bound = priorSampler, active = 7, dither = true;
-  let current = original, face = 3, mip = 1, disposed = 0;
-  const gl = {
-    ACTIVE_TEXTURE: 1, DITHER: 2, SAMPLER_BINDING: 3, TEXTURE0: 4,
-    getParameter(name) {
-      if (name === this.ACTIVE_TEXTURE) return active;
-      assert.equal(active, this.TEXTURE0);
-      assert.equal(name, this.SAMPLER_BINDING);
-      return bound;
-    },
-    activeTexture(unit) { active = unit; },
-    bindSampler(unit, sampler) {
-      assert.equal(unit, 0);
-      bound = sampler;
-    },
-    createSampler: () => ({}),
-    deleteSampler() { disposed++; },
-    samplerParameteri() {},
-    isEnabled: () => dither,
-    disable() { dither = false; },
-    enable() { dither = true; },
-  };
   const rendered = [], uploads = [], destroyed = [];
-  const renderer = {
-    autoClear: true,
-    getContext: () => gl,
-    getRenderTarget: () => current,
-    getActiveCubeFace: () => face,
-    getActiveMipmapLevel: () => mip,
-    setRenderTarget(target, f, l) {
-      current = target;
-      face = f;
-      mip = l;
-    },
-    render({ geometry, material }) {
-      assert.notEqual(bound, priorSampler);
-      assert.equal(dither, false);
-      assert.equal(this.autoClear, false);
-      rendered.push(material.uniforms.atlas.value);
-      for (const object of [current, material, geometry]) object.addEventListener('dispose', () => disposed++);
-    },
-    readRenderTargetPixels(target, x, y, w, h, data) {
-      assert.equal(current, target);
-      const image = rendered.at(-1).image;
-      assert.deepEqual([x, y, w * 2, h], [0, 0, image.width, image.height]);
-      data.set([0x01, 0x02, 0xfe, 0xff]);
-    },
-  };
+  const sun = { bakeViews(...args) { rendered.push(args); } };
   const device = {
     createTexture(spec) {
-      assert.equal(spec.usage, 6);
       return { ...spec, createView: () => spec, destroy: () => destroyed.push(spec.format) };
     },
     createSampler: (config) => config,
     queue: {
       writeTexture({ texture, origin }, bytes, { bytesPerRow }, [w, h]) {
-        assert.deepEqual([w, h], texture.size.slice(0, 2));
+        assert.equal(texture.format, 'r8unorm');
         assert.equal(bytes.byteLength, bytesPerRow * h);
-        assert.equal(bytesPerRow, w * (origin ? 1 : 2));
-        uploads.push(origin
-          ? [origin[2], bytes[0], bytes[1024 * 1023]]
-          : [texture.format, ...bytes.slice(0, 4)]);
+        assert.deepEqual([w, h], [1024, 1024]);
+        uploads.push([origin[2], bytes[0], bytes[1024 * 1023]]);
       },
     },
   };
-  function restored() {
-    assert.equal(current, original);
-    assert.equal(bound, priorSampler);
-    assert.deepEqual([dither, active, face, mip, renderer.autoClear], [true, 7, 3, 1, true]);
-    assert.equal(lamp.compareFunction, T.LessEqualCompare);
-    assert.equal(disposed, rendered.length * 4);
+  const maps = createLightMaps(device, sun, common, plan);
+  for (const view of [maps.view, maps.windows]) {
+    assert.equal(view.format, 'depth16unorm');
+    assert.equal(view.usage, GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING);
   }
-  return { device, renderer, common, lamp, window, rendered, uploads, destroyed, restored };
-}
-
-test('lamp comparisons use the original D16 pairs, window taps stay raw, and only the AO canvases flip', (t) => {
-  const f = fixture(t);
-  const maps = createLightMaps(f.device, f.renderer, f.common);
-  f.restored();
-  assert.deepEqual(f.rendered, [f.lamp, f.window]);
+  assert.deepEqual(maps.view.size, [plan.width, plan.height]);
+  assert.deepEqual(maps.windows.size, plan.windows.size);
+  assert.deepEqual(rendered, [[maps.windows, plan.windows.views, 1.25], [maps.view, plan.views, 1.25]]);
   assert.deepEqual(maps.sampler, { compare: 'less-equal', minFilter: 'linear', magFilter: 'linear' });
-  assert.deepEqual(f.uploads, [
-    ['depth16unorm', 1, 2, 254, 255], ['r16uint', 1, 2, 254, 255],
-    [0, 180, 1], [1, 181, 2], [2, 182, 3], [3, 183, 4],
-  ]);
-  assert.equal(f.common.upperAO.value.image.data[0], 1);
+  assert.deepEqual(uploads, [[0, 180, 1], [1, 181, 2], [2, 182, 3], [3, 183, 4]]);
+  assert.equal(common.upperAO.value.image.data[0], 1);
   maps.destroy();
-  assert.deepEqual(f.destroyed, ['depth16unorm', 'r16uint', 'r8unorm']);
-});
-
-test('a failed depth transfer restores the GL sampler, cube target, mip level and dither for fallback', (t) => {
-  const f = fixture(t);
-  f.renderer.readRenderTargetPixels = () => { throw Error('failed depth read'); };
-  assert.throws(() => createLightMaps(f.device, f.renderer, f.common), /failed depth read/);
-  f.restored();
+  assert.deepEqual(destroyed, ['depth16unorm', 'depth16unorm', 'r8unorm']);
 });

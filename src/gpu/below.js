@@ -1,6 +1,5 @@
 import { stops, slot, end, crossing, hatchX } from '../conduit.js';
 import { grates, openings } from '../survey.js';
-import { passageFragment } from '../transit-light.js';
 
 export const belowModes = {
   VAULT: 15,
@@ -18,7 +17,7 @@ export const belowModes = {
 // The same finishes (including the papers) occur on both sides of the
 // grating. Preserve the game's choice of shader independently of the finish.
 export function belowFlags(material) {
-  if (material.fragmentShader !== passageFragment) return 0;
+  if (!material.defines?.PASSAGE) return 0;
   return 4 | (material.defines?.TRAIN ? 8 : 0);
 }
 

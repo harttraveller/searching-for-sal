@@ -14,6 +14,7 @@ import { finishesWGSL } from './finishes.js';
 import { belowWGSL } from './below.js';
 import { roadWGSL } from './road.js';
 import { actorWGSL } from './actors.js';
+import { flightWGSL } from './flight.js';
 import { lampsWGSL } from './lamps.js';
 import { types } from './visibility.js';
 import { windVertexWGSL } from './animation.js';
@@ -61,6 +62,7 @@ struct Varyings {
   horizonWGSL +
   exteriorWGSL +
   actorWGSL +
+  flightWGSL +
   belowWGSL +
   finishesWGSL +
   streetscapeWGSL +
@@ -70,6 +72,12 @@ struct Varyings {
   emissionWGSL +
   coatingsWGSL +
   `
+// Leave the colour of the wall undisturbed. Reset depth at the opening
+// so the miniature behind it can be drawn into just those samples.
+@vertex fn cutawayVertex(@location(0) pos:vec3f, @location(3) pair:vec2u) -> @builtin(position) vec4f {
+  let p = camera.vp * (items[unpackVisible(pair).x].world * vec4f(pos,1.));
+  return vec4f(p.xy,0.,p.w);
+}
 @vertex fn vertex(@location(0) pos:vec3f, @location(1) normal:vec3f, @location(2) uv:vec2f,
                   @location(3) pair:vec2u, @builtin(vertex_index) vertexId:u32) -> Varyings {
   let slot=unpackVisible(pair);
@@ -77,6 +85,7 @@ struct Varyings {
   let item = items[slot.x];
   let m = item.world;
   if (d.mode==8u) {return actorVertex(pos,normal,uv,m,d,slot.y);}
+  if (d.mode>=59u && d.mode<=62u) {return flightVertex(pos,normal,uv,m,item.color,d,slot.y);}
   let local = slot.z;
   var p = (m * vec4f(pos,1.)).xyz;
   if (d.mode==57u) {
@@ -171,10 +180,39 @@ override blended: bool = false;
   let v=eyeCenter(sampled);
   return horizonFragment(v,draws[v.id],front);
 }
+// In the car's sealed bay the hatch and the caged lamp are the only
+// sources. d.paper.xy is the car's origin, d.paper.z selects the fleece.
+fn compartment(v:Varyings,d:Draw,front:bool) -> vec4f {
+  let n=normalize(v.normal)*select(-1.,1.,front);
+  let eye=normalize(camera.eye.xyz-v.point);
+  let lamp=vec3f(d.paper.x-.13,.33,d.paper.y-1.86)-v.point;
+  let hatch=vec3f(d.paper.x,.018,d.paper.y-1.97)-v.point;
+  let reach=1./(.42+12.*dot(lamp,lamp));
+  let hit=max(0.,dot(n,normalize(lamp)));
+  let cool=max(0.,dot(n,normalize(hatch)));
+  let light=vec3f(.37,.32,.27)+vec3f(1.,.75,.42)*reach*(.19+.74*hit)+vec3f(.39,.45,.53)*cool;
+  let tex=textureSample(paint,brush,v.uv);
+  if(tex.a<.46){discard;}
+  let tint=v.tint.rgb*tex.rgb;
+  let rim=pow(1.-saturate(dot(eye,n)),3.);
+  let grainy=textureSample(grain,repeatTap,v.uv*vec2f(1.93,.32)).r-.5;
+  var color=tint*light*(.96+.16*grainy);
+  if(d.paper.z>0.) {
+    let pile=textureSample(grain,repeatTap,v.uv*vec2f(.94,2.28)).g-.5;
+    color=color*(1.+.28*pile)+vec3f(.25,.165,.071)*rim;
+  } else {
+    let gleam=pow(max(0.,dot(reflect(-eye,n),normalize(lamp))),23.);
+    color+=tint*(.55*gleam*reach+.12*rim);
+  }
+  color*=clamp(camera.white.w*exposure.x,.91,1.22);
+  return vec4f(color/(1.+.18*color),1.);
+}
 @fragment fn figureOrPassage(sampled:Varyings, @builtin(front_facing) front:bool) -> @location(0) vec4f {
   let v=eyeCenter(sampled);
   let d=draws[v.id];
   if (d.mode==57u) {return basicPaint(v,d,front,false);}
+  if (d.mode==58u) {return compartment(v,d,front);}
+  if (d.mode>=59u && d.mode<=61u) {return flightColor(v,d);}
   if (d.mode==8u) {return actorFragment(v,d);}
   return passage(v,d,front);
 }
@@ -185,6 +223,7 @@ override roadPass: bool = false;
   if (roadPass) {d.mode=1u;}
   if (!fullCoverage) {
     if (blended && d.mode==57u) {return basicPaint(v,d,front,true);}
+    if (blended && d.mode==62u) {return contrail(v);}
     if (blended && d.mode==8u) {return actorFragment(v,d);}
     if (blended && (d.flags&4u)!=0u) {return passage(v,d,front);}
     if (blended && d.mode>=47u && d.mode<=49u) {return additiveLight(v,d.mode);}

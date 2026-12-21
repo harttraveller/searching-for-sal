@@ -1,6 +1,5 @@
-import { paths } from '../far/glsl.js';
+import { paths } from '../far/paths.js';
 
-// Keep flight positions tied to the same authored paths as far/glsl.js.
 // A crown at y = 4100 + 200*k is an aircraft in path k's local frame.
 export const horizonVertexWGSL = `
 struct Flight {

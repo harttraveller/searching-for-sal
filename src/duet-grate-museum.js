@@ -64,7 +64,7 @@ import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { hand, write } from "./handwriting.js";
 import { lampPower } from "./moment.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 
 const { sin, cos, min, max, hypot } = Math;
 const tau = 2 * pi;
@@ -322,31 +322,10 @@ export function grateMuseum() {
   const horseGeo = new T.TorusGeometry(1, 0.38, 5, 14, pi);
 
   // ---- The mask ------------------------------------------------------------
-  const live = { value: 0 };
-  const mask = new T.Mesh(
-    new T.PlaneGeometry(2 * HX, 2 * HZ),
-    new T.ShaderMaterial({
-      uniforms: { farZ, live },
-      vertexShader:
-        "uniform float farZ,live;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=live>.5?vec4(p.xy,p.w*farZ,p.w):vec4(2.,2.,2.,1.);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.DoubleSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
+  const mask = cutawayMask(new T.PlaneGeometry(2 * HX, 2 * HZ), (camera) => camera === eye);
   mask.matrix.copy(M(0, SKIN, 0, 1, 1, 1, -pi / 2));
   mask.matrixWorld.copy(mask.matrix);
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
   mask.name = "duet / grate museum mask";
-  mask.onBeforeRender = (renderer, s, camera) => {
-    live.value = camera === eye ? 1 : 0;
-    mask.material.uniformsNeedUpdate = true;
-  };
   scene.add(mask);
 
   // ---- The pit (drawn after the mask) ---------------------------------------

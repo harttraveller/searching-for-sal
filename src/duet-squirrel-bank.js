@@ -28,7 +28,7 @@ import { group, canvas, animateParts, scene, eye, material } from "./render.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { write } from "./handwriting.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 import { lens } from "./lens.js";
 import { beds } from "./garden-height.js";
 import { variation } from "./street-trees.js";
@@ -496,31 +496,10 @@ export function squirrelBank() {
   }
 
   // The mask that clears the depth over the hole.
-  const live = { value: 0 };
-  const mask = new T.Mesh(
-    new T.CircleGeometry(1, 28),
-    new T.ShaderMaterial({
-      uniforms: { farZ, live },
-      vertexShader:
-        "uniform float farZ,live;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=live>.5?vec4(p.xy,p.w*farZ,p.w):vec4(2.,2.,2.,1.);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.DoubleSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
+  const mask = cutawayMask(new T.CircleGeometry(1, 28), (camera) => camera === eye);
   mask.matrix.copy(M(0, 0, 0.001, RX, RY, 1));
   mask.matrixWorld.copy(mask.matrix);
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
   mask.name = "duet / squirrel bank mask";
-  mask.onBeforeRender = (renderer, s, camera) => {
-    live.value = camera === eye ? 1 : 0;
-    mask.material.uniformsNeedUpdate = true;
-  };
   scene.add(mask);
 
   // Drawn only from in front of the hole, after the mask.

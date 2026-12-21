@@ -60,9 +60,7 @@ import { slim as claudeSlim } from './visibility.js';
     } catch (e) {}
     // A door viewer or a telescope in use bends the picture after it is
     // drawn, as the game's own frame does.
-    const stepBack = peep.on && peep.aim();
-    draw(clock);
-    if (stepBack) stepBack();
+    drawView();
   };
 
   // Functions from main.js scope, reachable from page.evaluate as claude.fn.*
@@ -86,7 +84,7 @@ import { slim as claudeSlim } from './visibility.js';
     T: () => ClaudeT,
     scene: () => scene,
     eye: () => eye,
-    renderer: () => renderer,
+    renderer: () => window.salGPU,
   }))
     Object.defineProperty(fn, k, { get: () => tryGet(get), enumerable: true });
 
@@ -342,62 +340,56 @@ import { slim as claudeSlim } from './visibility.js';
         here: tryGet(() => address(eye.position.x, eye.position.z)),
       };
     },
+    // A synchronous snapshot of CPU submissions. Use await cost() or
+    // await drawn() for the camera draws surviving GPU visibility.
     info() {
-      const i = renderer.info;
+      const { stats, canvas } = window.salGPU;
+      const { geometries, textures } = window.probe.stats();
       return {
-        calls: i.render.calls,
-        triangles: i.render.triangles,
-        geometries: i.memory.geometries,
-        textures: i.memory.textures,
-        programs: i.programs ? i.programs.length : null,
+        calls: stats.commands,
+        triangles: stats.triangles,
+        scope: 'submitted camera work before GPU culling',
+        geometries,
+        textures,
         children: scene.children.length,
-        pixelRatio: renderer.getPixelRatio(),
+        pixelRatio: canvas.width / innerWidth,
         heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1e6).toFixed(1) : null,
       };
     },
-    // What one frame costs from where the eye stands: every draw call and
-    // triangle of every pass, and the time with the pipeline flushed. With
-    // `top`, also the costliest batches of the main pass.
-    cost(frames = 3, top = 0) {
-      const i = renderer.info,
-        gl = renderer.getContext(),
-        was = i.autoReset;
+    // Drain prior work first, then time submission through queue completion.
+    // The final readback for counts is outside the timed interval.
+    async cost(frames = 3, top = 0) {
+      const gpu = window.salGPU;
       redraw();
-      gl.finish();
-      i.autoReset = false;
-      let ms = Infinity,
-        calls = 0,
-        triangles = 0;
+      await gpu.device.queue.onSubmittedWorkDone();
+      let ms = Infinity;
       for (let k = 0; k < frames; k++) {
-        i.reset();
         const began = performance.now();
         redraw();
-        gl.finish();
+        await gpu.device.queue.onSubmittedWorkDone();
         ms = Math.min(ms, performance.now() - began);
-        calls = i.render.calls;
-        triangles = i.render.triangles;
       }
-      i.autoReset = was;
-      const out = { ms: +ms.toFixed(1), calls, triangles };
+      const rows = [];
+      const views = await gpu.inspect(top ? (id, o, count, triangles) => {
+        if (id !== 'eye') return;
+        const m = o.material, b = o.boundingSphere || o.geometry.boundingSphere;
+        rows.push([
+          triangles,
+          count,
+          Object.keys(m.defines || {}).join('+'),
+          m.uniforms?.diffuseTex?.value?.name || m.map?.name || '',
+          b ? b.center.toArray().map((v) => Math.round(v)).join(',') + ' r' + Math.round(b.radius) : '',
+          o.frustumCulled ? '' : 'never culled',
+          o.name || '',
+        ]);
+      } : undefined);
+      const out = {
+        ms: +ms.toFixed(1),
+        calls: views.reduce((n, v) => n + v.calls, 0),
+        triangles: views.reduce((n, v) => n + v.triangles, 0),
+        views,
+      };
       if (top) {
-        const rows = [];
-        scene.traverseVisible((o) => {
-          if (!o.isMesh && !o.isLine && !o.isPoints) return;
-          const g = o.geometry;
-          const n = (g.index ? g.index.count : g.attributes.position.count) / 3;
-          const count = o.isInstancedMesh ? o.count : 1;
-          const m = o.material,
-            b = o.boundingSphere || g.boundingSphere;
-          rows.push([
-            Math.round(n * count),
-            count,
-            Object.keys(m.defines || {}).join('+'),
-            m.uniforms?.map?.value?.name || '',
-            b ? b.center.toArray().map((v) => Math.round(v)).join(',') + ' r' + Math.round(b.radius) : '',
-            o.frustumCulled ? '' : 'never culled',
-            o.name || '',
-          ]);
-        });
         rows.sort((a, b) => b[0] - a[0]);
         out.drawn = rows.length;
         out.top = rows.slice(0, top);
@@ -505,22 +497,18 @@ import { slim as claudeSlim } from './visibility.js';
     // The frame as drawn, read back: for comparing two states of the same
     // view. `frames` draws let exposure and the resolve settle first.
     pixels(frames = 2) {
-      const gl = renderer.getContext(),
-        i = renderer.info,
-        was = i.autoReset;
-      i.autoReset = false;
-      for (let k = 0; k < frames; k++) {
-        i.reset();
-        redraw();
-      }
-      gl.finish();
-      const w = gl.drawingBufferWidth,
-        h = gl.drawingBufferHeight,
-        data = new Uint8Array(w * h * 4);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
-      i.autoReset = was;
-      return { data, calls: i.render.calls, triangles: i.render.triangles, w, h };
+      for (let k = 0; k < frames; k++) redraw();
+      // Copy in the same task as the draw, before the browser presents
+      // the WebGPU canvas. Rows start at the top in the copied image.
+      const { canvas, stats } = window.salGPU;
+      const { width: w, height: h } = canvas;
+      const copy = document.createElement('canvas');
+      copy.width = w;
+      copy.height = h;
+      const ctx = copy.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(canvas, 0, 0);
+      const { data } = ctx.getImageData(0, 0, w, h);
+      return { data, calls: stats.commands, triangles: stats.triangles, w, h };
     },
     // Does a culling rule change the picture from here? Draws the view
     // with the rule, without it, and with it again; reports the pixels
@@ -546,7 +534,6 @@ import { slim as claudeSlim } from './visibility.js';
         this.cull(rule, true);
       }
       const out = { calls: [A.calls, B.calls], triangles: [A.triangles, B.triangles] };
-      if (A.calls === B.calls && A.triangles === B.triangles) return { ...out, same: true, skipped: true };
       const A2 = this.pixels(frames);
       const [differ, worst] = count(A.data, B.data),
         [noise, noiseWorst] = count(A.data, A2.data);
@@ -589,7 +576,7 @@ import { slim as claudeSlim } from './visibility.js';
         const d = Math.max(Math.abs(A.data[k] - B.data[k]), Math.abs(A.data[k + 1] - B.data[k + 1]), Math.abs(A.data[k + 2] - B.data[k + 2]));
         if (d <= tolerance) continue;
         const px = (k / 4) % w,
-          py = h - 1 - Math.floor(k / 4 / w);
+          py = Math.floor(k / 4 / w);
         n++;
         x0 = Math.min(x0, px);
         x1 = Math.max(x1, px);
@@ -608,35 +595,20 @@ import { slim as claudeSlim } from './visibility.js';
     // Which batches a culling rule keeps out of the eye's own view from
     // here: their names, how many instances, where their sphere sits on
     // the screen (fractions, 0,0 top left) and how far its centre is.
-    culledBy(rule, most = 30) {
-      const seen = () => {
-        const drawnNow = new Map(),
-          hooked = [];
-        scene.traverse((o) => {
-          if (!o.isMesh) return;
-          const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender'),
-            prior = o.onBeforeRender;
-          hooked.push([o, own, prior]);
-          o.onBeforeRender = function (r, sc, cam) {
-            if (cam === eye && (o.isInstancedMesh ? o.count : 1)) drawnNow.set(o, o.isInstancedMesh ? o.count : 1);
-            return prior.apply(this, arguments);
-          };
+    async culledBy(rule, most = 30) {
+      const seen = async () => {
+        const drawnNow = new Map();
+        redraw();
+        await window.salGPU.inspect((id, o, count) => {
+          if (id === 'eye') drawnNow.set(o, count);
         });
-        try {
-          redraw();
-        } finally {
-          for (const [o, own, prior] of hooked) {
-            if (own) o.onBeforeRender = prior;
-            else delete o.onBeforeRender;
-          }
-        }
         return drawnNow;
       };
-      const withRule = seen();
+      const withRule = await seen();
       this.cull(rule, false);
       let without;
       try {
-        without = seen();
+        without = await seen();
       } finally {
         this.cull(rule, true);
       }
@@ -723,10 +695,9 @@ import { slim as claudeSlim } from './visibility.js';
       });
       return out;
     },
-    // What one frame really sends to the card, by section: draw calls and
-    // thousands of triangles, after every cull and at the detail in use,
-    // for the main view and each mirror and shadow pass together.
-    drawn(most = 14, loose = 0) {
+    // Non-empty indirect draws after GPU culling for each camera. Excludes
+    // sky, particles, post effects, depth prepasses and the shadow bakes.
+    async drawn(most = 14, loose = 0) {
       const names = tryGet(() => claudeSectionNames(), []),
         by = {},
         // What belongs to no section, by its light mode and by its shape
@@ -734,66 +705,39 @@ import { slim as claudeSlim } from './visibility.js';
         free = { mode: {}, kind: {} },
         // and what each looking glass draws, by batch
         mirrored = {},
-        passes = {},
-        targets = new Map(),
-        hooked = [];
-      scene.traverse((o) => {
-        if (!o.isMesh) return;
-        const own = Object.prototype.hasOwnProperty.call(o, 'onBeforeRender'),
-          prior = o.onBeforeRender;
-        hooked.push([o, own, prior]);
-        o.onBeforeRender = function (r, sc, cam, geometry) {
-          const named = nameOf(o),
-            section = named.section,
-            where = section ? (names[section] ?? section) : '(none)',
-            e = (by[where] ??= [0, 0]),
-            thousands = (((geometry.index ? geometry.index.count : geometry.attributes.position.count) / 3) * (o.isInstancedMesh ? o.count : 1)) / 1000;
-          e[0]++;
-          e[1] += thousands;
-          // Which pass: the eye's own view, or a mirror's (told apart by
-          // the buffer it draws into, in the order they were drawn).
-          let pass = 'main';
-          if (cam !== eye) {
-            const t = r.getRenderTarget();
-            // Which looking glass: the reflected eye stands behind the
-            // west row's glass, behind the east row's, or under the road.
-            const c = cam.position,
-              which = c.y < eye.position.y - 0.02 ? 'wet' : c.x < -4 && eye.position.x > -4 ? 'westGlass' : c.x > 15.35 && eye.position.x < 15.35 ? 'eastGlass' : 'glass';
-            if (!targets.has(t)) targets.set(t, which + (targets.size + 1) + (t ? ' ' + t.width + 'x' + t.height : ''));
-            pass = targets.get(t);
-          }
-          const q = (passes[pass] ??= [0, 0, 0, 0]);
-          q[0]++;
-          q[1] += thousands;
-          if (loose && pass !== 'main') {
-            const tag = named.mode ? named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet + ':' + named.mode + (section ? '@' + (names[section] ?? section) : '') : '(other)',
-              f = ((mirrored[pass] ??= {})[tag] ??= [0, 0]);
-            f[0]++;
-            f[1] += thousands;
-          }
-          if (!section) {
-            q[2]++;
-            q[3] += thousands;
-            if (loose) {
-              const tags = named.mode ? [named.mode, named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet] : ['(other)', o.name || o.type];
-              for (const [k, tag] of [['mode', tags[0]], ['kind', tags[1]]]) {
-                const f = (free[k][tag] ??= [0, 0]);
-                f[0]++;
-                f[1] += thousands;
-              }
+        passes = {};
+      redraw();
+      await window.salGPU.inspect((id, o, instances, triangles) => {
+        const named = nameOf(o),
+          section = named.section,
+          where = section ? (names[section] ?? section) : '(none)',
+          e = (by[where] ??= [0, 0]),
+          thousands = triangles / 1000,
+          pass = id === 'eye' ? 'main' : id;
+        e[0]++;
+        e[1] += thousands;
+        const q = (passes[pass] ??= [0, 0, 0, 0]);
+        q[0]++;
+        q[1] += thousands;
+        if (loose && pass !== 'main') {
+          const tag = named.mode ? named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet + ':' + named.mode + (section ? '@' + (names[section] ?? section) : '') : '(other)',
+            f = ((mirrored[pass] ??= {})[tag] ??= [0, 0]);
+          f[0]++;
+          f[1] += thousands;
+        }
+        if (!section) {
+          q[2]++;
+          q[3] += thousands;
+          if (loose) {
+            const tags = named.mode ? [named.mode, named.kind.replace(/^round:.*/, 'round') + ':' + named.sheet] : ['(other)', o.name || o.type];
+            for (const [k, tag] of [['mode', tags[0]], ['kind', tags[1]]]) {
+              const f = (free[k][tag] ??= [0, 0]);
+              f[0]++;
+              f[1] += thousands;
             }
           }
-          return prior.apply(this, arguments);
-        };
-      });
-      try {
-        redraw();
-      } finally {
-        for (const [o, own, prior] of hooked) {
-          if (own) o.onBeforeRender = prior;
-          else delete o.onBeforeRender;
         }
-      }
+      });
       const rows = Object.entries(by).sort((a, b) => b[1][1] - a[1][1]);
       return {
         calls: rows.reduce((n, r) => n + r[1][0], 0),
@@ -834,9 +778,8 @@ import { slim as claudeSlim } from './visibility.js';
       };
     },
     gpu() {
-      const gl = renderer.getContext();
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      return ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const info = window.salGPU.device.adapterInfo;
+      return ['WebGPU', info?.vendor, info?.architecture, info?.device, info?.description].filter(Boolean).join(' ');
     },
     // All hiding spots the game knows about, with their difficulty.
     hides() {
@@ -1462,7 +1405,7 @@ import { slim as claudeSlim } from './visibility.js';
         g = c.getContext('2d');
       let shots = 0;
       const r = await this.play(seconds, () => {
-        const v = renderer.domElement;
+        const v = window.salGPU.canvas;
         if (c.width !== v.width || c.height !== v.height) (c.width = v.width), (c.height = v.height);
         g.drawImage(v, 0, 0);
         shots++;
@@ -1584,11 +1527,12 @@ import { slim as claudeSlim } from './visibility.js';
     },
     // Time a few frames at the current view (ms per draw, CPU side + GPU sync).
     async perf(n = 30) {
-      const gl = renderer.getContext();
+      const queue = window.salGPU.device.queue;
+      await queue.onSubmittedWorkDone();
       const t0 = performance.now();
       for (let k = 0; k < n; k++) {
         redraw();
-        gl.finish();
+        await queue.onSubmittedWorkDone();
       }
       return +((performance.now() - t0) / n).toFixed(2);
     },

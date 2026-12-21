@@ -84,11 +84,19 @@ function stage(t) {
             setIndexBuffer(b, type) {
               entry.indexType = type;
             },
-            setBindGroup(i, g) {
+            setViewport(...viewport) {
+              entry.viewport = viewport;
+            },
+            setScissorRect(...scissor) {
+              assert.deepEqual(entry.viewport, [...scissor, 0, 1]);
+            },
+            setBindGroup(i, g, offsets) {
+              if (i === 0) entry.offset = offsets[0];
               groups[i] = g;
             },
             drawIndexed(...args) {
-              entry.draws.push({ args, groups: groups.slice() });
+              const { viewport, offset } = entry;
+              entry.draws.push({ args, groups: groups.slice(), viewport, offset });
             },
             end() {
               entry.done = true;
@@ -243,7 +251,7 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   assert.equal(instances, world.instances);
   assert.deepEqual([...light.written.slice(16)], [0, 0, 58, 12.5]);
   const vp = new T.Matrix4().fromArray(light.written);
-  // Check both frustum endpoints against the original GL map convention,
+  // Check both frustum endpoints against the bottom-up map convention,
   // converted into WebGPU viewport coordinates with Y reflected once.
   for (const [x, y, z, expected] of [
     [-32, -18, 57, [0, 0, 0]],
@@ -325,4 +333,29 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   sun.encodeActors(encoder);
   assert.deepEqual([...sun.actorBuffer.written.slice(0, 2)], [0, 0]);
   assert.equal(passes.length, 1);
+});
+
+test('light cameras share the caster pipeline and keep every D16 tile through batch boundaries', (t) => {
+  const { sun, passes, copies } = stage(t);
+  const target = { texture: { format: 'depth16unorm' } };
+  const box = new T.Mesh(new T.BoxGeometry(), new T.MeshBasicMaterial());
+  // A visible section in the lamp view may be hidden in the eye camera.
+  box.visible = false;
+  const views = Array.from({ length: 67 }, (_, i) => ({
+    vp: new T.Matrix4(),
+    eye: new T.Vector3(1, 2, i),
+    meshes: [box],
+    viewport: [(i % 16) * 160, (i >> 4) * 160, 160, 160],
+  }));
+  sun.bakeViews(target, views, 3.75);
+  assert.deepEqual(passes.map((pass) => pass.depth.depthLoadOp), ['clear', 'load']);
+  assert.deepEqual(passes.flatMap((p) => p.draws.map((d) => d.viewport.slice(0, 4))), views.map((v) => v.viewport));
+  assert.equal(copies.length, 0);
+  for (const pass of passes) {
+    assert.equal(pass.depth.view, target);
+    pass.draws.forEach((d, i) => assert.equal(d.offset, 256 * i));
+  }
+  const data = passes[1].draws[0].groups[0][0].written;
+  for (let i = 0; i < 3; i++)
+    assert.deepEqual([...data.slice(64 * i + 16, 64 * i + 20)], [1, 2, 64 + i, 3.75]);
 });

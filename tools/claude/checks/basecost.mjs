@@ -1,6 +1,7 @@
-// What one frame sends to the card, from fixed standing points, in ANY test
-// build (old or new): it counts the WebGL draw calls themselves, so it needs
-// none of the review probes, only the game's own `window.probe.at`.
+// Per-camera draws and triangles at fixed standing points. WebGPU counts
+// non-empty indirect draws after culling. This excludes special passes
+// such as the sky and shadows. Older builds can use their own passes()
+// hook, which rounds each camera's triangle count to the nearest thousand.
 //   node build.mjs --test                      (in the tree to measure)
 //   node tools/claude/checks/basecost.mjs [path/to/.local/test.html] [--points file.json]
 // To compare with an older commit: `git worktree add <dir> <commit>`, link
@@ -56,44 +57,28 @@ try {
   );
   console.log(`${file}: world built in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
   const rows = await page.evaluate(async (points) => {
-    // Review rig only: count what goes to the card.
-    const P = WebGL2RenderingContext.prototype,
-      n = { calls: 0, tris: 0 };
-    const per = (mode, count) => (mode === 4 ? count / 3 : mode === 5 || mode === 6 ? Math.max(0, count - 2) : 0);
-    const wrap = (name, tris) => {
-      const f = P[name];
-      P[name] = function (...a) {
-        n.calls++;
-        n.tris += tris(a);
-        return f.apply(this, a);
-      };
-      return () => (P[name] = f);
-    };
-    const undo = [
-      wrap('drawElements', (a) => per(a[0], a[1])),
-      wrap('drawArrays', (a) => per(a[0], a[2])),
-      wrap('drawElementsInstanced', (a) => per(a[0], a[1]) * a[4]),
-      wrap('drawArraysInstanced', (a) => per(a[0], a[2]) * a[3]),
-      wrap('drawRangeElements', (a) => per(a[0], a[3])),
-    ];
     const out = [];
     for (const [name, x, z, yaw, pitch, size, feet] of points) {
       try {
         // Twice: the first visit builds the near detail and compiles shaders.
         window.probe.at(x, z, yaw, pitch, size, feet);
         await new Promise((r) => setTimeout(r, 400));
-        n.calls = n.tris = 0;
         const began = performance.now();
         window.probe.at(x, z, yaw, pitch, size, feet);
-        out.push([name, n.calls, Math.round(n.tris / 1000), Math.round(performance.now() - began)]);
+        const ms = Math.round(performance.now() - began);
+        const rows = window.salGPU?.inspect
+          ? await window.salGPU.inspect()
+          : (await window.probe.passes()).map(([calls, k]) => ({ calls, triangles: k * 1000 }));
+        const calls = rows.reduce((n, r) => n + r.calls, 0);
+        const tris = rows.reduce((n, r) => n + r.triangles, 0);
+        out.push([name, calls, Math.round(tris / 1000), ms]);
       } catch (e) {
         out.push([name, 'failed: ' + e.message.slice(0, 80)]);
       }
     }
-    undo.forEach((f) => f());
     return out;
   }, points);
-  console.log('standing point'.padEnd(34) + 'calls'.padStart(7) + 'k tris'.padStart(8) + '  ms here (software card)');
+  console.log('standing point'.padEnd(34) + 'calls'.padStart(7) + 'k tris'.padStart(8) + '  CPU submission ms');
   for (const [name, calls, tris, ms] of rows) console.log(name.padEnd(34) + String(calls).padStart(7) + String(tris ?? '').padStart(8) + '  ' + (ms ?? ''));
   const good = rows.filter((r) => typeof r[1] === 'number');
   console.log('mean'.padEnd(34) + String(Math.round(good.reduce((s, r) => s + r[1], 0) / good.length)).padStart(7) + String(Math.round(good.reduce((s, r) => s + r[2], 0) / good.length)).padStart(8));

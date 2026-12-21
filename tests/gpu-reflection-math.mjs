@@ -14,9 +14,8 @@ function capture(turn, walk) {
   const frustum = new Frustum().setFromProjectionMatrix(
     new Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
   );
-  const renderer = { domElement: { addEventListener() {} }, setRenderTarget() {} };
   const views = {};
-  reflectedViews(renderer, eye, null).refresh(frustum, false, (id, camera, viewport) => {
+  reflectedViews(eye).refresh(frustum, false, (id, camera, viewport) => {
     const [width, height] = id === 'wet' ? [584, 336] : [716, 416];
     const crop = viewport.clone();
     const gl = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
@@ -135,8 +134,7 @@ test('reject time jumps, plane changes, rapid turns, large parallax, close glass
 
 test('refresh a borrowed view immediately on stopping and disallow reuse while zoomed', () => {
   const eye = new PerspectiveCamera(66, 16 / 9, 0.01, 460);
-  const renderer = { domElement: { addEventListener() {} }, setRenderTarget() {} };
-  const mirrors = reflectedViews(renderer, eye, null);
+  const mirrors = reflectedViews(eye);
   const calls = new Map();
   function collect(id, camera, rect, pass, plane, allow) {
     calls.set(id, allow);

@@ -1,3 +1,4 @@
+import { createGazingBall } from './gazing-ball.js';
 import { pairedEye } from './paired.js';
 import { createLightMaps } from './light-maps.js';
 import { createStreetscape } from './streetscape.js';
@@ -16,7 +17,7 @@ import { createPost } from './post.js';
 import { surface } from './surface.js';
 import { createReprojection } from './temporal.js';
 
-async function pipelines(device, textures) {
+export async function pipelines(device, textures) {
   const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
   const storage = (visibility) => ({ visibility, buffer: { type: 'read-only-storage' } });
   const layout = device.createBindGroupLayout({
@@ -36,7 +37,7 @@ async function pipelines(device, textures) {
       { visibility: F, texture: { viewDimension: '2d-array' } },
       { visibility: F, texture: {} },
       { visibility: F, texture: { sampleType: 'depth' } },
-      { visibility: F, texture: { sampleType: 'uint' } },
+      { visibility: F, texture: { sampleType: 'depth' } },
       { visibility: F, texture: {} },
       { visibility: F, texture: { sampleType: 'depth' } },
       { visibility: F, buffer: {} },
@@ -69,9 +70,18 @@ async function pipelines(device, textures) {
       ],
     },
   };
+  // Both sample counts share two compile slots. Avoid queuing every
+  // variant of the large surface shader in the driver at once.
+  const slots = [Promise.resolve(), Promise.resolve()];
+  let nextSlot = 0;
+  function compile(descriptor) {
+    const i = nextSlot++ % slots.length;
+    slots[i] = slots[i].then(() => device.createRenderPipelineAsync(descriptor));
+    return slots[i];
+  }
   async function passes(count) {
     const color = (dstFactor, fullCoverage = false, roadPass = false) =>
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: !dstFactor, depthCompare: 'greater-equal' },
@@ -90,15 +100,15 @@ async function pipelines(device, textures) {
           ],
         },
       });
-    const [opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime] = await Promise.all([
+    const [opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime, cutaway] = await Promise.all([
       color(),
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
         fragment: { module, entryPoint: 'figureOrPassage', targets: [{ format }] },
       }),
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
@@ -108,25 +118,33 @@ async function pipelines(device, textures) {
       color(undefined, true),
       color('one-minus-src-alpha'),
       color('one'),
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
         fragment: { module, entryPoint: 'blocker', targets: [] },
       }),
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
       }),
-      device.createRenderPipelineAsync({
+      compile({
         ...base,
         multisample: { count },
         depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
         fragment: { module, entryPoint: 'prime', targets: [{ format, writeMask: 0 }] },
       }),
+      compile({
+        ...base,
+        label: 'Cutaway opening',
+        vertex: { ...base.vertex, entryPoint: 'cutawayVertex' },
+        multisample: { count },
+        depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'always' },
+        fragment: { module, entryPoint: 'prime', targets: [{ format, writeMask: 0 }] },
+      }),
     ]);
-    return { opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime };
+    return { opaque, figures, city, road, covered, alpha, add, blocker, solidDepth, prime, cutaway };
   }
   const [single, eye, visibility] = await Promise.all([
     passes(1),
@@ -141,31 +159,11 @@ async function pipelines(device, textures) {
 }
 
 const sizes = { west: [716, 416], east: [716, 416], wet: [584, 336], silver: [604, 344] };
-export async function createRenderer({ scene, renderer, common, windowPanes, onFailure }) {
-  const adapter = await navigator.gpu?.requestAdapter({ powerPreference: 'high-performance' });
-  if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware WebGPU adapter');
-  const firstInstance = adapter.features.has('indirect-first-instance');
-  const device = await adapter.requestDevice({
-    // A paired eye needs twice the width plus a guard for derivatives.
-    // Allow wide screens on adapters that support larger attachments.
-    requiredLimits: {
-      maxTextureDimension2D: pairedEye
-        ? adapter.limits.maxTextureDimension2D
-        : Math.max(8192, common.lampShade.value.image.height),
-    },
-    requiredFeatures: firstInstance ? ['indirect-first-instance'] : [],
-  });
-  let stopped = false;
-  const fail = (e) => {
-    if (!stopped) onFailure(e);
-  };
-  device.lost.then((x) => fail(Error('WebGPU device lost: ' + x.message)));
-  device.addEventListener('uncapturederror', (e) => fail(e.error));
+export async function createRenderer({ graphics, scene, common, windowPanes, lightViews }) {
+  const { device, context } = graphics;
+  const canvas = context.canvas;
+  const firstInstance = device.features.has('indirect-first-instance');
   try {
-    const canvas = document.createElement('canvas');
-    canvas.id = 'gpu-view';
-    canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-    const context = canvas.getContext('webgpu');
     const output = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format: output, alphaMode: 'opaque' });
     const textures = createTextures(device);
@@ -177,19 +175,17 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
     ]);
     // These zero-area meshes schedule flight poses before the first camera.
     // A camera must never see matrices from two different animation times.
-    const drivers = [],
-      portals = [];
+    const drivers = [];
     scene.traverse((o) => {
       if (!o.isMesh || o.material.colorWrite !== false) return;
-      if (o.material.depthWrite && o.material.uniforms?.farZ) portals.push(o);
-      else if (!o.material.depthWrite && o.renderOrder < 0) drivers.push(o);
+      if (!o.material.depthWrite && o.renderOrder < 0) drivers.push(o);
     });
     const world = createScene(device, scene);
     const wind = createWind(device, world.vertices, world.instances, world.order);
     const billboards = createBillboards(device, format, textures);
     const exposure = createExposure(device);
     const sun = createNativeSun(device, world, textures);
-    const maps = createLightMaps(device, renderer, common);
+    const maps = createLightMaps(device, sun, common, lightViews);
     const points = createPoints(device, format, textures, sun.view, maps.windows);
     const repeatTap = device.createSampler({
       addressModeU: 'repeat',
@@ -197,12 +193,12 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       minFilter: 'linear',
       magFilter: 'linear',
       mipmapFilter: 'linear',
-      maxAnisotropy: Math.max(1, Math.min(16, renderer.capabilities.getMaxAnisotropy())),
+      maxAnisotropy: 16,
     });
     const lamps = createLamps(device);
     const sky = createSky(device, format, textures);
     const blank = device.createTexture({ size: [1, 1], format, usage: GPUTextureUsage.TEXTURE_BINDING });
-    const post = createPost(device, output, sampler, sun.view);
+    const post = createPost(device, output, sampler, sun.view, textures);
     const views = {};
     const state = {
       pairedEye,
@@ -230,6 +226,7 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       mode: new URLSearchParams(location.search).has('hiz') ? 'hiz' : 'prepass',
     };
     state.cube = createStreetscape(state, format, createView);
+    state.gazingBall = createGazingBall(state, format, depthFormat, createView);
     const queue = [];
     let reuse = !!temporal;
     let frame = 0,
@@ -239,14 +236,6 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       if (!['direct', 'bundle', 'frustum', 'hiz', 'prepass'].includes(mode)) throw Error('Unknown WebGPU mode: ' + mode);
       if (state.mode !== mode) temporal?.invalidate();
       state.mode = mode;
-    }
-    // Optical instruments composite into the WebGL canvas. Cutaways
-    // likewise need the original ordered mask pass. Expose that canvas
-    // for the whole frame and resume this renderer when the view clears.
-    function available(needsOptics) {
-      canvas.hidden = needsOptics || portals.some((o) => o.visible);
-      if (canvas.hidden) temporal?.invalidate();
-      return !canvas.hidden;
     }
     function begin(width, height, jump) {
       for (const driver of drivers) if (driver.visible) driver.onBeforeRender();
@@ -304,6 +293,10 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       captureStats = state.cube.capture(common, gain, sections, frame);
       captureStats.cpuMs = now() - t;
     }
+    function garden(common, gain) {
+      lighting(common);
+      state.gazingBall.capture(common, gain, frame);
+    }
     function finish(common, gain, options, pixelArt) {
       stats = {
         frame,
@@ -335,12 +328,11 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       temporal?.encode(encoder, stats);
       encodeViews(queue, encoder, common, gain, stats, state.mode);
       exposure.encode(encoder, views.eye.color);
-      post.encode(encoder, views.eye, context, eye, common, pixelArt);
+      post.encode(encoder, views.eye, context, eye, common, pixelArt, frame);
       device.queue.submit([encoder.finish()]);
-      if (!canvas.isConnected) renderer.domElement.after(canvas);
     }
     // Read indirect arguments only on explicit diagnostics, never in play.
-    async function inspect() {
+    async function inspect(onDraw) {
       if (!queue.length) return [];
       const rows = Math.max(1, ...queue.map((v) => v.recordCount)),
         size = rows * 20;
@@ -349,8 +341,10 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
         usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
       });
       const encoder = device.createCommandEncoder();
-      const captured = queue.slice();
-      captured.forEach((v, i) => encoder.copyBufferToBuffer(v.commands, 0, read, i * size, size));
+      const captured = queue.map((v, i) => {
+        encoder.copyBufferToBuffer(v.commands, 0, read, i * size, size);
+        return { id: v.id, ...v.inspectDraws(!!onDraw) };
+      });
       device.queue.submit([encoder.finish()]);
       try {
         await read.mapAsync(GPUMapMode.READ);
@@ -359,13 +353,16 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
           let instances = 0,
             triangles = 0,
             calls = 0;
-          for (let j = 0; j < v.recordCount; j++) {
+          for (let j = 0; j < v.counts.length; j++) {
             const k = (i * rows + j) * 5,
               n = words[k + 1];
-            if (n > v.data[j * DRAW_WORDS]) throw Error('Corrupt instance count');
-            if (n) calls++;
+            if (n > v.counts[j]) throw Error('Corrupt instance count');
+            if (!n) continue;
+            const total = n * Math.floor(words[k] / 3);
+            onDraw?.(v.id, v.meshes[j], n, total);
+            calls++;
             instances += n;
-            triangles += n * Math.floor(words[k] / 3);
+            triangles += total;
           }
           return { id: v.id, calls, instances, triangles };
         });
@@ -374,26 +371,25 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       }
     }
     function destroy() {
-      stopped = true;
-      canvas.remove();
       context.unconfigure();
       temporal?.destroy();
       for (const v of Object.values(views)) v.destroy();
       state.cube.destroy();
+      state.gazingBall.destroy();
       for (const resource of [world, wind, billboards, points, sky, exposure, textures, sun, lamps, state.maps, post, blank])
         resource.destroy();
-      device.destroy();
+      graphics.destroy();
     }
     return {
       device,
       canvas,
-      available,
       pairedEye,
       indirectSort: !new URLSearchParams(location.search).has('physical'),
       bake,
       actors: sun.actors,
       begin,
       capture,
+      garden,
       collect,
       finish,
       inspect,
@@ -409,8 +405,7 @@ export async function createRenderer({ scene, renderer, common, windowPanes, onF
       },
     };
   } catch (e) {
-    stopped = true;
-    device.destroy();
+    graphics.destroy();
     throw e;
   }
 }

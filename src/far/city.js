@@ -35,7 +35,7 @@ const body = (x, z, w, d, y, h, c, mode = 'tenement') => add('box', x, y + h / 2
 const crown = (x, z, w, d, y, h, c, kind = 'box') => add(kind, x, y + h / 2, z, w, h, d, c, 'white', 0, 0, 0, 'crown');
 // A lamp of the far city: a crown piece in colour 0xff00bb is dark by day
 // and lit after dusk; bb from 0.6 to 0.95 is its own switch point against
-// windowShare (far/glsl.js).
+// windowShare (gpu/horizon.js).
 const lamp = (t) => 0xff0000 | Math.round((0.605 + 0.34 * t) * 255);
 
 // What the neighbourhood builds at (x, z): storeys and the palette.

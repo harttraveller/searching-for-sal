@@ -30,7 +30,7 @@
 // the far depth there (no colour), and the hole is drawn after it. It can
 // only show where the mask cleared the depth. The mask runs only in the
 // camera's own picture (not shadows or mirrors), and writes the far plane
-// whichever way the depth runs (farZ, as the sky does).
+// at the far plane, just as the sky is drawn.
 //
 // The slab is drawn as the flags are: the same stone, at the same world
 // scale, in the same 'ground' shading, so the wet and the grime run on
@@ -53,7 +53,7 @@ import {
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { write } from "./handwriting.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 
 const { sin, cos, min, max, abs, exp, hypot, sqrt, floor } = Math;
 const tau = 2 * pi;
@@ -1022,30 +1022,9 @@ export function timeCapsule() {
   const lidRim = pool(tinSide, "duetCapsuleLidRim", "label", 1, 7, false);
 
   // The mask that clears the depth over the hole.
-  const live = { value: 0 };
-  const mask = new T.Mesh(
-    new T.PlaneGeometry(2 * H, 2 * H),
-    new T.ShaderMaterial({
-      uniforms: { farZ, live },
-      vertexShader:
-        "uniform float farZ,live;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=live>.5?vec4(p.xy,p.w*farZ,p.w):vec4(2.,2.,2.,1.);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.DoubleSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
+  const mask = cutawayMask(new T.PlaneGeometry(2 * H, 2 * H), (camera) => camera === eye);
   mask.matrix.copy(M(SX, 0.0005, SZ, 1, 1, 1, -pi / 2));
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
   mask.name = "duet / time capsule mask";
-  mask.onBeforeRender = (renderer, s, camera) => {
-    live.value = camera === eye ? 1 : 0;
-    mask.material.uniformsNeedUpdate = true;
-  };
   scene.add(mask);
 
   // ---- The hole, built once. -------------------------------------------------

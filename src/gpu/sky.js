@@ -1,7 +1,6 @@
 import { cameraPipeline, screenCenterWGSL } from './sampling.js';
-// The same four skies as weather.skyPaint and the city glow added by
-// skyline.atmosphere. The original dome is centred on the eye. Interpolate
-// the unnormalized world ray instead and keep the far-plane depth at zero.
+// The four sky colours, clouds, and city glow. Interpolate the unnormalised
+// world ray from the eye and keep the far-plane depth at zero.
 const paint = `
 struct Sky {
   rays: mat3x3f,

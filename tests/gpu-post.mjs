@@ -27,6 +27,7 @@ function stage(t) {
   const calls = [],
     resources = [],
     writes = [],
+    instruments = [],
     acquired = [];
   const slots = {
     lighting: [0, 1, 2, 3, 4],
@@ -34,6 +35,7 @@ function stage(t) {
     measure: [0, 2, 6],
     gather: [0, 1, 2, 3, 6],
     settle: [0, 3, 7],
+    instrument: [0, 1, 2],
   };
   function resource(desc) {
     const item = {
@@ -52,7 +54,7 @@ function stage(t) {
     createRenderPipeline({ vertex, fragment }) {
       const label = fragment.entryPoint;
       assert.equal(vertex.entryPoint, label === 'lighting' ? 'lightVertex' : 'vs');
-      assert.equal(fragment.targets[0].format, label === 'develop' ? 'bgra8unorm' : 'rgba8unorm');
+      assert.equal(fragment.targets[0].format, ['develop', 'instrument'].includes(label) ? 'bgra8unorm' : 'rgba8unorm');
       return { label, getBindGroupLayout: () => label };
     },
     createTexture: resource,
@@ -68,7 +70,7 @@ function stage(t) {
       writeBuffer(buffer, offset, data) {
         assert.equal(data.byteLength, buffer.size);
         assert.equal(offset, 0);
-        writes.push(data.slice());
+        (buffer.label === 'Instrument settings' ? instruments : writes).push(data.slice());
       },
     },
   };
@@ -107,7 +109,8 @@ function stage(t) {
   };
   const sun = {},
     sampler = {};
-  const post = createPost(device, 'bgra8unorm', sampler, sun);
+  const textures = { view: (slide) => slide.image, flush() {} };
+  const post = createPost(device, 'bgra8unorm', sampler, sun, textures);
   function frame(pixel = false) {
     calls.length = 0;
     camera.updateMatrixWorld();
@@ -118,15 +121,39 @@ function stage(t) {
     assert.equal(calls[0].group[2], view.depth);
     assert.equal(calls[0].group[3], sampler);
     assert.equal(calls[0].group[4], sun);
-    assert.equal(calls.at(-1).group[5], calls[0].view);
+    if (!lens.instrument?.slide) assert.equal(calls.find((c) => c.label === 'develop').group[5], calls[0].view);
     return writes.at(-1);
   }
   t.after(() => {
     post.destroy();
     assert.ok(resources.every((r) => r.dead));
   });
-  return { frame, camera, common, view, resources, calls };
+  return { frame, camera, common, view, resources, calls, instruments };
 }
+
+test('optical instruments use the developed frame or the selected slide and release the image on exit', (t) => {
+  const { frame, calls, instruments, view } = stage(t);
+  const glass = { kind: 4, fill: .9, span: .6, rim: [.21, .15, .07] };
+  lens.instrument = { view: glass, tanV: .5, turn: 0, open: 1 };
+  frame();
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'develop', 'instrument']);
+  const image = calls[1].view;
+  assert.equal(calls[2].group[1], image);
+  assert.deepEqual(image.item.size, [view.width, view.height]);
+  assert.equal(instruments.at(-1)[7], 4);
+  glass.kind = 3;
+  const saturn = { image: { width: 512, height: 512 } };
+  lens.instrument.slide = saturn;
+  frame();
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'instrument']);
+  assert.equal(calls[1].group[1], saturn.image);
+  assert.equal(instruments.at(-1)[7], 3);
+  assert.equal(instruments.at(-1)[10], 1);
+  lens.instrument = null;
+  frame();
+  assert.ok(image.item.dead);
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'develop']);
+});
 
 test('the moving camera transforms both sun maps and the light vector, with one shared mask', (t) => {
   const { frame, camera, common, calls, resources, view } = stage(t);

@@ -1,4 +1,6 @@
-# WebGPU feasibility replay
+# Archived WebGPU feasibility replay
+
+This benchmark depended on the retired Three.js WebGL draw list. The commands below describe the experiment at revision `34d972a`. Use saved results for historical comparisons. The current game and profiler use [native WebGPU](live-gpu.md).
 
 For gameplay, see the [live WebGPU profiler](live-gpu.md) and [renderer results](../../notes/webgpu-renderer.md).
 

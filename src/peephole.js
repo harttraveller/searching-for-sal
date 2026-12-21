@@ -5,7 +5,8 @@
 // through or into: a telescope, a loupe, a keyhole, a kaleidoscope, a
 // viewer with pictures in it.
 import * as T from 'three';
-import { eye, point, renderer, textures } from './render.js';
+import { eye, point, textures } from './render.js';
+import { lens } from './lens.js';
 import { touchBox } from './touch.js';
 import { worked } from './works.js';
 
@@ -161,118 +162,12 @@ peep.turn = (dx, dy) => {
   view.dy = Math.max(-view.swing, Math.min(view.swing, view.dy - dy * slow));
 };
 
-const quad = new T.Mesh(
-  new T.PlaneGeometry(2, 2),
-  new T.ShaderMaterial({
-    depthTest: false,
-    depthWrite: false,
-    uniforms: {
-      frame: { value: null },
-      size: { value: new T.Vector2(1, 1) },
-      tanV: { value: 1 },
-      span: { value: span },
-      reach: { value: 0.94 },
-      open: { value: 1 },
-      back: { value: 0 },
-      kind: { value: 0 },
-      turn: { value: 0 },
-      mirrors: { value: 6 },
-      rim: { value: new T.Vector3(...brass) },
-      slide: { value: null },
-      wide: { value: 1 },
-      paper: { value: new T.Vector4(0, 0, 0, 0) },
-      print: { value: new T.Vector4(0, 0, 0, 0) },
-      decode: { value: 0 },
-    },
-    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}`,
-    fragmentShader: `
-uniform sampler2D frame,slide;uniform vec2 size;uniform float tanV,span,reach,open,back,kind,turn,mirrors,wide,decode;
-uniform vec3 rim;uniform vec4 paper,print;
-varying vec2 v;
-// Where a ray leaving the lens at 'r' of the way to its rim lands in the
-// flat picture.
-vec2 landed(vec2 dir,float r,float aspect){
- return dir*(tan(min(r,1.)*span)/tanV)*vec2(1./aspect,1.)*.5+.5;
-}
-vec3 seen(vec2 uv){
- vec3 c=texture2D(frame,uv).rgb;
- if(back<.5)return c;
- // The wrong way through, the whole room lands on a few pixels.
- vec2 px=5./size;
- c+=texture2D(frame,uv+px*vec2(1.,.4)).rgb+texture2D(frame,uv+px*vec2(-.4,1.)).rgb
-   +texture2D(frame,uv+px*vec2(-1.,-.4)).rgb+texture2D(frame,uv+px*vec2(.4,-1.)).rgb
-   +texture2D(frame,uv+px*vec2(2.,-1.4)).rgb+texture2D(frame,uv+px*vec2(1.4,2.)).rgb
-   +texture2D(frame,uv+px*vec2(-2.,1.4)).rgb+texture2D(frame,uv+px*vec2(-1.4,-2.)).rgb;
- return c/9.;
-}
-void main(){
- float aspect=size.x/size.y;
- vec2 p=(v*2.-1.)*vec2(aspect,1.);
- float R=reach*min(1.,aspect)*(.55+.45*open);
- float d=length(p),r=d/R;
- vec3 col=vec3(0.);
- vec2 dir=p/max(d,1e-5);
- if(kind>3.5){
-  // The glass itself reflects the scene. Just mask the magnified view.
-  if(r<1.)col=texture2D(frame,v).rgb*(1.-smoothstep(.965,1.,r));
- }else if(kind>2.5){
-  // A picture held in the instrument: no room comes through.
-  if(r<1.){
-   vec2 uv=p/R*vec2(1./wide,1.)*.5+.5;
-   vec4 t=texture2D(slide,uv);
-   vec3 c=print.a>0.?mix(paper.rgb,print.rgb,t.r):t.rgb;
-   if(decode>.5)c=pow(c,vec3(1./2.2));
-   float inside=step(abs(uv.x-.5),.5)*step(abs(uv.y-.5),.5);
-   col=c*inside*mix(1.,.5,r*r*r)*(1.-smoothstep(.93,1.,r));
-  }
- }else if(kind>1.5){
-  // A keyhole: the round and the slot under it, and no glass at all.
-  // An eye pressed to it: the hole is large and its edge out of focus.
-  vec2 k=p/R*.62;
-  float t=clamp((.3-k.y)/1.08,0.,1.);
-  float hole=min(length(k-vec2(0.,.3))-.34,max(abs(k.x)-mix(.13,.27,t),max(k.y-.3,-.78-k.y)));
-  float mask=1.-smoothstep(-.035,.01,hole);
-  if(mask>0.)col=seen(landed(dir,r,aspect))*mask*mix(1.,.7,r*r);
- }else if(kind>.5){
-  // Mirrors in a tube fold the picture into a wheel of wedges.
-  if(r<1.){
-   float seg=3.14159265/mirrors;
-   float a=mod(atan(p.y,p.x)+turn,2.*seg);
-   a=abs(a-seg);
-   vec2 q=r*vec2(cos(a),sin(a));
-   vec3 c=texture2D(frame,(q*.78-vec2(.33,.08))*vec2(1./aspect,1.)*.5+.5).rgb;
-   c=mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.55);
-   col=c*mix(1.,.6,r*r)*(1.-smoothstep(.94,1.,r));
-  }
- }else if(r<1.){
-  // Red, green and blue leave a cheap lens at slightly different angles.
-  float fringe=.014*r*r;
-  col=vec3(seen(landed(dir,r*(1.-fringe),aspect)).r,seen(landed(dir,r,aspect)).g,seen(landed(dir,r*(1.+fringe),aspect)).b);
-  // Light falls off toward the rim, and the barrel shades the last of it.
-  col*=mix(1.,.44,r*r*r)*(1.-smoothstep(.92,1.,r));
-  // Two specks and a hairline on the glass, years old.
-  float speck=smoothstep(.02,.004,distance(p,R*vec2(.31,.42)))+.7*smoothstep(.013,.003,distance(p,R*vec2(-.52,-.18)));
-  float hair=smoothstep(.003,.0,abs(distance(p,R*vec2(1.5,-.9))-R*1.62))*step(p.y,.1*R);
-  col*=1.-.3*speck-.12*hair;
-  if(back>.5)col*=.9;
- }
- // A thread of the barrel's own metal round the picture.
- col+=rim*smoothstep(.955,.985,r)*(1.-smoothstep(.985,1.03,r))*.22;
- gl_FragColor=vec4(col*open,1.);
-}`,
-  }),
-);
-quad.frustumCulled = false;
-const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1),
-  size = new T.Vector2(),
-  kept = { position: new T.Vector3(), quaternion: new T.Quaternion(), fov: 0, near: 0 };
-let copy = null;
+const kept = { position: new T.Vector3(), quaternion: new T.Quaternion(), fov: 0, near: 0 };
 
-// Called before the frame is drawn while a viewer is in use. Puts the
-// camera at the glass and returns what puts it back and bends the picture.
+// Aim at the glass for this frame only. The WebGPU post pass bends the
+// developed picture (or presents a slide) before we restore the player's eye.
 peep.aim = () => {
-  const view = peep.on,
-    u = quad.material.uniforms;
+  const view = peep.on;
   // Whoever has walked off is no longer at the door.
   if (eye.position.distanceTo(from) > 0.2) return (peep.on = null);
   kept.position.copy(eye.position);
@@ -288,42 +183,22 @@ peep.aim = () => {
     eye.rotation.set(view.pitch + (view.dy ?? 0), view.yaw + (view.dx ?? 0), 0, 'YXZ');
     eye.updateProjectionMatrix();
   }
-  u.tanV.value = tanV;
-  u.span.value = view.span;
-  u.back.value = view.back ? 1 : 0;
-  u.reach.value = view.fill;
-  u.kind.value = view.kind;
-  u.turn.value = (view.turn ?? 0) + (view.kind === 1 ? performance.now() * 0.00006 : 0);
-  u.mirrors.value = view.mirrors ?? 6;
-  u.rim.value.set(...view.rim);
-  if (view.kind === 3) {
-    const t = textures[view.slides[view.slide]],
-      ink = t?.userData?.ink;
-    u.slide.value = t ?? null;
-    u.wide.value = t?.image ? t.image.width / t.image.height : 1;
-    if (ink) u.paper.value.copy(ink[0]), u.print.value.copy(ink[1]);
-    else u.print.value.set(0, 0, 0, 0);
-    u.decode.value = t && !ink && t.colorSpace === T.SRGBColorSpace ? 1 : 0;
-  }
-  const t = Math.min(1, (performance.now() - peep.since) / 260);
-  u.open.value = t * t * (3 - 2 * t);
+  const now = performance.now();
+  const t = Math.min(1, (now - peep.since) / 260);
+  lens.instrument = {
+    view,
+    tanV,
+    open: t * t * (3 - 2 * t),
+    turn: (view.turn ?? 0) + (view.kind === 1 ? now * 0.00006 : 0),
+    slide: view.kind === 3 ? textures[view.slides[view.slide]] : null,
+  };
   return () => {
+    lens.instrument = null;
     eye.position.copy(kept.position);
     eye.quaternion.copy(kept.quaternion);
     eye.fov = kept.fov;
     eye.near = kept.near;
     if (view.orbit) eye.clearViewOffset();
     else eye.updateProjectionMatrix();
-    renderer.getDrawingBufferSize(size);
-    if (!copy || copy.image.width !== size.x || copy.image.height !== size.y) {
-      copy?.dispose();
-      copy = new T.FramebufferTexture(size.x, size.y);
-      copy.minFilter = copy.magFilter = T.LinearFilter;
-    }
-    renderer.setRenderTarget(null);
-    renderer.copyFramebufferToTexture(copy);
-    u.frame.value = copy;
-    u.size.value.copy(size);
-    renderer.render(quad, flat);
   };
 };

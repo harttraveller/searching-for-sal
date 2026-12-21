@@ -1,5 +1,4 @@
 import { roof } from './geography.js';
-import { reflectGarden } from './eggs/silvered-glass.js';
 import * as T from 'three';
 
 // The storefronts and road use three shared reflecting planes. The normal of each
@@ -14,24 +13,20 @@ export function lookingGlass(center, normal, w, h, range = 6) {
   const box = new T.Box3(center.clone().sub(half), center.clone().add(half));
   silver.push({ box, center, axis, normal, range });
 }
-export function reflectedViews(renderer, eye, scene) {
+export function reflectedViews(eye) {
   const camera = new T.PerspectiveCamera();
   const flip = new T.Matrix4();
   const mirror = new T.Matrix4();
   const plane = new T.Plane();
   const row = new T.Vector4();
   const far = new T.Vector4();
-  const target = (w, h) =>
-    new T.WebGLRenderTarget(w, h, {
-      generateMipmaps: true,
-      minFilter: T.LinearMipmapLinearFilter,
-    });
+  // Projection and crop only. The GPU view owns the attachments.
+  const target = (width, height) => ({ width, height, viewport: new T.Vector4(0, 0, width, height) });
   const pools = target(584, 336),
     silvered = target(604, 344);
   const windows = [-4, 15.35].map((x, i) => ({
     x,
     texture: target(716, 416),
-    uniform: { value: null },
     panes: Array.from({ length: 4 }, (_, j) => {
       const z = 2 - j * 10 + 10;
       return new T.Box3(new T.Vector3(x - 0.002, 0.4, z - 4.55), new T.Vector3(x + 0.002, 12.96, z + 4.55));
@@ -42,12 +37,8 @@ export function reflectedViews(renderer, eye, scene) {
     (u) => new T.Box3(new T.Vector3(u, roof, -23), new T.Vector3(u + 11.016, roof + 0.016, 17)),
   );
   const uniforms = {
-    eastImage: windows[1].uniform,
-    westImage: windows[0].uniform,
-    wetImage: { value: null },
-    silverImage: { value: null },
+    silverImage: { value: false },
     silverCenter: { value: new T.Vector3(0, -200, 0) },
-    pass: { value: 0 },
     reflectionsOn: { value: new T.Vector3() },
   };
   // Save a render when a pane covers only the far edge of the screen.
@@ -94,7 +85,6 @@ export function reflectedViews(renderer, eye, scene) {
   let moving = true, canReproject = false,
     cycle = 0;
   const done = new WeakSet();
-  renderer.domElement.addEventListener('webglcontextrestored', () => previous.identity());
   function view(axis, value, buffer, inside = false, bounds = null, slot = 0, collect) {
     // Schedule every visible mirror on camera changes. At rest stagger
     // the exterior views, except when replacing a reprojected image.
@@ -130,18 +120,11 @@ export function reflectedViews(renderer, eye, scene) {
     if (bounds && !crop(bounds, horizontal, buffer)) return false;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     camera.layers.set(inside ? 0 : 1);
-    uniforms.pass.value = horizontal ? 1 : 2;
-    if (collect) {
-      const id = buffer === silvered ? 'silver' : ['west', 'east', 'wet'][slot];
-      if (collect(id, camera, buffer.viewport, uniforms.pass.value, value, canReproject && !inside) === true) {
-        // A one-frame estimate must be replaced even if the eye stops
-        // and this view would normally wait for its turn at rest.
-        done.delete(buffer);
-        return true;
-      }
-    } else {
-      renderer.setRenderTarget(buffer);
-      renderer.render(scene, camera);
+    const id = buffer === silvered ? 'silver' : ['west', 'east', 'wet'][slot];
+    if (collect(id, camera, buffer.viewport, horizontal ? 1 : 2, value, canReproject && !inside) === true) {
+      // A reprojected image needs replacing even if the eye stops.
+      done.delete(buffer);
+      return true;
     }
     done.add(buffer);
     return true;
@@ -176,11 +159,9 @@ export function reflectedViews(renderer, eye, scene) {
     }
     cycle = (cycle + 1) % 3;
     const { x, y } = eye.position;
-    uniforms.silverImage.value = null;
+    uniforms.silverImage.value = false;
     uniforms.silverCenter.value.set(0, -200, 0);
-    uniforms.wetImage.value = uniforms.westImage.value = uniforms.eastImage.value = null;
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
-    if (!collect) reflectGarden(renderer);
     if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
       for (const [i, w] of windows.entries()) {
         const inside = i === 0 ? x < w.x : x > w.x;
@@ -205,12 +186,8 @@ export function reflectedViews(renderer, eye, scene) {
     const nearest = glass(frustum);
     if (nearest && view(nearest.axis, nearest.center[nearest.axis], silvered, true, null, 0, collect)) {
       uniforms.silverCenter.value.copy(nearest.center);
-      uniforms.silverImage.value = silvered.texture;
+      uniforms.silverImage.value = true;
     }
-    renderer.setRenderTarget(null);
-    uniforms.pass.value = 0;
-    uniforms.wetImage.value = pools.texture;
-    for (const w of windows) w.uniform.value = w.texture.texture;
   }
   return { uniforms, refresh, glass };
 }

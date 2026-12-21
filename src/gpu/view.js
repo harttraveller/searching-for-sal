@@ -1,12 +1,12 @@
 import { createAperture } from './aperture.js';
 import { pairLayout, pairedResolve } from './paired.js';
 import { fullCoverage } from './finishes.js';
-import { probeLevels } from './streetscape.js';
 import { belowFlags } from './below.js';
 import { actorPaint } from './actors.js';
 import { BackSide, DoubleSide, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { createHiZ } from './hiz.js';
 import { DRAW_WORDS } from './scene.js';
+import { afterOpening } from './visibility.js';
 
 // photography.js and mirrors.js resolve to 8-bit UNORM before the next
 // pass reads the image. Match their clipping, blending and quantization.
@@ -18,7 +18,8 @@ export const depthFormat = 'depth32float';
 export function createView(state, id, width, height) {
   const { device, world, pipelines: programs, textures, wind, exposure, sampler, sun, sky, firstInstance } = state;
   const buffer = (label, size, usage) => device.createBuffer({ label: id + ' ' + label, size, usage });
-  const eye = id === 'eye', probe = id === 'streetscape';
+  const eye = id === 'eye', street = id === 'streetscape';
+  const probe = street || id === 'garden' || id === 'mural';
   const pipelines = eye ? programs.eye : programs;
   const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
   const sampleCount = eye && !pair ? 4 : 1;
@@ -36,7 +37,8 @@ export function createView(state, id, width, height) {
   // LOD <= 0.87, silver <= 1.33 (glass.js) and wet paving <= 2.76
   // (road.js). Keep all probe levels for the roughness lookup.
   const levels = { west: 2, east: 2, silver: 3, wet: 4 };
-  const image = target(format, eye ? 1 : probe ? probeLevels : (levels[id] ?? 4)),
+  const mipCount = probe ? 1 + Math.floor(Math.log2(Math.max(width, height))) : (levels[id] ?? 4);
+  const image = target(format, eye ? 1 : mipCount),
     eyeColor = eye ? target(format, 1, sampleCount, pair?.size) : null,
     z = target(depthFormat, 1, sampleCount, pair?.size);
   const color = image.createView(),
@@ -58,7 +60,7 @@ export function createView(state, id, width, height) {
   const visible = buffer('visible', world.slots * 8, GPUBufferUsage.STORAGE | GPUBufferUsage.VERTEX);
   const cameraData = new Float32Array(96),
     controls = new Uint32Array(cameraData.buffer, 320, 4);
-  // GL captures in hourTick(), before draw() applies the next room's
+  // Capture in hourTick(), before draw() applies the next room's
   // exposure and white point. The probe also reads the last metered GPU
   // gain. Pair it with the same frame's base gain, even across a resize.
   const response = cameraData.subarray(32, 36);
@@ -74,6 +76,7 @@ export function createView(state, id, width, height) {
     active = [],
     transparent = [];
   const glass = { members: [], bundle: null };
+  const cutaways = { members: [] };
   // The sun also makes geometry resident in rooms this camera never
   // sees. Keep a dense, stable command index for this view alone. The
   // physical instance slots stay shared across all views and sun bakes.
@@ -115,10 +118,10 @@ export function createView(state, id, width, height) {
       mode === 'ground' ||
       mode === 'tar' ||
       (kind === 'box' && mesh.boundingSphere?.radius > 2);
-    const phase = blend !== 'opaque' ? 2 : large && material.depthWrite ? 0 : 1;
+    const phase = blend !== 'opaque' ? 2 : mesh.renderOrder >= 5 ? 3 : large && material.depthWrite ? 0 : 1;
     if (recordCount >= world.limit) throw Error('WebGPU view capacity exceeded');
     const index = recordCount++;
-    if (phase === 2) {
+    if (phase >= 2) {
       return (records[row.id] = { batch: { phase, pipeline: pipelines[blend] }, row, index });
     }
     const key = phase + '-' + blend + '-' + room;
@@ -151,7 +154,7 @@ export function createView(state, id, width, height) {
   function collect(camera, viewport, pass, n) {
     frame = n;
     hasSky = false;
-    active.length = transparent.length = 0;
+    active.length = transparent.length = cutaways.members.length = 0;
     data.fill(0, 0, recordCount * DRAW_WORDS);
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     glView.copy(vp);
@@ -159,7 +162,7 @@ export function createView(state, id, width, height) {
     volume.setFromProjectionMatrix(vp);
     const proj = camera.projectionMatrix.clone();
     // Avoid subtracting nearly equal values for the eye's very distant
-    // far plane. Mirrors use the full oblique row in GL clip space.
+    // far plane. Mirrors use the full oblique row with depth in [-w,w].
     const p = proj.elements;
     if (eye) {
       p[10] = camera.near / (camera.far - camera.near);
@@ -197,7 +200,7 @@ export function createView(state, id, width, height) {
         state.points.prepare(id, camera, mesh, frame);
         return;
       }
-      if (!mesh.isMesh || mesh.material.colorWrite === false) return;
+      if (!mesh.isMesh || (mesh.material.colorWrite === false && !mesh.userData.cutaway?.(camera))) return;
       if (mesh.geometry.attributes.source && mesh.geometry.attributes.extent) {
         state.billboards.prepare(id, camera, mesh, frame);
         return;
@@ -261,17 +264,24 @@ export function createView(state, id, width, height) {
         data[k + 15] =
           (ink ? 1 : 0) |
           (batch.phase === 0 ? 2 : 0) |
+          (batch.phase === 3 ? afterOpening : 0) |
           belowFlags(mesh.material) |
           row.finish |
           ((u?.editionRows?.value ?? 10) << 8);
         program = batch.pipeline;
         if (batch.phase !== 2) {
-          if (row.mode === 8 || row.mode === 57 || (data[k + 15] & 4)) program = pipelines.figures;
+          if (mesh.userData.cutaway) program = pipelines.cutaway;
+          else if (row.mode === 8 || (row.mode >= 57 && row.mode <= 61) || (data[k + 15] & 4)) program = pipelines.figures;
           else if (row.mode === 5 || (row.mode >= 52 && row.mode <= 56)) program = pipelines.city;
           else if (row.mode === 1) program = pipelines.road;
           else if (fullCoverage(row.mode, data[k + 15], map, ink)) program = pipelines.covered;
         }
-        if (row.mode === 57) {
+        if (row.mode === 60 || row.mode === 61) {
+          floats[k + 16] = u?.dusk?.value ?? u?.fade?.value ?? 1;
+        } else if (row.mode === 58) {
+          floats.set(mesh.material.userData.compartment, k + 16);
+          floats[k + 18] = mesh.material.defines.FLEECE ? 1 : 0;
+        } else if (row.mode === 57) {
           // Basic paint uses these two vectors for colour, alpha test and
           // face orientation. With per-instance colour, Three multiplies
           // by the material colour. Otherwise that is already the tint.
@@ -297,6 +307,7 @@ export function createView(state, id, width, height) {
         if (batch.phase === 2) glass.bundle = null;
         else batch.mask = batch.bundle = null;
       }
+      if (batch.phase === 3) cutaways.members.push(rec);
       if (batch.phase === 2) {
         // Glass can reverse order as the player turns. Preserve the
         // camera's current back-to-front ordering outside opaque bundles.
@@ -385,7 +396,7 @@ export function createView(state, id, width, height) {
       label: id + (mask ? ' depth' : ' color'),
       colorAttachments: mask ? [] : [{
         view: attachment, resolveTarget: resolve ? color : undefined,
-        loadOp: prepass ? 'clear' : loadOp, storeOp: resolve ? 'discard' : 'store', clearValue: [0.56, 0.68, 0.81, 1],
+        loadOp: prepass ? 'clear' : loadOp, storeOp: resolve ? 'discard' : 'store', clearValue: state.clearColor ?? [0.56, 0.68, 0.81, 1],
       }],
       depthStencilAttachment: { view: depth, depthLoadOp: loadOp, depthStoreOp: 'store', depthClearValue: masked && mask ? 1 : 0 },
     });
@@ -408,6 +419,8 @@ export function createView(state, id, width, height) {
   }
 
   function draw(pass, start, end, stats, prepass, mask, firstVertex = 0) {
+    // The standalone asset studio can draw its grid or inspect triangle edges.
+    if (eye && !mask && state.drawHelpers?.(pass, uniforms[0], active)) return;
     const bundles = [];
     // Visibility has already rejected detail behind large blockers.
     // Prime depth for surviving solids inside this pass so they can
@@ -435,7 +448,15 @@ export function createView(state, id, width, height) {
     if (bundles.length) pass.executeBundles(bundles);
     stats.bundles += bundles.length;
     if (end === 3) {
+      // Draw the mask at far depth, the objects behind it and finally
+      // the lid. None can write depth in the earlier opaque prepass.
+      if (cutaways.members.length) {
+        cutaways.members.sort((a, b) => a.row.mesh.renderOrder - b.row.mesh.renderOrder);
+        record(pass, cutaways);
+        stats.commands += cutaways.members.length;
+      }
       if (hasSky) sky.draw(pass, id, firstVertex);
+      if (eye) state.gazingBall?.draw(pass, uniforms[0]);
       if (transparent.length) {
         transparent.sort(
           (a, b) =>
@@ -483,7 +504,7 @@ export function createView(state, id, width, height) {
         sun.actorBuffer,
         sun.ranges,
       ], [
-        { binding: 24, resource: probe ? state.cube.blank : state.cube.view },
+        { binding: 24, resource: probe ? state.cube.blank : (state.cube.view ?? state.cube.blank) },
         { binding: 25, resource: state.maps.sampler },
       ]);
     }
@@ -498,7 +519,7 @@ export function createView(state, id, width, height) {
     cameraData[27] = sunGain.value;
     cameraData.set(skyHue.value, 28);
     cameraData[31] = skyGain.value;
-    if (probe) response.set(previousEye);
+    if (street) response.set(previousEye);
     else {
       eyeWhite.value.toArray(response);
       response[3] = gain;
@@ -524,7 +545,7 @@ export function createView(state, id, width, height) {
     prepass = fullPrepass || (hiz && !eye && !probe);
     controls[0] = hiz ? 2 : state.mode === 'frustum' ? 1 : 0;
     controls[2] = firstInstance ? 1 : 0;
-    controls[3] = probe ? 1 : 0;
+    controls[3] = probe || !state.cube.view ? 1 : 0;
     if (probe) cameraData.fill(0, 84, 88);
     common.silverCenter.value.toArray(cameraData, 92);
     cameraData[95] = common.sunSpec.value;
@@ -549,10 +570,11 @@ export function createView(state, id, width, height) {
     stats.views.push(id);
   }
 
-  function destroy() {
+  function destroy(keepImage = false) {
     aperture?.destroy();
     eyeColor?.destroy();
-    for (const resource of [image, z, pyramid, meta, commands, visible, ...uniforms]) resource.destroy();
+    if (!keepImage) image.destroy();
+    for (const resource of [z, pyramid, meta, commands, visible, ...uniforms]) resource.destroy();
   }
   return {
     collect,
@@ -576,6 +598,15 @@ export function createView(state, id, width, height) {
     height,
     data,
     id,
+    // Snapshot the submitted count before asynchronous readback. The next
+    // animation frame can reuse and change this view's draw records.
+    inspectDraws(detail) {
+      const counts = new Uint32Array(recordCount);
+      const meshes = detail ? [] : null;
+      for (let i = 0; i < recordCount; i++) counts[i] = data[i * DRAW_WORDS];
+      if (detail) for (const rec of records) if (rec) meshes[rec.index] = rec.row.mesh;
+      return { counts, meshes };
+    },
     get recordCount() {
       return recordCount;
     },

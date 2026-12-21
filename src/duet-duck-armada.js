@@ -27,7 +27,7 @@
 // opening writes the far depth there (no colour) and the inside is drawn
 // after it, so it shows only through the opening. The mask runs only in the
 // camera's own picture and writes the far plane whichever way the depth
-// runs (farZ). The lid is drawn after the inside so it stays in front.
+// runs. The lid is drawn after the inside so it stays in front.
 import * as T from "three";
 import {
   add,
@@ -43,7 +43,7 @@ import {
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { write } from "./handwriting.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 import { lampPower } from "./moment.js";
 import { tanks } from "./eaves.js";
 import { roof, world } from "./geography.js";
@@ -360,7 +360,11 @@ export function duckArmada() {
     twig = shapes.twig,
     cone = shapes.cap;
   const tube = new T.CylinderGeometry(1, 1, 1, 48, 1, true);
+  // Only the underside should be visible from the water. A double-sided
+  // lining would cover the entire depth opening again from above.
   const hood = new T.CylinderGeometry(0.1, 1, 1, 48, 1, true);
+  hood.scale(-1, 1, 1);
+  hood.computeVertexNormals();
   const disc = new T.CircleGeometry(1, 48);
   const ripple = new T.RingGeometry(0.86, 1, 32);
 
@@ -527,35 +531,14 @@ export function duckArmada() {
   );
 
   // ---- The mask over the opening.
-  const live = { value: 0 };
-  const mask = new T.Mesh(
-    new T.PlaneGeometry(OW, OL),
-    new T.ShaderMaterial({
-      uniforms: { farZ, live },
-      vertexShader:
-        "uniform float farZ,live;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=live>.5?vec4(p.xy,p.w*farZ,p.w):vec4(2.,2.,2.,1.);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.DoubleSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
+  const mask = cutawayMask(new T.PlaneGeometry(OW, OL), (camera) => camera === eye);
   mask.matrix.copy(M(0, CY + 0.001, 0, 1, 1, 1, -pi / 2, 0, 0, HATCH));
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
   mask.name = "duet / duck armada mask";
-  mask.onBeforeRender = (renderer, s, camera) => {
-    live.value = camera === eye ? 1 : 0;
-    mask.material.uniformsNeedUpdate = true;
-  };
   scene.add(mask);
 
   // ---- Inside: drawn only with the lid up, from close by.
   const staves = pool(tube, "white", "label", 2, 6, true);
-  const under = pool(hood, "white", "label", 1, 6, true);
+  const under = pool(hood, "white", "sign", 1, 6, true); // one-sided label
   const water = pool(disc, "white", "label", 2, 6, true);
   const well = pool(box, "wood", "label", 4, 6, true);
   const rings = pool(ripple, "white", "label", 8, 6, true);

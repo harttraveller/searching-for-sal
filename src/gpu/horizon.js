@@ -1,4 +1,4 @@
-// Match horizon.js and far/{plan,glsl}.js. Distances here use the original
+// Match horizon.js and far/plan.js. Distances here use the original
 // world position. Only the projected depth is compressed by the vertex pass.
 export const horizonWGSL = `
 fn litWindow(b:f32, uv:vec2f, t:f32, footprint:vec2f) -> vec3f {

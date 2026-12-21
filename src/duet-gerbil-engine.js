@@ -44,7 +44,7 @@ import {
 import { parking } from "./curb.js";
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 
 const { sin, cos, min, max, abs, atan2, hypot } = Math;
 const tau = 2 * pi;
@@ -98,43 +98,9 @@ const pools = [];
 // Inside the sealed bay the sources are the caged lamp and the opening,
 // not the sun above the car. Keep this small lighting pass on its own
 // meshes, after the depth mask, so the light cannot spill onto the road.
-const compartment = `
-uniform sampler2D diffuseTex, grain;
-uniform bool baking;
-uniform float exposure;
-varying vec3 P, N, C;
-varying vec2 U;
-void main(){
-  if(baking)discard;
-  vec3 n=normalize(N)*(gl_FrontFacing?1.:-1.);
-  vec3 eye=normalize(cameraPosition-P);
-  vec3 lamp=vec3(${CX - 0.13},.33,${CZ - 1.86})-P;
-  vec3 hatch=vec3(${CX},.018,${CZ - 1.97})-P;
-  float reach=1./(.42+12.*dot(lamp,lamp));
-  float hit=max(0.,dot(n,normalize(lamp)));
-  float cool=max(0.,dot(n,normalize(hatch)));
-  vec3 light=vec3(.37,.32,.27)+vec3(1.,.75,.42)*reach*(.19+.74*hit)+vec3(.39,.45,.53)*cool;
-  vec4 surface=texture2D(diffuseTex,U);
-  if(surface.a<.46)discard;
-  vec3 tint=C*surface.rgb;
-  float rim=pow(1.-clamp(dot(eye,n),0.,1.),3.);
-  float grainy=texture2D(grain,U*vec2(1.93,.32)).r-.5;
-  vec3 colour=tint*light*(.96+.16*grainy);
-  #ifdef FLEECE
-    float pile=texture2D(grain,U*vec2(.94,2.28)).g-.5;
-    colour*=1.+.28*pile;
-    colour+=vec3(.25,.165,.071)*rim;
-  #else
-    vec3 r=reflect(-eye,n);
-    float gleam=pow(max(0.,dot(r,normalize(lamp))),23.);
-    colour+=tint*(.55*gleam*reach+.12*rim);
-  #endif
-  colour*=clamp(exposure,.91,1.22);
-  gl_FragColor=vec4(colour/(1.+.18*colour),1.);
-}`;
 function pool(geometry, map, mode, n, order, gated, side) {
   const mat = material(map, mode);
-  if (gated && mode === "label") mat.fragmentShader = compartment;
+  if (gated && mode === "label") mat.userData.compartment = [CX, CZ];
   if (side !== undefined) mat.side = side;
   const mesh = new T.InstancedMesh(geometry, mat, n);
   mesh.count = 0;
@@ -360,24 +326,8 @@ export function gerbilEngine(cutaway = false) {
   const pins = pool(pole, "white", "lit", 8, 7, false);
   const stencil = pool(plane, "duetGerbilPanel", "label", 1, 7, false);
   // The mask that clears the depth inside the opening.
-  const mask = new T.Mesh(
-    new T.PlaneGeometry(2 * HOLE.x, HOLE.z1 - HOLE.z0),
-    new T.ShaderMaterial({
-      uniforms: { farZ },
-      vertexShader:
-        "uniform float farZ;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=vec4(p.xy,p.w*farZ,p.w);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.DoubleSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
+  const mask = cutawayMask(new T.PlaneGeometry(2 * HOLE.x, HOLE.z1 - HOLE.z0));
   mask.matrix.copy(M(0, HOLE.y, (HOLE.z0 + HOLE.z1) / 2, 1, 1, 1, -pi / 2));
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
   mask.name = "duet / gerbil engine mask";
   scene.add(mask);
   // Shown with the flap open, from under the car.

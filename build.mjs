@@ -23,7 +23,6 @@ const source = await build({
   stdin: { contents: profile?.instrument(entry) ?? entry, resolveDir: process.cwd() + '/src' },
   // The debug mode shows when the file was made, so a stale copy is obvious.
   define: {
-    SAL_WEBGPU: String(gpu),
     RESIDENTS: JSON.stringify(archive),
     BUILD: JSON.stringify(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16).replace('T', ' ')),
   },
@@ -61,7 +60,10 @@ const data = (o) =>
     .map(([k, v]) => JSON.stringify(k) + ':' + chunks(v))
     .join(',\n') +
   '\n}';
-const meter = profile?.meter ?? (test ? `if(location.search==='?budget'){\n${read('tests/budget.js', 'utf8')}\n}` : '');
+const budget = profile?.measureGPU || test
+  ? `(${(await import('./tools/profile/gpu-meter.mjs')).installGpuMeter})(${!!profile?.measureGPU});\n${read('tests/budget.js', 'utf8')}`
+  : '';
+const meter = profile?.measureGPU ? budget : test ? `if(location.search==='?budget'){\n${budget}\n}` : '';
 const js = `${meter}
 window.addEventListener('error',e=>{const el=document.querySelector('#loading');if(el)el.textContent='Could not start the game. '+e.message;});
 window.art=${data(images)};

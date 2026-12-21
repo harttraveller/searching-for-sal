@@ -17,6 +17,7 @@ const { values } = parseArgs({
     views: { type: 'string' },
     laps: { type: 'string', default: '1' },
     modes: { type: 'string' },
+    'webgl-reference': { type: 'string' },
     frames: { type: 'string' },
     'step-ms': { type: 'string' },
     size: { type: 'string', default: '1280x720' },
@@ -30,14 +31,14 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes webgl,hiz] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired] [--full-reflections] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired] [--full-reflections] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
   console.log('--gpu-meter estimates WebGPU allocations and samples pass timestamps on supported timed runs. Use a separate unmetered run for frame pacing.');
   console.log(
-    'Modes are webgl, direct, bundle, frustum, hiz, prepass and physical (hiz with buffer reordering). Default frustum,hiz. The first mode is the pixel reference. Capture-only saves canvas and composed images every step (default 3).',
+    'Use --webgl-reference OLD_EXACT_HTML only with an archived profiler build for mode webgl. Native modes are direct, bundle, frustum, hiz, prepass and physical (hiz with buffer reordering). Default frustum,hiz. The first mode is the pixel reference. Capture-only saves canvas and composed images every step (default 3).',
   );
   process.exit();
 }
@@ -52,6 +53,9 @@ if (!Number.isSafeInteger(frames) || frames < (captureOnly ? 1 : 2)) throw Error
 const laps = Number(values.laps);
 if (!Number.isSafeInteger(laps) || laps < 1) throw Error('Expected a positive whole number of laps');
 const modes = (values.modes ?? 'frustum,hiz').split(',');
+const legacy = values['webgl-reference'] && resolve(values['webgl-reference']);
+if (modes.includes('webgl') && (!legacy || !existsSync(legacy)))
+  throw Error('The game is WebGPU-only. Supply --webgl-reference with an archived exact.html or compare saved captures with live-diff.mjs.');
 const allowed = ['webgl', 'direct', 'bundle', 'frustum', 'hiz', 'prepass', 'physical'];
 if (modes.some((m) => !allowed.includes(m)) || new Set(modes).size !== modes.length)
   throw Error('Expected distinct modes from ' + allowed.join(','));
@@ -147,7 +151,7 @@ async function setup(page, mode) {
   if (values.paired && mode !== 'webgl') params.push('paired');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   const query = params.length ? '?' + params.join('&') : '';
-  await page.goto(pathToFileURL(html).href + query, { timeout: 900000 });
+  await page.goto(pathToFileURL(mode === 'webgl' ? legacy : html).href + query, { timeout: 900000 });
   await page.waitForFunction(
     () =>
       window.profileFailure ||
@@ -166,11 +170,11 @@ async function setup(page, mode) {
           );
         const webgl = mode === 'webgl';
         if (!webgl && !navigator.gpu)
-          throw Error('WebGPU unavailable in this browser. Only --modes webgl can run.');
+          throw Error('WebGPU unavailable. Use a browser with hardware WebGPU enabled.');
         const { renderer, reduced } = await game.ready();
         const gpu = window.salGPU;
         const software = /swiftshader|software|llvmpipe|lavapipe|warp\b/i;
-        if (!renderer || software.test(renderer)) throw Error('Unverified or fallback WebGL renderer ' + renderer);
+        if (!renderer || software.test(renderer)) throw Error('Unverified or fallback renderer ' + renderer);
         const { width, height, deviceScaleFactor } = viewport;
         if (innerWidth !== width || innerHeight !== height || devicePixelRatio !== deviceScaleFactor)
           throw Error(
@@ -181,7 +185,7 @@ async function setup(page, mode) {
           if (webgl) {
             if (window.salGPU) throw Error('Expected the original WebGL renderer');
           } else if (!gpu?.device || window.salGPU !== gpu || !gpu.canvas?.isConnected || gpu.canvas.hidden) {
-            throw Error('WebGPU renderer unavailable or switched to WebGL during ' + mode);
+            throw Error('WebGPU renderer unavailable during ' + mode);
           }
         };
         window.checkRenderer();

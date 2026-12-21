@@ -1,5 +1,3 @@
-import { sunSampling } from './sunlight.js';
-import { bindDepthMap } from './depth-map.js';
 import { roomSun } from './weather.js';
 import * as T from 'three';
 
@@ -18,126 +16,35 @@ const side = sunward ? 1 : -1,
     [0.18, 0.16],
   ];
 slope[sunward] = [(side * roomSun[2]) / roomSun[0], (-side * roomSun[1]) / roomSun[0]];
-// GLSL for "this point is in the row that takes the beam".
-export const beamRow = sunward ? 'P.x>0.' : 'P.x<0.';
-export function windowLight(renderer, scene) {
-  const target = new T.WebGLRenderTarget(width, 2 * height, { format: T.RedFormat });
-  const texture = (target.depthTexture = new T.DepthTexture(width, 2 * height, T.UnsignedShortType));
-  const camera = new T.OrthographicCamera();
+export function windowCameras(meshes) {
   const maps = [];
   for (let i = 0; i < 2; i++) {
     const x = i ? 15.35 : -4,
       s = i ? 1 : -1,
       [dz, dy] = slope[i];
     // d = s*(xWorld-x). The glass intercept is (z-dz*d, y+dy*d).
-    maps.push(
-      new T.Matrix4().set(
-        (-dz * s) / 20,
-        0,
-        1 / 20,
-        (3 + dz * s * x) / 20,
-        (dy * s) / 7,
-        1 / 7,
-        0,
-        -1 - (dy * s * x) / 7,
-        s / 6,
-        0,
-        0,
-        (-s * x - 3.6) / 6,
-        0,
-        0,
-        0,
-        1,
-      ),
+    const vp = new T.Matrix4().set(
+      (-dz * s) / 20,
+      0,
+      1 / 20,
+      (3 + dz * s * x) / 20,
+      (dy * s) / 7,
+      1 / 7,
+      0,
+      -1 - (dy * s * x) / 7,
+      s / 6,
+      0,
+      0,
+      (-s * x - 3.6) / 6,
+      0,
+      0,
+      0,
+      1,
     );
+    maps.push({ vp, eye: new T.Vector3(), meshes, viewport: [0, i * height, width, height] });
   }
-  return {
-    sampler: { value: null },
-    bake() {
-      this.sampler.value = null;
-      // A THREE.Color background forces a full depth clear even with
-      // autoClear off, wiping out the first row of buildings.
-      const clear = renderer.autoClear,
-        sky = scene.background;
-      scene.background = null;
-      renderer.autoClear = false;
-      bindDepthMap(renderer, target);
-      renderer.clear();
-      for (let i = 0; i < 2; i++) {
-        camera.projectionMatrix.copy(maps[i]);
-        camera.projectionMatrixInverse.copy(maps[i]).invert();
-        target.viewport.set(0, i * height, width, height);
-        renderer.setRenderTarget(target);
-        renderer.render(scene, camera);
-      }
-      target.viewport.set(0, 0, width, 2 * height);
-      renderer.setRenderTarget(null);
-      renderer.autoClear = clear;
-      scene.background = sky;
-      this.sampler.value = texture;
-    },
-  };
+  return { size: [width, 2 * height], views: maps };
 }
-export const prism = `
-uniform highp sampler2D daylight;
-vec2 slope(vec3 p){
- return p.x<0.?vec2(${slope[0]}):vec2(${slope[1]});
-}
-vec3 projectWindow(vec3 p){
- float d=max(-4.-p.x,p.x-15.35);
- vec2 intercept=p.zy+d*slope(p)*vec2(-1.,1.);
- return vec3((intercept+vec2(23.,step(0.,p.x)*14.))/vec2(40.,28.),(d+2.4)/12.);
-}
-`;
-export const sunlightThroughGlass =
-  prism +
-  `
-float openPane(vec3 p,vec3 normal,float incidence,float depth){
-  if(depth<.01||depth>7.94||p.y>13.48||p.y<-.002 ||incidence<.001)return 0.;
-  vec3 uvw=projectWindow(p+normal*(.012+.013*(1.-incidence)));
-  vec2 edge=vec2(uvw.x,2.*uvw.y-step(0.,p.x));
-  if(min(edge.x,edge.y)<.002||max(edge.x,edge.y)>.998)return 0.;
-  // The sun's own beam has an edge that widens with depth. The row with
-  // its back to the sun takes the sun off the glass of the fronts across
-  // the street: a second, weaker beam, its edge nearly as crisp. (It was
-  // once spread over a disk forty texels wide with nine taps, which left
-  // a stipple of dots all over every wall it reached.)
-  bool beam=(p.x<0.)==${sunward ? 'false' : 'true'};
-  float r=beam?1.21+.43*depth:1.6+.3*depth;
-  vec2 size=vec2(${width}.,${2 * height}.);
-  float ref=uvw.z-.0013;
-  if(!beam||(footprint<.005&&r<6.)){
-    // Close by, grain in the beam's edge would be large on the screen and
-    // would crawl as the eye moves. Four bilinear comparisons in a fixed
-    // pattern give a smooth edge that stays on the floor.
-    float a=0.;
-    for(int i=0;i<4;i++){
-      vec2 o=vec2(i==0||i==3?-.5:.5,i<2?-.5:.5)*r*.6;
-      vec2 t=(uvw.xy)*size+o-.5;
-      ivec2 c=ivec2(floor(t));
-      vec2 f=fract(t);
-      float s00=step(ref,texelFetch(daylight,c,0).r),s10=step(ref,texelFetch(daylight,c+ivec2(1,0),0).r);
-      float s01=step(ref,texelFetch(daylight,c+ivec2(0,1),0).r),s11=step(ref,texelFetch(daylight,c+ivec2(1,1),0).r);
-      a+=mix(mix(s00,s10,f.x),mix(s01,s11,f.x),f.y);
-    }
-    return a*.25;
-  }
-  // Farther off, nine taps on a turning spiral. The turn is keyed to the
-  // screen at a distance and to the surface itself close by, where a
-  // pixel is smaller than the cells of the key.
-  float key=footprint<.005?dot(floor(p*61.),vec3(.06711,.00583715,.0391)):dot(gl_FragCoord.xy,vec2(.06711,.00583715));
-  float t=6.2831853*fract(52.982*fract(key));
-  vec2 disk=vec2(cos(t),sin(t));
-  float a=0.;
-  for(int i=0;i<9;i++){
-    vec2 d=disk*(sqrt(float(i)+.38)*r*.333)/size;
-    a+=step(ref,texture(daylight,uvw.xy+d).r);
-    disk=mat2(-.737,.675,-.675,-.737)*disk;
-  }
-  return a/9.;
-}
-`;
-
 // Lint is visible in the shafts, not across the dark parts of a room.
 // Re-use a single moving cloud, snapping it to the player's address.
 export function windowMotes(scene, sampler) {
@@ -155,32 +62,6 @@ export function windowMotes(scene, sampler) {
       depthWrite: false,
       blending: T.AdditiveBlending,
       uniforms: { daylight: sampler, clock },
-      vertexShader:
-        prism +
-        `
-uniform float clock;
-varying float energy;
-void main(){
- float t=clock*(.26+position.y*.21)+123.4*position.x;
- vec3 p=(modelMatrix*vec4(0.,0.,0.,1.)).xyz;
- p.x+=sign(p.x)*(.39+4.22*position.x+.19*sin(t*.64));
- p.z+=8.7*(position.z-.5)+.25*cos(t*.83);
- p.y+=.093+2.64*position.y+.119*sin(t);
- vec3 ray=projectWindow(p);
- float light=step(ray.z,texture(daylight,ray.xy).r);
- vec4 v=viewMatrix*vec4(p,1.);
- energy=light*(.12+.09*cos(t*1.55))*(1.-smoothstep(4.,7.9,-v.z));
- gl_PointSize=clamp(1.0+2.2/max(.14,-v.z),1.,4.);
- gl_Position=projectionMatrix*v;
-}
-`,
-      fragmentShader: `
- varying float energy;
- void main(){
-   vec2 q=gl_PointCoord-.5;
-   gl_FragColor=vec4(1.,.853,.594,energy*(1.-smoothstep(.01,.241,dot(q,q))));
- }
-`,
     }),
   );
   dust.visible = false;
@@ -214,44 +95,10 @@ export function closeAir(scene, sampler, common) {
       uniforms: {
         h,
         daylight: sampler,
-        shadowMapTex: common.shadowMapTex,
         sunMatrix: common.sunMatrix,
         sunBlend: common.sunBlend,
         time: common.time,
       },
-      vertexShader:
-        prism +
-        `
-      uniform float h,time;
-      uniform highp sampler2D shadowMapTex;
-      ${sunSampling}
-      varying float power;
-      void main(){
-        vec3 s=fract(position);
-        float t=time*(.28+.229*s.z)+56.444*s.y;
-        float D=h*54.;
-        vec3 drift=vec3(.076*cos(t),.06*sin(t)-time*.006,.079*cos(t*.76+position.z));
-        vec3 delta=(fract(s+drift-cameraPosition/D)-.5)*D;
-        vec3 p=cameraPosition+delta;
-        float depth=max(-4.-p.x,p.x-15.35);
-        float visible=sunVisibility(p,.00021);
-        if(depth>.01&&p.y<13.51){
-          vec3 ray=projectWindow(p);
-          visible=step(ray.z,texture2D(daylight,ray.xy).r)*step(depth,7.91)*step(0.,p.y);
-        }
-        float d=length(delta)/h;
-        power=visible*(.18+.187*s.x+.081*sin(t*3.6))*smoothstep(.51,3.1,d)*(1.-smoothstep(13.,26.,d));
-        vec4 view=viewMatrix*vec4(p,1.);
-        gl_PointSize=clamp(1.+(16.+22.*s.y)/max(d,.02),1.,6.);
-        gl_Position=projectionMatrix*view;
-      }
-    `,
-      fragmentShader: `
-      varying float power;
-      void main(){
-        vec2 p=gl_PointCoord-.5;
-        gl_FragColor=vec4(1.,.871,.657,power*(1.-smoothstep(.003,.224,dot(p,p))));
-      }`,
     }),
   );
   air.frustumCulled = false;

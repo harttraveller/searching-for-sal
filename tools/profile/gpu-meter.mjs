@@ -155,7 +155,7 @@ export function installGpuMeter(timed, scope = globalThis) {
         for (const page of pages) page.destroy();
       }
     }
-    return { device, begin, frame, finish };
+    return { device, begin, frame, finish, memory: () => memory.report() };
   }
 
   // Hardware can overlap render, compute and even multiple render passes.

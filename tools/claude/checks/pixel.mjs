@@ -1,4 +1,4 @@
-// Run against the standalone game with node tools/claude/checks/pixel.mjs.
+// Run against the standalone game with node tools/claude/checks/pixel.mjs [index.html].
 // Compare variation within a pixel block to the variation across its edge.
 import assert from 'node:assert/strict';
 import { connect, root, until, patience, reviewURL } from '../lib.mjs';
@@ -13,18 +13,22 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text().slice
 async function check(label, enabled, size) {
   const result = await page.evaluate(async (size) => {
     const view = document.querySelector('#view');
-    const gl = view.getContext('webgl2');
-    // Read the framebuffer after the game draws and before presentation.
+    // Read the current canvas after the game draws and before presentation.
     for (let n = 0; n < 3; n++) await new Promise(requestAnimationFrame);
     const { width: w, height: h } = view;
-    const data = new Uint8Array(w * h * 4);
-    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    const copy = document.createElement('canvas');
+    copy.width = w;
+    copy.height = h;
+    const ctx = copy.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(view, 0, 0);
+    const { data } = ctx.getImageData(0, 0, w, h);
     let inside = 0, edge = 0;
     for (let y = 0; y + size < h; y += size) {
       for (let x = 0; x + size < w; x += size) {
         for (let channel = 0; channel < 3; channel++) {
-          const i = (y * w + x) * 4 + channel;
-          for (const step of [4, w * 4]) {
+          // develop() aligns the grid to the bottom of the canvas.
+          const i = ((h - 1 - y) * w + x) * 4 + channel;
+          for (const step of [4, -w * 4]) {
             inside += Math.abs(data[i] - data[i + step]);
             edge += Math.abs(data[i] - data[i + size * step]);
           }
@@ -39,7 +43,7 @@ async function check(label, enabled, size) {
 }
 try {
   await page.setViewport({ width: 960, height: 600 });
-  await page.goto(reviewURL(path.join(root, 'index.html')) + '?pixel', { waitUntil: 'domcontentloaded', timeout: patience });
+  await page.goto(reviewURL(process.argv[2] || path.join(root, 'index.html')) + '?pixel', { waitUntil: 'domcontentloaded', timeout: patience });
   await until(page, () => !document.querySelector('#loading'), patience);
   await check('URL', true, 2);
   await page.keyboard.press('KeyP');

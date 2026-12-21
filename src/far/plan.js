@@ -1,6 +1,6 @@
 // The plan of the city round the block, past what city/near.js builds: the
 // streets as lines with widths, and the blocks between them. The same
-// rules are written once more in GLSL (farStreetGLSL) so that the ground
+// rules are written once more in gpu/horizon.js so that the ground
 // shader paints the asphalt, and lights the street grid after dark, where
 // the blocks built here leave it showing.
 //
@@ -90,21 +90,3 @@ export function blocks(reach = 2000) {
     }
   return out;
 }
-
-// The same street rule for the ground shader: the signed distance from a
-// point to the nearest street edge (negative inside a street), and which
-// way the nearest street runs.
-export const farStreetGLSL = `
-float farStreet(vec2 p){
- float ax=abs(p.x-${C.toFixed(2)});
- float ux=ax-60.4,kx=max(0.,floor(ux/86.+.5));
- float hx=kx<.5?3.4:(p.x<0.&&kx>2.5&&kx<3.5?18.:(mod(kx,3.)<.5?14.:7.));
- float dx=abs(ux-86.*kx)-hx;
- dx=min(dx,ax-10.5);
- float uz=p.y<-3.?(-p.y-27.6)/76.8:(p.y-21.7)/77.7;
- float kz=max(0.,floor(uz+.5));
- float hz=kz<.5?7.:(mod(kz,7.)<.5?12.:6.5);
- float dz=abs(uz-kz)*(p.y<-3.?76.8:77.7)-hz;
- return min(dx,dz);
-}
-`;

@@ -153,10 +153,16 @@ window.probe = {
     return { ...lens, reduced, near: eye.near };
   },
   stats() {
-    const images = Object.values(textures).map((t) => t.image);
+    // These counts describe scene resources, not WebGPU allocations. The
+    // budget meter counts the GPU buffers and texture levels separately.
+    const maps = new Set(Object.values(textures));
+    const images = [...new Set([...maps].map((t) => t.image).filter(Boolean))];
+    const geometry = new Set();
+    scene.traverse((o) => { if (o.geometry) geometry.add(o.geometry); });
     return {
       backingBytes: images.reduce((n, img) => n + (img.data ? 0 : img.width * img.height * 4), 0),
-      ...renderer.info.memory,
+      geometries: geometry.size,
+      textures: maps.size,
       clock,
     };
   },
@@ -372,26 +378,17 @@ window.probe = {
   spawn(d, i) {
     newRound(d, hides[d][i]);
   },
-  passes() {
-    const frames = [],
-      render = renderer.render;
-    renderer.render = function (s, e) {
-      render.call(this, s, e);
-      const { triangles, calls } = renderer.info.render;
-      if (s === scene) frames.push([calls, Math.round(triangles / 1000)]);
-    };
-    try {
-      draw(clock);
-    } finally {
-      renderer.render = render;
-    }
-    return frames;
+  // Live indirect draws and triangle counts after visibility, one row
+  // per planar capture and eye. Excludes post effects and shadow bakes.
+  async passes() {
+    drawView();
+    return (await window.salGPU.inspect()).map(({ calls, triangles }) => [calls, Math.round(triangles / 1000)]);
   },
   track() {
     return {
       counts: hides.map((a) => a.length),
       meshes: scene.children.length,
-      frames: renderer.info.render.frame,
+      frames: window.salGPU?.stats?.frame ?? 0,
     };
   },
   aim(d, i, offset) {
@@ -910,7 +907,8 @@ window.probe = {
   },
 };
 if (location.search === '?budget')
-  gameReady.then(() => {
+  gameReady.catch(graphicsError).then(() => {
+    if (!ready) return;
     const out = document.createElement('pre');
     out.style.cssText = 'position:fixed;top:18%;left:2%;padding:15px;background:#171717dc;color:white';
     document.body.append(out);
@@ -927,7 +925,8 @@ if (location.search === '?budget')
     setInterval(sample, 750);
   });
 if (new URLSearchParams(location.search).has('check'))
-  gameReady.then(() => {
+  gameReady.catch(graphicsError).then(() => {
+    if (!ready) return;
     const summary = window.probe.check();
     const failures = summary.filter((s) => !s.reachable || !s.free || !s.route);
     failures.push(

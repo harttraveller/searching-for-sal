@@ -1,9 +1,10 @@
 import { pairedEye, pairLayoutWGSL } from './paired.js';
+import { createInstrument } from './instruments.js';
 import { Matrix4, Vector3 } from 'three';
 import { hourFilm } from '../weather.js';
 import { lens } from '../lens.js';
 
-// Keep photography.js and lens.js in their original bottom-left coordinate
+// Keep the original film and lens passes in their bottom-left coordinate
 // system, including the pixel grid, depth tangents and noise pattern. Flip
 // only when addressing native WebGPU images. The sun atlas is already in
 // GL row order (native-sun.js), so its integer reads need no flip.
@@ -266,7 +267,7 @@ fn masksAt(uv:vec2f) -> vec3f { return textureSampleLevel(light,tap,flip(uv),0.)
   return vec4f(col,1.);
 }`;
 
-export function createPost(device, outputFormat, sampler, sunView) {
+export function createPost(device, outputFormat, sampler, sunView, textures) {
   const module = device.createShaderModule({ label: 'Camera', code: shader });
   function pipeline(entryPoint, format = 'rgba8unorm') {
     return device.createRenderPipeline({
@@ -291,11 +292,11 @@ export function createPost(device, outputFormat, sampler, sunView) {
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     }),
   };
-  function target(width, height, label) {
+  function target(width, height, label, format = 'rgba8unorm') {
     const texture = device.createTexture({
       label,
       size: [width, height],
-      format: 'rgba8unorm',
+      format,
       usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
     });
     return { texture, view: texture.createView() };
@@ -318,6 +319,8 @@ export function createPost(device, outputFormat, sampler, sunView) {
   }
   let frame,
     mask,
+    instrument,
+    developed,
     ambient,
     plain,
     history,
@@ -326,9 +329,10 @@ export function createPost(device, outputFormat, sampler, sunView) {
     last = 0;
   function releaseFrame() {
     mask?.texture.destroy();
+    developed?.texture.destroy();
     optics?.blur.texture.destroy();
     optics?.settled.texture.destroy();
-    mask = optics = null;
+    mask = optics = developed = null;
   }
   function prepare({ width, height, color, depth }, active) {
     if (!frame || frame[1] !== color || frame[2] !== depth) {
@@ -393,7 +397,7 @@ export function createPost(device, outputFormat, sampler, sunView) {
     last = now;
     lens.cut = false;
   }
-  function encode(encoder, view, context, camera, common, pixelArt) {
+  function encode(encoder, view, context, camera, common, pixelArt, number) {
     const { width, height } = view;
     const active = lens.enabled && lens.quality > 0.8 && lens.height < 0.69;
     prepare(view, active);
@@ -420,10 +424,24 @@ export function createPost(device, outputFormat, sampler, sunView) {
       draw(encoder, settle, optics.resolve, optics.settled.view);
       final = phase.final;
     }
-    draw(encoder, develop, final, context.getCurrentTexture().createView());
+    const destination = context.getCurrentTexture().createView();
+    if (!lens.instrument) {
+      developed?.texture.destroy();
+      developed = null;
+      draw(encoder, develop, final, destination);
+      return;
+    }
+    instrument ??= createInstrument(device, outputFormat, sampler, textures);
+    if (!lens.instrument.slide) {
+      developed ??= target(width, height, 'Instrument image', outputFormat);
+      draw(encoder, develop, final, developed.view);
+    }
+    const group = instrument.prepare(lens.instrument, width, height, number, developed?.view);
+    draw(encoder, instrument.pipeline, group, destination);
   }
   function destroy() {
     releaseFrame();
+    instrument?.destroy();
     for (const item of history ?? []) item.texture.destroy();
     uniform.buffer.destroy();
   }

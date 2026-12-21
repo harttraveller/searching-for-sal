@@ -1,6 +1,10 @@
 import { hizWGSL } from './hiz.js';
 import { windBoundsWGSL } from './animation.js';
 
+// Cutaway interiors are behind a wall when the depth pyramid is built.
+// Their opening is written only after the wall has been shaded.
+export const afterOpening = 1 << 27;
+
 // Both color and compute passes read identical layout and projection.
 // Eye projection already maps near -> 1, far -> 0. Oblique mirror projections
 // are converted to the same convention before they arrive here.
@@ -65,6 +69,10 @@ fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   // cabbie's smile is the only vertex displacement in actorVertex. Both
   // exponentials are at most one, and the two vertical lifts add.
   var halfSize = d.extent;
+  // Bound the wing motion beyond the resting mesh, including the folded
+  // hand above a perched bird's tail.
+  if (d.mode==59u) {halfSize += vec3f(.06,.94,.23);}
+  if (d.mode==60u) {halfSize += vec3f(.1,.23,0.);}
   if (d.mode == 8u && d.paper.w > 0.) {
     halfSize += abs(d.paper.x) * vec3f(2.64,9.68,1.72);
   }
@@ -102,7 +110,7 @@ fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
     let size = camera.screen.xy * camera.viewport.zw;
     if (any(ceil(u*size-.5625)>floor(v*size-.4375))) { return false; }
   }
-  if (distant || !testDepth) { return true; }
+  if (distant || !testDepth || (d.flags & ${afterOpening}u)!=0u) { return true; }
   let upperZ = min(q.z+radius.z,(p.z+r.z)/nearW)*1.0001;
   return !occluded(camera.viewport.xy+u*camera.viewport.zw,
                    camera.viewport.xy+v*camera.viewport.zw,upperZ);

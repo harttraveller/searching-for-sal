@@ -3,13 +3,12 @@ import assert from 'node:assert/strict';
 import { ShaderMaterial } from 'three';
 import { belowFlags, belowModes } from '../src/gpu/below.js';
 import { modeOf, modes } from '../src/gpu/scene.js';
-import { passageFragment } from '../src/transit-light.js';
 
 test('passage, train and street can share a finish without changing the print or culling flags', () => {
   for (const finish of ['SIGN', 'EDITION', 'METAL', 'GLASS', 'GLOW', 'LIT']) {
     const street = new ShaderMaterial({ defines: { [finish]: 1, TRAIN: false, INK: true } });
     const platform = street.clone();
-    platform.fragmentShader = passageFragment;
+    platform.defines.PASSAGE = true;
     const train = platform.clone();
     train.defines.TRAIN = true;
     assert.equal(modeOf(platform), modeOf(street));

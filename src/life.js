@@ -1,6 +1,6 @@
 import { softTextures } from './smoke.js';
 import { riderFaces } from './riders.js';
-import { lampPower, switchLight } from './moment.js';
+import { lampPower } from './moment.js';
 import { crossings } from './crossings.js';
 import * as T from 'three';
 import { scene, pi, rand, canvas, textures, plane, pick, add, shapes } from './render.js';
@@ -198,42 +198,6 @@ function particleLayer(haze) {
       tone: { value: new T.Color(haze ? 0xffecd8 : 0xffc576) },
     },
     defines: haze ? { STEAM: 1 } : {},
-    vertexShader: `
-    ${switchLight}
-    attribute vec4 source;
-    attribute vec2 extent;
-    uniform float time;varying vec2 st;varying float strength;
-    void main(){
-     vec3 p=source.xyz;float i=source.w;
-     st=uv;vec2 size=extent;
-     #ifdef STEAM
-       float f=fract(i/22.+time*.21);
-       float angle=7.*i+3.*time;
-       p+=extent.x*vec3(.238*f+.14*sin(angle)*f+.085*sin(i*21.-time),f*2.28,.135*cos(angle)-f*.36);
-       size*=.412+1.25*f;
-       st=mat2(cos(angle*.19),-sin(angle*.19),sin(angle*.19),cos(angle*.19))*(uv-.5)+.5;
-       strength=.31*min(f*8.,1.)*(1.-f);
-     #else
-       // A wide halo is still centred on a small filament. Advancing
-       // the whole quad through the shade cuts bright wedges into it.
-       p+=normalize(cameraPosition-p)*(i<0.?size.x*.17:min(size.x*.07,.025));
-       strength=i<0.?(.29+.029*sin(6.*time+p.x))*lanternPower(source.z):.29;
-     #endif
-     vec4 pos=viewMatrix*vec4(p,1.);
-     pos.xy+=position.xy*size;
-     gl_Position=projectionMatrix*pos;
-    }`,
-    fragmentShader: `
-    uniform sampler2D diffuse;uniform vec3 tone;varying vec2 st;varying float strength;
-    void main(){
-      float spread=texture2D(diffuse,st).a;
-      #ifndef STEAM
-       // The small, bright core bleeds more light than the outer veil.
-       spread*=1.+1.84*spread*spread;
-      #endif
-      gl_FragColor=vec4(tone,strength*spread);
-    }
-   `,
   });
   const obj = new T.Mesh(g, mat);
   obj.frustumCulled = false;

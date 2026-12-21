@@ -22,7 +22,9 @@ try {
   await until(page, () => !document.querySelector('#loading'), patience);
   await page.evaluate(() => {
     const view = document.querySelector('#view');
-    const gl = view.getContext('webgl2');
+    const copy = document.createElement('canvas');
+    copy.width = copy.height = 16;
+    const ctx = copy.getContext('2d', { willReadFrequently: true });
     const probe = window.resizeProbe = { frames: 0, changes: [] };
     const raf = window.requestAnimationFrame.bind(window);
     let previous, now = performance.now();
@@ -34,20 +36,19 @@ try {
         probe.frames++;
         now += 50;
       }
-      const width = view.width;
+      const width = view.width, before = window.salGPU.stats.frame;
       callback.call(window, now);
       if (view.width === width) return;
-      // Resizing after a draw clears the default framebuffer. Read it here,
+      // Resizing after a draw clears the canvas. Read it here,
       // before presentation or a later callback can hide a blank frame.
-      const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
-      const pixels = new Uint8Array(16 * 16 * 4);
-      const bound = !!gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
-      gl.readPixels((w - 16) >> 1, (h - 16) >> 1, 16, 16, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const { width: w, height: h } = view;
+      ctx.drawImage(view, (w - 16) >> 1, (h - 16) >> 1, 16, 16, 0, 0, 16, 16);
+      const pixels = ctx.getImageData(0, 0, 16, 16).data;
       let colored = 0;
       for (let i = 0; i < pixels.length; i += 4) {
         if (pixels[i] || pixels[i + 1] || pixels[i + 2]) colored++;
       }
-      probe.changes.push({ frame: probe.frames, w, h, colored, bound, lost: gl.isContextLost() });
+      probe.changes.push({ frame: probe.frames, w, h, colored, submitted: window.salGPU.stats.frame > before });
     });
   });
 
@@ -59,8 +60,8 @@ try {
   const changes = await page.evaluate(() => resizeProbe.changes);
   console.log('Adaptive resize', changes);
   assert.deepEqual(changes.map(({ w, h }) => [w, h]), [[268, 151], [225, 127], [189, 106]]);
-  function check({ frame, colored, bound, lost }) {
-    assert.ok(!lost && !bound && colored > 0, 'Expected a visible street in the default framebuffer on frame ' + frame);
+  function check({ frame, colored, submitted }) {
+    assert.ok(submitted && colored > 0, 'Expected a visible street in the WebGPU canvas on frame ' + frame);
   }
   changes.forEach(check);
 

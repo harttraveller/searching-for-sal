@@ -105,10 +105,7 @@ async function launchChrome(width, height) {
     '--no-default-browser-check',
     '--disable-background-timer-throttling',
     '--disable-renderer-backgrounding',
-    '--enable-webgl',
-    '--ignore-gpu-blocklist',
-    '--use-gl=angle',
-    '--use-angle=metal',
+    '--enable-gpu',
     '--enable-precise-memory-info',
     '--remote-debugging-port=0',
     `--window-size=${width},${height}`,
@@ -196,16 +193,15 @@ async function main() {
     // Wait for gameReady (test build) or #view canvas rendered (release build)
     await cdp.eval(`
       (async () => {
-        const deadline = Date.now() + 25000;
+        const deadline = Date.now() + 180000;
         while (Date.now() < deadline) {
           if (typeof gameReady !== 'undefined') {
             await gameReady;
             return 'ready-test';
           }
-          const note = document.querySelector('#view');
-          const mode = document.querySelector('#mode');
-          if (note && mode && mode.textContent) {
-            await new Promise(r => setTimeout(r, 1200));
+          const loading = document.querySelector('#loading');
+          if (loading?.classList.contains('graphics-error')) throw Error(loading.innerText);
+          if (!loading && window.salGPU?.stats?.frame) {
             return 'ready-release';
           }
           await new Promise(r => setTimeout(r, 100));

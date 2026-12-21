@@ -5,7 +5,7 @@ import { grates } from '../survey.js';
 import { createSunRanges, sunRangeWGSL } from './sun-ranges.js';
 
 // Match the eight silhouettes in footfalls.js. The proxy matrices already
-// project each joint into the right part of the strip, in GL clip space.
+// project each joint into the right part of the strip with depth in [-w,w].
 const people = 8,
   tileHeight = (2 * sunHeight) / people,
   actorWidth = tileHeight / 2;
@@ -135,7 +135,7 @@ fn sunlight(p:vec3f,n:vec3f,frag:vec2f,footprint:f32) -> f32 {
 }
 `;
 
-// All readers address row zero as the bottom of the GL image. Reflect Y
+// All readers address row zero as the bottom of the light map. Reflect Y
 // once on output, including winding. Sun depth increases away from light,
 // independent of the reversed depth convention used by the eye.
 const sunClip = `
@@ -422,18 +422,24 @@ export function createNativeSun(device, world, textures) {
   const staging = buffer('Sun D16 words', bytesPerRow * sunHeight, GPUBufferUsage.COPY_SRC | GPUBufferUsage.STORAGE);
   const bounds = createSunRanges(device, buffer, staging);
   const values = new Float32Array(20);
-  const light = buffer('Baking sun view', values.byteLength, GPUBufferUsage.UNIFORM);
+  // The one-time lamp bake visits hundreds of cameras. One small ring of
+  // aligned light records lets each batch share a pass and the same caster
+  // recipes. A sun list subsequently uses only the first record.
+  const batchSize = 64;
+  const alignment = device.limits.minUniformBufferOffsetAlignment ?? 256;
+  const stride = Math.ceil(values.byteLength / alignment) * alignment;
+  const light = buffer('Shadow cameras', batchSize * stride, GPUBufferUsage.UNIFORM);
   const { VERTEX: V, FRAGMENT: F } = GPUShaderStage;
   const layout = device.createBindGroupLayout({
     entries: [
-      { binding: 0, visibility: V, buffer: {} },
+      { binding: 0, visibility: V, buffer: { hasDynamicOffset: true, minBindingSize: values.byteLength } },
       { binding: 1, visibility: V, buffer: { type: 'read-only-storage' } },
       { binding: 2, visibility: V | F, buffer: {} },
     ],
   });
-  const module = device.createShaderModule({ label: 'Static sun casters', code: casterShader });
+  const module = device.createShaderModule({ label: 'Shadow casters', code: casterShader });
   const pipeline = device.createRenderPipeline({
-    label: 'Static sun casters',
+    label: 'Shadow casters',
     layout: device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout, textures.layout] }),
     vertex: {
       module,
@@ -462,10 +468,11 @@ export function createNativeSun(device, world, textures) {
       device.queue.writeBuffer(settings, 0, new Float32Array([flags, rows, tiling, alpha]));
       group = device.createBindGroup({
         layout,
-        entries: [light, world.instances, settings].map((buffer, binding) => ({
-          binding,
-          resource: { buffer },
-        })),
+        entries: [
+          { binding: 0, resource: { buffer: light, size: values.byteLength } },
+          { binding: 1, resource: { buffer: world.instances } },
+          { binding: 2, resource: { buffer: settings } },
+        ],
       });
       groups.set(key, group);
     }
@@ -475,29 +482,20 @@ export function createNativeSun(device, world, textures) {
     volume = new Frustum();
   let frame = 0,
     pending = -1;
-  function bake(list, camera, tile, first, last, time, sectionCasters) {
-    // A seek can abandon any partially rendered tile. Clear scratch depth
-    // on a new first list. Publish only a complete tile, in queue order.
-    if (first) pending = tile;
-    if ((tile !== 0 && tile !== 1) || pending !== tile) throw Error('Incomplete sun bake');
-    --frame;
-    list.updateMatrixWorld();
-    if (camera.parent === null) camera.updateMatrixWorld();
-    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).toArray(values);
-    volume.setFromProjectionMatrix(vp);
-    camera.position.toArray(values, 16);
-    values[19] = time;
-    device.queue.writeBuffer(light, 0, values);
-    const encoder = device.createCommandEncoder({ label: 'Sun bake' });
-    const pass = depthPass(encoder, target, first);
+  function casterPass(pass) {
     pass.setPipeline(pipeline);
     pass.setVertexBuffer(0, world.vertices);
     pass.setIndexBuffer(world.indices, 'uint32');
     const white = textures.get(null, frame);
+    const offset = new Uint32Array(1);
     let lastRecipe,
       lastPaint,
       withGrain = false;
     pass.setBindGroup(2, white);
+    function select(index) {
+      offset[0] = index * stride;
+      lastRecipe = undefined;
+    }
     function draw(mesh) {
       const m = mesh.material;
       if (!m?.visible || !m.depthWrite || !m.colorWrite || (!mesh.count && mesh.isInstancedMesh)) return;
@@ -516,7 +514,7 @@ export function createNativeSun(device, world, textures) {
       const n = Math.min(range.count, shape.nIndices - range.start);
       if (n < 3) return;
       const count = mesh.isInstancedMesh ? mesh.count : 1;
-      if (count > row.capacity) throw Error('Sun caster exceeds scene slots');
+      if (count > row.capacity) throw Error('Shadow caster exceeds scene slots');
       let flags = d.LEAF ? LEAF : d.SPRIG ? SPRIG : d.LINEN ? LINEN : d.SCATTER ? SCATTER : d.PILE ? PILE : 0;
       if (d.SLAB) flags |= SLAB;
       if (d.GROUND || d.STRIPING) flags |= ROAD;
@@ -555,10 +553,59 @@ export function createNativeSun(device, world, textures) {
         ink ? 0.018 : m.alphaTest || 0.47,
       );
       const paint = sample ? textures.get(image, frame) : white;
-      if (lastRecipe !== group) pass.setBindGroup(0, (lastRecipe = group));
+      if (lastRecipe !== group) pass.setBindGroup(0, (lastRecipe = group), offset);
       if (lastPaint !== paint) pass.setBindGroup(1, (lastPaint = paint));
       pass.drawIndexed(n, count, shape.indexBase + range.start, shape.vertexBase, row.instanceBase);
     }
+    return { draw, select };
+  }
+
+  // Project every tile directly into its final D16 atlas. One viewport is
+  // active per camera, in the same bottom-row-first order the receiver
+  // samples. The shader's Y flip and depth conversion are shared with sun.
+  function bakeViews(view, views, time) {
+    --frame;
+    const cameras = new Float32Array(batchSize * stride / 4);
+    for (let first = 0; first < views.length; first += batchSize) {
+      const count = Math.min(batchSize, views.length - first);
+      const encoder = device.createCommandEncoder({ label: 'Static light maps' });
+      const pass = depthPass(encoder, view, first === 0);
+      const { draw, select } = casterPass(pass);
+      for (let i = 0; i < count; i++) {
+        const { viewport, vp, eye, meshes } = views[first + i];
+        const index = i * stride / 4;
+        vp.toArray(cameras, index);
+        eye.toArray(cameras, index + 16);
+        cameras[index + 19] = time;
+        volume.setFromProjectionMatrix(vp);
+        pass.setViewport(...viewport, 0, 1);
+        pass.setScissorRect(...viewport);
+        select(i);
+        for (const mesh of meshes) draw(mesh);
+      }
+      pass.end();
+      device.queue.writeBuffer(light, 0, cameras, 0, count * stride / 4);
+      world.flush();
+      textures.flush();
+      device.queue.submit([encoder.finish()]);
+    }
+  }
+  function bake(list, camera, tile, first, last, time, sectionCasters) {
+    // A seek can abandon any partially rendered tile. Clear scratch depth
+    // on a new first list. Publish only a complete tile, in queue order.
+    if (first) pending = tile;
+    if ((tile !== 0 && tile !== 1) || pending !== tile) throw Error('Incomplete sun bake');
+    --frame;
+    list.updateMatrixWorld();
+    if (camera.parent === null) camera.updateMatrixWorld();
+    vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).toArray(values);
+    volume.setFromProjectionMatrix(vp);
+    camera.position.toArray(values, 16);
+    values[19] = time;
+    device.queue.writeBuffer(light, 0, values);
+    const encoder = device.createCommandEncoder({ label: 'Sun bake' });
+    const pass = depthPass(encoder, target, first);
+    const { draw } = casterPass(pass);
     function visit(o) {
       if (!o.visible && !sectionCasters?.has(o)) return;
       if (o.isMesh && o.layers.test(camera.layers)) draw(o);
@@ -581,5 +628,5 @@ export function createNativeSun(device, world, textures) {
   function destroy() {
     for (const resource of resources) resource.destroy();
   }
-  return { view: atlas.createView(), ranges: bounds.ranges, bake, ...movingShadows(device, buffer, texture), destroy };
+  return { view: atlas.createView(), ranges: bounds.ranges, bake, bakeViews, ...movingShadows(device, buffer, texture), destroy };
 }

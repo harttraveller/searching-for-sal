@@ -30,10 +30,3 @@ export function photocells(dt, reduced) {
   if (lampPower.value < target) lampPower.value = reduced ? target : Math.min(target, lampPower.value + dt * 0.33);
   else if (lampPower.value > target) lampPower.value = reduced ? target : Math.max(target, lampPower.value - dt * 0.33);
 }
-export const switchLight = `
-uniform float lampPower;
-float lanternPower(float z){
-  float trigger=clamp((4.-z)*.028,0.,.714);
-  return smoothstep(trigger,trigger+.227,lampPower);
-}
-`;

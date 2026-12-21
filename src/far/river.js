@@ -8,7 +8,7 @@ import { C, bulkhead, jersey } from './plan.js';
 // water cannot be seen from anywhere a visitor stands.)
 //
 // The ground is one disc of 72 rings by 56 cells centred on the block, out to
-// 14 km, in mode 'farland' (far/glsl.js): the shader paints the streets of
+// 14 km, in mode 'farland' (gpu/horizon.js): the shader paints the streets of
 // far/plan.js, the yards, the park, the Jersey side and the river with its
 // glitter, so the edge of the built city never opens onto
 // nothing. It lies at y = -0.3, under every street and yard built nearer,

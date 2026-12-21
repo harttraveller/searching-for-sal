@@ -19,26 +19,6 @@ export function lastSteps() {
       depthWrite: false,
       blending: T.AdditiveBlending,
       uniforms: { scale: count },
-      vertexShader: `
-      uniform float scale;
-      attribute float hint;
-      varying float alpha;
-      void main(){
-        vec4 v=modelViewMatrix*vec4(position.xyz,1.);
-        alpha=hint;
-        gl_PointSize=clamp(scale/max(.0001,-v.z),1.5,11.);
-        gl_Position=projectionMatrix*v;
-      }
-    `,
-      fragmentShader: `
-      varying float alpha;
-      void main(){
-        vec2 p=gl_PointCoord-.5;
-        float d=dot(p,p);
-        float a=1.-smoothstep(.0,.235,d);
-        gl_FragColor=vec4(1.,.582+.292*a,.135+a*.269,alpha*a);
-      }
-    `,
     }),
   );
   points.frustumCulled = false;

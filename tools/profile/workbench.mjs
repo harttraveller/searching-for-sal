@@ -15,8 +15,8 @@ const sharp = createRequire(new URL('../claude/package.json', import.meta.url))(
 const run = JSON.parse(readFileSync(resolve(root, 'live-gpu.json'), 'utf8'));
 const views = JSON.parse(readFileSync(new URL('lighting.json', import.meta.url), 'utf8'));
 const expected = views.map((view) => ({ t: 35.2, motion: true, pixel: false, ...view }));
-if (!run.complete || !run.captureOnly || run.stepMs !== 50 || !isDeepStrictEqual(run.views, expected))
-  throw Error('Use a complete --capture-only run with tools/profile/lighting.json at 50 ms per step');
+if (!run.complete || !run.captureOnly || run.stepMs !== 50 || !isDeepStrictEqual(run.views.slice(0, expected.length), expected))
+  throw Error('Use a complete --capture-only run starting with tools/profile/lighting.json at 50 ms per step');
 
 function luma(data, top) {
   let sum = 0;

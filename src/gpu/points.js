@@ -18,7 +18,7 @@ struct Settings {
 }
 @group(0) @binding(0) var<uniform> u: Settings;
 @group(0) @binding(1) var sunlight: texture_2d<u32>;
-@group(0) @binding(2) var windows: texture_2d<u32>;
+@group(0) @binding(2) var windows: texture_depth_2d;
 @group(1) @binding(0) var image: texture_2d<f32>;
 @group(1) @binding(1) var brush: sampler;
 struct Sprite {
@@ -36,7 +36,7 @@ fn throughWindow(p:vec3f, depth:f32) -> f32 {
   let uv=(intercept+vec2f(23.,step(0.,p.x)*14.))/vec2f(40.,28.);
   let size=vec2i(textureDimensions(windows));
   let pixel=clamp(vec2i(uv*vec2f(size)),vec2i(0),size-1);
-  return step((depth+2.4)/12.,f32(textureLoad(windows,pixel,0).r)/65535.);
+  return step((depth+2.4)/12.,textureLoad(windows,pixel,0));
 }
 
 fn lit(q: vec4f, tile: i32) -> f32 {
@@ -119,7 +119,7 @@ ${screenCenterWGSL}
     tint = tone;
   }
   let clip = u.projection*mv;
-  // GL clips a point by its centre before expanding the raster footprint.
+  // Clip each point by its centre before expanding the raster footprint.
   if (any(abs(clip.xy)>vec2f(clip.w))) { return Sprite(vec4f(2.,2.,2.,1.),dx,xy,tint); }
   return Sprite(clip+vec4f(xy*diameter*u.sizeKind.xy*clip.w,0.,0.),dx,xy+.5,tint);
 }
@@ -149,7 +149,7 @@ export function createPoints(device, format, textures, sunView, windows) {
     entries: [
       { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} },
       { binding: 1, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'uint' } },
-      { binding: 2, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'uint' } },
+      { binding: 2, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'depth' } },
     ],
   });
   const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: [layout, textures.layout] });

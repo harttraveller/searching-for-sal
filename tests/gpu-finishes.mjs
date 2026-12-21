@@ -4,7 +4,6 @@ import { MeshBasicMaterial, ShaderMaterial } from 'three';
 import { stock } from '../src/relief.js';
 import { finishFlags, fullCoverage } from '../src/gpu/finishes.js';
 import { belowFlags } from '../src/gpu/below.js';
-import { passageFragment } from '../src/transit-light.js';
 
 function material(map, mode, defines = {}) {
   return new ShaderMaterial({
@@ -43,7 +42,7 @@ test('sawn, turned and planked timber carry distinct grain coordinates at the sa
 
 test('coverage, culling, train, sheet rows and surface treatment pack independently', () => {
   const paper = material('print', 'EDITION', { TRAIN: true, INK: true });
-  paper.fragmentShader = passageFragment;
+  paper.defines.PASSAGE = true;
   const train = belowFlags(paper);
   const modes = [
     'EDITION',

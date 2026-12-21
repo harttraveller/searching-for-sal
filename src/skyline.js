@@ -1,8 +1,7 @@
 import { label } from './block.js';
 import { walkHead } from './street-furniture.js';
 import { whiteHorse } from './neighbors.js';
-import { skyPaint, hourSky, hourUniforms } from './weather.js';
-import { farZ } from './photography.js';
+import { hourSky, hourUniforms } from './weather.js';
 import { solarTime } from './render.js';
 import { horizon, distantTank } from './horizon.js';
 import { acrossCorner } from './city/across.js';
@@ -597,16 +596,7 @@ export function atmosphere() {
     new T.ShaderMaterial({
       side: T.BackSide,
       depthWrite: false,
-      uniforms: { noiseTex: { value: textures.grain }, sun: hourSky.sun, moon: hourSky.moon, skyMix: hourSky.mix, time: solarTime, farZ, cityNight: hourUniforms.cityNight },
-      // The sky lies on the far plane, wherever the pass in hand keeps it.
-      vertexShader: `varying vec3 D;uniform float farZ;
-   void main(){D=position;vec4 p=projectionMatrix*viewMatrix*vec4(cameraPosition+position,1.);gl_Position=vec4(p.xy,p.w*farZ,p.w);}`,
-      // After dark the city lights the bottom of the sky: a dull orange dome,
-      // strongest over the towers to the north, by the far windows' cityNight.
-      fragmentShader: ('uniform float cityNight;\n' + skyPaint).replace(
-        'gl_FragColor=vec4(c,1.);',
-        'float lo=max(d.y,0.);c+=vec3(.2,.1,.045)*cityNight*exp(-lo*7.)*(.35+.65*pow(max(0.,-d.z*.8+.2),2.));gl_FragColor=vec4(c,1.);',
-      ),
+      uniforms: { noiseTex: { value: textures.grain }, sun: hourSky.sun, moon: hourSky.moon, skyMix: hourSky.mix, time: solarTime, cityNight: hourUniforms.cityNight },
     }),
   );
   sky.layers.enable(1);

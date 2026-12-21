@@ -68,7 +68,7 @@ import {
 import { touch } from "./touch.js";
 import { worked } from "./works.js";
 import { write } from "./handwriting.js";
-import { farZ } from "./photography.js";
+import { cutawayMask } from "./photography.js";
 
 const { sin, cos, min, max, PI } = Math;
 const tau = 2 * PI;
@@ -733,33 +733,13 @@ export function crookedPicture() {
   });
 
   // ---- The mask over the opening.
-  const live = { value: 0 };
   const near = new T.Vector3(X0, SY, Z0);
-  const mask = new T.Mesh(
-    new T.PlaneGeometry(OW, OH),
-    new T.ShaderMaterial({
-      uniforms: { farZ, live },
-      vertexShader:
-        "uniform float farZ,live;void main(){vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=live>.5?vec4(p.xy,p.w*farZ,p.w):vec4(2.,2.,2.,1.);}",
-      fragmentShader: "void main(){gl_FragColor=vec4(0.);}",
-      colorWrite: false,
-      depthWrite: true,
-      depthFunc: T.AlwaysDepth,
-      side: T.FrontSide,
-    }),
-  );
-  mask.matrixAutoUpdate = false;
-  mask.matrix.copy(M(0, SY, FRONT + 0.0004, 1, 1, 1));
-  mask.frustumCulled = false;
-  mask.renderOrder = 5;
-  mask.visible = false;
-  mask.name = "duet / crooked picture mask";
-  mask.onBeforeRender = (renderer, s, camera) => {
+  const mask = cutawayMask(new T.PlaneGeometry(OW, OH), (camera) => {
     const p = camera.position;
-    live.value =
-      camera === eye && p.z > Z0 + 0.01 && p.distanceTo(near) < 12 ? 1 : 0;
-    mask.material.uniformsNeedUpdate = true;
-  };
+    return camera === eye && p.z > Z0 + 0.01 && p.distanceTo(near) < 12;
+  });
+  mask.matrix.copy(M(0, SY, FRONT + 0.0004, 1, 1, 1));
+  mask.name = "duet / crooked picture mask";
   scene.add(mask);
 
   // ---- Drawn after the mask: the picture and the safe door.

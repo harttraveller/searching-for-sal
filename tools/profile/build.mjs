@@ -8,7 +8,7 @@ export const output = join(dir, mode + '.html');
 export const options = runtime
   ? { sourcemap: 'external', outfile: 'game.js', sourcesContent: false }
   : { metafile: true };
-export const meter = runtime ? readFileSync('tests/budget.js', 'utf8') : '';
+export const measureGPU = runtime;
 
 const stages = {};
 let last = performance.now();

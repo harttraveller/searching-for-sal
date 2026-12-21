@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Group, Matrix4, Vector3, WebGLRenderTarget } from 'three';
-import { shadowDue, sunHeight, sunWidth } from '../src/sunlight.js';
-import { actorWidth, footfallUniforms as u, paintFootfalls, trackFootfalls } from '../src/footfalls.js';
+import { Group, Matrix4, Vector3 } from 'three';
+import { shadowDue } from '../src/sunlight.js';
+import { footfallUniforms as u, paintFootfalls, trackFootfalls } from '../src/footfalls.js';
 
 test('the same small change in elevation moves a long evening shadow sooner', () => {
   const key = (angle) => new Vector3(Math.cos(angle), Math.sin(angle), 0);
@@ -15,7 +15,7 @@ test('the same small change in elevation moves a long evening shadow sooner', ()
 });
 
 test('one draw for eight poses keeps sun views separate and follows lifted feet', () => {
-  const root = new Group(), atlas = new WebGLRenderTarget(sunWidth + actorWidth, 2 * sunHeight);
+  const root = new Group();
   const rigs = Array.from({ length: 8 }, (_, i) => {
     const body = new Group();
     root.add(body);
@@ -35,38 +35,27 @@ test('one draw for eight poses keeps sun views separate and follows lifted feet'
     trackFootfalls(rig);
     return rig;
   });
-  atlas.viewport.set(0, sunHeight, sunWidth, sunHeight);
-  atlas.scissor.copy(atlas.viewport);
-  const viewport = atlas.viewport.clone();
-  let draws = 0, current = null;
-  const renderer = {
-    autoClear: true, autoClearDepth: true,
-    getRenderTarget: () => current,
-    setRenderTarget: (target) => { current = target; },
-    render(mesh) {
-      draws++;
-      assert.equal(current, atlas);
-      assert.deepEqual(atlas.scissor.toArray(), [sunWidth, 0, actorWidth, 2 * sunHeight]);
-      assert.equal(mesh.count, 13 * u.movingCount.value);
-      for (let i = 0; i < u.movingCount.value; i++) {
-        const m = new Matrix4();
-        mesh.getMatrixAt(13 * i, m);
-        const p = new Vector3().setFromMatrixPosition(m);
-        assert.equal(Math.floor((p.y + 1) * 4), i);
-        assert.ok(Math.abs(p.x) < 1 && Math.abs(p.z) < 1);
-      }
-    },
-  };
+  let draws = 0;
+  function submit(mesh, uniforms) {
+    assert.equal(uniforms, u);
+    assert.equal(mesh.count, 13 * u.movingCount.value);
+    if (mesh.count) draws++;
+    for (let i = 0; i < u.movingCount.value; i++) {
+      const m = new Matrix4();
+      mesh.getMatrixAt(13 * i, m);
+      const p = new Vector3().setFromMatrixPosition(m);
+      assert.equal(Math.floor((p.y + 1) * 4), i);
+      assert.ok(Math.abs(p.x) < 1 && Math.abs(p.z) < 1);
+    }
+  }
   const sun = new Vector3(.31, .32, -.89).normalize();
-  paintFootfalls(renderer, atlas, sun, 1);
+  paintFootfalls(sun, 1, submit);
   assert.equal(draws, 1);
   assert.equal(u.movingCount.value, 8);
-  assert.ok(atlas.viewport.equals(viewport) && atlas.scissor.equals(viewport));
-  assert.equal(current, null);
   assert.ok(Math.abs(u.soleHeel.value[0].y) < .001);
   rigs[0].leg[0].foot.position.y += 120;
   rigs[1].target.visible = false;
-  paintFootfalls(renderer, atlas, sun, 0);
+  paintFootfalls(sun, 0, submit);
   assert.equal(draws, 1);
   assert.equal(u.movingCount.value, 0);
   assert.equal(u.soleCount.value, 7);

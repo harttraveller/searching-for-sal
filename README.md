@@ -1,6 +1,6 @@
 # Searching for Sal
 
-Open [index.html](index.html) in a recent browser with WebGL 2. The game runs directly from the file, with no server or internet connection.
+Open [index.html](index.html) in a browser with WebGPU and hardware acceleration enabled. The game runs directly from the file, with no server or internet connection. If the browser cannot provide a hardware device, try a recent version of Chrome or Edge with hardware acceleration enabled.
 
 Find the cabbie in a yellow checked shirt and a flat cap. Click Sal’s portrait to choose a difficulty. A new search picks a hiding spot at random and avoids repeating the last one. All shops and apartments are available on every difficulty.
 
@@ -136,7 +136,9 @@ The catalog includes whole models, assemblies and small parts. The game and stud
 
 ## Building and checking the game
 
-Run `npm run build:webgpu` to try the experimental renderer in `.local/webgpu.html`. It requires WebGL 2 for startup and cutaways and falls back to the original renderer when WebGPU is unavailable. Append `?webgl` to force that fallback or `?paired` to test the slower WebGPU mode that more closely matches WebGL edges. The [WebGPU profiler](tools/profile/live-gpu.md) can replay each camera and compare individual frames.
+Both `npm run build` and `npm run build:webgpu` build the same WebGPU game. The first writes `index.html` and the second writes `.local/webgpu.html`. There is no renderer fallback. Append `?paired` to try the slower two-view antialiasing experiment. See the [migration results](notes/webgpu-independent.md) and [WebGPU profiler](tools/profile/live-gpu.md) for performance and visual checks.
+
+Run `node tools/profile/check-startup.mjs` with the review dependencies installed to exercise unsupported browsers, shader request concurrency, resizing and device loss in a disposable Chrome session. The check blocks WebGL requests and deliberately destroys the test device.
 
 On the [temporal reflections branch](notes/webgpu-temporal.md), press **G** while walking to switch between reusing and redrawing distant reflections. The experiment starts enabled. Open with `?fullReflections` for a full session with reuse disabled. See the [earlier reflection benchmarks](notes/webgpu-reflections.md) and [street and sampling report](notes/webgpu-street.md) for background.
 
@@ -146,7 +148,7 @@ The playable HTML is already built. To edit it, run `npm ci`, change the source,
 
 Run `node build.mjs --test` and open `.local/test.html` with `?check` appended to the file URL. This separate build checks all 92 targets with the real collision geometry, a flood fill at each difficulty, route validation and camera ray casts. It also checks the shop aisles, stair flights, door clearances, the garden bridge, both street closures, pedestrian routes and paths back to the street. There are additional checks for the door lintels, each ramp down into the mail lines and all six connecting runs. The check also walks the toy stairs, enters the smaller shop, goes up the bakery peel, and exercises the station grates, shrine, post interchange and rail ledge in both directions. The release page excludes these test hooks.
 
-Use `?budget` on the test build to see tracked allocations. The meter counts texture storage, buffers, multisample targets, estimated image backing bytes, decoded sample data after audio starts and the JS heap where available. Chrome reports more precise heap data with `--enable-precise-memory-info`. The 500 MB target applies to these game resources. Startup and travel can raise the total temporarily, especially before the JavaScript runtime collects garbage. The browser’s compositor, native media data, shader binaries, temporary allocations and driver overhead can vary independently.
+Use `?budget` on the test build to see tracked WebGPU buffers and textures, including multisample targets, and the JS heap where available. Chrome reports more precise heap data with `--enable-precise-memory-info`. The meter and the [full profiler](tools/profile/README.md) also estimate image backing and decoded audio. Tracked GPU allocations alone currently exceed the 500 MB target. Actual residency, browser memory, shader binaries and driver overhead can vary independently.
 
 ## World and rendering
 
@@ -154,7 +156,7 @@ Use `?budget` on the test build to see tracked allocations. The meter counts tex
 - Buildings, vehicles, furniture, most merchandise, flower geometry, people and small objects are generated in JavaScript. A small set of WebP textures supplies material detail, faces and Sal’s portrait. The original foliage, crowd, market, flower and skyline images are excluded from the build.
 - The tree canopies use recursive branches and folded leaves with three levels of detail. Repeated geometry is instanced by room. Small debris and plants are generated in nearby cells from stable seeds as the player shrinks.
 - A static sunlight depth map, floor occlusion and a captured environment provide the base lighting. The camera pass adds contact shading and light scattering. Puddles use a reduced-resolution reflected view. Moving the camera updates every visible plane. At rest, exterior reflections take turns updating. Planar cameras reflect the current street and room in the shopfronts and upstairs windows. Two sheared shadow projections capture daylight through the actual window openings. Indoor lights follow the lamp positions, and exposure adapts when entering or leaving a darker space.
-- A distance pass shortens the instance buffers for small details in the reflection views. The renderer keeps small copies of printed materials in distant rooms and repaints the full textures as you approach. Textures, lighting and reflections can be rebuilt after WebGL context loss.
+- A distance pass shortens the instance buffers for small details in the reflection views. The renderer keeps small copies of printed materials in distant rooms and repaints the full textures as you approach. If the WebGPU device is lost, the game stops and offers to reload.
 - Sal and seven neighbors have articulated bodies. A café regular types, a man takes a smoke break, a reader turns to the paper and Manny works on a chess problem. Three pedestrians follow repeating itineraries, stopping to browse, hail a cab and stretch. Sal reacts when you approach. Cross-street traffic travels beneath the viaducts. Street motion can be switched off independently of Sal’s gestures. The system reduced-motion preference removes walking bob and reduces falling leaves. The closed platform has its own cast of passengers, moving light and air pressure effects on a common timetable.
 
 The playable area covers one block, with eight ground-floor shops, 24 residential floors and 27 homes. The north end is closed for water main work. A film crew has the south end. The streets and buildings beyond the barriers are scenery. Collision uses simplified solids. Some decorative props are passable, some reflections and shadows are baked, and the procedural detail has a finite scale.

@@ -564,6 +564,24 @@ dialog strong {
   color: #ffcf63;
   font: 24px Georgia;
 }
+#loading.graphics-error {
+  position: fixed;
+  z-index: 99999;
+  padding: 24px;
+}
+#loading.graphics-error small {
+  max-width: 36ch;
+  line-height: 1.6;
+}
+#loading.graphics-error button {
+  margin-top: 24px;
+  padding: 10px 24px;
+  border-radius: 24px;
+  background: #ffcf63;
+  color: #221f1a;
+  font: 17px Georgia;
+  cursor: pointer;
+}
 #loading p {
   margin: 0 0 18px;
 }

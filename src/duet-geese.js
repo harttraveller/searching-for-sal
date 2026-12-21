@@ -8,7 +8,7 @@
 // Built like the airliner: placed from an always-drawn empty mesh once per
 // tick of the clock, so nothing in the rest of the world has to know.
 import * as T from 'three';
-import { scene, solarTime, sun } from './render.js';
+import { scene, solarTime } from './render.js';
 import { variation } from './street-trees.js';
 
 const { sin, cos, sqrt, min, max, floor, PI } = Math;
@@ -63,8 +63,7 @@ function skein(k) {
 // is how far out along the wing a vertex lies, so the shader can flap it.
 function goose() {
   const pos = [],
-    wing = [],
-    tone = [];
+    wingTone = [];
   const tri = (a, b, c, w, k) => {
     for (const [p, ww] of [
       [a, w[0]],
@@ -72,8 +71,7 @@ function goose() {
       [c, w[2]],
     ]) {
       pos.push(...p);
-      wing.push(ww);
-      tone.push(k);
+      wingTone.push(ww, k);
     }
   };
   // A continuous contour from rump to bill. The light lower cheeks
@@ -136,48 +134,19 @@ function goose() {
   }
   const g = new T.BufferGeometry();
   g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
-  g.setAttribute('wing', new T.Float32BufferAttribute(wing, 1));
-  g.setAttribute('tone', new T.Float32BufferAttribute(tone, 1));
+  g.setAttribute('uv', new T.Float32BufferAttribute(wingTone, 2));
   return g;
 }
 
 const material = new T.ShaderMaterial({
   side: T.DoubleSide,
-  uniforms: { time: { value: 0 }, sun: { value: sun } },
-  vertexShader: `attribute float wing;attribute float tone;attribute vec2 beat;
-uniform float time;varying float K;varying float L;varying vec3 W;
-void main(){
- vec3 p=position;
- // Downstroke is the slow, strong half; the hand lags the arm.
- float a=time*beat.x*6.2832+beat.y;
- float s=sin(a)+.25*sin(2.*a);
- float w=abs(wing);
- float hand=max(w-.39,0.);
- p.y+=s*.55*w-.06*w-.30*cos(a)*hand;
- p.z-=sign(p.z)*(.12*s*s*w+.05*cos(a)*hand);
- p.x+=-.06*cos(a)*w*w;
- K=tone;L=.55+.45*cos(a);
- vec4 o=modelMatrix*instanceMatrix*vec4(p,1.);W=o.xyz;
- gl_Position=projectionMatrix*viewMatrix*o;}`,
-  fragmentShader: `uniform vec3 sun;varying float K;varying float L;varying vec3 W;
-void main(){
- // Brown-grey back, black neck, the pale breast catching the low sun.
- vec3 back=vec3(.27,.23,.2),neck=vec3(.05,.05,.06),breast=vec3(.78,.7,.62);
- vec3 c=K>.9?neck:K>.5?breast:back*(1.22-K);
- c*=.55+.45*L;
- c+=vec3(1.,.75,.5)*.18*max(0.,sun.y+.2)*(K>.5&&K<.9?1.:.3);
- float d=length(W-cameraPosition);
- vec3 sky=vec3(.5,.62,.78);
- c=mix(sky,c,clamp(1.15-d/900.,.45,.92));
- gl_FragColor=vec4(c,1.);
-}`,
+  defines: { GEESE: 1 },
 });
 
 export function geese() {
   const shape = goose();
   const flock = new T.InstancedMesh(shape, material, most);
-  const beats = new T.InstancedBufferAttribute(new Float32Array(most * 2), 2);
-  shape.setAttribute('beat', beats);
+  flock.instanceColor = new T.InstancedBufferAttribute(new Float32Array(most * 3), 3);
   flock.frustumCulled = false;
   flock.visible = false;
   flock.name = 'duet / geese';
@@ -207,8 +176,7 @@ export function geese() {
   // Birds are drawn a little larger than life, as the eye remembers them.
   const size = 1.9;
   s.makeScale(size, size, size);
-  let stamp = NaN,
-    shown = null;
+  let stamp = NaN;
   driver.onBeforeRender = function () {
     const t = solarTime.value;
     if (t === stamp) return;
@@ -224,15 +192,9 @@ export function geese() {
       return;
     }
     flock.visible = true;
-    material.uniforms.time.value = t;
     const dist = (t - f.at) * f.speed;
     const n = f.birds.length;
     flock.count = n;
-    if (shown !== f) {
-      shown = f;
-      f.birds.forEach((b, i) => beats.setXY(i, b.beat, b.phase));
-      beats.needsUpdate = true;
-    }
     f.birds.forEach((b, i) => {
       // The V breathes: each bird drifts a little on its own slow swing,
       // and the straggler closes the gap.
@@ -244,7 +206,9 @@ export function geese() {
       p.y += y;
       m.makeBasis(f.dir, up, f.side).setPosition(p).multiply(s);
       flock.setMatrixAt(i, m);
+      flock.instanceColor.setXYZ(i, t * b.beat * 6.2832 + b.phase, 0, 0);
     });
     flock.instanceMatrix.needsUpdate = true;
+    flock.instanceColor.needsUpdate = true;
   };
 }

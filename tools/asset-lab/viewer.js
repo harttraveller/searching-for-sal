@@ -4,9 +4,10 @@ import { portraitMesh } from '../../src/characters.js';
 import './style.css';
 import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { renderer, scene, textures, preload, assemble, windClocks, eye, sun } from '../../src/render.js';
+import { scene, textures, preload, assemble, windClocks, eye, sun } from '../../src/render.js';
 import { inkwell } from '../../src/handwriting.js';
-import { studioClocks, solarTime } from '../../src/render.js';
+import { studioClocks, studioLighting, solarTime } from '../../src/render.js';
+import { createStudio } from './webgpu.js';
 import { interactions } from './interact.js';
 import { finder } from './finder.js';
 import { express } from '../../src/survey.js';
@@ -111,6 +112,20 @@ async function showAsset(asset) {
   }
   step(0);
   sun.set(-0.45, 0.77, 0.47).normalize();
+  studioLighting.lamps.value = lamps;
+  studioLighting.grain.value = textures.grain;
+  // Isolated assets are always outside the street shadow atlas.
+  for (const matrix of studioLighting.sunMatrix.value) matrix.makeScale(0, 0, 0).setPosition(4, 0, 0);
+  studioLighting.hazeNear.value = studioLighting.hazeSun.value = 0;
+  studioLighting.sunGain.value = 0.88;
+  studioLighting.skyGain.value = 1.12;
+  studioLighting.shadeCool.value = 0.22;
+  // Restore the apartment transform used by the world-space projector.
+  if (asset.id === 'homes/bijou:light' || asset.id === 'homes/bijou:bijou') {
+    scene.position.set(-4, 4.1, 12);
+    scene.rotation.y = Math.PI / 2;
+    scene.traverse((mesh) => { mesh.matrixWorldAutoUpdate = true; });
+  }
   function measurable(mesh) {
     const m = mesh.material;
     return (
@@ -124,7 +139,7 @@ async function showAsset(asset) {
       !mesh.name.includes('contrail')
     );
   }
-  const materials = new Map();
+  const meshes = [];
   const bounds = new T.Box3(),
     lightBounds = new T.Box3();
   let triangles = 0;
@@ -132,25 +147,9 @@ async function showAsset(asset) {
   scene.traverse((mesh) => {
     if (!mesh.isMesh || !mesh.material.visible) return;
     const m = mesh.material;
-    const u = m.uniforms;
-    if (u?.shadowMapTex) {
-      u.lamps.value = lamps;
-      u.grain.value = textures.grain;
-      // With no buildings or terrain every surface sees the sky.
-      for (const key of ['shadowMapTex', 'aoTex', 'detailAO', 'upperAO', 'thirdAO', 'fourthAO', 'rooftopAO'])
-        u[key].value = textures.white;
-      // Outside the street shadow atlas the shader uses unobstructed light.
-      for (const matrix of u.sunMatrix.value) matrix.makeTranslation(4, 0, 0);
-      u.hazeNear.value = u.hazeSun.value = 0;
-      u.sunGain.value = 0.88;
-      u.skyGain.value = 1.12;
-      u.shadeCool.value = 0.22;
-    }
-    // Isolated builders have neither the train service layer nor the
-    // apartment transform used by position-dependent lighting in the game.
-    if (m.defines?.HAZE && asset.id.startsWith('express:')) m.defines.STUDIO_HEADLIGHT = 1;
-    if (m.defines?.PROJECTED && asset.id.startsWith('homes/bijou:')) m.defines.STUDIO_BIJOU = 1;
-    materials.set(mesh, m);
+    // Isolated train ends need the service layer's headlight shading.
+    if (m.defines?.HAZE && asset.id.startsWith('express:')) m.defines.PASSAGE = m.defines.TRAIN = true;
+    meshes.push(mesh);
     const geo = mesh.geometry;
     triangles += ((geo.index ?? geo.attributes.position).count / 3) * (mesh.isInstancedMesh ? mesh.count : 1);
     // Ignore light spill when framing a fixture, but keep a light effect
@@ -175,7 +174,7 @@ async function showAsset(asset) {
     'duet-stencil:stencil': 0.21,
   }[asset.id];
   if (sampleWidth) {
-    const sample = [...materials.keys()].find(m => m.isInstancedMesh && m.count && measurable(m));
+    const sample = meshes.find(m => m.isInstancedMesh && m.count && measurable(m));
     if (sample) {
       const matrix = new T.Matrix4();
       sample.getMatrixAt(0, matrix);
@@ -199,13 +198,10 @@ async function showAsset(asset) {
   const controls = new OrbitControls(camera, $('view'));
   controls.minDistance = scale * 0.02;
   controls.maxDistance = scale * 18;
-  const wire = new T.MeshBasicMaterial({ color: 0xf5ac38, wireframe: true });
   const grid = new T.GridHelper(scale * 4, 40, 0x9297a3, 0x697482);
   grid.position.copy(center);
   grid.position.y = bounds.min.y - scale * 0.001;
-  grid.material.transparent = true;
-  grid.material.opacity = 0.4;
-  scene.add(grid);
+  const renderer = await createStudio($('view'), scene, studioLighting, textures, grid);
   const colors = [0x353941, 0xe2e1dc, 0x121519];
   let background = 0,
     time = 0,
@@ -213,8 +209,9 @@ async function showAsset(asset) {
     dirty = true;
   function resize() {
     const { clientWidth: w, clientHeight: h } = $('view');
-    renderer.setPixelRatio(Math.max(1, Math.min(2, Math.sqrt(4e6 / (w * h)))));
-    renderer.setSize(w, h, false);
+    const ratio = Math.max(1, Math.min(2, Math.sqrt(4e6 / (w * h))));
+    $('view').width = Math.max(1, Math.floor(w * ratio));
+    $('view').height = Math.max(1, Math.floor(h * ratio));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     dirty = true;
@@ -242,7 +239,7 @@ async function showAsset(asset) {
     if (!mobile) return;
     scene.updateMatrixWorld(true);
     movingBox.makeEmpty();
-    for (const [mesh] of materials) {
+    for (const mesh of meshes) {
       if (!measurable(mesh) || (!sky && !train && !mesh.isInstancedMesh)) continue;
       if (proximity && mesh.isInstancedMesh && !mesh.userData.heart) continue;
       const g = mesh.isInstancedMesh ? mesh : mesh.geometry;
@@ -266,7 +263,8 @@ async function showAsset(asset) {
     'lease:leaseChamber': [0.1, 0.06, -1],
     'lease:leaseChute': [1, 0.12, 0.24],
     'homes/handy:pencilled': [-0.11, -1, 0.2],
-    'homes/bijou:light': [1, 0.15, 0.24],
+    'homes/bijou:light': [0.24, 0.15, -1],
+    'homes/bijou:bijou': [1, 0.66, -0.66],
     'duet-stencil:stencil': [1, 0.12, 0.15],
     'duet-pie-pulley:almaNote': [-0.38, 0.16, -1],
     'duet-pie-pulley:fernNote': [0.42, 0.16, -1],
@@ -341,9 +339,7 @@ async function showAsset(asset) {
     set(params.get(id) === '1');
   }
   toggle('grid', (value) => (grid.visible = value));
-  toggle('wire', (value) => {
-    for (const [mesh, normal] of materials) mesh.material = value ? wire : normal;
-  });
+  toggle('wire', (value) => (renderer.wire = value));
   function backdrop(i) {
     background = colors[i] ? i : 0;
     scene.background = new T.Color(colors[background]);
@@ -458,7 +454,7 @@ async function showAsset(asset) {
       dirty = true;
     }
     if (dirty) {
-      renderer.render(scene, camera);
+      renderer.render(camera);
       dirty = false;
     }
     requestAnimationFrame(frame);
