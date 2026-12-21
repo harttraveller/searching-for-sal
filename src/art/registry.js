@@ -43,6 +43,10 @@ export function art(name) {
       },
       false,
       p.px,
+      false,
+      false,
+      true,
+      true,
     );
   return id;
 }

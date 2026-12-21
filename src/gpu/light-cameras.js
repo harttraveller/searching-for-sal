@@ -3,8 +3,8 @@ import { floors } from '../geography.js';
 import { shadowCasters } from '../illumination.js';
 import { windowCameras } from '../daylight.js';
 
-// Each tile is 160 pixels square. A row of 16 uses 800 KiB of D16.
-export const lampTile = 160, lampColumns = 16;
+// Each tile is 128 pixels square (256 for task lamps, lanterns & floor coverage).
+export const lampTile = 128, lampColumns = 16;
 const sideAxes = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 // A room may span multiple scene sections. Preserve the original batch

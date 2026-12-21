@@ -39,7 +39,7 @@ function stage(t) {
     createBuffer: resource,
     createTexture(desc) {
       const texture = resource(desc);
-      texture.createView = () => ({ texture });
+      texture.createView = (viewDesc = {}) => ({ texture, ...viewDesc });
       return texture;
     },
     createBindGroupLayout: (d) => d,
@@ -180,17 +180,14 @@ function stage(t) {
   return { device, scene, camera, world, sun, passes, copies, events };
 }
 
-test('a seek forgets unfinished lists and only completed D16 tiles reach the atlas', (t) => {
-  const { scene, camera, sun, passes, copies, events } = stage(t);
-  assert.equal(sun.view.texture.format, 'r16uint');
-  assert.deepEqual(sun.view.texture.size, [sunWidth, 2 * sunHeight]);
+test('a seek forgets unfinished lists and renders directly into each D16 atlas layer', (t) => {
+  const { scene, camera, sun, passes, events } = stage(t);
+  assert.equal(sun.view.texture.format, 'depth16unorm');
+  assert.equal(sun.view.dimension, '2d-array');
+  assert.deepEqual(sun.view.texture.size, [sunWidth, sunHeight, 2]);
   const bake = (tile, first, last) => sun.bake(scene, camera, tile, first, last, 1.25);
   bake(0, true, true);
   for (let i = 0; i < 4; i++) bake(1, i === 0, false);
-  assert.deepEqual(
-    copies.map((c) => c.origin),
-    [[0, 0]],
-  );
   assert.throws(() => bake(0, false, true), /Incomplete/);
   for (let i = 0; i < 12; i++) bake(1, i === 0, i === 11);
   bake(0, true, true);
@@ -198,14 +195,10 @@ test('a seek forgets unfinished lists and only completed D16 tiles reach the atl
     passes.map((p) => p.depth.depthLoadOp),
     ['clear', 'clear', 'load', 'load', 'load', 'clear', ...Array(11).fill('load'), 'clear'],
   );
-  assert.ok(copies.every((c) => c.texture === sun.view.texture));
+  assert.ok(passes.every((p) => p.depth.view.texture === sun.view.texture));
   assert.deepEqual(
-    copies.map((c) => c.origin),
-    [
-      [0, 0],
-      [0, sunHeight],
-      [0, 0],
-    ],
+    passes.map((p) => p.depth.view.baseArrayLayer),
+    [0, 1, 1, 1, 1, ...Array(12).fill(1), 0],
   );
   assert.deepEqual(
     events,
@@ -235,7 +228,7 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   const section = new Set([hiddenRoom]);
   sun.bake(scene, camera, 0, true, true, 12.5, section);
   const { draws, indexType } = passes[0];
-  assert.equal(indexType, 'uint32');
+  assert.equal(indexType, 'uint16');
   assert.deepEqual(
     draws.map((d) => d.args),
     [
@@ -246,7 +239,10 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   assert.equal(hiddenRoom.visible, false);
   assert.equal(parked.visible, false);
   assert.deepEqual([...world.order.written], [0, 2, 0, 1]);
-  assert.deepEqual([...world.instances.written.slice(52, 55)], [1, 2, 3]);
+  assert.deepEqual(
+    [world.instances.written[2 * 16 + 3], world.instances.written[2 * 16 + 7], world.instances.written[2 * 16 + 11]],
+    [1, 2, 3],
+  );
   const [light, instances] = draws[0].groups[0];
   assert.equal(instances, world.instances);
   assert.deepEqual([...light.written.slice(16)], [0, 0, 58, 12.5]);
@@ -265,7 +261,10 @@ test('sun projection, room visibility, active ranges and physical slots survive 
   hiddenRoom.setMatrixAt(1, new T.Matrix4().makeTranslation(4, 5, 6));
   hiddenRoom.instanceMatrix.needsUpdate = true;
   world.enter(hiddenRoom, 1);
-  assert.deepEqual([...world.instances.written.slice(32, 35)], [4, 5, 6]);
+  assert.deepEqual(
+    [world.instances.written[1 * 16 + 3], world.instances.written[1 * 16 + 7], world.instances.written[1 * 16 + 11]],
+    [4, 5, 6],
+  );
   sun.bake(scene, camera, 1, true, true, 12.75);
   assert.equal(passes[1].draws.length, 1);
 });
@@ -291,6 +290,39 @@ test('transparent ink uses its real coverage texture, opaque ink avoids an uploa
   assert.equal(masked.groups[0][2].written[1], 14);
   assert.equal(masked.groups[0][2].written[3], Math.fround(0.018));
   assert.notEqual(masked.groups[0], solid.groups[0]);
+  const opaqueMap = new T.Texture();
+  opaqueMap.userData.opaque = true;
+  const brick = new T.Mesh(
+    new T.PlaneGeometry(),
+    new T.ShaderMaterial({ uniforms: { diffuseTex: { value: opaqueMap } } }),
+  );
+  scene.add(brick);
+  sun.bake(scene, camera, 0, true, true, 0);
+  assert.equal(passes.at(-1).draws[1].groups[1], 'white');
+});
+
+test('interior art casts the same shadow before and after painting without sampling ink decals', (t) => {
+  const { scene, camera, sun, passes } = stage(t);
+  const art = new T.Texture(), lettering = new T.Texture();
+  art.userData.opaque = true;
+  lettering.userData.interiorDecal = true;
+  art.userData.ensure = lettering.userData.ensure = () => assert.fail('unexpected paint');
+  const ink = [new T.Vector4(0, 0, 0, 0), new T.Vector4(1, 1, 1, 1)];
+  scene.add(
+    new T.Mesh(new T.PlaneGeometry(), new T.ShaderMaterial({ uniforms: { diffuseTex: { value: art } } })),
+    new T.Mesh(new T.PlaneGeometry(), new T.ShaderMaterial({
+      transparent: true,
+      uniforms: { diffuseTex: { value: lettering }, ink: { value: ink } },
+    })),
+  );
+  sun.bake(scene, camera, 0, true, true, 0);
+  delete art.userData.ensure;
+  delete lettering.userData.ensure;
+  sun.bake(scene, camera, 1, true, true, 0);
+  for (const { draws } of passes) {
+    assert.equal(draws.length, 1);
+    assert.equal(draws[0].groups[1], 'white');
+  }
 });
 
 test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', (t) => {

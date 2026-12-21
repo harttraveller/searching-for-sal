@@ -24,7 +24,7 @@ export function instrument(entry) {
     if (entry.split(from).length !== 2) throw Error('Update profiler hook for ' + from);
     entry = entry.replace(from, () => to);
   }
-  insert('if (playing && quality > 0.64)', 'if (false)');
+  insert('if (playing) adaptResolution(now - last);', '');
   insert('        newRound(0);', '        newRound(0, hides[0][0]);');
   if (exact) {
     // Allow the world builder to yield normally. Only the game loop is manual.
@@ -35,7 +35,7 @@ export function instrument(entry) {
   insert('function frame(now) {', 'function frame(now) { perfBegin(now);');
   insert('    last = now;\n    requestAnimationFrame(frame);', '    perfEnd(); last = now;\n    requestAnimationFrame(frame);');
   insert('    run();', '    perfMeasure(part, run);');
-  insert('      drawView();\n      // Resolution', "      perfMeasure('draw', drawView);\n      // Resolution");
+  insert('      drawView();', "      perfMeasure('draw', drawView);");
   insert('    done += share;', '    perfStage(name); done += share;');
   return entry + '\n' + readFileSync('tools/profile/browser.js', 'utf8');
 }

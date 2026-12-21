@@ -25,15 +25,17 @@ const { values } = parseArgs({
     'capture-only': { type: 'boolean' },
     'gpu-meter': { type: 'boolean' },
     paired: { type: 'boolean' },
+    msaa: { type: 'boolean' },
     'full-reflections': { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired] [--full-reflections] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
+  console.log('--msaa selects four-sample eye rendering. The default uses single-sample rendering with FXAA.');
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
   console.log('--gpu-meter estimates WebGPU allocations and samples pass timestamps on supported timed runs. Use a separate unmetered run for frame pacing.');
@@ -42,6 +44,7 @@ if (values.help) {
   );
   process.exit();
 }
+if (values.msaa && values.paired) throw Error('Choose either --msaa or --paired');
 const captureOnly = !!values['capture-only'];
 const gpuMeter = !!values['gpu-meter'];
 if (!['chrome', 'firefox'].includes(values.browser)) throw Error('Expected chrome or firefox');
@@ -113,6 +116,7 @@ const viewport = { width, height, deviceScaleFactor: 1 };
 const report = {
   modes,
   paired: !!values.paired,
+  msaa: !!values.msaa,
   fullReflections: !!values['full-reflections'],
   laps,
   frames,
@@ -148,6 +152,7 @@ async function setup(page, mode) {
     };
   });
   const params = ['webgl', 'physical', 'prepass'].includes(mode) ? [mode] : [];
+  if (values.msaa && mode !== 'webgl') params.push('msaa');
   if (values.paired && mode !== 'webgl') params.push('paired');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   const query = params.length ? '?' + params.join('&') : '';
@@ -190,7 +195,8 @@ async function setup(page, mode) {
         };
         window.checkRenderer();
         if (webgl) return { renderer, reduced };
-        if (gpu.pairedEye !== new URLSearchParams(location.search).has('paired'))
+        const params = new URLSearchParams(location.search);
+        if (gpu.pairedEye !== params.has('paired') || gpu.msaaEye !== params.has('msaa'))
           throw Error('Wrong WebGPU sample pattern');
         if (gpuMeter && window.salGpuMeter?.device !== gpu.device) throw Error('WebGPU meter did not attach');
         if (!gpu.device.adapterInfo) throw Error('Missing WebGPU adapter identity');

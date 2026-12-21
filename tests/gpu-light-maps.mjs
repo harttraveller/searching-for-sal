@@ -38,10 +38,11 @@ test('camera lists freeze room, window and lantern casters without changing scen
   scene.add(new T.Mesh());
   curtain.visible = false;
   assert.equal(plan.time, 1.25);
-  assert.equal(plan.width, 2560);
-  assert.equal(plan.height, (1 + 1 + 2 + 2 + 16) * 160);
-  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 22, 160, 1]);
-  assert.deepEqual(plan.windows.size, [2304, 1600]);
+  assert.equal(plan.width, 2048);
+  assert.equal(plan.height, (1 + 1 + 2 + 2 + 16) * 128);
+  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 22, 128, 1]);
+  assert.equal(plan.windows.size[0], 2304);
+  assert.equal(plan.windows.size[1], 1600);
   for (const [i, { meshes, viewport, vp }] of plan.windows.views.entries()) {
     assert.deepEqual(meshes, [wall, curtain]);
     assert.deepEqual(viewport, [0, 800 * i, 2304, 800]);
@@ -51,8 +52,8 @@ test('camera lists freeze room, window and lantern casters without changing scen
   const { views } = plan;
   assert.equal(views.length, 2 + 4 + 8 + 64);
   assert.deepEqual(views.map((v) => v.viewport).slice(0, 6), [
-    [0, 0, 160, 160], [0, 320, 320, 320],
-    [0, 160, 80, 80], [80, 160, 80, 80], [0, 240, 80, 80], [80, 240, 80, 80],
+    [0, 0, 128, 128], [0, 256, 256, 256],
+    [0, 128, 64, 64], [64, 128, 64, 64], [0, 192, 64, 64], [64, 192, 64, 64],
   ]);
   assert.deepEqual(views[0].eye.toArray(), lamps[0].at);
   assert.deepEqual(views[1].eye.toArray(), lamps[1].at);
@@ -60,8 +61,8 @@ test('camera lists freeze room, window and lantern casters without changing scen
   assert.deepEqual(views[6].meshes, [wall]);
   assert.deepEqual(views[14].meshes, [wall, curtain, furniture]);
   assert.deepEqual(views[15].meshes, [wall, curtain, furniture]);
-  assert.deepEqual(views[14].viewport, [0, 2240, 320, 320]);
-  assert.deepEqual(views[15].viewport, [0, 960, 320, 320]);
+  assert.deepEqual(views[14].viewport, [0, 1792, 256, 256]);
+  assert.deepEqual(views[15].viewport, [0, 768, 256, 256]);
   assert.deepEqual(views[14].eye.toArray(), [-9.55, 1.8, 12]);
   assert.deepEqual(views[15].eye.toArray(), [-9.55, 0.03, 12]);
 });
@@ -69,13 +70,13 @@ test('camera lists freeze room, window and lantern casters without changing scen
 test('the device limit reserves floor coverage before extra lamp faces and close work lights', () => {
   const common = settings();
   const casters = Array.from({ length: 128 }, (_, i) => ({ at: [-9, 2, 12], row: 0, tile: i, detail: i }));
-  const plan = createLightViews(new T.Scene(), [], common, 2560, casters);
-  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 16, 160, 0]);
+  const plan = createLightViews(new T.Scene(), [], common, 2048, casters);
+  assert.deepEqual(common.lampAtlas.value.toArray(), [16, 16, 128, 0]);
   assert.equal(common.lampSides.value.y, 0);
   assert.equal(common.lampDetail.value.y, 0);
-  assert.equal(plan.height, 2560);
+  assert.equal(plan.height, 2048);
   assert.equal(plan.views.length, 128 + 32);
-  assert.throws(() => createLightViews(new T.Scene(), [], common, 2048, casters), /atlas exceeds/);
+  assert.throws(() => createLightViews(new T.Scene(), [], common, 1536, casters), /atlas exceeds/);
 });
 
 test('lamps and windows render into their final depth textures and only floor AO requires upload', (t) => {
@@ -114,7 +115,7 @@ test('lamps and windows render into their final depth textures and only floor AO
   }
   assert.deepEqual(maps.view.size, [plan.width, plan.height]);
   assert.deepEqual(maps.windows.size, plan.windows.size);
-  assert.deepEqual(rendered, [[maps.windows, plan.windows.views, 1.25], [maps.view, plan.views, 1.25]]);
+  assert.deepEqual(rendered, [[maps.windows, plan.windows.views, 1.25], [maps.view, plan.views, 1.25, true]]);
   assert.deepEqual(maps.sampler, { compare: 'less-equal', minFilter: 'linear', magFilter: 'linear' });
   assert.deepEqual(uploads, [[0, 180, 1], [1, 181, 2], [2, 182, 3], [3, 183, 4]]);
   assert.equal(common.upperAO.value.image.data[0], 1);

@@ -17,7 +17,7 @@ struct Settings {
   lightA: mat4x4f, lightB: mat4x4f,
 }
 @group(0) @binding(0) var<uniform> u: Settings;
-@group(0) @binding(1) var sunlight: texture_2d<u32>;
+@group(0) @binding(1) var sunlight: texture_depth_2d_array;
 @group(0) @binding(2) var windows: texture_depth_2d;
 @group(1) @binding(0) var image: texture_2d<f32>;
 @group(1) @binding(1) var brush: sampler;
@@ -43,8 +43,8 @@ fn lit(q: vec4f, tile: i32) -> f32 {
   let p = q.xyz*.5+.5;
   if (any(abs(p.xy-.5)>vec2f(.5))) { return 1.; }
   let px = vec2i(clamp(p.xy*vec2f(2560.,1440.),vec2f(.5),vec2f(2559.5,1439.5)));
-  let depth = textureLoad(sunlight,px+vec2i(0,1440*tile),0).r;
-  return step(p.z-.00021,f32(depth)/65535.);
+  let depth = textureLoad(sunlight,px,tile,0);
+  return step(p.z-.00021,depth);
 }
 
 ${screenCenterWGSL}
@@ -148,7 +148,7 @@ export function createPoints(device, format, textures, sunView, windows) {
   const layout = device.createBindGroupLayout({
     entries: [
       { binding: 0, visibility: GPUShaderStage.VERTEX | GPUShaderStage.FRAGMENT, buffer: {} },
-      { binding: 1, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'uint' } },
+      { binding: 1, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'depth', viewDimension: '2d-array' } },
       { binding: 2, visibility: GPUShaderStage.VERTEX, texture: { sampleType: 'depth' } },
     ],
   });

@@ -43,7 +43,8 @@ function load(dir, mode) {
       throw Error('Dimensions or hash changed for ' + join(dir, file));
     return data;
   }
-  return { report, rows, read, mode, paired: mode !== 'webgl' && !!report.paired };
+  const msaa = mode === 'webgl' ? undefined : report.msaa;
+  return { report, rows, read, mode, paired: mode !== 'webgl' && !!report.paired, msaa };
 }
 
 const before = load(positionals[0], values.from);
@@ -65,7 +66,7 @@ for (const [i, row] of before.rows.entries()) {
 }
 const mean = (key) => frames.reduce((sum, f) => sum + f[key].meanAbsoluteChannelError, 0) / frames.length;
 console.log(JSON.stringify({
-  modes: [before, after].map(({ mode, paired }) => ({ mode, paired })),
+  modes: [before, after].map(({ mode, paired, msaa }) => ({ mode, paired, msaa })),
   exact, total: frames.length, canvasMAE: mean('canvas'), screenMAE: mean('screen'), frames,
 }, null, 2));
 if (values.exact && exact !== frames.length) process.exitCode = 2;

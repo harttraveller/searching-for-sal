@@ -139,6 +139,7 @@ export function mover(x, y, z, pose, options, build) {
     () => (item.parts = capture(build)),
     range,
   );
+  item.motion.hand = true;
   movers.push(item);
   return item;
 }

@@ -42,6 +42,7 @@ export function atlas(name, S, ink = 0x231c19) {
         }
       },
       N * N * S * S,
+      true,
     );
   }
   const aspect = (key) => {

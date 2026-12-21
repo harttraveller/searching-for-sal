@@ -67,7 +67,7 @@ fn glazing(v: Varyings, mode:u32, f:Finish, dir:vec3f, inside:f32, light:vec3f, 
   if (camera.eye.w==0. && enabled>.5) {
     let bend=textureSample(grain,repeatTap,vec2f(p.z*.23,p.y*.29)).rb-.5;
     let sampleAt=at+flip*(bend*vec2f(.0037,.002)+vec2f(f.g.b,f.fine)*.00056);
-    let lod=.07+.43*rim+.37*dust;
+    let lod=max(0.,.35*rim+.32*dust);
     if (left) {reflected=textureSampleLevel(west,linearTap,sampleAt,lod).rgb;}
     else {reflected=textureSampleLevel(east,linearTap,sampleAt,lod).rgb;}
   } else if (captured()) {

@@ -98,7 +98,7 @@ fn finishCubic(map:texture_2d<f32>, tap:sampler, uv:vec2f, size:vec2f) -> vec4f 
 // to their mean around one texel per pixel as steady() in render.js.
 fn steadyFinish(map:texture_2d<f32>, uv:vec2f, r:f32) -> vec4f {
   var value=textureSample(map,repeatTap,uv);
-  if (r>=3.) {return value;}
+  if (reflectionPass || r>=3.) {return value;}
   if (r<1.5) {value=mix(finishCubic(map,repeatTap,uv,vec2f(512.)),value,smoothstep(.8,1.5,r));}
   let hold=1.-.6*smoothstep(.55,1.,r)*(1.-smoothstep(1.7,3.,r));
   return mix(textureSampleLevel(map,repeatTap,uv,9.),value,hold);
@@ -224,7 +224,7 @@ fn finishPaint(v:Varyings,d:Draw,kind:u32,xy:vec2f,footprint:f32) -> vec4f {
     tex=textureSample(paint,brush,uv);
     let fineness=footprint*d.tile*max(size.x,size.y);
     if (board) {tex.a=1.;}
-    else if (d.tile>0. && fineness<.8) {
+    else if (!reflectionPass && d.tile>0. && fineness<.8) {
       tex=mix(finishCubic(paint,brush,uv,size),tex,smoothstep(.5,.8,fineness));
     }
   }
@@ -356,7 +356,7 @@ fn readFinish(v:Varyings,d:Draw,front:bool,dist:f32) -> Finish {
         f.albedo=mix(f.albedo,vec3f(.7,.52,.36),crust);
       }
     }
-    if (d.tile>0. && dist<9.) {
+    if (!reflectionPass && d.tile>0. && dist<9.) {
       var slow=xy*.33;
       var swell=g.b;
       if (wood) {
@@ -372,7 +372,7 @@ fn readFinish(v:Varyings,d:Draw,front:bool,dist:f32) -> Finish {
   }
   // The two finest scales appear below finger height. Smooth parts
   // acquire only a hairline brushed finish and an occasional pit.
-  if (dist<.19) {
+  if (!reflectionPass && dist<.19) {
     let close=1.-smoothstep(.027,.19,dist);
     let fiber=select(vec2f(1.),vec2f(.2,2.5),wood);
     let grain1=steadyFinish(grain,xy*fiber*61.,seen*61.*max(fiber.x,fiber.y)).rgb;
@@ -392,11 +392,11 @@ fn readFinish(v:Varyings,d:Draw,front:bool,dist:f32) -> Finish {
       f.normal=normalize(f.normal+close*(grain2-.5)*.21*graininess);
     }
   }
-  if ((d.flags & ${relief}u)!=0u && dist<1.54 && camera.eye.w==0.) {closeFinish(p,dist,seen,&f);}
-  if (kind==6u) {slateFinish(p,&f);}
+  if (!reflectionPass && (d.flags & ${relief}u)!=0u && dist<1.54 && camera.eye.w==0.) {closeFinish(p,dist,seen,&f);}
+  if (!reflectionPass && kind==6u) {slateFinish(p,&f);}
   if (kind==1u) {f.specScale*=.14;}
   if (kind==7u) {f.albedo*=.87+.28*pore.g;}
-  if (d.mode==12u) {
+  if (!reflectionPass && d.mode==12u) {
     let threads=sin(v.uv.x*1785.)*.045+sin(v.uv.y*2122.)*.05;
     f.albedo*=1.+threads*(1.-smoothstep(.002,.004,max(fwidth(v.uv.x),fwidth(v.uv.y))));
   }

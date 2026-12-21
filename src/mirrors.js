@@ -22,11 +22,11 @@ export function reflectedViews(eye) {
   const far = new T.Vector4();
   // Projection and crop only. The GPU view owns the attachments.
   const target = (width, height) => ({ width, height, viewport: new T.Vector4(0, 0, width, height) });
-  const pools = target(584, 336),
-    silvered = target(604, 344);
+  const pools = target(384, 224),
+    silvered = target(512, 288);
   const windows = [-4, 15.35].map((x, i) => ({
     x,
-    texture: target(716, 416),
+    texture: target(512, 288),
     panes: Array.from({ length: 4 }, (_, j) => {
       const z = 2 - j * 10 + 10;
       return new T.Box3(new T.Vector3(x - 0.002, 0.4, z - 4.55), new T.Vector3(x + 0.002, 12.96, z + 4.55));
@@ -67,7 +67,7 @@ export function reflectedViews(eye) {
     }
     const W = buffer.width,
       H = buffer.height,
-      pad = horizontal ? 48 : 17;
+      pad = horizontal ? 32 : 12;
     const x = Math.max(0, Math.floor((1 + l) * 0.5 * W) - pad),
       y = Math.max(0, Math.floor((1 + b) * 0.5 * H) - pad);
     const w = Math.min(W, Math.ceil((1 + r) * 0.5 * W) + pad) - x,
@@ -148,6 +148,8 @@ export function reflectedViews(eye) {
   // `lost`: the eye is indoors with its own front out of view (render.js,
   // streetLost), so no shop window and no wet road can be in sight.
   let previousBackend;
+  const visiblePanes = [],
+    streetList = [street];
   function refresh(frustum, lost = false, collect) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
     canReproject = moving && eye.fov >= 55 && previousBackend === collect && previousProj.equals(eye.projectionMatrix);
@@ -163,19 +165,23 @@ export function reflectedViews(eye) {
     uniforms.silverCenter.value.set(0, -200, 0);
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
     if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
-      for (const [i, w] of windows.entries()) {
+      for (let i = 0; i < windows.length; i++) {
+        const w = windows[i];
         const inside = i === 0 ? x < w.x : x > w.x;
-        const visible = w.panes.filter((p) => frustum.intersectsBox(p));
-        if (!visible.length) continue;
-        if (view('x', w.x, w.texture, inside, visible, i, collect)) available.setComponent(i, 1);
+        visiblePanes.length = 0;
+        for (let j = 0; j < w.panes.length; j++) {
+          if (frustum.intersectsBox(w.panes[j])) visiblePanes.push(w.panes[j]);
+        }
+        if (!visiblePanes.length) continue;
+        if (view('x', w.x, w.texture, inside, visiblePanes, i, collect)) available.setComponent(i, 1);
       }
       if (y > -0.015 && y < roof && frustum.intersectsBox(street)) {
         const inBed = Math.abs(x - 1.06) < 0.65 || Math.abs(x - 10.6) < 0.598;
         const height = y > 0.51 ? -0.04 : inBed ? 0.0192 : x > 1.66 && x < 9.64 ? -0.12 : 0;
-        if (y > height + 0.003 && view('y', height, pools, false, [street], 2, collect)) available.z = 1;
+        if (y > height + 0.003 && view('y', height, pools, false, streetList, 2, collect)) available.z = 1;
       }
     }
-    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, [street], 2, collect))
+    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, streetList, 2, collect))
       available.z = 1;
     if (
       y > roof + 0.002 &&

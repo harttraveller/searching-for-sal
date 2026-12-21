@@ -3,6 +3,58 @@ import assert from 'node:assert/strict';
 import { Texture, LinearMipmapLinearFilter, RGBAFormat, UnsignedByteType } from 'three';
 import { createTextures } from '../src/gpu/textures.js';
 
+test('two new prints bind real thumbnails together and retain close-first reading detail', async (t) => {
+  function createElement() {
+    const ctx = {
+      font: '12px Arial',
+      scale(a) { this.a = a; },
+      getTransform() { return { a: this.a, b: 0 }; },
+      measureText(text) { return { width: text.length * 4 }; },
+      fillRect() {}, fillText() {}, strokeText() {},
+    };
+    return { getContext: () => ctx };
+  }
+  for (const [key, value] of Object.entries({
+    document: { createElement },
+    GPUShaderStage: { FRAGMENT: 1 },
+    GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
+  })) {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => (saved ? Object.defineProperty(globalThis, key, saved) : delete globalThis[key]));
+  }
+  const { lettering, plane, assemble, textures, V } = await import('../src/render.js');
+  const { readNearby } = await import('../src/prints.js');
+  for (const [name, x] of [['far', 2], ['next', 3], ['near', 12]]) {
+    lettering(name, 360, 360, 0xffffff, 0x000000, (c) => c.fillText('Hello', 0, 12), 360 * 360, true);
+    plane(x, 1, 0, 0.1, 0.1, 0xffffff, name);
+    textures[name].generateMipmaps = false;
+  }
+  assemble();
+  const uploads = [], same = (x) => x;
+  const cache = createTextures({
+    createBindGroupLayout: same, createBindGroup: same, createSampler: same,
+    createTexture: ({ label }) => ({ createView: () => label, destroy() {} }),
+    queue: {
+      copyExternalImageToTexture({ source }) { uploads.push([source, source.width]); },
+    },
+  });
+  t.after(() => cache.destroy());
+  const { far, next, near } = textures;
+  assert.equal(far.image.width, 1);
+  cache.get(far, 42);
+  cache.get(next, 42);
+  assert.deepEqual(uploads, [[far.image, 90], [next.image, 90]]);
+  // Promote one print per frame. The four-texel lettering should grow to twelve,
+  // regardless of whether the camera requested a thumbnail first.
+  readNearby(V(2, 1, 0), null);
+  assert.equal(next.image.width, 90);
+  readNearby(V(12, 1, 0), null);
+  assert.equal(near.image.width, 1080);
+  assert.equal(far.image.width, near.image.width);
+  assert.equal(far.userData.print, 12);
+});
+
 test('a street-sized mip upload submits bounded batches, in order, without waiting', (t) => {
   for (const [key, value] of Object.entries({
     GPUShaderStage: { FRAGMENT: 1 },
@@ -140,4 +192,52 @@ test('print transitions reuse two GPU images and upload current content without 
   assert.notEqual(cache.get(input, 10), full);
   cache.destroy();
   assert.deepEqual(destroyed.sort(), [3, 4]);
+});
+
+test('LRU eviction retires old unpinned textures and triggers bundle invalidation without immediate destroy', (t) => {
+  for (const [key, value] of Object.entries({
+    GPUShaderStage: { FRAGMENT: 1 },
+    GPUTextureUsage: { TEXTURE_BINDING: 1, COPY_DST: 2, RENDER_ATTACHMENT: 4 },
+  })) {
+    const saved = Object.getOwnPropertyDescriptor(globalThis, key);
+    Object.defineProperty(globalThis, key, { value, configurable: true });
+    t.after(() => (saved ? Object.defineProperty(globalThis, key, saved) : delete globalThis[key]));
+  }
+  let revisions = 0;
+  const destroyed = [];
+  const same = (x) => x;
+  const cache = createTextures(
+    {
+      createBindGroupLayout: same,
+      createBindGroup: same,
+      createSampler: same,
+      createTexture(desc) {
+        return { label: desc.label, createView: () => ({}), destroy: () => destroyed.push(desc.label) };
+      },
+      queue: { copyExternalImageToTexture() {} },
+    },
+    () => revisions++,
+  );
+  const make = (name) => {
+    const tex = new Texture({ width: 512, height: 512 });
+    tex.name = name;
+    tex.generateMipmaps = false;
+    return tex;
+  };
+  const pinned = make('pinned'),
+    stale = make('stale'),
+    fresh = make('fresh');
+  cache.pin(pinned);
+  cache.get(pinned, 1);
+  cache.get(stale, 1);
+  cache.get(fresh, 390);
+  assert.equal(cache.evict(400, 1 << 20), 1);
+  assert.equal(revisions, 1);
+  assert.deepEqual(destroyed, []);
+  const garbage = cache.drainRetired();
+  assert.equal(garbage.length, 1);
+  assert.equal(garbage[0].label, 'stale');
+  for (const g of garbage) g.destroy();
+  assert.deepEqual(destroyed, ['stale']);
+  cache.destroy();
 });

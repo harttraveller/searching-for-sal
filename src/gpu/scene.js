@@ -1,12 +1,13 @@
 import { tinyModes } from './tiny.js';
 import { finishFlags } from './finishes.js';
+import { windMode } from './animation.js';
 // A mesh owns one range of scene slots. The visible lists are indirections
 // into those slots, so a change of camera cannot change a wood or depth seed.
 import { belowModes } from './below.js';
 import { packActorGeometry } from './actors.js';
 import { Matrix4 } from 'three';
 
-export const INSTANCE_FLOATS = 20,
+export const INSTANCE_FLOATS = 16,
   VERTEX_FLOATS = 8,
   DRAW_WORDS = 24;
 export const NONE = 0xffffffff;
@@ -65,7 +66,7 @@ export function modeOf(material) {
   return 0;
 }
 
-export function packGeometry(g) {
+export function packGeometry(g, index16 = false) {
   const { position, normal, uv } = g.attributes;
   const data = new Float32Array(position.count * VERTEX_FLOATS);
   for (let i = 0, k = 0; i < position.count; i++, k += VERTEX_FLOATS) {
@@ -79,42 +80,121 @@ export function packGeometry(g) {
     data[k + 7] = uv?.getY(i) ?? 0;
   }
   packActorGeometry(g, data);
+  const Index = index16 ? Uint16Array : Uint32Array;
   const indices = g.index
-    ? Uint32Array.from(g.index.array)
-    : Uint32Array.from({ length: position.count }, (_, i) => i);
+    ? Index.from(g.index.array)
+    : Index.from({ length: position.count }, (_, i) => i);
   return { data, indices };
 }
 
 const m = new Matrix4();
+function isIdentity(e) {
+  return (
+    e[0] === 1 && e[5] === 1 && e[10] === 1 && e[15] === 1 &&
+    e[1] === 0 && e[2] === 0 && e[3] === 0 && e[4] === 0 &&
+    e[6] === 0 && e[7] === 0 && e[8] === 0 && e[9] === 0 &&
+    e[11] === 0 && e[12] === 0 && e[13] === 0 && e[14] === 0
+  );
+}
 export function packInstances(mesh, data, start, count) {
   const { instanceMatrix, instanceColor, matrixWorld, material } = mesh;
+  const opacity = material.opacity ?? 1;
+  const colArr = instanceColor?.array;
+  const mr = material.color?.r ?? 1,
+    mg = material.color?.g ?? 1,
+    mb = material.color?.b ?? 1;
+  if (instanceMatrix && isIdentity(matrixWorld.elements)) {
+    const arr = instanceMatrix.array;
+    for (let i = 0; i < count; i++) {
+      const k = (start + i) * INSTANCE_FLOATS;
+      const o = i * 16;
+      data[k] = arr[o];
+      data[k + 1] = arr[o + 4];
+      data[k + 2] = arr[o + 8];
+      data[k + 3] = arr[o + 12];
+      data[k + 4] = arr[o + 1];
+      data[k + 5] = arr[o + 5];
+      data[k + 6] = arr[o + 9];
+      data[k + 7] = arr[o + 13];
+      data[k + 8] = arr[o + 2];
+      data[k + 9] = arr[o + 6];
+      data[k + 10] = arr[o + 10];
+      data[k + 11] = arr[o + 14];
+      if (colArr) {
+        const c = i * 3;
+        data[k + 12] = colArr[c];
+        data[k + 13] = colArr[c + 1];
+        data[k + 14] = colArr[c + 2];
+      } else {
+        data[k + 12] = mr;
+        data[k + 13] = mg;
+        data[k + 14] = mb;
+      }
+      data[k + 15] = opacity;
+    }
+    return;
+  }
   for (let i = 0; i < count; i++) {
     const k = (start + i) * INSTANCE_FLOATS;
-    if (instanceMatrix)
-      m.fromArray(instanceMatrix.array, i * 16)
-        .premultiply(matrixWorld)
-        .toArray(data, k);
-    else matrixWorld.toArray(data, k);
-    data[k + 16] = instanceColor?.getX(i) ?? material.color?.r ?? 1;
-    data[k + 17] = instanceColor?.getY(i) ?? material.color?.g ?? 1;
-    data[k + 18] = instanceColor?.getZ(i) ?? material.color?.b ?? 1;
-    data[k + 19] = material.opacity ?? 1;
+    const e = instanceMatrix
+      ? m.fromArray(instanceMatrix.array, i * 16).premultiply(matrixWorld).elements
+      : matrixWorld.elements;
+    data[k] = e[0];
+    data[k + 1] = e[4];
+    data[k + 2] = e[8];
+    data[k + 3] = e[12];
+    data[k + 4] = e[1];
+    data[k + 5] = e[5];
+    data[k + 6] = e[9];
+    data[k + 7] = e[13];
+    data[k + 8] = e[2];
+    data[k + 9] = e[6];
+    data[k + 10] = e[10];
+    data[k + 11] = e[14];
+    if (colArr) {
+      const c = i * 3;
+      data[k + 12] = colArr[c];
+      data[k + 13] = colArr[c + 1];
+      data[k + 14] = colArr[c + 2];
+    } else {
+      data[k + 12] = mr;
+      data[k + 13] = mg;
+      data[k + 14] = mb;
+    }
+    data[k + 15] = opacity;
   }
 }
 
-// Allocate persistent arenas once. New detail levels can be added without
-// changing buffer identities in any previously recorded bundle.
+// Allocate persistent arenas once, sized from actual scene geometry plus headroom.
+// New detail levels can be added without changing buffer identities in cached bundles.
 export function createScene(device, scene) {
   const usage = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST;
   let total = 0,
-    batchCount = 0;
+    batchCount = 0,
+    uniqueVerts = 0,
+    uniqueIndices = 0,
+    maxShapeVerts = 0;
+  const seenGeom = new Set();
+  function countGeom(g) {
+    if (!g || seenGeom.has(g)) return;
+    seenGeom.add(g);
+    const verts = g.attributes?.position?.count ?? 0;
+    if (verts > maxShapeVerts) maxShapeVerts = verts;
+    uniqueVerts += verts;
+    uniqueIndices += g.index?.count ?? verts;
+    if (g.userData?.coarse) countGeom(g.userData.coarse);
+  }
   scene.traverse((o) => {
     if (!o.isMesh) return;
     total += o.instanceMatrix?.count ?? 1;
     batchCount++;
+    countGeom(o.geometry);
   });
-  const slots = total + 32768,
-    limit = batchCount + 2048;
+  const index16 = maxShapeVerts <= 65535;
+  const indexFormat = index16 ? 'uint16' : 'uint32';
+  const indexStride = index16 ? 2 : 4;
+  const slots = total + 8192,
+    limit = batchCount + 512;
   // The default storage limits already constrain both buffers more
   // tightly, but guard the packed indices on devices with larger arenas.
   if (slots > 2 ** 21 || limit > 2 ** 22) throw Error('WebGPU visible index capacity exceeded');
@@ -122,8 +202,12 @@ export function createScene(device, scene) {
     if (size > device.limits.maxStorageBufferBindingSize) throw Error(label + ' exceeds storage limit');
     return device.createBuffer({ label, size, usage: usage | flags });
   }
-  const vertices = arena('Positions, normals, UVs', 64 << 20, GPUBufferUsage.VERTEX);
-  const indices = arena('Triangle lists', 32 << 20, GPUBufferUsage.INDEX);
+  const alignMB = (bytes, minMB, maxMB) =>
+    Math.min(maxMB << 20, Math.max(minMB << 20, Math.ceil(bytes / (1 << 20)) << 20));
+  const vertexBytes = alignMB((uniqueVerts * 1.15 + 65536) * VERTEX_FLOATS * 4, 4, 64);
+  const indexBytes = alignMB((uniqueIndices * 1.15 + 196608) * indexStride, 2, index16 ? 16 : 32);
+  const vertices = arena('Positions, normals, UVs', vertexBytes, GPUBufferUsage.VERTEX);
+  const indices = arena('Triangle lists', indexBytes, GPUBufferUsage.INDEX);
   const instances = arena('World matrices and tints', slots * INSTANCE_FLOATS * 4, 0);
   const data = new Float32Array(slots * INSTANCE_FLOATS);
   const single = new Float32Array(INSTANCE_FLOATS);
@@ -182,7 +266,8 @@ export function createScene(device, scene) {
       shape.ix === g.index?.version
     )
       return shape;
-    const { data, indices: index } = packGeometry(g);
+    if (index16 && position.count > 65535) throw Error('Geometry exceeds uint16 index capacity');
+    const { data, indices: index } = packGeometry(g, index16);
     if (!shape) {
       shape = {
         vertexBase: firstVertex,
@@ -191,8 +276,9 @@ export function createScene(device, scene) {
         nIndices: index.length,
       };
       firstVertex += position.count;
-      firstIndex += index.length;
-      if (firstVertex * VERTEX_FLOATS * 4 > vertices.size || firstIndex * 4 > indices.size)
+      // Pad uint16 index slices to even counts so writeBuffer offset & size stay 4-byte aligned.
+      firstIndex += index16 ? (index.length + 1) & ~1 : index.length;
+      if (firstVertex * VERTEX_FLOATS * 4 > vertices.size || firstIndex * indexStride > indices.size)
         throw Error('WebGPU geometry capacity exceeded');
       shapes.set(g, shape);
     } else if (shape.nVertices !== position.count || shape.nIndices !== index.length) {
@@ -211,8 +297,13 @@ export function createScene(device, scene) {
       0,
     ];
     device.queue.writeBuffer(vertices, shape.vertexBase * 32, data);
-    device.queue.writeBuffer(indices, shape.indexBase * 4, index);
-    bytes += data.byteLength + index.byteLength;
+    let uploadIndex = index;
+    if (index16 && (index.length & 1)) {
+      uploadIndex = new Uint16Array(index.length + 1);
+      uploadIndex.set(index);
+    }
+    device.queue.writeBuffer(indices, shape.indexBase * indexStride, uploadIndex);
+    bytes += data.byteLength + uploadIndex.byteLength;
     return shape;
   }
   function enter(mesh, frame) {
@@ -253,31 +344,94 @@ export function createScene(device, scene) {
         row.slotVersion = version;
       }
       const { instanceMatrix, instanceColor, material } = mesh;
-      const k = row.instanceBase * INSTANCE_FLOATS;
       if (!instanceMatrix && row.instanceBase < flushed) {
         updateSingle(mesh, row);
-      } else if (
-        row.frame === undefined ||
-        !instanceMatrix ||
-        row.matrix !== instanceMatrix ||
-        row.color !== instanceColor ||
-        instanceMatrix.version !== row.a ||
-        instanceColor?.version !== row.b ||
-        !row.world.equals(mesh.matrixWorld) ||
-        row.material !== material ||
-        !Object.is(data[k + 19], Math.fround(material.opacity ?? 1)) ||
-        (!instanceColor &&
-          (!Object.is(data[k + 16], Math.fround(material.color?.r ?? 1)) ||
-            !Object.is(data[k + 17], Math.fround(material.color?.g ?? 1)) ||
-            !Object.is(data[k + 18], Math.fround(material.color?.b ?? 1))))
-      ) {
-        packInstances(mesh, data, row.instanceBase, row.capacity);
-        row.world.copy(mesh.matrixWorld);
-        row.matrix = instanceMatrix;
-        row.color = instanceColor;
-        row.a = instanceMatrix?.version;
-        row.b = instanceColor?.version;
-        if (row.instanceBase < flushed) upload(row.instanceBase, row.instanceBase + row.capacity);
+      } else {
+        const staticWorld = row.frame !== undefined && mesh.matrixWorldAutoUpdate === false;
+        const opacity = material.opacity ?? 1;
+        const cr = instanceColor ? 0 : (material.color?.r ?? 1),
+          cg = instanceColor ? 0 : (material.color?.g ?? 1),
+          cb = instanceColor ? 0 : (material.color?.b ?? 1);
+        const dirtySlots = mesh.userData.dirtySlots;
+        const onlyMatrixChanged =
+          row.frame !== undefined &&
+          instanceMatrix &&
+          row.matrix === instanceMatrix &&
+          row.color === instanceColor &&
+          instanceMatrix.version !== row.a &&
+          instanceColor?.version === row.b &&
+          staticWorld &&
+          row.material === material &&
+          row.opacity === opacity &&
+          (instanceColor || (row.cr === cr && row.cg === cg && row.cb === cb));
+        if (
+          onlyMatrixChanged &&
+          dirtySlots?.length &&
+          dirtySlots.length < row.capacity * 0.5 &&
+          mesh.userData.dirtyVersion === instanceMatrix.version &&
+          isIdentity(mesh.matrixWorld.elements)
+        ) {
+          const arr = instanceMatrix.array;
+          if (dirtySlots.length > 1) dirtySlots.sort((a, b) => a - b);
+          let runStart = -1,
+            runEnd = -1,
+            prev = -1;
+          for (let s = 0; s < dirtySlots.length; s++) {
+            const idx = dirtySlots[s];
+            if (idx === prev || idx >= row.capacity) continue;
+            prev = idx;
+            const k = (row.instanceBase + idx) * INSTANCE_FLOATS;
+            const o = idx * 16;
+            data[k] = arr[o];
+            data[k + 1] = arr[o + 4];
+            data[k + 2] = arr[o + 8];
+            data[k + 3] = arr[o + 12];
+            data[k + 4] = arr[o + 1];
+            data[k + 5] = arr[o + 5];
+            data[k + 6] = arr[o + 9];
+            data[k + 7] = arr[o + 13];
+            data[k + 8] = arr[o + 2];
+            data[k + 9] = arr[o + 6];
+            data[k + 10] = arr[o + 10];
+            data[k + 11] = arr[o + 14];
+            if (row.instanceBase < flushed) {
+              const slot = row.instanceBase + idx;
+              if (slot === runEnd) runEnd++;
+              else {
+                if (runStart >= 0) upload(runStart, runEnd);
+                runStart = slot;
+                runEnd = slot + 1;
+              }
+            }
+          }
+          if (runStart >= 0) upload(runStart, runEnd);
+          dirtySlots.length = 0;
+          row.a = instanceMatrix.version;
+        } else if (
+          row.frame === undefined ||
+          !instanceMatrix ||
+          row.matrix !== instanceMatrix ||
+          row.color !== instanceColor ||
+          instanceMatrix.version !== row.a ||
+          instanceColor?.version !== row.b ||
+          (!staticWorld && !row.world.equals(mesh.matrixWorld)) ||
+          row.material !== material ||
+          row.opacity !== opacity ||
+          (!instanceColor && (row.cr !== cr || row.cg !== cg || row.cb !== cb))
+        ) {
+          packInstances(mesh, data, row.instanceBase, row.capacity);
+          if (dirtySlots) dirtySlots.length = 0;
+          row.world.copy(mesh.matrixWorld);
+          row.matrix = instanceMatrix;
+          row.color = instanceColor;
+          row.a = instanceMatrix?.version;
+          row.b = instanceColor?.version;
+          row.opacity = opacity;
+          row.cr = cr;
+          row.cg = cg;
+          row.cb = cb;
+          if (row.instanceBase < flushed) upload(row.instanceBase, row.instanceBase + row.capacity);
+        }
       }
       if (row.material !== material) {
         row.mode = modeOf(material);
@@ -287,26 +441,30 @@ export function createScene(device, scene) {
       row.frame = frame;
     }
     const g = mesh.geometry;
-    let draw = row.shapes.get(g);
+    let draw = row.lastGeom === g ? row.lastDraw : row.shapes.get(g);
     if (!draw) {
       const shape = geometry(g);
+      const windBase = windMode(mesh.material);
       draw = {
         mesh,
         geometry: g,
         instanceBase: row.instanceBase,
         vertexBase: shape.vertexBase,
         capacity: row.capacity,
-        windBase: NONE,
+        windBase,
         shape,
       };
       row.shapes.set(g, draw);
-      draw.animated = !!(
-        mesh.material.defines?.LEAF ||
-        mesh.material.defines?.SPRIG ||
-        mesh.material.defines?.LINEN
-      );
+      draw.animated = windBase !== NONE;
       if (draw.animated) additions.push(draw);
-    } else if (draw.frame !== frame) geometry(g);
+    } else if (draw.frame !== frame) {
+      const s = draw.shape;
+      const { position, normal, uv } = g.attributes;
+      if (s.pos !== position.version || s.n !== normal?.version || s.u !== uv?.version || s.ix !== g.index?.version)
+        geometry(g);
+    }
+    row.lastGeom = g;
+    row.lastDraw = draw;
     draw.frame = frame;
     return { row, draw };
   }
@@ -339,5 +497,5 @@ export function createScene(device, scene) {
     instances.destroy();
     order.destroy();
   }
-  return { vertices, indices, instances, order, rows, additions, slots, limit, enter, flush, destroy };
+  return { vertices, indices, indexFormat, instances, order, rows, additions, slots, limit, enter, flush, destroy };
 }

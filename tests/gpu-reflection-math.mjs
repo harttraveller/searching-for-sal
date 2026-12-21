@@ -16,7 +16,7 @@ function capture(turn, walk) {
   );
   const views = {};
   reflectedViews(eye).refresh(frustum, false, (id, camera, viewport) => {
-    const [width, height] = id === 'wet' ? [584, 336] : [716, 416];
+    const [width, height] = id === 'wet' ? [384, 224] : [512, 288];
     const crop = viewport.clone();
     const gl = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     const out = new Matrix4();
@@ -116,17 +116,17 @@ test('alternate glass and pavement and clamp taps inside the source crop in top-
 });
 
 test('reject time jumps, plane changes, rapid turns, large parallax, close glass and tiny ground views', () => {
-  for (const change of [{ time: 0 }, { time: 0.11 }, { plane: 1 }, { yaw: 0.02 }, { dx: 0.1 }, { allow: false }]) {
+  for (const change of [{ time: 0 }, { time: 0.35 }, { plane: 1 }, { yaw: 0.08 }, { dx: 0.16 }, { allow: false }]) {
     const { step } = sequence('west');
     step(2);
     assert.equal(step(3, change), null, JSON.stringify(change));
   }
-  const close = sequence('west', 4);
+  const close = sequence('west', 2.5);
   close.step(2);
   assert.equal(close.step(3), null);
   const parallax = sequence('east', 5);
   parallax.step(2);
-  assert.equal(parallax.step(3, { dx: 0.07 }), null);
+  assert.equal(parallax.step(3, { dx: 0.12 }), null);
   const tiny = sequence('wet', 4, 0.04);
   tiny.step(1);
   assert.equal(tiny.step(2), null);

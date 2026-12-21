@@ -49,7 +49,144 @@ export function setResolution(width, height, ratio) {
 // Retain small drawing instructions, not a second full-resolution copy
 // of every poster, rug and sign. Live screens keep their drawing surface.
 const redraw = new Map();
-export function canvas(name, w, h, paint, repeat = false, pixels, live = false, ink = false) {
+const safeCompositeOps = new Set([
+  'source-over', 'lighter', 'multiply', 'screen', 'overlay', 'darken', 'lighten',
+  'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion',
+  'hue', 'saturation', 'color', 'luminosity',
+]);
+function opaqueColor(style) {
+  if (typeof style !== 'string') return false;
+  const s = style.trim().toLowerCase();
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(s)) return true;
+  if (/^#[0-9a-f]{4}$/.test(s)) return s[4] === 'f';
+  if (/^#[0-9a-f]{8}$/.test(s)) return s.slice(7) === 'ff';
+  if (/^(rgb|hsl)\([^/]+\)$/.test(s)) return true;
+  const m = /^(rgba|hsla)\([^,]+,[^,]+,[^,]+,\s*([^)]+)\)$/.exec(s);
+  if (m) return parseFloat(m[2]) >= 1;
+  return /^[a-z]+$/.test(s) && s !== 'transparent';
+}
+const compDesc =
+  typeof CanvasRenderingContext2D !== 'undefined'
+    ? Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation')
+    : null;
+function trackOpacity(ctx, c) {
+  let filled = false,
+    tainted = false,
+    depth = 0,
+    clipDepth = Infinity;
+  const grads = new WeakMap();
+  for (const k of ['createLinearGradient', 'createRadialGradient', 'createConicGradient']) {
+    const orig = ctx[k];
+    if (!orig) continue;
+    ctx[k] = function () {
+      const g = orig.apply(this, arguments);
+      let ok = true,
+        stops = 0;
+      const add = g.addColorStop;
+      g.addColorStop = function (o, color) {
+        stops++;
+        if (!opaqueColor(color)) ok = false;
+        grads.set(g, ok && stops > 0);
+        return add.apply(this, arguments);
+      };
+      return g;
+    };
+  }
+  const origSave = ctx.save,
+    origRestore = ctx.restore,
+    origClip = ctx.clip,
+    origFillRect = ctx.fillRect,
+    origClearRect = ctx.clearRect,
+    origPut = ctx.putImageData;
+  ctx.save = function () {
+    depth++;
+    return origSave.apply(this, arguments);
+  };
+  ctx.restore = function () {
+    depth = Math.max(0, depth - 1);
+    if (depth < clipDepth) clipDepth = Infinity;
+    return origRestore.apply(this, arguments);
+  };
+  ctx.clip = function () {
+    clipDepth = Math.min(clipDepth, depth);
+    return origClip.apply(this, arguments);
+  };
+  ctx.clearRect = function () {
+    if (filled) tainted = true;
+    return origClearRect.apply(this, arguments);
+  };
+  ctx.putImageData = function (imgData, dx = 0, dy = 0) {
+    const d = imgData?.data;
+    let allOpaque = !!d;
+    if (d) {
+      for (let i = 3; i < d.length; i += 4) {
+        if (d[i] !== 255) {
+          allOpaque = false;
+          break;
+        }
+      }
+    }
+    if (!allOpaque) {
+      tainted = true;
+    } else if (
+      clipDepth === Infinity &&
+      dx <= 0 &&
+      dy <= 0 &&
+      dx + imgData.width >= c.width &&
+      dy + imgData.height >= c.height
+    ) {
+      filled = true;
+      tainted = false;
+    }
+    return origPut.apply(this, arguments);
+  };
+  if (compDesc?.set) {
+    Object.defineProperty(ctx, 'globalCompositeOperation', {
+      configurable: true,
+      get() {
+        return compDesc.get.call(this);
+      },
+      set(v) {
+        if (filled && !safeCompositeOps.has(v)) tainted = true;
+        compDesc.set.call(this, v);
+      },
+    });
+  }
+  ctx.fillRect = function (x, y, rw, rh) {
+    if (
+      !(filled && !tainted) &&
+      clipDepth === Infinity &&
+      this.globalAlpha >= 1 &&
+      (!this.filter || this.filter === 'none') &&
+      (this.globalCompositeOperation === 'source-over' || this.globalCompositeOperation === 'copy')
+    ) {
+      const style = this.fillStyle;
+      if (opaqueColor(style) || grads.get(style)) {
+        const m = this.getTransform();
+        if (m.b === 0 && m.c === 0) {
+          const x0 = m.a * x + m.e,
+            x1 = m.a * (x + rw) + m.e,
+            y0 = m.d * y + m.f,
+            y1 = m.d * (y + rh) + m.f;
+          if (
+            Math.min(x0, x1) <= 0.01 &&
+            Math.max(x0, x1) >= c.width - 0.01 &&
+            Math.min(y0, y1) <= 0.01 &&
+            Math.max(y0, y1) >= c.height - 0.01
+          ) {
+            filled = true;
+            tainted = false;
+          }
+        }
+      }
+    }
+    return origFillRect.apply(this, arguments);
+  };
+  return () => filled && !tainted;
+}
+let buildingWorld = true;
+const deferredGrow = [];
+export function canvas(name, w, h, paint, repeat = false, pixels, live = false, ink = false, lazy = false, lazyOpaque = false) {
   const c = document.createElement('canvas');
   // Keep each drawing in its own design coordinates. Limit the *area*
   // so wide lettering stays crisp without allocating a poster-sized map.
@@ -78,13 +215,15 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
   const initialSeed = seed;
   // The smallest print in the drawing, as texels to a character. Print
   // under about seven texels cannot be read however close you stand.
-  let finest = Infinity;
-  function draw(measure) {
+  let finest = Infinity,
+    isOpaque = false;
+  function draw(measure, track = false) {
     c.width = Math.max(1, Math.round(w * scale));
     c.height = Math.max(1, Math.round(h * scale));
     // pen(): a hand() or typed() font is written, not set (handwriting.js).
     const ctx = pen(c.getContext('2d', { willReadFrequently: mask }));
     ctx.scale(c.width / w, c.height / h);
+    const checkOpaque = track ? trackOpacity(ctx, c) : null;
     if (measure)
       for (const key of ['fillText', 'strokeText']) {
         const original = ctx[key];
@@ -99,24 +238,102 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
         };
       }
     paint(ctx, w, h);
+    if (checkOpaque) isOpaque = checkOpaque();
     return ctx;
   }
-  let ctx = draw(!exact);
+  const canCertify = !live && !ink && !mask;
+  const [goal, most, room] = ink ? [12, 3.5, 1.3e6] : name.startsWith('note-') ? [12, 2.6, 1.5e5] : [8, 1.6, 9e4];
+  if (lazy && buildingWorld && !exact && !live && !mask) {
+    c.width = c.height = 1;
+    const t = texture(name, c, repeat);
+    if (lazyOpaque) t.userData.opaque = true;
+    // Estimate grown dimensions so prints.js shelves distant interior sheets identically.
+    const estScale = ink ? Math.min(1, scale * 2.5) : scale;
+    t.userData.size = [Math.max(1, Math.round(w * estScale)), Math.max(1, Math.round(h * estScale))];
+    t.userData.print = ink ? 12 : 0;
+    let measured = false;
+    const ensure = (wantFull = !t.userData.shelved || t.userData.keepFull || t.userData.wideNow) => {
+      delete t.userData.ensure;
+      const savedSeed = seed;
+      seed = initialSeed;
+      try {
+        const fullScale = scale;
+        // Large shelved 1:1 sheets (artworks, atlases, catalogues) paint directly
+        // at 0.25x thumbnail scale when first viewed from afar, avoiding full rasterization.
+        if (!wantFull && w * fullScale * h * fullScale > 68000 && (!ink || fullScale >= 0.9)) {
+          scale = fullScale * 0.25;
+          draw(false);
+          scale = fullScale;
+          t.userData.size = [Math.max(1, Math.round(w * fullScale)), Math.max(1, Math.round(h * fullScale))];
+          t.needsUpdate = true;
+          return;
+        }
+        draw(!exact, canCertify);
+        measured = true;
+        if (isOpaque) t.userData.opaque = true;
+        const grow = Math.min(
+          most,
+          goal / finest,
+          Math.sqrt(room / (c.width * c.height)),
+          2048 / Math.max(c.width, c.height),
+        );
+        if (grow > 1.08) {
+          scale *= grow;
+          t.userData.size = [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
+          if (wantFull) {
+            seed = initialSeed;
+            draw(false, canCertify);
+            if (isOpaque) t.userData.opaque = true;
+          }
+        } else {
+          t.userData.size = [c.width, c.height];
+        }
+        t.userData.print = finest < Infinity ? +(finest * Math.max(1, grow)).toFixed(1) : 0;
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    };
+    t.userData.ensure = ensure;
+    redraw.set(name, () => {
+      // A thumbnail can already be visible when we first need the original.
+      // Measure at the design scale before committing to its reading size.
+      if (!measured) return ensure(true);
+      const savedSeed = seed;
+      seed = initialSeed;
+      try {
+        draw(false);
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    });
+    return t;
+  }
+  let ctx = draw(!exact, canCertify);
   // Give small print the texels it needs. Lettering is one byte a texel,
   // so it can afford far more than a colour drawing. A colour drawing
   // grows only while it stays small: the big sheets of spines and record
   // jackets would cost tens of megabytes each.
-  const [goal, most, room] = ink ? [12, 3.5, 1.3e6] : name.startsWith('note-') ? [12, 2.6, 1.5e5] : [8, 1.6, 9e4];
   const grow = Math.min(
     most,
     goal / finest,
     Math.sqrt(room / (c.width * c.height)),
     2048 / Math.max(c.width, c.height),
   );
+  let deferred = false;
   if (grow > 1.08) {
     scale *= grow;
-    seed = initialSeed;
-    ctx = draw(false);
+    if (buildingWorld && !exact && !live && !mask) {
+      // Defer the enlarged second paint until assemble() determines whether
+      // prints.js shelves this sheet at thumbnail resolution. Distant shelved
+      // prints skip the giant full-res startup pass completely and repaint at
+      // full scale on demand in readNearby().
+      deferred = true;
+    } else {
+      seed = initialSeed;
+      ctx = draw(false, canCertify);
+    }
   }
   if (mask) {
     // AO has no chroma. Release the RGBA scratch canvas and upload just R8.
@@ -133,20 +350,32 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
     return (textures[name] = m);
   }
   const t = texture(name, c, repeat);
-  t.userData.size = [c.width, c.height];
+  if (isOpaque) t.userData.opaque = true;
+  t.userData.size = [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
   t.userData.print = finest < Infinity ? +(finest * Math.max(1, grow)).toFixed(1) : 0;
   if (!live) {
-    redraw.set(name, () => {
+    const repaint = (certify = false) => {
+      const savedSeed = seed;
       seed = initialSeed;
-      draw(false);
-      t.needsUpdate = true;
-    });
+      try {
+        draw(false, certify);
+        if (certify && isOpaque) t.userData.opaque = true;
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    };
+    redraw.set(name, () => repaint(false));
+    if (deferred) {
+      t.userData.deferredGrow = true;
+      deferredGrow.push({ t, upgrade: () => repaint(canCertify) });
+    }
   }
   return t;
 }
 // Store coverage, including antialiasing, as one byte per texel.
 // Two RGB inks in the material give each sign its own colours.
-export function lettering(name, w, h, paper, print, paint, pixels) {
+export function lettering(name, w, h, paper, print, paint, pixels, lazy = false) {
   const t = canvas(
     name,
     w,
@@ -161,6 +390,7 @@ export function lettering(name, w, h, paper, print, paint, pixels) {
     pixels,
     false,
     true,
+    lazy,
   );
   const rgba = (color) => {
     if (color == null) return new T.Vector4(0, 0, 0, 0);
@@ -170,6 +400,7 @@ export function lettering(name, w, h, paper, print, paint, pixels) {
   t.format = T.RedFormat;
   t.unpackAlignment = 1;
   t.userData.ink = [rgba(paper), rgba(print)];
+  if (lazy && (paper == null || print == null)) t.userData.interiorDecal = true;
   return t;
 }
 function texture(name, img, repeat = false) {
@@ -181,12 +412,14 @@ function texture(name, img, repeat = false) {
   return t;
 }
 export async function preload() {
+  const opaqueArt = new Set(['brick', 'stone', 'road', 'wood', 'faces', 'neighbours', 'salFace']);
   await Promise.all(
     Object.entries(window.art).map(async ([id, src]) => {
       let img = (image[id] = new Image());
       img.src = src;
       await img.decode();
-      texture(id, img, ['brick', 'stone', 'road', 'wood'].includes(id));
+      const t = texture(id, img, ['brick', 'stone', 'road', 'wood'].includes(id));
+      if (opaqueArt.has(id)) t.userData.opaque = true;
     }),
   );
   canvas('white', 2, 2, (c) => {
@@ -208,6 +441,7 @@ export async function preload() {
       c.fillRect(0, i, w, 1);
     }
   });
+  textures.linen.userData.opaque = true;
   // Periodic multi-octave noise with separate fine gravel and stain channels.
   canvas(
     'grain',
@@ -245,6 +479,7 @@ export async function preload() {
     },
     true,
   );
+  textures.grain.userData.opaque = true;
 }
 
 const batches = new Map(),
@@ -291,12 +526,12 @@ export const sectionNames = () => sections.map((s) => `${s.level}${s.x < 0 ? 'W'
 export const shapes = {
   box: new T.BoxGeometry(),
   plane: new T.PlaneGeometry(),
-  ball: new T.SphereGeometry(0.5, 12, 8),
+  ball: new T.SphereGeometry(0.5, 10, 6),
   pebble: new T.IcosahedronGeometry(0.5, 0),
-  pole: new T.CylinderGeometry(0.5, 0.5, 1, 14),
-  round: new T.CylinderGeometry(0.5, 0.5, 1, 19),
+  pole: new T.CylinderGeometry(0.5, 0.5, 1, 10),
+  round: new T.CylinderGeometry(0.5, 0.5, 1, 14),
   twig: new T.CylinderGeometry(0.32, 0.5, 1, 7),
-  cap: new T.CylinderGeometry(0.32, 0.5, 1, 20),
+  cap: new T.CylinderGeometry(0.32, 0.5, 1, 14),
 };
 // A moving subassembly retains its original local frame. Update only the
 // matrices of moving parts, even when several mechanisms share a mesh.
@@ -307,6 +542,7 @@ export function animateParts(x, y, z, pose, build, radius = 22) {
   const prior = motion;
   motion = {
     train: current?.level === 'train',
+    room: current,
     pivot,
     inverse: pivot.clone().invert(),
     parts: [],
@@ -327,6 +563,7 @@ const change = new T.Matrix4(),
 export function windClocks(time) {
   for (const m of mechanisms) {
     if (m.asleep) continue;
+    if (m.room && !m.room.shown && !m.hand) continue;
     const { train, pivot, inverse, parts, pose, origin, radius } = m;
     if (train && (eye.position.y > -0.25 || Math.abs(origin.z + express(time) - eye.position.z) > 24))
       continue;
@@ -336,6 +573,8 @@ export function windClocks(time) {
     for (const [mesh, i, base] of parts) {
       mesh.setMatrixAt(i, transform.multiplyMatrices(change, base));
       mesh.instanceMatrix.needsUpdate = true;
+      (mesh.userData.dirtySlots ??= []).push(i);
+      mesh.userData.dirtyVersion = mesh.instanceMatrix.version;
       if (mesh.userData.heart) stray(mesh, base.elements, transform.elements);
     }
     if (settled === true) m.asleep = true;
@@ -647,6 +886,17 @@ export function finish(maxTextureSize) {
   common.fourthAO.value = floorShadows(floors[3], 1024);
   common.rooftopAO.value = floorShadows(roof, 1024);
   assemble();
+  // Upgrade any grown canvases that were NOT shelved as distant thumbnails
+  // (street/shop signs, mirrors, giant murals, and small un-shelved labels).
+  for (let i = 0; i < deferredGrow.length; i++) {
+    const { t, upgrade } = deferredGrow[i];
+    if (!t.userData.shelved || t.userData.keepFull) {
+      upgrade();
+      delete t.userData.deferredGrow;
+    }
+  }
+  deferredGrow.length = 0;
+  buildingWorld = false;
   trimDistant();
   scene.background = new T.Color(0x95b7ce);
 }
@@ -749,6 +999,7 @@ export function assemble() {
   }
   handles.length = 0;
   batches.clear();
+  scene.userData.sections = sections;
 }
 // Freeze the building geometry before adding the residents. The GPU
 // draws these depth views directly into the maps used for lighting.
@@ -832,7 +1083,8 @@ export function bakeSun(direction, immediate) {
 }
 // The lower-frequency component in glossy paint and steel can be baked.
 // It is drawn again when the hour passes from day to dusk to night.
-let cubeDirty = true;
+let cubeDirty = true,
+  cubeFirst = true;
 export function bakeStreetscape() {
   cubeDirty = true;
 }
@@ -962,7 +1214,6 @@ export function draw(t) {
   common.exposure.value = within * hourExposure.value * metered.gain;
   const jump = settlingEye();
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
-  windClocks(t);
   updateDoorLight();
   const camera = eye.position;
   const underground =
@@ -976,10 +1227,12 @@ export function draw(t) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
       const visible = underground && (!moving || (nose > -112 && nose < 167));
-      s.shown = visible;
-      for (const m of s.meshes) {
-        m.visible = visible;
-        if (moving && visible) m.position.z = nose;
+      if (s.shown !== visible || (moving && visible)) {
+        s.shown = visible;
+        for (const m of s.meshes) {
+          m.visible = visible;
+          if (moving && visible) m.position.z = nose;
+        }
       }
       continue;
     }
@@ -1012,18 +1265,23 @@ export function draw(t) {
                   (s.level === 'stairs' ||
                     (camera.y >= s.front.min.y - 0.1 && camera.y <= s.front.max.y + 0.1))) ||
                 ((!sameSide || roomX < 0.2) && !lost && frustum.intersectsBox(s.front));
-    s.shown = visible;
-    for (const m of s.meshes) m.visible = visible;
+    if (s.shown !== visible) {
+      s.shown = visible;
+      for (const m of s.meshes) m.visible = visible;
+    }
   }
+  windClocks(t);
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
   const gain = within * hourExposure.value;
   try {
     paintFootfalls(sun, hourUniforms.sunGain.value, nativeView.actors);
     nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump);
     if (cubeDirty) {
-      nativeView.capture(common, gain, sections);
-      cubeDirty = false;
-      bakes.streetscape++;
+      if (nativeView.capture(common, gain, sections, cubeFirst)) {
+        cubeDirty = false;
+        cubeFirst = false;
+        bakes.streetscape++;
+      }
     }
     if (gazingBall) nativeView.garden(common, gain);
     reflectedDetail(eye, common.resolution.value.y, rules.empty, nativeView.indirectSort);

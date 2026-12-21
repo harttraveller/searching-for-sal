@@ -44,7 +44,7 @@ export function builders(keys, { audit = false } = {}) {
             '};';
         if (file === 'touch') contents += '\nexport {objects as studioActions};';
         if (file === 'render') {
-          contents += '\nexport {mechanisms as studioClocks, common as studioLighting}; export function studioSeed(value){seed=value;}';
+          contents += '\nexport {mechanisms as studioClocks, common as studioLighting, redraw as studioRedraw}; export function studioSeed(value){seed=value;}';
           if (audit)
             contents +=
               '\nexport {batches}; export function reset(){motion=held=current=null;frame.identity();batches.clear();mechanisms.length=handles.length=sections.length=solids.length=0;scene.clear()}';

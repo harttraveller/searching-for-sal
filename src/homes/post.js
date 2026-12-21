@@ -519,6 +519,7 @@ export function sheet(key, stock, text, opts = {}) {
         opts.draw?.(c, w, hh, false);
       },
       smallest < Infinity ? W * h * Math.min(1, 2.4 / smallest) ** 2 : W * h * 0.3,
+      true,
     );
     const finest = Math.min(...rows.filter((r) => !printed(r)).map((r) => charWidth(fontFor(r, px)) * (r.kind === '^' ? 1.25 : 1)), Infinity);
     lettering(
@@ -535,6 +536,7 @@ export function sheet(key, stock, text, opts = {}) {
       // grow it to them (render.js: lettering is grown to twelve texels a
       // character, by at most three and a half).
       finest < Infinity ? W * h * Math.min(1, 2.8 / finest) ** 2 : W * h * 0.05,
+      true,
     );
   }
   return [name, name + '+', h / W, opts.paper ?? s.paper];
@@ -632,12 +634,12 @@ export function envelope(x, y, z, yaw, to, color = 0xf1dcb4, { from = '', when =
         c.globalAlpha = 1;
         c.textAlign = 'left';
         if (from) from.split('|').forEach((s, i) => ((c.font = (i ? '' : 'bold ') + '15px Arial'), c.fillText(s, 22, 32 + i * 18)));
-      });
+      }, undefined, true);
       lettering(id + '+', 560, 282, null, pens[pen] ?? pen, (c) => {
         to.split('|').forEach((s, i) =>
           machine ? ((c.font = typed(20)), c.fillText(s, 170, 150 + i * 28)) : write(c, s, 160, 148 + i * 34, { who: who ?? 'letter to ' + to, px: 30 }),
         );
-      });
+      }, undefined, true);
     }
     plane(0, 0.0042, 0, 0.224, 0.113, 0xffffff, id, 0, leaf, 0, 'sign');
     plane(0, 0.0045, 0, 0.224, 0.113, 0xffffff, id + '+', 0, leaf, 0, 'sign');

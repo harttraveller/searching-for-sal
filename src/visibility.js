@@ -6,6 +6,10 @@ import * as T from 'three';
 const clipped = [],
   covered = [],
   groups = [],
+  streetGroups = [],
+  movingGroups = [],
+  roomList = [],
+  touched = [],
   coarse = new Map();
 // The street trees' crowns (street-trees.js) choose their detail with a
 // little hysteresis, which is a memory: left to choose anew for each
@@ -124,6 +128,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
   const count = mesh.count,
     source = mesh.geometry;
   const limits = animated ? null : new Float32Array(count * 4);
+  const sillBounds = limits && room?.sill != null ? new Float32Array(count * 2) : null;
   const simple = alternate(kind, source);
   // The largest piece of a moving batch: the batch goes as a whole once
   // even that is too small to see from where the eye is.
@@ -150,6 +155,11 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     limits[k + 1] = center.y;
     limits[k + 2] = center.z;
     limits[k + 3] = extent;
+    if (sillBounds) {
+      // Half-extents normal to the facade and along its vertical axis.
+      sillBounds[2 * j] = 0.5 * (size.x * Math.abs(m[0]) + size.y * Math.abs(m[4]) + size.z * Math.abs(m[8]));
+      sillBounds[2 * j + 1] = 0.5 * (size.x * Math.abs(m[1]) + size.y * Math.abs(m[5]) + size.z * Math.abs(m[9]));
+    }
     // How far west and east the batch reaches, whichever way a piece is
     // turned: see streetSeen().
     const half = hypot(x, y, z) / 2;
@@ -157,8 +167,40 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     east = max(east, center.x + half);
   }
   const far = limits ? farShape(kind, source) : null;
-  const group = { mesh, limits, count, source, simple, far, mine: added.has(kind), fine: fineFrom[kind] ?? 0.081, optional, coarseEnough: false, farEnough: false, room, near: count, mirror: count, reach, west, east, out: false };
+  const group = {
+    mesh,
+    limits,
+    sillBounds,
+    count,
+    source,
+    simple,
+    far,
+    mine: added.has(kind),
+    fine: fineFrom[kind] ?? 0.081,
+    optional,
+    coarseEnough: false,
+    farEnough: false,
+    room,
+    near: count,
+    mirror: count,
+    reach,
+    west,
+    east,
+    out: false,
+    sortEpoch: 0,
+    touched: false,
+  };
   groups.push(group);
+  if (!limits) movingGroups.push(group);
+  if (room) {
+    if (!room._groups) {
+      room._groups = [];
+      roomList.push(room);
+    }
+    room._groups.push(group);
+  } else {
+    streetGroups.push(group);
+  }
   // Only the fixed world-space batches use these centres. Exclude shader
   // displacement, apart from the vine blades with a known sway envelope.
   if (limits && count && !['linen', 'leaf', 'scatter', 'forager', 'pile', 'farland'].includes(mode)) {
@@ -192,9 +234,14 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
 // mirror's. Batches of a room or a yard have their own rules in render.js.
 const westFront = -4.1,
   eastFront = 15.45;
+let lastSide = null,
+  lastStreetLen = 0;
 export function streetSeen(side) {
-  for (const g of groups) {
-    if (g.room) continue;
+  if (side === lastSide && streetGroups.length === lastStreetLen) return;
+  lastSide = side;
+  lastStreetLen = streetGroups.length;
+  for (let i = 0; i < streetGroups.length; i++) {
+    const g = streetGroups[i];
     if (g.limits) g.out = side < 0 ? g.west > westFront : side > 0 ? g.east < eastFront : false;
     else {
       const s = g.mesh.boundingSphere;
@@ -215,7 +262,7 @@ function swap(a, i, j, n) {
 // index on a distance change. Selection and object handles keep their
 // physical indices. Keep the partition algorithm and logical draw IDs.
 function sort(g, p, pixels, indirect) {
-  const { mesh, limits, count } = g;
+  const { mesh, limits, count, sillBounds } = g;
   if (!limits) return;
   const a = mesh.instanceMatrix,
     b = mesh.instanceColor;
@@ -229,7 +276,15 @@ function sort(g, p, pixels, indirect) {
     facade = g.room?.x,
     side = facade < 0 ? -1 : 1,
     street = side * (facade - p.x),
-    cull = sill != null && street > 0.8;
+    cull = sillBounds && street > 0.8;
+  // Extend the lower and upper window edges into the room as two planes.
+  // Allow the eye to move 0.42 m on either axis between sorts (the anchor
+  // moves after 0.326 m). The steepest ray depends on the sign of the rise.
+  const guard = 0.42;
+  const low = cull ? sill + 0.43 - p.y - guard : 0,
+    high = cull ? sill + 2.56 - p.y + guard : 0,
+    lowerSlope = cull ? low / (street + (low < 0 ? -guard : guard)) : 0,
+    upperSlope = cull ? high / (street + (high < 0 ? guard : -guard)) : 0;
   const order = indirect && count > 1
     ? (mesh.userData.slotOrder ??= Uint32Array.from({length:count}, (_, i) => i))
     : null;
@@ -246,6 +301,7 @@ function sort(g, p, pixels, indirect) {
     swap(a.array, i, j, 16);
     swap(b.array, i, j, 3);
     swap(limits, i, j, 4);
+    if (sillBounds) swap(sillBounds, i, j, 2);
     // A lamp's glass or a switch's rocker keeps a handle on its instance.
     if (tags) {
       const t = tags[i];
@@ -260,20 +316,23 @@ function sort(g, p, pixels, indirect) {
   // move, and the colour always travels with the transform.
   let i = 0;
   while (i < end) {
-    const k = (order ? order[i] : i) * 4,
+    const idx = order ? order[i] : i;
+    const k = idx * 4,
       x = limits[k] - p.x,
       y = limits[k + 1] - p.y,
       z = limits[k + 2] - p.z,
       r = limits[k + 3];
     const d = x * x + y * y + z * z;
-    // A small room can have thousands of objects below its sill. From
-    // the street reject those behind brick, retaining a guard band for
-    // movement between updates and the full bay of the closest window.
-    if (cull && x * side > street + 0.34) {
-      const f = street / (x * side),
-        y0 = p.y + f * y;
-      const margin = 0.417 + 1.26 * r;
-      if (y0 + margin < sill + 0.43 || y0 - margin > sill + 2.56) {
+    // Reject only boxes entirely behind the brick. A flat ceiling may
+    // have a visible near edge even if its centre projects below the sill.
+    if (cull) {
+      const depth = x * side - street,
+        halfX = sillBounds[idx * 2],
+        halfY = sillBounds[idx * 2 + 1] + 0.08 * r;
+      if (depth > halfX + 0.34 && (
+        y + halfY < low + lowerSlope * depth - Math.abs(lowerSlope) * halfX ||
+        y - halfY > high + upperSlope * depth + Math.abs(upperSlope) * halfX
+      )) {
         flip(i, --end);
         continue;
       }
@@ -326,7 +385,57 @@ function restoreHidden() {
   for (const mesh of hidden) mesh.visible = true;
   hidden.length = 0;
 }
-let usingSlots = false;
+let usingSlots = false,
+  sortEpoch = 0;
+function applyReflected(g, pixels, indirect, lean) {
+  if (g.limits && g.sortEpoch !== sortEpoch) {
+    sort(g, anchor, pixels, indirect);
+    g.sortEpoch = sortEpoch;
+  }
+  if (!g.touched) {
+    g.touched = true;
+    touched.push(g);
+  }
+  if (g.optional && !slim.on) {
+    g.mesh.count = g.count;
+    g.mesh.geometry = g.source;
+    return;
+  }
+  g.mesh.count = g.out ? 0 : g.mirror;
+  const simple = slim.on || !g.mine ? g.simple : null;
+  if (slim.on && g.far && g.farEnough) g.mesh.geometry = g.far;
+  else if (simple) g.mesh.geometry = simple;
+  else g.mesh.geometry = g.source;
+  showBatch(g, lean);
+}
+function applyEye(g, lean) {
+  if (!g.touched) {
+    g.touched = true;
+    touched.push(g);
+  }
+  if (g.optional && !slim.on) {
+    g.mesh.count = g.count;
+    g.mesh.geometry = g.source;
+    return;
+  }
+  g.mesh.count = g.out ? 0 : g.near;
+  const simple = slim.on || !g.mine ? g.simple : null;
+  g.mesh.geometry =
+    slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
+  showBatch(g, lean);
+}
+function restoreCrowns() {
+  for (let i = 0; i < crowns.length; i++) {
+    const lod = crowns[i];
+    const lvl = lod._eyeLevel;
+    if (lvl === undefined) continue;
+    const last = lod.levels.length - 1;
+    if (lvl !== last) {
+      lod.levels[last].object.visible = false;
+      lod.levels[lvl].object.visible = true;
+    }
+  }
+}
 export function reflectedDetail(camera, height, lean = true, indirect = false) {
   if (usingSlots && !indirect) {
     for (const g of groups) {
@@ -343,45 +452,62 @@ export function reflectedDetail(camera, height, lean = true, indirect = false) {
   if (update) {
     anchor.copy(camera.position);
     lastPixels = pixels;
-    for (const item of groups) sort(item, anchor, pixels, indirect);
+    sortEpoch++;
   }
-  for (const g of groups) if (!g.limits) whole(g, camera.position, pixels);
-  for (const lod of crowns) lod.update(camera);
-  for (const g of groups) {
-    if (g.optional && !slim.on) {
-      g.mesh.count = g.count;
-      g.mesh.geometry = g.source;
+  for (let i = 0; i < movingGroups.length; i++) {
+    const g = movingGroups[i];
+    if (!g.room || g.room.shown) whole(g, camera.position, pixels);
+  }
+  // Choose each tree crown's LOD once from the eye (preserving hysteresis),
+  // then temporarily switch crowns to coarsest LOD for blurred reflection passes.
+  for (let i = 0; i < crowns.length; i++) {
+    const lod = crowns[i];
+    lod.update(camera);
+    const lvl = lod.getCurrentLevel();
+    lod._eyeLevel = lvl;
+    const last = lod.levels.length - 1;
+    if (lvl !== last) {
+      lod.levels[lvl].object.visible = false;
+      lod.levels[last].object.visible = true;
+    }
+  }
+  for (let i = 0; i < streetGroups.length; i++) applyReflected(streetGroups[i], pixels, indirect, lean);
+  for (let r = 0; r < roomList.length; r++) {
+    const room = roomList[r],
+      list = room._groups;
+    if (!room.shown) {
+      if (room._wasShown !== false) {
+        room._wasShown = false;
+        for (let i = 0; i < list.length; i++) list[i].mesh.visible = false;
+      }
       continue;
     }
-    g.mesh.count = g.out ? 0 : g.mirror;
-    const simple = slim.on || !g.mine ? g.simple : null;
-    if (slim.on && g.far && g.farEnough) g.mesh.geometry = g.far;
-    else if (simple) g.mesh.geometry = simple;
-    else g.mesh.geometry = g.source;
-    showBatch(g, lean);
+    room._wasShown = true;
+    for (let i = 0; i < list.length; i++) applyReflected(list[i], pixels, indirect, lean);
   }
 }
 export function eyeDetail(lean = true) {
   restoreHidden();
-  for (const g of groups) {
-    if (g.optional && !slim.on) {
-      g.mesh.count = g.count;
-      g.mesh.geometry = g.source;
-      continue;
-    }
-    g.mesh.count = g.out ? 0 : g.near;
-    const simple = slim.on || !g.mine ? g.simple : null;
-    g.mesh.geometry = slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;
-    showBatch(g, lean);
+  restoreCrowns();
+  for (let i = 0; i < streetGroups.length; i++) applyEye(streetGroups[i], lean);
+  for (let r = 0; r < roomList.length; r++) {
+    const room = roomList[r];
+    if (!room.shown) continue;
+    const list = room._groups;
+    for (let i = 0; i < list.length; i++) applyEye(list[i], lean);
   }
 }
 export function allDetail() {
   restoreHidden();
-  for (const g of groups) {
+  restoreCrowns();
+  for (let i = 0; i < touched.length; i++) {
+    const g = touched[i];
+    g.touched = false;
     g.mesh.count = g.count;
     g.mesh.geometry = g.source;
     if (g.room) g.mesh.visible = g.room.shown;
   }
+  touched.length = 0;
 }
 
 // Apply this only to the eye. Trimming reflections too made long frames

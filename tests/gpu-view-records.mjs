@@ -180,7 +180,7 @@ function stage(t, firstInstance = true) {
     v.encode(encoder, common, gain, stats);
     const eye = v.id === 'eye';
     assert.equal(v.color.description.sampleCount, 1);
-    const hardware = eye && !state.pairedEye;
+    const hardware = eye && state.msaaEye && !state.pairedEye;
     assert.equal(v.depth.description.sampleCount, hardware ? 4 : 1);
     for (const p of passes) {
       if (p.label === 'Eye pair resolve') {
@@ -196,9 +196,10 @@ function stage(t, firstInstance = true) {
       assert.equal(color.resolveTarget, resolve ? v.color : undefined);
       assert.equal(color.storeOp, resolve ? 'discard' : 'store');
     }
-    const size = v.recordCount;
-    assert.deepEqual(uploads.splice(0), size ? [size * DRAW_WORDS * 4] : []);
-    assert.deepEqual(dispatches.splice(0), !size ? [] : ['hiz', 'prepass'].includes(state.mode) ? [size, size] : [size]);
+    const bytes = v.metaBytes,
+      count = v.dispatchCount;
+    assert.equal(uploads.splice(0).reduce((a, b) => a + b, 0), bytes);
+    assert.deepEqual(dispatches.splice(0), !count ? [] : ['hiz', 'prepass'].includes(state.mode) ? [count, count] : [count]);
     const draws = passes.flatMap((p) => p.calls.map((c) => [c.offset, c.base]));
     assert.equal(stats.commands, draws.length);
     assert.equal(stats.bundles, passes.flatMap((p) => p.bundles).length);
@@ -554,18 +555,19 @@ test('city buildings and distant terrain use the horizon pipeline in eye and mir
 
 test('planar targets retain the full mip range sampled by each material', (t) => {
   const { view } = stage(t);
-  for (const [id, lod] of Object.entries({ west: 0.87, east: 0.87, silver: 1.33, wet: 2.76 })) {
+  for (const [id, lod] of Object.entries({ west: 0.67, east: 0.67, silver: 1.33, wet: 2.0 })) {
     assert.equal(view(id).color.description.mipLevelCount, 1 + Math.ceil(lod));
   }
 });
 
 test('only the full depth prepass may move the eye before mirror colors', () => {
   const log = [];
-  const views = ['west', 'wet', 'eye'].map((id) =>
-    Object.fromEntries(['prepare', 'blockers', 'refine', 'shade', 'encode'].map((phase) => [
+  const views = ['west', 'wet', 'eye'].map((id) => ({
+    id,
+    ...Object.fromEntries(['prepare', 'blockers', 'refine', 'shade', 'encode'].map((phase) => [
       phase, () => log.push(phase + ' ' + id),
     ])),
-  );
+  }));
   encodeViews(views, {}, {}, 1, {}, 'prepass');
   assert.deepEqual(log.splice(0), [
     'prepare west', 'prepare wet', 'prepare eye',
@@ -757,4 +759,30 @@ test('sharing reflected data preserves camera-local layers, frusta, passes and d
   assert.deepEqual(counts(east), [12, 13, 14, 15]);
   assert.deepEqual(counts(wet), [12, 14, 15]);
   assert.deepEqual(west.data.subarray(2 * DRAW_WORDS, 3 * DRAW_WORDS), wet.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS));
+});
+
+test('a recentered striping mesh refreshes cached culling bounds without replacing the draw', (t) => {
+  const { view, mesh, run } = stage(t);
+  const eye = view('eye'), stripe = mesh();
+  stripe.material.defines = { STRIPING: true };
+  stripe.geometry = stripe.geometry.clone();
+  run(eye, 1);
+  const bounds = new Float32Array(eye.data.buffer, eye.data.byteOffset + 4 * 4, 3);
+  assert.deepEqual([...bounds], [0, 0, 0]);
+  stripe.geometry.translate(2.875, -0.125, 1.5);
+  run(eye, 2);
+  assert.equal(eye.recordCount, 1);
+  assert.deepEqual([...bounds], [2.875, -0.125, 1.5]);
+  assert.ok(eye.metaBytes > 0);
+  run(eye, 3);
+  assert.equal(eye.metaBytes, 0);
+});
+
+test('the street probe can see restored exterior meshes in sections hidden from the eye', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  const front = mesh(), inside = mesh();
+  inside.visible = false;
+  state.scene.userData.sections = [{ shown: false, meshes: [front, inside] }];
+  assert.equal(run(view('eye'), 1).stats.instances, 0);
+  assert.equal(run(view('streetscape'), 1).stats.instances, 1);
 });

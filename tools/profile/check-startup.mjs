@@ -27,11 +27,13 @@ try {
     page.on('error', (e) => console.error(scenario, e.message));
     await page.evaluateOnNewDocument((scenario) => {
       window.contexts = [];
-      window.surface = { requests: 0, pending: 0, peak: 0 };
+      window.surface = { requests: 0, pending: 0, peak: 0, modules: {} };
       if (scenario === 'native' && window.GPUDevice) {
         const original = GPUDevice.prototype.createRenderPipelineAsync;
         GPUDevice.prototype.createRenderPipelineAsync = async function (descriptor) {
-          if (descriptor.vertex.module.label !== 'Street surfaces') return original.call(this, descriptor);
+          const label = descriptor.vertex.module.label;
+          if (!label.startsWith('Street ')) return original.call(this, descriptor);
+          surface.modules[label] = (surface.modules[label] ?? 0) + 1;
           surface.requests++;
           surface.peak = Math.max(surface.peak, ++surface.pending);
           try {
@@ -78,7 +80,8 @@ try {
       assert.equal(status.canvas, undefined);
     } else {
       assert.equal(status.canvas, 'view');
-      assert.ok(status.surface.requests > 0);
+      for (const name of ['surfaces', 'depth', 'figures', 'horizon', 'covered'])
+        assert.ok(status.surface.modules['Street ' + name] > 0, 'Missing pipeline for ' + name);
       assert.ok(status.surface.peak <= 2);
       assert.equal(status.surface.pending, 0);
       assert.deepEqual(status.contexts, ['webgpu']);

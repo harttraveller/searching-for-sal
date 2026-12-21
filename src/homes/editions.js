@@ -79,14 +79,15 @@ export function artFor(key, variant = 0) {
   const [name, , , , ink] = archive[key],
     i = index.indexOf(key),
     style = variant >= 10 ? 10 + ((styles[key] + variant) % 5) : (styles[key] + 3 * variant) % 10;
-  let seed = 13 + i * 30111 + variant * 79;
-  const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
+  const baseSeed = 13 + i * 30111 + variant * 79;
   const night = '#14222e',
     paper = '#ffeac3',
     rust = '#bd4226',
     gold = '#f3ab39';
   const colors = [night, paper, ink, rust, gold, '#429089'];
   canvas(id, 360, 480, (c, w, h) => {
+    let seed = baseSeed;
+    const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
     const rect = (x, y, w, h, color) => {
       c.fillStyle = color;
       c.fillRect(x, y, w, h);
@@ -365,7 +366,7 @@ export function artFor(key, variant = 0) {
     c.globalAlpha = 1;
     for (let k = 0; k < 2700; k++)
       rect(rand() * 360, rand() * 480, rand() * 3, rand() * 5, k % 2 ? '#fff2' : '#0002');
-  });
+  }, false, undefined, false, false, true, true);
   return id;
 }
 // What is printed on the top ticket of a stack, by household.

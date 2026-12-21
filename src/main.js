@@ -16,7 +16,7 @@ import {
   beyondWitnesses,
   pairWithWitnesses,
 } from './witness.js';
-import { withinReach, beyondReach, nearly, activate } from './touch.js';
+import { withinReach, beyondReach, nearly, activate, raySolidDistance } from './touch.js';
 import { knuckle } from './knock.js';
 import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
@@ -164,7 +164,10 @@ let markRoute,
   stride = 0,
   quality = 1,
   resizePending = false,
-  slow = 0;
+  resolutionStep = 0,
+  slow = 0,
+  fast = 0;
+const resolutions = [1, 0.86, 0.86 ** 2, 0.86 ** 3, 0.55];
 let joyX = 0,
   joyZ = 0;
 const keys = new Set(),
@@ -487,8 +490,8 @@ function easeZoom(dt) {
   ray.setFromCamera(centre, eye);
   const { origin, direction } = ray.ray;
   let far = direction.y < -0.001 ? (origin.y - feet) / -direction.y : 9;
-  for (const b of solids) if (ray.ray.intersectBox(b, hit)) far = Math.min(far, hit.distanceTo(origin));
-  lens.reading = ray.ray.at(Math.min(far, 9), sight);
+  far = raySolidDistance(ray.ray, origin, Math.min(far, 9));
+  lens.reading = ray.ray.at(far, sight);
 }
 function look(dx, dy) {
   // An eye at a door viewer sees what the viewer shows; a glass on a
@@ -985,6 +988,18 @@ function attempt(part, run) {
     console.error('Searching for Sal: a fault in ' + part + ' (reported once).', err);
   }
 }
+// A 60 Hz screen presents every 16.67 ms even with plenty of GPU headroom.
+// Require a longer recovery than slowdown, allowing occasional late frames.
+// Step through the same scales in both directions, including the clamped floor.
+function adaptResolution(elapsed) {
+  slow = resolutionStep < resolutions.length - 1 ? Math.max(0, slow + (elapsed > 22 ? 1 : -2)) : 0;
+  fast = resolutionStep > 0 ? Math.max(0, fast + (elapsed <= 18 ? 1 : -6)) : 0;
+  if (slow <= 45 && fast <= 120) return;
+  resolutionStep += slow > 45 ? 1 : -1;
+  quality = resolutions[resolutionStep];
+  resizePending = true;
+  slow = fast = 0;
+}
 function frame(now) {
   if (graphicsFailed) return;
   const dt = clamp((now - last) * 0.001, 0, 0.075);
@@ -1025,15 +1040,7 @@ function frame(now) {
       lens.quality = quality;
       attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
       drawView();
-      // Resolution reduction only after sustained slow frames, not during shader startup.
-      if (playing && quality > 0.64) {
-        slow = Math.max(0, slow + (now - last > 39 ? 1 : -2));
-        if (slow > 85) {
-          quality *= 0.84;
-          resizePending = true;
-          slow = 0;
-        }
-      }
+      if (playing) adaptResolution(now - last);
     }
   } finally {
     last = now;

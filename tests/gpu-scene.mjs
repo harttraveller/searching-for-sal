@@ -68,7 +68,7 @@ test('packed vertices decode normalized components and world-space instances', (
   mesh.updateMatrixWorld();
   const packed = new Float32Array(INSTANCE_FLOATS * 3);
   packInstances(mesh, packed, 1, 2);
-  assert.equal(packed[INSTANCE_FLOATS + 12], -2);
-  assert.equal(packed[INSTANCE_FLOATS + 14], -18);
-  assert.equal(packed[2 * INSTANCE_FLOATS + 16], mesh.instanceColor.getX(1));
+  assert.equal(packed[INSTANCE_FLOATS + 3], -2);
+  assert.equal(packed[INSTANCE_FLOATS + 11], -18);
+  assert.equal(packed[2 * INSTANCE_FLOATS + 12], mesh.instanceColor.getX(1));
 });

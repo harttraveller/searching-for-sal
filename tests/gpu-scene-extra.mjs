@@ -17,7 +17,8 @@ function stage(t) {
       createBuffer: (descriptor) => ({ ...descriptor, destroy() {} }),
       queue: {
         writeBuffer(buffer, offset, source, first = 0, count = source.length - first) {
-          const data = new Uint8Array(source.buffer, source.byteOffset + first * 4, count * 4);
+          const bpe = source.BYTES_PER_ELEMENT;
+          const data = new Uint8Array(source.buffer, source.byteOffset + first * bpe, count * bpe);
           if (buffer.data) buffer.data.set(data, offset);
           writes.push({ buffer, offset, bytes: data.length });
         },
@@ -79,16 +80,16 @@ test('adjacent changed rows merge, gaps retain their old transforms, and a new r
   step(1, a, b, c, d);
   b.matrixWorld.makeTranslation(3, 4, 5);
   c.matrixWorld.makeTranslation(6, 7, 8);
-  assert.deepEqual(step(2, d, c, b, a), [{ buffer: world.instances, offset: 80, bytes: 160 }]);
+  assert.deepEqual(step(2, d, c, b, a), [{ buffer: world.instances, offset: 64, bytes: 128 }]);
   a.material.opacity = 0.25;
   d.material.color.setRGB(0.1, 0.4, 0.8);
   const writes = step(-1, a, d, e);
   assert.deepEqual(
     writes.filter((w) => w.buffer === world.instances).map((w) => [w.offset, w.bytes]),
     [
-      [0, 80],
-      [240, 80],
-      [320, 80],
+      [0, 64],
+      [192, 64],
+      [256, 64],
     ],
   );
   assert.deepEqual(step(3, a, b, c, d, e), []);

@@ -1,7 +1,8 @@
 // Optional GL 2x coverage probe for adapters with 1x and 4x only.
-// Use ?paired when opening the experimental game. This selection is fixed
-// at startup because it changes pipeline layouts and texture dimensions.
+// Use ?paired when opening the experimental game, or ?msaa for 4x eye MSAA.
+// This selection is fixed at startup because it changes pipeline layouts and texture dimensions.
 export const pairedEye = new URLSearchParams(globalThis.location?.search).has('paired');
+export const msaaEye = !pairedEye && new URLSearchParams(globalThis.location?.search).has('msaa');
 
 // A guard on each side keeps subpixel-shifted viewports in bounds. Start
 // each viewport on an even pixel so the GPU's derivative quads align,

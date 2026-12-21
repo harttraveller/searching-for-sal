@@ -86,7 +86,7 @@ export function createGazingBall(state, format, depthFormat, createView) {
     right.toArray(mirror, 12);
     mirror[15] = size.y;
     return {
-      pipeline: silverPipeline(device, format, depthFormat, state.pairedEye ? 1 : 4),
+      pipeline: silverPipeline(device, format, depthFormat, state.msaaEye ? 4 : 1),
       vertex: fixedBuffer(device, GPUBufferUsage.VERTEX, geometry.attributes.position.array),
       index: fixedBuffer(device, GPUBufferUsage.INDEX, geometry.index.array),
       count: geometry.index.count,

@@ -25,7 +25,15 @@ struct Camera {
   fog: vec4f, tint: vec4f, flags: vec4f, lightA: mat4x4f, lightB: mat4x4f,
   controls: vec4u, reflection: vec4f, screen: vec4f, silverCenter: vec4f,
 }
-struct Instance { world: mat4x4f, color: vec4f }
+struct Instance { r0: vec4f, r1: vec4f, r2: vec4f, color: vec4f }
+fn instanceWorld(item: Instance) -> mat4x4f {
+  return mat4x4f(
+    vec4f(item.r0.x, item.r1.x, item.r2.x, 0.),
+    vec4f(item.r0.y, item.r1.y, item.r2.y, 0.),
+    vec4f(item.r0.z, item.r1.z, item.r2.z, 0.),
+    vec4f(item.r0.w, item.r1.w, item.r2.w, 1.),
+  );
+}
 struct Draw {
   count: u32, n: u32, first: u32, vertex: u32,
   center: vec3f, base: u32,
@@ -49,13 +57,14 @@ struct Command { indices:u32, count:u32, first:u32, vertex:u32, base:u32 }
 @group(0) @binding(4) var<storage,read_write> visible: array<vec2u>;
 @group(0) @binding(5) var hiz: texture_2d<f32>;
 @group(0) @binding(6) var<storage,read> order: array<u32>;
+@group(0) @binding(7) var<storage,read> activeList: array<u32>;
 ` +
   hizWGSL +
   windBoundsWGSL +
   `
 fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   if (camera.controls.x == 0u || d.mode == 27u) { return true; }
-  let m = items[d.base + order[slot]].world;
+  let m = instanceWorld(items[d.base + order[slot]]);
   let c = (m * vec4f(d.center,1.)).xyz;
   // Aircraft are stored offstage until the vertex shader places them.
   if (d.mode==55u && c.y>3800.) {return true;}
@@ -104,9 +113,9 @@ fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   // The pyramid query still expands this by a full pixel at each edge.
   let u = max(vec2f(0.),vec2f(a.x,-b.y)*.5+.5);
   let v = min(vec2f(1.),vec2f(b.x,-a.y)*.5+.5);
-  // Only reflections and the cube have a single sample at pixel centre.
-  // The four eye samples can straddle it, even on a subpixel sliver.
-  if (camera.eye.w != 0. || camera.controls.w != 0u) {
+  // Single-sample cameras (reflections, cube, and 1x eye) sample at pixel centre.
+  // Four-sample MSAA eyes can straddle a subpixel sliver and skip centre rejection.
+  if (camera.eye.w != 0. || camera.controls.w != 0u || (camera.controls.z & 2u) != 0u) {
     let size = camera.screen.xy * camera.viewport.zw;
     if (any(ceil(u*size-.5625)>floor(v*size-.4375))) { return false; }
   }
@@ -119,10 +128,10 @@ var<workgroup> sharedDraw: Draw;
 var<workgroup> bits: array<atomic<u32>,2>;
 @compute @workgroup_size(64)
 fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lane:u32) {
-  let id = group.x;
+  let id = activeList[group.x];
   if (lane == 0u) { sharedDraw = draws[id]; }
   let d = workgroupUniformLoad(&sharedDraw);
-  let first = select(0u,d.base,camera.controls.z != 0u);
+  let first = select(0u,d.base,(camera.controls.z & 1u) != 0u);
   // A room may disappear while another member of its bundle stays active.
   // Clear its previous command before either pass, even if its flags are zero.
   if (d.count == 0u) {

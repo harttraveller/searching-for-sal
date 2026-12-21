@@ -1,5 +1,7 @@
 # Searching for Sal performance priorities · 19 December 2026
 
+**21 December update.** The [performance pass and regression checks](webgpu-performance-fixes.md) cover startup, street frame times, miniature paint, window visibility, adaptive resolution, Asset Studio and remaining Windows risks.
+
 **20 December update.** The [WebGPU-only migration](webgpu-independent.md) removes WebGL startup and cutaways, measures the remaining frame-time and memory costs and records the Windows freeze follow-up. The older entries below describe earlier builds.
 
 The [temporal reflection experiment](webgpu-temporal.md) measures the first change under perceptual review. The merge decision is pending playtesting. See the [previous reflection pass](webgpu-reflections.md) for the baseline renderer, the [street performance and sampling report](webgpu-street.md) for antialiasing and the [lighting report](webgpu-lighting.md) for shadow restoration.
