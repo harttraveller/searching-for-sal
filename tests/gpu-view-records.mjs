@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import { createScene, DRAW_WORDS } from '../src/gpu/scene.js';
+import { registerPrint } from '../src/print-visibility.js';
 import { createView, depthFormat, encodeViews, format } from '../src/gpu/view.js';
 
 // Record the upload, dispatch and execution offsets, including replays
@@ -421,6 +422,88 @@ test('a simultaneous room and hour change bakes all six faces under the last eye
   }
   assert.deepEqual(run(resized, 2, 2.5).response, [0.75, 1, 1.125, 2.5]);
   assert.deepEqual(run(probe, 3.125, 1).response, [0.75, 1, 1.125, 2.5]);
+});
+
+test('eviction replaces just the affected depth and color bundles when a hidden group returns', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  const west = view('west');
+  const slab = (room) => {
+    const m = mesh();
+    m.name = 'box:white:slab:' + room;
+    m.material.map = { lifetime: { retired: false } };
+    return m;
+  };
+  const wall = slab('flat'), dormant = slab('flat'), street = slab('street');
+  const first = run(west, 1);
+  assert.equal(first.stats.recorded, 4);
+  wall.visible = dormant.visible = false;
+  dormant.material.map.lifetime.retired = true;
+  state.paintRevision = 1;
+  assert.equal(run(west, 2).stats.recorded, 0);
+  wall.visible = true;
+  const back = run(west, 3);
+  assert.equal(back.stats.recorded, 2);
+  for (const [i, pass] of back.passes.entries()) {
+    assert.notEqual(pass.bundles[0], first.passes[i].bundles[0]);
+    assert.equal(pass.bundles[1], first.passes[i].bundles[1]);
+    assert.notEqual(pass.calls[1].paint, dormant.material.map);
+    assert.equal(pass.calls[2].paint, street.material.map);
+  }
+  assert.equal(run(west, 4).stats.recorded, 0);
+  dormant.material.map = new T.Texture();
+  dormant.visible = true;
+  assert.equal(run(west, 5).stats.recorded, 2);
+});
+
+test('replacing retired paint in direct mode also retires both cached passes', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  const west = view('west');
+  const hidden = mesh();
+  hidden.name = mesh().name = 'box:white:slab:flat';
+  hidden.material.map = { lifetime: { retired: false } };
+  const cached = run(west, 1);
+  assert.equal(cached.stats.recorded, 2);
+  hidden.visible = false;
+  hidden.material.map.lifetime.retired = true;
+  state.paintRevision = 1;
+  state.mode = 'direct';
+  assert.equal(run(west, 2).stats.recorded, 0);
+  state.mode = 'hiz';
+  const back = run(west, 3);
+  assert.equal(back.stats.recorded, 2);
+  for (const [i, pass] of back.passes.entries()) {
+    assert.notEqual(pass.bundles[0], cached.passes[i].bundles[0]);
+    assert.notEqual(pass.calls[0].paint, hidden.material.map);
+  }
+  assert.equal(run(west, 4).stats.recorded, 0);
+});
+
+test('a back-facing sign skips eye uploads while a mirror and a changed instance still get the paint', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  const sign = mesh();
+  const matrix = new T.Matrix4().makeScale(-1, 1, 1).setPosition(0, 0, -3);
+  sign.setMatrixAt(0, matrix);
+  sign.geometry.computeBoundingBox();
+  sign.computeBoundingSphere();
+  sign.frustumCulled = true;
+  sign.matrixWorldAutoUpdate = false;
+  sign.material.defines.SIGN = 1;
+  sign.material.map = new T.Texture();
+  registerPrint(sign, {}, matrix, 'sign');
+  const eye = view('eye'), mirror = view('silver');
+  let requested = 0;
+  state.textures.get = (map) => {
+    if (map === sign.material.map) requested++;
+    return map;
+  };
+  run(eye, 1);
+  assert.equal(requested, 0);
+  run(mirror, 2);
+  assert.equal(requested, 1);
+  sign.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, -3));
+  sign.instanceMatrix.needsUpdate = true;
+  run(eye, 3);
+  assert.equal(requested, 2);
 });
 
 test('only plain glass facing the eye uses the frontage shader, including cached draws', (t) => {

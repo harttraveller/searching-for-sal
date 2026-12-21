@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Texture, LinearMipmapLinearFilter, RedFormat, RGBAFormat, UnsignedByteType } from 'three';
+import { Texture, LinearMipmapLinearFilter, NearestFilter, RedFormat, RGBAFormat, UnsignedByteType } from 'three';
 import { createTextures } from '../src/gpu/textures.js';
 
 test('two new prints bind real thumbnails together and retain close-first reading detail', async (t) => {
@@ -365,9 +365,16 @@ test('LRU eviction retires old unpinned textures and triggers bundle invalidatio
     fresh = make('fresh');
   cache.pin(pinned);
   cache.get(pinned, 1);
-  cache.get(stale, 1);
-  cache.get(fresh, 390);
+  const first = cache.get(stale, 1);
+  stale.magFilter = NearestFilter;
+  stale.needsUpdate = true;
+  const second = cache.get(stale, 2);
+  assert.notEqual(first, second);
+  const recent = cache.get(fresh, 390);
   assert.equal(cache.evict(400, 1 << 20), 1);
+  assert.equal(first.lifetime.retired, true);
+  assert.equal(second.lifetime.retired, true);
+  assert.equal(recent.lifetime.retired, false);
   assert.equal(revisions, 1);
   assert.deepEqual(destroyed, []);
   const garbage = cache.drainRetired();

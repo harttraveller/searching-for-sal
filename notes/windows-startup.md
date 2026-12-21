@@ -21,7 +21,9 @@ These limits operate at application boundaries. A blocked main thread can delay 
 
 ## Measured results
 
-The table records the original safeguards at `3352c8a`. The subsequent [shop glass shader](webgpu-shop-glass.md) brought the total to 41 asynchronous requests. The latest startup check still measured one outstanding request, zero synchronous requests and at most one explicit submission between completed waits. The regenerated Mac diagnostic `8be26d742b62` completed its single compile in 119 ms. Windows hardware validation remains open.
+The table records the original safeguards at `3352c8a`. The subsequent [shop glass shader](webgpu-shop-glass.md) brought the total to 41 asynchronous requests. Its Mac diagnostic `8be26d742b62` completed its single compile in 119 ms.
+
+After the [street changes](webgpu-street-hitch.md), the limited and native startup checks took 10.959 and 10.976 s on the Mac. Both still recorded 41 asynchronous requests, one outstanding at peak, zero synchronous requests, at most one explicit submission between waits and at most 32 image copies per batch. Diagnostic `4b32c8bb289e` compiled one pipeline in 115 ms. The second tab stayed off the GPU and Escape stopped the first. Windows hardware validation remains open.
 
 One sequential comparison against `3fc96da`, using separate fresh headless Chrome 159 sessions on an Apple M2 Max with Metal, GPU shader disk cache disabled, 1280 × 720. The timer ends when the loading panel disappears. An instrumented copy counted pipeline calls, explicit queue submissions, completed waits and external-image copies. The command count covers JavaScript calls to `queue.submit`. The browser may perform additional work for writes and copies.
 

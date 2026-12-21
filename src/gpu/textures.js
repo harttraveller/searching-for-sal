@@ -149,15 +149,14 @@ export function createTextures(device, onEvict, stageImages = false) {
     copies.delete(row);
     liveBytes -= row.bytes + (row.spare?.bytes ?? 0);
     // An invisible member of a cached bundle still binds its texture,
-    // even for a zero-instance draw. When onEvict is supplied, invalidate
-    // cached bundles via revision++ and defer GPU destruction until the
-    // next submitted work completes.
+    // even for a zero-instance draw. Flag every binding of this allocation,
+    // including any older sampler, before the next bundle replay.
     if (shutdown) {
       row.gpu.destroy();
       row.spare?.gpu.destroy();
     } else if (onEvict) {
-      if (row.group) row.group.retired = true;
-      if (row.spare?.group) row.spare.group.retired = true;
+      row.lifetime.retired = true;
+      if (row.spare) row.spare.lifetime.retired = true;
       retired.push(row.gpu);
       if (row.spare) retired.push(row.spare.gpu);
       if (notify) onEvict();
@@ -222,7 +221,7 @@ export function createTextures(device, onEvict, stageImages = false) {
         if (row && !matches(row, width, height, format, mips)) {
           liveBytes -= row.bytes;
           if (onEvict) {
-            if (row.group) row.group.retired = true;
+            row.lifetime.retired = true;
             retired.push(row.gpu);
             onEvict();
           }
@@ -243,7 +242,7 @@ export function createTextures(device, onEvict, stageImages = false) {
       });
       const bytes = estimateBytes(width, height, format, mips);
       liveBytes += bytes;
-      row = { gpu, width, height, format, mips, bytes, view: gpu.createView() };
+      row = { gpu, width, height, format, mips, bytes, view: gpu.createView(), lifetime: { retired: false } };
       if (!spare) {
         cache.set(texture, row);
         texture.addEventListener?.('dispose', dispose);
@@ -258,6 +257,7 @@ export function createTextures(device, onEvict, stageImages = false) {
     if (row.sampler !== sampler) {
       row.sampler = sampler;
       row.group = bind(row.view, sampler);
+      if (onEvict) row.group.lifetime = row.lifetime;
     }
     if (image.data) writeData(queue, row.gpu, texture, image, width, height, channels);
     else {

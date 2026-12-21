@@ -9,6 +9,14 @@ const people = 8,
   tileHeight = (2 * sunHeight) / people,
   actorWidth = tileHeight / 2;
 
+// Four independent 4 m grids share a vec4u at each index. The end
+// cells extend to infinity so actors outside the block still cast.
+// Twelve cells keep Feet within the studio's 1 KiB uniform buffer.
+const cells = 12;
+function shadowCell(x) {
+  return Math.max(0, Math.min(cells - 1, Math.floor(x * 0.25 + cells / 2)));
+}
+
 // Receivers in the main view and all reflections use a 2-layer depth16unorm
 // array with hardware 2x2 bilinear PCF comparison (lampSampler).
 export const nativeSunWGSL = `
@@ -19,13 +27,21 @@ struct Feet {
   base: array<vec4f,${people}>,
   heel: array<vec4f,${2 * people}>,
   axis: array<vec4f,${2 * people}>,
+  masks: array<vec4u,${cells}>,
 }
 @group(0) @binding(20) var actorDepth: texture_depth_2d;
 @group(0) @binding(21) var<uniform> feet: Feet;
+fn shadowCells(p:vec2f) -> vec2u {
+  return vec2u(clamp(p*.25+${cells / 2}.,vec2f(0.),vec2f(${cells - 1}.)));
+}
 fn soleLight(p:vec3f,n:vec3f) -> f32 {
   if (reflectionPass || n.y<.52 || feet.counts.x<=0.) { return 1.; }
+  let cell=shadowCells(p.xz);
+  let candidates=feet.masks[cell.x].x & feet.masks[cell.y].y;
   var occlusion=0.;
-  for (var i=0; i<i32(feet.counts.x); i++) {
+  // Consume the lowest set bit first to retain the original order.
+  for (var bits=candidates; bits!=0u; bits&=bits-1u) {
+    let i=i32(firstTrailingBit(bits));
     let base=feet.base[i];
     let q=(p-base.xyz)*base.w;
     if (q.y< -.049 || q.y>.065 || dot(q.xz,q.xz)>.94) { continue; }
@@ -55,9 +71,12 @@ fn movingTap(tileY:f32,texel:vec2f,z:f32) -> f32 {
 }
 fn movingSun(p:vec3f) -> f32 {
   let light=feet.movingView*p;
+  let cell=shadowCells(light.xy);
+  let candidates=feet.masks[cell.x].z & feet.masks[cell.y].w;
   var visibility=1.;
   let size=vec2f(${actorWidth}.,${tileHeight}.);
-  for (var i=0; i<i32(feet.counts.y); i++) {
+  for (var bits=candidates; bits!=0u; bits&=bits-1u) {
+    let i=i32(firstTrailingBit(bits));
     let centre=feet.centre[i];
     let q=(light-centre.xyz)*centre.w;
     if (q.z>1. || abs(q.x)>.69 || abs(q.y)>.96) { continue; }
@@ -174,7 +193,13 @@ function movingPipeline(device) {
 }
 
 function movingShadows(device, buffer, texture, pipeline) {
-  const info = new Float32Array(16 + 24 * people);
+  const words = 16 + 24 * people;
+  const info = new Float32Array(words + 4 * cells);
+  const masks = new Uint32Array(info.buffer, 4 * words);
+  function mark(axis, center, radius, bit) {
+    const last = shadowCell(center + radius);
+    for (let i = shadowCell(center - radius); i <= last; i++) masks[4 * i + axis] |= bit;
+  }
   const actorBuffer = buffer('Sole contacts and sun views', info.byteLength, GPUBufferUsage.UNIFORM);
   const actorView = texture(
     'Moving silhouettes',
@@ -204,9 +229,23 @@ function movingShadows(device, buffer, texture, pipeline) {
     // Each column of a WGSL uniform mat3x3f occupies a full 16 bytes.
     const m = movingView.value.elements;
     for (let i = 0; i < 9; i++) info[4 + i + Math.floor(i / 3)] = m[i];
-    for (let i = 0; i < info[1]; i++) movingCentre.value[i].toArray(info, 16 + 4 * i);
+    // Use the same float32 centres and scales the GPU will read. Both
+    // sqrt(.94) for contacts and the silhouette limits .69 and .96 lie
+    // inside one scaled unit. Keep the exact tests in the shader.
+    masks.fill(0);
+    for (let i = 0; i < info[1]; i++) {
+      const at = 16 + 4 * i;
+      movingCentre.value[i].toArray(info, at);
+      const radius = info[at + 3] > 0 ? 1 / info[at + 3] + 0.001 : Infinity;
+      mark(2, info[at], radius, 1 << i);
+      mark(3, info[at + 1], radius, 1 << i);
+    }
     for (let i = 0; i < info[0]; i++) {
-      soleBase.value[i].toArray(info, 16 + 4 * (people + i));
+      const at = 16 + 4 * (people + i);
+      soleBase.value[i].toArray(info, at);
+      const radius = info[at + 3] > 0 ? 1 / info[at + 3] + 0.001 : Infinity;
+      mark(0, info[at], radius, 1 << i);
+      mark(1, info[at + 2], radius, 1 << i);
       for (let k = 2 * i; k < 2 * i + 2; k++) {
         soleHeel.value[k].toArray(info, 16 + 4 * (2 * people + k));
         soleAxis.value[k].toArray(info, 16 + 4 * (4 * people + k));

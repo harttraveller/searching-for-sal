@@ -1,6 +1,6 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Current development branch, 21 December.** `codex/webgpu` includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md). That report revisits the original priorities and identifies the first street hitch as the next target.
+**Current development branch, 21 December.** The [street hitch investigation](webgpu-street-hitch.md) covers the first playable frames, turning from spawn, hidden prints, character shadow costs and texture eviction. It includes the latest measurements and next priorities. `codex/webgpu` also includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md).
 
 **Windows freeze follow-up, 21 December.** [Startup safeguards and test plan](windows-startup.md) covers the isolated one-pipeline diagnostic, measured queue limits and remaining Windows validation. Keep the affected PC out of the initial tests.
 

@@ -6,6 +6,21 @@ The game checks the adapter, device and canvas before building the world. It dis
 
 Run `node build.mjs --test --webgpu` and open `.local/test-webgpu.html?check` for the game's collision, route, tagging and pose checks. Verify that `window.salGPU?.stats?.frame` advances after the checks. Also exercise movement, changes of size, zoom and resizing in the playable build. Run the automated suites with `node --test tools/profile/test.mjs tools/profile/gpu-meter.test.mjs tools/asset-lab/*.test.mjs tests/*.mjs`.
 
+## Measure the first playable frames
+
+Use `--opening-turn` on a fresh page to measure leaving the loading screen and looking around. The loader has already drawn its first view. The first measured step runs the next gameplay frame at the original spawn. Eight stationary steps are included in the timing, followed by a continuous full turn to the right. The clock, people, daylight and camera advance normally from the opening state. The profiler hides the instruction card as on other routes. There is no retake or warm-up.
+
+```sh
+node tools/profile/live-gpu.mjs --opening-turn --size 1920x1080
+node tools/profile/live-gpu.mjs --opening-turn --capture-only --frames 32
+```
+
+The default is one prepass lap, 240 frames at 16.666667 ms. Omit `--views`. Use at least 10 frames. A shorter capture turns faster, so match `--frames` and `--step-ms` when comparing the same movement. Captures save two images per step. Compare them with `live-diff.mjs`, which checks the initial controls in `views[0].start` and each subsequent pose.
+
+For frame pacing, omit `--gpu-meter`. In `live-gpu.json`, `submitMs` and `gapMs` include `first`, `p95`, `max` and the one-based `worstFrame`. The gap follows that frame. There is no gap after the final submission. Match `submissions[i]` and `gaps[i]` to `counters[i]` to investigate spikes. The regular `--views street` test jumps to a different direction and time before its first measured step.
+
+Use [street-detail.json](street-detail.json) to check prints from the pavement, through a window, inside the apartments, at night and on a repeat visit. The [street report](../../notes/webgpu-street-hitch.md) includes matched timing and image comparison commands.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

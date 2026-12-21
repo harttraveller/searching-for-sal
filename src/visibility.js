@@ -2,6 +2,7 @@
 // views. Group pieces by their apparent size, so a coarser pass can draw
 // a shorter prefix without a second upload. Repartition only on movement.
 import * as T from 'three';
+import { registerPanel, registerPrint } from './print-visibility.js';
 
 const clipped = [],
   covered = [],
@@ -150,6 +151,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     const extent = w * (mode === 'glow' ? 2.5 : 0.691) + 0.309 * b;
     reach = max(reach, extent);
     if (!limits) continue;
+    if (room && kind === 'box' && mode === 'lit') registerPanel(mesh, room, j, matrix);
     source.boundingBox.getCenter(center).applyMatrix4(matrix);
     limits[k] = center.x;
     limits[k + 1] = center.y;
@@ -165,6 +167,10 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     const half = hypot(x, y, z) / 2;
     west = min(west, center.x - half);
     east = max(east, center.x + half);
+  }
+  if (room && limits && count === 1 && kind === 'plane' &&
+      (mode === 'sign' || mode === 'label' || mode === 'lit')) {
+    registerPrint(mesh, room, matrix, mode);
   }
   const far = limits ? farShape(kind, source) : null;
   const group = {

@@ -17,6 +17,7 @@ const { values } = parseArgs({
     'full-game': { type: 'boolean' },
     browser: { type: 'string', default: 'chrome' },
     views: { type: 'string' },
+    'opening-turn': { type: 'boolean' },
     laps: { type: 'string', default: '1' },
     modes: { type: 'string' },
     'webgl-reference': { type: 'string' },
@@ -37,6 +38,7 @@ if (values.help) {
     'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
+  console.log('--opening-turn runs one prepass lap from spawn, 8 stationary frames then a full turn. Defaults to 240 frames at 16.666667 ms. Omit --views.');
   console.log('--msaa selects four-sample eye rendering. The default uses single-sample rendering with FXAA.');
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
@@ -51,13 +53,18 @@ const captureOnly = !!values['capture-only'];
 const gpuMeter = !!values['gpu-meter'];
 if (!['chrome', 'firefox'].includes(values.browser)) throw Error('Expected chrome or firefox');
 const firefox = values.browser === 'firefox';
-const stepMs = Number(values['step-ms'] ?? 50);
+const openingTurn = !!values['opening-turn'];
+const stillFrames = openingTurn ? 8 : 0;
+const stepMs = Number(values['step-ms'] ?? (openingTurn ? 16.666667 : 50));
 if (!(stepMs > 0 && stepMs <= 75)) throw Error('Simulation step must be in (0, 75] ms');
-const frames = Number(values.frames ?? (captureOnly ? 3 : 60));
+const frames = Number(values.frames ?? (openingTurn ? 240 : captureOnly ? 3 : 60));
 if (!Number.isSafeInteger(frames) || frames < (captureOnly ? 1 : 2)) throw Error('Invalid frame count');
 const laps = Number(values.laps);
 if (!Number.isSafeInteger(laps) || laps < 1) throw Error('Expected a positive whole number of laps');
-const modes = (values.modes ?? 'frustum,hiz').split(',');
+const modes = (values.modes ?? (openingTurn ? 'prepass' : 'frustum,hiz')).split(',');
+if (openingTurn && (values.views !== undefined || laps !== 1 || modes.length !== 1 || modes[0] !== 'prepass'))
+  throw Error('--opening-turn requires one prepass lap without --views');
+if (openingTurn && frames < stillFrames + 2) throw Error('--opening-turn requires at least 10 frames');
 const legacy = values['webgl-reference'] && resolve(values['webgl-reference']);
 if (modes.includes('webgl') && (!legacy || !existsSync(legacy)))
   throw Error('The game is WebGPU-only. Supply --webgl-reference with an archived exact.html or compare saved captures with live-diff.mjs.');
@@ -82,7 +89,9 @@ if (
   )
 )
   throw Error('Expected names from replay.json or a JSON file of replay views');
-const route = selected.map((v) => ({ t: 35.2, hour: 17.18, motion: true, pixel: false, ...v }));
+const route = openingTurn
+  ? [{ name: 'opening-turn', pan: Math.PI * 2, stillFrames }]
+  : selected.map((v) => ({ t: 35.2, hour: 17.18, motion: true, pixel: false, ...v }));
 const views = laps === 1 ? route : Array.from({ length: laps }, (_, i) =>
   route.map((v, j) => ({ ...v, name: (v.name ?? 'view-' + j) + '-' + (i + 1) })),
 ).flat();
@@ -232,7 +241,7 @@ async function setup(page, mode) {
 
 // This function runs entirely in the page. Browser automation and image
 // encoding never intervene between consecutive timed frames.
-function render(mode, pan, n, timed, stepMs, view) {
+function render(mode, pan, n, timed, stepMs, view, still) {
   return window.liveTask(async () => {
     const { salGPU: gpu, salProfile: game, realTime: now, checkRenderer } = window;
     const webgl = mode === 'webgl',
@@ -269,7 +278,7 @@ function render(mode, pan, n, timed, stepMs, view) {
         prev = start;
       }
       native?.frame(i);
-      game.liveFrame(pan, stepMs);
+      game.liveFrame(i < still ? 0 : pan, stepMs);
       if (timed) {
         end = now();
         submissions.push(end - prev);
@@ -436,6 +445,17 @@ try {
     }
     const adapter = await setup(page, mode);
     check(adapter);
+    if (openingTurn) {
+      // No retake, lighting seek, resume, or warm-up draw. Match the other
+      // routes' hidden instructions even in a long capture-only session.
+      views[0].start = await page.evaluate(() => {
+        const start = window.salProfile.controls();
+        if (window.salGPU.stats.frame !== 1 || start.clock !== 0 || start.peopleTime !== 0)
+          throw Error('The opening view has already advanced');
+        document.querySelector('#opening').hidden = true;
+        return start;
+      });
+    }
     console.log(
       mode,
       adapter.vendor
@@ -451,13 +471,19 @@ try {
         const row = await page.evaluate(
           render,
           mode,
-          (view.pan || 0) / frames,
+          (view.pan || 0) / (frames - stillFrames),
           captureOnly ? 1 : frames,
           !captureOnly,
           stepMs,
-          j === 0 ? view : null,
+          !openingTurn && j === 0 ? view : null,
+          Math.max(0, stillFrames - j),
         );
         check(row);
+        if (openingTurn) {
+          const yaw = view.start.yaw - view.pan * Math.max(0, step - stillFrames) / (frames - stillFrames);
+          if (Math.abs(row.controls.yaw - yaw) > 1e-7 || row.stats.frame !== step + 1)
+            throw Error('Unexpected opening turn at step ' + step);
+        }
         if (row.width !== width || row.height !== height || row.quality !== 1)
           throw Error(
             'Unexpected ' + mode + ' resolution ' + row.width + 'x' + row.height + ' at quality ' + row.quality,
@@ -480,6 +506,12 @@ try {
           row.over20 = row.gaps.filter((ms) => ms > 20).length;
           row.over34 = row.gaps.filter((ms) => ms > 34).length;
           row.msPerFrame = row.elapsedMs / frames;
+          if (openingTurn) {
+            for (const [summary, series] of [[row.submitMs, row.submissions], [row.gapMs, row.gaps]]) {
+              summary.first = series[0];
+              summary.worstFrame = series.indexOf(summary.max) + 1;
+            }
+          }
         }
         summarizeGpuMeter(row, distribution);
         report.runs.push({ mode, adapter, view: i, step, ...row });
@@ -499,6 +531,14 @@ try {
                 row.submitMs.median.toFixed(2),
                 'ms/frame incl drain',
                 row.msPerFrame.toFixed(2),
+                ...(openingTurn ? [
+                  'CPU first/p95/max ms',
+                  [row.submitMs.first, row.submitMs.p95, row.submitMs.max].map(v => v.toFixed(2)).join('/'),
+                  'max at frame', row.submitMs.worstFrame,
+                  'gap first/max ms',
+                  [row.gapMs.first, row.gapMs.max].map(v => v.toFixed(2)).join('/'),
+                  'max after frame', row.gapMs.worstFrame,
+                ] : []),
               ]),
           'bundles',
           row.stats.bundles,

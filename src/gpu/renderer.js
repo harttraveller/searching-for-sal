@@ -21,8 +21,8 @@ const sizes = { west: [512, 288], east: [512, 288], wet: [384, 224], silver: [51
 // Try the expensive compiler path before building the world or allocating
 // the geometry and shadow atlases. Never queue a second compile behind it.
 export async function prepareRenderer(device, checkpoint) {
-  const state = { revision: 0 };
-  const textures = createTextures(device, () => state.revision++, true);
+  const state = { revision: 0, paintRevision: 0 };
+  const textures = createTextures(device, () => state.paintRevision++, true);
   const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
   const programs = await pipelines(device, textures, checkpoint);
   await checkpoint('Reflections');

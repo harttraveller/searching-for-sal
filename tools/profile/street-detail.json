@@ -1,0 +1,14 @@
+[
+  {"name":"first-pan","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":0.06},
+  {"name":"east-flats","x":-0.474,"z":9.43,"yaw":-0.72,"pitch":0.28,"n":0,"level":0,"pan":0.24},
+  {"name":"east-zoom","x":-0.474,"z":9.43,"yaw":-0.72,"pitch":0.26,"n":0,"level":0,"zoom":1,"pan":0.05},
+  {"name":"second-floor-art","x":16.1,"z":-9.8,"yaw":-0.71,"pitch":-0.16,"n":0,"level":4.1,"pan":0.4},
+  {"name":"third-floor-art","x":17.56,"z":-10.1,"yaw":-2.65,"pitch":-0.35,"n":0,"level":7.25,"pan":0.36},
+  {"name":"fourth-floor-art","x":18.1,"z":-11.25,"yaw":-0.4,"pitch":0.16,"n":0,"level":10.4,"pan":0.18},
+  {"name":"sash-inside","x":15.82,"z":-9.24,"yaw":1.56,"pitch":-0.38,"n":0,"level":7.25,"pan":-0.17},
+  {"name":"west-flats","x":10.8,"z":-8.7,"yaw":1.54,"pitch":0.34,"n":0,"level":0,"pan":0.38},
+  {"name":"daylight-walk","x":-1.1,"z":10.6,"yaw":-0.33,"pitch":-0.42,"n":0,"level":0,"walk":true,"hour":14},
+  {"name":"crossing","x":1.8,"z":9.43,"yaw":-0.8,"pitch":-0.35,"n":0,"level":0,"walk":true,"hour":17.18},
+  {"name":"turn-after-dark","x":-1.52,"z":8.47,"yaw":0.23,"pitch":-0.17,"n":0,"level":0,"pan":0.24,"hour":21},
+  {"name":"first-pan-again","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"pan":0.06}
+]

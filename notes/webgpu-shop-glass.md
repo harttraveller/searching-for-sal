@@ -7,7 +7,7 @@ The new shader saves **0.53–0.92 ms of median main-camera GPU time** when a wi
 The [original list](performance-priorities.md) predates the current WebGPU renderer. It already has per-camera visibility, resident geometry, indirect commands, a depth prepass, specialized opaque shaders and [guarded reflection reuse](webgpu-temporal.md). The [recent performance pass](webgpu-performance-fixes.md) also changed handwriting, texture creation, visibility, startup and CPU work. Repeating the WebGL draw-call experiments would measure a renderer the game no longer uses.
 
 1. **Completed here, item 12 extended to shop glass.** A plain pane covers a large fraction of the screen when walking near a shop. The underlying paint is opaque even though the final glass is transparent. That distinction lets the compiler skip unused material work while keeping the live reflection.
-2. **Next, item 23, the first street hitch.** Separate first-use texture creation, mipmap generation and render bundle recording. Measure what runs inside the slow frame before preloading anything. Recheck startup memory and the [Windows limits](windows-startup.md) before moving work earlier.
+2. **Item 23, the first street hitch.** The [follow-up](webgpu-street-hitch.md) separates first-use texture creation, mipmap generation and render bundle recording and measures the actual opening turn.
 3. **Then item 5, reflection demand.** Establish which wet road and window reflections can actually reach the eye. Include cross streets, puddles, angled panes, surface distortion and texture filtering before narrowing a reflection. Keep the original view wherever visibility is uncertain.
 
 ## What changed

@@ -7,6 +7,7 @@ import { BackSide, DoubleSide, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { createHiZ } from './hiz.js';
 import { DRAW_WORDS } from './scene.js';
 import { afterOpening } from './visibility.js';
+import { hiddenPrint } from '../print-visibility.js';
 
 // photography.js and mirrors.js resolve to 8-bit UNORM before the next
 // pass reads the image. Match their clipping, blending and quantization.
@@ -351,6 +352,7 @@ export function createView(state, id, width, height) {
           if (!volume.intersectsSphere(entry.sphere)) return;
         }
       }
+      if (eye && mesh.userData.printBounds && hiddenPrint(mesh, camera, volume)) return;
       if (pass === 1 && (mesh.material.defines?.GROUND || mesh.material.defines?.TAR)) return;
       const prepared = entry?.prepared;
       const { row, draw } = prepared ?? world.enter(mesh, frame);
@@ -550,7 +552,12 @@ export function createView(state, id, width, height) {
     let last, pipeline;
     for (const rec of batch.members) {
       const { row, index, program } = rec;
-      if (rec.paint?.retired) rec.paint = textures.get(null, frame);
+      if (rec.paint?.lifetime?.retired) {
+        // Direct draws can also replace an inactive member's binding while
+        // its cached bundles are dormant.
+        batch.mask = batch.bundle = null;
+        rec.paint = textures.get(null, frame);
+      }
       const paint = rec.paint;
       let next = program;
       if (mask) {
@@ -574,6 +581,14 @@ export function createView(state, id, width, height) {
 
   function recorded(batch, stats, mask = false) {
     if (batch.revision !== revision) batch.mask = batch.bundle = null;
+    // View bindings are unchanged by texture eviction. Check dormant
+    // members on the next use, once per eviction, even for zero draws.
+    if (batch.paintRevision !== state.paintRevision) {
+      if ((batch.mask || batch.bundle) && batch.members.some((r) => r.paint?.lifetime?.retired)) {
+        batch.mask = batch.bundle = null;
+      }
+      batch.paintRevision = state.paintRevision;
+    }
     let bundle = mask ? batch.mask : batch.bundle;
     if (!bundle) {
       const b = device.createRenderBundleEncoder({

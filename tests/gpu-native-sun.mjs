@@ -347,15 +347,16 @@ test('interior art casts the same shadow before and after painting without sampl
   }
 });
 
+function cloneFootfalls() {
+  const clone = T.UniformsUtils.clone(footfallUniforms);
+  // Three shares vectors nested in array uniforms in some versions.
+  for (const u of Object.values(clone)) if (Array.isArray(u.value)) u.value = u.value.map((v) => v.clone());
+  return clone;
+}
+
 test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', async (t) => {
   const { sun, passes, device } = await stage(t);
-  const uniforms = structuredCloneUniforms(footfallUniforms);
-  function structuredCloneUniforms(fields) {
-    const clone = T.UniformsUtils.clone(fields);
-    // Three shares vectors nested in array uniforms in some versions.
-    for (const u of Object.values(clone)) if (Array.isArray(u.value)) u.value = u.value.map((v) => v.clone());
-    return clone;
-  }
+  const uniforms = cloneFootfalls();
   const proxies = new T.InstancedMesh(new T.SphereGeometry(1, 10, 8), new T.MeshBasicMaterial(), 8 * 13);
   const encoder = device.createCommandEncoder();
   uniforms.movingCount.value = uniforms.soleCount.value = 8;
@@ -368,12 +369,12 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   sun.actors(proxies, uniforms);
   sun.encodeActors(encoder);
   const data = sun.actorBuffer.written;
-  assert.equal(data.length, 208);
+  assert.equal(data.byteLength, 1024);
   assert.deepEqual([...data.slice(0, 16)], [8, 8, 0, 0, 1, 4, 7, 0, 2, 5, 8, 0, 3, 6, 9, 0]);
   assert.deepEqual([...data.slice(44, 48)], [10, 11, 12, 13]);
   assert.deepEqual([...data.slice(76, 80)], [14, 15, 16, 17]);
   assert.deepEqual([...data.slice(136, 140)], [18, 19, 20, 21]);
-  assert.deepEqual([...data.slice(-4)], [22, 23, 24, 25]);
+  assert.deepEqual([...data.slice(204, 208)], [22, 23, 24, 25]);
   assert.deepEqual(passes[0].depth.view.texture.size, [actorWidth, 2 * sunHeight]);
   assert.equal(passes[0].indexType, 'uint16');
   assert.deepEqual(passes[0].draws[0].args, [proxies.geometry.index.count, 104]);
@@ -386,7 +387,45 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   sun.actors(proxies, uniforms);
   sun.encodeActors(encoder);
   assert.deepEqual([...sun.actorBuffer.written.slice(0, 2)], [0, 0]);
+  assert.ok(sun.actorBuffer.written.subarray(208).every((v) => v === 0));
   assert.equal(passes.length, 1);
+});
+
+test('contact and projected shadow masks keep overlaps, cell edges and outlying actors', async (t) => {
+  const { sun } = await stage(t);
+  const u = cloneFootfalls();
+  u.movingCount.value = u.soleCount.value = 8;
+  const centres = [-75, -20, -12, -0.00001, 4.01, 20, 92, 3.99999];
+  for (const [i, x] of centres.entries()) {
+    u.soleBase.value[i].set(x, 7, -x, 1 + i);
+    u.movingCentre.value[i].set(-x, x, 8, 0.5 + i);
+  }
+  function refresh() {
+    sun.actors({ count: 0 }, u);
+    const masks = new Uint32Array(sun.actorBuffer.written.buffer, 208 * 4);
+    const cell = (x) => Math.max(0, Math.min(11, Math.trunc(Math.fround(Math.fround(x) * 0.25 + 6))));
+    return (a, b, axis) => masks[4 * cell(a) + axis] & masks[4 * cell(b) + axis + 1];
+  }
+  const hits = refresh();
+  for (const [i, x] of centres.entries()) {
+    for (const s of [-1, 1]) {
+      const delta = s * Math.sqrt(0.94) / (1 + i);
+      assert.ok(hits(x + delta, -x, 0) & (1 << i));
+      assert.ok(hits(x, -x + delta, 0) & (1 << i));
+      assert.ok(hits(-x + s * 0.69 / (0.5 + i), x - s * 0.96 / (0.5 + i), 2) & (1 << i));
+    }
+  }
+  assert.equal(hits(4, -4, 0), (1 << 4) | (1 << 7));
+  assert.equal(hits(-4, 4, 2), (1 << 4) | (1 << 7));
+  assert.equal(hits(16, 16, 0), 0);
+  assert.equal(hits(16, 16, 2), 0);
+  u.movingCount.value = 0;
+  u.soleCount.value = 1;
+  u.soleBase.value[0].set(4, 0, -4, 1);
+  const moved = refresh();
+  assert.equal(moved(4, -4, 0), 1);
+  assert.equal(moved(-4, 4, 2), 0);
+  assert.equal(moved(-75, 75, 0), 0);
 });
 
 test('light cameras share the caster pipeline and keep every D16 tile through batch boundaries', async (t) => {
