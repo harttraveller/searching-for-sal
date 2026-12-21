@@ -1,0 +1,9 @@
+[
+  {"name":"turn-stop","x":-0.474,"z":9.43,"yaw":0.15,"pitch":0,"n":0,"level":0,"pan":0.046666667,"panFrames":7},
+  {"name":"glass-stop","x":-3.7,"z":9.43,"yaw":1.28,"pitch":-0.2,"n":0,"level":0,"pan":-0.056,"panFrames":7},
+  {"name":"slow-look","x":-0.474,"z":9.43,"yaw":0.15,"pitch":0,"n":0,"level":0,"pan":0.012},
+  {"name":"straight-walk","x":-0.474,"z":9.43,"yaw":0,"pitch":0,"n":0,"level":0,"walk":true,"hour":19.3},
+  {"name":"turn-34cm","x":-0.474,"z":9.43,"yaw":0.15,"pitch":0.09,"n":1,"level":0,"pan":0.046666667,"panFrames":7},
+  {"name":"turn-7cm","x":-0.474,"z":9.43,"yaw":0.15,"pitch":0.11,"n":2,"level":0,"pan":0.046666667,"panFrames":7},
+  {"name":"turn-8mm","x":-0.474,"z":9.43,"yaw":0.15,"pitch":0.12,"n":3,"level":0,"pan":0.046666667,"panFrames":7}
+]

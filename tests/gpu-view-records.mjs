@@ -86,7 +86,12 @@ function stage(t, firstInstance = true) {
   const device = {
     limits: { maxStorageBufferBindingSize: 128 << 20 },
     createBuffer: (desc) => new GPUBuffer(desc),
-    createTexture: (description) => ({ createView: () => ({ description }), destroy: noop }),
+    createTexture: (description) => ({
+      width: description.size[0],
+      height: description.size[1],
+      createView: () => ({ description }),
+      destroy: noop,
+    }),
     createComputePipeline: () => pipeline,
     createRenderPipeline: ({ label }) => label === 'Window apertures' ? label : pipeline,
     createShaderModule: noop,
@@ -96,7 +101,11 @@ function stage(t, firstInstance = true) {
       writeBuffer(buffer, offset, data, start = 0, n = data.length - start) {
         assert.ok(offset + n * 4 <= buffer.size);
         if (buffer.label.endsWith(' draws')) uploads.push(n * 4);
-        if (buffer.label.endsWith(' camera')) response = [...data.subarray(32, 36)];
+        if (buffer.label.endsWith(' camera')) {
+          response = [...data.subarray(32, 36)];
+          buffer.screen = [...data.subarray(88, 90)];
+          buffer.viewport = [...data.subarray(16, 20)];
+        }
         if (buffer.label.endsWith(' camera')) buffer.controls = [...new Uint32Array(data.buffer, 320, 4)];
       },
     },
@@ -1023,4 +1032,31 @@ test('the street probe can see restored exterior meshes in sections hidden from 
   state.scene.userData.sections = [{ shown: false, meshes: [front, inside] }];
   assert.equal(run(view('eye'), 1).stats.instances, 0);
   assert.equal(run(view('streetscape'), 1).stats.instances, 1);
+});
+
+test('switching the eye grid reuses bundles, keeps point sizes and binds the corresponding depth', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  mesh();
+  const eye = state.views.eye = view('eye', 1919, 1079);
+  const full = eye.image, depth = eye.depth;
+  const sizes = [];
+  state.points.begin = (id, w, h) => sizes.push([id, w, h]);
+  let small;
+  for (const [n, reduced] of [false, true, false, true, false].entries()) {
+    eye.setReduced(reduced);
+    const { passes, stats } = run(eye, n + 1);
+    const w = reduced ? 1600 : 1919;
+    assert.equal(eye.width, 1919);
+    assert.deepEqual(sizes.pop(), ['eye', 1919, 1079]);
+    assert.deepEqual(eye.depth.description.size, [w, 1079]);
+    assert.deepEqual(eye.color.description.size, [w, 1079]);
+    assert.equal(eye.depth === depth, !reduced);
+    if (reduced) small ??= eye.image;
+    assert.equal(eye.image, reduced ? small : full);
+    if (n) assert.equal(stats.recorded, 0);
+    const camera = passes.at(-1).calls[0].shading[0].buffer;
+    assert.deepEqual(camera.screen, [w, 1079]);
+    assert.deepEqual(camera.viewport, [0, 0, 1, 1]);
+  }
 });

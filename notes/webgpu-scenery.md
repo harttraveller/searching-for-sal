@@ -1,6 +1,6 @@
 # Adaptive scenery and faster loading · 21 December 2026
 
-The approved [character pass](webgpu-figure-detail.md) is on `codex/webgpu` at `1a601e5`. That is the starting point for this experiment on `codex/adaptive-scenery`. The new work is unmerged.
+The approved [character pass](webgpu-figure-detail.md) is on `codex/webgpu` at `1a601e5`. That is the starting point for this experiment on `codex/adaptive-scenery`. The scenery and loading changes subsequently passed playtesting and merged into `codex/webgpu` at `7a59d18`.
 
 **Loading improved by about two seconds** on this Mac. The scenery work removes **152,000 triangles per sampled street frame** and adds about 0.28 MiB of tracked GPU allocations. The timing runs vary enough that a steady frame-rate improvement remains unproven. See [timings](webgpu-scenery-timing.csv), [frame comparisons](webgpu-scenery-frames.csv) and [crops](#visual-checks).
 
@@ -120,4 +120,4 @@ At the two smallest sizes, the [ground suite](../tools/profile/ground.json) cove
 - The [startup checks](../tools/profile/check-startup.mjs) passed, including missing or lost devices, hidden pages, cancellation, slow compiles, delayed lighting and the simulated Windows prompt. Native Chrome yielded tasks 364 times across 364 drains. Simulated Windows used zero task yields across 361 drains. Both had 41 asynchronous pipeline requests, at most one outstanding compile and one queued submission at a time. Windows hardware remains untested.
 - Both release build commands produced the same 3,877,464-byte HTML file, 1,432 bytes larger than the approved build. For startup, use `node tools/profile/run.mjs --frames 20` and repeat with `--no-cpu`. For the image and performance runs see [Compare scenery detail](../tools/profile/live-gpu.md#compare-scenery-detail). Local captures are under `.local/scn/`, including `base-scene`, `fast-scene`, `panels-scene`, `split-scene`, `final-scene` and `final-{ground,replay,cam}`. The two CSV files retain the measurements independently of those local files.
 
-**Recommendation.** Keep the loading change. Leave scenery for playtesting. Before adopting the extra draw complexity for performance, repeat the same walk on a slower GPU, especially near shop glass. A useful next experiment would be to skip uploading unchanged near and far draw records while standing still.
+**Follow-up.** Repeat the same walk on a slower GPU, especially near shop glass. A useful next experiment would be to skip uploading unchanged near and far draw records while standing still.

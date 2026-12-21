@@ -17,6 +17,7 @@ struct Settings {
   edges: vec2f, shafts: f32, cellSize: f32,
   aperture: vec3f, ease: f32,
   subject: vec4f,
+  displayPixel: vec2f,
 }
 @group(0) @binding(0) var<uniform> s: Settings;
 @group(0) @binding(1) var image: texture_2d<f32>;
@@ -244,12 +245,22 @@ fn fxaa(uv:vec2f) -> vec3f {
   let lM = luma(cM);
   let lN = luma(color(uv+vec2f(0.,px.y)));
   let lS = luma(color(uv-vec2f(0.,px.y)));
-  let lE = luma(color(uv+vec2f(px.x,0.)));
-  let lW = luma(color(uv-vec2f(px.x,0.)));
+  let east = color(uv+vec2f(px.x,0.));
+  let west = color(uv-vec2f(px.x,0.));
+  let lE = luma(east);
+  let lW = luma(west);
+  // The three horizontal linear samples share the same fractional phase.
+  // Their second difference gives the Catmull-Rom correction without
+  // more texture reads. Limit overshoot and fade it on FXAA edges.
+  var detail = vec3f(0.);
+  if (s.displayPixel.x != px.x) {
+    let f = fract(uv.x*f32(textureDimensions(image).x)-.5);
+    detail = clamp((2.*cM-east-west)*(.5*f*(1.-f)),vec3f(-.04),vec3f(.04));
+  }
   let lMin = min(lM,min(min(lN,lS),min(lE,lW)));
   let lMax = max(lM,max(max(lN,lS),max(lE,lW)));
   let lRange = lMax-lMin;
-  if (lRange<max(.0312,lMax*.125)) { return cM; }
+  if (lRange<max(.0312,lMax*.125)) { return cM+detail; }
   let lNW = luma(color(uv+vec2f(-px.x,px.y)));
   let lNE = luma(color(uv+vec2f(px.x,px.y)));
   let lSW = luma(color(uv+vec2f(-px.x,-px.y)));
@@ -296,7 +307,9 @@ fn fxaa(uv:vec2f) -> vec3f {
   let finalOff = max(edgeBlend,subBlend*subBlend*.55);
   var sampleUV = uv;
   if (horiz) { sampleUV.y += finalOff*stepLen; } else { sampleUV.x += finalOff*stepLen; }
-  return color(sampleUV);
+  let result = color(sampleUV);
+  if (s.displayPixel.x == px.x) { return result; }
+  return result+detail*max(0.,1.-2.*finalOff);
 }
 ` : ''}
 fn masksAt(uv:vec2f) -> vec4f { return textureSampleLevel(light,tap,flip(uv),0.); }
@@ -305,7 +318,7 @@ fn masksAt(uv:vec2f) -> vec4f { return textureSampleLevel(light,tap,flip(uv),0.)
   let frag = vec2f(coord.x,size.y-coord.y);
   let cell = floor(frag/s.cellSize);
   let here = select(frag,(cell+.5)*s.cellSize,s.cellSize>1.);
-  let uv = here*s.pixel;
+  let uv = here*s.displayPixel;
   var base = ${!msaaEye && !pairedEye ? 'select(fxaa(uv),color(uv),s.cellSize>1.)' : 'color(uv)'};
   if (s.cellSize>2.) {
     let q = s.pixel*(s.cellSize*.25);
@@ -318,7 +331,7 @@ fn masksAt(uv:vec2f) -> vec4f { return textureSampleLevel(light,tap,flip(uv),0.)
   }
   let masks = masksAt(uv);
   var col = base*(1.-masks.r*vec3f(.88,.95,.989));
-  let c = vec2i(here);
+  let c = select(vec2i(here),anchor(uv),s.displayPixel.x != s.pixel.x);
   let p = texelAt(c);
   if (-p.z<22. && lensBlur<.98) {
     let span = -p.z*s.extent.y*s.pixel.y*4.5;
@@ -360,7 +373,7 @@ export async function createPost(device, outputFormat, sampler, sunView, texture
   const measure = await pipeline('measure'),
     gather = await pipeline('gather'),
     settle = await pipeline('settle');
-  const params = new Float32Array(56),
+  const params = new Float32Array(60),
     matrix = new Matrix4(),
     centre = new Vector3();
   const uniform = {
@@ -395,42 +408,50 @@ export async function createPost(device, outputFormat, sampler, sunView, texture
     pass.draw(pipeline === lighting ? 6 : 3);
     pass.end();
   }
-  let frame,
-    mask,
-    maskBlur,
-    blurGroupH,
-    blurGroupV,
+  const grids = new Map();
+  let owner,
     instrument,
     developed,
-    ambient,
-    plain,
     history,
     optics,
     index = 0,
     last = 0;
   function releaseFrame() {
-    mask?.texture.destroy();
-    maskBlur?.texture.destroy();
+    for (const { mask, maskBlur } of grids.values()) {
+      mask.texture.destroy();
+      maskBlur.texture.destroy();
+    }
+    grids.clear();
     developed?.texture.destroy();
     optics?.blur.texture.destroy();
     optics?.settled.texture.destroy();
-    mask = maskBlur = optics = developed = null;
+    owner = optics = developed = null;
   }
-  function prepare({ width, height, color, depth }, active) {
-    if (!frame || frame[1] !== color || frame[2] !== depth) {
+  function prepare(view, active) {
+    if (owner !== view) {
       releaseFrame();
-      params[38] = Math.ceil(width * 0.55);
-      params[39] = Math.ceil(height * 0.55);
-      mask = target(params[38], params[39], 'Camera light');
-      maskBlur = target(params[38], params[39], 'Camera light blur');
-      frame = { 0: uniform, 1: color, 2: depth, 3: sampler };
-      ambient = bind(lighting, { ...frame, 4: sunView });
-      blurGroupH = bind(blurH, { 0: uniform, 3: sampler, 5: mask.view });
-      blurGroupV = bind(blurV, { 0: uniform, 3: sampler, 5: maskBlur.view });
-      // The inactive aperture skips both samples without extra textures.
-      plain = bind(develop, { ...frame, 5: mask.view, 6: color, 7: color });
+      owner = view;
     }
+    const { image, color, depth, width, height } = view;
+    params[38] = Math.ceil(image.width * 0.55);
+    params[39] = Math.ceil(height * 0.55);
+    let grid = grids.get(color);
+    if (!grid) {
+      const mask = target(params[38], params[39], 'Camera light');
+      const maskBlur = target(params[38], params[39], 'Camera light blur');
+      const frame = { 0: uniform, 1: color, 2: depth, 3: sampler };
+      grid = {
+        mask, maskBlur, frame,
+        ambient: bind(lighting, { ...frame, 4: sunView }),
+        blurGroupH: bind(blurH, { 0: uniform, 3: sampler, 5: mask.view }),
+        blurGroupV: bind(blurV, { 0: uniform, 3: sampler, 5: maskBlur.view }),
+        plain: bind(develop, { ...frame, 5: mask.view, 6: color, 7: color }),
+      };
+      grids.set(color, grid);
+    }
+    // The close-focus lens always uses the original grid.
     if (active && !optics) {
+      const { frame, mask } = grid;
       history ??= [target(1, 1, 'Focus A'), target(1, 1, 'Focus B')];
       const w = Math.ceil(width / 2),
         h = Math.ceil(height / 2);
@@ -447,6 +468,7 @@ export async function createPost(device, outputFormat, sampler, sunView, texture
         })),
       };
     }
+    return grid;
   }
   function aperture(camera, h) {
     // Follow lens.js, including Sal's chest as a preferred focus point
@@ -485,12 +507,14 @@ export async function createPost(device, outputFormat, sampler, sunView, texture
   function encode(encoder, view, context, camera, common, pixelArt, number) {
     const { width, height } = view;
     const active = lens.enabled && lens.quality > 0.8 && lens.height < 0.69;
-    prepare(view, active);
+    const { mask, maskBlur, ambient, blurGroupH, blurGroupV, plain } = prepare(view, active);
     const range = 2 * Math.tan((camera.fov * Math.PI) / 360);
     for (let i = 0; i < 2; i++) {
       matrix.multiplyMatrices(common.sunMatrix.value[i], camera.matrixWorld).toArray(params, i * 16);
     }
-    params.set([camera.near, camera.far, range * camera.aspect, range, 1 / width, 1 / height], 32);
+    params.set([camera.near, camera.far, range * camera.aspect, range, 1 / view.image.width, 1 / height], 32);
+    params[56] = 1 / width;
+    params[57] = 1 / height;
     centre.copy(common.sun.value).transformDirection(camera.matrixWorldInverse).toArray(params, 40);
     params[43] = common.sunBlend.value;
     params.set(hourFilm.edges.value, 44);

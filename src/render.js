@@ -1279,7 +1279,7 @@ export function draw(t, checkpoint) {
   const gain = within * hourExposure.value;
   function beginView() {
     paintFootfalls(sun, hourUniforms.sunGain.value, nativeView.actors);
-    nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump);
+    nativeView.begin(common.resolution.value.x, common.resolution.value.y, jump, eye, pixelArt.enabled);
   }
   function captured() {
     cubeDirty = cubeFirst = false;

@@ -31,13 +31,14 @@ const { values } = parseArgs({
     msaa: { type: 'boolean' },
     'full-reflections': { type: 'boolean' },
     'full-geometry': { type: 'boolean' },
+    'full-shading': { type: 'boolean' },
     'full-scenery': { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--full-scenery] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--full-scenery] [--full-shading] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--opening-turn runs one prepass lap from spawn, 8 stationary frames then a full turn. Defaults to 240 frames at 16.666667 ms. Omit --views.');
@@ -45,6 +46,7 @@ if (values.help) {
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
   console.log('--full-geometry disables adaptive figure detail for baseline comparisons.');
+  console.log('--full-shading keeps the eye at display resolution during movement.');
   console.log('--full-scenery uses the original scenery detail levels and leaves figure detail unchanged.');
   console.log('--gpu-meter estimates WebGPU allocations and samples pass timestamps on supported timed runs. Use a separate unmetered run for frame pacing.');
   console.log(
@@ -89,6 +91,7 @@ if (
       ![v.x, v.z, v.pitch, v.yaw, v.level].every(Number.isFinite) ||
       ![0, 1, 2, 3].includes(v.n) ||
       ['pan', 't', 'hour', 'peopleTime', 'eyeY', 'zoom'].some((k) => k in v && !Number.isFinite(v[k])) ||
+      ('panFrames' in v && (!Number.isInteger(v.panFrames) || v.panFrames < 1 || v.panFrames > frames)) ||
       ['motion', 'walk', 'pixel', 'focus'].some((k) => k in v && typeof v[k] !== 'boolean'),
   )
 )
@@ -134,6 +137,7 @@ const report = {
   msaa: !!values.msaa,
   fullReflections: !!values['full-reflections'],
   fullGeometry: !!values['full-geometry'],
+  fullShading: !!values['full-shading'],
   fullScenery: !!values['full-scenery'],
   laps,
   frames,
@@ -173,6 +177,7 @@ async function setup(page, mode) {
   if (values.paired && mode !== 'webgl') params.push('paired');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   if (values['full-geometry'] && mode !== 'webgl') params.push('fullGeometry');
+  if (values['full-shading'] && mode !== 'webgl') params.push('fullShading');
   if (values['full-scenery'] && mode !== 'webgl') params.push('fullScenery');
   const query = params.length ? '?' + params.join('&') : '';
   await page.goto(pathToFileURL(mode === 'webgl' ? legacy : html).href + query, { timeout: 900000 });
@@ -249,7 +254,7 @@ async function setup(page, mode) {
 
 // This function runs entirely in the page. Browser automation and image
 // encoding never intervene between consecutive timed frames.
-function render(mode, pan, n, timed, stepMs, view, still) {
+function render(mode, pan, n, timed, stepMs, view, still, stop) {
   return window.liveTask(async () => {
     const { salGPU: gpu, salProfile: game, realTime: now, checkRenderer } = window;
     const webgl = mode === 'webgl',
@@ -286,7 +291,7 @@ function render(mode, pan, n, timed, stepMs, view, still) {
         prev = start;
       }
       native?.frame(i);
-      game.liveFrame(i < still ? 0 : pan, stepMs);
+      game.liveFrame(i < still || i >= stop ? 0 : pan, stepMs);
       if (timed) {
         end = now();
         submissions.push(end - prev);
@@ -303,7 +308,7 @@ function render(mode, pan, n, timed, stepMs, view, still) {
           ? { calls: stats.calls, triangles: stats.triangles, commands, bundles, recorded }
           : {
               uploaded, viewBytes, recorded, commands, bundles, sunMs, windVertices, mipPasses,
-              streetscape: stats.streetscape, reused: stats.reused,
+              streetscape: stats.streetscape, reused: stats.reused, shading: stats.shading,
             },
       );
       prior = stats.frame;
@@ -479,12 +484,13 @@ try {
         const row = await page.evaluate(
           render,
           mode,
-          (view.pan || 0) / (frames - stillFrames),
+          (view.pan || 0) / (view.panFrames ?? (frames - stillFrames)),
           captureOnly ? 1 : frames,
           !captureOnly,
           stepMs,
           !openingTurn && j === 0 ? view : null,
           Math.max(0, stillFrames - j),
+          (view.panFrames ?? frames) - j,
         );
         check(row);
         if (openingTurn) {

@@ -254,6 +254,7 @@ function reset() {
   leaveTrain();
   lineReset();
   lens.cut = true;
+  lens.resetId++;
   setZoom(-1);
   strideMotion.cancel();
   climb.cancel();
@@ -1219,6 +1220,9 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyL' && window.salGPU?.toggleFigureDetail) {
     notify(window.salGPU.toggleFigureDetail() ? 'Adaptive figure detail' : 'Full figure detail', 1400);
+  }
+  if (e.code === 'KeyI' && window.salGPU?.toggleShading) {
+    notify(window.salGPU.toggleShading() ? 'Adaptive shading' : 'Full resolution shading', 1400);
   }
   if (e.code === 'KeyK' && window.salGPU?.toggleSceneryDetail) {
     notify(window.salGPU.toggleSceneryDetail() ? 'Adaptive scenery' : 'Original scenery', 1400);

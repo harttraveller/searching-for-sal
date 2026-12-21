@@ -6,6 +6,7 @@ export const lens = {
   enabled: true,
   quality: 1,
   cut: true,
+  resetId: 0,
   zoom: 1,
   reading: null,
   soft: [3.4, 4.8],

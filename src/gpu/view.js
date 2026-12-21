@@ -27,7 +27,7 @@ export function createView(state, id, width, height) {
   const pipelines = eye ? programs.eye : programs;
   const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
   const sampleCount = eye && state.msaaEye && !pair ? 4 : 1;
-  const target = (format, mipLevelCount = 1, samples = 1, size = [width, height]) =>
+  const target = (format, mipLevelCount, samples, size) =>
     device.createTexture({
       label: id,
       size,
@@ -42,16 +42,6 @@ export function createView(state, id, width, height) {
   // (road.js). Keep all probe levels for the roughness lookup.
   const levels = { west: 2, east: 2, silver: 3, wet: 3 };
   const mipCount = probe ? 1 + Math.floor(Math.log2(Math.max(width, height))) : (levels[id] ?? 4);
-  const image = target(format, eye ? 1 : mipCount),
-    eyeColor = eye && (sampleCount > 1 || pair) ? target(format, 1, sampleCount, pair?.size) : null,
-    z = target(depthFormat, 1, sampleCount, pair?.size);
-  const color = image.createView(),
-    depth = z.createView();
-  const attachment = eyeColor ? eyeColor.createView() : image.createView({ mipLevelCount: 1 });
-  const finishColor = pair
-    ? pairedResolve(device, format, attachment, color)
-    : eye ? null : textures.mipChain(image);
-  const pyramid = createHiZ(device, width, height, pair ? 2 : sampleCount);
   const data = new Uint32Array(world.limit * DRAW_WORDS);
   const floats = new Float32Array(data.buffer);
   const meta = buffer('draws', data.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
@@ -113,18 +103,40 @@ export function createView(state, id, width, height) {
     shading,
     hasSky,
     frame;
-  const culling = uniforms.map((u) =>
-    bind(pipelines.cull.getBindGroupLayout(0), [
-      u,
-      world.instances,
-      meta,
-      commands,
-      visible,
-      pyramid.view,
-      world.order,
-      activeIds,
-    ]),
-  );
+  // Only the eye can change its sample grid. Keep the display dimensions
+  // for geometry selection and window apertures. Each grid owns its depth
+  // pyramid but shares all draw records, commands and bundles.
+  function surfaces(w) {
+    const size = [w, height];
+    const image = target(format, eye ? 1 : mipCount, 1, size);
+    const eyeColor = eye && (sampleCount > 1 || pair) ? target(format, 1, sampleCount, pair?.size ?? size) : null;
+    const z = target(depthFormat, 1, sampleCount, pair?.size ?? size);
+    const color = image.createView();
+    const attachment = eyeColor ? eyeColor.createView() : image.createView({ mipLevelCount: 1 });
+    const finishColor = pair
+      ? pairedResolve(device, format, attachment, color)
+      : eye ? null : textures.mipChain(image);
+    const pyramid = createHiZ(device, w, height, pair ? 2 : sampleCount);
+    const culling = uniforms.map((u) => bind(pipelines.cull.getBindGroupLayout(0), [
+      u, world.instances, meta, commands, visible, pyramid.view, world.order, activeIds,
+    ]));
+    return {
+      image, color, attachment, depth: z.createView(), pyramid, culling, finishColor,
+      destroy(keepImage) {
+        if (!keepImage) image.destroy();
+        eyeColor?.destroy();
+        z.destroy();
+        pyramid.destroy();
+      },
+    };
+  }
+  const full = surfaces(width);
+  let surface = full, reduced;
+  function setReduced(active) {
+    // Round up so small or odd-sized displays never lose more than one column in six.
+    surface = active ? (reduced ??= surfaces(Math.ceil(width * 5 / 6))) : full;
+    rect[2] = surface.image.width;
+  }
   function bind(layout, values, extra = []) {
     return device.createBindGroup({
       layout,
@@ -327,18 +339,19 @@ export function createView(state, id, width, height) {
       rect[2] = viewport.z;
       rect[3] = viewport.w;
     }
-    cameraData.set([rect[0] / width, rect[1] / height, rect[2] / width, rect[3] / height], 16);
+    cameraData.set([rect[0] / width, rect[1] / height, rect[2] / surface.image.width, rect[3] / height], 16);
     camera.position.toArray(cameraData, 20);
     cameraData[23] = pass;
     // A small planar target can cover the whole display. Undo the viewport
     // crop and bound the error in the larger of target and displayed pixels.
     const screen = state.views.eye;
+    const displayWidth = eye ? width : rect[2];
     const focal = 0.5 * Math.max(
-      Math.abs(p[0]) * rect[2] * Math.max(1, (screen?.width ?? width) / width),
+      Math.abs(p[0]) * displayWidth * Math.max(1, (screen?.width ?? width) / width),
       Math.abs(p[5]) * rect[3] * Math.max(1, (screen?.height ?? height) / height),
     );
     state.billboards.begin(id);
-    state.points.begin(id, rect[2], rect[3]);
+    state.points.begin(id, displayWidth, rect[3]);
     const layer1Only = camera.layers.mask === 2;
     if (shared) {
       if (shared.frame !== frame || (shared.layer1Only && !layer1Only)) {
@@ -629,7 +642,7 @@ export function createView(state, id, width, height) {
     if (!dispatchCount) return;
     const c = encoder.beginComputePass({ label: id + ' visibility' });
     c.setPipeline(pipelines.cull);
-    c.setBindGroup(0, culling[phase]);
+    c.setBindGroup(0, surface.culling[phase]);
     c.dispatchWorkgroups(dispatchCount);
     c.end();
   }
@@ -706,10 +719,10 @@ export function createView(state, id, width, height) {
     const pass = encoder.beginRenderPass({
       label: id + (mask ? ' depth' : ' color'),
       colorAttachments: mask ? [] : [{
-        view: attachment, resolveTarget: resolve ? color : undefined,
+        view: surface.attachment, resolveTarget: resolve ? surface.color : undefined,
         loadOp: prepass ? 'clear' : loadOp, storeOp: resolve ? 'discard' : 'store', clearValue: state.clearColor ?? [0.56, 0.68, 0.81, 1],
       }],
-      depthStencilAttachment: { view: depth, depthLoadOp: loadOp, depthStoreOp: 'store', depthClearValue: masked && mask ? 1 : 0 },
+      depthStencilAttachment: { view: surface.depth, depthLoadOp: loadOp, depthStoreOp: 'store', depthClearValue: masked && mask ? 1 : 0 },
     });
     // Visibility and the indirect draw list are shared. Both fractional
     // viewports use the same order and animation instant. Keep each
@@ -862,7 +875,7 @@ export function createView(state, id, width, height) {
     sunMatrix.value[1].toArray(cameraData, 64);
     reflectionsOn.value.toArray(cameraData, 84);
     cameraData[87] = common.silverImage.value ? 1 : 0;
-    cameraData.set([width, height, common.time.value, common.shadeCool.value], 88);
+    cameraData.set([surface.image.width, height, common.time.value, common.shadeCool.value], 88);
     // The eye resolves once, after all transparent draws. An early
     // depth-only pass keeps occluded surfaces out of the lighting pass
     // and avoids storing and loading four color samples between passes.
@@ -911,27 +924,26 @@ export function createView(state, id, width, height) {
   }
   function refine(encoder) {
     if (!hiz) return;
-    pyramid.encode(encoder, depth);
+    surface.pyramid.encode(encoder, surface.depth);
     dispatch(encoder, 1);
   }
   function shade(encoder, stats) {
     render(encoder, hiz ? 1 : 0, 3, stats, prepass);
-    finishColor?.(encoder);
+    surface.finishColor?.(encoder);
     stats.views.push(id);
   }
 
   function destroy(keepImage = false) {
     aperture?.destroy();
-    eyeColor?.destroy();
-    if (!keepImage) image.destroy();
-    const owned = ownsVisible
-      ? [z, pyramid, meta, activeIds, commands, visible, ...uniforms]
-      : [z, pyramid, meta, activeIds, commands, ...uniforms];
-    for (const resource of owned) resource.destroy();
+    full.destroy(keepImage);
+    reduced?.destroy();
+    if (ownsVisible) visible.destroy();
+    for (const resource of [meta, activeIds, commands, ...uniforms]) resource.destroy();
   }
   return {
     collect,
-    finishColor,
+    setReduced,
+    finishColor: full.finishColor,
     prepare,
     blockers,
     refine,
@@ -944,9 +956,9 @@ export function createView(state, id, width, height) {
     },
     destroy,
     commands,
-    color,
-    image,
-    depth,
+    get color() { return surface.color; },
+    get image() { return surface.image; },
+    get depth() { return surface.depth; },
     width,
     height,
     data,

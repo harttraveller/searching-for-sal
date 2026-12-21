@@ -1,6 +1,10 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Scenery experiment #4, 21 December.** [Adaptive cars, wheels and leaf litter](webgpu-scenery.md) is on `codex/adaptive-scenery` for playtesting. The 1080p street sample drew 3.1% fewer triangles. **K** compares the scenery rules. The [separate loading change](webgpu-scenery.md#loading) saved about two seconds on this Mac. Both changes await review.
+**Adaptive shading #6, 21 December.** [Timing and visual comparisons](webgpu-shading.md) cover the street, shopfronts, the return to full detail and all four sizes. The trial is on `codex/adaptive-shading` for playtesting. Press **I** to compare.
+
+**Depth images #5, 21 December.** Both trials are on hold. Garden grass remains on `codex/depth-impostors` at `b899935`. Distant people in reflections remain on `codex/dense-depth-images` at `68eba9a`. Neither change is in #6.
+
+**Scenery #4, 21 December.** [Adaptive cars, wheels and leaf litter](webgpu-scenery.md) and [faster loading](webgpu-scenery.md#loading) were approved and merged into `codex/webgpu` at `7a59d18`. The 1080p street sample drew 3.1% fewer triangles. Loading was about two seconds faster on this Mac. **K** compares the scenery rules.
 
 **Character geometry #4, 21 December.** [Adaptive character geometry](webgpu-figure-detail.md) was approved in playtesting and merged into `codex/webgpu` at `1a601e5`. The 1080p street sample drew 9.3% fewer triangles. Use **L** to compare with full figure detail. The [visual comparisons](webgpu-figure-detail.md#visual-checks) cover all four sizes.
 

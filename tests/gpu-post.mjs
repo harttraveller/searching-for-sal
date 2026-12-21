@@ -103,7 +103,12 @@ async function stage(t) {
       return { createView: () => current };
     },
   };
-  const view = { width: 1281, height: 721, color: {}, depth: {} };
+  const eye = (width, height) => ({ width, height, image: { width, height }, color: {}, depth: {} });
+  let view = eye(1281, 721);
+  function resize(width, height) {
+    view = eye(width, height);
+    return view;
+  }
   const camera = new PerspectiveCamera(66, view.width / view.height, 0.032, 460);
   const common = {
     sun: { value: new Vector3(1, 0, 0) },
@@ -131,7 +136,7 @@ async function stage(t) {
     post.destroy();
     assert.ok(resources.every((r) => r.dead));
   });
-  return { frame, camera, common, view, resources, calls, instruments };
+  return { frame, camera, common, view, resources, calls, instruments, resize };
 }
 
 test('optical instruments use the developed frame or the selected slide and release the image on exit', async (t) => {
@@ -159,7 +164,7 @@ test('optical instruments use the developed frame or the selected slide and rele
 });
 
 test('the moving camera transforms both sun maps and the light vector, with one shared mask', async (t) => {
-  const { frame, camera, common, calls, resources, view } = await stage(t);
+  const { frame, camera, common, calls, resources, view, resize } = await stage(t);
   camera.position.set(4, 3, -2);
   camera.rotation.y = 0.64;
   const data = frame();
@@ -187,7 +192,7 @@ test('the moving camera transforms both sun maps and the light vector, with one 
   const group = calls[3].group;
   assert.equal(frame(true)[47], 2);
   assert.equal(calls[3].group, group);
-  Object.assign(view, { width: 1920, height: 1080, color: {}, depth: {} });
+  resize(1920, 1080);
   assert.equal(frame(true)[47], 4);
   assert.ok(mask.dead);
   assert.deepEqual(calls[0].view.item.size, [1056, 594]);
@@ -202,7 +207,7 @@ test('close focus measures the subject, alternates history, and bypasses blur at
     calls.map((c) => c.label),
     ['lighting', 'blurH', 'blurV', 'measure', 'gather', 'settle', 'develop'],
   );
-  assert.deepEqual(data.slice(48), Float32Array.from([(3.4 * 721) / 760, 0.07, 721 / 760, 1, 0.5, 0.5, 2, 1]));
+  assert.deepEqual(data.slice(48, 56), Float32Array.from([(3.4 * 721) / 760, 0.07, 721 / 760, 1, 0.5, 0.5, 2, 1]));
   const measured = calls[3].view,
     previous = calls[3].group[6];
   assert.deepEqual(measured.item.size, [1, 1]);
@@ -224,4 +229,28 @@ test('close focus measures the subject, alternates history, and bypasses blur at
   lens.quality = 1;
   assert.equal(frame()[51], 1);
   assert.equal(resources.length, 7);
+});
+
+test('switching shading grids preserves film pixel size and reuses both light masks until resize', async (t) => {
+  const { frame, calls, resources, resize } = await stage(t);
+  const eye = resize(1920, 1080);
+  const full = { ...eye };
+  const reduced = { image: { width: 1600, height: 1080 }, color: {}, depth: {} };
+  const groups = new Map();
+  for (const target of [full, reduced, full, reduced]) {
+    Object.assign(eye, target);
+    const params = frame();
+    const w = target.image.width;
+    assert.deepEqual(params.slice(36, 40), Float32Array.from([1 / w, 1 / 1080, Math.ceil(w * 0.55), 594]));
+    assert.deepEqual(params.slice(56, 58), Float32Array.from([1 / 1920, 1 / 1080]));
+    assert.equal(calls[3].group[1], target.color);
+    assert.equal(calls[3].group[2], target.depth);
+    if (groups.has(w)) assert.equal(calls[3].group, groups.get(w));
+    groups.set(w, calls[3].group);
+  }
+  assert.equal(resources.length, 5);
+  assert.ok(resources.every(r => !r.dead));
+  resize(1024, 768);
+  frame();
+  assert.ok(resources.slice(1, 5).every(r => r.dead));
 });

@@ -57,6 +57,21 @@ node tools/profile/live-diff.mjs .local/scenery-original .local/scenery-adaptive
 
 The [scenery route](scenery.json) looks down the parked rows from all four heights, then repeats at 9×. It also visits a cab door and wheel, shop windows, wet paving and two other vehicle styles. Check the [ground route](ground.json) separately at 720p with six frames. To measure performance, omit `--capture-only` and use `--views street,walk,street-repeat --frames 180`. Run `--gpu-meter` separately. Use fresh directories each time. One mesh can produce two indirect commands, so sum both counts by mesh and camera when checking which instances survived. See the [measurements](../../notes/webgpu-scenery.md).
 
+## Compare adaptive shading
+
+Use the normal single-sample prepass at 1920 × 1080 and a 16.666667 ms simulation step. Press **I** to compare in play or load `?fullShading` to start at full eye resolution. In this trial the eye uses five out of six columns during sustained outdoor movement at full stature. Both modes still output 1920 × 1080. The exact replay holds the existing whole-canvas quality setting at 1.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views street,walk,street-repeat --frames 180 --full-shading
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views street,walk,street-repeat --frames 180
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shading.json --frames 12 --capture-only --full-shading
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shading.json --frames 12 --capture-only
+```
+
+Repeat the two timing commands with `--gpu-meter` in separate runs. Compare the capture directories with `node tools/profile/live-diff.mjs BEFORE_DIR AFTER_DIR`. Use `counters[i].shading` for the actual eye dimensions and `reduced` flag. Check steps 3–7 during the turn and steps 8–12 at rest. `panFrames` in a replay view spreads the total pan over that many initial steps and then holds yaw, while time continues. Leave at least that many steps in the run.
+
+The slow look and turns at 34 cm, 7 cm and 8 mm should stay at full resolution. Repeat with four frames of `tools/profile/figure-detail.json` for zoom and close views. Check moving text, leaves, faces, glass, light and changes of brightness after stopping. Also repeat the 720p ground and camera comparisons. A 720p run alone cannot measure the speed or quality tradeoff because it never switches grids.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

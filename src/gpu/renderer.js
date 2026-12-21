@@ -1,3 +1,5 @@
+import { createShadingPolicy } from './shading.js';
+import { lens } from '../lens.js';
 import { createGazingBall } from './gazing-ball.js';
 import { prepareAperture } from './aperture.js';
 import { prepareHiZ } from './hiz.js';
@@ -140,19 +142,25 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       }
       for (let i = 0; i < dynamicRoots.length; i++) dynamicRoots[i].updateMatrixWorld();
     }
-    function begin(width, height, jump) {
+    const reduce = createShadingPolicy();
+    const singleSample = !pairedEye && !msaaEye;
+    let adaptive = !new URLSearchParams(location.search).has('fullShading');
+    function begin(width, height, jump, camera, pixelArt) {
       for (const driver of drivers) if (driver.visible) driver.onBeforeRender();
       frame++;
       queue.length = state.windy.length = 0;
       updateSceneMatrices();
       if (jump || sunBytes) temporal?.invalidate();
-      if (!views.eye || canvas.width !== width || canvas.height !== height) {
+      const resized = !views.eye || canvas.width !== width || canvas.height !== height;
+      if (resized) {
         temporal?.invalidate();
         canvas.width = width;
         canvas.height = height;
         views.eye?.destroy();
         views.eye = createView(state, 'eye', width, height);
       }
+      const eligible = adaptive && singleSample && !resized && state.mode === 'prepass';
+      views.eye.setReduced(reduce(camera, lens, pixelArt, width, height, eligible));
     }
     function collect(id, camera, viewport, pass, plane, moving) {
       if (id === 'eye') eye = camera;
@@ -231,6 +239,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       stats = {
         frame,
         mode: state.mode,
+        shading: { width: views.eye.image.width, height: views.eye.image.height, reduced: views.eye.image.width !== canvas.width },
         sunMs,
         instances: 0,
         triangles: 0,
@@ -333,6 +342,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       finishStartup,
       inspect,
       setMode,
+      toggleShading: singleSample && (() => (adaptive = !adaptive)),
       toggleSceneryDetail: adaptiveScenery && (() => {
         temporal?.invalidate();
         state.fullScenery = !state.fullScenery;
