@@ -96,7 +96,7 @@ function observe(scenario, unsupported) {
       boot.peak = Math.max(boot.peak, ++boot.pending);
       boot.requests++;
       try {
-        if (boot.requests === 1 && ['cancel', 'timeout', 'loss'].includes(scenario)) {
+        if (boot.requests === 1 && ['cancel', 'loss'].includes(scenario)) {
           if (scenario === 'loss') this.destroy();
           return await new Promise(resolve => window.resumeCompile = resolve);
         }
@@ -128,13 +128,20 @@ function observe(scenario, unsupported) {
     if (loading()) {
       boot.drains++;
       submits = images = bytes = 0;
+      if (scenario === 'slow-lighting' && boot.drains === 1) {
+        // Hold the first drain at 80%. Cross the old total deadline too,
+        // without spending an extra minute waiting in the test.
+        const now = performance.now.bind(performance);
+        performance.now = () => now() + 60000;
+        await new Promise(resolve => window.resumeLighting = resolve);
+      }
     }
   });
 }
 
 try {
   const unsupported = ['missing', 'no-adapter', 'software', 'denied', 'device-denied'];
-  for (const scenario of [...unsupported, 'cancel', 'loss', 'slow-module', 'timeout', 'limited', 'native']) {
+  for (const scenario of [...unsupported, 'cancel', 'loss', 'slow-module', 'slow-lighting', 'limited', 'native']) {
     const page = await browser.newPage();
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -153,6 +160,16 @@ try {
     if (scenario === 'cancel') {
       await page.waitForFunction(() => window.resumeCompile);
       await page.click('#stop-loading');
+    } else if (scenario === 'slow-module') {
+      await page.waitForFunction(() => document.querySelector('#loading small')?.textContent === 'Street surfaces');
+      await page.keyboard.press('Escape');
+    } else if (scenario === 'slow-lighting') {
+      await page.waitForFunction(() => window.resumeLighting);
+      assert.equal(await page.$eval('#loading b', node => node.style.transform), 'scaleX(0.8)');
+      const before = await page.evaluate(() => [boot.requests, boot.submits, boot.drains]);
+      await page.waitForFunction(() => document.querySelector('#loading small')?.textContent.startsWith('Still loading'));
+      assert.deepEqual(await page.evaluate(() => [boot.requests, boot.submits, boot.drains]), before);
+      await page.evaluate(() => window.resumeLighting());
     }
     await page.waitForFunction(() => document.querySelector('.graphics-error') ||
       (!document.querySelector('#loading') && window.salGPU?.stats?.frame > 1), { timeout: 90000 });
@@ -176,11 +193,11 @@ try {
       assert.deepEqual(status.contexts, []);
       assert.equal(status.canvas, undefined);
     } else if (scenario === 'slow-module') {
-      assert.match(status.message, /took too long/);
+      assert.match(status.message, /Loading stopped/);
       assert.equal(status.boot.requests, 0);
       assert.equal(status.boot.destroyed, 1);
-    } else if (['cancel', 'loss', 'timeout'].includes(scenario)) {
-      assert.match(status.message, { cancel: /Loading stopped/, loss: /device lost/, timeout: /took too long/ }[scenario]);
+    } else if (['cancel', 'loss'].includes(scenario)) {
+      assert.match(status.message, { cancel: /Loading stopped/, loss: /device lost/ }[scenario]);
       assert.equal(status.boot.requests, 1);
       assert.equal(status.boot.largeAllocations, 0);
       assert.equal(status.boot.submits, 0);
@@ -203,7 +220,7 @@ try {
       assert.deepEqual(status.contexts, ['webgpu']);
       if (scenario === 'limited') {
         assert.deepEqual(await page.evaluate(() => [salGPU.canvas.width, salGPU.canvas.height]), [1280, 720]);
-      } else {
+      } else if (scenario === 'native') {
         assert.deepEqual(await page.evaluate(() => [salGPU.canvas.width, salGPU.canvas.height]), [1920, 1080]);
         await page.keyboard.press('ArrowRight');
         for (const [width, height] of [[987, 653], [1920, 1080]]) {

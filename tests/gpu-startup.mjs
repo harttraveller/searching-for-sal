@@ -7,33 +7,57 @@ const run = (work, opts = {}) => guardedStartup(work, {
   report() {}, drain() {}, page: new EventTarget(), ...opts,
 });
 
-test('a stalled queue times out without requiring the driver to respond', async () => {
+test('a slow queue reports its stage and waits without submitting extra work', async () => {
   const events = [];
-  let release;
+  const { promise: wait, resolve: release } = Promise.withResolvers();
+  const { promise: notice, resolve: notified } = Promise.withResolvers();
+  const pending = run(async ({ checkpoint }) => {
+    await checkpoint('Lighting', true);
+    events.push('next draw');
+  }, {
+    slowMs: 10,
+    drain() { events.push('wait'); return wait; },
+    report(label) {
+      events.push(label);
+      if (label.startsWith('Still loading')) notified();
+    },
+  });
+  await notice;
+  assert.deepEqual(events, ['Lighting', 'wait', 'Still loading · Lighting']);
+  release();
+  await pending;
+  assert.deepEqual(events.slice(3), ['Lighting', 'next draw']);
+});
+
+test('a stalled queue can be cancelled without requiring the driver to respond', async () => {
+  const events = [];
+  let release, stop;
   const wait = new Promise(resolve => release = resolve);
-  await assert.rejects(run(async ({ signal, checkpoint }) => {
+  const pending = run(async ({ signal, checkpoint, stop: cancel }) => {
+    stop = cancel;
     signal.addEventListener('abort', () => events.push('destroy'));
     await checkpoint('Lighting', true);
     events.push('next draw');
-  }, { stepMs: 25, drain: () => wait }), /too long during Lighting/);
+  }, { slowMs: 10, drain: () => wait, report(name) {
+    if (name.startsWith('Still loading')) stop(Error('Stopped'));
+  } });
+  await assert.rejects(pending, /Stopped/);
   release();
   await new Promise(setImmediate);
   assert.deepEqual(events, ['destroy']);
 });
 
-test('checks elapsed time even if a task starves the timer, including the overall ceiling', async () => {
-  for (const total of [false, true]) {
-    let now = 0;
-    const labels = [];
-    await assert.rejects(run(async ({ checkpoint }) => {
-      await checkpoint('A');
-      now = total ? 6000 : 11000;
-      await checkpoint('B');
-      now = 12000;
-      await checkpoint('C');
-    }, { now: () => now, totalMs: 12000, report: name => labels.push(name) }), /too long/);
-    assert.deepEqual(labels, total ? ['A', 'B'] : ['A']);
-  }
+test('a load making progress can run past a minute', async () => {
+  let now = 0;
+  const labels = [];
+  await run(async ({ checkpoint }) => {
+    for (let i = 0; i < 14; i++) {
+      await checkpoint('Lighting ' + i);
+      now += 6000;
+    }
+  }, { now: () => now, report: name => labels.push(name) });
+  assert.equal(labels.length, 14);
+  assert.equal(labels.at(-1), 'Lighting 13');
 });
 
 test('hidden pages pause between jobs and can still be stopped', async () => {

@@ -1,6 +1,14 @@
 # Windows freeze investigation · 21 December 2026
 
-**Windows Firefox acquired a WebGPU device on the affected PC. Shader compilation and startup remain untested there.** Use separate, monitored Windows hardware for the next stage. Leave the full game and further probes off the affected PC for now.
+**The Windows player reached about 80% in the game before a loading timeout.** The updated loader passed a deliberately delayed startup on macOS. Windows stability is still unverified. Use separate, monitored Windows hardware for further tests.
+
+## Slow load at 80%
+
+After the device check the player reported a timeout in the full game. The [progress bar](../src/main.js) stays at 40 of 50 units throughout the final graphics stage. That covers geometry, further pipeline compilation, shadows, artwork, reflections and the first draw. The percentage alone cannot identify the job or distinguish the old 10-second step and 60-second overall limits.
+
+The [loader](../src/gpu/startup.js) now lets the current job finish. After 10 seconds it shows “Still loading” with the stage name. It neither retries the job nor queues a replacement. If a long synchronous task prevented the timer from running, the next checkpoint yields for one second to let the player stop before more work goes out. A job that never returns can wait indefinitely until Stop, Escape, page exit or device failure. The isolated diagnostic retains its separate deadline.
+
+The [startup regression test](../tools/profile/check-startup.mjs) held the first GPU queue wait at 80% through the 10-second notice and advanced the game clock by 60 seconds. Pipeline requests, submissions and queue waits stayed unchanged while held. Releasing the wait reached gameplay. Escape after a simulated 11-second synchronous shader call prevented the first pipeline request. On the same Mac the separate limited and native starts took 10.983 and 11.016 s versus 10.959 and 10.976 s before. All three loads kept 41 asynchronous requests, one at a time, zero synchronous requests, at most one submission per wait and at most 32 image copies per batch. All 183 automated tests passed.
 
 ## Windows device check
 
@@ -17,13 +25,13 @@ The [WebGPU migration](webgpu-independent.md) removed those WebGL programs. The 
 ## Current safeguards
 
 - **Opening the file.** On Windows, the page waits for **Load game** before contacting WebGPU. An interrupted startup also prompts on the next load when the browser retains session storage. The game never retries automatically. With Web Locks available, a second same-origin tab cannot start a concurrent load.
-- **Stopping.** Use **Stop loading** or **Escape**. The loader checks elapsed time and stops after 10 seconds without progress or 60 seconds overall. A hidden page waits at the next checkpoint, with the overall limit still in effect. Closing the page, device loss and uncaptured GPU errors also stop startup. There is no automatic fallback to WebGL.
+- **Stopping.** Use **Stop loading** or **Escape**. A hidden page waits at the next checkpoint. Closing the page, device loss and uncaptured GPU errors also stop startup. There is no automatic fallback to WebGL.
 - **Compilation.** Try the expensive street shaders before building the block or allocating its geometry, lamp and sun maps. Create modules on demand. Wait for each [asynchronous pipeline request](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createRenderPipelineAsync) before issuing another, including compute, shadows, mipmaps, exposure, post-processing and reflection work. This bounds application requests. Browser and driver thread counts remain outside the game's control.
 - **Submissions.** At startup, [wait for submitted work](https://developer.mozilla.org/en-US/docs/Web/API/GPUQueue/onSubmittedWorkDone) between light batches, each of 12 sun lists, each of six reflection faces, texture batches and the first playable view. Preserve drawing order, camera time and full shadow resolution. A lamp or window batch stops at 16 cameras, 4,096 candidate meshes or about two million triangles. One mesh can exceed the triangle target.
 - **Uploads.** Limit external copies to 32 images or roughly 8 MiB of source pixels at a time. Keep individual images intact, then generate at most 128 mip passes per submission. Reuse up to 1 MiB of instance staging space and compare single-mesh data separately. Flip large AO masks in 256 KiB strips. The startup waits end before interactive play.
 - **Optional resolution limit.** Windows players can select a 921,600-pixel ceiling for the current session, equivalent to 1280 × 720 at 16:9. It is off by default. It leaves the lighting, material detail and scene assets intact. It cannot address shader compilation or most of the game's memory use.
 
-These limits operate at application boundaries. A blocked main thread can delay input and timers. A timeout stops subsequent work when execution resumes. [Destroying the device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/destroy) releases its resources but cannot preempt work already queued. A browser hang or a driver stall is still possible.
+These limits operate at application boundaries. A blocked main thread can delay input and timers. [Destroying the device](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/destroy) releases its resources but cannot preempt work already queued. A browser hang or a driver stall is still possible.
 
 ## Measured results
 
@@ -52,7 +60,7 @@ This run traded 3.625 seconds of startup time for smaller bursts. The number of 
 
 A separate 1920 × 1080 launch measured 483.6 MiB in tracked textures and buffers by the second frame, versus 470.2 MiB with the optional ceiling. The 1080p route later peaked at 539.6 MiB. These figures exclude browser and driver storage, other applications, transient copies and actual residency. Free VRAM on the Windows PC remains unknown.
 
-### Play and image checks
+### Play and image checks at `3352c8a`
 
 Full-resolution replay with adaptive scaling disabled, 90 frames per view at 16.67 ms simulation steps. Entries show FPS and 95th percentile callback gap in ms. The earlier column comes from the [merged build](webgpu-performance-fixes.md). Small timing changes require repeated runs to interpret. The first street view remains below 60 FPS.
 

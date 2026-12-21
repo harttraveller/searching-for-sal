@@ -21,6 +21,8 @@ For a machine already cleared to run the **full game**, build it and run `node t
 
 Windows players must choose **Load game**. On cleared test hardware, append `--full-game` to `check-startup.mjs`, `run.mjs` or `live-gpu.mjs` to acknowledge that prompt in automation. These runs can start the full game multiple times. The build-only path and the isolated probe generator need no such flag.
 
+The `slow-lighting` case holds the first queue wait at 80% until the loading status changes, checks that no further submissions were made, then lets the game finish. It adds 60 seconds to the clock to exercise the former overall limit. The `slow-module` case adds 11 seconds before testing Escape. Use only `limited` and `native` for startup timings.
+
 ## Finding a bottleneck
 
 Start with `summary.txt`. Use `report.json` to inspect the numbers behind it. All times are milliseconds unless indicated. Memory fields are bytes except for Node peak RSS in KiB.

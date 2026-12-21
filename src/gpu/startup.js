@@ -1,50 +1,52 @@
-// Limit the work we hand to the browser. GPU work already handed off may
-// outlive a stop or timeout. Check elapsed time too, in case a browser task
-// held up the timer itself. Each checkpoint is a boundary between jobs.
+// A slow driver can still finish the current job. Wait for it without
+// retrying or starting another job, and let the player stop at any time.
 export async function guardedStartup(work, {
   report, drain, page = document, now = () => performance.now(),
-  stepMs = 10000, totalMs = 60000,
+  slowMs = 10000,
 }) {
   const controller = new AbortController();
   const { signal } = controller;
-  const end = now() + totalMs;
-  let timer, deadline, stage = 'Starting';
+  let timer, started = now();
   const stop = (error) => controller.abort(error);
   const cancelled = new Promise((_, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason), { once: true });
   });
-  const timeout = () => stop(new Error('Loading took too long during ' + stage + '.'));
-  function arm(limit = stepMs) {
+  function watch(name) {
+    started = now();
+    timer = setTimeout(() => {
+      timer = undefined;
+      report('Still loading · ' + name);
+    }, slowMs);
+  }
+  // If the timer ran, the browser already had a chance to handle input.
+  function blocked() {
     clearTimeout(timer);
-    deadline = Math.min(end, now() + limit);
-    timer = setTimeout(timeout, deadline - now());
+    return timer !== undefined && now() - started >= slowMs;
   }
-  function check() {
-    if (now() >= deadline) timeout();
-    signal.throwIfAborted();
-  }
+  const check = () => signal.throwIfAborted();
   async function checkpoint(name, waitForGPU = false) {
     check();
-    stage = name;
+    let yieldLonger = blocked();
     report(name);
-    arm();
     if (waitForGPU) {
+      watch(name);
       await drain();
       check();
+      if (blocked()) yieldLonger = true;
+      if (timer === undefined) report(name);
     }
-    // Give the browser a turn for input and paint, even on a warm cache.
-    await new Promise((resume) => setTimeout(resume, 4));
+    // A synchronous shader or driver call can also block the timer and
+    // input. Give Stop and Escape extra time before issuing more work.
+    await new Promise((resume) => setTimeout(resume, yieldLonger ? 1000 : 4));
     check();
     while (page.hidden) {
-      arm(totalMs);
       const visible = new Promise((resume) => page.addEventListener('visibilitychange', resume, { once: true, signal }));
       await Promise.race([visible, cancelled]);
       check();
     }
-    arm();
+    watch(name);
   }
   try {
-    arm();
     const result = await Promise.race([cancelled, work({ signal, check, checkpoint, stop })]);
     check();
     return result;
