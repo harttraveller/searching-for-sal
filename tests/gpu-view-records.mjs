@@ -899,6 +899,80 @@ test('actor detail follows each camera even when mirrors share the same prepared
   assert.deepEqual(draw(eye, 9, 40), [9, full[1] + 3]);
 });
 
+test('static panel draws follow the nearest visible slot and update cached commands', (t) => {
+  const { state, view, run, mesh, camera } = stage(t);
+  const cars = mesh(2);
+  cars.geometry = new T.PlaneGeometry(1, 1, 2, 1);
+  cars.geometry.userData.distantIndices = new Uint16Array([0, 3, 2, 3, 5, 2]);
+  cars.geometry.userData.sceneryError = 0.0015;
+  cars.setMatrixAt(0, new T.Matrix4().makeTranslation(0, 0, -2));
+  cars.setMatrixAt(1, new T.Matrix4().makeTranslation(0, 0, -40));
+  const eye = view('eye', 1280, 720);
+  run(eye, 1);
+  assert.equal(eye.data[1], 12);
+  camera.position.z = 20;
+  camera.updateMatrixWorld();
+  run(eye, 2);
+  assert.equal(eye.data[1], 6);
+  assert.ok(eye.metaBytes);
+  run(eye, 3);
+  assert.equal(eye.metaBytes, 0);
+  camera.position.z = 0;
+  camera.updateMatrixWorld();
+  run(eye, 4);
+  assert.equal(eye.data[1], 12);
+  assert.ok(eye.metaBytes);
+  cars.count = 1;
+  cars.userData.slotOrder = new Uint32Array([1, 0]);
+  cars.userData.slotVersion = 1;
+  run(eye, 5);
+  assert.equal(eye.data[1], 6);
+  state.fullScenery = true;
+  run(eye, 6);
+  assert.equal(eye.data[1], 12);
+});
+
+for (const indirect of [true, false]) {
+  test('split scenery reuses the same slots and clears dormant draws, firstInstance=' + indirect, (t) => {
+    const { state, view, run, mesh, camera } = stage(t, indirect);
+    const leaves = mesh(6);
+    leaves.geometry = new T.PlaneGeometry(1, 1, 2, 1);
+    leaves.geometry.userData.coarse = new T.PlaneGeometry();
+    leaves.geometry.userData.distantIndices = new Uint16Array([0, 3, 2, 3, 5, 2]);
+    leaves.userData.slotOrder = new Uint32Array([4, 1, 0, 3, 5, 2]);
+    leaves.userData.fineCount = 2;
+    const eye = view('eye');
+    const first = run(eye, 1);
+    const base = eye.data[7];
+    assert.equal(first.stats.instances, 6);
+    assert.equal(first.stats.triangles, 16);
+    assert.deepEqual([...eye.inspectDraws().counts], [2, 4]);
+    assert.deepEqual(eye.inspectDraws(true).meshes, [leaves, leaves]);
+    assert.equal(eye.data[DRAW_WORDS + 7], base);
+    assert.equal(eye.data[DRAW_WORDS + 12], 2);
+    assert.equal(first.draws.at(-1)[1], indirect ? 0 : 8 * (base + 2));
+    leaves.userData.fineCount = 4;
+    const next = run(eye, 2);
+    assert.equal(next.stats.triangles, 20);
+    assert.equal(next.draws.at(-1)[1], indirect ? 0 : 8 * (base + 4));
+    assert.equal(run(view('west'), 2).stats.triangles, 24);
+    state.fullScenery = true;
+    assert.equal(run(eye, 3).stats.triangles, 24);
+    assert.deepEqual([...eye.inspectDraws().counts], [6, 0]);
+    state.fullScenery = false;
+    run(eye, 4);
+    leaves.visible = false;
+    run(eye, 5);
+    assert.deepEqual([...eye.inspectDraws().counts], [0, 0]);
+    leaves.visible = true;
+    assert.equal(run(eye, 6).stats.triangles, 20);
+    camera.fov = 24;
+    camera.updateProjectionMatrix();
+    assert.equal(run(eye, 7).stats.triangles, 24);
+    assert.deepEqual([...eye.inspectDraws().counts], [6, 0]);
+  });
+}
+
 test('sharing reflected data preserves camera-local layers, frusta, passes and draw indices', (t) => {
   const { view, mesh } = stage(t);
   const west = view('west'), east = view('east'), wet = view('wet');

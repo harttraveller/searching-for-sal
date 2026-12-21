@@ -6,6 +6,7 @@
 // main vein, cut to its outline by the leaf's own picture.
 import * as T from 'three';
 import { shapes, canvas } from './render.js';
+import { adaptiveScenery } from './geometry-detail.js';
 
 const { sin, cos, abs, min, max, hypot, atan2, PI } = Math;
 const spokes = 32,
@@ -169,6 +170,17 @@ export function leafShapes() {
       g.computeVertexNormals();
       shapes[name + (kind === 'dome' ? 'Dome' : 'Tent')] = g;
       g.userData.coarse = coarseLeaf(p, kind);
+      if (adaptiveScenery) {
+        // In mixed-distance views retain every spoke, including the
+        // original outline and vein normals. Only skip interior rings.
+        const far = [];
+        for (let k = 0; k < spokes; k++) {
+          far.push(0, at(3, k + 1), at(3, k));
+          for (let j = 3; j < rings; j += 3)
+            far.push(at(j, k), at(j, k + 1), at(j + 3, k), at(j, k + 1), at(j + 3, k + 1), at(j + 3, k));
+        }
+        g.userData.distantIndices = Uint16Array.from(far);
+      }
     }
   }
 }

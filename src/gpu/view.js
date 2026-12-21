@@ -8,7 +8,7 @@ import { createHiZ } from './hiz.js';
 import { DRAW_WORDS } from './scene.js';
 import { afterOpening } from './visibility.js';
 import { hiddenPrint } from '../print-visibility.js';
-import { distantFigure } from '../figure-detail.js';
+import { distantEnough } from '../geometry-detail.js';
 
 // photography.js and mirrors.js resolve to 8-bit UNORM before the next
 // pass reads the image. Match their clipping, blending and quantization.
@@ -22,8 +22,8 @@ export function createView(state, id, width, height) {
   const buffer = (label, size, usage) => device.createBuffer({ label: id + ' ' + label, size, usage });
   const eye = id === 'eye', street = id === 'streetscape';
   const probe = street || id === 'garden' || id === 'mural';
-  const figureView = eye || id === 'west' || id === 'east' || id === 'wet';
-  const figureCenter = new Vector3();
+  const detailView = eye || id === 'west' || id === 'east' || id === 'wet';
+  const detailCenter = new Vector3(), instanceWorld = new Matrix4(), instanceSphere = new Sphere();
   const pipelines = eye ? programs.eye : programs;
   const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
   const sampleCount = eye && state.msaaEye && !pair ? 4 : 1;
@@ -153,7 +153,7 @@ export function createView(state, id, width, height) {
     }
     const key = phase + '-' + blend + '-' + room;
     let batch = tails.get(key);
-    if (!batch || batch.members.length === 32) {
+    if (!batch || batch.members.length >= 32) {
       batch = { members: [], phase, pipeline: pipelines[blend] };
       batches[phase].push(batch);
       tails.set(key, batch);
@@ -169,6 +169,55 @@ export function createView(state, id, width, height) {
   // its traversal, world bounds and packed records until eyeDetail()
   // changes counts and shapes. Eye and cube always use their own scene.
   const shared = eye || probe ? null : (state.mirrorList ??= { items: [], length: 0 });
+  // A few parked cars share each panel draw. The closest visible instance
+  // can require full detail even when the batch centre is far away.
+  function distantBatch(mesh, camera, focal, previous, error) {
+    const { geometry, count, userData } = mesh;
+    if (!geometry.boundingSphere) geometry.computeBoundingSphere();
+    for (let i = 0; i < count; i++) {
+      mesh.getMatrixAt(userData.slotOrder?.[i] ?? i, instanceWorld);
+      instanceWorld.premultiply(mesh.matrixWorld);
+      const scale = instanceWorld.getMaxScaleOnAxis();
+      instanceSphere.copy(geometry.boundingSphere);
+      instanceSphere.center.applyMatrix4(instanceWorld);
+      instanceSphere.radius *= scale;
+      if (!volume.intersectsSphere(instanceSphere)) continue;
+      detailCenter.copy(instanceSphere.center).applyMatrix4(camera.matrixWorldInverse);
+      if (!distantEnough(detailCenter, instanceSphere.radius, scale, focal, previous, error)) return false;
+    }
+    return true;
+  }
+
+  // Keep one stable indirect command beside the original draw. A dormant
+  // suffix is zeroed by the same inactive-record pass as a hidden mesh.
+  function splitDetail(rec, k, start) {
+    const { batch, row } = rec;
+    let far = rec.far;
+    if (!far) {
+      if (recordCount >= world.limit) throw Error('WebGPU view capacity exceeded');
+      far = rec.far = { row, batch, index: recordCount++ };
+      batch.members.splice(batch.members.indexOf(rec) + 1, 0, far);
+      batch.mask = batch.bundle = null;
+    }
+    if (far.paint !== rec.paint || far.program !== rec.program || (!firstInstance && far.start !== start))
+      batch.mask = batch.bundle = null;
+    far.paint = rec.paint;
+    far.program = rec.program;
+    far.start = start;
+    far.draw = rec.draw;
+    far.seen = frame;
+    const shape = rec.draw.shape;
+    const f = far.index * DRAW_WORDS;
+    data.copyWithin(f, k, k + DRAW_WORDS);
+    data[f] -= start;
+    data[k] = start;
+    data[f + 1] = shape.distantCount;
+    data[f + 2] = shape.distantBase;
+    data[f + 12] = start;
+    markDirty(rec);
+    markDirty(far);
+    active.push(far);
+  }
   function gather(mesh) {
     if (!mesh.material?.visible || mesh.count === 0) return;
     const i = shared.length++;
@@ -457,7 +506,7 @@ export function createView(state, id, width, height) {
           data[k + 3] = draw.vertexBase;
           floats.set(shape.bounds, k + 4);
           data[k + 7] = row.instanceBase;
-          data[k + 12] = shape.nVertices;
+          data[k + 12] = 0;
           data[k + 13] = mode;
           floats[k + 14] = u?.tiling?.value ?? 0;
           data[k + 15] =
@@ -516,15 +565,28 @@ export function createView(state, id, width, height) {
       }
       // Planar cameras share appearance records, but have different projected
       // errors. Restore the full range even for a mirror copying a distant draw.
-      if (shape.distantCount && row.mode === 8) {
-        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
-        const sphere = mesh.geometry.boundingSphere;
-        figureCenter.copy(sphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
-        const scale = mesh.matrixWorld.getMaxScaleOnAxis();
-        rec.distant = figureView && !state.fullFigures && range.start === 0 && n === shape.nIndices &&
-          distantFigure(figureCenter, sphere.radius * scale, scale, focal, rec.distant);
-        data[k + 1] = rec.distant ? shape.distantCount : n;
-        data[k + 2] = rec.distant ? shape.distantBase : shape.indexBase + range.start;
+      if (shape.distantCount && (row.mode === 8 || mesh.geometry.userData.sceneryError)) {
+        const whole = detailView && range.start === 0 && n === shape.nIndices;
+        if (row.mode === 8) {
+          if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+          const sphere = mesh.geometry.boundingSphere;
+          detailCenter.copy(sphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+          const scale = mesh.matrixWorld.getMaxScaleOnAxis();
+          rec.distant = whole && !state.fullFigures &&
+            distantEnough(detailCenter, sphere.radius * scale, scale, focal, rec.distant);
+        } else {
+          const error = mesh.geometry.userData.sceneryError;
+          rec.distant = whole && !state.fullScenery && batch.phase < 2 && mesh.isInstancedMesh && error &&
+            distantBatch(mesh, camera, focal, rec.distant, error);
+        }
+        const indices = rec.distant ? shape.distantCount : n;
+        const first = rec.distant ? shape.distantBase : shape.indexBase + range.start;
+        // Static records can otherwise stay cached through a level switch.
+        if (data[k + 1] !== indices || data[k + 2] !== first) {
+          data[k + 1] = indices;
+          data[k + 2] = first;
+          markDirty(rec);
+        }
       }
       if (batch.phase === 1 && program === pipelines.covered) batch.solidFrame = frame;
       if (rec.paint !== paint || rec.program !== program) {
@@ -547,6 +609,13 @@ export function createView(state, id, width, height) {
       }
       rec.draw = draw;
       active.push(rec);
+      // Leave magnified views on their original detail policy. Even the
+      // lowest zoom setting narrows the 66-degree eye to under 25 degrees.
+      if (shape.distantCount && eye && camera.fov >= 45 && !state.fullScenery && batch.phase < 2 && !draw.animated) {
+        const split = mesh.userData.fineCount;
+        if (split > 0 && split < count && range.start === 0 && n === shape.nIndices)
+          splitDetail(rec, k, split);
+      }
       if (!draw.animated || !wind) return;
       if (draw.windFrame !== frame) {
         draw.windFrame = frame;
@@ -596,7 +665,7 @@ export function createView(state, id, width, height) {
         pass.setBindGroup(1, paint);
         last = paint;
       }
-      if (!firstInstance) pass.setVertexBuffer(1, visible, 8 * row.instanceBase);
+      if (!firstInstance) pass.setVertexBuffer(1, visible, 8 * (row.instanceBase + (rec.start ?? 0)));
       pass.drawIndexedIndirect(commands, 20 * index);
     }
   }
@@ -888,7 +957,10 @@ export function createView(state, id, width, height) {
       const counts = new Uint32Array(recordCount);
       const meshes = detail ? [] : null;
       for (let i = 0; i < recordCount; i++) counts[i] = data[i * DRAW_WORDS];
-      if (detail) for (const rec of records) if (rec) meshes[rec.index] = rec.row.mesh;
+      if (detail) for (const rec of records) if (rec) {
+        meshes[rec.index] = rec.row.mesh;
+        if (rec.far) meshes[rec.far.index] = rec.row.mesh;
+      }
       return { counts, meshes };
     },
     get recordCount() {

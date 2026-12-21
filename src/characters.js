@@ -3,7 +3,7 @@
 import * as T from 'three';
 import { scene, eye, solids } from './render.js';
 import { trackFootfalls } from './footfalls.js';
-import { adaptiveFigures, distantIndices } from './figure-detail.js';
+import { adaptiveFigures, distantIndices } from './geometry-detail.js';
 
 import { portrait } from './faces.js';
 import { bindElbow, salHand } from './sal.js';

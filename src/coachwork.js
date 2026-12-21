@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { add, shapes, pi } from './render.js';
+import { adaptiveScenery, distantIndices, panelError } from './geometry-detail.js';
 
 // A station describes half the vehicle at one longitudinal position.
 // The commuter, the estate and the fastback can share stamped panels,
@@ -66,9 +67,11 @@ class Skin {
     this.position = [];
     this.uv = [];
     this.faces = [];
+    this.patches = [];
   }
   sheet(cols, rows, fn, reverse = false) {
     const base = this.position.length / 3;
+    if (adaptiveScenery) this.patches.push({ start: this.faces.length, vertex: base, cols, rows, reverse });
     for (let j = 0; j <= rows; j++)
       for (let i = 0; i <= cols; i++) {
         const u = i / cols,
@@ -109,6 +112,12 @@ class Skin {
     geo.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2));
     geo.setIndex(this.faces);
     geo.computeVertexNormals();
+    // Only fixed opaque shells. The hinged parts, lining and glass
+    // continue to use their original triangulation at every distance.
+    if (adaptiveScenery && /^shell-(painted|seal|polished)/.test(id)) {
+      geo.userData.distantIndices = distantIndices(geo, this.patches, panelError);
+      geo.userData.sceneryError = panelError;
+    }
   }
 }
 // The seams of Sal's kerb-side doors, front to back of the car's frame.

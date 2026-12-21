@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { add, box, solid, group, pi, canvas, shapes, ring, line } from './render.js';
 import { eased } from './edges.js';
+import { adaptiveScenery } from './geometry-detail.js';
 const { sin, cos } = Math;
 const tau = 2 * pi;
 const black = 0x171614,
@@ -23,6 +24,10 @@ function thinned(g, n, segments, rows) {
       index.push(a, b, a + 1, b + 1, a + 1, b);
     }
   far.setIndex(index);
+  // A mixed-distance draw already has the full wheel resident. Map the
+  // same far triangles back to those vertices, including the UV seam.
+  if (adaptiveScenery)
+    g.userData.distantIndices = Uint16Array.from(index, i => 2 * Math.floor(i / m) * n + rows[i % m]);
   for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) far.setAttribute(name, pick(g.attributes[name], size));
   return far;
 }

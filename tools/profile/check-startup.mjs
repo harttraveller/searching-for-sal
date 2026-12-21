@@ -60,6 +60,14 @@ function observe(scenario, unsupported) {
   }
   const device = GPUDevice.prototype, queue = GPUQueue.prototype;
   const loading = () => !!document.querySelector('#loading');
+  if (window.scheduler?.yield) {
+    boot.taskYields = 0;
+    const resume = scheduler.yield.bind(scheduler);
+    scheduler.yield = () => {
+      if (loading()) boot.taskYields++;
+      return resume();
+    };
+  }
   function wrap(proto, key, wrapper) {
     const original = proto[key];
     proto[key] = function (...args) {
@@ -218,6 +226,12 @@ try {
       assert.equal(status.boot.peakSubmits, 1);
       assert.ok(status.boot.peakImages > 0 && status.boot.peakImages <= 32);
       assert.deepEqual(status.contexts, ['webgpu']);
+      // A simulated Windows prompt should retain timer pacing, even on
+      // a browser supporting task yields. Never skip a queue drain.
+      if (scenario === 'limited') assert.equal(status.boot.taskYields ?? 0, 0);
+      if (scenario === 'native' && status.boot.taskYields !== undefined && process.platform !== 'win32') {
+        assert.ok(status.boot.taskYields > 0 && status.boot.taskYields <= status.boot.drains);
+      }
       if (scenario === 'limited') {
         assert.deepEqual(await page.evaluate(() => [salGPU.canvas.width, salGPU.canvas.height]), [1280, 720]);
       } else if (scenario === 'native') {

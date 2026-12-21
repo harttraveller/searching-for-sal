@@ -191,6 +191,7 @@ export function createScene(device, scene) {
     if (!o.isMesh) return;
     total += o.instanceMatrix?.count ?? 1;
     batchCount++;
+    if (o.geometry?.userData?.coarse && o.geometry.userData.distantIndices && o.instanceMatrix) batchCount++;
     countGeom(o.geometry);
   });
   const index16 = maxShapeVerts <= 65535;

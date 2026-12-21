@@ -3,6 +3,7 @@
 // a shorter prefix without a second upload. Repartition only on movement.
 import * as T from 'three';
 import { registerPanel, registerPrint } from './print-visibility.js';
+import { adaptiveScenery } from './geometry-detail.js';
 
 const clipped = [],
   covered = [],
@@ -364,6 +365,24 @@ function sort(g, p, pixels, indirect) {
   g.farEnough = farEnough;
   g.near = end;
   g.mirror = front;
+  // A nearby wheel or fallen leaf used to keep the entire street's batch
+  // at full detail. Find a contiguous distant suffix in the existing order.
+  // Never reorder for this split. The mirrors still need their own prefix,
+  // and shader depth bias depends on the logical slot. The camera anchor
+  // can move 0.326 m between sorts, inside the usual 0.58 m allowance.
+  if (adaptiveScenery && g.mine && order) {
+    let split = end;
+    if (!coarseNear) {
+      const threshold = pixels * Math.max(0.047, g.fine);
+      while (split > 0) {
+        const k = 4 * order[split - 1];
+        const x = limits[k] - p.x, y = limits[k + 1] - p.y, z = limits[k + 2] - p.z;
+        if (x * x + y * y + z * z < (0.58 + limits[k + 3] * threshold) ** 2) break;
+        split--;
+      }
+    }
+    g.fineCount = split;
+  }
 }
 // Moving parts keep their places in the buffer, so a moving batch is drawn
 // whole or not at all. Its sphere (render.js, stray) holds every part
@@ -425,6 +444,7 @@ function applyEye(g, lean) {
     return;
   }
   g.mesh.count = g.out ? 0 : g.near;
+  if (g.mine) g.mesh.userData.fineCount = slim.on && g.mesh.userData.slotOrder ? g.fineCount : undefined;
   const simple = slim.on || !g.mine ? g.simple : null;
   g.mesh.geometry =
     slim.on && g.far && g.farEnough ? g.far : simple && (slim.on ? g.coarseNear : g.coarseEnough) ? simple : g.source;

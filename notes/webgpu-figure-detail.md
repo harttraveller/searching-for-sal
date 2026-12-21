@@ -1,8 +1,8 @@
 # Adaptive character geometry · 21 December 2026
 
-**Experiment #4 is ready for playtesting on `codex/perceptually-adaptive-geometry`, based on `codex/webgpu` at `64faeb9`.** The 1080p street sample saved about 510,000 triangles per frame across the main camera and reflections. A warmed-up comparison went from **54.03 to 55.13 FPS** across three legs. The counts improved consistently. The frame-rate gain was small and varied by run. A steady 60 FPS remains open.
+**Experiment #4 was approved in playtesting and merged into `codex/webgpu` at `1a601e5`.** The original comparison used `64faeb9` as the control. The 1080p street sample saved about 510,000 triangles per frame across the main camera and reflections. A warmed-up comparison went from **54.03 to 55.13 FPS** across three legs. The counts improved consistently. The frame-rate gain was small and varied by run. A steady 60 FPS remains open.
 
-The branch is unmerged. This first pass covers people. Scenery keeps its existing detail rules. The main tradeoffs are 3.71 MiB of extra GPU memory and small changes to distant silhouettes. See the [comparison crops](#crops-at-native-resolution) before deciding.
+This first pass covers people. The [scenery experiment](webgpu-scenery.md) follows separately. The main tradeoffs are 3.71 MiB of extra GPU memory and small changes to distant silhouettes. See the [comparison crops](#crops-at-native-resolution).
 
 ## What to look for
 
@@ -14,7 +14,7 @@ Open [the game](../index.html) and press **L** during play. The game starts with
 
 ## What changed
 
-For selected regular patches of clothing, hair, faces and rounded parts, the [geometry builder](../src/figure-detail.js) creates a second triangle list using the original vertices. It retains the original normals, colours, UVs, paint and animation. Each omitted row or column must pass a 1.6 mm local error test on its vertices and diagonal crossings. The latter catches twisted panels with straight edges. The code keeps the endpoints and wrap seam, skips meshes under 500 triangles and discards alternatives that save less than 20%. Irregular details keep their triangles. Sal, picking and shadows use the original geometry.
+For selected regular patches of clothing, hair, faces and rounded parts, the [geometry builder](../src/geometry-detail.js) creates a second triangle list using the original vertices. It retains the original normals, colours, UVs, paint and animation. Each omitted row or column must pass a 1.6 mm local error test on its vertices and diagonal crossings. The latter catches twisted panels with straight edges. The code keeps the endpoints and wrap seam, skips meshes under 500 triangles and discards alternatives that save less than 20%. Irregular details keep their triangles. Sal, picking and shadows use the original geometry.
 
 The [renderer](../src/gpu/view.js) estimates how large a 3.2 mm local displacement could look from each camera. It uses the nearest depth of the bounding sphere, off-axis position, object scale, field of view and viewport. It selects the shorter list below 0.32 pixels and restores the full one at 0.40 pixels. The gap reduces repeated switches. This estimates position error. A small shift can still change which surface covers a pixel or how a highlight looks.
 

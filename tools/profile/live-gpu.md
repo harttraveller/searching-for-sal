@@ -45,6 +45,18 @@ node tools/profile/live-diff.mjs .local/figures-full .local/figures-adaptive
 
 Check the street and 9× portraits at every size. Inspect both canvas and screen differences around hair, clothes and reflected silhouettes. Repeat with [figure-walk.json](figure-walk.json), 18 frames and a 75 ms step for an approach and two low-light window pans. Use fresh output directories. For timings, omit `--capture-only` and use `--views street,walk,street-repeat --frames 180 --step-ms 16.666667`. Measure `--gpu-meter` on separate runs. The [experiment report](../../notes/webgpu-figure-detail.md) explains how to interpret the triangle counts.
 
+## Compare scenery detail
+
+Press **K** while playing to switch the new scenery rules off or on. **L** controls characters independently. Loading with `?fullScenery` selects the original scenery and skips the new lists and the K shortcut. The original game already reduced detail for some distant shapes.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 4 --views tools/profile/scenery.json --capture-only --full-scenery --out .local/scenery-original
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 4 --views tools/profile/scenery.json --capture-only --out .local/scenery-adaptive
+node tools/profile/live-diff.mjs .local/scenery-original .local/scenery-adaptive
+```
+
+The [scenery route](scenery.json) looks down the parked rows from all four heights, then repeats at 9×. It also visits a cab door and wheel, shop windows, wet paving and two other vehicle styles. Check the [ground route](ground.json) separately at 720p with six frames. To measure performance, omit `--capture-only` and use `--views street,walk,street-repeat --frames 180`. Run `--gpu-meter` separately. Use fresh directories each time. One mesh can produce two indirect commands, so sum both counts by mesh and camera when checking which instances survived. See the [measurements](../../notes/webgpu-scenery.md).
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

@@ -1,6 +1,8 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Experiment #4, 21 December.** [Adaptive character geometry](webgpu-figure-detail.md) is on `codex/perceptually-adaptive-geometry` for playtesting. The 1080p street sample drew 9.3% fewer triangles. Use **L** to compare with full figure detail. The [visual comparisons](webgpu-figure-detail.md#visual-checks) cover all four sizes. Merge pending.
+**Scenery experiment #4, 21 December.** [Adaptive cars, wheels and leaf litter](webgpu-scenery.md) is on `codex/adaptive-scenery` for playtesting. The 1080p street sample drew 3.1% fewer triangles. **K** compares the scenery rules. The [separate loading change](webgpu-scenery.md#loading) saved about two seconds on this Mac. Both changes await review.
+
+**Character geometry #4, 21 December.** [Adaptive character geometry](webgpu-figure-detail.md) was approved in playtesting and merged into `codex/webgpu` at `1a601e5`. The 1080p street sample drew 9.3% fewer triangles. Use **L** to compare with full figure detail. The [visual comparisons](webgpu-figure-detail.md#visual-checks) cover all four sizes.
 
 **Current development branch, 21 December.** On `codex/webgpu`, the [longer street walk](webgpu-street-pacing.md) exposed two expensive paper redraws and a burst of texture uploads after a turn. The worst gap on the walking leg fell from 127–132 ms to 28.8 ms at 1080p on the M2 Max. The first camera jump remains slow. See the [next priorities](webgpu-street-pacing.md#next-priorities).
 

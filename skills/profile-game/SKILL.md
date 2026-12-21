@@ -59,6 +59,8 @@ Use `node tools/profile/live-gpu.mjs --modes prepass --capture-only --frames 6 -
 
 For adaptive character geometry, [compare figure detail](../../tools/profile/live-gpu.md#compare-figure-detail) with and without `--full-geometry`. Check the 9× portraits at all four heights, approach the walkers and inspect the shop windows at night. Measure triangles in the main view and reflections separately.
 
+For [scenery comparisons](../../tools/profile/live-gpu.md#compare-scenery-detail), keep figure detail fixed and use `--full-scenery` as the control. Compare the parked cars, shop windows and ground at all sizes and at 9×. Sum the near and distant draws for split batches before comparing visible instance counts.
+
 Use `node tools/profile/live-diff.mjs "$BEFORE" "$AFTER"` for two saved WebGPU capture directories. Add `--from webgl` when the baseline is an archived WebGL capture. The game has no WebGL fallback. Add `--exact` to fail on any changed pixel. Verify the paired flags and retain the per-frame counts in the report.
 
 Require a complete replay with matching controls, quality and dimensions. Repeat the unchanged control to measure variation. Check both canvas and screen for every step. Compare `inspect` for WebGPU work counts. Report [differences in both images](../../tools/profile/live-gpu.md#check-pixels-separately) even if the CLI succeeds. Reserve pixel identity for the tested pairs with zero differences throughout. Use a WebGL reference for any claim of parity with the original renderer.

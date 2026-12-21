@@ -38,7 +38,7 @@ struct Draw {
   count: u32, n: u32, first: u32, vertex: u32,
   center: vec3f, base: u32,
   extent: vec3f, wind: u32,
-  stride: u32, mode: u32, tile: f32, flags: u32,
+  start: u32, mode: u32, tile: f32, flags: u32,
   paper: vec4f, ink: vec4f,
 }
 @group(0) @binding(0) var<uniform> camera: Camera;
@@ -131,7 +131,10 @@ fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lan
   let id = activeList[group.x];
   if (lane == 0u) { sharedDraw = draws[id]; }
   let d = workgroupUniformLoad(&sharedDraw);
-  let first = select(0u,d.base,(camera.controls.z & 1u) != 0u);
+  // A second detail level can own the tail of this mesh's slots.
+  // Order entries remain relative to the original base, not this range.
+  let rangeBase = d.base + d.start;
+  let first = select(0u,rangeBase,(camera.controls.z & 1u) != 0u);
   // A room may disappear while another member of its bundle stays active.
   // Clear its previous command before either pass, even if its flags are zero.
   if (d.count == 0u) {
@@ -143,7 +146,7 @@ fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lan
   if (useDepth && blocker != (camera.controls.y == 0u)) { return; }
   var total = 0u;
   for (var i = 0u; i < d.count; i += 64u) {
-    let slot = d.base+i+lane;
+    let slot = rangeBase+i+lane;
     let live = i+lane < d.count && keep(d,slot,useDepth && !blocker);
     let halfId = lane >> 5u;
     let mask = 1u << (lane & 31u);
@@ -156,7 +159,7 @@ fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lan
     if (live) {
       let rank = select(0u,countOneBits(a),halfId != 0u) +
         countOneBits(select(a,b,halfId != 0u) & (mask-1u));
-      visible[d.base+total+rank] = packVisible(d.base+order[slot],id,i+lane);
+      visible[rangeBase+total+rank] = packVisible(d.base+order[slot],id,d.start+i+lane);
     }
     total += countOneBits(a)+countOneBits(b);
     workgroupBarrier();

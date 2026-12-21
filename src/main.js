@@ -1220,6 +1220,9 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyL' && window.salGPU?.toggleFigureDetail) {
     notify(window.salGPU.toggleFigureDetail() ? 'Adaptive figure detail' : 'Full figure detail', 1400);
   }
+  if (e.code === 'KeyK' && window.salGPU?.toggleSceneryDetail) {
+    notify(window.salGPU.toggleSceneryDetail() ? 'Adaptive scenery' : 'Original scenery', 1400);
+  }
   if (e.code === 'KeyP') {
     setPixelArt(!pixelArt.enabled);
     notify(pixelLabel(), 1300);

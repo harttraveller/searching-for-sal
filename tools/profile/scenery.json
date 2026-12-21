@@ -1,0 +1,20 @@
+[
+  {"name":"cars-full","x":6.44,"z":11.3,"yaw":0.12,"pitch":-0.13,"n":0,"level":-0.12,"pan":0.29},
+  {"name":"cars-34cm","x":6.44,"z":11.3,"yaw":0.12,"pitch":0.07,"n":1,"level":-0.12,"pan":0.29},
+  {"name":"cars-7cm","x":6.44,"z":11.3,"yaw":0.12,"pitch":0.112,"n":2,"level":-0.12,"pan":0.29},
+  {"name":"cars-8mm","x":6.44,"z":11.3,"yaw":0.12,"pitch":0.121,"n":3,"level":-0.12,"pan":0.29},
+  {"name":"cab-9x-full","x":6.44,"z":11.3,"yaw":0.144,"pitch":-0.031,"n":0,"level":-0.12,"zoom":2,"pan":0.015},
+  {"name":"cab-9x-34cm","x":6.44,"z":11.3,"yaw":0.144,"pitch":0.055,"n":1,"level":-0.12,"zoom":2,"pan":0.015},
+  {"name":"cab-9x-7cm","x":6.44,"z":11.3,"yaw":0.144,"pitch":0.07,"n":2,"level":-0.12,"zoom":2,"pan":0.015},
+  {"name":"cab-9x-8mm","x":6.44,"z":11.3,"yaw":0.144,"pitch":0.074,"n":3,"level":-0.12,"zoom":2,"pan":0.015},
+  {"name":"cab-door","x":2.45,"z":-4.14,"yaw":-1.31,"pitch":-0.39,"n":0,"level":-0.12,"pan":0.54},
+  {"name":"cab-sidewall","x":2.6,"z":-2.686,"yaw":-1.39,"pitch":0.02,"n":1,"level":-0.12,"pan":0.32},
+  {"name":"cab-ground","x":2.6,"z":-2.686,"yaw":-1.4,"pitch":0.84,"n":2,"level":-0.12,"pan":0.32},
+  {"name":"cab-trim","x":2.6,"z":-2.686,"yaw":-1.4,"pitch":0.86,"n":3,"level":-0.12,"pan":0.32},
+  {"name":"window-west","x":-3.21,"z":9.43,"yaw":1.35,"pitch":-0.09,"n":0,"level":0,"pan":0.8},
+  {"name":"window-east","x":14.74,"z":0.23,"yaw":-1.23,"pitch":-0.095,"n":0,"level":0,"pan":0.72,"hour":21},
+  {"name":"wet-night","x":0.2,"z":9.45,"yaw":-0.2,"pitch":-0.23,"n":0,"level":0,"pan":0.65,"hour":20.7},
+  {"name":"along-curb","x":1.39,"z":5.4,"yaw":-0.38,"pitch":-0.113,"n":0,"level":0,"pan":-0.33,"walk":true,"hour":12.5},
+  {"name":"cherry","x":6.2,"z":7.19,"yaw":-1.17,"pitch":-0.26,"n":0,"level":-0.12,"pan":0.7},
+  {"name":"estate","x":2.05,"z":-9.7,"yaw":-1.3,"pitch":0.53,"n":2,"level":-0.12,"pan":0.65}
+]

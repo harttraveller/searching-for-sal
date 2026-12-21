@@ -3,6 +3,35 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import { distanceGroups, reflectedDetail, eyeDetail, allDetail, slim, streetSeen } from '../src/visibility.js';
 
+test('a mixed batch keeps nearby slots, zoom restores the tail and the mirror prefix is stable', () => {
+  const eye = new T.PerspectiveCamera(66);
+  const g = new T.BoxGeometry(0.1, 0.01, 0.1);
+  g.userData.coarse = new T.PlaneGeometry(0.1, 0.1);
+  const mesh = new T.InstancedMesh(g, new T.MeshBasicMaterial(), 4);
+  const depths = [12, 1, 3, 9];
+  depths.forEach((z, i) => {
+    mesh.setMatrixAt(i, new T.Matrix4().makeTranslation(0, 0, -z));
+    mesh.setColorAt(i, new T.Color(i, 0, 0));
+  });
+  distanceGroups(mesh, 'testLeaf', 'petal', false);
+  const original = mesh.instanceMatrix.array.slice();
+  for (const fov of [66, 12, 66]) {
+    eye.fov = fov;
+    reflectedDetail(eye, 1080, true, true);
+    assert.equal(mesh.count, 2);
+    assert.equal(mesh.geometry, g.userData.coarse);
+    const order = [...mesh.userData.slotOrder];
+    assert.deepEqual(order.slice(0, 2).sort(), [1, 2]);
+    eyeDetail();
+    assert.equal(mesh.count, 4);
+    assert.equal(mesh.geometry, g);
+    assert.equal(mesh.userData.fineCount, fov === 66 ? 2 : 4);
+    assert.deepEqual([...mesh.userData.slotOrder], order);
+    assert.deepEqual(mesh.instanceMatrix.array, original);
+    allDetail();
+  }
+});
+
 test('empty batches hide only for the relevant view and recover even after a skipped pass', () => {
   const eye = new T.PerspectiveCamera(66);
   function batch(z, room, mode) {
