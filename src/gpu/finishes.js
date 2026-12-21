@@ -52,6 +52,17 @@ export function fullCoverage(mode, flags, map, ink) {
   return !!(flags & timber) || !map || map.userData?.opaque === true;
 }
 
+// Road, pavement and slabs can have grate and mail openings even with
+// opaque stock. The depth pass must still run checkOpenings, but can
+// defer every texture read to the color pass for these materials.
+export const deferFinish = 1 << 28;
+export function opaqueAfterOpenings(mode, flags, map) {
+  if (mode !== 1 && mode !== 23) return false;
+  if ((flags & (1 | 4 | oneSided)) || map?.userData?.opaque !== true) return false;
+  const kind = (flags >> 20) & 31;
+  return kind === 0 || (mode === 1 && kind === kinds.TAR);
+}
+
 export const finishesWGSL = `
 override fullCoverage: bool = false;
 @group(0) @binding(19) var reliefMap: texture_2d<f32>;

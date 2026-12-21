@@ -88,6 +88,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
     await checkpoint('Reflection cameras');
     const views = {};
     Object.assign(state, {
+      originalVisibility: new URLSearchParams(location.search).has('originalVisibility'),
       pairedEye,
       msaaEye,
       device,
@@ -353,6 +354,10 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       finishStartup,
       inspect,
       setMode,
+      toggleVisibility() {
+        state.originalVisibility = !state.originalVisibility;
+        return !state.originalVisibility;
+      },
       toggleIncrementalLighting() {
         temporal?.invalidate();
         return (incremental = !incremental);

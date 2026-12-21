@@ -1,6 +1,6 @@
 # Incremental lighting and shadows · 21 December 2026
 
-**Playtest on `codex/incremental-lighting`.** This branch starts at the approved #6 merge on `codex/webgpu` (`b41f40c`). Both #5 image experiments remain on hold.
+**Approved and merged** into `codex/webgpu` at `19900be` after playtesting on `codex/incremental-lighting`. The trial started at the approved #6 merge (`b41f40c`). Both #5 image experiments remain on hold.
 
 **The benefit is concentrated in turns while the sun is moving quickly.** With frequent shadow updates, sunset street performance rose from 54.5 to 58.3 FPS. The three accelerated views had 12 frame intervals longer than 20 ms, down from 28. Ordinary street movement remained near 60 FPS on this Mac. A 48.7 ms gap in the first ordinary street run still missed the target.
 

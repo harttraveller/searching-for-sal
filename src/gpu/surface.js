@@ -10,7 +10,7 @@ import { streetscapeWGSL } from './streetscape.js';
 import { nativeSunWGSL } from './native-sun.js';
 import { tinyLightWGSL, tinyWGSL } from './tiny.js';
 import { glassWGSL } from './glass.js';
-import { finishesWGSL } from './finishes.js';
+import { deferFinish, finishesWGSL } from './finishes.js';
 import { belowWGSL } from './below.js';
 import { roadWGSL } from './road.js';
 import { actorWGSL } from './actors.js';
@@ -539,6 +539,7 @@ export const surface =
   if (d.mode==8u) { _=actorFragment(v,d); return; }
   if ((d.flags&4u)!=0u) { _=passage(v,d,front); return; }
   if (v.point.y<.001 || d.mode==23u) {checkOpenings(v.point,d.mode);}
+  if ((camera.controls.z & 4u)!=0u && (d.flags & ${deferFinish}u)!=0u) {return;}
   let dist=length(v.point-camera.eye.xyz);
   let f=readFinish(v,d,front,dist);
   if (d.mode==30u && f.kind!=3u && f.kind!=8u && f.kind!=9u && dist>3.5) {discard;}

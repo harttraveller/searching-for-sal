@@ -11,6 +11,8 @@ export const INSTANCE_FLOATS = 16,
   VERTEX_FLOATS = 8,
   DRAW_WORDS = 24;
 export const NONE = 0xffffffff;
+// Stop a single group from serially scanning a whole city block.
+export const VISIBILITY_RANGE = 2048;
 export const modes = {
   ...belowModes,
   ...tinyModes,
@@ -190,7 +192,7 @@ export function createScene(device, scene) {
   scene.traverse((o) => {
     if (!o.isMesh) return;
     total += o.instanceMatrix?.count ?? 1;
-    batchCount++;
+    batchCount += Math.max(1, Math.ceil((o.instanceMatrix?.count ?? 1) / VISIBILITY_RANGE));
     if (o.geometry?.userData?.coarse && o.geometry.userData.distantIndices && o.instanceMatrix) batchCount++;
     countGeom(o.geometry);
   });

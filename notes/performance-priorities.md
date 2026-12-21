@@ -1,6 +1,8 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Incremental lighting #7, 21 December.** [Shadow updates and reflection comparisons](webgpu-incremental-lighting.md) are ready for playtesting on `codex/incremental-lighting`. Press **J** to compare during a turn near sunrise or sunset. The accelerated sunset street replay improved from 54.5 to 58.3 FPS. The ordinary street replay was already near 60.
+**GPU visibility and deferred material evaluation #8, 21 December.** [Profiling and visual checks](webgpu-visibility.md) cover the first trial on `codex/gpu-visibility`. The paired street route improved from 53.94 to 54.58 FPS. Both turns improved, though the walking leg was slightly slower. Awaiting playtesting. Press **O** to compare.
+
+**Incremental lighting #7, 21 December.** [Shadow updates and reflection comparisons](webgpu-incremental-lighting.md) were approved in playtesting and merged into `codex/webgpu` at `19900be`. Press **J** to compare during a turn near sunrise or sunset. The accelerated sunset street replay improved from 54.5 to 58.3 FPS. The ordinary street replay was already near 60.
 
 **Adaptive shading #6, 21 December.** [Timing and visual comparisons](webgpu-shading.md) cover the street, shopfronts, the return to full detail and all four sizes. Approved in playtesting and merged into `codex/webgpu` at `b41f40c`. Press **I** to compare.
 

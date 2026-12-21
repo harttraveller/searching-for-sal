@@ -31,6 +31,7 @@ const { values } = parseArgs({
     msaa: { type: 'boolean' },
     'full-reflections': { type: 'boolean' },
     'full-geometry': { type: 'boolean' },
+    'original-visibility': { type: 'boolean' },
     'full-lighting': { type: 'boolean' },
     'full-shading': { type: 'boolean' },
     'full-scenery': { type: 'boolean' },
@@ -39,7 +40,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--full-scenery] [--full-shading] [--full-lighting] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--full-scenery] [--full-shading] [--full-lighting] [--original-visibility] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--opening-turn runs one prepass lap from spawn, 8 stationary frames then a full turn. Defaults to 240 frames at 16.666667 ms. Omit --views.');
@@ -47,6 +48,7 @@ if (values.help) {
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
   console.log('--full-geometry disables adaptive figure detail for baseline comparisons.');
+  console.log('--original-visibility restores the preceding whole-list dispatch and depth materials.');
   console.log('--full-lighting disables sun draw caching and invalidates reflections on sun uploads. Moving shadow fixes stay active.');
   console.log('--full-shading keeps the eye at display resolution during movement.');
   console.log('--full-scenery uses the original scenery detail levels and leaves figure detail unchanged.');
@@ -139,6 +141,7 @@ const report = {
   msaa: !!values.msaa,
   fullReflections: !!values['full-reflections'],
   fullGeometry: !!values['full-geometry'],
+  originalVisibility: !!values['original-visibility'],
   fullLighting: !!values['full-lighting'],
   fullShading: !!values['full-shading'],
   fullScenery: !!values['full-scenery'],
@@ -180,6 +183,7 @@ async function setup(page, mode) {
   if (values.paired && mode !== 'webgl') params.push('paired');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   if (values['full-geometry'] && mode !== 'webgl') params.push('fullGeometry');
+  if (values['original-visibility'] && mode !== 'webgl') params.push('originalVisibility');
   if (values['full-lighting'] && mode !== 'webgl') params.push('fullLighting');
   if (values['full-shading'] && mode !== 'webgl') params.push('fullShading');
   if (values['full-scenery'] && mode !== 'webgl') params.push('fullScenery');
@@ -313,6 +317,7 @@ function render(mode, pan, n, timed, stepMs, view, still, stop) {
           : {
               uploaded, viewBytes, recorded, commands, bundles, sunMs, windVertices, mipPasses,
               streetscape: stats.streetscape, reused: stats.reused, shading: stats.shading, sunlight: stats.sunlight,
+              visibility: stats.visibility,
             },
       );
       prior = stats.frame;

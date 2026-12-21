@@ -88,6 +88,24 @@ The first timing run uses a normal simulation step. The second accelerates sunri
 
 In `counters[i]`, `sunMs` measures CPU work, `sunlight.lists` counts submitted lists, and `sunlight.published` marks a completed map. Check that `reused` is empty on publication. `sunlight.saved` and `recorded` count cached and freshly encoded indexed draws. The GPU still draws both. Compare capture directories with `node tools/profile/live-diff.mjs BEFORE_DIR AFTER_DIR`. Inspect moving reflections, the stop after step 73, the six-face dusk transition and all three smaller sizes. Also check the workbench with the lighting replay below.
 
+## Compare visibility and deferred material evaluation
+
+Press **O** in the playable build to switch the scheduling of visibility work and the treatment of opaque floors and roads during depth rendering. Load `?originalVisibility` to start with the old behavior. This leaves the approved figure, scenery, shading, reflection and lighting policies in place.
+
+Run each command with and without `--original-visibility`. Use separate fresh pages and compare the same mode, resolution and replay on both sides. Repeat the first two runs with `--gpu-meter` for timestamp coverage. Use unmetered runs to judge frame pacing.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views street,walk,street-repeat --frames 180
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/movement.json --frames 180
+node tools/profile/live-gpu.mjs --modes direct,prepass --size 1280x720 --step-ms 16.666667 --views tools/profile/cameras.json --frames 4 --capture-only
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/figure-detail.json --frames 4 --capture-only
+node tools/profile/live-gpu.mjs --modes prepass --size 1280x720 --step-ms 16.666667 --views tools/profile/mail.json --frames 5 --capture-only
+```
+
+In `counters[i].visibility`, `groups` counts dispatched workgroups and `wholeListGroups` gives the cost of dispatching that frame's entire list once per phase, including any split ranges. `small` counts commands packed into independent lanes, including clears. `deferred` counts submitted depth draws eligible to skip finish evaluation after the opening test. None of these counters measures shaded pixels.
+
+Compare captures using `node tools/profile/live-diff.mjs BEFORE_DIR AFTER_DIR`. Add `--from direct --to direct` for the diagnostic path. In each view compare `inspect` instances and triangles. The main camera can report different call counts because a large object group now uses several consecutive indirect draws. Check overlapping surfaces, zoomed lettering, the grates, mail passages, ground closeups, cast shadows and moving foliage. See the [#8 report](../../notes/webgpu-visibility.md) for the complete matrix.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

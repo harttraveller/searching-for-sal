@@ -3,7 +3,7 @@ import { afterOpening } from '../src/gpu/visibility.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from 'three';
-import { createScene, DRAW_WORDS } from '../src/gpu/scene.js';
+import { createScene, DRAW_WORDS, VISIBILITY_RANGE } from '../src/gpu/scene.js';
 import { registerPrint } from '../src/print-visibility.js';
 import { createView, depthFormat, encodeViews, format } from '../src/gpu/view.js';
 
@@ -101,6 +101,7 @@ function stage(t, firstInstance = true) {
       writeBuffer(buffer, offset, data, start = 0, n = data.length - start) {
         assert.ok(offset + n * 4 <= buffer.size);
         if (buffer.label.endsWith(' draws')) uploads.push(n * 4);
+        if (buffer.label.endsWith(' active')) buffer.ids = data.slice(start, start + n);
         if (buffer.label.endsWith(' camera')) {
           response = [...data.subarray(32, 36)];
           buffer.screen = [...data.subarray(88, 90)];
@@ -124,9 +125,14 @@ function stage(t, firstInstance = true) {
         end: noop,
         dispatchWorkgroups(count) {
           if (!visibility) return;
-          dispatches.push(count);
-          const [mode, phase] = bindings[0].buffer.controls;
-          events.push(['visibility', mode, phase]);
+          const [x, y] = bindings[0].buffer.controls;
+          const small = x >>> 2, start = y >>> 1;
+          const size = small + count - Math.ceil(small / 64);
+          assert.ok(size > 0 && count > 0);
+          const ids = [...bindings[7].buffer.ids.slice(start, start + size)];
+          assert.equal(ids.length, size);
+          dispatches.push({ count, ids, small, phase: y & 1 });
+          events.push(['visibility', x & 3, y & 1]);
         },
       };
     },
@@ -209,11 +215,24 @@ function stage(t, firstInstance = true) {
     const bytes = v.metaBytes,
       count = v.dispatchCount;
     assert.equal(uploads.splice(0).reduce((a, b) => a + b, 0), bytes);
-    assert.deepEqual(dispatches.splice(0), !count ? [] : ['hiz', 'prepass'].includes(state.mode) ? [count, count] : [count]);
+    const work = dispatches.splice(0);
+    const hierarchical = ['hiz', 'prepass'].includes(state.mode);
+    if (hierarchical && !state.originalVisibility) {
+      const ids = work.flatMap((pass) => pass.ids);
+      assert.equal(ids.length, count);
+      assert.equal(new Set(ids).size, count);
+      for (const { ids, phase, small } of work) {
+        for (const [lane, id] of ids.entries()) {
+          const k = id * DRAW_WORDS;
+          assert.equal(phase, !v.data[k] || (v.data[k + 15] & 2) ? 0 : 1);
+          assert.equal(lane < small, v.data[k] <= 4);
+        }
+      }
+    } else assert.deepEqual(work.map((d) => d.count), !count ? [] : hierarchical ? [count, count] : [count]);
     const draws = passes.flatMap((p) => p.calls.map((c) => [c.offset, c.base]));
     assert.equal(stats.commands, draws.length);
     assert.equal(stats.bundles, passes.flatMap((p) => p.bundles).length);
-    return { draws, stats, response, passes: passes.splice(0), events: events.splice(0) };
+    return { draws, stats, response, passes: passes.splice(0), events: events.splice(0), work };
   }
   return { state, world, view, mesh, run, common, camera };
 }
@@ -303,6 +322,91 @@ test('a one-command arena fits a high scene ID and rejects a second distinct rec
   mesh(1, true);
   assert.throws(() => run(eye, 3), /view capacity/);
   assert.equal(eye.recordCount, 1);
+});
+
+test('visibility packs partial groups separately per phase and clears hidden commands before depth', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  const eye = view('eye');
+  const detail = Array.from({ length: 65 }, () => mesh(4));
+  mesh(5);
+  mesh(3).name = 'box:white:slab:street';
+  mesh(9).name = 'box:white:slab:street';
+  const first = run(eye, 1);
+  assert.deepEqual(first.work.map((p) => p.count), [2, 3]);
+  assert.deepEqual(first.stats.visibility, { wholeListGroups: 136, groups: 5, small: 66, deferred: 0 });
+  detail[0].visible = false;
+  const second = run(eye, 2);
+  assert.ok(second.work[0].ids.includes(0));
+  assert.deepEqual(second.work.map((p) => p.count), [2, 2]);
+  state.originalVisibility = true;
+  assert.deepEqual(run(eye, 3).work.map((p) => p.count), [67, 67]);
+  state.originalVisibility = false;
+  detail[0].visible = true;
+  assert.deepEqual(run(eye, 4).draws, first.draws);
+});
+
+for (const firstInstance of [false, true]) {
+  test(`large eye batches preserve physical offsets and clear inactive tails, firstInstance=${firstInstance}`, (t) => {
+    const { state, view, mesh, run } = stage(t, firstInstance);
+    state.mode = 'prepass';
+    const eye = view('eye'), west = view('west');
+    const n = VISIBILITY_RANGE, total = 2 * n + 3, boxes = mesh(total);
+    const first = run(eye, 1);
+    assert.equal(first.stats.instances, total);
+    assert.deepEqual([...eye.inspectDraws(false).counts], [n, n, 3]);
+    assert.deepEqual(eye.inspectDraws(true).meshes, [boxes, boxes, boxes]);
+    assert.deepEqual([0, 1, 2].map((i) => eye.data[i * DRAW_WORDS + 12]), [0, n, 2 * n]);
+    const base = eye.data[7];
+    for (const [offset, vertex] of first.draws)
+      assert.equal(vertex, firstInstance ? 0 : 8 * (base + offset / 20 * n));
+    run(west, 1);
+    assert.deepEqual([...west.inspectDraws(false).counts], [total]);
+    boxes.count = n;
+    assert.deepEqual(run(eye, 2).draws, first.draws);
+    assert.deepEqual([...eye.inspectDraws(false).counts], [n, 0, 0]);
+    boxes.count = total;
+    assert.equal(run(eye, 3).stats.instances, total);
+    state.originalVisibility = true;
+    run(eye, 4);
+    assert.deepEqual([...eye.inspectDraws(false).counts], [total, 0, 0]);
+    state.originalVisibility = false;
+    run(eye, 5);
+    assert.deepEqual([...eye.inspectDraws(false).counts], [n, n, 3]);
+  });
+}
+
+test('extra ranges never push the last mesh of a room behind another room', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  const eye = view('eye');
+  mesh(VISIBILITY_RANGE + 1).name = 'box:white:lit:a';
+  for (let i = 0; i < 30; i++) mesh().name = 'box:white:lit:a';
+  mesh().name = 'box:white:lit:b';
+  mesh().name = 'box:white:lit:a';
+  const { passes } = run(eye, 1);
+  // The first source owns slots 0 and 1. B arrives before A's final
+  // source, but the entire first room still draws before B.
+  assert.deepEqual(passes[1].calls.slice(-2).map((c) => c.offset / 20), [33, 32]);
+});
+
+test('a cached ground draw reevaluates eligibility when texture coverage changes', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  state.mode = 'prepass';
+  const eye = view('eye'), ground = mesh();
+  state.pipelines.road = 'road';
+  ground.name = 'box:stone:ground:street';
+  ground.material.defines.GROUND = true;
+  const map = { userData: { opaque: true } };
+  ground.material.uniforms.diffuseTex = { value: map };
+  const deferred = (frame) => run(eye, frame).stats.visibility.deferred;
+  assert.equal(deferred(1), 1);
+  map.userData.opaque = false;
+  assert.equal(deferred(2), 0);
+  map.userData.opaque = true;
+  assert.equal(deferred(3), 1);
+  state.originalVisibility = true;
+  assert.equal(deferred(4), 0);
 });
 
 test('only planar reflections defer blocker lighting in hiz mode', (t) => {

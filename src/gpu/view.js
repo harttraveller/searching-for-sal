@@ -1,11 +1,11 @@
 import { createAperture } from './aperture.js';
 import { pairLayout, pairedResolve } from './paired.js';
-import { fullCoverage } from './finishes.js';
+import { deferFinish, fullCoverage, opaqueAfterOpenings } from './finishes.js';
 import { belowFlags } from './below.js';
 import { actorPaint } from './actors.js';
 import { BackSide, DoubleSide, Frustum, Matrix4, Sphere, Vector3 } from 'three';
 import { createHiZ } from './hiz.js';
-import { DRAW_WORDS } from './scene.js';
+import { DRAW_WORDS, VISIBILITY_RANGE } from './scene.js';
 import { afterOpening } from './visibility.js';
 import { hiddenPrint } from '../print-visibility.js';
 import { distantEnough } from '../geometry-detail.js';
@@ -47,6 +47,11 @@ export function createView(state, id, width, height) {
   const meta = buffer('draws', data.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
   const activeIds = buffer('active', world.limit * 4, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
   const dispatchList = new Uint32Array(world.limit);
+  // Per phase, put small draws first so a single workgroup can handle
+  // 64 independent commands. Only the dispatch order changes. Render
+  // bundles keep their original indirect offsets and blend ordering.
+  const queues = [[], [], [], []];
+  const groups = [0, 0];
   const dirtyList = [];
   let dispatchCount = 0,
     dirtyMin = world.limit,
@@ -165,8 +170,10 @@ export function createView(state, id, width, height) {
     }
     const key = phase + '-' + blend + '-' + room;
     let batch = tails.get(key);
-    if (!batch || batch.members.length >= 32) {
-      batch = { members: [], phase, pipeline: pipelines[blend] };
+    // Range splits must not move later meshes into a different bundle.
+    // Interleaved rooms can have coplanar surfaces whose draw order matters.
+    if (!batch || batch.members.length - batch.extraRanges >= 32) {
+      batch = { members: [], extraRanges: 0, phase, pipeline: pipelines[blend] };
       batches[phase].push(batch);
       tails.set(key, batch);
     }
@@ -200,35 +207,39 @@ export function createView(state, id, width, height) {
     return true;
   }
 
-  // Keep one stable indirect command beside the original draw. A dormant
-  // suffix is zeroed by the same inactive-record pass as a hidden mesh.
-  function splitDetail(rec, k, start) {
+  // Keep stable, adjacent indirect commands. A dormant suffix is
+  // zeroed by the same inactive-record pass as a hidden mesh.
+  function splitRange(rec, k, length, distant) {
     const { batch, row } = rec;
-    let far = rec.far;
-    if (!far) {
+    const start = data[k + 12] + length;
+    let tail = rec.next;
+    if (!tail) {
       if (recordCount >= world.limit) throw Error('WebGPU view capacity exceeded');
-      far = rec.far = { row, batch, index: recordCount++ };
-      batch.members.splice(batch.members.indexOf(rec) + 1, 0, far);
+      tail = rec.next = { row, batch, index: recordCount++ };
+      batch.members.splice(batch.members.indexOf(rec) + 1, 0, tail);
+      if (!distant) batch.extraRanges++;
       batch.mask = batch.bundle = null;
     }
-    if (far.paint !== rec.paint || far.program !== rec.program || (!firstInstance && far.start !== start))
+    if (tail.paint !== rec.paint || tail.program !== rec.program || (!firstInstance && tail.start !== start))
       batch.mask = batch.bundle = null;
-    far.paint = rec.paint;
-    far.program = rec.program;
-    far.start = start;
-    far.draw = rec.draw;
-    far.seen = frame;
-    const shape = rec.draw.shape;
-    const f = far.index * DRAW_WORDS;
+    tail.paint = rec.paint;
+    tail.program = rec.program;
+    tail.start = start;
+    tail.draw = rec.draw;
+    tail.seen = frame;
+    const f = tail.index * DRAW_WORDS;
     data.copyWithin(f, k, k + DRAW_WORDS);
-    data[f] -= start;
-    data[k] = start;
-    data[f + 1] = shape.distantCount;
-    data[f + 2] = shape.distantBase;
+    data[f] -= length;
+    data[k] = length;
+    if (distant) {
+      data[f + 1] = rec.draw.shape.distantCount;
+      data[f + 2] = rec.draw.shape.distantBase;
+    }
     data[f + 12] = start;
     markDirty(rec);
-    markDirty(far);
-    active.push(far);
+    markDirty(tail);
+    active.push(tail);
+    return tail;
   }
   function gather(mesh) {
     if (!mesh.material?.visible || mesh.count === 0) return;
@@ -366,10 +377,9 @@ export function createView(state, id, width, height) {
       }
     } else traverseSceneVisible(visit, layer1Only);
 
-    // Compact compute dispatch list: all active draws + newly-inactive draws
-    // whose command slots must be cleared to zero.
+    // Clear stale commands before any bundle (including depth) can use
+    // them. Leave them at the front of the first phase's small draws.
     dispatchCount = 0;
-    for (let i = 0; i < active.length; i++) dispatchList[dispatchCount++] = active[i].index;
     for (let i = 0; i < prevActive.length; i++) {
       const rec = prevActive[i];
       if (rec.seen === frame) continue;
@@ -379,6 +389,7 @@ export function createView(state, id, width, height) {
       markDirty(rec);
       dispatchList[dispatchCount++] = rec.index;
     }
+    dispatchCount += active.length;
 
     function visit(mesh, entry) {
       if (!mesh.layers.test(camera.layers) || !mesh.material?.visible || mesh.count === 0) return;
@@ -529,6 +540,7 @@ export function createView(state, id, width, height) {
             belowFlags(mesh.material) |
             row.finish |
             ((u?.editionRows?.value ?? 10) << 8);
+          if (batch.phase === 0 && opaqueAfterOpenings(mode, data[k + 15], map)) data[k + 15] |= deferFinish;
           program = plainPane ? pipelines.frontage : batch.pipeline;
           if (batch.phase !== 2) {
             if (cutaway) program = pipelines.cutaway;
@@ -627,7 +639,14 @@ export function createView(state, id, width, height) {
       if (shape.distantCount && eye && camera.fov >= 45 && !state.fullScenery && batch.phase < 2 && !draw.animated) {
         const split = mesh.userData.fineCount;
         if (split > 0 && split < count && range.start === 0 && n === shape.nIndices)
-          splitDetail(rec, k, split);
+          splitRange(rec, k, split, true);
+      } else if (eye && !state.originalVisibility && state.mode === 'prepass' &&
+                 batch.phase < 2 && count > VISIBILITY_RANGE && !shape.distantCount) {
+        // The eye owns its metadata. Planar views share a source record
+        // and must not see a truncated range from another camera.
+        let part = rec;
+        while (data[part.index * DRAW_WORDS] > VISIBILITY_RANGE)
+          part = splitRange(part, part.index * DRAW_WORDS, VISIBILITY_RANGE, false);
       }
       if (!draw.animated || !wind) return;
       if (draw.windFrame !== frame) {
@@ -638,12 +657,36 @@ export function createView(state, id, width, height) {
     }
   }
 
+  function schedule(stats, packed, clears) {
+    const phases = hiz ? 2 : 1;
+    const totals = stats.visibility ??= { wholeListGroups: 0, groups: 0, small: 0, deferred: 0 };
+    totals.wholeListGroups += dispatchCount * phases;
+    let start = 0;
+    for (let i = 0; i < phases; i++) {
+      const prefix = i === 0 ? clears : 0;
+      const small = packed ? prefix + queues[2 * i].length : 0;
+      const large = packed ? queues[2 * i + 1].length : dispatchCount;
+      if (packed) {
+        dispatchList.set(queues[2 * i], start + prefix);
+        dispatchList.set(queues[2 * i + 1], start + small);
+      }
+      groups[i] = large + Math.ceil(small / 64);
+      totals.groups += groups[i];
+      totals.small += small;
+      // The low bits keep the culling mode and phase. The upper bits
+      // hold the small command count and the phase's first list index.
+      controls[0] = small * 4 + (hiz ? 2 : state.mode === 'frustum' ? 1 : 0);
+      controls[1] = start * 2 + i;
+      device.queue.writeBuffer(uniforms[i], 0, cameraData);
+      if (packed) start += small + large;
+    }
+  }
   function dispatch(encoder, phase) {
-    if (!dispatchCount) return;
+    if (!groups[phase]) return;
     const c = encoder.beginComputePass({ label: id + ' visibility' });
     c.setPipeline(pipelines.cull);
     c.setBindGroup(0, surface.culling[phase]);
-    c.dispatchWorkgroups(dispatchCount);
+    c.dispatchWorkgroups(groups[phase]);
     c.end();
   }
 
@@ -844,9 +887,21 @@ export function createView(state, id, width, height) {
         entries: entries.map(([binding, v]) => ({ binding, resource: v instanceof GPUBuffer ? { buffer: v } : v })),
       });
     }
+    const fullPrepass = state.mode === 'prepass';
+    hiz = state.mode === 'hiz' || fullPrepass;
+    prepass = fullPrepass || (hiz && !eye && !probe);
+    const packed = hiz && !state.originalVisibility;
+    const clears = dispatchCount - active.length;
+    if (packed) for (const q of queues) q.length = 0;
+    let deferred = 0;
     for (let i = 0; i < active.length; i++) {
       const rec = active[i];
       const k = rec.index * DRAW_WORDS;
+      if (packed) {
+        const phase = rec.batch.phase === 0 ? 0 : 2;
+        queues[phase + (data[k] > 4 ? 1 : 0)].push(rec.index);
+      } else dispatchList[clears + i] = rec.index;
+      if (data[k + 15] & deferFinish) deferred++;
       const wb = rec.draw.windBase;
       if (data[k + 11] !== wb) {
         data[k + 11] = wb;
@@ -879,21 +934,16 @@ export function createView(state, id, width, height) {
     // The eye resolves once, after all transparent draws. An early
     // depth-only pass keeps occluded surfaces out of the lighting pass
     // and avoids storing and loading four color samples between passes.
-    const fullPrepass = state.mode === 'prepass';
     masked = fullPrepass && aperture && state.eyeClip && state.views.eye &&
       aperture.project(state.eyeClip, rect, state.views.eye.width, state.views.eye.height);
-    hiz = state.mode === 'hiz' || fullPrepass;
-    prepass = fullPrepass || (hiz && !eye && !probe);
-    controls[0] = hiz ? 2 : state.mode === 'frustum' ? 1 : 0;
-    controls[2] = (firstInstance ? 1 : 0) | (sampleCount === 1 && !pair ? 2 : 0);
+    const defer = prepass && !state.originalVisibility;
+    controls[2] = (firstInstance ? 1 : 0) | (sampleCount === 1 && !pair ? 2 : 0) | (defer ? 4 : 0);
     controls[3] = probe || !state.cube.view ? 1 : 0;
     if (probe) cameraData.fill(0, 84, 88);
     common.silverCenter.value.toArray(cameraData, 92);
     cameraData[95] = common.sunSpec.value;
-    for (let i = 0; i < (hiz ? 2 : 1); i++) {
-      controls[1] = i;
-      device.queue.writeBuffer(uniforms[i], 0, cameraData);
-    }
+    schedule(stats, packed, clears);
+    if (defer) stats.visibility.deferred += deferred;
     lastMetaBytes = 0;
     if (dirtyList.length > 0 && dirtyList.length <= 64) {
       if (dirtyList.length > 1) dirtyList.sort((a, b) => a - b);
@@ -971,7 +1021,7 @@ export function createView(state, id, width, height) {
       for (let i = 0; i < recordCount; i++) counts[i] = data[i * DRAW_WORDS];
       if (detail) for (const rec of records) if (rec) {
         meshes[rec.index] = rec.row.mesh;
-        if (rec.far) meshes[rec.far.index] = rec.row.mesh;
+        for (let part = rec.next; part; part = part.next) meshes[part.index] = rec.row.mesh;
       }
       return { counts, meshes };
     },

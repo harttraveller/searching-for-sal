@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { MeshBasicMaterial, ShaderMaterial } from 'three';
 import { stock } from '../src/relief.js';
-import { finishFlags, fullCoverage } from '../src/gpu/finishes.js';
+import { finishFlags, fullCoverage, opaqueAfterOpenings } from '../src/gpu/finishes.js';
 import { belowFlags } from '../src/gpu/below.js';
 
 function material(map, mode, defines = {}) {
@@ -11,6 +11,20 @@ function material(map, mode, defines = {}) {
     uniforms: { stock: { value: stock(map) } },
   });
 }
+
+test('only opaque road and floor stock can defer the finish after checking openings', () => {
+  const map = { userData: { opaque: true } };
+  for (const [mode, key] of [[1, 'GROUND'], [1, 'TAR'], [23, 'SLAB']]) {
+    const flags = finishFlags(material('stone', key));
+    assert.ok(opaqueAfterOpenings(mode, flags, map));
+    assert.equal(fullCoverage(mode, flags, map), false);
+    for (const flag of [1, 4, 1 << 19]) assert.equal(opaqueAfterOpenings(mode, flags | flag, map), false);
+    assert.equal(opaqueAfterOpenings(mode, flags, null), false);
+    assert.equal(opaqueAfterOpenings(mode, flags, { userData: {} }), false);
+    assert.equal(opaqueAfterOpenings(mode, finishFlags(material('stone', 'CHALK')), map), false);
+    assert.equal(opaqueAfterOpenings(0, flags, map), false);
+  }
+});
 
 test('the real stock table selects close relief only on eligible materials', () => {
   const maps = ['white', 'wood', 'road', 'humus', 'stone', 'limewash', 'persianBlue'];

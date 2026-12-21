@@ -46,7 +46,8 @@ struct Draw {
 @group(0) @binding(2) var<storage,read> draws: array<Draw>;
 `;
 
-// One workgroup owns one command and one disjoint slice of the output.
+// Each command owns a disjoint slice of the output. Small commands
+// compact serially in one lane, larger ones use the full workgroup.
 // A two-word ballot gives stable (source order) compaction without a
 // global atomic counter, subgroup extensions or a readback of the length.
 export const cull =
@@ -63,7 +64,7 @@ struct Command { indices:u32, count:u32, first:u32, vertex:u32, base:u32 }
   windBoundsWGSL +
   `
 fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
-  if (camera.controls.x == 0u || d.mode == 27u) { return true; }
+  if ((camera.controls.x & 3u) == 0u || d.mode == 27u) { return true; }
   let m = instanceWorld(items[d.base + order[slot]]);
   let c = (m * vec4f(d.center,1.)).xyz;
   // Aircraft are stored offstage until the vertex shader places them.
@@ -124,11 +125,35 @@ fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   return !occluded(camera.viewport.xy+u*camera.viewport.zw,
                    camera.viewport.xy+v*camera.viewport.zw,upperZ);
 }
+fn compactSmall(id:u32,useDepth:bool) {
+  let d = draws[id];
+  let base = d.base + d.start;
+  let first = select(0u, base, (camera.controls.z & 1u) != 0u);
+  var total = 0u;
+  for (var i = 0u; i < d.count; i++) {
+    if (keep(d,base+i,useDepth && (d.flags & 2u) == 0u)) {
+      visible[base+total] = packVisible(d.base+order[base+i],id,d.start+i);
+      total++;
+    }
+  }
+  commands[id] = Command(d.n,total,d.first,d.vertex,first);
+}
 var<workgroup> sharedDraw: Draw;
 var<workgroup> bits: array<atomic<u32>,2>;
 @compute @workgroup_size(64)
 fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lane:u32) {
-  let id = activeList[group.x];
+  let start = camera.controls.y >> 1u;
+  let small = camera.controls.x >> 2u;
+  let packedGroups = (small + 63u) / 64u;
+  let useDepth = (camera.controls.x & 3u) == 2u;
+  // The branch is uniform across the workgroup. No lane in a packed
+  // group reaches the shared-memory ballot or any of its barriers.
+  if (group.x < packedGroups) {
+    let index = group.x * 64u + lane;
+    if (index < small) { compactSmall(activeList[start + index],useDepth); }
+    return;
+  }
+  let id = activeList[start + small + group.x - packedGroups];
   if (lane == 0u) { sharedDraw = draws[id]; }
   let d = workgroupUniformLoad(&sharedDraw);
   // A second detail level can own the tail of this mesh's slots.
@@ -142,8 +167,7 @@ fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lan
     return;
   }
   let blocker = (d.flags & 2u) != 0u;
-  let useDepth = camera.controls.x == 2u;
-  if (useDepth && blocker != (camera.controls.y == 0u)) { return; }
+  if (useDepth && blocker != ((camera.controls.y & 1u) == 0u)) { return; }
   var total = 0u;
   for (var i = 0u; i < d.count; i += 64u) {
     let slot = rangeBase+i+lane;
