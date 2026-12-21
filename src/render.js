@@ -154,6 +154,7 @@ function trackOpacity(ctx, c) {
   }
   ctx.fillRect = function (x, y, rw, rh) {
     if (
+      !(filled && !tainted) &&
       clipDepth === Infinity &&
       this.globalAlpha >= 1 &&
       (!this.filter || this.filter === 'none') &&
@@ -183,7 +184,9 @@ function trackOpacity(ctx, c) {
   };
   return () => filled && !tainted;
 }
-export function canvas(name, w, h, paint, repeat = false, pixels, live = false, ink = false) {
+let buildingWorld = true;
+const deferredGrow = [];
+export function canvas(name, w, h, paint, repeat = false, pixels, live = false, ink = false, lazy = false, lazyOpaque = false) {
   const c = document.createElement('canvas');
   // Keep each drawing in its own design coordinates. Limit the *area*
   // so wide lettering stays crisp without allocating a poster-sized map.
@@ -239,22 +242,100 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
     return ctx;
   }
   const canCertify = !live && !ink && !mask;
+  const [goal, most, room] = ink ? [12, 3.5, 1.3e6] : name.startsWith('note-') ? [12, 2.6, 1.5e5] : [8, 1.6, 9e4];
+  if (lazy && buildingWorld && !exact && !live && !mask) {
+    c.width = c.height = 1;
+    const t = texture(name, c, repeat);
+    if (lazyOpaque) t.userData.opaque = true;
+    // Estimate grown dimensions so prints.js shelves distant interior sheets identically.
+    const estScale = ink ? Math.min(1, scale * 2.5) : scale;
+    t.userData.size = [Math.max(1, Math.round(w * estScale)), Math.max(1, Math.round(h * estScale))];
+    t.userData.print = ink ? 12 : 0;
+    const ensure = () => {
+      delete t.userData.ensure;
+      const savedSeed = seed;
+      seed = initialSeed;
+      try {
+        const wantFull = !t.userData.shelved || t.userData.keepFull || t.userData.wideNow;
+        const fullScale = scale;
+        // Large shelved 1:1 sheets (artworks, atlases, catalogues) paint directly
+        // at 0.25x thumbnail scale when first viewed from afar, avoiding full rasterization.
+        if (!wantFull && w * fullScale * h * fullScale > 68000 && (!ink || fullScale >= 0.9)) {
+          scale = fullScale * 0.25;
+          draw(false, canCertify);
+          scale = fullScale;
+          if (isOpaque) t.userData.opaque = true;
+          t.userData.size = [Math.max(1, Math.round(w * fullScale)), Math.max(1, Math.round(h * fullScale))];
+          t.needsUpdate = true;
+          return;
+        }
+        draw(!exact, canCertify);
+        if (isOpaque) t.userData.opaque = true;
+        const grow = Math.min(
+          most,
+          goal / finest,
+          Math.sqrt(room / (c.width * c.height)),
+          2048 / Math.max(c.width, c.height),
+        );
+        if (grow > 1.08) {
+          scale *= grow;
+          t.userData.size = [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
+          if (wantFull) {
+            seed = initialSeed;
+            draw(false, canCertify);
+            if (isOpaque) t.userData.opaque = true;
+          }
+        } else {
+          t.userData.size = [c.width, c.height];
+        }
+        t.userData.print = finest < Infinity ? +(finest * Math.max(1, grow)).toFixed(1) : 0;
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    };
+    t.userData.ensure = ensure;
+    redraw.set(name, () => {
+      if (t.userData.ensure) {
+        t.userData.wideNow = true;
+        t.userData.ensure();
+        return;
+      }
+      const savedSeed = seed;
+      seed = initialSeed;
+      try {
+        draw(false);
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    });
+    return t;
+  }
   let ctx = draw(!exact, canCertify);
   // Give small print the texels it needs. Lettering is one byte a texel,
   // so it can afford far more than a colour drawing. A colour drawing
   // grows only while it stays small: the big sheets of spines and record
   // jackets would cost tens of megabytes each.
-  const [goal, most, room] = ink ? [12, 3.5, 1.3e6] : name.startsWith('note-') ? [12, 2.6, 1.5e5] : [8, 1.6, 9e4];
   const grow = Math.min(
     most,
     goal / finest,
     Math.sqrt(room / (c.width * c.height)),
     2048 / Math.max(c.width, c.height),
   );
+  let deferred = false;
   if (grow > 1.08) {
     scale *= grow;
-    seed = initialSeed;
-    ctx = draw(false, canCertify);
+    if (buildingWorld && !exact && !live && !mask) {
+      // Defer the enlarged second paint until assemble() determines whether
+      // prints.js shelves this sheet at thumbnail resolution. Distant shelved
+      // prints skip the giant full-res startup pass completely and repaint at
+      // full scale on demand in readNearby().
+      deferred = true;
+    } else {
+      seed = initialSeed;
+      ctx = draw(false, canCertify);
+    }
   }
   if (mask) {
     // AO has no chroma. Release the RGBA scratch canvas and upload just R8.
@@ -272,20 +353,31 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
   }
   const t = texture(name, c, repeat);
   if (isOpaque) t.userData.opaque = true;
-  t.userData.size = [c.width, c.height];
+  t.userData.size = [Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale))];
   t.userData.print = finest < Infinity ? +(finest * Math.max(1, grow)).toFixed(1) : 0;
   if (!live) {
-    redraw.set(name, () => {
+    const repaint = (certify = false) => {
+      const savedSeed = seed;
       seed = initialSeed;
-      draw(false);
-      t.needsUpdate = true;
-    });
+      try {
+        draw(false, certify);
+        if (certify && isOpaque) t.userData.opaque = true;
+        t.needsUpdate = true;
+      } finally {
+        seed = savedSeed;
+      }
+    };
+    redraw.set(name, () => repaint(false));
+    if (deferred) {
+      t.userData.deferredGrow = true;
+      deferredGrow.push({ t, upgrade: () => repaint(canCertify) });
+    }
   }
   return t;
 }
 // Store coverage, including antialiasing, as one byte per texel.
 // Two RGB inks in the material give each sign its own colours.
-export function lettering(name, w, h, paper, print, paint, pixels) {
+export function lettering(name, w, h, paper, print, paint, pixels, lazy = false) {
   const t = canvas(
     name,
     w,
@@ -300,6 +392,7 @@ export function lettering(name, w, h, paper, print, paint, pixels) {
     pixels,
     false,
     true,
+    lazy,
   );
   const rgba = (color) => {
     if (color == null) return new T.Vector4(0, 0, 0, 0);
@@ -794,6 +887,17 @@ export function finish(maxTextureSize) {
   common.fourthAO.value = floorShadows(floors[3], 1024);
   common.rooftopAO.value = floorShadows(roof, 1024);
   assemble();
+  // Upgrade any grown canvases that were NOT shelved as distant thumbnails
+  // (street/shop signs, mirrors, giant murals, and small un-shelved labels).
+  for (let i = 0; i < deferredGrow.length; i++) {
+    const { t, upgrade } = deferredGrow[i];
+    if (!t.userData.shelved || t.userData.keepFull) {
+      upgrade();
+      delete t.userData.deferredGrow;
+    }
+  }
+  deferredGrow.length = 0;
+  buildingWorld = false;
   trimDistant();
   scene.background = new T.Color(0x95b7ce);
 }

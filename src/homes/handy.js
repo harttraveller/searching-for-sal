@@ -79,6 +79,7 @@ function sheet() {
       }
     },
     100 * S * S,
+    true,
   );
 }
 // Lines of words, centred, each as large as its share of the label allows.

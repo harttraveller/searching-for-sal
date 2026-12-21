@@ -6,10 +6,13 @@ const scratch = document.createElement('canvas');
 
 export function shelve(texture, mesh, redraw, cacheBoth = false) {
   if (!redraw || !texture || !mesh.frustumCulled) return;
-  const { width, height } = texture.image;
+  const fullSize = texture.userData.size;
+  const width = fullSize ? fullSize[0] : texture.image.width,
+    height = fullSize ? fullSize[1] : texture.image.height;
   const area = width * height;
   // A mirror can magnify lettering or artwork far from the player.
   if (area < 11800 || texture.userData.shopSign || texture.userData.reflected) return;
+  texture.userData.shelved = true;
   let sheet = sheets.get(texture);
   if (!sheet) {
     sheet = {
@@ -31,13 +34,17 @@ export function shelve(texture, mesh, redraw, cacheBoth = false) {
   // radius is a conservative bound even if a particular copy is tiny.
   if (mesh.boundingSphere.radius > 3.4) {
     sheet.wide = sheet.hold = true;
+    texture.userData.keepFull = true;
   } else sheet.origin.push(mesh.boundingSphere);
 }
 function reduce(sheet) {
   const { texture, scale } = sheet;
   const c = texture.image;
-  scratch.width = Math.ceil(c.width * scale);
-  scratch.height = Math.ceil(c.height * scale);
+  const fullSize = texture.userData.size;
+  const fullW = fullSize ? fullSize[0] : c.width,
+    fullH = fullSize ? fullSize[1] : c.height;
+  scratch.width = Math.max(1, Math.ceil(fullW * scale));
+  scratch.height = Math.max(1, Math.ceil(fullH * scale));
   const ctx = scratch.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(c, 0, 0, scratch.width, scratch.height);
@@ -46,7 +53,14 @@ function reduce(sheet) {
   // go through the same high-quality resampling as every other print.
   if (sheet.cacheBoth) {
     sheet.full = c;
+    if (texture.userData.deferredGrow) {
+      sheet.fullDirty = true;
+      c.width = c.height = 1;
+      delete texture.userData.deferredGrow;
+    }
     sheet.thumbnail = texture.image = document.createElement('canvas');
+  } else if (texture.userData.deferredGrow) {
+    delete texture.userData.deferredGrow;
   }
   const small = texture.image;
   small.width = scratch.width;
@@ -55,7 +69,7 @@ function reduce(sheet) {
   texture.needsUpdate = true;
 }
 export function trimDistant() {
-  for (const s of sheets.values()) if (!s.wide) reduce(s);
+  for (const s of sheets.values()) if (!s.wide && !s.texture.userData.ensure) reduce(s);
   scratch.width = scratch.height = 1;
 }
 // 'reading' is the place a zoomed view is looking at, if any. A print there
@@ -103,6 +117,9 @@ export function readNearby(eye, reading) {
   if (!sheet) return 0;
   const near = !!bestUpgrade;
   sheet.wide = near;
+  sheet.texture.userData.wideNow = near;
+  // Unpainted lazy sheet leaving range needs no work (still 1x1).
+  if (!near && sheet.texture.userData.ensure) return 0;
   // Tell the texture cache to retain this allocation for later reuse.
   sheet.texture.userData.switchingPrint = true;
   try {
@@ -111,7 +128,28 @@ export function readNearby(eye, reading) {
     sheet.texture.userData.switchingPrint = false;
   }
   if (sheet.full) {
+    if (near && sheet.fullDirty) {
+      sheet.redraw();
+      sheet.fullDirty = false;
+    }
     sheet.texture.image = near ? sheet.full : sheet.thumbnail;
+    sheet.texture.needsUpdate = true;
+  } else if (sheet.cacheBoth && near) {
+    // Lazy cacheBoth atlas (hallPostSheet / handy) entering reading range for
+    // the first time: paint full-res and cache both full & thumbnail copies.
+    const c = sheet.texture.image;
+    sheet.redraw();
+    sheet.full = c;
+    sheet.thumbnail = document.createElement('canvas');
+    const fullSize = sheet.texture.userData.size;
+    const fullW = fullSize ? fullSize[0] : c.width,
+      fullH = fullSize ? fullSize[1] : c.height;
+    sheet.thumbnail.width = Math.max(1, Math.ceil(fullW * sheet.scale));
+    sheet.thumbnail.height = Math.max(1, Math.ceil(fullH * sheet.scale));
+    const tctx = sheet.thumbnail.getContext('2d');
+    tctx.imageSmoothingQuality = 'high';
+    tctx.drawImage(c, 0, 0, sheet.thumbnail.width, sheet.thumbnail.height);
+    sheet.texture.image = sheet.full;
     sheet.texture.needsUpdate = true;
   } else {
     sheet.redraw();

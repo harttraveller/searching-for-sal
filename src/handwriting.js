@@ -310,7 +310,40 @@ const drawn = {
   '↓': [[0.3, -0.62], [0.3, 0], [0.14, -0.2], [0.3, 0], [0.46, -0.2]],
 };
 
-let scratch, tooth;
+let scratch,
+  scratchCtx,
+  scratchFont = '',
+  tooth,
+  toothMatrix;
+const fontMetrics = new Map(),
+  widthCache = new Map();
+function measureWidth(c, font, str) {
+  let table = widthCache.get(font);
+  if (!table) {
+    if (widthCache.size > 1500) widthCache.clear();
+    table = new Map();
+    widthCache.set(font, table);
+  }
+  let w = table.get(str);
+  if (w === undefined) {
+    w = c.measureText(str).width;
+    if (table.size < 2048) table.set(str, w);
+  }
+  return w;
+}
+function lineMetrics(c, font, em) {
+  let m = fontMetrics.get(font);
+  if (!m) {
+    if (fontMetrics.size > 1500) fontMetrics.clear();
+    const box = c.measureText('Hgjpd');
+    m = {
+      up: (box.fontBoundingBoxAscent ?? em) + em * 0.2,
+      down: (box.fontBoundingBoxDescent ?? em * 0.4) + em * 0.2,
+    };
+    fontMetrics.set(font, m);
+  }
+  return m;
+}
 // The tooth of paper, slate or film: specks that take no mark.
 function grain(context) {
   if (tooth) return tooth;
@@ -357,15 +390,19 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
   // words whatever its space is drawn as (some faces' are a hair wide),
   // and joined hands a little more, so loops do not run words together.
   const em0 = f.px,
+    fontKey = c.font || '',
     parts = text.match(/\s+|[✓→←↑↓]|[^\s✓→←↑↓]+/g) || [],
-    widths = parts.map((part) =>
-      drawn[part] && !f.typing
-        ? em0 * 0.62
-        : part.trim() || f.typing
-          ? c.measureText(part).width
-          : Math.max(c.measureText(part).width, em0 * 0.3 * part.length) + (f.face[1] ? em0 * 0.1 * part.length : 0),
-    ),
-    full = widths.reduce((a, b) => a + b, 0);
+    widths = new Array(parts.length);
+  let full = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i];
+    let w;
+    if (drawn[part] && !f.typing) w = em0 * 0.62;
+    else if (part.trim() || f.typing) w = measureWidth(c, fontKey, part);
+    else w = Math.max(measureWidth(c, fontKey, part), em0 * 0.3 * part.length) + (f.face[1] ? em0 * 0.1 * part.length : 0);
+    widths[i] = w;
+    full += w;
+  }
   if (!(full > 0)) return;
   const squeeze = max > 0 && full > max ? max / full : 1,
     wide = full * squeeze,
@@ -376,29 +413,46 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
     wave = [r(0, 6.3), r(5, 9) * em, r(0, 6.3), r(2.2, 3.6) * em],
     rise = (u) => slope * (u - full * back) + em * mess * (0.03 * Math.sin(u / wave[1] + wave[0]) + 0.014 * Math.sin(u / wave[3] + wave[2])),
     heavy = weight + f.face[2],
-    box = c.measureText('Hgjpd'),
-    up = (box.fontBoundingBoxAscent ?? em) + em * 0.2,
-    down = (box.fontBoundingBoxDescent ?? em * 0.4) + em * 0.2,
-    side = em * 0.4;
+    { up, down } = lineMetrics(c, fontKey, em),
+    side = em * 0.4,
+    xm = c.getTransform ? c.getTransform() : null,
+    cScale = xm ? Math.hypot(xm.a, xm.b) : 1,
+    renderPx = em * cScale;
   let t = c,
     scale = 1;
   c.save();
-  if (bite && !outline) {
+  // Use the offscreen paper-tooth scratch roundtrip only for bold chalk/grease/crayon
+  // at large readable sizes (e.g. street chalkboards); smaller and pencil strokes draw
+  // directly onto c with tooth-softened ink alpha to avoid per-line Canvas2D blits.
+  const useTooth = bite >= 0.4 && !outline && renderPx >= 22;
+  if (useTooth) {
     // Chalk, pencil and wax are drawn aside, lose what the tooth of the
     // surface takes, and are laid down in one piece.
-    const m = c.getTransform();
-    scale = Math.min(Math.hypot(m.a, m.b), 4096 / (wide + side * 2), 1024 / (up + down));
-    scratch ??= document.createElement('canvas');
+    scale = Math.min(cScale, 4096 / (wide + side * 2), 1024 / (up + down));
+    if (!scratch) {
+      scratch = document.createElement('canvas');
+      scratchCtx = scratch.getContext('2d');
+      scratchFont = '';
+    }
     const w = Math.ceil((wide + side * 2) * scale),
       h = Math.ceil((up + down) * scale);
-    if (scratch.width < w) scratch.width = w + 64;
-    if (scratch.height < h) scratch.height = h + 16;
-    t = scratch.getContext('2d');
+    if (scratch.width < w) {
+      scratch.width = w + 64;
+      scratchFont = '';
+    }
+    if (scratch.height < h) {
+      scratch.height = h + 16;
+      scratchFont = '';
+    }
+    t = scratchCtx;
     t.setTransform(1, 0, 0, 1, 0, 0);
     t.globalCompositeOperation = 'source-over';
     t.globalAlpha = 1;
     t.clearRect(0, 0, w, h);
-    t.font = c.font;
+    if (scratchFont !== fontKey) {
+      t.font = fontKey;
+      scratchFont = fontKey;
+    }
     t.fillStyle = t.strokeStyle = c.fillStyle;
     t.textBaseline = c.textBaseline;
     t.setTransform(scale, 0, 0, scale, side * scale, up * scale);
@@ -408,10 +462,14 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
   }
   t.textAlign = 'left';
   t.lineJoin = t.lineCap = 'round';
-  t.scale(squeeze, 1);
-  const ink = c.globalAlpha,
+  if (squeeze !== 1) t.scale(squeeze, 1);
+  const ink = c.globalAlpha * (bite && !outline && !useTooth ? 1 - bite * 0.22 : 1),
     joined = f.face[1],
-    loose = !joined && (f.typing || mess > 0.16),
+    // Per-letter placement matters visually on manual typewriters (key bounce
+    // and uneven ribbon) and very unruly child printing at readable sizes.
+    // Standard handwriting already carries per-word drift, tilt, scale, lean
+    // and pressure, so word-level drawing avoids ~6x per-glyph Canvas2D overhead.
+    loose = !joined && ((f.typing && renderPx >= 9) || (!f.typing && mess > 0.65 && renderPx >= 12)),
     put = (s, u, v, turn, grow, press) => {
       t.save();
       t.translate(u, v);
@@ -426,18 +484,24 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
         shape.forEach(([a, b], i) => t[i ? 'lineTo' : 'moveTo'](a * em * 0.9, b * em * 0.9));
         t.stroke();
       } else {
-        if (heavy > 0 && !outline) {
-          t.lineWidth = em * heavy;
-          stroke.call(t, s, 0, 0);
+        // Avoid Skia software Bezier path tessellation in strokeText for slight
+        // pen thickening; use GPU glyph-atlas fillText (with slight dual-strike
+        // emboldening for thick markers/chalk when heavy >= 0.025 em).
+        if (heavy >= 0.025 && !outline && renderPx >= 10) {
+          const d = em * heavy * 0.35;
+          fill.call(t, s, -d, 0);
+          fill.call(t, s, d, 0);
+        } else {
+          fill.call(t, s, 0, 0);
         }
-        fill.call(t, s, 0, 0);
       }
       t.restore();
     };
   // The pen thins as it empties and is pressed afresh every few words.
   let u = 0,
     load = r(0.4, 1);
-  for (const [k, part] of parts.entries()) {
+  for (let k = 0; k < parts.length; k++) {
+    const part = parts[k];
     const w = widths[k];
     if (part.trim()) {
       load -= r(0.05, 0.3);
@@ -453,16 +517,16 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
         // typewriter drops and lightens the same keys every time.
         let step = 0;
         for (const letter of part) {
-          const k = f.typing ? hash(letter, 77) / 4294967296 - 0.5 : 0;
+          const j = f.typing ? hash(letter, 77) / 4294967296 - 0.5 : 0;
           put(
             letter,
             shift + step + (f.typing ? 0 : r(-1, 1) * 0.012 * em * mess),
-            v + (f.typing ? k * 0.05 * em : r(-1, 1) * 0.016 * em * mess),
-            f.typing ? k * 0.02 : turn + r(-1, 1) * 0.03 * mess,
+            v + (f.typing ? j * 0.05 * em : r(-1, 1) * 0.016 * em * mess),
+            f.typing ? j * 0.02 : turn + r(-1, 1) * 0.03 * mess,
             grow,
             f.typing ? 0.74 + 0.26 * r() ** 0.5 : press,
           );
-          step += c.measureText(letter).width * grow;
+          step += measureWidth(c, fontKey, letter) * grow;
         }
       }
     }
@@ -476,7 +540,12 @@ function scribe(c, fill, stroke, text, x, y, max, f, outline) {
     t.globalAlpha = bite;
     t.globalCompositeOperation = 'destination-out';
     const specks = grain(t);
-    specks.setTransform(new DOMMatrix([size, 0, 0, size, r(0, 512), r(0, 512)]));
+    toothMatrix ??= new DOMMatrix();
+    toothMatrix.a = toothMatrix.d = size;
+    toothMatrix.b = toothMatrix.c = 0;
+    toothMatrix.e = r(0, 512);
+    toothMatrix.f = r(0, 512);
+    specks.setTransform(toothMatrix);
     t.fillStyle = specks;
     t.fillRect(0, 0, w, h);
     c.drawImage(scratch, 0, 0, w, h, x - wide * back - side, y - up, w / scale, h / scale);
@@ -553,7 +622,8 @@ export function write(c, text, x, y, options = {}) {
   if (color) c.fillStyle = color;
   c.textAlign = 'left';
   const em = f.px,
-    plain = (s) => c.measureText(p[5] ? s.toUpperCase() : s).width,
+    fontKey = c.font || '',
+    plain = (s) => measureWidth(c, fontKey, p[5] ? s.toUpperCase() : s),
     // A word as wide as scribe() draws it, so a strike, an insert or an
     // underline lands on the word it belongs to.
     measure = (s) =>
