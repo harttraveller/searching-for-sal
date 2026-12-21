@@ -22,11 +22,11 @@ export function reflectedViews(eye) {
   const far = new T.Vector4();
   // Projection and crop only. The GPU view owns the attachments.
   const target = (width, height) => ({ width, height, viewport: new T.Vector4(0, 0, width, height) });
-  const pools = target(584, 336),
-    silvered = target(604, 344);
+  const pools = target(384, 224),
+    silvered = target(512, 288);
   const windows = [-4, 15.35].map((x, i) => ({
     x,
-    texture: target(716, 416),
+    texture: target(512, 288),
     panes: Array.from({ length: 4 }, (_, j) => {
       const z = 2 - j * 10 + 10;
       return new T.Box3(new T.Vector3(x - 0.002, 0.4, z - 4.55), new T.Vector3(x + 0.002, 12.96, z + 4.55));
@@ -67,7 +67,7 @@ export function reflectedViews(eye) {
     }
     const W = buffer.width,
       H = buffer.height,
-      pad = horizontal ? 48 : 17;
+      pad = horizontal ? 32 : 12;
     const x = Math.max(0, Math.floor((1 + l) * 0.5 * W) - pad),
       y = Math.max(0, Math.floor((1 + b) * 0.5 * H) - pad);
     const w = Math.min(W, Math.ceil((1 + r) * 0.5 * W) + pad) - x,

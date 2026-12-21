@@ -104,9 +104,9 @@ fn keep(d:Draw, slot:u32, testDepth:bool) -> bool {
   // The pyramid query still expands this by a full pixel at each edge.
   let u = max(vec2f(0.),vec2f(a.x,-b.y)*.5+.5);
   let v = min(vec2f(1.),vec2f(b.x,-a.y)*.5+.5);
-  // Only reflections and the cube have a single sample at pixel centre.
-  // The four eye samples can straddle it, even on a subpixel sliver.
-  if (camera.eye.w != 0. || camera.controls.w != 0u) {
+  // Single-sample cameras (reflections, cube, and 1x eye) sample at pixel centre.
+  // Four-sample MSAA eyes can straddle a subpixel sliver and skip centre rejection.
+  if (camera.eye.w != 0. || camera.controls.w != 0u || (camera.controls.z & 2u) != 0u) {
     let size = camera.screen.xy * camera.viewport.zw;
     if (any(ceil(u*size-.5625)>floor(v*size-.4375))) { return false; }
   }
@@ -122,7 +122,7 @@ fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lan
   let id = group.x;
   if (lane == 0u) { sharedDraw = draws[id]; }
   let d = workgroupUniformLoad(&sharedDraw);
-  let first = select(0u,d.base,camera.controls.z != 0u);
+  let first = select(0u,d.base,(camera.controls.z & 1u) != 0u);
   // A room may disappear while another member of its bundle stays active.
   // Clear its previous command before either pass, even if its flags are zero.
   if (d.count == 0u) {

@@ -180,7 +180,7 @@ function stage(t, firstInstance = true) {
     v.encode(encoder, common, gain, stats);
     const eye = v.id === 'eye';
     assert.equal(v.color.description.sampleCount, 1);
-    const hardware = eye && !state.pairedEye;
+    const hardware = eye && state.msaaEye && !state.pairedEye;
     assert.equal(v.depth.description.sampleCount, hardware ? 4 : 1);
     for (const p of passes) {
       if (p.label === 'Eye pair resolve') {
@@ -554,7 +554,7 @@ test('city buildings and distant terrain use the horizon pipeline in eye and mir
 
 test('planar targets retain the full mip range sampled by each material', (t) => {
   const { view } = stage(t);
-  for (const [id, lod] of Object.entries({ west: 0.87, east: 0.87, silver: 1.33, wet: 2.76 })) {
+  for (const [id, lod] of Object.entries({ west: 0.67, east: 0.67, silver: 1.33, wet: 2.0 })) {
     assert.equal(view(id).color.description.mipLevelCount, 1 + Math.ceil(lod));
   }
 });

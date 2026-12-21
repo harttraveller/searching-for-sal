@@ -24,7 +24,7 @@ export function instrument(entry) {
     if (entry.split(from).length !== 2) throw Error('Update profiler hook for ' + from);
     entry = entry.replace(from, () => to);
   }
-  insert('if (playing && quality > 0.64)', 'if (false)');
+  insert('if (playing && quality >= 0.55)', 'if (false)');
   insert('        newRound(0);', '        newRound(0, hides[0][0]);');
   if (exact) {
     // Allow the world builder to yield normally. Only the game loop is manual.

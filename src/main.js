@@ -164,7 +164,8 @@ let markRoute,
   stride = 0,
   quality = 1,
   resizePending = false,
-  slow = 0;
+  slow = 0,
+  fast = 0;
 let joyX = 0,
   joyZ = 0;
 const keys = new Set(),
@@ -1025,13 +1026,25 @@ function frame(now) {
       lens.quality = quality;
       attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
       drawView();
-      // Resolution reduction only after sustained slow frames, not during shader startup.
-      if (playing && quality > 0.64) {
-        slow = Math.max(0, slow + (now - last > 39 ? 1 : -2));
-        if (slow > 85) {
-          quality *= 0.84;
-          resizePending = true;
-          slow = 0;
+      // Resolution scaling with bidirectional hysteresis.
+      if (playing && quality >= 0.55) {
+        const elapsed = now - last;
+        if (quality > 0.55) {
+          slow = Math.max(0, slow + (elapsed > 22 ? 1 : -2));
+          if (slow > 45) {
+            quality = Math.max(0.55, quality * 0.86);
+            resizePending = true;
+            slow = fast = 0;
+          }
+        }
+        if (quality < 1) {
+          fast = elapsed < 15.5 ? fast + 1 : 0;
+          if (fast > 120) {
+            quality = Math.min(1, quality / 0.86);
+            if (quality > 0.97) quality = 1;
+            resizePending = true;
+            slow = fast = 0;
+          }
         }
       }
     }

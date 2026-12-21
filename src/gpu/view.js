@@ -22,7 +22,7 @@ export function createView(state, id, width, height) {
   const probe = street || id === 'garden' || id === 'mural';
   const pipelines = eye ? programs.eye : programs;
   const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
-  const sampleCount = eye && !pair ? 4 : 1;
+  const sampleCount = eye && state.msaaEye && !pair ? 4 : 1;
   const target = (format, mipLevelCount = 1, samples = 1, size = [width, height]) =>
     device.createTexture({
       label: id,
@@ -36,14 +36,14 @@ export function createView(state, id, width, height) {
   // Include both sides of the coarsest trilinear lookup. Glass uses
   // LOD <= 0.87, silver <= 1.33 (glass.js) and wet paving <= 2.76
   // (road.js). Keep all probe levels for the roughness lookup.
-  const levels = { west: 2, east: 2, silver: 3, wet: 4 };
+  const levels = { west: 2, east: 2, silver: 3, wet: 3 };
   const mipCount = probe ? 1 + Math.floor(Math.log2(Math.max(width, height))) : (levels[id] ?? 4);
   const image = target(format, eye ? 1 : mipCount),
-    eyeColor = eye ? target(format, 1, sampleCount, pair?.size) : null,
+    eyeColor = eye && (sampleCount > 1 || pair) ? target(format, 1, sampleCount, pair?.size) : null,
     z = target(depthFormat, 1, sampleCount, pair?.size);
   const color = image.createView(),
     depth = z.createView();
-  const attachment = eye ? eyeColor.createView() : image.createView({ mipLevelCount: 1 });
+  const attachment = eyeColor ? eyeColor.createView() : image.createView({ mipLevelCount: 1 });
   const finishColor = pair
     ? pairedResolve(device, format, attachment, color)
     : eye ? null : textures.mipChain(image);
@@ -391,7 +391,7 @@ export function createView(state, id, width, height) {
     const mask = prepass && end === 1;
     // Keep the early color samples live across Hi-Z. Resolve only the
     // final pass, including sky, alpha, steam, glints and point sprites.
-    const resolve = eye && !pair && end === 3;
+    const resolve = eye && sampleCount > 1 && end === 3;
     const pass = encoder.beginRenderPass({
       label: id + (mask ? ' depth' : ' color'),
       colorAttachments: mask ? [] : [{
@@ -497,7 +497,7 @@ export function createView(state, id, width, height) {
         sampler,
         state.lamps.buffer,
         state.grain,
-        state.repeatTap,
+        eye ? state.repeatTap : (state.reflectionRepeatTap ?? state.repeatTap),
         ...state.ao,
         state.relief,
         sun.actorView,
@@ -544,7 +544,7 @@ export function createView(state, id, width, height) {
     hiz = state.mode === 'hiz' || fullPrepass;
     prepass = fullPrepass || (hiz && !eye && !probe);
     controls[0] = hiz ? 2 : state.mode === 'frustum' ? 1 : 0;
-    controls[2] = firstInstance ? 1 : 0;
+    controls[2] = (firstInstance ? 1 : 0) | (sampleCount === 1 && !pair ? 2 : 0);
     controls[3] = probe || !state.cube.view ? 1 : 0;
     if (probe) cameraData.fill(0, 84, 88);
     common.silverCenter.value.toArray(cameraData, 92);

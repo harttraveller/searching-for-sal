@@ -1,4 +1,4 @@
-import { pairedEye, pairLayoutWGSL } from './paired.js';
+import { msaaEye, pairedEye, pairLayoutWGSL } from './paired.js';
 import { createInstrument } from './instruments.js';
 import { Matrix4, Vector3 } from 'three';
 import { hourFilm } from '../weather.js';
@@ -20,7 +20,7 @@ struct Settings {
 }
 @group(0) @binding(0) var<uniform> s: Settings;
 @group(0) @binding(1) var image: texture_2d<f32>;
-@group(0) @binding(2) var depth: ${pairedEye ? 'texture_depth_2d' : 'texture_depth_multisampled_2d'};
+@group(0) @binding(2) var depth: ${msaaEye ? 'texture_depth_multisampled_2d' : 'texture_depth_2d'};
 @group(0) @binding(3) var tap: sampler;
 @group(0) @binding(4) var sunDepth: texture_2d<u32>;
 @group(0) @binding(5) var light: texture_2d<f32>;
@@ -43,7 +43,7 @@ fn depthAt(i:vec2i) -> f32 {
   // WebGL resolves depth at (.75,.25) in top-down pixels. Read the
   // first fractional viewport or its nearest four-sample equivalent.
   let p = vec2i(i.x,i32(eyeSize().y)-1-i.y);
-  let d = ${pairedEye ? 'textureLoad(depth,p+vec2i(2),0)' : 'textureLoad(depth,p,1)'};
+  let d = ${pairedEye ? 'textureLoad(depth,p+vec2i(2),0)' : msaaEye ? 'textureLoad(depth,p,1)' : 'textureLoad(depth,p,0)'};
   return s.planes.x*s.planes.y/(d*(s.planes.y-s.planes.x)+s.planes.x);
 }
 fn anchor(uv:vec2f) -> vec2i {
@@ -101,8 +101,8 @@ struct LightVertex {
     let stepUV = radius/(-p.z*s.extent);
     let a = jitter*6.2831853;
     var disk = vec2f(cos(a),sin(a));
-    for (var i=0; i<15; i++) {
-      let r = (f32(i)+1.)/15.;
+    for (var i=0; i<10; i++) {
+      let r = (f32(i)+1.)/10.;
       disk = rotate(disk);
       let at = uv+disk*stepUV*(.023+r*r);
       if (any(at<vec2f(0.)) || any(at>vec2f(1.))) { continue; }
@@ -110,7 +110,7 @@ struct LightVertex {
       let d = length(diff)+.00001;
       occ += max(0.,dot(n,diff)/d-.067)*(1.-smoothstep(0.,radius,d));
     }
-    occ = min(.68,occ*(.211+.065*(1.-smoothstep(2.4,4.8,-p.z))))*(1.-smoothstep(14.,26.,-p.z));
+    occ = min(.68,occ*1.5*(.211+.065*(1.-smoothstep(2.4,4.8,-p.z))))*(1.-smoothstep(14.,26.,-p.z));
   }
   var scatter = 0.;
   let ray = normalize(p);
@@ -122,9 +122,9 @@ struct LightVertex {
       let weight = select(1.-s.blend,s.blend,i==1);
       if (weight==0.) { continue; }
       let start = s.toLight[i][3].xyz*.5+.5;
-      let delta = (s.toLight[i]*vec4f(ray*limit/16.,0.)).xyz*.5;
+      let delta = (s.toLight[i]*vec4f(ray*limit/12.,0.)).xyz*.5;
       var point = start+delta*jitter;
-      for (var j=0; j<16; j++) {
+      for (var j=0; j<12; j++) {
         if (all(abs(point.xy-.5)<vec2f(.496))) {
           let cell = vec2i(point.xy*vec2f(tile))+vec2i(0,i*tile.y);
           let z = f32(textureLoad(sunDepth,cell,0).r)/65535.;
@@ -133,7 +133,7 @@ struct LightVertex {
         point += delta;
       }
     }
-    scatter *= limit*.00068*(.22*pow(toward,4.)+.78*pow(toward,16.));
+    scatter *= limit*.0009067*(.22*pow(toward,4.)+.78*pow(toward,16.));
   }
   let bloom = smoothstep(.715,1.,dot(color(uv),vec3f(.32,.56,.12)));
   return vec4f(occ,scatter,bloom,1.);
@@ -216,14 +216,96 @@ fn blur(uv:vec2f) -> vec4f { return textureSampleLevel(defocused,tap,flip(uv),0.
   return sum/total;
 }
 
-fn masksAt(uv:vec2f) -> vec3f { return textureSampleLevel(light,tap,flip(uv),0.).rgb; }
+@fragment fn blurH(@builtin(position) coord:vec4f) -> @location(0) vec4f {
+  let step = vec2f(1./s.lightSize.x,0.);
+  let uv = coord.xy/s.lightSize;
+  let c = textureSampleLevel(light,tap,uv,0.).rgb;
+  let tight = c*.42+(textureSampleLevel(light,tap,uv-step*1.2,0.).rgb+textureSampleLevel(light,tap,uv+step*1.2,0.).rgb)*.29;
+  let halo = c.b*.24
+    +(textureSampleLevel(light,tap,uv-step*2.4,0.).b+textureSampleLevel(light,tap,uv+step*2.4,0.).b)*.23
+    +(textureSampleLevel(light,tap,uv-step*5.6,0.).b+textureSampleLevel(light,tap,uv+step*5.6,0.).b)*.15;
+  return vec4f(tight,halo);
+}
+@fragment fn blurV(@builtin(position) coord:vec4f) -> @location(0) vec4f {
+  let step = vec2f(0.,1./s.lightSize.y);
+  let uv = coord.xy/s.lightSize;
+  let c = textureSampleLevel(light,tap,uv,0.);
+  let tight = c.rgb*.42+(textureSampleLevel(light,tap,uv-step*1.2,0.).rgb+textureSampleLevel(light,tap,uv+step*1.2,0.).rgb)*.29;
+  let halo = c.a*.24
+    +(textureSampleLevel(light,tap,uv-step*2.4,0.).a+textureSampleLevel(light,tap,uv+step*2.4,0.).a)*.23
+    +(textureSampleLevel(light,tap,uv-step*5.6,0.).a+textureSampleLevel(light,tap,uv+step*5.6,0.).a)*.15;
+  return vec4f(tight,halo);
+}
+${!msaaEye && !pairedEye ? `
+fn luma(c:vec3f) -> f32 { return dot(c,vec3f(.299,.587,.114)); }
+fn fxaa(uv:vec2f) -> vec3f {
+  let px = s.pixel;
+  let cM = color(uv);
+  let lM = luma(cM);
+  let lN = luma(color(uv+vec2f(0.,px.y)));
+  let lS = luma(color(uv-vec2f(0.,px.y)));
+  let lE = luma(color(uv+vec2f(px.x,0.)));
+  let lW = luma(color(uv-vec2f(px.x,0.)));
+  let lMin = min(lM,min(min(lN,lS),min(lE,lW)));
+  let lMax = max(lM,max(max(lN,lS),max(lE,lW)));
+  let lRange = lMax-lMin;
+  if (lRange<max(.0312,lMax*.125)) { return cM; }
+  let lNW = luma(color(uv+vec2f(-px.x,px.y)));
+  let lNE = luma(color(uv+vec2f(px.x,px.y)));
+  let lSW = luma(color(uv+vec2f(-px.x,-px.y)));
+  let lSE = luma(color(uv+vec2f(px.x,-px.y)));
+  let lNS = lN+lS;
+  let lEW = lE+lW;
+  let edgeH = abs(lNW+lNE-2.*lN)+2.*abs(lEW-2.*lM)+abs(lSW+lSE-2.*lS);
+  let edgeV = abs(lNW+lSW-2.*lW)+2.*abs(lNS-2.*lM)+abs(lNE+lSE-2.*lE);
+  let horiz = edgeH>=edgeV;
+  let l1 = select(lW,lS,horiz);
+  let l2 = select(lE,lN,horiz);
+  let g1 = abs(l1-lM);
+  let g2 = abs(l2-lM);
+  let steep1 = g1>=g2;
+  let stepLen = select(select(px.x,px.y,horiz),-select(px.x,px.y,horiz),steep1);
+  let grad = .25*max(g1,g2);
+  let lLocal = .5*(select(l2,l1,steep1)+lM);
+  var cur = uv;
+  if (horiz) { cur.y += stepLen*.5; } else { cur.x += stepLen*.5; }
+  let off = select(vec2f(0.,px.y),vec2f(px.x,0.),horiz);
+  var uv1 = cur-off;
+  var uv2 = cur+off;
+  var e1 = luma(color(uv1))-lLocal;
+  var e2 = luma(color(uv2))-lLocal;
+  var d1 = abs(e1)>=grad;
+  var d2 = abs(e2)>=grad;
+  let steps = array<f32,4>(1.5,2.,2.,4.);
+  for (var i=0; i<4; i++) {
+    if (d1 && d2) { break; }
+    if (!d1) { uv1 -= off*steps[i]; e1 = luma(color(uv1))-lLocal; d1 = abs(e1)>=grad; }
+    if (!d2) { uv2 += off*steps[i]; e2 = luma(color(uv2))-lLocal; d2 = abs(e2)>=grad; }
+  }
+  let dist1 = select(uv.y-uv1.y,uv.x-uv1.x,horiz);
+  let dist2 = select(uv2.y-uv.y,uv2.x-uv.x,horiz);
+  let closer1 = dist1<dist2;
+  let distMin = min(dist1,dist2);
+  let span = max(dist1+dist2,1e-6);
+  let goodSpan = (select(e2,e1,closer1)<0.)!=(lM<lLocal);
+  let edgeBlend = select(0.,.5-distMin/span,goodSpan);
+  let avg = (2.*(lNS+lEW)+lNW+lNE+lSW+lSE)/12.;
+  let sub = saturate(abs(avg-lM)/lRange);
+  let subBlend = smoothstep(0.,1.,sub);
+  let finalOff = max(edgeBlend,subBlend*subBlend*.55);
+  var sampleUV = uv;
+  if (horiz) { sampleUV.y += finalOff*stepLen; } else { sampleUV.x += finalOff*stepLen; }
+  return color(sampleUV);
+}
+` : ''}
+fn masksAt(uv:vec2f) -> vec4f { return textureSampleLevel(light,tap,flip(uv),0.); }
 @fragment fn develop(@builtin(position) coord:vec4f) -> @location(0) vec4f {
   let size = vec2f(textureDimensions(image));
   let frag = vec2f(coord.x,size.y-coord.y);
   let cell = floor(frag/s.cellSize);
   let here = select(frag,(cell+.5)*s.cellSize,s.cellSize>1.);
   let uv = here*s.pixel;
-  var base = color(uv);
+  var base = ${!msaaEye && !pairedEye ? 'select(fxaa(uv),color(uv),s.cellSize>1.)' : 'color(uv)'};
   if (s.cellSize>2.) {
     let q = s.pixel*(s.cellSize*.25);
     base = .25*(color(uv-q)+color(uv+q)+color(uv+vec2f(q.x,-q.y))+color(uv+vec2f(-q.x,q.y)));
@@ -233,15 +315,7 @@ fn masksAt(uv:vec2f) -> vec3f { return textureSampleLevel(light,tap,flip(uv),0.)
     lensBlur = smoothstep(.38,1.9,abs(coc(zAt(uv)))/max(.64,s.aperture.z));
     base = mix(base,blur(uv).rgb,lensBlur);
   }
-  var lightSum = masksAt(uv)*2.;
-  var halo = 0.;
-  var axis = vec2f(1.,0.);
-  for (var i=0; i<10; i++) {
-    axis = rotate(axis);
-    lightSum += masksAt(uv+axis*s.pixel*(1.15+f32(i)*.166));
-    halo += masksAt(uv+axis*s.pixel*(3.+1.51*f32(i))).b;
-  }
-  let masks = lightSum/12.;
+  let masks = masksAt(uv);
   var col = base*(1.-masks.r*vec3f(.88,.95,.989));
   let c = vec2i(here);
   let p = texelAt(c);
@@ -252,7 +326,7 @@ fn masksAt(uv:vec2f) -> vec3f { return textureSampleLevel(light,tap,flip(uv),0.)
     edge *= (1.-smoothstep(9.,22.,-p.z))*(1.-lensBlur);
     col *= 1.+s.edges.x*max(edge,0.)+s.edges.y*min(edge,0.);
   }
-  col += vec3f(1.,.695,.377)*(masks.g*s.shafts+.067*masks.b+halo*.01)*(1.-.49*col);
+  col += vec3f(1.,.695,.377)*(masks.g*s.shafts+.067*masks.b+masks.a*.1)*(1.-.49*col);
   col = saturate(col);
   col = mix(col,col*col*(3.-2.*col),vec3f(.25,.24,.2));
   col += vec3f(.006,.017,.031)*(1.-col)*(1.-col);
@@ -278,6 +352,8 @@ export function createPost(device, outputFormat, sampler, sunView, textures) {
     });
   }
   const lighting = pipeline('lighting'),
+    blurH = pipeline('blurH'),
+    blurV = pipeline('blurV'),
     develop = pipeline('develop', outputFormat);
   const measure = pipeline('measure'),
     gather = pipeline('gather'),
@@ -319,6 +395,9 @@ export function createPost(device, outputFormat, sampler, sunView, textures) {
   }
   let frame,
     mask,
+    maskBlur,
+    blurGroupH,
+    blurGroupV,
     instrument,
     developed,
     ambient,
@@ -329,10 +408,11 @@ export function createPost(device, outputFormat, sampler, sunView, textures) {
     last = 0;
   function releaseFrame() {
     mask?.texture.destroy();
+    maskBlur?.texture.destroy();
     developed?.texture.destroy();
     optics?.blur.texture.destroy();
     optics?.settled.texture.destroy();
-    mask = optics = developed = null;
+    mask = maskBlur = optics = developed = null;
   }
   function prepare({ width, height, color, depth }, active) {
     if (!frame || frame[1] !== color || frame[2] !== depth) {
@@ -340,8 +420,11 @@ export function createPost(device, outputFormat, sampler, sunView, textures) {
       params[38] = Math.ceil(width * 0.55);
       params[39] = Math.ceil(height * 0.55);
       mask = target(params[38], params[39], 'Camera light');
+      maskBlur = target(params[38], params[39], 'Camera light blur');
       frame = { 0: uniform, 1: color, 2: depth, 3: sampler };
       ambient = bind(lighting, { ...frame, 4: sunView });
+      blurGroupH = bind(blurH, { 0: uniform, 3: sampler, 5: mask.view });
+      blurGroupV = bind(blurV, { 0: uniform, 3: sampler, 5: maskBlur.view });
       // The inactive aperture skips both samples without extra textures.
       plain = bind(develop, { ...frame, 5: mask.view, 6: color, 7: color });
     }
@@ -415,6 +498,8 @@ export function createPost(device, outputFormat, sampler, sunView, textures) {
     else params[48] = last = 0;
     device.queue.writeBuffer(uniform.buffer, 0, params);
     draw(encoder, lighting, ambient, mask.view);
+    draw(encoder, blurH, blurGroupH, maskBlur.view);
+    draw(encoder, blurV, blurGroupV, mask.view);
     let final = plain;
     if (active) {
       index ^= 1;

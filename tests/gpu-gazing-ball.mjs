@@ -46,7 +46,7 @@ test('six garden faces and one mural are cached across eye motion and released o
     },
     createTexture: () => Object.assign(resource(), { createView() { return this; } }),
     createRenderPipeline(desc) {
-      assert.equal(desc.multisample.count, 4);
+      assert.equal(desc.multisample.count, 1);
       assert.ok(desc.depthStencil.depthWriteEnabled);
       return { getBindGroupLayout() {} };
     },

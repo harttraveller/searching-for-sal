@@ -1,10 +1,9 @@
-import { pairedEye } from './paired.js';
+import { msaaEye, pairedEye } from './paired.js';
 
-// The eye resolves color once after all transparent work. Reflections and
-// shadow bakes remain single-sample. Share attributes and camera buffers.
+// Single-sample eye by default (antialiased in post-processing); optional 4x MSAA via ?msaa.
 export function cameraPipeline(device, descriptor) {
   const single = device.createRenderPipeline(descriptor);
-  if (pairedEye) return () => single;
+  if (!msaaEye) return () => single;
   const eye = device.createRenderPipeline({ ...descriptor, multisample: { count: 4 } });
   return (id) => (id === 'eye' ? eye : single);
 }

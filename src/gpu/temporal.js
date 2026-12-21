@@ -29,13 +29,13 @@ export function reflectionHistory(id, width, height) {
       const distance = Math.abs((wet ? camera.position.y : camera.position.x) - planePosition);
       const translation = origin.distanceTo(camera.position);
       const focal = Math.abs(camera.projectionMatrix.elements[0]) * rect.z * 0.5;
-      // Re-render shop fronts within sidewalk distance. Keep parallax
-      // small compared with the filter guard around more distant panes.
+      // Re-render nearby shop fronts fresh. Allow temporal reuse even on slower
+      // frame intervals so integrated GPUs get more reuse rather than disabling it.
       if (canReproject && frame === last + 1 && (frame % 2 === 0) === wet &&
-          plane === planePosition && now >= time && now - time <= 0.07 &&
-          distance > (wet ? 0.65 : 4.25) && translation < 0.085 &&
-          translation * focal < distance * (wet ? 12 : 2.5) &&
-          orientation.angleTo(camera.quaternion) < 0.018) {
+          plane === planePosition && now >= time && now - time <= 0.25 &&
+          distance > (wet ? 0.35 : 2.8) && translation < 0.14 &&
+          translation * focal < distance * (wet ? 16 : 4.5) &&
+          orientation.angleTo(camera.quaternion) < 0.06) {
         transform.copy(current).invert().premultiply(old);
         transform.toArray(data);
         last = -1;

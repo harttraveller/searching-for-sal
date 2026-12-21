@@ -256,7 +256,7 @@ fn tarFinish(p:vec3f,screen:vec2f,f:Finish,color:vec3f,light:vec3f,dir:vec3f,dis
   }
   if (camera.eye.w==0. && water>.02 && camera.reflection.z>1.5) {
     let fresnel=pow(1.-max(0.,-dir.y),4.);
-    let reflected=wetSample(screen,.0061*(quick-.5)*(1.-pool*.58)+.0033*ripple,.56+.485*stain-.34*pool);
+    let reflected=wetSample(screen,.0061*(quick-.5)*(1.-pool*.58)+.0033*ripple,max(0.,.1+.485*stain-.34*pool));
     col=mix(col,reflected,water*(.244+.474*fresnel+.162*pool));
   }
   col+=pow(max(0.,dot(reflect(dir,vec3f(0.,1.,0.)),camera.sun.xyz)),151.)*shade*water*vec3f(.47,.266,.108);
@@ -310,7 +310,7 @@ fn roadFinish(v:Varyings,d:Draw,f:Finish,color:vec3f,light:vec3f,dir:vec3f,
   if (water>.01 && camera.eye.w==0. && camera.reflection.z>.5 && camera.reflection.z<1.5 && up>.8) {
     let rough=1.-clear;
     let jitter=ripple*vec2f(.015,.031)*(.27+rough+.22*fresnel);
-    let reflected=wetSample(screen,jitter,.88+1.53*rough+.35*filmDrop.b);
+    let reflected=wetSample(screen,jitter,max(0.,.28+1.53*rough+.35*filmDrop.b));
     let reflectivity=water*ao*(.098+.476*fresnel)*smoothstep(.003,.071,camera.eye.y-p.y);
     col=mix(col,reflected,reflectivity);
   }

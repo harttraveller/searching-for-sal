@@ -1,5 +1,5 @@
 import { createGazingBall } from './gazing-ball.js';
-import { pairedEye } from './paired.js';
+import { msaaEye, pairedEye } from './paired.js';
 import { createLightMaps } from './light-maps.js';
 import { createStreetscape } from './streetscape.js';
 import { createScene, DRAW_WORDS } from './scene.js';
@@ -148,7 +148,7 @@ export async function pipelines(device, textures) {
   }
   const [single, eye, visibility] = await Promise.all([
     passes(1),
-    pairedEye ? null : passes(4),
+    msaaEye ? passes(4) : null,
     device.createComputePipelineAsync({
       label: 'Camera visibility',
       layout: 'auto',
@@ -158,7 +158,7 @@ export async function pipelines(device, textures) {
   return { layout, ...single, eye: { layout, ...(eye ?? single), cull: visibility }, cull: visibility };
 }
 
-const sizes = { west: [716, 416], east: [716, 416], wet: [584, 336], silver: [604, 344] };
+const sizes = { west: [512, 288], east: [512, 288], wet: [384, 224], silver: [512, 288] };
 export async function createRenderer({ graphics, scene, common, windowPanes, lightViews }) {
   const { device, context } = graphics;
   const canvas = context.canvas;
@@ -193,7 +193,15 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       minFilter: 'linear',
       magFilter: 'linear',
       mipmapFilter: 'linear',
-      maxAnisotropy: 16,
+      maxAnisotropy: 4,
+    });
+    const reflectionRepeatTap = device.createSampler({
+      addressModeU: 'repeat',
+      addressModeV: 'repeat',
+      minFilter: 'linear',
+      magFilter: 'linear',
+      mipmapFilter: 'linear',
+      maxAnisotropy: 1,
     });
     const lamps = createLamps(device);
     const sky = createSky(device, format, textures);
@@ -202,6 +210,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
     const views = {};
     const state = {
       pairedEye,
+      msaaEye,
       device,
       scene,
       windowPanes,
@@ -218,6 +227,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       lamps,
       maps,
       repeatTap,
+      reflectionRepeatTap,
       blank: blank.createView(),
       revision: 0,
       firstInstance,

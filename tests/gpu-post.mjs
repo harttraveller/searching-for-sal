@@ -31,6 +31,8 @@ function stage(t) {
     acquired = [];
   const slots = {
     lighting: [0, 1, 2, 3, 4],
+    blurH: [0, 3, 5],
+    blurV: [0, 3, 5],
     develop: [0, 1, 2, 3, 5, 6, 7],
     measure: [0, 2, 6],
     gather: [0, 1, 2, 3, 6],
@@ -136,23 +138,23 @@ test('optical instruments use the developed frame or the selected slide and rele
   const glass = { kind: 4, fill: .9, span: .6, rim: [.21, .15, .07] };
   lens.instrument = { view: glass, tanV: .5, turn: 0, open: 1 };
   frame();
-  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'develop', 'instrument']);
-  const image = calls[1].view;
-  assert.equal(calls[2].group[1], image);
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'blurH', 'blurV', 'develop', 'instrument']);
+  const image = calls[3].view;
+  assert.equal(calls[4].group[1], image);
   assert.deepEqual(image.item.size, [view.width, view.height]);
   assert.equal(instruments.at(-1)[7], 4);
   glass.kind = 3;
   const saturn = { image: { width: 512, height: 512 } };
   lens.instrument.slide = saturn;
   frame();
-  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'instrument']);
-  assert.equal(calls[1].group[1], saturn.image);
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'blurH', 'blurV', 'instrument']);
+  assert.equal(calls[3].group[1], saturn.image);
   assert.equal(instruments.at(-1)[7], 3);
   assert.equal(instruments.at(-1)[10], 1);
   lens.instrument = null;
   frame();
   assert.ok(image.item.dead);
-  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'develop']);
+  assert.deepEqual(calls.map((c) => c.label), ['lighting', 'blurH', 'blurV', 'develop']);
 });
 
 test('the moving camera transforms both sun maps and the light vector, with one shared mask', (t) => {
@@ -162,9 +164,9 @@ test('the moving camera transforms both sun maps and the light vector, with one 
   const data = frame();
   assert.deepEqual(
     calls.map((c) => c.label),
-    ['lighting', 'develop'],
+    ['lighting', 'blurH', 'blurV', 'develop'],
   );
-  assert.equal(resources.length, 2);
+  assert.equal(resources.length, 3);
   const mask = calls[0].view.item;
   assert.deepEqual(mask.size, [705, 397]);
   for (const [i, sun] of common.sunMatrix.value.entries()) {
@@ -181,9 +183,9 @@ test('the moving camera transforms both sun maps and the light vector, with one 
     data.slice(40, 48),
     Float32Array.from([...dir.toArray(), 0.25, ...hourFilm.edges.value, hourFilm.shafts.value, 1]),
   );
-  const group = calls[1].group;
+  const group = calls[3].group;
   assert.equal(frame(true)[47], 2);
-  assert.equal(calls[1].group, group);
+  assert.equal(calls[3].group, group);
   Object.assign(view, { width: 1920, height: 1080, color: {}, depth: {} });
   assert.equal(frame(true)[47], 4);
   assert.ok(mask.dead);
@@ -197,28 +199,28 @@ test('close focus measures the subject, alternates history, and bypasses blur at
   const data = frame();
   assert.deepEqual(
     calls.map((c) => c.label),
-    ['lighting', 'measure', 'gather', 'settle', 'develop'],
+    ['lighting', 'blurH', 'blurV', 'measure', 'gather', 'settle', 'develop'],
   );
   assert.deepEqual(data.slice(48), Float32Array.from([(3.4 * 721) / 760, 0.07, 721 / 760, 1, 0.5, 0.5, 2, 1]));
-  const measured = calls[1].view,
-    previous = calls[1].group[6];
+  const measured = calls[3].view,
+    previous = calls[3].group[6];
   assert.deepEqual(measured.item.size, [1, 1]);
-  assert.deepEqual(calls[2].view.item.size, [641, 361]);
-  assert.equal(calls[2].group[6], measured);
-  assert.equal(calls[3].group[7], calls[2].view);
-  assert.equal(calls[4].group[7], calls[3].view);
+  assert.deepEqual(calls[4].view.item.size, [641, 361]);
   assert.equal(calls[4].group[6], measured);
+  assert.equal(calls[5].group[7], calls[4].view);
+  assert.equal(calls[6].group[7], calls[5].view);
+  assert.equal(calls[6].group[6], measured);
   lens.subject.visible = false;
   assert.equal(frame()[55], 0);
-  assert.equal(calls[1].group[6], measured);
-  assert.equal(calls[1].view, previous);
+  assert.equal(calls[3].group[6], measured);
+  assert.equal(calls[3].view, previous);
   lens.quality = 0.8;
   assert.equal(frame()[48], 0);
   assert.deepEqual(
     calls.map((c) => c.label),
-    ['lighting', 'develop'],
+    ['lighting', 'blurH', 'blurV', 'develop'],
   );
   lens.quality = 1;
   assert.equal(frame()[51], 1);
-  assert.equal(resources.length, 6);
+  assert.equal(resources.length, 7);
 });
