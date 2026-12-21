@@ -7,6 +7,30 @@ const run = (work, opts = {}) => guardedStartup(work, {
   report() {}, drain() {}, page: new EventTarget(), ...opts,
 });
 
+test('a task yield follows a completed drain only, and Stop still wins during the yield', async () => {
+  const events = [];
+  let cancel;
+  await assert.rejects(run(async ({ checkpoint, stop }) => {
+    cancel = stop;
+    await checkpoint('Compile');
+    await checkpoint('Lighting', true);
+    events.push('next draw');
+  }, {
+    report(name) { events.push(name); },
+    async drain() {
+      events.push('drain');
+      await new Promise(setImmediate);
+      events.push('finished');
+    },
+    async yieldAfterDrain() {
+      events.push('yield');
+      await new Promise(setImmediate);
+      cancel(Error('Stopped'));
+    },
+  }), /Stopped/);
+  assert.deepEqual(events, ['Compile', 'Lighting', 'drain', 'finished', 'yield']);
+});
+
 test('a slow queue reports its stage and waits without submitting extra work', async () => {
   const events = [];
   const { promise: wait, resolve: release } = Promise.withResolvers();

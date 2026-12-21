@@ -1346,6 +1346,7 @@ const filled = (f) => (bar.style.transform = 'scaleX(' + clamp(f, 0, 1).toFixed(
 // Avoid automatically starting a heavy graphics workload on Windows or
 // repeating an interrupted startup when the browser restores the tab.
 const loadingKey = 'sal.starting';
+const windowsStartup = navigator.userAgentData?.platform === 'Windows' || /Windows NT/.test(navigator.userAgent);
 function interrupted() {
   try { return sessionStorage.getItem(loadingKey) === '1'; } catch { return false; }
 }
@@ -1356,9 +1357,8 @@ function markLoading(active) {
   } catch { /* Storage may be unavailable in a local file. */ }
 }
 async function startPrompt() {
-  const windows = navigator.userAgentData?.platform === 'Windows' || /Windows NT/.test(navigator.userAgent);
   const previous = interrupted();
-  if (!windows && !previous) return;
+  if (!windowsStartup && !previous) return;
   const panel = $('#loading');
   panel.classList.add('confirm-start');
   const title = $('#loading p');
@@ -1446,6 +1446,8 @@ async function init() {
   }, {
     report: (name) => stageName.textContent = name,
     drain: () => graphics.device.queue.onSubmittedWorkDone(),
+    // Preserve the conservative Windows startup cadence, even on Chromium.
+    yieldAfterDrain: !windowsStartup && window.scheduler?.yield?.bind(window.scheduler),
   });
   // Concurrent cold starts in two tabs would defeat the compile limit.
   if (navigator.locks) {

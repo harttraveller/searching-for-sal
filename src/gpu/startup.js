@@ -1,7 +1,7 @@
 // A slow driver can still finish the current job. Wait for it without
 // retrying or starting another job, and let the player stop at any time.
 export async function guardedStartup(work, {
-  report, drain, page = document, now = () => performance.now(),
+  report, drain, yieldAfterDrain, page = document, now = () => performance.now(),
   slowMs = 10000,
 }) {
   const controller = new AbortController();
@@ -37,7 +37,11 @@ export async function guardedStartup(work, {
     }
     // A synchronous shader or driver call can also block the timer and
     // input. Give Stop and Escape extra time before issuing more work.
-    await new Promise((resume) => setTimeout(resume, yieldLonger ? 1000 : 4));
+    // A completed queue drain already bounds GPU work. Where supported,
+    // yield a browser task for input without sleeping after each batch.
+    // Keep the original delay between compiles and after a blocked call.
+    if (waitForGPU && !yieldLonger && yieldAfterDrain) await yieldAfterDrain();
+    else await new Promise((resume) => setTimeout(resume, yieldLonger ? 1000 : 4));
     check();
     while (page.hidden) {
       const visible = new Promise((resume) => page.addEventListener('visibilitychange', resume, { once: true, signal }));
