@@ -1,6 +1,8 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Adaptive shading #6, 21 December.** [Timing and visual comparisons](webgpu-shading.md) cover the street, shopfronts, the return to full detail and all four sizes. The trial is on `codex/adaptive-shading` for playtesting. Press **I** to compare.
+**Incremental lighting #7, 21 December.** [Shadow updates and reflection comparisons](webgpu-incremental-lighting.md) are ready for playtesting on `codex/incremental-lighting`. Press **J** to compare during a turn near sunrise or sunset. The accelerated sunset street replay improved from 54.5 to 58.3 FPS. The ordinary street replay was already near 60.
+
+**Adaptive shading #6, 21 December.** [Timing and visual comparisons](webgpu-shading.md) cover the street, shopfronts, the return to full detail and all four sizes. Approved in playtesting and merged into `codex/webgpu` at `b41f40c`. Press **I** to compare.
 
 **Depth images #5, 21 December.** Both trials are on hold. Garden grass remains on `codex/depth-impostors` at `b899935`. Distant people in reflections remain on `codex/dense-depth-images` at `68eba9a`. Neither change is in #6.
 

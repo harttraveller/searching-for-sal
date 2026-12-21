@@ -60,31 +60,39 @@ function stage(t) {
   const sections=[{meshes:[hidden,visible]}];
   const times=[], stamps=[];
   const image={};
+  let staging;
   const device={
-    createTexture({size,format,mipLevelCount}) {
+    createTexture({size,format,mipLevelCount,label}) {
       assert.equal(format,'rgba8unorm');
       assert.deepEqual(size,[mipLevelCount===1?1:384,mipLevelCount===1?1:384,6]);
-      return {
+      const texture = {
         createView({dimension}) {assert.equal(dimension,'cube');return this;},
         destroy(){destroyed++;},
       };
+      if(label==='Street staging') staging=texture;
+      return texture;
     },
-    createCommandEncoder() {
+    createCommandEncoder({label}) {
       let copies=0;
+      const swap=label==='Streetscape swap';
       return {
+        swap,
         copyTextureToTexture(src,dst,size) {
-          assert.equal(src.texture,image);
-          assert.equal(dst.texture,cube.view);
-          assert.deepEqual(dst.origin,[0,0,step%6]);
+          assert.equal(src.texture,swap?staging:image);
+          assert.equal(dst.texture,swap?cube.view:staging??cube.view);
+          assert.deepEqual(dst.origin,swap?undefined:[0,0,step%6]);
           assert.equal(src.mipLevel,copies);
           assert.equal(dst.mipLevel,copies);
-          assert.deepEqual(size,[384>>copies,384>>copies,1]);
+          assert.deepEqual(size,[384>>copies,384>>copies,swap?6:1]);
           copies++;
         },
         finish() {assert.equal(copies,9);return this;},
       };
     },
-    queue:{submit(){assert.ok(active); active=false; step++;}},
+    queue:{submit([commands]){
+      if(commands.swap) {assert.equal(step,6);assert.ok(!active);return;}
+      assert.ok(active); active=false; step++;
+    }},
   };
   const state={
     device,revision:0,windy:[],
@@ -123,11 +131,11 @@ function stage(t) {
     };
   }
   const cube=createStreetscape(state,'rgba8unorm',createView);
-  t.after(()=>{cube.destroy();assert.equal(destroyed,3);});
-  function capture(frame,seconds,fail=-1) {
+  t.after(()=>{cube.destroy();assert.equal(destroyed,staging?4:3);});
+  function capture(frame,seconds,fail=-1,immediate=true) {
     failAt=fail;
     try {
-      return cube.capture({time:{value:seconds}},.8,sections,frame);
+      return cube.capture({time:{value:seconds}},.8,sections,frame,immediate);
     } finally {
       assert.equal(hidden.visible,false);
       assert.equal(visible.visible,true);
@@ -163,6 +171,17 @@ test('each complete update submits six faces at one time, reusing a single view'
   assert.deepEqual(times,[...Array(6).fill(2),...Array(6).fill(1246)]);
   assert.equal(shadows(),2);
   assert.equal(state.revision,1);
+});
+
+test('a staged cube refreshes moving shadows for each new pose and publishes after six frames',t=>{
+  const {capture,times,shadows}=stage(t);
+  for(let i=1;i<=6;i++) {
+    const stats=capture(i,i*2,-1,false);
+    assert.equal(stats.views.length,1);
+    assert.equal(stats.done,i===6);
+    assert.equal(shadows(),i);
+  }
+  assert.deepEqual(times,[2,4,6,8,10,12]);
 });
 
 test('a failed capture restores section visibility',t=>{

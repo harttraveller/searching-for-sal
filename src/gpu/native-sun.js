@@ -1,3 +1,4 @@
+import { createSunBundles } from './sun-bundles.js';
 import { BackSide, DoubleSide, Frustum, Matrix4 } from 'three';
 import { sunHeight, sunWidth } from '../sunlight.js';
 import { stops, slot, end } from '../conduit.js';
@@ -266,6 +267,9 @@ function movingShadows(device, buffer, texture, pipeline) {
     pass.setIndexBuffer(indices, 'uint16');
     pass.drawIndexed(n, count);
     pass.end();
+    // Multiple probes and the eye can share a pose. Each call to actors()
+    // supplies the next pose, including zero silhouettes after dark.
+    count = 0;
   }
   return { actorView, actorBuffer, actors, encodeActors };
 }
@@ -513,16 +517,19 @@ export async function createNativeSun(device, world, textures, checkpoint) {
     volume = new Frustum();
   let frame = 0,
     pending = -1;
-  function casterPass(pass, skipDecals = false) {
-    pass.setPipeline(pipeline);
-    pass.setVertexBuffer(0, world.vertices);
-    pass.setIndexBuffer(world.indices, world.indexFormat ?? 'uint32');
+  const sunBundles = createSunBundles(device, world, pipeline);
+  function casterPass(pass, skipDecals = false, cached) {
     const white = textures.get(null, frame);
+    if (!cached) {
+      pass.setPipeline(pipeline);
+      pass.setVertexBuffer(0, world.vertices);
+      pass.setIndexBuffer(world.indices, world.indexFormat ?? 'uint32');
+      pass.setBindGroup(2, white);
+    }
     const offset = new Uint32Array(1);
     let lastRecipe,
       lastPaint,
-      withGrain = false;
-    pass.setBindGroup(2, white);
+      grain;
     function select(index) {
       offset[0] = index * stride;
       lastRecipe = undefined;
@@ -551,9 +558,9 @@ export async function createNativeSun(device, world, textures, checkpoint) {
       if (d.GROUND || d.STRIPING) flags |= ROAD;
       if (d.CHALK) {
         flags |= CHALK;
-        if (!withGrain) {
-          pass.setBindGroup(2, textures.get(u.grain.value, frame));
-          withGrain = true;
+        if (!grain) {
+          grain = textures.get(u.grain.value, frame);
+          if (!cached) pass.setBindGroup(2, grain);
         }
       }
       const front = d.SIGN || d.NEON || d.RELAY || d.SILVERPRINT || d.EDITION;
@@ -588,6 +595,10 @@ export async function createNativeSun(device, world, textures, checkpoint) {
         ink ? 0.018 : m.alphaTest || 0.47,
       );
       const paint = sample ? textures.get(image, frame) : white;
+      if (cached) {
+        cached.draw(group, paint, grain ?? white, n, count, shape.indexBase + range.start, shape.vertexBase, row.instanceBase);
+        return n * count;
+      }
       if (lastRecipe !== group) pass.setBindGroup(0, (lastRecipe = group), offset);
       if (lastPaint !== paint) pass.setBindGroup(1, (lastPaint = paint));
       pass.drawIndexed(n, count, shape.indexBase + range.start, shape.vertexBase, row.instanceBase);
@@ -649,7 +660,7 @@ export async function createNativeSun(device, world, textures, checkpoint) {
       }
     }
   }
-  function recordBake(list, camera, tile, first, last, time, sectionCasters) {
+  function recordBake(list, camera, tile, first, last, time, sectionCasters, incremental = false) {
     // A seek can abandon any partially rendered tile. Clear scratch depth
     // on a new first list. Publish only a complete tile, in queue order.
     if (first) pending = tile;
@@ -664,22 +675,27 @@ export async function createNativeSun(device, world, textures, checkpoint) {
     device.queue.writeBuffer(light, 0, values);
     const encoder = device.createCommandEncoder({ label: 'Sun bake' });
     const pass = depthPass(encoder, targets[tile], first);
-    const { draw } = casterPass(pass);
+    const cached = incremental ? sunBundles(list) : null;
+    const { draw } = casterPass(pass, false, cached);
     function visit(o) {
       if (!o.visible && !sectionCasters?.has(o)) return;
       if (o.isMesh && o.layers.test(camera.layers)) draw(o);
       for (const child of o.children) visit(child);
     }
-    for (const root of list.children) visit(root);
+    for (let i = 0; i < list.children.length; i++) {
+      if (cached && i && i % 64 === 0) cached.endPage();
+      visit(list.children[i]);
+    }
+    const draws = cached?.finish(pass);
     pass.end();
     if (last) pending = -1;
-    return { uploaded: world.flush(), commands: encoder.finish() };
+    return { draws, uploaded: world.flush(), commands: encoder.finish() };
   }
   function bake(...args) {
-    const { uploaded, commands } = recordBake(...args);
+    const { draws, uploaded, commands } = recordBake(...args);
     const mipPasses = textures.flush();
     device.queue.submit([commands]);
-    return { uploaded, mipPasses };
+    return { draws, uploaded, mipPasses };
   }
   async function bakeStartup(...args) {
     const { uploaded, commands } = recordBake(...args);

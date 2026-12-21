@@ -143,7 +143,9 @@ export function createStreetscape(state, format, createView) {
       }
       const stats = probeStats();
       stats.done = false;
-      captureFace(state, scratch, cameras[nextFace], nextFace, common, gain, frame, staging, stats, nextFace === 0);
+      // Each staged face belongs to a new frame. Its moving depth must
+      // match the current contact uniforms even though the cube is unfinished.
+      captureFace(state, scratch, cameras[nextFace], nextFace, common, gain, frame, staging, stats, true);
       if (++nextFace >= cameras.length) {
         const encoder = state.device.createCommandEncoder({ label: 'Streetscape swap' });
         for (let level = 0; level < cube.levels; level++) {

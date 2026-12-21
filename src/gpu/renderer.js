@@ -118,6 +118,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
     state.gazingBall = createGazingBall(state, format, depthFormat, createView);
     const queue = [];
     let reuse = !!temporal;
+    let incremental = !new URLSearchParams(location.search).has('fullLighting');
     let frame = 0,
       stats,
       eye;
@@ -150,7 +151,9 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       frame++;
       queue.length = state.windy.length = 0;
       updateSceneMatrices();
-      if (jump || sunBytes) temporal?.invalidate();
+      // The other eleven lists write only the hidden sun layer. Uploaded
+      // bytes say nothing about when the completed map becomes visible.
+      if (jump || (incremental ? sunPublished : sunBytes)) temporal?.invalidate();
       const resized = !views.eye || canvas.width !== width || canvas.height !== height;
       if (resized) {
         temporal?.invalidate();
@@ -174,13 +177,19 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       view.collect(camera, viewport, pass, frame);
       queue.push(view);
     }
-    let sunMs = 0,
+    let sunPublished = false,
+      sunLists = 0, saved = 0, recorded = 0,
+      sunMs = 0,
       sunBytes = 0,
       sunMips = 0;
-    function bake(...args) {
+    function bake(list, camera, tile, first, last, time, sections) {
       const now = window.realTime ?? performance.now.bind(performance);
       const t = now();
-      const counts = sun.bake(...args);
+      const counts = sun.bake(list, camera, tile, first, last, time, sections, incremental);
+      saved += counts.draws?.saved ?? 0;
+      recorded += counts.draws?.recorded ?? 0;
+      sunLists++;
+      if (last) sunPublished = true;
       sunBytes += counts.uploaded;
       sunMips += counts.mipPasses;
       sunMs += now() - t;
@@ -241,6 +250,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
         mode: state.mode,
         shading: { width: views.eye.image.width, height: views.eye.image.height, reduced: views.eye.image.width !== canvas.width },
         sunMs,
+        sunlight: { incremental, lists: sunLists, published: sunPublished, saved, recorded },
         instances: 0,
         triangles: 0,
         bundles: 0,
@@ -256,7 +266,8 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       if (!captureStats) lighting(common);
       if (frame >= 180 && frame % 60 === 0) textures.evict(frame);
       stats.mipPasses = sunMips + textures.flush();
-      sunMs = sunBytes = sunMips = 0;
+      sunPublished = false;
+      saved = recorded = sunLists = sunMs = sunBytes = sunMips = 0;
       const encoder = device.createCommandEncoder({ label: 'Hudson Street' });
       if (!captureStats) sun.encodeActors(encoder);
       stats.streetscape = captureStats;
@@ -342,6 +353,10 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       finishStartup,
       inspect,
       setMode,
+      toggleIncrementalLighting() {
+        temporal?.invalidate();
+        return (incremental = !incremental);
+      },
       toggleShading: singleSample && (() => (adaptive = !adaptive)),
       toggleSceneryDetail: adaptiveScenery && (() => {
         temporal?.invalidate();

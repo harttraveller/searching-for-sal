@@ -368,6 +368,11 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   proxies.setMatrixAt(103, new T.Matrix4().makeTranslation(7, 8, 9));
   sun.actors(proxies, uniforms);
   sun.encodeActors(encoder);
+  sun.encodeActors(encoder);
+  assert.equal(passes.length, 1, 'garden, street and eye share one depth draw per pose');
+  sun.actors(proxies, uniforms);
+  sun.encodeActors(encoder);
+  assert.equal(passes.length, 2, 'the following frame refreshes the pose');
   const data = sun.actorBuffer.written;
   assert.equal(data.byteLength, 1024);
   assert.deepEqual([...data.slice(0, 16)], [8, 8, 0, 0, 1, 4, 7, 0, 2, 5, 8, 0, 3, 6, 9, 0]);
@@ -388,7 +393,7 @@ test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, t
   sun.encodeActors(encoder);
   assert.deepEqual([...sun.actorBuffer.written.slice(0, 2)], [0, 0]);
   assert.ok(sun.actorBuffer.written.subarray(208).every((v) => v === 0));
-  assert.equal(passes.length, 1);
+  assert.equal(passes.length, 2);
 });
 
 test('contact and projected shadow masks keep overlaps, cell edges and outlying actors', async (t) => {

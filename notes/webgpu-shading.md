@@ -1,6 +1,6 @@
 # Adaptive shading on Hudson Street · 21 December 2026
 
-**Playtest branch** `codex/adaptive-shading` starts at the approved `codex/webgpu` revision `7a59d18`. It includes the character, scenery and loading work from #4. Both depth-image experiments from #5 remain on hold.
+**Approved and merged** into `codex/webgpu` at `b41f40c` after playtesting on `codex/adaptive-shading`. The trial started at `7a59d18` with the character, scenery and loading work from #4. Both depth-image experiments from #5 remain on hold.
 
 **Street movement averaged 55.31 → 57.85 FPS on the same loaded page.** The number of intervals over 20 ms fell from 332 to 142 across two comparisons. This remains short of sustained 60 FPS. I recommend playtesting the 1600-column version. It costs about 19 MiB of additional tracked GPU memory and visibly softens some small lettering while moving. Full detail returned on the first stationary frame in both stop tests.
 

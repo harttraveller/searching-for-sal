@@ -72,6 +72,22 @@ Repeat the two timing commands with `--gpu-meter` in separate runs. Compare the 
 
 The slow look and turns at 34 cm, 7 cm and 8 mm should stay at full resolution. Repeat with four frames of `tools/profile/figure-detail.json` for zoom and close views. Check moving text, leaves, faces, glass, light and changes of brightness after stopping. Also repeat the 720p ground and camera comparisons. A 720p run alone cannot measure the speed or quality tradeoff because it never switches grids.
 
+## Compare incremental lighting
+
+Press **J** or load `?fullLighting` to compare the two sun update paths. Run each of the following with and without `--full-lighting`. That flag switches off sun command caching and restores reflection invalidation on shadow uploads. Moving shadows still follow each new pose during a six-frame street capture. To compare the pose fix itself, use the approved #6 build and the same replay files.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shadow-cycle.json --frames 180
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 75 --views tools/profile/shadow-cycle.json --frames 100
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shadow-stop.json --frames 86 --capture-only
+node tools/profile/live-gpu.mjs --modes prepass --size 1280x720 --step-ms 75 --views tools/profile/shadow-cycle.json --frames 36 --capture-only
+node tools/profile/live-gpu.mjs --modes prepass --size 1280x720 --step-ms 75 --views tools/profile/shadow-detail.json --frames 27 --capture-only
+```
+
+The first timing run uses a normal simulation step. The second accelerates sunrise and sunset to expose more updates per second of wall time. Repeat timing runs separately with `--gpu-meter`. Compare `sun/bake` and `sun/moving` with frame gaps from the unmetered runs. Exclude the first step of each view when counting live updates. Its counters include a complete shadow map from the preceding seek, outside the timed loop.
+
+In `counters[i]`, `sunMs` measures CPU work, `sunlight.lists` counts submitted lists, and `sunlight.published` marks a completed map. Check that `reused` is empty on publication. `sunlight.saved` and `recorded` count cached and freshly encoded indexed draws. The GPU still draws both. Compare capture directories with `node tools/profile/live-diff.mjs BEFORE_DIR AFTER_DIR`. Inspect moving reflections, the stop after step 73, the six-face dusk transition and all three smaller sizes. Also check the workbench with the lighting replay below.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

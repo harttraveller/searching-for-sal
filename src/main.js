@@ -1221,6 +1221,9 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyL' && window.salGPU?.toggleFigureDetail) {
     notify(window.salGPU.toggleFigureDetail() ? 'Adaptive figure detail' : 'Full figure detail', 1400);
   }
+  if (e.code === 'KeyJ' && window.salGPU?.toggleIncrementalLighting) {
+    notify(window.salGPU.toggleIncrementalLighting() ? 'Incremental lighting' : 'Original lighting updates', 1400);
+  }
   if (e.code === 'KeyI' && window.salGPU?.toggleShading) {
     notify(window.salGPU.toggleShading() ? 'Adaptive shading' : 'Full resolution shading', 1400);
   }
