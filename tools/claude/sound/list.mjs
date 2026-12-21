@@ -26,6 +26,13 @@ const W = [-8, 1.6, 12],
 const bed = (group, id, kind, args, p, feet, len, loopKey, extra = {}) =>
   placed(group, id, `a.${kind}(${args}, [${p}])`, p, feet, len, { loopKey, ...extra });
 
+// Use the same car position for the whole trip. The listener starts in
+// the car at 48 Hudson. Measure one-shot sounds from their first attack.
+const lift = (id, setup, len = 2, spans) =>
+  placed('street', 'lift ' + id, `const car = [-13.75, 1.225, -4.03];
+    const play = (kind, x, y) => a.lift(kind, x, y, car); ${setup}`,
+    [-13.75, 1.615, -4.03], 0, len, { spans });
+
 export const sounds = [
   // ---- the reference: the visitor's own step down, a door, a drawer ----
   one('ref', 'land 0.05 (step down at 1.75 m)', 'a.land(0.046)'),
@@ -141,24 +148,31 @@ export const sounds = [
   one('street', 'keypad + call tone', 'a.keypad(1, 1, true)', 2),
   one('street', 'receipt', 'a.receipt()', 2),
   one('street', 'chimes (yard 45)', 'a.chimes()', 3),
-  one('street', 'lift gate open (wood)', "a.lift('gate', true, true)", 2),
-  one('street', 'lift gate open (iron)', "a.lift('gate', true, false)", 2),
-  one('street', 'lift gate shut (iron)', "a.lift('gate', false, false)", 2),
-  one('street', 'lift shut (wood)', "a.lift('shut', true)"),
-  one('street', 'lift shut (iron)', "a.lift('shut', false)"),
+  lift('gate open (wood)', "play('gate', true, true)"),
+  lift('gate open (iron)', "play('gate', true, false)"),
+  lift('gate shut (iron)', "play('gate', false, false)"),
+  lift('shut (wood)', "play('shut', true)"),
+  lift('shut (iron)', "play('shut', false)"),
   one('street', 'lift latched', "a.lift('latched')"),
-  one('street', 'lift contactor in', "a.lift('contactor', true)"),
-  one('street', 'lift contactor out', "a.lift('contactor', false)"),
-  one('street', 'lift pass', "a.lift('pass')"),
-  one('street', 'lift bell', "a.lift('bell')", 3),
+  lift('contactor in', "play('contactor', true)"),
+  lift('contactor out', "play('contactor', false)"),
+  lift('pass', "play('pass')"),
+  lift('bell', "play('bell')", 3),
   one('street', 'lift button', "a.lift('button')", 1),
-  {
-    group: 'street',
-    id: 'lift motor ride (0 to 1 to 0)',
-    len: 8,
-    spans: [[1, 5]],
-    run: "a.lift('motor', 0.2); at(0.5, () => a.lift('motor', 0.6)); at(1, () => a.lift('motor', 1)); at(5, () => a.lift('motor', 0.3)); at(5.6, () => a.lift('motor', 0));",
-  },
+  lift('motor ride (0 to 1 to 0)', `
+    play('motor', 0.2);
+    at(0.5, () => play('motor', 0.6));
+    at(1, () => play('motor', 1));
+    at(5, () => play('motor', 0.3));
+    at(5.6, () => play('motor', 0));`, 8, [[1, 5]]),
+  // Hold motor speed constant as the listener leaves. The last two
+  // windows should be quiet, including the bell at the end of the trip.
+  lift('walk away (0, 5, 16 m, distant bell)', `
+    play('motor', 1);
+    at(1, () => p.x = car[0] + 5);
+    at(2, () => p.x = car[0] + 16);
+    at(3, () => { play('motor', 0); play('bell'); });`, 5,
+    [[0.5, 1], [1.5, 2], [2.5, 3], [3, 5]]),
   { group: 'street', id: 'wind gust (line)', len: 20, spans: [[4, 20]], run: 'a.wind(1); at(0.5, () => a.wind(1));' },
   // ---- eggs ----
   ...['clank', 'scrape', 'riser', 'pebble', 'vane', 'clap', 'soundcheck', 'express', 'boat'].map((k) =>

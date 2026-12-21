@@ -117,3 +117,9 @@ The close-window slowdown remains open. At 1080p, the west window was shaded on 
 ### Gazing ball follow-up
 
 Removed the automatic zoom and camera movement when the painting is discovered. The view keeps the original wide framing. In the WebGPU build the discovery still appeared after a one-second pause. All 223,983 sampled interior pixels matched across a four-second hold and after a 55-pixel pan away and the same drag back. The comparison used a 285-pixel-radius circle in the 1280 × 720 window, excluding the prompt. Panning changed 223,696 of those pixels, confirming that the camera was responding. The field-note check now samples the painting on arrival and after the discovery delay.
+
+### Elevator audio follow-up
+
+At 48 Hudson the car comes down from the fourth floor when the player approaches. The motor and bell used to play at a fixed volume across the map. Each car now has its own moving sound source. Distance, including height, controls both the direct sound and the signal sent to the room reverb.
+
+The [walk-away check](../tools/claude/sound/list.mjs) holds motor speed constant and measures the stereo output in Chrome at 48 kHz. The motor measured −40.3 dBFS RMS inside the car, −58.6 dBFS at 5 m and −112.6 dBFS at 16 m. Before the change it measured about −28.8 dBFS at all three positions. In the WebGPU build the car continued descending after the player returned to the street. Neither the motor nor the subsequent bell registered there in the game's audible sound list.
