@@ -37,3 +37,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - art changes significantly depending on how close you are to it
 - NPC behavior complexity is low. lotta work needed on this front. shouldn't just walk in circles
 - it would be good to maybe add a performance recorder of some sort, maybe combined with a logger, to the debug mode, because I'm noticing that in chrome even though it's smooth, there are frequent frame drops where it stutters between the smoothness.
+- showed to friend, he was trying to get on train and couldn't, it kept saying spin the top and the time window expired and the train started moving. The tops should be moved, and the train, should be ideally stationary, with a highly visible button you can press or lever you can pull to start the train
+- other points from friend:
+    - make phone calls
+    - fall of tables
