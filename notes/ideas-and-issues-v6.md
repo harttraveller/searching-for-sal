@@ -22,6 +22,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 - the doll house in the toy shop is amazing and super cool, but its a bit bare and it would be nice if there was more stuff
 - stuff clipping through other stuff is a major recurring issue. happens a lot when an object that is interactive enters a new state, which would've have been accounted for when just screenshotting an object without interacting with it
 - the orb in the back patio is now broken when you look through it, with the scene outside not rendering most objects, including not rendering the wall art, which is also now occluded
+- when making modifications, do blind review with subagents to see which is preferred as a way of measuring regression
 
 ## issues
 
