@@ -301,6 +301,30 @@ test('transparent ink uses its real coverage texture, opaque ink avoids an uploa
   assert.equal(passes.at(-1).draws[1].groups[1], 'white');
 });
 
+test('interior art casts the same shadow before and after painting without sampling ink decals', (t) => {
+  const { scene, camera, sun, passes } = stage(t);
+  const art = new T.Texture(), lettering = new T.Texture();
+  art.userData.opaque = true;
+  lettering.userData.interiorDecal = true;
+  art.userData.ensure = lettering.userData.ensure = () => assert.fail('unexpected paint');
+  const ink = [new T.Vector4(0, 0, 0, 0), new T.Vector4(1, 1, 1, 1)];
+  scene.add(
+    new T.Mesh(new T.PlaneGeometry(), new T.ShaderMaterial({ uniforms: { diffuseTex: { value: art } } })),
+    new T.Mesh(new T.PlaneGeometry(), new T.ShaderMaterial({
+      transparent: true,
+      uniforms: { diffuseTex: { value: lettering }, ink: { value: ink } },
+    })),
+  );
+  sun.bake(scene, camera, 0, true, true, 0);
+  delete art.userData.ensure;
+  delete lettering.userData.ensure;
+  sun.bake(scene, camera, 1, true, true, 0);
+  for (const { draws } of passes) {
+    assert.equal(draws.length, 1);
+    assert.equal(draws[0].groups[1], 'white');
+  }
+});
+
 test('moving strip keeps WGSL matrix padding, both shoes and all eight actors, then clears stale counts', (t) => {
   const { sun, passes, device } = stage(t);
   const uniforms = structuredCloneUniforms(footfallUniforms);

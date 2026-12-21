@@ -52,3 +52,43 @@ test('empty batches hide only for the relevant view and recover even after a ski
   slim.on = true;
   streetSeen(0);
 });
+
+test('a deep ceiling stays visible through the window even when its centre projects below the sill', () => {
+  const eye = new T.PerspectiveCamera(66);
+  eye.position.set(0, 1.6, 2);
+  const room = { shown: true, x: -4, sill: 7.25 };
+  const ceiling = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 1);
+  ceiling.setMatrixAt(0, new T.Matrix4().makeScale(8, 0.046, 10).setPosition(-8, 10.256, 2));
+  distanceGroups(ceiling, 'box', 'lit', false, room);
+  // A ray through y=9.05 at the facade reaches the ceiling near x=-4.64.
+  reflectedDetail(eye, 720, true, true);
+  eyeDetail();
+  assert.equal(ceiling.count, 1);
+  assert.equal(ceiling.visible, true);
+  allDetail();
+});
+
+test('sill culling keeps rotated depth extents aligned through both kinds of partition', () => {
+  const eye = new T.PerspectiveCamera(66);
+  const room = { shown: true, x: 15.35, sill: 7.25 };
+  const mesh = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshBasicMaterial(), 2);
+  // Two pieces on the same plane, both behind the facade. Only the long
+  // one reaches forward enough for its near end to be seen.
+  for (const [i, length] of [0.1, 8].entries()) {
+    mesh.setMatrixAt(i, new T.Matrix4().makeRotationY(Math.PI / 2)
+      .scale(new T.Vector3(0.1, 0.046, length)).setPosition(room.x + 5, 10.256, 2));
+    mesh.setColorAt(i, new T.Color(i, 0, 0));
+  }
+  distanceGroups(mesh, 'box', 'lit', false, room);
+  for (const indirect of [true, false]) {
+    for (const y of [1.6, 9, 1.6]) {
+      eye.position.set(room.x - 4, y, 2);
+      reflectedDetail(eye, 720, true, indirect);
+      eyeDetail();
+      assert.equal(mesh.count, y === 9 ? 2 : 1);
+      const slot = indirect ? mesh.userData.slotOrder[0] : 0;
+      if (mesh.count === 1) assert.equal(mesh.instanceColor.getX(slot), 1);
+      allDetail();
+    }
+  }
+});

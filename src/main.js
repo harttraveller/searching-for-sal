@@ -164,8 +164,10 @@ let markRoute,
   stride = 0,
   quality = 1,
   resizePending = false,
+  resolutionStep = 0,
   slow = 0,
   fast = 0;
+const resolutions = [1, 0.86, 0.86 ** 2, 0.86 ** 3, 0.55];
 let joyX = 0,
   joyZ = 0;
 const keys = new Set(),
@@ -986,6 +988,18 @@ function attempt(part, run) {
     console.error('Searching for Sal: a fault in ' + part + ' (reported once).', err);
   }
 }
+// A 60 Hz screen presents every 16.67 ms even with plenty of GPU headroom.
+// Require a longer recovery than slowdown, allowing occasional late frames.
+// Step through the same scales in both directions, including the clamped floor.
+function adaptResolution(elapsed) {
+  slow = resolutionStep < resolutions.length - 1 ? Math.max(0, slow + (elapsed > 22 ? 1 : -2)) : 0;
+  fast = resolutionStep > 0 ? Math.max(0, fast + (elapsed <= 18 ? 1 : -6)) : 0;
+  if (slow <= 45 && fast <= 120) return;
+  resolutionStep += slow > 45 ? 1 : -1;
+  quality = resolutions[resolutionStep];
+  resizePending = true;
+  slow = fast = 0;
+}
 function frame(now) {
   if (graphicsFailed) return;
   const dt = clamp((now - last) * 0.001, 0, 0.075);
@@ -1026,27 +1040,7 @@ function frame(now) {
       lens.quality = quality;
       attempt('the hour', () => hourTick(clock, !!peep.on || climb.active));
       drawView();
-      // Resolution scaling with bidirectional hysteresis.
-      if (playing && quality >= 0.55) {
-        const elapsed = now - last;
-        if (quality > 0.55) {
-          slow = Math.max(0, slow + (elapsed > 22 ? 1 : -2));
-          if (slow > 45) {
-            quality = Math.max(0.55, quality * 0.86);
-            resizePending = true;
-            slow = fast = 0;
-          }
-        }
-        if (quality < 1) {
-          fast = elapsed < 15.5 ? fast + 1 : 0;
-          if (fast > 120) {
-            quality = Math.min(1, quality / 0.86);
-            if (quality > 0.97) quality = 1;
-            resizePending = true;
-            slow = fast = 0;
-          }
-        }
-      }
+      if (playing) adaptResolution(now - last);
     }
   } finally {
     last = now;

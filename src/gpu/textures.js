@@ -85,18 +85,7 @@ export function createTextures(device, onEvict) {
     minFilter: LinearFilter,
     magFilter: LinearFilter,
   };
-  const paperBlank = {
-    image: { data: new Uint8Array([0]), width: 1, height: 1 },
-    format: RedFormat,
-    type: UnsignedByteType,
-    minFilter: LinearFilter,
-    magFilter: LinearFilter,
-  };
   pinned.add(white);
-  pinned.add(paperBlank);
-  let ensureFrame = -1,
-    ensureCount = 0,
-    ensureSpentMs = 0;
   function estimateBytes(width, height, format, mips) {
     const bpp = format.startsWith('rgba') ? (format.endsWith('16float') ? 8 : format.endsWith('32float') ? 16 : 4)
       : format.startsWith('rg') ? (format.endsWith('16float') ? 4 : format.endsWith('32float') ? 8 : 2)
@@ -172,29 +161,9 @@ export function createTextures(device, onEvict) {
     return row.width === width && row.height === height && row.format === format && row.mips === mips;
   }
   function get(texture, frame) {
-    let ensuredAt = -1;
-    const now = typeof globalThis.realTime === 'function' ? globalThis.realTime : performance.now.bind(performance);
-    if (texture?.userData?.ensure) {
-      // Allow synchronous painting on initial frames (frame <= 2 or negative bakes)
-      // so Frame 1 and 2-frame captures are complete; during live movement (frame >= 3),
-      // cap lazy canvas painting + GPU upload to 3 textures / 1.5 ms per frame.
-      const budgeted = frame !== undefined && frame >= 3;
-      if (budgeted) {
-        if (frame !== ensureFrame) {
-          ensureFrame = frame;
-          ensureCount = 0;
-          ensureSpentMs = 0;
-        }
-        if (ensureCount >= 1 || ensureSpentMs >= 0.8) {
-          return get(texture.format === RedFormat ? paperBlank : white, frame);
-        }
-        ensuredAt = now();
-        ensureCount++;
-        texture.userData.ensure();
-      } else {
-        texture.userData.ensure();
-      }
-    }
+    // On first use every visible sheet needs its own ink, even when several
+    // enter view together. prints.js budgets promotion to reading resolution.
+    texture?.userData?.ensure?.();
     if (!texture?.image || texture.isRenderTargetTexture) texture = white;
     let row = cache.get(texture);
     const version = texture.version,
@@ -284,7 +253,6 @@ export function createTextures(device, onEvict) {
         [width, height],
       );
     }
-    if (ensuredAt >= 0) ensureSpentMs += now() - ensuredAt;
     if (mips > 1) pending.add(row);
     Object.assign(row, { frame, version, source, image });
     return row.group;

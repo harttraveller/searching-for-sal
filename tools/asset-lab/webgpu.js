@@ -3,9 +3,9 @@
 import { createScene, packGeometry } from '../../src/gpu/scene.js';
 import { pipelines } from '../../src/gpu/renderer.js';
 import { createView, format, depthFormat } from '../../src/gpu/view.js';
-import { pairedEye } from '../../src/gpu/paired.js';
+import { msaaEye, pairedEye } from '../../src/gpu/paired.js';
 import { createTextures } from '../../src/gpu/textures.js';
-import { createWind } from '../../src/gpu/animation.js';
+import { types } from '../../src/gpu/visibility.js';
 import { createExposure } from '../../src/gpu/exposure.js';
 import { createLamps } from '../../src/gpu/lamps.js';
 import { createPoints } from '../../src/gpu/points.js';
@@ -19,22 +19,25 @@ function emptyRoom(device, white) {
     device.createTexture({ format, size: [1, 1, layers], usage: GPUTextureUsage.TEXTURE_BINDING | usage });
   const floors = texture('r8unorm', 4, GPUTextureUsage.COPY_DST);
   device.queue.writeTexture({ texture: floors }, new Uint8Array(4).fill(255), { bytesPerRow: 1, rowsPerImage: 1 }, [1, 1, 4]);
-  const depth = texture('depth16unorm', 1, GPUTextureUsage.RENDER_ATTACHMENT).createView();
+  // Use the first sun layer for bindings that expect a single 2D depth view.
+  const sun = texture('depth16unorm', 2, GPUTextureUsage.RENDER_ATTACHMENT);
+  const layers = [0, 1].map(baseArrayLayer =>
+    sun.createView({ dimension: '2d', baseArrayLayer, arrayLayerCount: 1 }));
   const encoder = device.createCommandEncoder();
-  encoder.beginRenderPass({
+  for (const view of layers) encoder.beginRenderPass({
     colorAttachments: [],
-    depthStencilAttachment: { view: depth, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
+    depthStencilAttachment: { view, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' },
   }).end();
   device.queue.submit([encoder.finish()]);
+  const depth = layers[0];
   const blank = texture(format).createView();
   return {
     ao: [white, floors.createView(), white, depth, depth],
     maps: { sampler: device.createSampler({ compare: 'less-equal' }), windows: depth },
     sun: {
-      view: texture('r16uint').createView(),
+      view: sun.createView({ dimension: '2d-array' }),
       actorView: depth,
       actorBuffer: device.createBuffer({ size: 1024, usage: GPUBufferUsage.UNIFORM }),
-      ranges: device.createBuffer({ size: 4, usage: GPUBufferUsage.STORAGE }),
     },
     views: { west: { color: blank }, east: { color: blank }, wet: { color: blank }, silver: { color: blank } },
     cube: { blank: texture(format, 6).createView({ dimension: 'cube' }) },
@@ -44,14 +47,12 @@ function emptyRoom(device, white) {
 // Keep triangle edges indexed so a moving part only needs its normal
 // transform upload. Grid lines share this pass and its depth buffer.
 function helpers(device, world, grid) {
-  const module = device.createShaderModule({ code: `
-    struct Instance { matrix: mat4x4f, tint: vec4f }
-    @group(0) @binding(0) var<uniform> vp: mat4x4f;
-    @group(0) @binding(1) var<storage, read> models: array<Instance>;
+  // Reuse the production camera and packed instance layout for outlines.
+  const module = device.createShaderModule({ code: types + `
     struct V { @builtin(position) position: vec4f, @location(0) color: vec4f }
     @vertex fn vertex(@location(0) p: vec3f, @location(1) color: vec3f, @builtin(instance_index) i: u32) -> V {
-      if (i == ${world.slots}u) { return V(vp * vec4f(p, 1), vec4f(color, 0.4)); }
-      return V(vp * models[i].matrix * vec4f(p, 1), vec4f(0.96, 0.675, 0.22, 1));
+      if (i == ${world.slots}u) { return V(camera.vp * vec4f(p, 1), vec4f(color, 0.4)); }
+      return V(camera.vp * instanceWorld(items[i]) * vec4f(p, 1), vec4f(0.96, 0.675, 0.22, 1));
     }
     @fragment fn fragment(v: V) -> @location(0) vec4f { return v.color; }
   ` });
@@ -70,7 +71,7 @@ function helpers(device, world, grid) {
     },
     primitive: { topology: 'line-list' },
     depthStencil: { format: depthFormat, depthWriteEnabled: true, depthCompare: 'greater-equal' },
-    multisample: { count: pairedEye ? 1 : 4 },
+    multisample: { count: msaaEye ? 4 : 1 },
   });
   function upload(array, usage) {
     const buffer = device.createBuffer({ size: array.byteLength, usage: usage | GPUBufferUsage.COPY_DST });
@@ -136,12 +137,11 @@ export async function createStudio(canvas, scene, common, art, grid) {
   const textures = createTextures(device);
   const programs = await pipelines(device, textures);
   const world = createScene(device, scene);
-  const wind = createWind(device, world.vertices, world.instances, world.order);
   const room = emptyRoom(device, textures.view(art.white, 0));
   const lamps = createLamps(device);
   const filters = { minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' };
   const state = {
-    ...room, device, scene, world, textures, wind, lamps, pairedEye,
+    ...room, device, scene, world, textures, lamps, pairedEye, msaaEye,
     exposure: createExposure(device),
     billboards: createBillboards(device, format, textures),
     points: createPoints(device, format, textures, room.sun.view, room.maps.windows),
@@ -151,7 +151,7 @@ export async function createStudio(canvas, scene, common, art, grid) {
     grain: textures.view(common.grain.value, 0),
     relief: textures.view(common.reliefMap.value, 0),
     pipelines: programs,
-    revision: 0, windy: [], mode: 'direct',
+    revision: 0, mode: 'direct',
     drawHelpers: helpers(device, world, grid),
   };
   let eye, frame = 0;
@@ -164,15 +164,12 @@ export async function createStudio(canvas, scene, common, art, grid) {
     state.clearColor = [...scene.background.clone().convertLinearToSRGB().toArray(), 1];
     camera.updateMatrixWorld();
     scene.updateMatrixWorld(true);
-    state.windy.length = 0;
     eye.collect(camera, null, 0, ++frame);
     world.flush();
-    if (world.additions.length && wind.prepare(world.additions)) state.revision++;
     world.additions.length = 0;
     lamps.update(common);
     textures.flush();
     const encoder = device.createCommandEncoder();
-    wind.encode(encoder, common.time.value, state.windy);
     eye.encode(encoder, common, 1, { commands: 0, instances: 0, triangles: 0, views: [] });
     encoder.copyTextureToTexture({ texture: eye.image }, { texture: context.getCurrentTexture() }, [width, height]);
     device.queue.submit([encoder.finish()]);

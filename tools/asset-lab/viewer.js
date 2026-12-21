@@ -6,7 +6,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { scene, textures, preload, assemble, windClocks, eye, sun } from '../../src/render.js';
 import { inkwell } from '../../src/handwriting.js';
-import { studioClocks, studioLighting, solarTime } from '../../src/render.js';
+import { studioClocks, studioLighting, studioRedraw, solarTime } from '../../src/render.js';
 import { createStudio } from './webgpu.js';
 import { interactions } from './interact.js';
 import { finder } from './finder.js';
@@ -40,6 +40,11 @@ async function showAsset(asset) {
   const portraits = previewFaces(portraitMesh);
   const lamps = lampTable(0);
   assemble();
+  // A still preview may render just once. Resolve all deferred inks and art
+  // at reading size before the first draw, including sheets on moving parts.
+  for (const [name, texture] of Object.entries(textures)) {
+    if (texture.userData.ensure || texture.userData.deferredGrow) studioRedraw.get(name)();
+  }
   wireActions();
   const sky = asset.id === 'geese' || asset.id === 'airliner';
   const train = asset.id === 'subway' || asset.id === 'subway-car';

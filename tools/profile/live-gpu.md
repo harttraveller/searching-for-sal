@@ -22,15 +22,16 @@ Repeat with [the west-facing route](reflections-west.json) and 12 frames. For ti
 
 ## Compare the sample positions
 
-The playable WebGPU build uses native four-sample antialiasing. Open the experiment with `?paired` to try two offset viewports at the WebGL sample positions measured on the M2 Max. The two views reuse visibility and animate at the same instant. They repeat geometry and shading, so time this mode separately. The reference and reflection cameras keep their existing sampling.
+The default eye uses a single sample and FXAA. Use `?msaa` in the game or `--msaa` in the profiler for native four-sample antialiasing. Open the experiment with `?paired` to try two offset viewports at the WebGL sample positions measured on the M2 Max. The two views reuse visibility and animate at the same instant. They repeat geometry and shading, so time this mode separately. The reference and reflection cameras keep their existing sampling.
 
 ```sh
 node tools/profile/sample-grid.mjs
+node tools/profile/live-gpu.mjs --modes prepass --msaa --capture-only --frames 6 --views tools/profile/replay.json
 node tools/profile/live-gpu.mjs --modes prepass --paired --capture-only --frames 6 --views tools/profile/replay.json
 node tools/profile/live-gpu.mjs --modes prepass --paired --frames 180 --step-ms 16.666667 --views street,walk,street-repeat
 ```
 
-The optional grid probe runs a synthetic WebGL comparison outside the game. It reports the actual WebGL sample count, differing pixels for red coverage, RGB color, quantized 8-bit depth and the depth silhouette, plus the sum of absolute green and blue errors. These are synthetic edges before lighting. Other adapters can return different WebGL sample counts or locations. Always follow with the full game replay at the same dimensions and clock. Check the `paired` flag in the report. The profiler checks that the renderer used the requested sampling mode. Leave off `--paired` when measuring the default.
+The optional grid probe runs a synthetic WebGL comparison outside the game. It reports the actual WebGL sample count, differing pixels for red coverage, RGB color, quantized 8-bit depth and the depth silhouette, plus the sum of absolute green and blue errors. These are synthetic edges before lighting. Other adapters can return different WebGL sample counts or locations. Always follow with the full game replay at the same dimensions and clock. Check `msaa` and `paired` in the report. Older reports may omit `msaa`, so check the sampling default at the recorded revision. The profiler checks that the renderer used the requested sampling mode. Omit both options when measuring the default.
 
 ## Repeat a route without reloading
 
@@ -62,14 +63,14 @@ node tools/profile/live-gpu.mjs --modes physical,hiz --frames 100 --views walk,s
 | `bundle` | Cache opaque commands and reuse sorted transparent commands while their ordering stays valid. Keep the same instance ranges. |
 | `frustum` | Also compact individual instances against each camera in compute. |
 | `hiz` | Add current-frame hierarchical depth rejection. Defer lighting large opaque objects in planar reflections. Use `?hiz` to compare without an early depth pass for the eye. |
-| `prepass` | Also defer lighting in the main camera and the street cube. Default in the game. Only the main camera uses four coverage samples. |
+| `prepass` | Also defer lighting in the main camera and the street cube. Default in the game. The optional four-sample mode affects the main camera. |
 | `physical` | Like `hiz`, with the original distance pass that moves entire transforms and tints. |
 
 Every mode runs the live game with its renderer's lighting, reflections, exposure and post-processing. The [older geometry test](webgpu.md) is a separate unlit benchmark.
 
 ## Reading live-gpu.json
 
-Check `complete`, `browser`, `viewport`, the requested modes and each run's `adapter`, `controls` and `quality`. Firefox can redact the adapter name. Check `isFallbackAdapter` and the underlying WebGL renderer. A partial run or a device loss cannot establish a speedup or a match.
+Check `complete`, `browser`, `viewport`, the requested modes and each run's `adapter`, `controls` and `quality`. Firefox can redact the adapter name. Check `isFallbackAdapter` and the reported hardware adapter. A partial run or a device loss cannot establish a speedup or a match.
 
 Timed runs default to 60 frames at 1280 × 720. Each scene includes the first frame at that position. The simulation advances by 50 ms per step by default, matching the WebGL exact suite. Use 16.666667 ms to represent a 60 Hz simulation. Each view's total pan is split across its requested frames. Keep view order, resolution, frame count and step identical between runs. Adaptive resolution is off. The fixed clock, audio state, browser scheduling and scenes can differ from normal play.
 

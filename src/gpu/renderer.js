@@ -464,6 +464,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       device,
       canvas,
       pairedEye,
+      msaaEye,
       indirectSort: !new URLSearchParams(location.search).has('physical'),
       bake,
       actors: sun.actors,

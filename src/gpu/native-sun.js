@@ -518,11 +518,9 @@ export function createNativeSun(device, world, textures) {
       const ink = u?.ink?.value;
       const image = u?.diffuseTex?.value ?? m.map;
       const masked = ink && (ink[0].w < 0.5 || ink[1].w < 0.5);
-      // In 128x128 indoor room lamp maps, flat transparent-paper text decals
-      // pasted onto walls/shelves/books do not need shadow-map texture uploads.
-      // Same for lazy interior notes/labels/powder decals that haven't been viewed yet.
-      if (skipDecals && masked) return;
-      if (image?.userData?.ensure && (masked || image.userData.opaque || m.transparent)) return;
+      // Flat lettering on an interior surface shares the backing's shadow.
+      // Keep this independent of whether the eye has painted the sheet yet.
+      if (masked && (skipDecals || image?.userData?.interiorDecal)) return;
       // Opaque diffuse maps, opaque inks, timber and test strips always produce alpha 1.
       const sample =
         image &&

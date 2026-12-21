@@ -128,7 +128,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
   const count = mesh.count,
     source = mesh.geometry;
   const limits = animated ? null : new Float32Array(count * 4);
-  const halfY = limits && room?.sill != null ? new Float32Array(count) : null;
+  const sillBounds = limits && room?.sill != null ? new Float32Array(count * 2) : null;
   const simple = alternate(kind, source);
   // The largest piece of a moving batch: the batch goes as a whole once
   // even that is too small to see from where the eye is.
@@ -155,8 +155,11 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
     limits[k + 1] = center.y;
     limits[k + 2] = center.z;
     limits[k + 3] = extent;
-    if (halfY)
-      halfY[j] = 0.5 * (size.x * Math.abs(m[1]) + size.y * Math.abs(m[5]) + size.z * Math.abs(m[9]));
+    if (sillBounds) {
+      // Half-extents normal to the facade and along its vertical axis.
+      sillBounds[2 * j] = 0.5 * (size.x * Math.abs(m[0]) + size.y * Math.abs(m[4]) + size.z * Math.abs(m[8]));
+      sillBounds[2 * j + 1] = 0.5 * (size.x * Math.abs(m[1]) + size.y * Math.abs(m[5]) + size.z * Math.abs(m[9]));
+    }
     // How far west and east the batch reaches, whichever way a piece is
     // turned: see streetSeen().
     const half = hypot(x, y, z) / 2;
@@ -167,7 +170,7 @@ export function distanceGroups(mesh, kind, mode, animated, room) {
   const group = {
     mesh,
     limits,
-    halfY,
+    sillBounds,
     count,
     source,
     simple,
@@ -259,7 +262,7 @@ function swap(a, i, j, n) {
 // index on a distance change. Selection and object handles keep their
 // physical indices. Keep the partition algorithm and logical draw IDs.
 function sort(g, p, pixels, indirect) {
-  const { mesh, limits, count } = g;
+  const { mesh, limits, count, sillBounds } = g;
   if (!limits) return;
   const a = mesh.instanceMatrix,
     b = mesh.instanceColor;
@@ -273,7 +276,15 @@ function sort(g, p, pixels, indirect) {
     facade = g.room?.x,
     side = facade < 0 ? -1 : 1,
     street = side * (facade - p.x),
-    cull = sill != null && street > 0.8;
+    cull = sillBounds && street > 0.8;
+  // Extend the lower and upper window edges into the room as two planes.
+  // Allow the eye to move 0.42 m on either axis between sorts (the anchor
+  // moves after 0.326 m). The steepest ray depends on the sign of the rise.
+  const guard = 0.42;
+  const low = cull ? sill + 0.43 - p.y - guard : 0,
+    high = cull ? sill + 2.56 - p.y + guard : 0,
+    lowerSlope = cull ? low / (street + (low < 0 ? -guard : guard)) : 0,
+    upperSlope = cull ? high / (street + (high < 0 ? guard : -guard)) : 0;
   const order = indirect && count > 1
     ? (mesh.userData.slotOrder ??= Uint32Array.from({length:count}, (_, i) => i))
     : null;
@@ -290,11 +301,7 @@ function sort(g, p, pixels, indirect) {
     swap(a.array, i, j, 16);
     swap(b.array, i, j, 3);
     swap(limits, i, j, 4);
-    if (g.halfY) {
-      const tmp = g.halfY[i];
-      g.halfY[i] = g.halfY[j];
-      g.halfY[j] = tmp;
-    }
+    if (sillBounds) swap(sillBounds, i, j, 2);
     // A lamp's glass or a switch's rocker keeps a handle on its instance.
     if (tags) {
       const t = tags[i];
@@ -308,7 +315,6 @@ function sort(g, p, pixels, indirect) {
   // Dutch flag partition. Only instances that cross a distance boundary
   // move, and the colour always travels with the transform.
   let i = 0;
-  const halfY = g.halfY;
   while (i < end) {
     const idx = order ? order[i] : i;
     const k = idx * 4,
@@ -317,15 +323,16 @@ function sort(g, p, pixels, indirect) {
       z = limits[k + 2] - p.z,
       r = limits[k + 3];
     const d = x * x + y * y + z * z;
-    // A small room can have thousands of objects below its sill. From
-    // the street reject those behind brick, projecting the exact vertical
-    // half-extent onto the facade plane with a movement guard band.
-    if (cull && x * side > street + 0.34) {
-      const f = street / (x * side),
-        y0 = p.y + f * y;
-      const hy = halfY ? halfY[idx] : r;
-      const margin = 0.42 + f * hy + 0.08 * r;
-      if (y0 + margin < sill + 0.43 || y0 - margin > sill + 2.56) {
+    // Reject only boxes entirely behind the brick. A flat ceiling may
+    // have a visible near edge even if its centre projects below the sill.
+    if (cull) {
+      const depth = x * side - street,
+        halfX = sillBounds[idx * 2],
+        halfY = sillBounds[idx * 2 + 1] + 0.08 * r;
+      if (depth > halfX + 0.34 && (
+        y + halfY < low + lowerSlope * depth - Math.abs(lowerSlope) * halfX ||
+        y - halfY > high + upperSlope * depth + Math.abs(upperSlope) * halfX
+      )) {
         flip(i, --end);
         continue;
       }

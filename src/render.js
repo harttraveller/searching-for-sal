@@ -251,25 +251,25 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
     const estScale = ink ? Math.min(1, scale * 2.5) : scale;
     t.userData.size = [Math.max(1, Math.round(w * estScale)), Math.max(1, Math.round(h * estScale))];
     t.userData.print = ink ? 12 : 0;
-    const ensure = () => {
+    let measured = false;
+    const ensure = (wantFull = !t.userData.shelved || t.userData.keepFull || t.userData.wideNow) => {
       delete t.userData.ensure;
       const savedSeed = seed;
       seed = initialSeed;
       try {
-        const wantFull = !t.userData.shelved || t.userData.keepFull || t.userData.wideNow;
         const fullScale = scale;
         // Large shelved 1:1 sheets (artworks, atlases, catalogues) paint directly
         // at 0.25x thumbnail scale when first viewed from afar, avoiding full rasterization.
         if (!wantFull && w * fullScale * h * fullScale > 68000 && (!ink || fullScale >= 0.9)) {
           scale = fullScale * 0.25;
-          draw(false, canCertify);
+          draw(false);
           scale = fullScale;
-          if (isOpaque) t.userData.opaque = true;
           t.userData.size = [Math.max(1, Math.round(w * fullScale)), Math.max(1, Math.round(h * fullScale))];
           t.needsUpdate = true;
           return;
         }
         draw(!exact, canCertify);
+        measured = true;
         if (isOpaque) t.userData.opaque = true;
         const grow = Math.min(
           most,
@@ -296,11 +296,9 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
     };
     t.userData.ensure = ensure;
     redraw.set(name, () => {
-      if (t.userData.ensure) {
-        t.userData.wideNow = true;
-        t.userData.ensure();
-        return;
-      }
+      // A thumbnail can already be visible when we first need the original.
+      // Measure at the design scale before committing to its reading size.
+      if (!measured) return ensure(true);
       const savedSeed = seed;
       seed = initialSeed;
       try {
@@ -402,6 +400,7 @@ export function lettering(name, w, h, paper, print, paint, pixels, lazy = false)
   t.format = T.RedFormat;
   t.unpackAlignment = 1;
   t.userData.ink = [rgba(paper), rgba(print)];
+  if (lazy && (paper == null || print == null)) t.userData.interiorDecal = true;
   return t;
 }
 function texture(name, img, repeat = false) {

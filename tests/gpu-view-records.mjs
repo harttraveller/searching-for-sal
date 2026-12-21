@@ -760,3 +760,29 @@ test('sharing reflected data preserves camera-local layers, frusta, passes and d
   assert.deepEqual(counts(wet), [12, 14, 15]);
   assert.deepEqual(west.data.subarray(2 * DRAW_WORDS, 3 * DRAW_WORDS), wet.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS));
 });
+
+test('a recentered striping mesh refreshes cached culling bounds without replacing the draw', (t) => {
+  const { view, mesh, run } = stage(t);
+  const eye = view('eye'), stripe = mesh();
+  stripe.material.defines = { STRIPING: true };
+  stripe.geometry = stripe.geometry.clone();
+  run(eye, 1);
+  const bounds = new Float32Array(eye.data.buffer, eye.data.byteOffset + 4 * 4, 3);
+  assert.deepEqual([...bounds], [0, 0, 0]);
+  stripe.geometry.translate(2.875, -0.125, 1.5);
+  run(eye, 2);
+  assert.equal(eye.recordCount, 1);
+  assert.deepEqual([...bounds], [2.875, -0.125, 1.5]);
+  assert.ok(eye.metaBytes > 0);
+  run(eye, 3);
+  assert.equal(eye.metaBytes, 0);
+});
+
+test('the street probe can see restored exterior meshes in sections hidden from the eye', (t) => {
+  const { state, view, mesh, run } = stage(t);
+  const front = mesh(), inside = mesh();
+  inside.visible = false;
+  state.scene.userData.sections = [{ shown: false, meshes: [front, inside] }];
+  assert.equal(run(view('eye'), 1).stats.instances, 0);
+  assert.equal(run(view('streetscape'), 1).stats.instances, 1);
+});

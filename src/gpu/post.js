@@ -256,9 +256,10 @@ fn fxaa(uv:vec2f) -> vec3f {
   let lSE = luma(color(uv+vec2f(px.x,-px.y)));
   let lNS = lN+lS;
   let lEW = lE+lW;
-  let edgeH = abs(lNW+lNE-2.*lN)+2.*abs(lEW-2.*lM)+abs(lSW+lSE-2.*lS);
-  let edgeV = abs(lNW+lSW-2.*lW)+2.*abs(lNS-2.*lM)+abs(lNE+lSE-2.*lE);
-  let horiz = edgeH>=edgeV;
+  // Compare curvature across each edge, then search along the edge.
+  let acrossX = abs(lNW+lNE-2.*lN)+2.*abs(lEW-2.*lM)+abs(lSW+lSE-2.*lS);
+  let acrossY = abs(lNW+lSW-2.*lW)+2.*abs(lNS-2.*lM)+abs(lNE+lSE-2.*lE);
+  let horiz = acrossY>=acrossX;
   let l1 = select(lW,lS,horiz);
   let l2 = select(lE,lN,horiz);
   let g1 = abs(l1-lM);

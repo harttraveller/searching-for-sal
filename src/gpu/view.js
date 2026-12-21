@@ -231,7 +231,9 @@ export function createView(state, id, width, height) {
     }
     for (let s = 0; s < entries.length; s++) {
       const { sec, direct } = entries[s];
-      if (!sec.shown) continue;
+      // The street probe restores exterior meshes behind the player for
+      // its six directions. Section visibility belongs to the player's view.
+      if (!street && !sec.shown) continue;
       for (let j = 0; j < direct.length; j++) {
         const m = direct[j];
         if (!m.visible) continue;
@@ -389,6 +391,7 @@ export function createView(state, id, width, height) {
           cacheable &&
           rec.cached &&
           rec.draw === draw &&
+          rec.bounds === shape.bounds &&
           rec.n === n &&
           rec.first === first &&
           rec.map === map &&
@@ -472,6 +475,7 @@ export function createView(state, id, width, height) {
             ink[0].toArray(floats, k + 16);
             ink[1].toArray(floats, k + 20);
           }
+          rec.bounds = shape.bounds;
           rec.cached = cacheable;
           rec.n = n;
           rec.first = first;

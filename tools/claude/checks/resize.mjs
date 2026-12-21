@@ -25,7 +25,7 @@ try {
     const copy = document.createElement('canvas');
     copy.width = copy.height = 16;
     const ctx = copy.getContext('2d', { willReadFrequently: true });
-    const probe = window.resizeProbe = { frames: 0, changes: [] };
+    const probe = window.resizeProbe = { frames: 0, changes: [], interval: 50 };
     const raf = window.requestAnimationFrame.bind(window);
     let previous, now = performance.now();
     // Exercise the actual adaptive loop on fast and slow machines alike.
@@ -34,7 +34,7 @@ try {
       if (time !== previous) {
         previous = time;
         probe.frames++;
-        now += 50;
+        now += probe.interval;
       }
       const width = view.width, before = window.salGPU.stats.frame;
       callback.call(window, now);
@@ -55,11 +55,11 @@ try {
   await page.keyboard.down('KeyW');
   await twoFrames();
   await page.keyboard.up('KeyW');
-  // Each step requires 86 consecutive slow frames and one more draw.
-  await until(page, () => resizeProbe.changes.length >= 3 || resizeProbe.frames >= 280, patience);
+  // Four steps down at 46 slow frames per step, then hold the floor.
+  await until(page, () => resizeProbe.frames >= 200, patience);
   const changes = await page.evaluate(() => resizeProbe.changes);
   console.log('Adaptive resize', changes);
-  assert.deepEqual(changes.map(({ w, h }) => [w, h]), [[268, 151], [225, 127], [189, 106]]);
+  assert.deepEqual(changes.map(({ w, h }) => [w, h]), [[275, 154], [236, 133], [203, 114], [176, 99]]);
   function check({ frame, colored, submitted }) {
     assert.ok(submitted && colored > 0, 'Expected a visible street in the WebGPU canvas on frame ' + frame);
   }
@@ -69,13 +69,25 @@ try {
   await page.setViewport({ width: 400, height: 225, deviceScaleFactor: 1 });
   await twoFrames();
   assert.ok(await page.$eval('#panel', (panel) => panel.open), 'Expected a paused game');
-  assert.deepEqual(await page.$eval('#view', (view) => [view.width, view.height]), [189, 106], 'Resize cleared the paused view');
+  assert.deepEqual(await page.$eval('#view', (view) => [view.width, view.height]), [176, 99], 'Resize cleared the paused view');
   await page.$eval('[data-do="play"]', (button) => button.click());
   await twoFrames();
-  const resumed = await page.evaluate(() => resizeProbe.changes.slice(3));
+  const resumed = await page.evaluate(() => resizeProbe.changes.slice(4));
   console.log('Resize on resume', resumed);
-  assert.deepEqual(resumed.map(({ w, h }) => [w, h]), [[237, 133]]);
+  assert.deepEqual(resumed.map(({ w, h }) => [w, h]), [[220, 123]]);
   resumed.forEach(check);
+
+  // Change the cadence after resuming. A steady 60 Hz must be fast enough to
+  // return to the original resolution, even after reaching the floor.
+  await page.evaluate(() => {
+    resizeProbe.interval = 1000 / 60;
+    resizeProbe.start = resizeProbe.frames;
+  });
+  await until(page, () => resizeProbe.frames - resizeProbe.start >= 530, patience);
+  const recovered = await page.evaluate(() => resizeProbe.changes.slice(5));
+  console.log('60 Hz recovery', recovered);
+  assert.deepEqual(recovered.map(({ w, h }) => [w, h]), [[254, 143], [295, 166], [344, 193], [400, 225]]);
+  recovered.forEach(check);
   assert.deepEqual(errors, []);
 } finally {
   await page.close();
