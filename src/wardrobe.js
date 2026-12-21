@@ -22,6 +22,7 @@ export function panel(b, cols, rows, point, colour, mode = 3) {
       if (k && row) b.i.push(i - cols - 2, i - cols - 1, i, i, i - 1, i - cols - 2);
     }
   }
+  b.grid(cols, rows);
 }
 export function stitch(b, count, at, colour, r = 1.14, run = 1, mode = 3) {
   for (let k = 0; k < count; k++) {

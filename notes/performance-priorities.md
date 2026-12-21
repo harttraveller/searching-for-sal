@@ -1,5 +1,7 @@
 # Searching for Sal performance priorities · 19 December 2026
 
+**Experiment #4, 21 December.** [Adaptive character geometry](webgpu-figure-detail.md) is on `codex/perceptually-adaptive-geometry` for playtesting. The 1080p street sample drew 9.3% fewer triangles. Use **L** to compare with full figure detail. The [visual comparisons](webgpu-figure-detail.md#visual-checks) cover all four sizes. Merge pending.
+
 **Current development branch, 21 December.** On `codex/webgpu`, the [longer street walk](webgpu-street-pacing.md) exposed two expensive paper redraws and a burst of texture uploads after a turn. The worst gap on the walking leg fell from 127–132 ms to 28.8 ms at 1080p on the M2 Max. The first camera jump remains slow. See the [next priorities](webgpu-street-pacing.md#next-priorities).
 
 The earlier [street hitch investigation](webgpu-street-hitch.md) covers the first playable frames, turning from spawn, hidden prints, character shadow costs and texture eviction. The branch also includes the WebGPU-only renderer, temporal reflections, Gemini's performance changes, the Windows startup safeguards and the [shop glass optimization](webgpu-shop-glass.md).

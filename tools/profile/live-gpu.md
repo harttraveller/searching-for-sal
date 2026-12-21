@@ -33,6 +33,18 @@ node tools/profile/live-gpu.mjs --modes prepass --size 1280x720 --step-ms 16.666
 
 In `runs[1]`, check `counters[0].mipPasses` and the next several gaps. Include `counters[i].streetscape?.mipPasses` separately when summing work across cameras. A busy GPU can delay a later callback. On the [December route](../../notes/webgpu-street-pacing.md), `gaps[541]` and `gaps[582]` showed the cost of preparing mail and small papers. Compare `submissions` at the same indices. Also inspect the worst gap anywhere in each leg in case the work moved. Use the separate metered run for GPU pass durations and memory. Compare the last command's captures with `live-diff.mjs` at matching steps.
 
+## Compare figure detail
+
+Press **L** in the game to switch between adaptive and full figure detail. Use `?fullGeometry` for a fresh start without the alternate triangle lists or the toggle. This switch affects only the new figure detail levels. Keep resolution, zoom, temporal reflections and the simulation step the same between runs.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 4 --views tools/profile/figure-detail.json --capture-only --full-geometry --out .local/figures-full
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --frames 4 --views tools/profile/figure-detail.json --capture-only --out .local/figures-adaptive
+node tools/profile/live-diff.mjs .local/figures-full .local/figures-adaptive
+```
+
+Check the street and 9× portraits at every size. Inspect both canvas and screen differences around hair, clothes and reflected silhouettes. Repeat with [figure-walk.json](figure-walk.json), 18 frames and a 75 ms step for an approach and two low-light window pans. Use fresh output directories. For timings, omit `--capture-only` and use `--views street,walk,street-repeat --frames 180 --step-ms 16.666667`. Measure `--gpu-meter` on separate runs. The [experiment report](../../notes/webgpu-figure-detail.md) explains how to interpret the triangle counts.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

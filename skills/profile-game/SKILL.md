@@ -57,6 +57,8 @@ For indoor light or material changes, include `node tools/profile/live-gpu.mjs -
 
 Use `node tools/profile/live-gpu.mjs --modes prepass --capture-only --frames 6 --views tools/profile/replay.json` before and after changes. Repeat with `--views tools/profile/ground.json` for close pavement, paint, road, wood and zoom. Use `--modes direct,prepass` with the replay suite and four frames of `tools/profile/cameras.json` to isolate visibility within WebGPU. Run the applicable pairs in each target browser. The first mode supplies the reference. Capture-only saves every step and omits timing.
 
+For adaptive character geometry, [compare figure detail](../../tools/profile/live-gpu.md#compare-figure-detail) with and without `--full-geometry`. Check the 9× portraits at all four heights, approach the walkers and inspect the shop windows at night. Measure triangles in the main view and reflections separately.
+
 Use `node tools/profile/live-diff.mjs "$BEFORE" "$AFTER"` for two saved WebGPU capture directories. Add `--from webgl` when the baseline is an archived WebGL capture. The game has no WebGL fallback. Add `--exact` to fail on any changed pixel. Verify the paired flags and retain the per-frame counts in the report.
 
 Require a complete replay with matching controls, quality and dimensions. Repeat the unchanged control to measure variation. Check both canvas and screen for every step. Compare `inspect` for WebGPU work counts. Report [differences in both images](../../tools/profile/live-gpu.md#check-pixels-separately) even if the CLI succeeds. Reserve pixel identity for the tested pairs with zero differences throughout. Use a WebGL reference for any claim of parity with the original renderer.

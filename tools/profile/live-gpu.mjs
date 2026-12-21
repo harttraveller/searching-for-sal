@@ -30,18 +30,20 @@ const { values } = parseArgs({
     paired: { type: 'boolean' },
     msaa: { type: 'boolean' },
     'full-reflections': { type: 'boolean' },
+    'full-geometry': { type: 'boolean' },
     help: { type: 'boolean' },
   },
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--opening-turn runs one prepass lap from spawn, 8 stationary frames then a full turn. Defaults to 240 frames at 16.666667 ms. Omit --views.');
   console.log('--msaa selects four-sample eye rendering. The default uses single-sample rendering with FXAA.');
   console.log('--paired uses two fractional WebGPU viewports to match the reference sample positions. WebGL is unchanged.');
   console.log('--full-reflections disables temporal reuse of moving WebGPU reflections for baseline comparisons.');
+  console.log('--full-geometry disables adaptive figure detail for baseline comparisons.');
   console.log('--gpu-meter estimates WebGPU allocations and samples pass timestamps on supported timed runs. Use a separate unmetered run for frame pacing.');
   console.log(
     'Use --webgl-reference OLD_EXACT_HTML only with an archived profiler build for mode webgl. Native modes are direct, bundle, frustum, hiz, prepass and physical (hiz with buffer reordering). Default frustum,hiz. The first mode is the pixel reference. Capture-only saves canvas and composed images every step (default 3).',
@@ -129,6 +131,7 @@ const report = {
   paired: !!values.paired,
   msaa: !!values.msaa,
   fullReflections: !!values['full-reflections'],
+  fullGeometry: !!values['full-geometry'],
   laps,
   frames,
   stepMs,
@@ -166,6 +169,7 @@ async function setup(page, mode) {
   if (values.msaa && mode !== 'webgl') params.push('msaa');
   if (values.paired && mode !== 'webgl') params.push('paired');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
+  if (values['full-geometry'] && mode !== 'webgl') params.push('fullGeometry');
   const query = params.length ? '?' + params.join('&') : '';
   await page.goto(pathToFileURL(mode === 'webgl' ? legacy : html).href + query, { timeout: 900000 });
   await page.waitForFunction(

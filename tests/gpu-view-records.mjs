@@ -206,7 +206,7 @@ function stage(t, firstInstance = true) {
     assert.equal(stats.bundles, passes.flatMap((p) => p.bundles).length);
     return { draws, stats, response, passes: passes.splice(0), events: events.splice(0) };
   }
-  return { state, world, view, mesh, run, common };
+  return { state, world, view, mesh, run, common, camera };
 }
 
 test('sun-only residency stays out of both camera passes and hidden bundle members become empty', (t) => {
@@ -848,6 +848,55 @@ test('planar cameras share only the current reflection snapshot', (t) => {
   assert.equal(west.data[0], 0);
   assert.equal(east.data[0], 0);
   assert.deepEqual(west.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS), east.data.subarray(DRAW_WORDS, 2 * DRAW_WORDS));
+});
+
+test('actor detail follows each camera even when mirrors share the same prepared appearance', (t) => {
+  const { state, view, run, camera } = stage(t);
+  state.mode = 'prepass';
+  state.pipelines.figures = 'figures';
+  const geometry = new T.PlaneGeometry(100, 100, 2, 1);
+  geometry.userData.distantIndices = new Uint16Array([0, 3, 2, 3, 5, 2]);
+  const uniforms = {
+    portrait: { value: {} }, personal: { value: {} },
+    smile: { value: 0.75 }, glance: { value: -0.25 }, time: { value: 41 },
+  };
+  const actor = new T.Mesh(geometry, new T.ShaderMaterial({ uniforms }));
+  actor.scale.setScalar(0.001);
+  actor.updateMatrixWorld();
+  state.scene.add(actor);
+  const eye = view('eye', 1280, 720), west = view('west', 716, 416), east = view('east', 716, 416);
+  function draw(v, frame, distance) {
+    camera.position.z = distance;
+    camera.updateMatrixWorld();
+    const [call] = run(v, frame).passes.at(-1).calls;
+    assert.equal(call.program, 'figures');
+    assert.equal(call.paint, uniforms.personal.value);
+    assert.equal(v.data[13], 8);
+    assert.deepEqual([...new Float32Array(v.data.buffer, 16 * 4, 4)], [0.75, -0.25, 41, 0]);
+    return [v.data[1], v.data[2]];
+  }
+  const full = draw(eye, 1, 0.3), distant = draw(eye, 2, 40);
+  assert.equal(full[0], geometry.index.count);
+  assert.equal(distant[0], geometry.userData.distantIndices.length);
+  assert.notEqual(distant[1], full[1]);
+  assert.deepEqual(draw(west, 3, 40), distant);
+  assert.deepEqual(draw(east, 3, 0.3), full);
+  assert.deepEqual(draw(west, 4, 0.3), full);
+  assert.deepEqual(draw(east, 4, 40), distant);
+  const silver = view('silver', 512, 288);
+  assert.deepEqual(draw(west, 5, 40), distant);
+  assert.deepEqual(draw(silver, 5, 40), full);
+  // At 8 m the displacement spans 0.25 target pixels, but 0.45 pixels
+  // when the reflection fills the display. Even a previously distant
+  // record must restore full detail as the player approaches the window.
+  assert.deepEqual(draw(west, 6, 8), distant);
+  state.views.eye = eye;
+  assert.deepEqual(draw(west, 7, 8), full);
+  state.fullFigures = true;
+  assert.deepEqual(draw(eye, 8, 40), full);
+  state.fullFigures = false;
+  geometry.setDrawRange(3, 9);
+  assert.deepEqual(draw(eye, 9, 40), [9, full[1] + 3]);
 });
 
 test('sharing reflected data preserves camera-local layers, frusta, passes and draw indices', (t) => {

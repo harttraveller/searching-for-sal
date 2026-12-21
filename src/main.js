@@ -1217,6 +1217,9 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyG' && window.salGPU?.toggleReflections) {
     notify(window.salGPU.toggleReflections() ? 'Temporal reflections on' : 'Temporal reflections off', 1400);
   }
+  if (e.code === 'KeyL' && window.salGPU?.toggleFigureDetail) {
+    notify(window.salGPU.toggleFigureDetail() ? 'Adaptive figure detail' : 'Full figure detail', 1400);
+  }
   if (e.code === 'KeyP') {
     setPixelArt(!pixelArt.enabled);
     notify(pixelLabel(), 1300);

@@ -46,6 +46,7 @@ function strand(b, path, axis, width, color, brightness, phase, steps = 8, colum
       if (j && k) b.i.push(i - columns - 1, i - columns, i, i, i - 1, i - columns - 1);
     }
   }
+  b.grid(columns - 1, steps);
 }
 const forward = () => [0, 0, 1];
 function facial(b, f, hair, at, r) {

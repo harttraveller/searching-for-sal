@@ -3,6 +3,7 @@
 import * as T from 'three';
 import { scene, eye, solids } from './render.js';
 import { trackFootfalls } from './footfalls.js';
+import { adaptiveFigures, distantIndices } from './figure-detail.js';
 
 import { portrait } from './faces.js';
 import { bindElbow, salHand } from './sal.js';
@@ -66,6 +67,16 @@ class Channel {
   }
 }
 class Brush {
+  patches = [];
+  // Called after the last triangle of a regular grid. Everything between
+  // these ranges (including the eyes and lettering) keeps its own topology.
+  grid(cols, rows, closed = false) {
+    this.patches.push({
+      start: this.i.length - cols * rows * 6,
+      vertex: this.p.length / 3 - (rows + 1) * (closed ? cols : cols + 1),
+      cols, rows, closed,
+    });
+  }
   p = new Channel(Float32Array);
   t = new Channel(Uint16Array);
   c = new Channel(Uint8Array);
@@ -128,6 +139,7 @@ class Brush {
       }
     }
     this.band(n);
+    this.grid(n, 1, true);
   }
   ell(x, y, z, w, h, d, c, rz = 0, n = 12, mode = 0) {
     const bands = Math.max(4, n / 2);
@@ -148,6 +160,7 @@ class Brush {
       }
       if (k) this.band(n);
     }
+    this.grid(n, Math.floor(bands), true);
   }
   flap(c, ...pts) {
     const b = this.p.length / 3;
@@ -164,6 +177,8 @@ class Brush {
     geo.setAttribute('uv', this.t.attribute(2, true));
     geo.setAttribute('kind', this.style.attribute(2));
     geo.setIndex(this.i.attribute(1, false, this.p.length < 65535 * 3 ? Uint16Array : Uint32Array));
+    // Sal can occupy any scale and has a deforming face and elbow.
+    if (adaptiveFigures && !m.defines?.CABBIE) geo.userData.distantIndices = distantIndices(geo, this.patches);
     geo.computeVertexNormals();
     const normals = geo.attributes.normal.array;
     const normal = new Int8Array(normals.length);

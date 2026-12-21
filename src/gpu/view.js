@@ -8,6 +8,7 @@ import { createHiZ } from './hiz.js';
 import { DRAW_WORDS } from './scene.js';
 import { afterOpening } from './visibility.js';
 import { hiddenPrint } from '../print-visibility.js';
+import { distantFigure } from '../figure-detail.js';
 
 // photography.js and mirrors.js resolve to 8-bit UNORM before the next
 // pass reads the image. Match their clipping, blending and quantization.
@@ -21,6 +22,8 @@ export function createView(state, id, width, height) {
   const buffer = (label, size, usage) => device.createBuffer({ label: id + ' ' + label, size, usage });
   const eye = id === 'eye', street = id === 'streetscape';
   const probe = street || id === 'garden' || id === 'mural';
+  const figureView = eye || id === 'west' || id === 'east' || id === 'wet';
+  const figureCenter = new Vector3();
   const pipelines = eye ? programs.eye : programs;
   const pair = eye && state.pairedEye ? pairLayout(width, height) : null;
   const sampleCount = eye && state.msaaEye && !pair ? 4 : 1;
@@ -278,6 +281,13 @@ export function createView(state, id, width, height) {
     cameraData.set([rect[0] / width, rect[1] / height, rect[2] / width, rect[3] / height], 16);
     camera.position.toArray(cameraData, 20);
     cameraData[23] = pass;
+    // A small planar target can cover the whole display. Undo the viewport
+    // crop and bound the error in the larger of target and displayed pixels.
+    const screen = state.views.eye;
+    const focal = 0.5 * Math.max(
+      Math.abs(p[0]) * rect[2] * Math.max(1, (screen?.width ?? width) / width),
+      Math.abs(p[5]) * rect[3] * Math.max(1, (screen?.height ?? height) / height),
+    );
     state.billboards.begin(id);
     state.points.begin(id, rect[2], rect[3]);
     const layer1Only = camera.layers.mask === 2;
@@ -503,6 +513,18 @@ export function createView(state, id, width, height) {
           rec.words ??= data.subarray(k, k + DRAW_WORDS);
           entry.prepared = rec;
         }
+      }
+      // Planar cameras share appearance records, but have different projected
+      // errors. Restore the full range even for a mirror copying a distant draw.
+      if (shape.distantCount && row.mode === 8) {
+        if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere();
+        const sphere = mesh.geometry.boundingSphere;
+        figureCenter.copy(sphere.center).applyMatrix4(mesh.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+        const scale = mesh.matrixWorld.getMaxScaleOnAxis();
+        rec.distant = figureView && !state.fullFigures && range.start === 0 && n === shape.nIndices &&
+          distantFigure(figureCenter, sphere.radius * scale, scale, focal, rec.distant);
+        data[k + 1] = rec.distant ? shape.distantCount : n;
+        data[k + 2] = rec.distant ? shape.distantBase : shape.indexBase + range.start;
       }
       if (batch.phase === 1 && program === pipelines.covered) batch.solidFrame = frame;
       if (rec.paint !== paint || rec.program !== program) {

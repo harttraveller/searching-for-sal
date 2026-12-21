@@ -173,6 +173,7 @@ export function createScene(device, scene) {
     batchCount = 0,
     uniqueVerts = 0,
     uniqueIndices = 0,
+    alternateIndices = 0,
     maxShapeVerts = 0;
   const seenGeom = new Set();
   function countGeom(g) {
@@ -182,6 +183,8 @@ export function createScene(device, scene) {
     if (verts > maxShapeVerts) maxShapeVerts = verts;
     uniqueVerts += verts;
     uniqueIndices += g.index?.count ?? verts;
+    const distant = g.userData?.distantIndices;
+    if (distant) alternateIndices += (distant.length + 1) & ~1;
     if (g.userData?.coarse) countGeom(g.userData.coarse);
   }
   scene.traverse((o) => {
@@ -205,7 +208,8 @@ export function createScene(device, scene) {
   const alignMB = (bytes, minMB, maxMB) =>
     Math.min(maxMB << 20, Math.max(minMB << 20, Math.ceil(bytes / (1 << 20)) << 20));
   const vertexBytes = alignMB((uniqueVerts * 1.15 + 65536) * VERTEX_FLOATS * 4, 4, 64);
-  const indexBytes = alignMB((uniqueIndices * 1.15 + 196608) * indexStride, 2, index16 ? 16 : 32);
+  const indexBytes = alignMB((uniqueIndices * 1.15 + 196608) * indexStride, 2, index16 ? 16 : 32)
+    + alternateIndices * indexStride;
   const vertices = arena('Positions, normals, UVs', vertexBytes, GPUBufferUsage.VERTEX);
   const indices = arena('Triangle lists', indexBytes, GPUBufferUsage.INDEX);
   const instances = arena('World matrices and tints', slots * INSTANCE_FLOATS * 4, 0);
@@ -291,6 +295,7 @@ export function createScene(device, scene) {
       return shape;
     if (index16 && position.count > 65535) throw Error('Geometry exceeds uint16 index capacity');
     const { data, indices: index } = packGeometry(g, index16);
+    const distant = g.userData?.distantIndices;
     if (!shape) {
       shape = {
         vertexBase: firstVertex,
@@ -301,6 +306,11 @@ export function createScene(device, scene) {
       firstVertex += position.count;
       // Pad uint16 index slices to even counts so writeBuffer offset & size stay 4-byte aligned.
       firstIndex += index16 ? (index.length + 1) & ~1 : index.length;
+      if (distant) {
+        shape.distantBase = firstIndex;
+        shape.distantCount = distant.length;
+        firstIndex += index16 ? (distant.length + 1) & ~1 : distant.length;
+      }
       if (firstVertex * VERTEX_FLOATS * 4 > vertices.size || firstIndex * indexStride > indices.size)
         throw Error('WebGPU geometry capacity exceeded');
       shapes.set(g, shape);
@@ -321,9 +331,14 @@ export function createScene(device, scene) {
     ];
     device.queue.writeBuffer(vertices, shape.vertexBase * 32, data);
     let uploadIndex = index;
-    if (index16 && (index.length & 1)) {
-      uploadIndex = new Uint16Array(index.length + 1);
+    if (distant || (index16 && (index.length & 1))) {
+      // Upload both index ranges together. They use the same vertex base,
+      // normals, paint, conservative bounds and indirect draw command.
+      const offset = distant ? shape.distantBase - shape.indexBase : index.length;
+      const length = offset + (distant ? distant.length : 0);
+      uploadIndex = new index.constructor(index16 ? (length + 1) & ~1 : length);
       uploadIndex.set(index);
+      if (distant) uploadIndex.set(distant, offset);
     }
     device.queue.writeBuffer(indices, shape.indexBase * indexStride, uploadIndex);
     bytes += data.byteLength + uploadIndex.byteLength;

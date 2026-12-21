@@ -15,6 +15,7 @@ import { createBillboards } from './billboards.js';
 import { createSky } from './sky.js';
 import { createPost } from './post.js';
 import { createReprojection } from './temporal.js';
+import { adaptiveFigures } from '../figure-detail.js';
 import { pipelines } from './pipelines.js';
 
 const sizes = { west: [512, 288], east: [512, 288], wet: [384, 224], silver: [512, 288] };
@@ -332,6 +333,11 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       finishStartup,
       inspect,
       setMode,
+      toggleFigureDetail: adaptiveFigures && (() => {
+        temporal?.invalidate();
+        state.fullFigures = !state.fullFigures;
+        return !state.fullFigures;
+      }),
       toggleReflections: temporal && (() => {
         temporal.invalidate();
         reuse = !reuse;

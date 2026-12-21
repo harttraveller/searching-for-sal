@@ -227,6 +227,7 @@ function faceShell(b, f, skin, hair) {
     for (let j = 0; j < n; j++) shellPoint(b, f, skin, hair, q, y, j, n);
     if (k) b.band(n);
   }
+  b.grid(n, cuts.length - 1, true);
 }
 function eye(b, f, s) {
   // A lens bounded by the inner and outer canthi. The lid follows the
