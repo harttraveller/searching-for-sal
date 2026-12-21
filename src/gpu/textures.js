@@ -166,7 +166,10 @@ export function createTextures(device, onEvict) {
     const version = texture.version,
       source = texture.source?.version;
     const fresh = row && !row.switching && row.version === version && row.source === source;
-    if (fresh && frame !== undefined && row.frame === frame) return row.group;
+    if (fresh && row.image === texture.image) {
+      if (frame !== undefined) row.frame = frame;
+      return row.group;
+    }
     const image = texture.image;
     const width = image.naturalWidth ?? image.width,
       height = image.naturalHeight ?? image.height;

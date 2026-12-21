@@ -51,6 +51,22 @@ export function createView(state, id, width, height) {
   const data = new Uint32Array(world.limit * DRAW_WORDS);
   const floats = new Float32Array(data.buffer);
   const meta = buffer('draws', data.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const activeIds = buffer('active', world.limit * 4, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+  const dispatchList = new Uint32Array(world.limit);
+  const dirtyList = [];
+  let dispatchCount = 0,
+    dirtyMin = world.limit,
+    dirtyMax = 0,
+    lastMetaBytes = 0;
+  function markDirty(rec) {
+    const index = rec.index;
+    if (rec.dirtyFrame !== frame) {
+      rec.dirtyFrame = frame;
+      dirtyList.push(index);
+    }
+    if (index < dirtyMin) dirtyMin = index;
+    if (index + 1 > dirtyMax) dirtyMax = index + 1;
+  }
   const uniforms = [0, 1].map(() => buffer('camera', 384, GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST));
   const commands = buffer(
     'commands',
@@ -70,15 +86,17 @@ export function createView(state, id, width, height) {
   const response = cameraData.subarray(32, 36);
   const previousEye = (state.previousEye ??= new Float32Array([1, 1, 1, 1]));
   const vp = new Matrix4(),
+    proj = new Matrix4(),
     volume = new Frustum();
   const rect = [0, 0, width, height];
   const aperture = id === 'west' || id === 'east'
     ? createAperture(device, id, width, height, state.windowPanes) : null;
   let masked = false;
   const batches = [[], []],
-    records = [],
-    active = [],
-    transparent = [];
+    records = [];
+  let active = [],
+    prevActive = [];
+  const transparent = [];
   const glass = { members: [], bundle: null };
   const cutaways = { members: [] };
   // The sun also makes geometry resident in rooms this camera never
@@ -100,6 +118,7 @@ export function createView(state, id, width, height) {
       visible,
       pyramid.view,
       world.order,
+      activeIds,
     ]),
   );
   function bind(layout, values, extra = []) {
@@ -155,16 +174,88 @@ export function createView(state, id, width, height) {
     entry.prepared = null;
   }
 
+  // Partition scene.children once into unsectioned objects + per-section direct meshes
+  // (plus Layer-1 subsets for outdoor reflections) so traversal skips hidden rooms
+  // and Layer-0-only interior meshes without reparenting.
+  function traverseSceneVisible(fn, layer1Only = false) {
+    const scene = state.scene;
+    const sections = scene.userData?.sections;
+    if (!sections) {
+      scene.traverseVisible(fn);
+      return;
+    }
+    let cache = scene.userData._visCache;
+    if (!cache || cache.childCount !== scene.children.length) {
+      const inSection = new Set();
+      const entries = [],
+        entriesL1 = [];
+      for (let s = 0; s < sections.length; s++) {
+        const sec = sections[s],
+          direct = [],
+          directL1 = [];
+        for (let j = 0; j < sec.meshes.length; j++) {
+          const m = sec.meshes[j];
+          if (m.parent === scene) {
+            inSection.add(m);
+            direct.push(m);
+            if ((m.layers.mask & 2) !== 0 || m.children.length > 0) directL1.push(m);
+          }
+        }
+        if (direct.length) entries.push({ sec, direct });
+        if (directL1.length) entriesL1.push({ sec, direct: directL1 });
+      }
+      const unsectioned = [],
+        unsectionedL1 = [];
+      for (let i = 0; i < scene.children.length; i++) {
+        const o = scene.children[i];
+        if (!inSection.has(o)) {
+          unsectioned.push(o);
+          if ((o.layers.mask & 2) !== 0 || o.children.length > 0) unsectionedL1.push(o);
+        }
+      }
+      cache = scene.userData._visCache = {
+        childCount: scene.children.length,
+        unsectioned,
+        entries,
+        unsectionedL1,
+        entriesL1,
+      };
+    }
+    const unsectioned = layer1Only ? cache.unsectionedL1 : cache.unsectioned;
+    const entries = layer1Only ? cache.entriesL1 : cache.entries;
+    for (let i = 0; i < unsectioned.length; i++) {
+      const o = unsectioned[i];
+      if (!o.visible) continue;
+      if (o.children.length) o.traverseVisible(fn);
+      else fn(o);
+    }
+    for (let s = 0; s < entries.length; s++) {
+      const { sec, direct } = entries[s];
+      if (!sec.shown) continue;
+      for (let j = 0; j < direct.length; j++) {
+        const m = direct[j];
+        if (!m.visible) continue;
+        if (m.children.length) m.traverseVisible(fn);
+        else fn(m);
+      }
+    }
+  }
+
   function collect(camera, viewport, pass, n) {
     frame = n;
     hasSky = false;
-    active.length = transparent.length = cutaways.members.length = 0;
-    data.fill(0, 0, recordCount * DRAW_WORDS);
+    const swap = prevActive;
+    prevActive = active;
+    active = swap;
+    active.length = transparent.length = cutaways.members.length = dirtyList.length = 0;
+    dirtyMin = world.limit;
+    dirtyMax = 0;
+    lastMetaBytes = 0;
     vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     glView.copy(vp);
     if (eye) state.eyeClip = glView;
     volume.setFromProjectionMatrix(vp);
-    const proj = camera.projectionMatrix.clone();
+    proj.copy(camera.projectionMatrix);
     // Avoid subtracting nearly equal values for the eye's very distant
     // far plane. Mirrors use the full oblique row with depth in [-w,w].
     const p = proj.elements;
@@ -186,39 +277,68 @@ export function createView(state, id, width, height) {
     cameraData[23] = pass;
     state.billboards.begin(id);
     state.points.begin(id, rect[2], rect[3]);
+    const layer1Only = camera.layers.mask === 2;
     if (shared) {
-      if (shared.frame !== frame) {
+      if (shared.frame !== frame || (shared.layer1Only && !layer1Only)) {
         shared.length = 0;
-        state.scene.traverseVisible(gather);
+        shared.layer1Only = layer1Only;
+        traverseSceneVisible(gather, layer1Only);
         shared.frame = frame;
       }
       for (let i = 0; i < shared.length; i++) {
         const entry = shared.items[i];
         visit(entry.mesh, entry);
       }
-    } else state.scene.traverseVisible(visit);
+    } else traverseSceneVisible(visit, layer1Only);
+
+    // Compact compute dispatch list: all active draws + newly-inactive draws
+    // whose command slots must be cleared to zero.
+    dispatchCount = 0;
+    for (let i = 0; i < active.length; i++) dispatchList[dispatchCount++] = active[i].index;
+    for (let i = 0; i < prevActive.length; i++) {
+      const rec = prevActive[i];
+      if (rec.seen === frame) continue;
+      const k = rec.index * DRAW_WORDS;
+      data.fill(0, k, k + DRAW_WORDS);
+      rec.cached = false;
+      markDirty(rec);
+      dispatchList[dispatchCount++] = rec.index;
+    }
 
     function visit(mesh, entry) {
       if (!mesh.layers.test(camera.layers) || !mesh.material?.visible || mesh.count === 0) return;
-      if (mesh.isPoints || mesh.geometry?.attributes.origin) {
-        state.points.prepare(id, camera, mesh, frame);
+      let kind = mesh.userData._gpuKind;
+      if (kind === undefined) {
+        if (mesh.isPoints || mesh.geometry?.attributes?.origin) kind = 1;
+        else if (!mesh.isMesh) kind = -1;
+        else if (mesh.geometry?.attributes?.source && mesh.geometry.attributes.extent) kind = 2;
+        else if (mesh.material.uniforms?.skyMix && mesh.material.uniforms.noiseTex) kind = 3;
+        else kind = 0;
+        if (mesh.geometry) mesh.userData._gpuKind = kind;
+      }
+      if (kind !== 0) {
+        if (kind === 1) state.points.prepare(id, camera, mesh, frame);
+        else if (kind === 2) state.billboards.prepare(id, camera, mesh, frame);
+        else if (kind === 3) {
+          sky.prepare(id, camera, mesh.material, frame);
+          hasSky = true;
+        }
         return;
       }
-      if (!mesh.isMesh || (mesh.material.colorWrite === false && !mesh.userData.cutaway?.(camera))) return;
-      if (mesh.geometry.attributes.source && mesh.geometry.attributes.extent) {
-        state.billboards.prepare(id, camera, mesh, frame);
-        return;
-      }
-      if (mesh.material.uniforms?.skyMix && mesh.material.uniforms.noiseTex) {
-        sky.prepare(id, camera, mesh.material, frame);
-        hasSky = true;
-        return;
-      }
+      if (mesh.material.colorWrite === false && !mesh.userData.cutaway?.(camera)) return;
       // Broad phase only. Individual instance visibility, depth and the
       // final command counts belong to the compute stage.
       if (mesh.frustumCulled) {
         if (!entry) {
-          if (!volume.intersectsObject(mesh)) return;
+          let idWorld = mesh.userData._idWorld;
+          if (idWorld === undefined && !mesh.matrixWorldAutoUpdate && mesh.boundingSphere) {
+            const e = mesh.matrixWorld.elements;
+            idWorld = mesh.userData._idWorld =
+              e[0] === 1 && e[5] === 1 && e[10] === 1 && e[12] === 0 && e[13] === 0 && e[14] === 0;
+          }
+          if (idWorld && mesh.boundingSphere) {
+            if (!volume.intersectsSphere(mesh.boundingSphere)) return;
+          } else if (!volume.intersectsObject(mesh)) return;
         } else {
           if (!entry.bounded) {
             const source = mesh.boundingSphere !== undefined ? mesh : mesh.geometry;
@@ -239,65 +359,131 @@ export function createView(state, id, width, height) {
       const rec = records[row.id] ?? include(row);
       const { batch } = rec;
       batch.frame = frame;
+      rec.seen = frame;
       const k = rec.index * DRAW_WORDS;
       let program, paint, count;
       if (prepared && prepared.batch.phase === batch.phase && prepared !== rec) {
         // Mesh order, frustum, transparent depth and bundle ownership
         // remain local to the camera. Only the draw payload is shared.
         data.set(prepared.words, k);
+        rec.cached = false;
+        markDirty(rec);
         paint = prepared.paint;
         program = prepared.program;
         count = data[k];
       } else {
         const u = mesh.material.uniforms;
         const ink = u?.ink?.value;
-        const map = row.mode === 8 ? actorPaint(mesh, floats, k + 16) : (u?.diffuseTex?.value ?? mesh.material.map);
-        paint = textures.get(map, frame);
+        const mode = row.mode;
+        const first = shape.indexBase + range.start;
         count = mesh.isInstancedMesh ? mesh.count : 1;
         if (!Number.isSafeInteger(count) || count < 0 || count > row.capacity)
           throw Error('Instance count exceeds allocated slots');
-        data[k] = count;
-        data[k + 1] = n;
-        data[k + 2] = shape.indexBase + range.start;
-        data[k + 3] = draw.vertexBase;
-        floats.set(shape.bounds, k + 4);
-        data[k + 7] = row.instanceBase;
-        data[k + 12] = shape.nVertices;
-        data[k + 13] = row.mode;
-        floats[k + 14] = u?.tiling?.value ?? 0;
-        data[k + 15] =
-          (ink ? 1 : 0) |
-          (batch.phase === 0 ? 2 : 0) |
-          (batch.phase === 3 ? afterOpening : 0) |
-          belowFlags(mesh.material) |
-          row.finish |
-          ((u?.editionRows?.value ?? 10) << 8);
-        program = batch.pipeline;
-        if (batch.phase !== 2) {
-          if (mesh.userData.cutaway) program = pipelines.cutaway;
-          else if (row.mode === 8 || (row.mode >= 57 && row.mode <= 61) || (data[k + 15] & 4)) program = pipelines.figures;
-          else if (row.mode === 5 || (row.mode >= 52 && row.mode <= 56)) program = pipelines.city;
-          else if (row.mode === 1) program = pipelines.road;
-          else if (fullCoverage(row.mode, data[k + 15], map, ink)) program = pipelines.covered;
-        }
-        if (row.mode === 60 || row.mode === 61) {
-          floats[k + 16] = u?.dusk?.value ?? u?.fade?.value ?? 1;
-        } else if (row.mode === 58) {
-          floats.set(mesh.material.userData.compartment, k + 16);
-          floats[k + 18] = mesh.material.defines.FLEECE ? 1 : 0;
-        } else if (row.mode === 57) {
-          // Basic paint uses these two vectors for colour, alpha test and
-          // face orientation. With per-instance colour, Three multiplies
-          // by the material colour. Otherwise that is already the tint.
-          const material = mesh.material;
-          if (mesh.instanceColor) material.color.toArray(floats, k + 16);
-          else floats.fill(1, k + 16, k + 19);
-          floats[k + 19] = material.alphaTest;
-          const back = (material.side === BackSide) !== (mesh.matrixWorld.determinant() < 0);
-          floats[k + 20] = material.side === DoubleSide ? 0 : back ? -1 : 1;
-        } else if (ink) {
-          ink[0].toArray(floats, k + 16);
-          ink[1].toArray(floats, k + 20);
+        const map = mode === 8 ? actorPaint(mesh, floats, k + 16) : (u?.diffuseTex?.value ?? mesh.material.map);
+        paint = textures.get(map, frame);
+        const mapOpaque = !!map?.userData?.opaque;
+        const cutaway = !!mesh.userData.cutaway;
+        const inkOpaque = ink ? ink[0].w >= 0.5 && ink[1].w >= 0.5 : false;
+        const cacheable = mode !== 8 && mode !== 57 && mode !== 58;
+        if (
+          cacheable &&
+          rec.cached &&
+          rec.draw === draw &&
+          rec.n === n &&
+          rec.first === first &&
+          rec.map === map &&
+          rec.mapOpaque === mapOpaque &&
+          rec.cutaway === cutaway &&
+          rec.inkOpaque === inkOpaque &&
+          rec.meshMat === mesh.material &&
+          rec.finish === row.finish &&
+          rec.mode === mode
+        ) {
+          if (data[k] !== count) {
+            data[k] = count;
+            markDirty(rec);
+          }
+          if (mode === 60 || mode === 61) {
+            const v = u?.dusk?.value ?? u?.fade?.value ?? 1;
+            if (floats[k + 16] !== v) {
+              floats[k + 16] = v;
+              markDirty(rec);
+            }
+          } else if (ink) {
+            const a = ink[0],
+              b = ink[1];
+            if (
+              floats[k + 16] !== a.x ||
+              floats[k + 17] !== a.y ||
+              floats[k + 18] !== a.z ||
+              floats[k + 19] !== a.w ||
+              floats[k + 20] !== b.x ||
+              floats[k + 21] !== b.y ||
+              floats[k + 22] !== b.z ||
+              floats[k + 23] !== b.w
+            ) {
+              a.toArray(floats, k + 16);
+              b.toArray(floats, k + 20);
+              markDirty(rec);
+            }
+          }
+          program = rec.cachedProgram;
+        } else {
+          data[k] = count;
+          data[k + 1] = n;
+          data[k + 2] = first;
+          data[k + 3] = draw.vertexBase;
+          floats.set(shape.bounds, k + 4);
+          data[k + 7] = row.instanceBase;
+          data[k + 12] = shape.nVertices;
+          data[k + 13] = mode;
+          floats[k + 14] = u?.tiling?.value ?? 0;
+          data[k + 15] =
+            (ink ? 1 : 0) |
+            (batch.phase === 0 ? 2 : 0) |
+            (batch.phase === 3 ? afterOpening : 0) |
+            belowFlags(mesh.material) |
+            row.finish |
+            ((u?.editionRows?.value ?? 10) << 8);
+          program = batch.pipeline;
+          if (batch.phase !== 2) {
+            if (cutaway) program = pipelines.cutaway;
+            else if (mode === 8 || (mode >= 57 && mode <= 61) || (data[k + 15] & 4)) program = pipelines.figures;
+            else if (mode === 5 || (mode >= 52 && mode <= 56)) program = pipelines.city;
+            else if (mode === 1) program = pipelines.road;
+            else if (fullCoverage(mode, data[k + 15], map, ink)) program = pipelines.covered;
+          }
+          if (mode === 60 || mode === 61) {
+            floats[k + 16] = u?.dusk?.value ?? u?.fade?.value ?? 1;
+          } else if (mode === 58) {
+            floats.set(mesh.material.userData.compartment, k + 16);
+            floats[k + 18] = mesh.material.defines.FLEECE ? 1 : 0;
+          } else if (mode === 57) {
+            // Basic paint uses these two vectors for colour, alpha test and
+            // face orientation. With per-instance colour, Three multiplies
+            // by the material colour. Otherwise that is already the tint.
+            const material = mesh.material;
+            if (mesh.instanceColor) material.color.toArray(floats, k + 16);
+            else floats.fill(1, k + 16, k + 19);
+            floats[k + 19] = material.alphaTest;
+            const back = (material.side === BackSide) !== (mesh.matrixWorld.determinant() < 0);
+            floats[k + 20] = material.side === DoubleSide ? 0 : back ? -1 : 1;
+          } else if (ink) {
+            ink[0].toArray(floats, k + 16);
+            ink[1].toArray(floats, k + 20);
+          }
+          rec.cached = cacheable;
+          rec.n = n;
+          rec.first = first;
+          rec.map = map;
+          rec.mapOpaque = mapOpaque;
+          rec.cutaway = cutaway;
+          rec.inkOpaque = inkOpaque;
+          rec.meshMat = mesh.material;
+          rec.finish = row.finish;
+          rec.mode = mode;
+          rec.cachedProgram = program;
+          markDirty(rec);
         }
         if (entry) {
           rec.words ??= data.subarray(k, k + DRAW_WORDS);
@@ -335,11 +521,11 @@ export function createView(state, id, width, height) {
   }
 
   function dispatch(encoder, phase) {
-    if (!recordCount) return;
+    if (!dispatchCount) return;
     const c = encoder.beginComputePass({ label: id + ' visibility' });
     c.setPipeline(pipelines.cull);
     c.setBindGroup(0, culling[phase]);
-    c.dispatchWorkgroups(recordCount);
+    c.dispatchWorkgroups(dispatchCount);
     c.end();
   }
 
@@ -527,9 +713,14 @@ export function createView(state, id, width, height) {
         entries: entries.map(([binding, v]) => ({ binding, resource: v instanceof GPUBuffer ? { buffer: v } : v })),
       });
     }
-    for (const rec of active) {
+    for (let i = 0; i < active.length; i++) {
+      const rec = active[i];
       const k = rec.index * DRAW_WORDS;
-      data[k + 11] = rec.draw.windBase;
+      const wb = rec.draw.windBase;
+      if (data[k + 11] !== wb) {
+        data[k + 11] = wb;
+        markDirty(rec);
+      }
       stats.instances += data[k];
       stats.triangles += Math.floor(data[k + 1] / 3) * data[k];
     }
@@ -572,7 +763,29 @@ export function createView(state, id, width, height) {
       controls[1] = i;
       device.queue.writeBuffer(uniforms[i], 0, cameraData);
     }
-    if (recordCount) device.queue.writeBuffer(meta, 0, data, 0, recordCount * DRAW_WORDS);
+    lastMetaBytes = 0;
+    if (dirtyList.length > 0 && dirtyList.length <= 64) {
+      if (dirtyList.length > 1) dirtyList.sort((a, b) => a - b);
+      let runStart = dirtyList[0],
+        runEnd = runStart + 1;
+      for (let i = 1; i <= dirtyList.length; i++) {
+        const idx = i < dirtyList.length ? dirtyList[i] : -1;
+        if (idx === runEnd) {
+          runEnd++;
+          continue;
+        }
+        const words = (runEnd - runStart) * DRAW_WORDS;
+        device.queue.writeBuffer(meta, runStart * DRAW_WORDS * 4, data, runStart * DRAW_WORDS, words);
+        lastMetaBytes += words * 4;
+        runStart = idx;
+        runEnd = idx + 1;
+      }
+    } else if (dirtyMin < dirtyMax) {
+      const words = (dirtyMax - dirtyMin) * DRAW_WORDS;
+      device.queue.writeBuffer(meta, dirtyMin * DRAW_WORDS * 4, data, dirtyMin * DRAW_WORDS, words);
+      lastMetaBytes = words * 4;
+    }
+    if (dispatchCount) device.queue.writeBuffer(activeIds, 0, dispatchList, 0, dispatchCount);
     dispatch(encoder, 0);
   }
   function blockers(encoder, stats) {
@@ -593,7 +806,9 @@ export function createView(state, id, width, height) {
     aperture?.destroy();
     eyeColor?.destroy();
     if (!keepImage) image.destroy();
-    const owned = ownsVisible ? [z, pyramid, meta, commands, visible, ...uniforms] : [z, pyramid, meta, commands, ...uniforms];
+    const owned = ownsVisible
+      ? [z, pyramid, meta, activeIds, commands, visible, ...uniforms]
+      : [z, pyramid, meta, activeIds, commands, ...uniforms];
     for (const resource of owned) resource.destroy();
   }
   return {
@@ -629,6 +844,12 @@ export function createView(state, id, width, height) {
     },
     get recordCount() {
       return recordCount;
+    },
+    get dispatchCount() {
+      return dispatchCount;
+    },
+    get metaBytes() {
+      return lastMetaBytes;
     },
   };
 }

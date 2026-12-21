@@ -57,6 +57,7 @@ struct Command { indices:u32, count:u32, first:u32, vertex:u32, base:u32 }
 @group(0) @binding(4) var<storage,read_write> visible: array<vec2u>;
 @group(0) @binding(5) var hiz: texture_2d<f32>;
 @group(0) @binding(6) var<storage,read> order: array<u32>;
+@group(0) @binding(7) var<storage,read> activeList: array<u32>;
 ` +
   hizWGSL +
   windBoundsWGSL +
@@ -127,7 +128,7 @@ var<workgroup> sharedDraw: Draw;
 var<workgroup> bits: array<atomic<u32>,2>;
 @compute @workgroup_size(64)
 fn main(@builtin(workgroup_id) group:vec3u, @builtin(local_invocation_index) lane:u32) {
-  let id = group.x;
+  let id = activeList[group.x];
   if (lane == 0u) { sharedDraw = draws[id]; }
   let d = workgroupUniformLoad(&sharedDraw);
   let first = select(0u,d.base,(camera.controls.z & 1u) != 0u);

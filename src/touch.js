@@ -39,15 +39,96 @@ const raycaster = new Raycaster(),
   contact = new Vector3(),
   span = new Box3(),
   grown = new Box3();
+
+// 2D XZ spatial hash over world solids (rebuilt only if solids grows).
+// 0.5 m padding covers the few sliding/hinged solids without per-frame reindexing.
+const SOLID_CELL = 2,
+  SOLID_PAD = 0.5;
+const solidGrid = new Map();
+let indexedSolids = 0,
+  solidStamp = 0;
+function ensureSolidGrid() {
+  if (indexedSolids === solids.length) return;
+  for (let i = indexedSolids; i < solids.length; i++) {
+    const b = solids[i];
+    const x0 = Math.floor((b.min.x - SOLID_PAD) / SOLID_CELL),
+      x1 = Math.floor((b.max.x + SOLID_PAD) / SOLID_CELL);
+    const z0 = Math.floor((b.min.z - SOLID_PAD) / SOLID_CELL),
+      z1 = Math.floor((b.max.z + SOLID_PAD) / SOLID_CELL);
+    for (let cx = x0; cx <= x1; cx++) {
+      for (let cz = z0; cz <= z1; cz++) {
+        const key = cx * 4096 + cz;
+        let bucket = solidGrid.get(key);
+        if (!bucket) {
+          bucket = [];
+          solidGrid.set(key, bucket);
+        }
+        bucket.push(b);
+      }
+    }
+  }
+  indexedSolids = solids.length;
+}
+function blockedBySolid(ray, origin, limit, skip) {
+  ensureSolidGrid();
+  const stamp = ++solidStamp;
+  const x0 = Math.floor(span.min.x / SOLID_CELL),
+    x1 = Math.floor(span.max.x / SOLID_CELL);
+  const z0 = Math.floor(span.min.z / SOLID_CELL),
+    z1 = Math.floor(span.max.z / SOLID_CELL);
+  for (let cx = x0; cx <= x1; cx++) {
+    for (let cz = z0; cz <= z1; cz++) {
+      const bucket = solidGrid.get(cx * 4096 + cz);
+      if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const box = bucket[i];
+        if (box._tStamp === stamp) continue;
+        box._tStamp = stamp;
+        if (
+          span.intersectsBox(box) &&
+          (!skip || !skip.includes(box)) &&
+          ray.intersectBox(box, contact) &&
+          contact.distanceTo(origin) < limit
+        )
+          return true;
+      }
+    }
+  }
+  return false;
+}
+export function raySolidDistance(ray, origin, maxFar) {
+  ensureSolidGrid();
+  const end = ray.at(maxFar, contact);
+  span.makeEmpty().expandByPoint(origin).expandByPoint(end);
+  const stamp = ++solidStamp;
+  let far = maxFar;
+  const x0 = Math.floor(span.min.x / SOLID_CELL),
+    x1 = Math.floor(span.max.x / SOLID_CELL);
+  const z0 = Math.floor(span.min.z / SOLID_CELL),
+    z1 = Math.floor(span.max.z / SOLID_CELL);
+  for (let cx = x0; cx <= x1; cx++) {
+    for (let cz = z0; cz <= z1; cz++) {
+      const bucket = solidGrid.get(cx * 4096 + cz);
+      if (!bucket) continue;
+      for (let i = 0; i < bucket.length; i++) {
+        const box = bucket[i];
+        if (box._tStamp === stamp) continue;
+        box._tStamp = stamp;
+        if (span.intersectsBox(box) && ray.intersectBox(box, contact)) {
+          const d = contact.distanceTo(origin);
+          if (d < far) far = d;
+        }
+      }
+    }
+  }
+  return far;
+}
 // The thing the visitor's aim is on. An aim that is on nothing is helped a
 // little: the nearest thing within a few degrees of it answers, nearest
 // first, so a bell the size of a fist does not have to be hit dead centre.
 const help = [0, 0.02, 0.04, 0.06];
 export function withinReach(camera, u = 0, v = 0) {
-  for (const slack of help) {
-    const found = aimedAt(camera, u, v, slack);
-    if (found) return found;
-  }
+  return pick(camera, u, v, help, 1, 3.5);
 }
 // A thing on the aim that would answer from nearer. Up to eight reaches
 // away, and never more than seven metres past its reach, the dot opens on
@@ -62,10 +143,7 @@ export function withinReach(camera, u = 0, v = 0) {
 // a bell push, and a dot that never opens says nothing there answers.
 const farHelp = [0.02, 0.045, 0.07];
 export function beyondReach(camera, u = 0, v = 0) {
-  for (const slack of farHelp) {
-    const found = aimedAt(camera, u, v, slack, 8, 7);
-    if (found) return found;
-  }
+  return pick(camera, u, v, farHelp, 8, 7);
 }
 export function nearly(camera, o) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1)),
@@ -79,7 +157,13 @@ export function nearly(camera, o) {
 // the room above it. From farther than arm's length nothing answers through
 // a floor, except up and down a stair hall, whose storeys are open to one
 // another.
-const storey = (y) => [...floors, roof].filter((f) => y + 0.3 >= f).length;
+function storey(y) {
+  let n = 0;
+  const h = y + 0.3;
+  for (let i = 0; i < floors.length; i++) if (h >= floors[i]) n++;
+  if (h >= roof) n++;
+  return n;
+}
 function throughFloor(eye, thing) {
   if (storey(eye.y) === storey(thing.y)) return false;
   const depth = eye.x < 5.6 ? -4 - eye.x : eye.x - 15.35;
@@ -91,68 +175,80 @@ function throughFloor(eye, thing) {
 function underFloor(eye, thing) {
   const depth = eye.x < 5.6 ? -4 - eye.x : eye.x - 15.35;
   if (depth < 0.2 || depth > backWall) return false;
-  const floor = floors.filter((f) => f > 0 && eye.y >= f - 0.02).pop();
+  let floor;
+  for (let i = floors.length - 1; i >= 0; i--) {
+    const f = floors[i];
+    if (f > 0 && eye.y >= f - 0.02) {
+      floor = f;
+      break;
+    }
+  }
   return floor !== undefined && thing.y < floor - 0.35;
 }
-function aimedAt(camera, u, v, slack, stretch = 1, past = 3.5) {
+const candObj = [],
+  candD2 = [];
+function pick(camera, u, v, slacks, stretch = 1, past = 3.5) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1));
-  let chosen;
-  let best = Infinity;
-  const ray = raycaster.ray;
-  let cast = false;
-  for (const o of objects) {
+  const pos = camera.position;
+  let count = 0;
+  for (let i = 0; i < objects.length; i++) {
+    const o = objects[i];
     // A long face is as near as its nearest point, not its middle.
-    const d2 = o.bounds ? o.bounds.distanceToPoint(camera.position) ** 2 : camera.position.distanceToSquared(o.at);
+    const d2 = o.bounds ? o.bounds.distanceToPoint(pos) ** 2 : pos.distanceToSquared(o.at);
     // Things worked at arm's length are reached with the arm the visitor
     // has now. A visitor the size of a mouse cannot throw a wall switch.
     const own = o.arm ? o.reach * arm : o.reach,
       reach = stretch > 1 ? Math.min(own * stretch, own + past * arm) : own;
-    if (d2 > reach * reach || (!o.bounds && d2 > best) || (o.available && !o.available())) continue;
-    if (stretch > 1 ? throughFloor(camera.position, o.at) : underFloor(camera.position, o.at)) continue;
-    if (!cast) {
-      camera.updateMatrixWorld();
-      raycaster.setFromCamera(screen.set(u, v), camera);
-      cast = true;
-    }
-    // How far the aim may miss this thing by, at its distance.
-    const miss = slack * Math.sqrt(d2);
-    let limit,
-      score = d2;
-    if (o.bounds) {
-      if (!ray.intersectBox(miss ? grown.copy(o.bounds).expandByScalar(miss) : o.bounds, contact)) continue;
-      score = contact.distanceToSquared(camera.position);
-      limit = Math.sqrt(score) - 0.003;
-      // A small control set in a larger thing (a keyhole in a door) is
-      // found before the thing it is set in, by 'fine' metres.
-      if (o.fine) score = Math.max(0, Math.sqrt(score) - o.fine) ** 2;
-      if (score >= best) continue;
-    } else {
-      const r = o.radius + miss;
-      if (ray.distanceSqToPoint(o.at) > r * r) continue;
-      limit = Math.sqrt(d2) - r;
-    }
-    // A near miss looks past the thing at whatever it stands on or in,
-    // which must not count as hiding it.
-    // (From afar the allowance stops at a hand's breadth and a half: a wide
-    // miss must not find a switch through the wall it is on the far side of.)
-    if (miss) limit -= (stretch > 1 ? Math.min(miss, 0.14) : miss) + 0.05;
-    // Only a solid that overlaps the stretch from the eye to the thing can
-    // hide it. The cheap overlap test spares a ray test on every other one.
-    span.makeEmpty().expandByPoint(camera.position).expandByPoint(ray.at(Math.max(0, limit), contact));
-    if (
-      solids.some(
-        (box) =>
-          span.intersectsBox(box) &&
-          !o.skip?.includes(box) &&
-          ray.intersectBox(box, contact) &&
-          contact.distanceTo(camera.position) < limit,
-      )
-    )
-      continue;
-    chosen = o;
-    best = score;
+    if (d2 > reach * reach || (o.available && !o.available())) continue;
+    if (stretch > 1 ? throughFloor(pos, o.at) : underFloor(pos, o.at)) continue;
+    candObj[count] = o;
+    candD2[count] = d2;
+    count++;
   }
-  return chosen;
+  if (!count) return undefined;
+  camera.updateMatrixWorld();
+  raycaster.setFromCamera(screen.set(u, v), camera);
+  const ray = raycaster.ray;
+  for (let s = 0; s < slacks.length; s++) {
+    const slack = slacks[s];
+    let chosen;
+    let best = Infinity;
+    for (let i = 0; i < count; i++) {
+      const o = candObj[i],
+        d2 = candD2[i];
+      if (!o.bounds && d2 > best) continue;
+      // How far the aim may miss this thing by, at its distance.
+      const miss = slack ? slack * Math.sqrt(d2) : 0;
+      let limit,
+        score = d2;
+      if (o.bounds) {
+        if (!ray.intersectBox(miss ? grown.copy(o.bounds).expandByScalar(miss) : o.bounds, contact)) continue;
+        score = contact.distanceToSquared(pos);
+        limit = Math.sqrt(score) - 0.003;
+        // A small control set in a larger thing (a keyhole in a door) is
+        // found before the thing it is set in, by 'fine' metres.
+        if (o.fine) score = Math.max(0, Math.sqrt(score) - o.fine) ** 2;
+        if (score >= best) continue;
+      } else {
+        const r = o.radius + miss;
+        if (ray.distanceSqToPoint(o.at) > r * r) continue;
+        limit = Math.sqrt(d2) - r;
+      }
+      // A near miss looks past the thing at whatever it stands on or in,
+      // which must not count as hiding it.
+      // (From afar the allowance stops at a hand's breadth and a half: a wide
+      // miss must not find a switch through the wall it is on the far side of.)
+      if (miss) limit -= (stretch > 1 ? Math.min(miss, 0.14) : miss) + 0.05;
+      // Only a solid that overlaps the stretch from the eye to the thing can
+      // hide it. The spatial hash skips all distant solids.
+      span.makeEmpty().expandByPoint(pos).expandByPoint(ray.at(Math.max(0, limit), contact));
+      if (blockedBySolid(ray, pos, limit, o.skip)) continue;
+      chosen = o;
+      best = score;
+    }
+    if (chosen) return chosen;
+  }
+  return undefined;
 }
 export function activate(camera, u, v, audio, notify) {
   const item = withinReach(camera, u, v);

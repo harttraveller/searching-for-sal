@@ -287,11 +287,27 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       if (state.mode !== mode) temporal?.invalidate();
       state.mode = mode;
     }
+    let dynamicRoots = null,
+      sceneChildCount = -1;
+    function updateSceneMatrices() {
+      if (scene.children.length !== sceneChildCount || scene.matrixWorldNeedsUpdate) {
+        scene.updateMatrixWorld();
+        sceneChildCount = scene.children.length;
+        dynamicRoots = [];
+        for (let i = 0; i < sceneChildCount; i++) {
+          const o = scene.children[i];
+          if (o.matrixAutoUpdate !== false || o.matrixWorldAutoUpdate !== false || o.children.length > 0)
+            dynamicRoots.push(o);
+        }
+        return;
+      }
+      for (let i = 0; i < dynamicRoots.length; i++) dynamicRoots[i].updateMatrixWorld();
+    }
     function begin(width, height, jump) {
       for (const driver of drivers) if (driver.visible) driver.onBeforeRender();
       frame++;
       queue.length = state.windy.length = 0;
-      scene.updateMatrixWorld();
+      updateSceneMatrices();
       if (jump || sunBytes) temporal?.invalidate();
       if (!views.eye || canvas.width !== width || canvas.height !== height) {
         temporal?.invalidate();

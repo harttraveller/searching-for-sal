@@ -16,7 +16,7 @@ import {
   beyondWitnesses,
   pairWithWitnesses,
 } from './witness.js';
-import { withinReach, beyondReach, nearly, activate } from './touch.js';
+import { withinReach, beyondReach, nearly, activate, raySolidDistance } from './touch.js';
 import { knuckle } from './knock.js';
 import { surfaceAt, returnVia } from './perches.js';
 import { lens } from './lens.js';
@@ -488,8 +488,8 @@ function easeZoom(dt) {
   ray.setFromCamera(centre, eye);
   const { origin, direction } = ray.ray;
   let far = direction.y < -0.001 ? (origin.y - feet) / -direction.y : 9;
-  for (const b of solids) if (ray.ray.intersectBox(b, hit)) far = Math.min(far, hit.distanceTo(origin));
-  lens.reading = ray.ray.at(Math.min(far, 9), sight);
+  far = raySolidDistance(ray.ray, origin, Math.min(far, 9));
+  lens.reading = ray.ray.at(far, sight);
 }
 function look(dx, dy) {
   // An eye at a door viewer sees what the viewer shows; a glass on a

@@ -148,6 +148,8 @@ export function reflectedViews(eye) {
   // `lost`: the eye is indoors with its own front out of view (render.js,
   // streetLost), so no shop window and no wet road can be in sight.
   let previousBackend;
+  const visiblePanes = [],
+    streetList = [street];
   function refresh(frustum, lost = false, collect) {
     moving = !previous.equals(eye.matrixWorld) || !previousProj.equals(eye.projectionMatrix);
     canReproject = moving && eye.fov >= 55 && previousBackend === collect && previousProj.equals(eye.projectionMatrix);
@@ -163,19 +165,23 @@ export function reflectedViews(eye) {
     uniforms.silverCenter.value.set(0, -200, 0);
     const available = uniforms.reflectionsOn.value.set(0, 0, 0);
     if (!lost && y > -0.12 && x >= -11.5 && x <= 22.85) {
-      for (const [i, w] of windows.entries()) {
+      for (let i = 0; i < windows.length; i++) {
+        const w = windows[i];
         const inside = i === 0 ? x < w.x : x > w.x;
-        const visible = w.panes.filter((p) => frustum.intersectsBox(p));
-        if (!visible.length) continue;
-        if (view('x', w.x, w.texture, inside, visible, i, collect)) available.setComponent(i, 1);
+        visiblePanes.length = 0;
+        for (let j = 0; j < w.panes.length; j++) {
+          if (frustum.intersectsBox(w.panes[j])) visiblePanes.push(w.panes[j]);
+        }
+        if (!visiblePanes.length) continue;
+        if (view('x', w.x, w.texture, inside, visiblePanes, i, collect)) available.setComponent(i, 1);
       }
       if (y > -0.015 && y < roof && frustum.intersectsBox(street)) {
         const inBed = Math.abs(x - 1.06) < 0.65 || Math.abs(x - 10.6) < 0.598;
         const height = y > 0.51 ? -0.04 : inBed ? 0.0192 : x > 1.66 && x < 9.64 ? -0.12 : 0;
-        if (y > height + 0.003 && view('y', height, pools, false, [street], 2, collect)) available.z = 1;
+        if (y > height + 0.003 && view('y', height, pools, false, streetList, 2, collect)) available.z = 1;
       }
     }
-    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, [street], 2, collect))
+    if (y <= -0.015 && y > -0.118 && x > 1.66 && x < 9.64 && view('y', -0.12, pools, false, streetList, 2, collect))
       available.z = 1;
     if (
       y > roof + 0.002 &&

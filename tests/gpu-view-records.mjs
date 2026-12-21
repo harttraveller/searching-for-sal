@@ -196,9 +196,10 @@ function stage(t, firstInstance = true) {
       assert.equal(color.resolveTarget, resolve ? v.color : undefined);
       assert.equal(color.storeOp, resolve ? 'discard' : 'store');
     }
-    const size = v.recordCount;
-    assert.deepEqual(uploads.splice(0), size ? [size * DRAW_WORDS * 4] : []);
-    assert.deepEqual(dispatches.splice(0), !size ? [] : ['hiz', 'prepass'].includes(state.mode) ? [size, size] : [size]);
+    const bytes = v.metaBytes,
+      count = v.dispatchCount;
+    assert.equal(uploads.splice(0).reduce((a, b) => a + b, 0), bytes);
+    assert.deepEqual(dispatches.splice(0), !count ? [] : ['hiz', 'prepass'].includes(state.mode) ? [count, count] : [count]);
     const draws = passes.flatMap((p) => p.calls.map((c) => [c.offset, c.base]));
     assert.equal(stats.commands, draws.length);
     assert.equal(stats.bundles, passes.flatMap((p) => p.bundles).length);

@@ -434,12 +434,12 @@ export const sectionNames = () => sections.map((s) => `${s.level}${s.x < 0 ? 'W'
 export const shapes = {
   box: new T.BoxGeometry(),
   plane: new T.PlaneGeometry(),
-  ball: new T.SphereGeometry(0.5, 12, 8),
+  ball: new T.SphereGeometry(0.5, 10, 6),
   pebble: new T.IcosahedronGeometry(0.5, 0),
-  pole: new T.CylinderGeometry(0.5, 0.5, 1, 14),
-  round: new T.CylinderGeometry(0.5, 0.5, 1, 19),
+  pole: new T.CylinderGeometry(0.5, 0.5, 1, 10),
+  round: new T.CylinderGeometry(0.5, 0.5, 1, 14),
   twig: new T.CylinderGeometry(0.32, 0.5, 1, 7),
-  cap: new T.CylinderGeometry(0.32, 0.5, 1, 20),
+  cap: new T.CylinderGeometry(0.32, 0.5, 1, 14),
 };
 // A moving subassembly retains its original local frame. Update only the
 // matrices of moving parts, even when several mechanisms share a mesh.
@@ -450,6 +450,7 @@ export function animateParts(x, y, z, pose, build, radius = 22) {
   const prior = motion;
   motion = {
     train: current?.level === 'train',
+    room: current,
     pivot,
     inverse: pivot.clone().invert(),
     parts: [],
@@ -470,6 +471,7 @@ const change = new T.Matrix4(),
 export function windClocks(time) {
   for (const m of mechanisms) {
     if (m.asleep) continue;
+    if (m.room && !m.room.shown && !m.hand) continue;
     const { train, pivot, inverse, parts, pose, origin, radius } = m;
     if (train && (eye.position.y > -0.25 || Math.abs(origin.z + express(time) - eye.position.z) > 24))
       continue;
@@ -479,6 +481,8 @@ export function windClocks(time) {
     for (const [mesh, i, base] of parts) {
       mesh.setMatrixAt(i, transform.multiplyMatrices(change, base));
       mesh.instanceMatrix.needsUpdate = true;
+      (mesh.userData.dirtySlots ??= []).push(i);
+      mesh.userData.dirtyVersion = mesh.instanceMatrix.version;
       if (mesh.userData.heart) stray(mesh, base.elements, transform.elements);
     }
     if (settled === true) m.asleep = true;
@@ -892,6 +896,7 @@ export function assemble() {
   }
   handles.length = 0;
   batches.clear();
+  scene.userData.sections = sections;
 }
 // Freeze the building geometry before adding the residents. The GPU
 // draws these depth views directly into the maps used for lighting.
@@ -1106,7 +1111,6 @@ export function draw(t) {
   common.exposure.value = within * hourExposure.value * metered.gain;
   const jump = settlingEye();
   adaptColour(eye.position, hourUniforms.windowGain.value, common.eyeWhite.value);
-  windClocks(t);
   updateDoorLight();
   const camera = eye.position;
   const underground =
@@ -1120,10 +1124,12 @@ export function draw(t) {
     if (s.level === 'local' || s.level === 'train') {
       const moving = s.level === 'train';
       const visible = underground && (!moving || (nose > -112 && nose < 167));
-      s.shown = visible;
-      for (const m of s.meshes) {
-        m.visible = visible;
-        if (moving && visible) m.position.z = nose;
+      if (s.shown !== visible || (moving && visible)) {
+        s.shown = visible;
+        for (const m of s.meshes) {
+          m.visible = visible;
+          if (moving && visible) m.position.z = nose;
+        }
       }
       continue;
     }
@@ -1156,9 +1162,12 @@ export function draw(t) {
                   (s.level === 'stairs' ||
                     (camera.y >= s.front.min.y - 0.1 && camera.y <= s.front.max.y + 0.1))) ||
                 ((!sameSide || roomX < 0.2) && !lost && frustum.intersectsBox(s.front));
-    s.shown = visible;
-    for (const m of s.meshes) m.visible = visible;
+    if (s.shown !== visible) {
+      s.shown = visible;
+      for (const m of s.meshes) m.visible = visible;
+    }
   }
+  windClocks(t);
   motes(camera, floors.findLast((y) => y <= camera.y) ?? 0, address(camera.x, camera.z).center, t);
   const gain = within * hourExposure.value;
   try {
