@@ -2,6 +2,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 
 ## ideas
 
+- dollhouse in dollhouse, recursive inf, flip, mitigate dust
 - [ ] add a secret room that controls the weather somewhere
     - [ ] if lightning storm, then flashes should cast appropriate shadows
 - [ ] snowglobe that contains the street itself, maybe find a way to create an environmental "pointer" to the entire scene, rerendering it in the snowglobe at a lower fidelity in such a way that the contents of the snowglobe don't even need to be stored
@@ -24,6 +25,7 @@ Note that a number of tickets will be filed in the reports directory. This docum
 
 ## issues
 
+- loading time is long, would lose a bunch of people
 - cash register opening in book store clipping through book
 - turtle next to tree clipping through root
 - lift door clips through floor when going up
