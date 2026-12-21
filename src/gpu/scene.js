@@ -1,5 +1,6 @@
 import { tinyModes } from './tiny.js';
 import { finishFlags } from './finishes.js';
+import { windMode } from './animation.js';
 // A mesh owns one range of scene slots. The visible lists are indirections
 // into those slots, so a change of camera cannot change a wood or depth seed.
 import { belowModes } from './below.js';
@@ -290,21 +291,18 @@ export function createScene(device, scene) {
     let draw = row.shapes.get(g);
     if (!draw) {
       const shape = geometry(g);
+      const windBase = windMode(mesh.material);
       draw = {
         mesh,
         geometry: g,
         instanceBase: row.instanceBase,
         vertexBase: shape.vertexBase,
         capacity: row.capacity,
-        windBase: NONE,
+        windBase,
         shape,
       };
       row.shapes.set(g, draw);
-      draw.animated = !!(
-        mesh.material.defines?.LEAF ||
-        mesh.material.defines?.SPRIG ||
-        mesh.material.defines?.LINEN
-      );
+      draw.animated = windBase !== NONE;
       if (draw.animated) additions.push(draw);
     } else if (draw.frame !== frame) geometry(g);
     draw.frame = frame;

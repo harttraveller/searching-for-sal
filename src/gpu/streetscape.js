@@ -37,12 +37,12 @@ export function captureProbe(state, view, cameras, common, gain, frame, cube) {
       state.windy.length = 0;
       view.collect(cameras[i], null, 0, frame + (i + 1) / 16);
       stats.uploaded += world.flush();
-      if (world.additions.length && wind.prepare(world.additions)) state.revision++;
+      if (wind && world.additions.length && wind.prepare(world.additions)) state.revision++;
       world.additions.length = 0;
       stats.mipPasses += textures.flush();
       const encoder = device.createCommandEncoder({ label: (view.id ?? 'Probe') + ' ' + i });
       if (cube && i === 0) sun.encodeActors(encoder);
-      stats.windVertices += wind.encode(encoder, common.time.value, state.windy);
+      if (wind) stats.windVertices += wind.encode(encoder, common.time.value, state.windy);
       view.encode(encoder, common, gain, stats);
       if (cube) for (let level = 0; level < cube.levels; level++) {
         const size = cube.size >> level;

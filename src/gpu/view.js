@@ -321,7 +321,7 @@ export function createView(state, id, width, height) {
       }
       rec.draw = draw;
       active.push(rec);
-      if (!draw.animated) return;
+      if (!draw.animated || !wind) return;
       if (draw.windFrame !== frame) {
         draw.windFrame = frame;
         draw.windCount = count;
@@ -486,27 +486,37 @@ export function createView(state, id, width, height) {
     if (revision !== state.revision) {
       revision = state.revision;
       const mirrors = ['west', 'east', 'wet', 'silver'].map((k) => (eye ? state.views[k].color : state.blank));
-      shading = bind(pipelines.layout, [
-        uniforms[0],
-        world.instances,
-        meta,
-        wind.outputBuffer,
-        exposure.buffer,
-        sun.view,
-        ...mirrors,
-        sampler,
-        state.lamps.buffer,
-        state.grain,
-        eye ? state.repeatTap : (state.reflectionRepeatTap ?? state.repeatTap),
-        ...state.ao,
-        state.relief,
-        sun.actorView,
-        sun.actorBuffer,
-        sun.ranges,
-      ], [
-        { binding: 24, resource: probe ? state.cube.blank : (state.cube.view ?? state.cube.blank) },
-        { binding: 25, resource: state.maps.sampler },
-      ]);
+      const entries = [
+        [0, uniforms[0]],
+        [1, world.instances],
+        [2, meta],
+        [4, exposure.buffer],
+        [5, sun.view],
+        [6, mirrors[0]],
+        [7, mirrors[1]],
+        [8, mirrors[2]],
+        [9, mirrors[3]],
+        [10, sampler],
+        [11, state.lamps.buffer],
+        [12, state.grain],
+        [13, eye ? state.repeatTap : (state.reflectionRepeatTap ?? state.repeatTap)],
+        [14, state.ao[0]],
+        [15, state.ao[1]],
+        [16, state.ao[2]],
+        [17, state.ao[3]],
+        [18, state.ao[4]],
+        [19, state.relief],
+        [20, sun.actorView],
+        [21, sun.actorBuffer],
+        [24, probe ? state.cube.blank : (state.cube.view ?? state.cube.blank)],
+        [25, state.maps.sampler],
+      ];
+      if (wind?.outputBuffer) entries.splice(3, 0, [3, wind.outputBuffer]);
+      if (sun.ranges) entries.splice(entries.length - 2, 0, [22, sun.ranges]);
+      shading = device.createBindGroup({
+        layout: pipelines.layout,
+        entries: entries.map(([binding, v]) => ({ binding, resource: v instanceof GPUBuffer ? { buffer: v } : v })),
+      });
     }
     for (const rec of active) {
       const k = rec.index * DRAW_WORDS;

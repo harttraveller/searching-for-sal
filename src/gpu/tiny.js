@@ -12,7 +12,80 @@ export const tinyModes = {
   PRISM: 34,
 };
 
-export const tinyWGSL = `
+export const tinyLightWGSL = `
+// Broadening a highlight as the normal varies across a pixel preserves
+// its energy. It keeps aggregate and fibres from flashing as the eye moves.
+fn tinySpecular(n:vec3f, dir:vec3f, dist:f32) -> f32 {
+  if (reflectionPass) {
+    return pow(max(0.,dot(n,normalize(camera.sun.xyz-dir))),28.);
+  }
+  let change=fwidth(n);
+  let spread=dot(change,change)*(1.-smoothstep(.3,.6,dist));
+  let sharpness=28./(1.+28.*spread);
+  return pow(max(0.,dot(n,normalize(camera.sun.xyz-dir))),sharpness)*(sharpness+2.)/30.;
+}
+
+// Ambient light in the little rooms. Skip in reflections and above 4 m where
+// inverse-square falloff from ground-level mouseholes is below 0.5/255.
+fn tinyAmbient(p:vec3f, n:vec3f, ao:ptr<function,f32>) -> vec3f {
+  if (reflectionPass) { return vec3f(0.); }
+  var fill=vec3f(0.);
+  if (p.y<4.) {
+    var m=p-vec3f(-11.31,.155,4.46);
+    var light=.044/(.011+dot(m,m));
+    m=p-vec3f(-2.93,.16,-6.5);
+    light+=.045/(.012+dot(m,m));
+    m=p-vec3f(12.9,.13,-1.);
+    light+=.033/(.012+dot(m,m));
+    for (var i=0;i<2;i++) {
+      m=p-vec3f(-11.71,.106,4.46+(f32(i)-.5)*.82);
+      light+=.014*(.4+.6*max(0.,dot(n,-normalize(m))))/(.004+dot(m,m));
+    }
+    fill=vec3f(1.,.656,.338)*light*.79*(1.-smoothstep(2.5,4.,p.y));
+  } else if (p.y>=13.546 && p.y<13.79 && abs(p.x-18.205)<.52 && abs(p.z+14.146)<.463) {
+    // Sun between the slats over the winter nest.
+    let q=p-vec3f(18.205,13.55,-14.146);
+    let slot=1.-smoothstep(.044,.064,abs(underPhase(q.x+.0695+.12*q.y,.139)-.0695));
+    let spill=1.-smoothstep(.20,.48,abs(q.z-.109+.69*q.x));
+    let band=smoothstep(-.14,.38,-q.x-.43*q.z);
+    fill+=vec3f(.223,.309,.443)*(1.-slot)*.87;
+    fill+=vec3f(1.,.612,.296)*spill*(.34+.71*band)*(.56+.49*dot(n,camera.sun.xyz));
+    *ao=max(*ao,.582);
+  }
+  return fill;
+}
+
+// Tiny Town's four pendants and the ember in the neighbouring room.
+fn tinyLamps(p:vec3f, n:vec3f) -> vec3f {
+  if (reflectionPass || p.y<0. || p.y>=1.48) { return vec3f(0.); }
+  var light=vec3f(0.);
+  if (p.y<.836 && abs(p.x-21.213)<.327 && abs(p.z-10.339)<.571) {
+    let level=clamp(floor((p.y-.0034)/.208),0.,3.);
+    let track=select(select(select(-.062,-.251,level<2.5),-.191,level<1.5),-.115,level<.5);
+    let beam=vec3f(21.213,.1475+level*.208,10.525+track)-p;
+    let bulb=(.18+max(0.,dot(n,normalize(beam))))*(1.-smoothstep(-.016,.026,-beam.y));
+    light+=vec3f(1.,.614,.282)*(.18+bulb*.034/(.004+dot(beam,beam)));
+    if (level<.5 && p.y<.038 && abs(p.x-21.367)<.046 && abs(p.z-10.271)<.081) {
+      let wheat=vec3f(21.367,.0285,10.271)-p;
+      light+=vec3f(1.,.572,.261)*(.32+.00077/(.00014+dot(wheat,wheat)));
+    }
+  }
+  if (p.x>20.81 && p.x<21.61 && p.y<.973 && abs(p.z+2.11)<.77) {
+    let ember=vec3f(21.307,.09,-2.293)-p;
+    light+=vec3f(.68,.344,.137)*(.154+.097/(.057+dot(ember,ember)));
+  }
+  if (p.x< -19.05 && p.x> -21.87 && p.z< -19. && p.z> -22.88) {
+    for (var i=0;i<2;i++) {
+      let bulb=select(vec3f(-20.62,.275,-19.54),vec3f(-20.89,.275,-21.17),i==1)-p;
+      let fall=1.-smoothstep(.17,1.16,length(bulb));
+      light+=vec3f(.69,.48,.223)*fall*(.32+.68*max(0.,dot(n,normalize(bulb))));
+    }
+  }
+  return light;
+}
+`;
+
+export const tinyWGSL = tinyLightWGSL + `
 // ground-life.js packs a rug sample location into R/G and its yarn value
 // into B. Bend from the root before tapering the outer ring of geometry.
 struct Ankle { p:vec3f, uv:vec2f, tint:vec4f }
@@ -34,70 +107,6 @@ fn atAnkle(mode:u32, root:vec3f, y:f32, point:vec3f, uv:vec2f, tint:vec4f) -> An
   }
   a.p=root+(a.p-root)*radius;
   return a;
-}
-
-// Broadening a highlight as the normal varies across a pixel preserves
-// its energy. It keeps aggregate and fibres from flashing as the eye moves.
-fn tinySpecular(n:vec3f, dir:vec3f, dist:f32) -> f32 {
-  let change=fwidth(n);
-  let spread=dot(change,change)*(1.-smoothstep(.3,.6,dist));
-  let sharpness=28./(1.+28.*spread);
-  return pow(max(0.,dot(n,normalize(camera.sun.xyz-dir))),sharpness)*(sharpness+2.)/30.;
-}
-
-// Ambient light in the little rooms. Its falloff continues along the
-// ground, so the sums have no hard distance cutoff at their entrances.
-fn tinyAmbient(p:vec3f, n:vec3f, ao:ptr<function,f32>) -> vec3f {
-  var m=p-vec3f(-11.31,.155,4.46);
-  var light=.044/(.011+dot(m,m));
-  m=p-vec3f(-2.93,.16,-6.5);
-  light+=.045/(.012+dot(m,m));
-  m=p-vec3f(12.9,.13,-1.);
-  light+=.033/(.012+dot(m,m));
-  for (var i=0;i<2;i++) {
-    m=p-vec3f(-11.71,.106,4.46+(f32(i)-.5)*.82);
-    light+=.014*(.4+.6*max(0.,dot(n,-normalize(m))))/(.004+dot(m,m));
-  }
-  var fill=vec3f(1.,.656,.338)*light*.79;
-  // Sun between the slats over the winter nest.
-  if (p.y>=13.546 && p.y<13.79 && abs(p.x-18.205)<.52 && abs(p.z+14.146)<.463) {
-    let q=p-vec3f(18.205,13.55,-14.146);
-    let slot=1.-smoothstep(.044,.064,abs(underPhase(q.x+.0695+.12*q.y,.139)-.0695));
-    let spill=1.-smoothstep(.20,.48,abs(q.z-.109+.69*q.x));
-    let band=smoothstep(-.14,.38,-q.x-.43*q.z);
-    fill+=vec3f(.223,.309,.443)*(1.-slot)*.87;
-    fill+=vec3f(1.,.612,.296)*spill*(.34+.71*band)*(.56+.49*dot(n,camera.sun.xyz));
-    *ao=max(*ao,.582);
-  }
-  return fill;
-}
-
-// Tiny Town's four pendants and the ember in the neighbouring room.
-fn tinyLamps(p:vec3f, n:vec3f) -> vec3f {
-  var light=vec3f(0.);
-  if (p.y>=0. && p.y<.836 && abs(p.x-21.213)<.327 && abs(p.z-10.339)<.571) {
-    let level=clamp(floor((p.y-.0034)/.208),0.,3.);
-    let track=select(select(select(-.062,-.251,level<2.5),-.191,level<1.5),-.115,level<.5);
-    let beam=vec3f(21.213,.1475+level*.208,10.525+track)-p;
-    let bulb=(.18+max(0.,dot(n,normalize(beam))))*(1.-smoothstep(-.016,.026,-beam.y));
-    light+=vec3f(1.,.614,.282)*(.18+bulb*.034/(.004+dot(beam,beam)));
-    if (level<.5 && p.y<.038 && abs(p.x-21.367)<.046 && abs(p.z-10.271)<.081) {
-      let wheat=vec3f(21.367,.0285,10.271)-p;
-      light+=vec3f(1.,.572,.261)*(.32+.00077/(.00014+dot(wheat,wheat)));
-    }
-  }
-  if (p.x>20.81 && p.x<21.61 && p.y<.973 && p.y>0. && abs(p.z+2.11)<.77) {
-    let ember=vec3f(21.307,.09,-2.293)-p;
-    light+=vec3f(.68,.344,.137)*(.154+.097/(.057+dot(ember,ember)));
-  }
-  if (p.x< -19.05 && p.x> -21.87 && p.z< -19. && p.z> -22.88 && p.y>=0. && p.y<1.48) {
-    for (var i=0;i<2;i++) {
-      let bulb=select(vec3f(-20.62,.275,-19.54),vec3f(-20.89,.275,-21.17),i==1)-p;
-      let fall=1.-smoothstep(.17,1.16,length(bulb));
-      light+=vec3f(.69,.48,.223)*fall*(.32+.68*max(0.,dot(n,normalize(bulb))));
-    }
-  }
-  return light;
 }
 
 // striping.js supplies the actual raised millimetre-grid mesh. The bead

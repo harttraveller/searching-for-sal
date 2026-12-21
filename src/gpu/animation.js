@@ -7,17 +7,33 @@ const LANES = 128,
   GROUPS_PER_PAGE = 4,
   PAGE = LANES * GROUPS_PER_PAGE;
 
-// Bind outputBuffer as var<storage, read> wind: array<f32>. Use the original
-// instance index within the draw (before culling) * stride + local vertex.
+export function windMode(material) {
+  const flags = material?.defines;
+  return flags?.LINEN ? LINEN : flags?.SPRIG ? SPRIG : flags?.LEAF ? 0 : NONE;
+}
+
+// Inline wind evaluation in the vertex shader using the draw's wind mode
+// flags (NONE, LEAF=0, SPRIG=0x40000000, LINEN=0x80000000). Eliminates the
+// 32 MiB wind offset buffer and compute pass while matching exact equations.
 export const windVertexWGSL = `
-fn readWind(base: u32, index: u32) -> vec3f {
+fn applyWind(base: u32, p: vec3f, uv: vec2f, m: mat4x4f, time: f32) -> vec3f {
   if (base == 0xffffffffu) { return vec3f(0.0); }
-  let start = base & 0x3fffffffu;
   if ((base & 0x80000000u) != 0u) {
-    let i = start + 3u * index;
-    return vec3f(wind[i], wind[i + 1u], wind[i + 2u]);
+    let sway = 1.0 - uv.y;
+    let ripple = sin(time * 1.833 + p.x * 0.982 + p.z * 0.956) +
+                 0.35 * sin(p.y * 5.0 + time * 4.0 + uv.x * 2.0);
+    let z = m[2].xyz;
+    var delta = vec3f(0.0);
+    if (length(z) > 0.0) {
+      delta = normalize(z) * sway * (0.067 * ripple + 0.026 * sin(uv.x * 19.0 + time * 1.24));
+    }
+    return vec3f(delta.x, delta.y + sway * 0.011 * abs(ripple), delta.z);
   }
-  return vec3f(wind[start + index], 0.0, 0.0);
+  if ((base & 0x40000000u) != 0u) {
+    return vec3f(0.048 * length(m[2].xyz) *
+      sin(time * 1.856 + p.z * 2.8 + p.x * 1.712) * uv.y * uv.y, 0.0, 0.0);
+  }
+  return vec3f(0.045 * sin(time * 1.7 + p.z * 2.0 + p.x * 0.6) * uv.y, 0.0, 0.0);
 }`;
 
 // World-space radius to add before frustum and Hi-Z tests. For the game's

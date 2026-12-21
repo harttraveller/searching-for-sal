@@ -49,6 +49,119 @@ export function setResolution(width, height, ratio) {
 // Retain small drawing instructions, not a second full-resolution copy
 // of every poster, rug and sign. Live screens keep their drawing surface.
 const redraw = new Map();
+const safeCompositeOps = new Set([
+  'source-over', 'lighter', 'multiply', 'screen', 'overlay', 'darken', 'lighten',
+  'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion',
+  'hue', 'saturation', 'color', 'luminosity',
+]);
+function opaqueColor(style) {
+  if (typeof style !== 'string') return false;
+  const s = style.trim().toLowerCase();
+  if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/.test(s)) return true;
+  if (/^#[0-9a-f]{4}$/.test(s)) return s[4] === 'f';
+  if (/^#[0-9a-f]{8}$/.test(s)) return s.slice(7) === 'ff';
+  if (/^(rgb|hsl)\([^/]+\)$/.test(s)) return true;
+  const m = /^(rgba|hsla)\([^,]+,[^,]+,[^,]+,\s*([^)]+)\)$/.exec(s);
+  if (m) return parseFloat(m[2]) >= 1;
+  return /^[a-z]+$/.test(s) && s !== 'transparent';
+}
+const compDesc =
+  typeof CanvasRenderingContext2D !== 'undefined'
+    ? Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'globalCompositeOperation')
+    : null;
+function trackOpacity(ctx, c) {
+  let filled = false,
+    tainted = false,
+    depth = 0,
+    clipDepth = Infinity;
+  const grads = new WeakMap();
+  for (const k of ['createLinearGradient', 'createRadialGradient', 'createConicGradient']) {
+    const orig = ctx[k];
+    if (!orig) continue;
+    ctx[k] = function () {
+      const g = orig.apply(this, arguments);
+      let ok = true,
+        stops = 0;
+      const add = g.addColorStop;
+      g.addColorStop = function (o, color) {
+        stops++;
+        if (!opaqueColor(color)) ok = false;
+        grads.set(g, ok && stops > 0);
+        return add.apply(this, arguments);
+      };
+      return g;
+    };
+  }
+  const origSave = ctx.save,
+    origRestore = ctx.restore,
+    origClip = ctx.clip,
+    origFillRect = ctx.fillRect,
+    origClearRect = ctx.clearRect,
+    origPut = ctx.putImageData;
+  ctx.save = function () {
+    depth++;
+    return origSave.apply(this, arguments);
+  };
+  ctx.restore = function () {
+    depth = Math.max(0, depth - 1);
+    if (depth < clipDepth) clipDepth = Infinity;
+    return origRestore.apply(this, arguments);
+  };
+  ctx.clip = function () {
+    clipDepth = Math.min(clipDepth, depth);
+    return origClip.apply(this, arguments);
+  };
+  ctx.clearRect = function () {
+    if (filled) tainted = true;
+    return origClearRect.apply(this, arguments);
+  };
+  ctx.putImageData = function () {
+    tainted = true;
+    return origPut.apply(this, arguments);
+  };
+  if (compDesc?.set) {
+    Object.defineProperty(ctx, 'globalCompositeOperation', {
+      configurable: true,
+      get() {
+        return compDesc.get.call(this);
+      },
+      set(v) {
+        if (filled && !safeCompositeOps.has(v)) tainted = true;
+        compDesc.set.call(this, v);
+      },
+    });
+  }
+  ctx.fillRect = function (x, y, rw, rh) {
+    if (
+      clipDepth === Infinity &&
+      this.globalAlpha >= 1 &&
+      (!this.filter || this.filter === 'none') &&
+      (this.globalCompositeOperation === 'source-over' || this.globalCompositeOperation === 'copy')
+    ) {
+      const style = this.fillStyle;
+      if (opaqueColor(style) || grads.get(style)) {
+        const m = this.getTransform();
+        if (m.b === 0 && m.c === 0) {
+          const x0 = m.a * x + m.e,
+            x1 = m.a * (x + rw) + m.e,
+            y0 = m.d * y + m.f,
+            y1 = m.d * (y + rh) + m.f;
+          if (
+            Math.min(x0, x1) <= 0.01 &&
+            Math.max(x0, x1) >= c.width - 0.01 &&
+            Math.min(y0, y1) <= 0.01 &&
+            Math.max(y0, y1) >= c.height - 0.01
+          ) {
+            filled = true;
+            tainted = false;
+          }
+        }
+      }
+    }
+    return origFillRect.apply(this, arguments);
+  };
+  return () => filled && !tainted;
+}
 export function canvas(name, w, h, paint, repeat = false, pixels, live = false, ink = false) {
   const c = document.createElement('canvas');
   // Keep each drawing in its own design coordinates. Limit the *area*
@@ -78,13 +191,15 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
   const initialSeed = seed;
   // The smallest print in the drawing, as texels to a character. Print
   // under about seven texels cannot be read however close you stand.
-  let finest = Infinity;
-  function draw(measure) {
+  let finest = Infinity,
+    isOpaque = false;
+  function draw(measure, track = false) {
     c.width = Math.max(1, Math.round(w * scale));
     c.height = Math.max(1, Math.round(h * scale));
     // pen(): a hand() or typed() font is written, not set (handwriting.js).
     const ctx = pen(c.getContext('2d', { willReadFrequently: mask }));
     ctx.scale(c.width / w, c.height / h);
+    const checkOpaque = track ? trackOpacity(ctx, c) : null;
     if (measure)
       for (const key of ['fillText', 'strokeText']) {
         const original = ctx[key];
@@ -99,9 +214,11 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
         };
       }
     paint(ctx, w, h);
+    if (checkOpaque) isOpaque = checkOpaque();
     return ctx;
   }
-  let ctx = draw(!exact);
+  const canCertify = !live && !ink && !mask;
+  let ctx = draw(!exact, canCertify);
   // Give small print the texels it needs. Lettering is one byte a texel,
   // so it can afford far more than a colour drawing. A colour drawing
   // grows only while it stays small: the big sheets of spines and record
@@ -116,7 +233,7 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
   if (grow > 1.08) {
     scale *= grow;
     seed = initialSeed;
-    ctx = draw(false);
+    ctx = draw(false, canCertify);
   }
   if (mask) {
     // AO has no chroma. Release the RGBA scratch canvas and upload just R8.
@@ -133,6 +250,7 @@ export function canvas(name, w, h, paint, repeat = false, pixels, live = false, 
     return (textures[name] = m);
   }
   const t = texture(name, c, repeat);
+  if (isOpaque) t.userData.opaque = true;
   t.userData.size = [c.width, c.height];
   t.userData.print = finest < Infinity ? +(finest * Math.max(1, grow)).toFixed(1) : 0;
   if (!live) {
@@ -181,12 +299,14 @@ function texture(name, img, repeat = false) {
   return t;
 }
 export async function preload() {
+  const opaqueArt = new Set(['brick', 'stone', 'road', 'wood', 'faces', 'neighbours', 'salFace']);
   await Promise.all(
     Object.entries(window.art).map(async ([id, src]) => {
       let img = (image[id] = new Image());
       img.src = src;
       await img.decode();
-      texture(id, img, ['brick', 'stone', 'road', 'wood'].includes(id));
+      const t = texture(id, img, ['brick', 'stone', 'road', 'wood'].includes(id));
+      if (opaqueArt.has(id)) t.userData.opaque = true;
     }),
   );
   canvas('white', 2, 2, (c) => {
@@ -208,6 +328,7 @@ export async function preload() {
       c.fillRect(0, i, w, 1);
     }
   });
+  textures.linen.userData.opaque = true;
   // Periodic multi-octave noise with separate fine gravel and stain channels.
   canvas(
     'grain',
@@ -245,6 +366,7 @@ export async function preload() {
     },
     true,
   );
+  textures.grain.userData.opaque = true;
 }
 
 const batches = new Map(),

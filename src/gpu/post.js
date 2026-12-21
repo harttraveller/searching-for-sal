@@ -22,7 +22,7 @@ struct Settings {
 @group(0) @binding(1) var image: texture_2d<f32>;
 @group(0) @binding(2) var depth: ${msaaEye ? 'texture_depth_multisampled_2d' : 'texture_depth_2d'};
 @group(0) @binding(3) var tap: sampler;
-@group(0) @binding(4) var sunDepth: texture_2d<u32>;
+@group(0) @binding(4) var sunDepth: texture_depth_2d_array;
 @group(0) @binding(5) var light: texture_2d<f32>;
 @group(0) @binding(6) var focus: texture_2d<f32>;
 @group(0) @binding(7) var defocused: texture_2d<f32>;
@@ -117,7 +117,7 @@ struct LightVertex {
   let toward = max(0.,dot(s.source,ray));
   if (toward>.39 && s.shafts>0.) {
     let limit = min(length(p),23.);
-    let tile = vec2i(textureDimensions(sunDepth))/vec2i(1,2);
+    let tile = vec2i(textureDimensions(sunDepth));
     for (var i=0; i<2; i++) {
       let weight = select(1.-s.blend,s.blend,i==1);
       if (weight==0.) { continue; }
@@ -126,8 +126,8 @@ struct LightVertex {
       var point = start+delta*jitter;
       for (var j=0; j<12; j++) {
         if (all(abs(point.xy-.5)<vec2f(.496))) {
-          let cell = vec2i(point.xy*vec2f(tile))+vec2i(0,i*tile.y);
-          let z = f32(textureLoad(sunDepth,cell,0).r)/65535.;
+          let cell = vec2i(point.xy*vec2f(tile));
+          let z = textureLoad(sunDepth,cell,i,0);
           scatter += weight*step(point.z,z);
         }
         point += delta;

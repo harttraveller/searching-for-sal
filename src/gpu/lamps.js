@@ -80,7 +80,7 @@ export function createLamps(device) {
 
 // Sample the same lights and apertures for the inhabitants and their rooms.
 // Angles and falloffs follow illumination.js, tailoring.js and daylight.js.
-export const lampsWGSL = `
+export const lampTableWGSL = `
 struct LampTable {
   entries: array<vec4f, ${rows * columns}>,
   shops: array<f32, 8>,
@@ -92,7 +92,9 @@ struct LampTable {
   cityNight: f32, windowShare: f32,
 }
 @group(0) @binding(11) var<storage, read> lamps: LampTable;
+`;
 
+export const lampsCoreWGSL = lampTableWGSL + `
 fn lampAt(row: i32, col: i32) -> vec4f {
   return lamps.entries[row * ${columns} + col];
 }
@@ -214,10 +216,6 @@ struct LampField {
   direct:f32, warm:f32, bounce:f32, warmReturn:f32, highlight:f32, transmission:f32,
 }
 struct LampFinish { timber:bool, slab:bool, metal:bool, porcelain:bool, glass:bool, cloth:bool }
-fn lampFinish(d:Draw,f:Finish) -> LampFinish {
-  return LampFinish((d.flags&128u)!=0u,(d.flags&33554432u)!=0u,d.mode==14u,
-                    f.kind==13u,d.mode==25u || d.mode==38u,(d.flags&67108864u)!=0u);
-}
 fn lampReturn(fill:f32,upstairs:bool,up:f32,bounce:f32,hall:f32) -> f32 {
   let even=mix(select(.63,.66,upstairs),1.,hall);
   return fill*even*(.78+.22*(1.-up))+select(.14,.225,upstairs)*bounce*(1.-hall);
@@ -325,9 +323,15 @@ fn localLights(p:vec3f,n:vec3f) -> vec3f {
   let sky=vec3f(.61,.68,.78)*(glass*lamps.hour.x+.42*lamps.hour.y)*(1.-hall);
   return camera.white.rgb*(vec3f(.141,.133,.126)+.047*n.y+sky+light/(1.+.39*light));
 }
+`;
 
-// daylight.js projects two facades onto one D16 map. Comparisons are
-// bilinear up close, and rotate over a fixed nine-point disk at distance.
+export const lampsWGSL = lampsCoreWGSL + `
+fn lampFinish(d:Draw,f:Finish) -> LampFinish {
+  return LampFinish((d.flags&128u)!=0u,(d.flags&33554432u)!=0u,d.mode==14u,
+                    f.kind==13u,d.mode==25u || d.mode==38u,(d.flags&67108864u)!=0u);
+}
+// daylight.js projects two facades onto one D16 map. Use hardware 2x2 PCF
+// comparison clamped to the active facade half.
 ${roomProjectionWGSL}
 fn openPane(p:vec3f,n:vec3f,incidence:f32,depth:f32,footprint:f32,frag:vec2f) -> f32 {
   if (depth<.01 || depth>7.94 || p.y>13.48 || p.y< -.002 || incidence<.001) {return 0.;}
@@ -340,33 +344,33 @@ fn openPane(p:vec3f,n:vec3f,incidence:f32,depth:f32,footprint:f32,frag:vec2f) ->
   let beam=isSunward(p);
   let r=select(1.6+.3*depth,1.21+.43*depth,beam);
   let size=vec2f(2304.,1600.);
-  let z=(d+2.4)/12.-.0013;
+  let z=clamp((d+2.4)/12.-.0013,0.,1.);
+  let halfY=step(0.,q.x)*.5;
+  let lo=vec2f(.5/2304.,halfY+.5/1600.);
+  let hi=vec2f(1.-.5/2304.,halfY+.5-.5/1600.);
+  if (reflectionPass) {
+    return textureSampleCompareLevel(windows,lampSampler,clamp(uv,lo,hi),z);
+  }
   var a=0.;
   if (!beam || (footprint<.005 && r<6.)) {
-    for (var i=0; i<4; i++) {
-      let o=vec2f(select(.5,-.5,i==0 || i==3),select(.5,-.5,i<2))*r*.6;
-      let t=uv*size+o-.5;
-      let c=vec2i(floor(t));
-      let f=fract(t);
-      let lower=mix(step(z,daylightDepth(c)),step(z,daylightDepth(c+vec2i(1,0))),f.x);
-      let upper=mix(step(z,daylightDepth(c+vec2i(0,1))),step(z,daylightDepth(c+vec2i(1,1))),f.x);
-      a+=mix(lower,upper,f.y);
-    }
+    let stepO=vec2f(.5)*r*.6/size;
+    a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+vec2f(-stepO.x,-stepO.y),lo,hi),z);
+    a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+vec2f(stepO.x,-stepO.y),lo,hi),z);
+    a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+vec2f(stepO.x,stepO.y),lo,hi),z);
+    a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+vec2f(-stepO.x,stepO.y),lo,hi),z);
     return a*.25;
   }
   let glFrag=vec2f(frag.x,camera.screen.y-frag.y);
   let key=select(dot(glFrag,vec2f(.06711,.00583715)),dot(floor(p*61.),vec3f(.06711,.00583715,.0391)),footprint<.005);
   let t=6.2831853*fract(52.982*fract(key));
-  var disk=vec2f(cos(t),sin(t));
-  for (var i=0; i<9; i++) {
-    let delta=disk*(sqrt(f32(i)+.38)*r*.333)/size;
-    // GLSL samples with clamp-to-edge. The outer taps of the wide
-    // penumbra can reach outside the map even with the UV guard.
-    let pixel=clamp(vec2i((uv+delta)*size),vec2i(0),vec2i(size)-1);
-    a+=step(z,daylightDepth(pixel));
-    disk=mat2x2f(-.737,.675,-.675,-.737)*disk;
-  }
-  return a/9.;
+  let cs=vec2f(cos(t),sin(t));
+  let rot=mat2x2f(cs.x,cs.y,-cs.y,cs.x);
+  let scale=r*.85/size;
+  a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+(rot*vec2f(.35,.20))*scale,lo,hi),z);
+  a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+(rot*vec2f(-.55,.45))*scale,lo,hi),z);
+  a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+(rot*vec2f(-.30,-.75))*scale,lo,hi),z);
+  a+=textureSampleCompareLevel(windows,lampSampler,clamp(uv+(rot*vec2f(.75,-.45))*scale,lo,hi),z);
+  return a*.25;
 }
 fn frontVisibility(front:vec3f,footprint:f32,frag:vec2f) -> f32 {
   let point=vec4f(front,1.);
@@ -379,9 +383,7 @@ fn frontVisibility(front:vec3f,footprint:f32,frag:vec2f) -> f32 {
 fn sunTileTap(q:vec4f,tile:i32) -> f32 {
   let p=q.xyz*.5+.5;
   if (max(abs(p.x-.5),abs(p.y-.5))>.5) {return 1.;}
-  let size=vec2f(${sunWidth},${sunHeight});
-  let c=vec2i(clamp(p.xy*size,vec2f(.5),size-.5));
-  return sunCompare(c+vec2i(0,tile*${sunHeight}),p.z-.0008);
+  return textureSampleCompareLevel(sunDepth,lampSampler,p.xy,tile,clamp(p.z-.0008,0.,1.));
 }
 fn sunTap(p:vec3f) -> f32 {
   let point=vec4f(p,1.);

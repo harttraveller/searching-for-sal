@@ -207,13 +207,17 @@ fn actorPlaid(p: vec3f, cab: bool) -> vec3f {
 
 fn actorSunTile(q: vec4f, tile: i32) -> f32 {
   let p = q.xyz*.5+.5;
+  let z = clamp(p.z-.00079,0.,1.);
+  if (reflectionPass) {
+    let uv = clamp(p.xy,vec2f(.0002),vec2f(.9998));
+    return textureSampleCompareLevel(sunDepth,lampSampler,uv,tile,z);
+  }
   var light = 0.;
-  for (var i=0; i<8; i++) {
-    let a = f32(i)*2.39996;
-    let d = vec2f(cos(a),sin(a))*sqrt(f32(i)+.1)*.00043;
-    let uv = clamp((p.xy+d)*vec2f(2560.,1440.),vec2f(.5),vec2f(2559.5,1439.5));
-    let depth = textureLoad(sunDepth,vec2i(uv)+vec2i(0,1440*tile),0).r;
-    light += step(p.z-.00079,f32(depth)/65535.)*.125;
+  for (var i=0; i<4; i++) {
+    let a = f32(i)*1.570796+.39;
+    let d = vec2f(cos(a),sin(a))*sqrt(f32(i)+.35)*.00048;
+    let uv = clamp(p.xy+d,vec2f(.0002),vec2f(.9998));
+    light += textureSampleCompareLevel(sunDepth,lampSampler,uv,tile,z)*.25;
   }
   return light;
 }
