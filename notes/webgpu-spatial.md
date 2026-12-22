@@ -1,6 +1,6 @@
 # Spatial simulation and storefront reflections · 21 December 2026
 
-**Ready for playtesting on `codex/spatial-simulation`.** The approved visibility work (#8) is in `codex/webgpu` at `67f4012`. These trials start there. Both #5 image experiments remain on hold.
+**Approved in playtesting and merged into `codex/webgpu` and `main`.** The trial started at the approved #8 visibility change (`67f4012`). The simulation (`dc2ae4d`) and restored storefront reflections (`3a3de24`) were tested together on `codex/spatial-simulation`. Both #5 image experiments remain on hold.
 
 **The simulation costs less CPU time. The street still falls short of a steady 60 FPS.** The three measured systems took 2.25 → 1.46 ms per frame, with all 323 game canvases matching #8 before changing the windows. Restoring the previous storefront resolution roughly doubled the number of reflection pixels. With that change, the repeated street route averaged 57.29 FPS versus 57.62 for #8 and had more intervals above 20 ms. The close-glass route averaged 59.6–60.0 FPS per leg. The simulation is in its own commit (`dc2ae4d`) so the two changes can be evaluated independently.
 

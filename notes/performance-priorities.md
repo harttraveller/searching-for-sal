@@ -1,6 +1,6 @@
 # Searching for Sal performance priorities · 19 December 2026
 
-**Spatial simulation #9 and storefront reflections, 21 December.** [Profiling and visual checks](webgpu-spatial.md) cover nearby mechanisms, prints and interaction targets plus a separate restoration of the previous window resolution. The three systems took 35% less CPU time in the diagnostic. The repeated street route averaged 57.62 → 57.29 FPS with sharper reflections and more gaps above 20 ms. Awaiting playtesting on `codex/spatial-simulation`. Load `?compactWindows` for the old resolution.
+**Spatial simulation #9 and storefront reflections, 21 December.** [Profiling and visual checks](webgpu-spatial.md) cover nearby mechanisms, prints and interaction targets plus a separate restoration of the previous window resolution. The three systems took 35% less CPU time in the diagnostic. The repeated street route averaged 57.62 → 57.29 FPS with sharper reflections and more gaps above 20 ms. Both changes were approved in playtesting and merged through `codex/webgpu`, `optimization-pass` and `fix-reports` into `main`. Load `?compactWindows` for the old resolution.
 
 **GPU visibility and deferred material evaluation #8, 21 December.** [Profiling and visual checks](webgpu-visibility.md) cover the first trial on `codex/gpu-visibility`. The paired street route improved from 53.94 to 54.58 FPS. Both turns improved, though the walking leg was slightly slower. Approved and merged into `codex/webgpu` at `67f4012`. Press **O** to compare.
 
