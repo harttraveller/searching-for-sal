@@ -1,6 +1,6 @@
 # GPU visibility and deferred material evaluation · 21 December 2026
 
-**Playtest on `codex/gpu-visibility`.** This is the first pass on #8. It starts at the approved #7 merge on `codex/webgpu` (`19900be`). Both #5 experiments are still on hold.
+**Approved and merged** into `codex/webgpu` at `67f4012` after playtesting on `codex/gpu-visibility`. This first pass on #8 started at the approved #7 merge (`19900be`). Both #5 experiments are still on hold.
 
 **The street turns improved slightly. Walking was mixed.** Across the two orders of the same-page comparison, the route averaged 53.94 → 54.58 FPS. The main camera spent 0.34 ms less on visibility in the back-to-back GPU profiles. The color pass still took over 9 ms. This change alone does not sustain 60 FPS on the street.
 
@@ -129,4 +129,4 @@ The left column shows #7 and the right shows #8. Each crop uses the original can
 
 ![Side-by-side game captures at four sizes including pavement, wood, shadows and shop glass](image/visibility-comparison.png)
 
-**Recommendation.** Keep this trial separate for playtesting, especially while walking past the shop windows. The best remaining target is the main color pass. A follow-up could measure how much opaque geometry actually contributes a visible sample before attempting a larger deferred renderer. Any extra depth or ID pass would have to earn back its own cost and preserve glass order, animated surfaces and texture filtering.
+**Follow-up.** The best remaining rendering target is the main color pass. A follow-up could measure how much opaque geometry actually contributes a visible sample before attempting a larger deferred renderer. Any extra depth or ID pass would have to earn back its own cost and preserve glass order, animated surfaces and texture filtering.

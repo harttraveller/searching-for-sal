@@ -143,6 +143,24 @@ test('large rows stream through bounded writes with exact colours, transforms an
   assert.equal(writes(4).length, 0);
 });
 
+test('saturated animation lists refresh even unlisted slots on the first visible frame', (t) => {
+  const { step, batch, world } = stage(t);
+  const rig = batch(5);
+  rig.matrixWorldAutoUpdate = false;
+  step(1, rig);
+  // Once windClocks has queued half a batch it stops recording indices.
+  // Further changes made off screen still advance the matrix version.
+  rig.userData.dirtySlots = [0, 0, 0];
+  rig.setMatrixAt(0, new T.Matrix4().makeTranslation(2, 0, 1));
+  rig.setMatrixAt(4, new T.Matrix4().makeTranslation(4, 5, 6));
+  rig.instanceMatrix.needsUpdate = true;
+  rig.userData.dirtyVersion = rig.instanceMatrix.version;
+  const writes = step(200, rig).filter(w => w.buffer === world.instances);
+  assert.equal(writes.reduce((n, w) => n + w.bytes, 0), 5 * INSTANCE_FLOATS * 4);
+  assert.equal(rig.userData.dirtySlots.length, 0);
+  assert.deepEqual(step(201, rig), []);
+});
+
 test('partial permutations and mutable instanced colours survive a shadow-only room becoming visible', (t) => {
   const { step, mesh, batch, world, order } = stage(t);
   const wall = mesh(),

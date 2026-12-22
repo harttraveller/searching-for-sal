@@ -2,10 +2,12 @@
 // the same frame as the mesh, so moving a shop fixture moves its hit area.
 import { point, solids } from './render.js';
 import { lens } from './lens.js';
+import { reachCandidates } from './reach.js';
 import { floors, roof, backWall } from './geography.js';
 import { Box3, Raycaster, Vector2, Vector3 } from 'three';
 
 const objects = [];
+const candidates = reachCandidates(objects);
 // A title can be a function, for a thing whose next use depends on how it
 // stands: 'Open' on a shut drawer, 'Close' on an open one.
 function file(o, title) {
@@ -25,6 +27,14 @@ export function touchAt(at, radius, reach, title, use, available) {
 export function touchBox(bounds, reach, title, use, skip) {
   return file({ at: bounds.getCenter(new Vector3()), bounds, reach, use, skip, arm: true }, title);
 }
+// Fixtures only change their hit box when a motion settles. Other boxes
+// can move at any time and stay on the live path above.
+export function touchFixture(bounds, reach, title, use, skip) {
+  const item = touchBox(bounds, reach, title, use, skip);
+  item.mounted = true;
+  return item;
+}
+export const movedFixture = candidates.moved;
 // Fine controls mounted on the room axes use their full visible faces.
 // This distinguishes the shorter black keys from the longer white ones.
 export function touchKey(x, y, z, w, h, d, reach, title, use) {
@@ -32,7 +42,7 @@ export function touchKey(x, y, z, w, h, d, reach, title, use) {
     point(x - w / 2, y - h / 2, z - d / 2),
     point(x + w / 2, y + h / 2, z + d / 2),
   ]);
-  return file({ at: point(x, y, z), bounds, reach, use }, title);
+  return file({ at: point(x, y, z), bounds, reach, use, mounted: true }, title);
 }
 const raycaster = new Raycaster(),
   screen = new Vector2(),
@@ -191,8 +201,9 @@ function pick(camera, u, v, slacks, stretch = 1, past = 3.5) {
   const arm = Math.min(1, Math.max(0.16, lens.height / 1.1));
   const pos = camera.position;
   let count = 0;
-  for (let i = 0; i < objects.length; i++) {
-    const o = objects[i];
+  const nearby = stretch > 1 ? candidates.far(pos) : candidates.near(pos);
+  for (let i = 0; i < nearby.length; i++) {
+    const o = nearby[i];
     // A long face is as near as its nearest point, not its middle.
     const d2 = o.bounds ? o.bounds.distanceToPoint(pos) ** 2 : pos.distanceToSquared(o.at);
     // Things worked at arm's length are reached with the arm the visitor

@@ -11,7 +11,7 @@ import { animateParts, boundsOf, box, capture, eye, group, point, solid, tintPar
 import { lamps, switchLamp } from './illumination.js';
 import { address, building, floors } from './geography.js';
 import { lens } from './lens.js';
-import { touch, touchBox } from './touch.js';
+import { touch, touchFixture, movedFixture } from './touch.js';
 
 const movers = [],
   plates = [];
@@ -132,7 +132,7 @@ export function mover(x, y, z, pose, options, build) {
       }
       if (item.target && !item.fixed) {
         boundsOf(item.parts, item.target.bounds);
-        item.target.bounds.getCenter(item.target.at);
+        movedFixture(item.target);
       }
       return true;
     },
@@ -300,7 +300,7 @@ export function wire(glints = [], setGlint = null) {
   for (const item of movers) {
     const bounds = item.fixed ?? boundsOf(item.parts);
     if (bounds.isEmpty()) continue;
-    item.target = touchBox(
+    item.target = touchFixture(
       bounds,
       item.reach,
       () => (item.locked ? (item.title[2] ?? 'Try it') : item.title[item.state.goal]),

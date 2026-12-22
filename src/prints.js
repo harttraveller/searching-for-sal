@@ -1,3 +1,5 @@
+import { neighborhood } from './nearby.js';
+
 // Full-sized inks are needed at reading distance. Keep the recipe for
 // each print and a low-resolution copy in distant rooms. Share one
 // decision between all uses of a print, including books in other shops.
@@ -39,6 +41,7 @@ export function shelve(texture, mesh, redraw) {
     sheet.wide = sheet.hold = true;
     texture.userData.keepFull = true;
   } else sheet.origin.push(mesh.boundingSphere);
+  nearbySheets.invalidate();
 }
 function thumbnail({ texture, scale }, small = document.createElement('canvas')) {
   const c = texture.image;
@@ -104,6 +107,26 @@ export function trimDistant() {
   }
   scratch.width = scratch.height = 1;
 }
+function readingRadius(sheet, sphere) {
+  return sheet.ink && !sheet.large
+    ? Math.min(sphere.radius * 4.6, 7.4) + 1.67
+    : Math.min(sphere.radius * 2.3, 2.9) + (sheet.large ? 1.3 : sheet.type ? 1.18 : 0.89);
+}
+
+// Only static batches are shelved. Keep the *whole* sheet if any copy
+// can come into range. Wide sheets must remain eligible for demotion
+// even after a teleport or when the player puts the magnifier away.
+const nearbySheets = neighborhood(sheets, (sheet, eye, pad, reading) => {
+  if (sheet.hold || !sheet.origin.length) return false;
+  if (sheet.wide) return true;
+  for (const sphere of sheet.origin) {
+    const r = readingRadius(sheet, sphere) + pad;
+    if (sphere.center.distanceToSquared(eye) <= r * r ||
+        (reading && sphere.center.distanceToSquared(reading) <= r * r)) return true;
+  }
+  return false;
+});
+
 // 'reading' is the place a zoomed view is looking at, if any. A print there
 // is being read as closely as one at arm's length.
 export function readNearby(eye, reading) {
@@ -113,18 +136,13 @@ export function readNearby(eye, reading) {
     bestUpgradeD2 = Infinity;
   let bestDowngrade = null,
     bestDowngradeD2 = -1;
-  for (const sheet of sheets.values()) {
-    if (!sheet.origin.length || sheet.hold) continue;
+  for (const sheet of nearbySheets(eye, reading)) {
     let near = false,
       closest = Infinity;
     for (const sphere of sheet.origin) {
       // Large single-ink shop signs must resolve from the other side
       // of the room. Keep the expensive colour sheets local.
-      const radius =
-        (sheet.ink && !sheet.large
-          ? Math.min(sphere.radius * 4.6, 7.4) + 1.67
-          : Math.min(sphere.radius * 2.3, 2.9) + (sheet.large ? 1.3 : sheet.type ? 1.18 : 0.89)) +
-        (sheet.wide ? 0.84 : 0);
+      const radius = readingRadius(sheet, sphere) + (sheet.wide ? 0.84 : 0);
       const dEye = sphere.center.distanceToSquared(eye);
       const dRead = reading ? sphere.center.distanceToSquared(reading) : Infinity;
       const d2 = dEye < dRead ? dEye : dRead;

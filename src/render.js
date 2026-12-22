@@ -1,4 +1,5 @@
 import { looseSoil } from './dig.js';
+import { neighborhood } from './nearby.js';
 import { indexSurface } from './index-surface.js';
 import { poolSurfaceAttributes } from './pool-surface.js';
 import { createLightViews, lampTile, lampColumns } from './gpu/light-cameras.js';
@@ -540,6 +541,10 @@ export const shapes = {
 // A moving subassembly retains its original local frame. Update only the
 // matrices of moving parts, even when several mechanisms share a mesh.
 const mechanisms = [];
+// The installation point and radius are fixed. Room visibility and
+// sleeping state can change during a tick, even in an earlier callback.
+const nearbyMechanisms = neighborhood(mechanisms, (m, center, pad) =>
+  m.origin.distanceToSquared(center) <= (m.radius + pad) ** 2);
 let motion;
 export function animateParts(x, y, z, pose, build, radius = 22) {
   const pivot = frame.clone().multiply(new T.Matrix4().makeTranslation(x, y, z));
@@ -565,7 +570,7 @@ const change = new T.Matrix4(),
 // A mechanism worked by hand rests between uses. Its pose returns true once
 // it has settled, and whoever works it next clears 'asleep'.
 export function windClocks(time) {
-  for (const m of mechanisms) {
+  for (const m of nearbyMechanisms(eye.position)) {
     if (m.asleep) continue;
     if (m.room && !m.room.shown && !m.hand) continue;
     const { train, pivot, inverse, parts, pose, origin, radius } = m;
@@ -573,15 +578,23 @@ export function windClocks(time) {
       continue;
     if (origin.distanceToSquared(eye.position) > radius * radius) continue;
     const settled = pose(change.identity(), time);
+    if (settled === true) m.asleep = true;
+    if (!parts.length) continue;
     change.premultiply(pivot).multiply(inverse);
+    // Driven slots have one owner and never take part in distance sorting.
+    // Always run the simulation above, even on a repeated pose.
+    if (m.applied?.equals(change)) continue;
     for (const [mesh, i, base] of parts) {
       mesh.setMatrixAt(i, transform.multiplyMatrices(change, base));
       mesh.instanceMatrix.needsUpdate = true;
-      (mesh.userData.dirtySlots ??= []).push(i);
+      // A batch behind the eye may go minutes without an upload. At half
+      // capacity gpu/scene.js will upload the whole batch on its return.
+      const dirty = (mesh.userData.dirtySlots ??= []);
+      if (dirty.length * 2 < mesh.instanceMatrix.count) dirty.push(i);
       mesh.userData.dirtyVersion = mesh.instanceMatrix.version;
       if (mesh.userData.heart) stray(mesh, base.elements, transform.elements);
     }
-    if (settled === true) m.asleep = true;
+    (m.applied ??= new T.Matrix4()).copy(change);
   }
 }
 // A moving batch is culled like a still one, by a sphere that holds every
