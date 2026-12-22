@@ -18,6 +18,10 @@ export function reflectionMatrix(camera, viewport, width, height, out = new Matr
 // Window glass and wet pavement refresh on opposite frames.
 export function reflectionHistory(id, width, height) {
   const wet = id === 'wet';
+  // Measure parallax as a fraction of the full projected view. The
+  // window limit was tuned at 512 columns. A denser target should
+  // sharpen the image without changing which camera moves qualify.
+  const maxShift = wet ? 16 : width * (4.5 / 512);
   const old = new Matrix4(), current = new Matrix4(), transform = new Matrix4();
   const origin = new Vector3(), orientation = new Quaternion();
   const data = new Float32Array(20);
@@ -34,7 +38,7 @@ export function reflectionHistory(id, width, height) {
       if (canReproject && frame === last + 1 && (frame % 2 === 0) === wet &&
           plane === planePosition && now >= time && now - time <= 0.25 &&
           distance > (wet ? 0.35 : 2.8) && translation < 0.14 &&
-          translation * focal < distance * (wet ? 16 : 4.5) &&
+          translation * focal < distance * maxShift &&
           orientation.angleTo(camera.quaternion) < 0.06) {
         transform.copy(current).invert().premultiply(old);
         transform.toArray(data);

@@ -106,6 +106,20 @@ In `counters[i].visibility`, `groups` counts dispatched workgroups and `wholeLis
 
 Compare captures using `node tools/profile/live-diff.mjs BEFORE_DIR AFTER_DIR`. Add `--from direct --to direct` for the diagnostic path. In each view compare `inspect` instances and triangles. The main camera can report different call counts because a large object group now uses several consecutive indirect draws. Check overlapping surfaces, zoomed lettering, the grates, mail passages, ground closeups, cast shadows and moving foliage. See the [#8 report](../../notes/webgpu-visibility.md) for the complete matrix.
 
+## Compare storefront resolution
+
+The west and east shop windows use 716 × 416 reflection textures. Open the game with `?compactWindows` or pass `--compact-windows` to the live profiler to compare the previous 512 × 288 targets. Start a fresh page for each size. Keep temporal reuse enabled for both. Road puddles and interior mirrors are independent.
+
+Run the following with and without `--compact-windows`. Repeat the timing commands with `--gpu-meter` for GPU pass coverage and peak allocations.
+
+```sh
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views street,walk,street-repeat --frames 180
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shop-glass.json --frames 100
+node tools/profile/live-gpu.mjs --modes prepass --size 1920x1080 --step-ms 16.666667 --views tools/profile/shop-glass-detail.json --frames 4 --capture-only
+```
+
+Compare `counters[i].reused` on the walk, including the number of west and east frames. At the same camera speed, increasing the window resolution should preserve the projected motion limit. Close windows must still draw fresh. Inspect the reflected shop signs, cars and branches, then check the display behind the glass. The [spatial simulation report](../../notes/webgpu-spatial.md) includes the all-size replays and separate results for the simulation changes.
+
 ## Compare moving reflections
 
 Use **G** in the playable WebGPU build to toggle reuse in the default `prepass` mode. Loading with `?fullReflections` disables reuse and the toggle. Use the same WebGPU mode on both sides of the comparison. The other WebGPU modes are unchanged.

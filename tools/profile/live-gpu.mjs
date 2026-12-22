@@ -29,6 +29,7 @@ const { values } = parseArgs({
     'gpu-meter': { type: 'boolean' },
     paired: { type: 'boolean' },
     msaa: { type: 'boolean' },
+    'compact-windows': { type: 'boolean' },
     'full-reflections': { type: 'boolean' },
     'full-geometry': { type: 'boolean' },
     'original-visibility': { type: 'boolean' },
@@ -40,7 +41,7 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(
-    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--full-geometry] [--full-scenery] [--full-shading] [--full-lighting] [--original-visibility] [--out NEW_DIR]',
+    'node tools/profile/live-gpu.mjs [--full-game] [--browser chrome|firefox] [--views street,mail | --views views.json] [--modes prepass] [--frames 60] [--laps 1] [--step-ms 50] [--size 1280x720] [--capture-only] [--gpu-meter] [--paired | --msaa] [--full-reflections] [--compact-windows] [--full-geometry] [--full-scenery] [--full-shading] [--full-lighting] [--original-visibility] [--out NEW_DIR]',
   );
   console.log('--laps repeats the selected views in order without reloading or clearing caches.');
   console.log('--opening-turn runs one prepass lap from spawn, 8 stationary frames then a full turn. Defaults to 240 frames at 16.666667 ms. Omit --views.');
@@ -139,6 +140,7 @@ const report = {
   modes,
   paired: !!values.paired,
   msaa: !!values.msaa,
+  compactWindows: !!values['compact-windows'],
   fullReflections: !!values['full-reflections'],
   fullGeometry: !!values['full-geometry'],
   originalVisibility: !!values['original-visibility'],
@@ -181,6 +183,7 @@ async function setup(page, mode) {
   const params = ['webgl', 'physical', 'prepass'].includes(mode) ? [mode] : [];
   if (values.msaa && mode !== 'webgl') params.push('msaa');
   if (values.paired && mode !== 'webgl') params.push('paired');
+  if (values['compact-windows'] && mode !== 'webgl') params.push('compactWindows');
   if (values['full-reflections'] && mode !== 'webgl') params.push('fullReflections');
   if (values['full-geometry'] && mode !== 'webgl') params.push('fullGeometry');
   if (values['original-visibility'] && mode !== 'webgl') params.push('originalVisibility');

@@ -1,6 +1,12 @@
 import { roof } from './geography.js';
 import * as T from 'three';
 
+// Keep projection, crop and GPU allocation on the same pixel grid.
+// Choose once at startup so temporal history never crosses resolutions.
+const compactWindows = new URLSearchParams(globalThis.location?.search).has('compactWindows');
+const storefront = compactWindows ? [512, 288] : [716, 416];
+export const reflectionSizes = { west: storefront, east: storefront, wet: [384, 224], silver: [512, 288] };
+
 // The storefronts and road use three shared reflecting planes. The normal of each
 // shop window faces across the avenue, regardless of which door it's near.
 // Clip at the physical glass, including when looking out from a shop.
@@ -22,11 +28,11 @@ export function reflectedViews(eye) {
   const far = new T.Vector4();
   // Projection and crop only. The GPU view owns the attachments.
   const target = (width, height) => ({ width, height, viewport: new T.Vector4(0, 0, width, height) });
-  const pools = target(384, 224),
-    silvered = target(512, 288);
+  const pools = target(...reflectionSizes.wet),
+    silvered = target(...reflectionSizes.silver);
   const windows = [-4, 15.35].map((x, i) => ({
     x,
-    texture: target(512, 288),
+    texture: target(...storefront),
     panes: Array.from({ length: 4 }, (_, j) => {
       const z = 2 - j * 10 + 10;
       return new T.Box3(new T.Vector3(x - 0.002, 0.4, z - 4.55), new T.Vector3(x + 0.002, 12.96, z + 4.55));
@@ -67,7 +73,7 @@ export function reflectedViews(eye) {
     }
     const W = buffer.width,
       H = buffer.height,
-      pad = horizontal ? 32 : 12;
+      pad = horizontal ? 32 : compactWindows ? 12 : 17;
     const x = Math.max(0, Math.floor((1 + l) * 0.5 * W) - pad),
       y = Math.max(0, Math.floor((1 + b) * 0.5 * H) - pad);
     const w = Math.min(W, Math.ceil((1 + r) * 0.5 * W) + pad) - x,

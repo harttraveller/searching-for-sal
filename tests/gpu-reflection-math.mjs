@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Frustum, Matrix4, PerspectiveCamera, Vector4 } from 'three';
-import { reflectedViews } from '../src/mirrors.js';
+import { reflectedViews, reflectionSizes } from '../src/mirrors.js';
 import { reflectionHistory, reflectionMatrix } from '../src/gpu/temporal.js';
 
 // Use the game's actual oblique clip planes and GL viewport crops. The
@@ -16,7 +16,7 @@ function capture(turn, walk) {
   );
   const views = {};
   reflectedViews(eye).refresh(frustum, false, (id, camera, viewport) => {
-    const [width, height] = id === 'wet' ? [384, 224] : [512, 288];
+    const [width, height] = reflectionSizes[id];
     const crop = viewport.clone();
     const gl = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     const out = new Matrix4();
@@ -85,6 +85,24 @@ function checkReprojection(walk) {
 
 test('window and wet reflections stay registered under rotation and changing crops', () => checkReprojection(false));
 test('sampled reversed depth recovers parallax after a turn and a 5 cm step', () => checkReprojection(true));
+
+test('denser window pixels keep the same walking and parallax cutoffs', () => {
+  function reuse(width, height, dx) {
+    const h = reflectionHistory('west', width, height);
+    const camera = new PerspectiveCamera(66, 16 / 9, 0.01, 460);
+    const rect = new Vector4(0, 0, width, height);
+    camera.position.set(3.5, 1.62, 0);
+    camera.updateMatrixWorld();
+    h.update(camera, rect, 2, 0, 0, true);
+    camera.position.z += dx;
+    camera.updateMatrixWorld();
+    return !!h.update(camera, rect, 3, 1 / 60, 0, true);
+  }
+  for (const [width, height] of [[512, 288], [716, 416]]) {
+    assert.equal(reuse(width, height, 0.06), true);
+    assert.equal(reuse(width, height, 0.09), false);
+  }
+});
 
 function sequence(id, x = 9, y = 1.6) {
   const history = reflectionHistory(id, 716, 416);

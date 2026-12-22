@@ -1,5 +1,6 @@
 import { createShadingPolicy } from './shading.js';
 import { lens } from '../lens.js';
+import { reflectionSizes } from '../mirrors.js';
 import { createGazingBall } from './gazing-ball.js';
 import { prepareAperture } from './aperture.js';
 import { prepareHiZ } from './hiz.js';
@@ -20,7 +21,6 @@ import { createReprojection } from './temporal.js';
 import { adaptiveFigures, adaptiveScenery } from '../geometry-detail.js';
 import { pipelines } from './pipelines.js';
 
-const sizes = { west: [512, 288], east: [512, 288], wet: [384, 224], silver: [512, 288] };
 // Try the expensive compiler path before building the world or allocating
 // the geometry and shadow atlases. Never queue a second compile behind it.
 export async function prepareRenderer(device, checkpoint) {
@@ -170,7 +170,7 @@ export async function createRenderer({ graphics, scene, common, windowPanes, lig
       if (id === 'eye') eye = camera;
       let view = views[id];
       if (!view) {
-        view = views[id] = createView(state, id, ...sizes[id]);
+        view = views[id] = createView(state, id, ...reflectionSizes[id]);
         if (id !== 'eye') state.revision++;
       }
       if (reuse && (id === 'west' || id === 'east' || id === 'wet') && state.mode === 'prepass' &&
